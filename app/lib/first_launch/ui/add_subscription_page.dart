@@ -19,19 +19,22 @@ class AddSubscriptionPage extends ConsumerWidget {
       phonePairingProvider(Localizations.localeOf(context)),
     );
     final open = pairing.value;
-    return Focus(
-      autofocus: true,
-      child: open != null
-          ? _open(text, open)
-          : PairingLayout(
-              title: text.addTitle,
-              // No home network, or it could not be read (it is read again
-              // a few times, a little later each time): the phone cannot
-              // reach the TV.
-              lead: pairing.isLoading && !pairing.hasError
-                  ? text.addLead
-                  : text.addNoNetwork,
-            ),
+    return FirstLaunchFrame(
+      logo: ScreenOneLogo.small(text.appTitle),
+      child: Focus(
+        autofocus: true,
+        child: open != null
+            ? _open(text, open)
+            : PairingLayout(
+                title: text.addTitle,
+                // No home network, or it could not be read (it is read again
+                // a few times, a little later each time): the phone cannot
+                // reach the TV.
+                lead: pairing.isLoading && !pairing.hasError
+                    ? text.addLead
+                    : text.addNoNetwork,
+              ),
+      ),
     );
   }
 

@@ -1,0 +1,79 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:screen_one/app.dart';
+import 'package:screen_one/subscriptions/state/subscription_vault.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+
+/// A subscription, invented for the tests.
+final Subscription aSubscription = Subscription.xtream(
+  XtreamSource(
+    id: const SourceId('test'),
+    servers: [Uri.parse('http://tv.example.net:8080')],
+    username: 'alice',
+    password: 's3cret',
+  ),
+  modifiedAt: DateTime.utc(2026, 12, 9),
+);
+
+/// A vault in memory, that keeps [kept], or fails as told.
+final class MemoryVault implements SubscriptionVault {
+  /// A vault that holds [kept].
+  new([List<Subscription> kept = const []]) : kept = [...kept];
+
+  /// What it holds.
+  final List<Subscription> kept;
+
+  /// What [read] throws, if anything.
+  VaultFailure? readFailure;
+
+  /// What [keep] and [clear] throw, if anything.
+  VaultFailure? writeFailure;
+
+  /// How many times it was emptied.
+  int clears = 0;
+
+  @override
+  Future<List<Subscription>> read() async {
+    if (readFailure case final failure?) throw failure;
+    return [...kept];
+  }
+
+  @override
+  Future<void> keep(Subscription subscription) async {
+    if (writeFailure case final failure?) throw failure;
+    kept
+      ..removeWhere((it) => it.id == subscription.id)
+      ..add(subscription);
+  }
+
+  @override
+  Future<void> forget(SourceId id) async {
+    if (writeFailure case final failure?) throw failure;
+    kept.removeWhere((it) => it.id == id);
+  }
+
+  @override
+  Future<void> clear() async {
+    if (writeFailure case final failure?) throw failure;
+    clears++;
+    readFailure = null;
+    kept.clear();
+  }
+}
+
+/// Opens the app, with [vault] in place of the encrypted one, and
+/// [overrides]. With [aSubscription] kept, it opens on Home.
+Future<void> openApp(
+  WidgetTester tester,
+  SubscriptionVault vault, {
+  List<Override> overrides = const [],
+}) => tester.pumpWidget(
+  ProviderScope(
+    overrides: [
+      subscriptionVaultProvider.overrideWithValue(vault),
+      ...overrides,
+    ],
+    child: const ScreenOneApp(),
+  ),
+);

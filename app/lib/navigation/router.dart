@@ -1,23 +1,41 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/first_launch/state/start_screen.dart';
 import 'package:screen_one/first_launch/ui/add_subscription_page.dart';
+import 'package:screen_one/first_launch/ui/welcome_page.dart';
 import 'package:screen_one/navigation/empty_page.dart';
+import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/menu_shell.dart';
+import 'package:screen_one/navigation/paths.dart';
 
-/// « Ajoutez votre abonnement », where the phone sends a subscription.
-const addSubscriptionPath = '/add-subscription';
+export 'package:screen_one/navigation/paths.dart';
+
+/// Where the app goes once it knows its [start] screen.
+String startPath(StartScreen start) => switch (start) {
+  StartScreen.welcome => welcomePath,
+  StartScreen.home => MenuPage.home.path,
+};
 
 /// The screens of the app, and the way between them.
 ///
-/// The app opens on Home. Each page of the menu has its own history, kept
-/// while another is shown.
+/// The app opens on an empty screen, then goes to its first screen once it
+/// has read what it keeps (see [startPath]). Each page of the menu has its
+/// own history, kept while another is shown.
 GoRouter createRouter() => GoRouter(
-  initialLocation: MenuPage.home.path,
+  initialLocation: openingPath,
   routes: [
-    GoRoute(path: '/', redirect: (context, state) => MenuPage.home.path),
+    GoRoute(
+      path: openingPath,
+      builder: (context, state) => const SizedBox.expand(),
+    ),
+    GoRoute(
+      path: welcomePath,
+      builder: (context, state) => const GoesBack(child: WelcomePage()),
+    ),
     GoRoute(
       path: addSubscriptionPath,
-      builder: (context, state) => const AddSubscriptionPage(),
+      builder: (context, state) => const GoesBack(child: AddSubscriptionPage()),
     ),
     StatefulShellRoute(
       builder: (context, state, shell) => MenuShell(shell: shell),

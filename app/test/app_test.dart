@@ -1,19 +1,21 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:screen_one/app.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
+import 'support/kept.dart';
+
 void main() {
   testWidgets('starts and shows the app title', (tester) async {
-    await tester.pumpWidget(const ScreenOneApp());
+    await openApp(tester, MemoryVault([aSubscription]));
 
     expect(tester.widget<Title>(find.byType(Title)).title, 'Screen One');
   });
 
   testWidgets('lays every screen out on the board', (tester) async {
-    await tester.pumpWidget(const ScreenOneApp());
+    await openApp(tester, MemoryVault([aSubscription]));
+    await tester.pumpAndSettle();
 
     expect(find.byType(DesignCanvas), findsOneWidget);
     expect(

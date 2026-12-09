@@ -1,20 +1,33 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/first_launch/state/start_screen.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/router.dart';
+import 'package:screen_one/settings/state/app_language.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// Root of the app: languages, title, and the screens.
-class ScreenOneApp extends StatefulWidget {
+class ScreenOneApp extends ConsumerStatefulWidget {
   /// Creates the root of the app.
   const new({super.key});
 
   @override
-  State<ScreenOneApp> createState() => _ScreenOneAppState();
+  ConsumerState<ScreenOneApp> createState() => _ScreenOneAppState();
 }
 
-class _ScreenOneAppState extends State<ScreenOneApp> {
+class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
   final GoRouter _router = createRouter();
+
+  @override
+  void initState() {
+    super.initState();
+    // Its first screen, once the app knows it; once only.
+    ref.listenManual(startScreenProvider, (previous, next) {
+      if (previous?.value != null) return;
+      if (next.value case final start?) _router.go(startPath(start));
+    }, fireImmediately: true);
+  }
 
   @override
   void dispose() {
@@ -26,6 +39,7 @@ class _ScreenOneAppState extends State<ScreenOneApp> {
   Widget build(BuildContext context) {
     return WidgetsApp.router(
       routerConfig: _router,
+      locale: ref.watch(appLanguageProvider),
       color: ScreenOneColors.background,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
