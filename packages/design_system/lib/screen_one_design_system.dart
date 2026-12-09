@@ -1,7 +1,22 @@
 /// Components and visual values of Screen One.
 ///
 /// The component board (`design/planche-nom-couleur/project/Comp*.dc.html`)
-/// is the reference: every value here comes from it.
+/// is the reference: every value here comes from it. Sizes are in board
+/// units, the pixels of the mock-ups: the app is laid out in a
+/// [DesignCanvas], 1920 units wide.
 library;
 
+import 'package:screen_one_design_system/src/design_canvas.dart';
+
+export 'src/buttons.dart';
 export 'src/colors.dart';
+export 'src/controls.dart';
+export 'src/design_canvas.dart';
+export 'src/effects.dart';
+export 'src/glass.dart';
+export 'src/icons/icons.dart';
+export 'src/keys.dart';
+export 'src/licenses.dart';
+export 'src/selectable.dart' show Selectable, SelectedPreview;
+export 'src/shapes.dart';
+export 'src/text.dart';

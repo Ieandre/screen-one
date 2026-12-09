@@ -12,3 +12,26 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+
+dev_dependencies:
+  alchemist: ^0.15.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  # Variable fonts of Google Fonts (google/fonts at 1179807583d5), under the
+  # SIL Open Font License 1.1: the weight is set by FontWeight.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: fonts/Inter.ttf
+    - family: InterTight
+      fonts:
+        - asset: fonts/InterTight.ttf
+    - family: JetBrainsMono
+      fonts:
+        - asset: fonts/JetBrainsMono.ttf
+  assets:
+    - fonts/Inter-OFL.txt
+    - fonts/InterTight-OFL.txt
+    - fonts/JetBrainsMono-OFL.txt

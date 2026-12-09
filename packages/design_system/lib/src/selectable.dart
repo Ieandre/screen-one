@@ -1,0 +1,147 @@
+import 'package:flutter/widgets.dart';
+import 'package:screen_one_design_system/src/shapes.dart';
+
+/// Something the remote can select and press: it is selected while it has
+/// the focus, and pressed with the OK button of the remote, Enter, or a
+/// click.
+///
+/// Arrows move the selection: they are the default shortcuts of
+/// `WidgetsApp`.
+class Selectable extends StatefulWidget {
+  /// Builds what [builder] gives, selected or not.
+  const new({
+    required this.builder,
+    required this.onPressed,
+    this.focusNode,
+    this.autofocus = false,
+    this.label,
+    super.key,
+  });
+
+  /// What is shown, `selected` while it has the focus.
+  final Widget Function(BuildContext context, bool selected) builder;
+
+  /// What pressing does. Without it, it cannot be selected.
+  final VoidCallback? onPressed;
+
+  /// Its focus, to select it from elsewhere.
+  final FocusNode? focusNode;
+
+  /// Selected as soon as it is shown, if nothing else is.
+  final bool autofocus;
+
+  /// What a screen reader says, if what is shown has no text.
+  final String? label;
+
+  @override
+  State<Selectable> createState() => _SelectableState();
+}
+
+class _SelectableState extends State<Selectable> {
+  var _focused = false;
+
+  late final _actions = <Type, Action<Intent>>{
+    ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: _press),
+    ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+      onInvoke: _press,
+    ),
+  };
+
+  Object? _press(Intent _) {
+    widget.onPressed?.call();
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.onPressed != null;
+    final selected = _focused || (SelectedPreview.maybeOf(context) ?? false);
+    return FocusableActionDetector(
+      focusNode: widget.focusNode,
+      autofocus: widget.autofocus,
+      enabled: enabled,
+      actions: _actions,
+      mouseCursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+      onFocusChange: (focused) => setState(() => _focused = focused),
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        selected: selected,
+        label: widget.label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onPressed,
+          child: widget.builder(context, selected),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shows everything under it as selected, or not, whatever the focus: to
+/// show both looks side by side, in the reference images of the tests.
+@visibleForTesting
+class SelectedPreview extends InheritedWidget {
+  /// Shows [child] [selected].
+  const new({required this.selected, required super.child, super.key});
+
+  /// Shown selected.
+  final bool selected;
+
+  /// What a [SelectedPreview] above [context] asks, if there is one.
+  static bool? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SelectedPreview>()?.selected;
+
+  @override
+  bool updateShouldNotify(SelectedPreview oldWidget) =>
+      selected != oldWidget.selected;
+}
+
+/// Follows the selection: 0 at rest, 1 selected, in between while it
+/// changes, for the colors.
+class SelectionColors extends StatelessWidget {
+  /// Builds what [builder] gives for the selection [selected].
+  const new({required this.selected, required this.builder, super.key});
+
+  /// Selected now.
+  final bool selected;
+
+  /// Builds the look for `t`, from 0 (at rest) to 1 (selected).
+  final Widget Function(BuildContext context, double t) builder;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: selected ? 1 : 0),
+    duration: ScreenOneMotion.color,
+    curve: ScreenOneMotion.ease,
+    builder: (context, t, _) => builder(context, t),
+  );
+}
+
+/// Steps forward when selected.
+class Grows extends StatelessWidget {
+  /// Grows [child] to [scale] while [selected].
+  const new({
+    required this.selected,
+    required this.scale,
+    required this.child,
+    super.key,
+  });
+
+  /// Selected now.
+  final bool selected;
+
+  /// Its size, selected, against its size at rest.
+  final double scale;
+
+  /// What grows.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedScale(
+    scale: selected ? scale : 1,
+    duration: ScreenOneMotion.grow,
+    curve: ScreenOneMotion.curve,
+    child: child,
+  );
+}

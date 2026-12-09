@@ -1,0 +1,138 @@
+import 'dart:math';
+
+import 'package:flutter/animation.dart';
+import 'package:flutter/painting.dart';
+import 'package:screen_one_design_system/src/colors.dart';
+
+/// Margins and spaces of the component board (`CompFormes.dc.html`), in
+/// board units.
+abstract final class ScreenOneSpace {
+  /// Left and right margin of the home screen, the catalog, the search and
+  /// the settings.
+  static const screenMargin = 120.0;
+
+  /// Left and right margin of the player and of live TV.
+  static const playerMargin = 96.0;
+
+  /// Nothing important closer to the top or the bottom of the screen.
+  static const safeEdge = 54.0;
+
+  /// Between the title of a row and its pictures: once the selected picture
+  /// has grown, 12 units at least stay free under the title.
+  static const rowTitleGap = 38.0;
+
+  /// The same, in the search.
+  static const searchRowTitleGap = 34.0;
+}
+
+/// Radii of the component board. Buttons, the menu and notifications are
+/// round at their ends: their radius is half their height.
+abstract final class ScreenOneRadius {
+  /// The main button, the rows of a list.
+  static const button = 18.0;
+
+  /// Channel logos, choices in a panel, keys of the parental code.
+  static const choice = 16.0;
+
+  /// Keys of the on-screen keyboard.
+  static const key = 14.0;
+
+  /// Thumbnails.
+  static const thumbnail = 12.0;
+
+  /// Posters.
+  static const poster = 10.0;
+}
+
+/// Movement of the component board.
+abstract final class ScreenOneMotion {
+  /// The curve of everything that moves or grows: `cubic-bezier(.2, .8, .2,
+  /// 1)`, fast at first, then gentle.
+  static const curve = Cubic(0.2, 0.8, 0.2, 1);
+
+  /// The curve of colors and fades: CSS `ease`.
+  static const Curve ease = Curves.ease;
+
+  /// The selection stepping forward (320 to 620 ms on the board: the
+  /// shortest, for buttons and keys).
+  static const grow = Duration(milliseconds: 320);
+
+  /// A color changing with the selection (160 to 240 ms).
+  static const color = Duration(milliseconds: 200);
+}
+
+/// How much the selection steps forward: ×1.05 to ×1.10 on the board.
+abstract final class ScreenOneScale {
+  /// Buttons in glass and discreet buttons.
+  static const button = 1.05;
+
+  /// The main button, keys and digits.
+  static const mainButton = 1.06;
+
+  /// A round button of the player, which widens.
+  static const playerButton = 1.08;
+
+  /// A round button of a title's page.
+  static const roundButton = 1.10;
+}
+
+/// Shadows of the component board, converted from their CSS values.
+abstract final class ScreenOneShadows {
+  /// Under what is selected.
+  static final List<BoxShadow> selection = [
+    css(const Color(0x80000000), y: 16, blur: 36),
+  ];
+
+  /// Under a round button that is selected.
+  static final List<BoxShadow> roundSelection = [
+    css(const Color(0x80000000), y: 18, blur: 40),
+  ];
+
+  /// Under the main button, at rest.
+  static final List<BoxShadow> mainButton = [
+    css(const Color(0x66000000), y: 10, blur: 28),
+  ];
+
+  /// Under the main button, selected: a golden glow, and a shadow.
+  static final List<BoxShadow> mainButtonSelected = [
+    css(ScreenOneColors.champagne.withValues(alpha: 0.3), y: 26, blur: 56),
+    css(const Color(0x73000000), y: 12, blur: 24),
+  ];
+
+  /// Under the knob of a switch.
+  static final List<BoxShadow> knob = [
+    css(const Color(0x59000000), y: 2, blur: 6),
+  ];
+
+  /// [shadows] as they appear, [t] from 0 to 1. Nothing at 0, which would
+  /// still cost its blur.
+  static List<BoxShadow>? fadeIn(List<BoxShadow> shadows, double t) =>
+      t <= 0 ? null : lerp(const [], shadows, t);
+
+  /// From the shadows [a] to the shadows [b], [t] from 0 to 1, as CSS goes
+  /// from one to the other: a shadow that one of them lacks comes from
+  /// nothing, or goes to nothing.
+  static List<BoxShadow> lerp(List<BoxShadow> a, List<BoxShadow> b, double t) {
+    if (t <= 0) return a;
+    if (t >= 1) return b;
+    BoxShadow at(List<BoxShadow> list, List<BoxShadow> other, int index) =>
+        index < list.length
+        ? list[index]
+        : BoxShadow(color: other[index].color.withAlpha(0));
+    return [
+      for (var index = 0; index < max(a.length, b.length); index++)
+        BoxShadow.lerp(at(a, b, index), at(b, a, index), t)!,
+    ];
+  }
+
+  /// A CSS shadow: its blur is twice the standard deviation of the gaussian,
+  /// where Flutter's [BoxShadow.blurRadius] has its own scale.
+  static BoxShadow css(Color color, {required double y, required double blur}) {
+    final sigma = blur / 2;
+    return BoxShadow(
+      color: color,
+      offset: Offset(0, y),
+      blurRadius: sigma <= 0.5 ? 0 : (sigma - 0.5) / 0.57735,
+    );
+  }
+}
