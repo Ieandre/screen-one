@@ -72,33 +72,40 @@ class CheckLine extends StatelessWidget {
         decoration: const BoxDecoration(
           border: Border(bottom: BorderSide(color: _rule)),
         ),
-        child: Row(
-          spacing: _gap,
-          children: [
-            SizedBox(
-              width: _mark,
-              child: Center(child: mark),
-            ),
-            Flexible(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: ScreenOneFirstLaunchText.checkTitle,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            spacing: _gap,
+            children: [
+              SizedBox(
+                width: _mark,
+                child: Center(child: mark),
               ),
-            ),
-            Expanded(
-              child: detail == null
-                  ? const SizedBox.shrink()
-                  : Text(
-                      detail,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.right,
-                      style: ScreenOneFirstLaunchText.checkDetail,
-                    ),
-            ),
-          ],
+              // The title as long as it is, up to most of the line; what was
+              // found takes the rest, against the right edge.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: (constraints.maxWidth - _mark - 2 * _gap) * _title,
+                ),
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ScreenOneFirstLaunchText.checkTitle,
+                ),
+              ),
+              Expanded(
+                child: detail == null
+                    ? const SizedBox.shrink()
+                    : Text(
+                        detail,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.right,
+                        style: ScreenOneFirstLaunchText.checkDetail,
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -119,6 +126,8 @@ class CheckLine extends StatelessWidget {
         : dot;
   }
 
+  /// The share of the line the title may take at most.
+  static const _title = 0.6;
   static const _waiting = 0.2;
   static const _halfway = 0.6;
   static const _rule = Color(0x1AF5F5F7);

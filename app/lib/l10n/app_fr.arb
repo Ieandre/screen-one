@@ -64,7 +64,7 @@
   "checkServerDone": "Le serveur répond",
   "checkServerFailed": "Le serveur ne répond pas",
   "checkServerFailedDetail": "vérifiez l’adresse, ou réessayez plus tard",
-  "checkServerWrong": "Cette adresse n’est pas celle d’un serveur d’abonnement",
+  "checkServerWrong": "Ce n’est pas un serveur d’abonnement",
   "checkServerWrongDetail": "vérifiez l’adresse",
   "checkCredentials": "Identifiants",
   "checkCredentialsDone": "Identifiants acceptés",

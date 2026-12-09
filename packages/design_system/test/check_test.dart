@@ -66,6 +66,30 @@ void main() {
       );
     });
 
+    testWidgets('puts what was found against its right edge', (tester) async {
+      await show(
+        tester,
+        const SizedBox(
+          width: 1100,
+          child: CheckLine(
+            'Le serveur répond',
+            state: CheckLineState.done,
+            detail: 'tv.example.net:8080',
+          ),
+        ),
+      );
+
+      expect(
+        tester.getTopRight(find.text('tv.example.net:8080')).dx,
+        tester.getTopRight(find.byType(CheckLine)).dx,
+      );
+      // The title, whole, from its start.
+      expect(
+        tester.getSize(find.text('Le serveur répond')).width,
+        lessThan(1100 * 0.6),
+      );
+    });
+
     testWidgets('failed, has a cross', (tester) async {
       await show(
         tester,

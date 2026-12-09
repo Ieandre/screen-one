@@ -268,7 +268,7 @@
   "@checkServerFailedDetail": {
     "description": "Check line, on the right: what to do when the server does not answer."
   },
-  "checkServerWrong": "This address is not a subscription server",
+  "checkServerWrong": "Not a subscription server",
   "@checkServerWrong": {
     "description": "Check line: the server answered something else than a subscription."
   },
