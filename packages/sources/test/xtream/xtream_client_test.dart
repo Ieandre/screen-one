@@ -559,6 +559,24 @@ void main() {
       expect(xtream.liveUrl(101).host, 'backup.example.org');
     });
 
+    test('of the TV guide, on each server, last that answered first', () async {
+      network.answer = (request) => request.uri.host == _main.host
+          ? noAnswer(request)
+          : jsonAnswer(_accountJson());
+      final xtream = client(servers: [_main, _backup]);
+
+      await xtream.account();
+
+      expect(xtream.guideUrls, [
+        Uri.parse(
+          'https://backup.example.org/xmltv.php?username=alice&password=s3cret',
+        ),
+        Uri.parse(
+          'http://tv.example.net:8080/xmltv.php?username=alice&password=s3cret',
+        ),
+      ]);
+    });
+
     test('with credentials encoded in the path', () {
       final xtream = XtreamClient(
         source: XtreamSource(

@@ -143,6 +143,16 @@ final class XtreamClient {
     '${movie.streamId}.${movie.containerExtension ?? 'mp4'}',
   );
 
+  /// Addresses of the provider's TV guide (XMLTV), one per server, starting
+  /// with the last one that answered. To read with an XmltvClient.
+  List<Uri> get guideUrls {
+    final servers = _source.servers;
+    return [
+      for (var i = 0; i < servers.length; i++)
+        _fileUrl(servers[(_serverIndex + i) % servers.length], 'xmltv.php'),
+    ];
+  }
+
   /// Closes the network connections. The client cannot be used afterwards.
   void close() => _dio.close(force: true);
 
@@ -159,8 +169,16 @@ final class XtreamClient {
     );
   }
 
-  Uri _apiUrl(Uri server, Map<String, String> query) => server.replace(
-    pathSegments: [...server.pathSegments, 'player_api.php'],
+  Uri _apiUrl(Uri server, Map<String, String> query) =>
+      _fileUrl(server, 'player_api.php', query);
+
+  /// [file] on [server], with the credentials in the query.
+  Uri _fileUrl(
+    Uri server,
+    String file, [
+    Map<String, String> query = const {},
+  ]) => server.replace(
+    pathSegments: [...server.pathSegments, file],
     queryParameters: {
       'username': _source.username,
       'password': _source.password,
