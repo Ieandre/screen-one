@@ -489,6 +489,185 @@ Future<void> main() async {
       ],
     ),
   );
+  await goldenTest(
+    'the setting rows',
+    fileName: 'setting_rows',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'at rest, selected, switch, padlock, deletion',
+          child: const SizedBox(
+            width: 820,
+            child: Column(
+              spacing: 8,
+              children: [
+                SettingRow(
+                  label: 'Qualité',
+                  value: 'La meilleure possible',
+                  onPressed: _none,
+                ),
+                _Selected(
+                  SettingRow(
+                    label: 'Sous-titres',
+                    value: 'Si l’audio n’est pas en français',
+                    onPressed: _none,
+                  ),
+                ),
+                SettingRow(
+                  label: 'Épisode suivant automatique',
+                  end: SettingEnd.switchOn,
+                  onPressed: _none,
+                ),
+                SettingRow(
+                  label: 'Contenus pour adultes',
+                  value: 'Masqués',
+                  end: SettingEnd.lock,
+                  onPressed: _none,
+                ),
+                SettingRow(
+                  label: 'Supprimer l’abonnement',
+                  end: SettingEnd.none,
+                  danger: true,
+                  onPressed: _none,
+                ),
+                _Selected(
+                  SettingRow(
+                    label: 'Fréquence de l’écran',
+                    end: SettingEnd.switchOff,
+                    onPressed: _none,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  await goldenTest(
+    'the side panel',
+    fileName: 'side_panel',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'open, « Chaque nuit » in use, « À chaque démarrage » selected',
+          child: const SizedBox(
+            width: 900,
+            height: 560,
+            child: Stack(
+              children: [
+                Positioned.fill(child: _OnPicture(SizedBox.shrink())),
+                SidePanel(
+                  open: true,
+                  title: 'Mise à jour de la liste',
+                  choices: [
+                    PanelChoice(
+                      label: 'Chaque nuit',
+                      current: true,
+                      onPressed: _none,
+                    ),
+                    _Selected(
+                      PanelChoice(
+                        label: 'À chaque démarrage',
+                        onPressed: _none,
+                      ),
+                    ),
+                    PanelChoice(
+                      label: 'Seulement à la demande',
+                      onPressed: _none,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  await goldenTest(
+    'the playback bar and the progress lines',
+    fileName: 'playback',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'at rest',
+          child: const _OnPicture(
+            SizedBox(
+              width: 824,
+              child: PlaybackBar(
+                played: 0.4,
+                buffered: 0.52,
+                elapsed: '28:12',
+                remaining: '−40:48',
+              ),
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'selected, moving one minute ahead',
+          child: const _OnPicture(
+            SizedBox(
+              width: 824,
+              child: PlaybackBar(
+                played: 0.4,
+                buffered: 0.52,
+                elapsed: '28:12',
+                remaining: '−40:48',
+                selected: true,
+                aim: '29:12',
+                jump: '+1 min',
+              ),
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'progress lines: to resume, to a new attempt',
+          child: const SizedBox(
+            width: 260,
+            child: Column(
+              spacing: 30,
+              children: [ProgressLine(0.41), ProgressLine.thin(0.63)],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  await goldenTest(
+    'the messages',
+    fileName: 'messages',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      children: [
+        GoldenTestScenario(
+          name: 'notification',
+          child: const _OnPicture(
+            NotificationToast('Liste mise à jour', visible: true),
+          ),
+        ),
+        GoldenTestScenario(name: 'menu above', child: const UpHint('Menu')),
+        GoldenTestScenario(
+          name: 'loading',
+          // Still, for the picture: it turns in the app.
+          child: const TickerMode(
+            enabled: false,
+            child: LoadingRing(label: 'Connexion'),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'search field',
+          child: const SearchField('dune'),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

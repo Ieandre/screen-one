@@ -10,11 +10,14 @@ import 'package:screen_one_design_system/src/text.dart';
 /// A switch, on (champagne) or off (`CompBoutons.dc.html`). It is not
 /// selected itself: the row of a setting that holds it is.
 class ToggleSwitch extends StatelessWidget {
-  /// A switch, [on] or off.
-  const new({required this.on, super.key});
+  /// A switch, [on] or off; [onSelection], on a selected row.
+  const new({required this.on, this.onSelection = false, super.key});
 
   /// On.
   final bool on;
+
+  /// On a selected row, white: off, it is darker.
+  final bool onSelection;
 
   static const _width = 64.0;
   static const _height = 36.0;
@@ -35,7 +38,11 @@ class ToggleSwitch extends StatelessWidget {
         duration: ScreenOneMotion.color,
         curve: ScreenOneMotion.ease,
         decoration: BoxDecoration(
-          color: on ? ScreenOneColors.champagne : _off,
+          color: on
+              ? ScreenOneColors.champagne
+              : onSelection
+              ? ScreenOneColors.switchOffOnSelection
+              : _off,
           borderRadius: BorderRadius.circular(_height / 2),
         ),
         child: AnimatedAlign(
