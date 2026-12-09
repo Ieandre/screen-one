@@ -63,6 +63,22 @@ void main() {
     });
   });
 
+  group('GuideChannel and GuideProgram', () {
+    test('have sensible defaults', () {
+      final program = GuideProgram(
+        channelId: 'TF1.fr',
+        start: DateTime.utc(2026, 12, 9, 20),
+        title: 'News',
+      );
+
+      expect(const GuideChannel(id: 'TF1.fr').names, isEmpty);
+      expect(program.end, isNull);
+      expect(program.categories, isEmpty);
+      expect(program.isNew, isFalse);
+      expect(<GuideItem>[program], isNotEmpty);
+    });
+  });
+
   group('SourceFailure', () {
     test('expected failures are exceptions that can be told apart', () {
       const failure = SourceFailure.subscriptionExpired();
