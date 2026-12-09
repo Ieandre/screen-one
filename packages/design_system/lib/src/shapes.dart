@@ -108,6 +108,12 @@ abstract final class ScreenOneMotion {
 
   /// A turn of the loading ring.
   static const spin = Duration(milliseconds: 900);
+
+  /// A breath of the dot that waits for the phone: out, then in.
+  static const breathe = Duration(milliseconds: 1600);
+
+  /// What the phone sent, coming into its line.
+  static const received = Duration(milliseconds: 450);
 }
 
 /// How much the selection steps forward: ×1.05 to ×1.10 on the board.
@@ -144,6 +150,11 @@ abstract final class ScreenOneShadows {
   /// Under a round button that is selected.
   static final List<BoxShadow> roundSelection = [
     css(const Color(0x80000000), y: 18, blur: 40),
+  ];
+
+  /// Under the white plate of the QR code.
+  static final List<BoxShadow> qrPlate = [
+    css(const Color(0x80000000), y: 30, blur: 80),
   ];
 
   /// Under the main button, at rest.

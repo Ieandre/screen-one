@@ -663,6 +663,71 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'the phone pairing',
+    fileName: 'pairing',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      children: [
+        GoldenTestScenario(
+          name: 'QR code',
+          child: const QrPlate(
+            'http://192.168.1.23:8642/?code=4821',
+            semanticLabel: 'QR code du formulaire',
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'where the phone is',
+          // Still, for the picture: the dot breathes in the app.
+          child: const TickerMode(
+            enabled: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 24,
+              children: [
+                PhoneStatus(
+                  'En attente du téléphone',
+                  connected: false,
+                  done: false,
+                ),
+                PhoneStatus('Téléphone connecté', connected: true, done: false),
+                PhoneStatus('Reçu', connected: true, done: true),
+              ],
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'received',
+          child: const SizedBox(
+            width: 680,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ReceivedLine(
+                  'Adresse du serveur',
+                  value: 'http://tv.example.net:8080',
+                ),
+                ReceivedLine('Nom d’utilisateur', value: 'salon'),
+                ReceivedLine('Mot de passe'),
+              ],
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'privacy note',
+          child: const SizedBox(
+            width: 680,
+            child: PrivacyNote(
+              'Vos identifiants passent par votre Wi-Fi, '
+              'jamais par un serveur.',
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}
