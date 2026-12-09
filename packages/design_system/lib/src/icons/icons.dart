@@ -49,6 +49,12 @@ abstract final class ScreenOneIcons {
     roundJoins: true,
   );
 
+  /// The star of a rating.
+  static const star = IconShape.filled(
+    'M12 2.6l2.83 5.94 6.52.78-4.81 4.47 1.25 6.45L12 17.07l-5.79 3.17 '
+    '1.25-6.45-4.81-4.47 6.52-.78z',
+  );
+
   /// Search.
   static const search = IconShape.stroked(
     'M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM20.5 20.5l-4.6-4.6',
@@ -69,8 +75,8 @@ abstract final class ScreenOneIcons {
 
 /// An icon, in the color of the text around it, as SVG's `currentColor`.
 class ScreenOneIcon extends StatelessWidget {
-  /// Draws [shape], [size] board units wide and high.
-  const new(this.shape, {this.size = 30, super.key});
+  /// Draws [shape], [size] board units wide and high, in [color] if given.
+  const new(this.shape, {this.size = 30, this.color, super.key});
 
   /// What is drawn.
   final IconShape shape;
@@ -78,9 +84,12 @@ class ScreenOneIcon extends StatelessWidget {
   /// Width and height.
   final double size;
 
+  /// Its color, if not that of the text around it.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
-    final color = DefaultTextStyle.of(context).style.color;
+    final color = this.color ?? DefaultTextStyle.of(context).style.color;
     return ExcludeSemantics(
       child: CustomPaint(
         size: Size.square(size),

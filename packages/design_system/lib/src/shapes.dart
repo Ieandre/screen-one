@@ -42,6 +42,12 @@ abstract final class ScreenOneRadius {
 
   /// Posters.
   static const poster = 10.0;
+
+  /// The card under a channel's logo.
+  static const logoCard = 18.0;
+
+  /// Version badges.
+  static const badge = 6.0;
 }
 
 /// Movement of the component board.
@@ -59,6 +65,21 @@ abstract final class ScreenOneMotion {
 
   /// A color changing with the selection (160 to 240 ms).
   static const color = Duration(milliseconds: 200);
+
+  /// A poster or a thumbnail that steps forward, and lights up.
+  static const lift = Duration(milliseconds: 380);
+
+  /// What appears or fades away: the title under a poster.
+  static const fade = Duration(milliseconds: 300);
+
+  /// The glint that crosses a selected picture, once, after [glintDelay].
+  static const glint = Duration(milliseconds: 1500);
+
+  /// The wait before the glint, while the picture steps forward.
+  static const glintDelay = Duration(milliseconds: 160);
+
+  /// The pace of the glint: fast, then slowing down.
+  static const glintCurve = Cubic(0.2, 0.7, 0.2, 1);
 }
 
 /// How much the selection steps forward: ×1.05 to ×1.10 on the board.
@@ -74,6 +95,15 @@ abstract final class ScreenOneScale {
 
   /// A round button of a title's page.
   static const roundButton = 1.10;
+
+  /// A poster, selected.
+  static const poster = 1.09;
+
+  /// An episode's thumbnail, selected.
+  static const thumbnail = 1.06;
+
+  /// An avatar, selected.
+  static const avatar = 1.06;
 }
 
 /// Shadows of the component board, converted from their CSS values.
@@ -97,6 +127,37 @@ abstract final class ScreenOneShadows {
   static final List<BoxShadow> mainButtonSelected = [
     css(ScreenOneColors.champagne.withValues(alpha: 0.3), y: 26, blur: 56),
     css(const Color(0x73000000), y: 12, blur: 24),
+  ];
+
+  /// Under a poster or a thumbnail, at rest.
+  static final List<BoxShadow> picture = [
+    css(const Color(0x59000000), y: 10, blur: 26),
+  ];
+
+  /// Under a selected poster.
+  static final List<BoxShadow> posterSelected = [
+    css(const Color(0x9E000000), y: 40, blur: 70),
+    css(const Color(0x66000000), y: 12, blur: 24),
+  ];
+
+  /// Under a selected thumbnail.
+  static final List<BoxShadow> thumbnailSelected = [
+    css(const Color(0x9E000000), y: 30, blur: 60),
+  ];
+
+  /// Under the card of a channel's logo.
+  static final List<BoxShadow> logoCard = [
+    css(const Color(0x73000000), y: 18, blur: 40),
+  ];
+
+  /// Under an avatar, at rest.
+  static final List<BoxShadow> avatar = [
+    css(const Color(0x66000000), y: 14, blur: 34),
+  ];
+
+  /// Under a selected avatar.
+  static final List<BoxShadow> avatarSelected = [
+    css(const Color(0x8C000000), y: 24, blur: 50),
   ];
 
   /// Under the knob of a switch.

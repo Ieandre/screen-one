@@ -172,6 +172,158 @@ abstract final class ScreenOneText {
   );
 }
 
+/// Text of the pictures (`CompAffiches.dc.html`): posters, thumbnails,
+/// channels, avatars, badges and ratings.
+abstract final class ScreenOnePictureText {
+  static const _package = 'screen_one_design_system';
+
+  /// The title under the selected poster.
+  static const posterTitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 21,
+    height: 26 / 21,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The year under the selected poster, after its rating: « · 2008 ».
+  static const posterDetail = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 19,
+    height: 24 / 19,
+    color: ScreenOneColors.textSecondary,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Above the title of an episode: « Épisode 2 · En cours ».
+  static const thumbnailLabel = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 18,
+    height: 22 / 18,
+    color: ScreenOneColors.textHint,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The title of an episode: « Le Cadeau des Hommes ».
+  static const thumbnailTitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 23,
+    height: 30 / 23,
+    color: ScreenOneColors.textBody,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The name of a channel without a logo: « Paris Première ».
+  static const channelName = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 30,
+    height: 36 / 30,
+    letterSpacing: 30 * -0.01,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The name of a channel without a logo, when it is long.
+  static const channelNameLong = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 22,
+    height: 28 / 22,
+    letterSpacing: 22 * -0.01,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The initial on an avatar 124 units wide: it grows with the avatar.
+  static const initial = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w500,
+    fontSize: 56,
+    height: 1,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The name under an avatar: « Camille ».
+  static const profileName = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 23,
+    height: 28 / 23,
+    color: ScreenOneColors.textSecondary,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The name under the selected avatar.
+  static const profileNameSelected = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 23,
+    height: 28 / 23,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Under the name of a child's profile: « Enfant, jusqu'à 10 ans ».
+  static const profileDetail = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 17,
+    height: 22 / 17,
+    color: ScreenOneColors.textHint,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// A version badge: « 4K », « VOSTFR ».
+  static const badge = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 17,
+    height: 21 / 17,
+    letterSpacing: 17 * 0.04,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The rating of a title: « 8,0 ».
+  static const rating = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 28,
+    height: 32 / 28,
+    letterSpacing: 28 * -0.01,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// After the rating: « sur 10 · 5 903 votes ».
+  static const ratingDetail = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 20,
+    height: 26 / 20,
+    color: ScreenOneColors.textSecondary,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+}
+
 /// The families of the three fonts, as `pubspec.yaml` declares them.
 abstract final class ScreenOneFonts {
   /// Inter Tight, for titles.

@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
+import 'helpers.dart';
+
 /// Reference images of the component board, state by state: made and
 /// compared under Linux only, in the CI (`flutter_test_config.dart`).
 Future<void> main() async {
@@ -309,9 +311,207 @@ Future<void> main() async {
       ],
     ),
   );
+  await goldenTest(
+    'the posters',
+    fileName: 'posters',
+    builder: () => GoldenTestGroup(
+      columns: 4,
+      children: [
+        GoldenTestScenario(
+          name: 'at rest',
+          child: const _Room(
+            Poster(title: 'Heat', image: _poster, onPressed: _none),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'selected',
+          child: const _Room(
+            _Selected(
+              Poster(
+                title: 'The Dark Knight : Le Chevalier noir',
+                image: _poster,
+                rating: '8,5',
+                detail: '2008',
+                onPressed: _none,
+              ),
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'in another row',
+          child: const _Room(
+            Poster(
+              title: 'Heat',
+              image: _poster,
+              dimmed: true,
+              onPressed: _none,
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'selected, light effects',
+          child: const Effects(
+            level: EffectsLevel.light,
+            child: _Room(
+              _Selected(
+                Poster(
+                  title: 'Heat',
+                  image: _poster,
+                  detail: '1995',
+                  onPressed: _none,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  await goldenTest(
+    'the episode thumbnails',
+    fileName: 'thumbnails',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      children: [
+        GoldenTestScenario(
+          name: 'watched, at rest',
+          child: const _Room(
+            EpisodeThumbnail(
+              label: 'Épisode 1 · Vu',
+              title: 'Marnûkh',
+              image: _still,
+              progress: 1,
+              onPressed: _none,
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'started, selected',
+          child: const _Room(
+            _Selected(
+              EpisodeThumbnail(
+                label: 'Épisode 2 · En cours',
+                title: 'Le Cadeau des Hommes',
+                image: _still,
+                progress: 0.41,
+                onPressed: _none,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  await goldenTest(
+    'the channels, the badges and the rating',
+    fileName: 'channels_badges',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      children: [
+        GoldenTestScenario(
+          name: 'a logo',
+          child: const ChannelLogo(name: 'TF1', logo: _logo),
+        ),
+        GoldenTestScenario(
+          name: 'no logo: the name',
+          child: const ChannelLogo(name: 'Paris Première'),
+        ),
+        GoldenTestScenario(
+          name: 'version badges',
+          child: const VersionBadges([
+            '4K',
+            'HDR',
+            'VF',
+            'MULTI',
+            'VOSTFR',
+            '720p',
+          ]),
+        ),
+        GoldenTestScenario(
+          name: 'a rating',
+          child: const RatingLine(score: '8,0', detail: 'sur 10 · 5 903 votes'),
+        ),
+      ],
+    ),
+  );
+
+  await goldenTest(
+    'the avatars',
+    fileName: 'avatars',
+    builder: () => GoldenTestGroup(
+      columns: 5,
+      children: [
+        GoldenTestScenario(
+          name: 'at rest',
+          child: const Avatar(
+            name: 'Camille',
+            color: AvatarColor.gold,
+            onPressed: _none,
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'selected',
+          child: const _Selected(
+            Avatar(name: 'Sam', color: AvatarColor.blue, onPressed: _none),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'a child',
+          child: const Avatar(
+            name: 'Léo',
+            color: AvatarColor.teal,
+            detail: 'Enfant, jusqu’à 10 ans',
+            onPressed: _none,
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'add',
+          child: const Avatar.add(label: 'Ajouter', onPressed: _none),
+        ),
+        GoldenTestScenario(
+          name: 'add, selected',
+          child: const _Selected(
+            Avatar.add(label: 'Ajouter', onPressed: _none),
+          ),
+        ),
+        for (final color in AvatarColor.values)
+          GoldenTestScenario(
+            name: color.name,
+            child: Avatar(
+              name: color.name,
+              color: color,
+              diameter: 80,
+              onPressed: _none,
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 void _none() {}
+
+/// Pictures made on the spot (`helpers.dart`): a poster, an episode's still,
+/// a logo.
+const _poster = TestPicture();
+const _still = TestPicture(width: 768, height: 432);
+const _logo = TestPicture(width: 314, height: 114);
+
+/// Room around a picture for what shows when it is selected: it grows, and
+/// a poster shows its title under it.
+class _Room extends StatelessWidget {
+  const new(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 30, 70, 110),
+    child: child,
+  );
+}
 
 /// Shown selected, whatever the focus.
 class _Selected extends StatelessWidget {
