@@ -74,4 +74,40 @@ abstract final class ScreenOneColors {
 
   /// Small labels and hints: 50 %.
   static const textHint = Color(0x80F5F5F7);
+
+  /// The thin edge inside a poster or a thumbnail, at rest: white, 6 %.
+  static const edge = Color(0x0FFFFFFF);
+
+  /// The edge of a poster or a thumbnail, selected: white, 22 %.
+  static const edgeSelected = Color(0x38FFFFFF);
+
+  /// The glint that crosses a picture, once, as it is selected: white, 24 %.
+  static const glint = Color(0x3DFFFFFF);
+
+  /// The dark card under a channel's logo: 82 %.
+  static const logoCard = Color(0xD1141418);
+
+  /// What is left to watch, on a progress bar: white, 28 %.
+  static const progressTrack = Color(0x47FFFFFF);
+
+  /// The edge of a version badge: « 4K », « VF ».
+  static const badgeEdge = Color(0x73F5F5F7);
+
+  /// The light on top of an avatar: white, 28 %.
+  static const avatarLight = Color(0x47FFFFFF);
+
+  /// The avatar that adds a profile, at rest: its fill.
+  static const addProfile = Color(0x0AF5F5F7);
+
+  /// The avatar that adds a profile, selected: its fill.
+  static const addProfileSelected = Color(0x24F5F5F7);
+
+  /// The edge of the avatar that adds a profile, at rest.
+  static const addProfileEdge = Color(0x38F5F5F7);
+
+  /// The edge of the avatar that adds a profile, selected.
+  static const addProfileEdgeSelected = Color(0xE6F5F5F7);
+
+  /// The sign of the avatar that adds a profile: « + ».
+  static const addProfileSign = Color(0xCCF5F5F7);
 }

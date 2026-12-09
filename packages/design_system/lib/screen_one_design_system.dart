@@ -8,6 +8,8 @@ library;
 
 import 'package:screen_one_design_system/src/design_canvas.dart';
 
+export 'src/avatars.dart';
+export 'src/badges.dart';
 export 'src/buttons.dart';
 export 'src/colors.dart';
 export 'src/controls.dart';
@@ -17,6 +19,7 @@ export 'src/glass.dart';
 export 'src/icons/icons.dart';
 export 'src/keys.dart';
 export 'src/licenses.dart';
+export 'src/pictures.dart' show ChannelLogo, EpisodeThumbnail, Poster;
 export 'src/selectable.dart' show Selectable, SelectedPreview;
 export 'src/shapes.dart';
 export 'src/text.dart';
