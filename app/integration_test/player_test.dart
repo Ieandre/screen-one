@@ -187,7 +187,12 @@ void main() {
     await player.open(MediaRequest(_hourLong));
     await playing();
     report('zapped to the film');
-    expect(player.state.duration, isNotNull);
+    // The duration may come a moment after the picture.
+    final film = await until(
+      (state) => state.duration != null,
+      timeout: const Duration(seconds: 10),
+    );
+    expect(film.duration, isNotNull);
 
     await player.stop();
     expect(player.state, const PlaybackState());
