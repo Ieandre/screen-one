@@ -14,6 +14,15 @@ enum CatalogKind {
   series,
 }
 
+/// A live channel, a movie or a series of the provider's catalog.
+sealed class CatalogEntry {
+  /// The name, as the provider writes it.
+  String get name;
+
+  /// The provider's category, if any.
+  String? get categoryId;
+}
+
 /// A category of the provider's catalog, as the provider names it.
 @freezed
 abstract class CatalogCategory with _$CatalogCategory {
@@ -27,7 +36,7 @@ abstract class CatalogCategory with _$CatalogCategory {
 
 /// A live channel, as the provider lists it, before sorting.
 @freezed
-abstract class LiveEntry with _$LiveEntry {
+abstract class LiveEntry with _$LiveEntry implements CatalogEntry {
   /// Creates a live channel entry.
   const factory({
     required int streamId,
@@ -49,7 +58,7 @@ abstract class LiveEntry with _$LiveEntry {
 
 /// A movie, as the provider lists it.
 @freezed
-abstract class MovieEntry with _$MovieEntry {
+abstract class MovieEntry with _$MovieEntry implements CatalogEntry {
   /// Creates a movie entry.
   const factory({
     required int streamId,
@@ -68,7 +77,7 @@ abstract class MovieEntry with _$MovieEntry {
 
 /// A series, as the provider lists it. Seasons and episodes come separately.
 @freezed
-abstract class SeriesEntry with _$SeriesEntry {
+abstract class SeriesEntry with _$SeriesEntry implements CatalogEntry {
   /// Creates a series entry.
   const factory({
     required int seriesId,
