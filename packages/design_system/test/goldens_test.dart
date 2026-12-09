@@ -557,31 +557,26 @@ Future<void> main() async {
           child: const SizedBox(
             width: 900,
             height: 560,
-            child: Stack(
-              children: [
-                Positioned.fill(child: _OnPicture(SizedBox.shrink())),
-                SidePanel(
-                  open: true,
-                  title: 'Mise à jour de la liste',
-                  choices: [
-                    PanelChoice(
-                      label: 'Chaque nuit',
-                      current: true,
-                      onPressed: _none,
-                    ),
-                    _Selected(
-                      PanelChoice(
-                        label: 'À chaque démarrage',
-                        onPressed: _none,
-                      ),
-                    ),
-                    PanelChoice(
-                      label: 'Seulement à la demande',
-                      onPressed: _none,
-                    ),
-                  ],
-                ),
-              ],
+            child: GlassBackdrop(
+              background: DecoratedBox(decoration: _picture),
+              child: SidePanel(
+                open: true,
+                title: 'Mise à jour de la liste',
+                choices: [
+                  PanelChoice(
+                    label: 'Chaque nuit',
+                    current: true,
+                    onPressed: _none,
+                  ),
+                  _Selected(
+                    PanelChoice(label: 'À chaque démarrage', onPressed: _none),
+                  ),
+                  PanelChoice(
+                    label: 'Seulement à la demande',
+                    onPressed: _none,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -710,19 +705,24 @@ class _OnPicture extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(40, 30, 40, 70),
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        colors: [
-          Color(0xFF1F3B5C),
-          Color(0xFFD9822B),
-          Color(0xFFF2E1C2),
-          Color(0xFF2E1A12),
-        ],
-        stops: [0, 0.35, 0.55, 1],
-      ),
+  Widget build(BuildContext context) => GlassBackdrop(
+    background: const DecoratedBox(decoration: _picture),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(40, 30, 40, 70),
+      child: child,
     ),
-    child: child,
   );
 }
+
+/// What lies behind the glass: bands of color, as a picture's.
+const _picture = BoxDecoration(
+  gradient: LinearGradient(
+    colors: [
+      Color(0xFF1F3B5C),
+      Color(0xFFD9822B),
+      Color(0xFFF2E1C2),
+      Color(0xFF2E1A12),
+    ],
+    stops: [0, 0.35, 0.55, 1],
+  ),
+);

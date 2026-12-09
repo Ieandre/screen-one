@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// Shows [child] as the app does: with the shortcuts of the remote, at the
-/// effects [level].
+/// effects [level], over the background its glass is frosted with.
 Future<void> show(
   WidgetTester tester,
   Widget child, {
@@ -17,7 +17,10 @@ Future<void> show(
     color: ScreenOneColors.background,
     builder: (context, _) => Effects(
       level: level,
-      child: Center(child: child),
+      child: GlassBackdrop(
+        background: const ColoredBox(color: ScreenOneColors.background),
+        child: Center(child: child),
+      ),
     ),
   ),
 );
