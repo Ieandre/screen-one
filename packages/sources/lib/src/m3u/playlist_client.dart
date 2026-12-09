@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:logging/logging.dart';
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_sources/src/http/link_secrets.dart';
 import 'package:screen_one_sources/src/http/requests.dart';
 import 'package:screen_one_sources/src/m3u/m3u_reader.dart';
 
@@ -36,16 +37,7 @@ final class PlaylistClient {
       throw ArgumentError('A playlist source needs at least one link.');
     }
     for (final link in [...source.playlists, ...source.guides]) {
-      redactor.addSecret(link.host);
-      link.userInfo.split(':').forEach(redactor.addSecret);
-      for (final values in link.queryParametersAll.values) {
-        values.forEach(redactor.addSecret);
-      }
-      // Tokens often sit in the folders of the path: `/<user>/<token>/…`.
-      // The file name is kept, and so are very short folders.
-      final folders = link.path.split('/').where((s) => s.isNotEmpty).toList();
-      if (folders.isNotEmpty) folders.removeLast();
-      folders.where((folder) => folder.length >= 3).forEach(redactor.addSecret);
+      addLinkSecrets(redactor, link);
     }
     _dio.options = _dio.options.copyWith(
       connectTimeout: connectTimeout,
