@@ -78,7 +78,12 @@ void main() {
 /// Returns the licenses found in a license [text]. `GPL-family` marks any
 /// GNU license, which is never allowed.
 Set<String> detectLicenses(String text) {
-  final t = text.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  final t = text
+      .toLowerCase()
+      .replaceAll(RegExp(r'\s+'), ' ')
+      // The MPL-2.0 names the GNU licenses as its "Secondary Licenses": that
+      // definition does not make it one.
+      .replaceAll(_mplSecondaryLicenses, '');
   final bsd = t.contains('redistribution and use in source and binary forms');
   final bsdThirdClause =
       t.contains('neither the name') || t.contains('names of its contributors');
@@ -97,6 +102,11 @@ Set<String> detectLicenses(String text) {
       'GPL-family',
   };
 }
+
+final _mplSecondaryLicenses = RegExp(
+  '"secondary license" means either the gnu general public license.*?'
+  'any later versions of those licenses',
+);
 
 String _directoryPath(Uri uri) {
   final path = Directory.fromUri(uri).absolute.path;

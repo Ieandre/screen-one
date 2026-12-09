@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_player/src/exo/exo_events.dart';
 import 'package:screen_one_player/src/media_player.dart';
@@ -55,6 +56,11 @@ final class ExoMediaPlayer implements MediaPlayer {
 
   @override
   Stream<Subtitles> get subtitles => _subtitles.stream;
+
+  /// Leaves the place transparent: the picture is drawn by Android, on its
+  /// own surface under the app.
+  @override
+  Widget view() => const SizedBox.expand();
 
   @override
   Future<void> open(MediaRequest request) async {

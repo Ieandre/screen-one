@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:screen_one_player/src/playback_state.dart';
 
 /// How a stream is packaged, when its address does not tell.
@@ -69,6 +70,11 @@ abstract interface class MediaPlayer {
 
   /// The subtitles to draw, each time they change.
   Stream<Subtitles> get subtitles;
+
+  /// The picture, to put at the bottom of the player's screen: it fills the
+  /// place it is given, and leaves transparent what lies around the
+  /// picture.
+  Widget view();
 
   /// Stops the current stream, if any, and plays [request].
   ///
