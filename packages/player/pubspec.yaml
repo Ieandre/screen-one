@@ -1,7 +1,8 @@
 name: screen_one_player
 description: >-
   Video player of Screen One, behind one interface: ExoPlayer (Media3) on
-  Android, through a Kotlin module of its own.
+  Android, through a Kotlin module of its own, and mpv on Windows, through
+  media_kit.
 publish_to: none
 
 environment:
@@ -13,6 +14,11 @@ dependencies:
   flutter:
     sdk: flutter
   freezed_annotation: ^3.1.0
+  media_kit: ^1.2.6
+  # On Windows only; its libmpv is replaced by a recent one when the app is
+  # built (app/windows/libmpv.cmake).
+  media_kit_libs_windows_video: ^1.0.11
+  media_kit_video: ^2.0.1
   screen_one_core: any
 
 dev_dependencies:

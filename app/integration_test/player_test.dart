@@ -1,12 +1,15 @@
-// Checks the player on an Android device, with public test videos: never
-// with a subscription, which allows one connection at a time and is the
-// project owner's to start (CLAUDE.md).
+// Checks the player of the system, ExoPlayer on Android and mpv on Windows,
+// with public test videos: never with a subscription, which allows one
+// connection at a time and is the project owner's to start (CLAUDE.md).
 //
-// On the box, from app/:
+// From app/, on the box, then on Windows (the CI runs it there):
 //   flutter test integration_test/player_test.dart -d <ip:port>
+//   flutter test integration_test/player_test.dart -d windows
 //
-// The timings it prints are measured in debug mode: they tell whether the
-// player works, not how fast the app is.
+// The timings it prints are measured in debug mode, and depend on the test
+// servers and the network: they tell whether the player works, not how fast
+// it is. Each request to the test servers may take several seconds, hence
+// the long waits.
 
 import 'dart:io';
 
@@ -39,14 +42,24 @@ final Uri _live = Uri.parse(
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  late ExoMediaPlayer player;
+  late MediaPlayer player;
   late Stopwatch clock;
 
   setUp(() async {
-    player = ExoMediaPlayer();
+    player = platformMediaPlayer();
     // Each switch of the screen's rate blanks some televisions for a second.
     await player.setFrameRateMatching(enabled: false);
     clock = Stopwatch()..start();
+    // Each step of the player, with its time: where a slow start loses it.
+    var last = '';
+    player.states.listen((state) {
+      final step =
+          '${state.phase.name}, picture ${state.hasPicture}, '
+          'playing ${state.isPlaying}';
+      if (step == last) return;
+      last = step;
+      debugPrint('  ${clock.elapsedMilliseconds} ms: $step');
+    });
   });
   tearDown(() => player.dispose());
 
@@ -54,7 +67,7 @@ void main() {
   /// [timeout].
   Future<PlaybackState> until(
     bool Function(PlaybackState state) wanted, {
-    Duration timeout = const Duration(seconds: 20),
+    Duration timeout = const Duration(seconds: 90),
   }) async {
     final state = wanted(player.state)
         ? player.state
@@ -73,9 +86,10 @@ void main() {
   void report(String step) =>
       debugPrint('$step: ${clock.elapsedMilliseconds} ms');
 
-  /// A picture on screen, transparent: the video shows through.
-  Future<void> show(WidgetTester tester) =>
-      tester.pumpWidget(const SizedBox.expand());
+  /// The picture of the player, on the whole screen.
+  Future<void> show(WidgetTester tester) => tester.pumpWidget(
+    Directionality(textDirection: TextDirection.ltr, child: player.view()),
+  );
 
   testWidgets('plays a film, then moves far into it', (tester) async {
     await show(tester);
@@ -136,9 +150,6 @@ void main() {
 
   testWidgets('shows the subtitles asked for', (tester) async {
     await show(tester);
-    final subtitles = player.subtitles.firstWhere(
-      (subtitles) => subtitles.lines.isNotEmpty,
-    );
 
     await player.open(
       MediaRequest(
@@ -149,7 +160,10 @@ void main() {
     );
     await playing();
 
-    final first = await subtitles.timeout(const Duration(seconds: 30));
+    // Listened to only now: a test that fails earlier leaves no wait behind.
+    final first = await player.subtitles
+        .firstWhere((subtitles) => subtitles.lines.isNotEmpty)
+        .timeout(const Duration(seconds: 90));
     report('subtitles');
     debugPrint('first subtitle: ${first.lines}');
     expect(
@@ -192,7 +206,7 @@ void main() {
       await player.open(MediaRequest(address, live: true));
       final state = await player.states
           .firstWhere((state) => state.phase == PlaybackPhase.failed)
-          .timeout(const Duration(seconds: 30));
+          .timeout(const Duration(seconds: 90));
       return state.failure;
     }
 

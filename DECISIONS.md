@@ -760,6 +760,12 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
 - **Lecteur** (choisi à l'étape 0, 2026-12-08) :
   - Android : **ExoPlayer** (`androidx.media3`). Licence Apache 2.0, entretenu par Google dans AndroidX, sans services Google, fonctionne en 32 bits. Il est intégré par un module natif maison dans `packages/player`.
   - Windows : **media_kit**.
+    - ✅ (2026-12-09, validé par le porteur du projet) **Moteur libmpv récent, à la place de celui fourni par media_kit.** Celui de `media_kit_libs_windows_video` date du 2023-09-24 et son dépôt de compilation est archivé depuis octobre 2024 : trop vieux pour lire des flux venus d'internet. L'appli embarque à la place la version LGPL de **mpv-winbuild** (zhongfly), compilée chaque jour : mpv sans ses parties GPL, FFmpeg sans `--enable-gpl` et sans partie « non libre ». L'ensemble est sous LGPL v3, compatible avec MPL-2.0 tant que la DLL reste séparée et remplaçable.
+    - Version fixée et vérifiée par son empreinte SHA-256 (`app/windows/libmpv.cmake`) ; on ne la change que volontairement, par une pull request. mpv-winbuild ne garde ses versions qu'environ un mois : l'archive retenue est copiée dans une « release » du dépôt `screen-one`, où la compilation la prend.
+    - Première version : `20261209-git-afd386480c`, en x86_64 de base (sans exiger AVX2). La DLL pèse 103 Mo : cela compte pour la version Windows, pas pour l'APK.
+    - L'appli parle à mpv directement, jamais par le `open` de media_kit : il écrit les adresses des flux, donc les identifiants, dans un fichier temporaire.
+    - À faire pour la sortie de la version Windows (étape 5) : livrer avec l'appli la licence et le code source de libmpv et de FFmpeg (ou une offre écrite), comme le demande la LGPL.
+    - À revoir avec la version Windows : la bibliothèque d'affichage ANGLE fournie par media_kit (2021 ; elle ne lit que les dessins de l'appli, pas les flux) et la vérification des certificats HTTPS, que mpv ne fait pas par défaut.
   - Mise en couches sur Android : l'activité dessine Flutter sur une surface transparente, au-dessus de la surface vidéo. Pas de « platform view ».
 - Aucune dépendance aux services Google : les Fire TV n'en ont pas.
 - ✅ (2026-12-09, validé par le porteur du projet) **Pas de Material** : depuis Flutter 3.50, les composants Material sont un paquet à part (`material_ui`). Le design de l'appli est entièrement sur mesure (`design_system`) : l'appli s'appuie sur les briques de base de Flutter (`WidgetsApp`) et n'ajoute pas ce paquet.
