@@ -699,29 +699,42 @@ Future<void> main() async {
           ),
         ),
         GoldenTestScenario(
-          name: 'received',
+          name: 'received by the TV',
           child: const SizedBox(
             width: 680,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
+            child: ReceivedColumn(
+              title: 'Reçu par la TV',
+              lines: [
                 ReceivedLine(
                   'Adresse du serveur',
                   value: 'http://tv.example.net:8080',
                 ),
                 ReceivedLine('Nom d’utilisateur', value: 'salon'),
-                ReceivedLine('Mot de passe'),
+                ReceivedLine('Mot de passe', value: 's3cret', secret: true),
               ],
+              note:
+                  'Vos identifiants passent par votre Wi-Fi, '
+                  'jamais par un serveur.',
             ),
           ),
         ),
         GoldenTestScenario(
-          name: 'privacy note',
-          child: const SizedBox(
-            width: 680,
-            child: PrivacyNote(
-              'Vos identifiants passent par votre Wi-Fi, '
-              'jamais par un serveur.',
+          name: 'phone without a camera',
+          child: const TickerMode(
+            enabled: false,
+            child: SizedBox(
+              width: 480,
+              child: PhoneDetails(
+                status: PhoneStatus(
+                  'En attente du téléphone',
+                  connected: false,
+                  done: false,
+                ),
+                openHint: 'Ou ouvrez',
+                address: '192.168.1.23:8642',
+                codeHint: 'puis tapez le code',
+                code: '4821',
+              ),
             ),
           ),
         ),

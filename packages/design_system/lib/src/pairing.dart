@@ -177,8 +177,8 @@ class _BreathingState extends State<_Breathing>
 /// A line of « Reçu par la TV »: what the phone sent in a field, or a dash
 /// until it comes.
 class ReceivedLine extends StatelessWidget {
-  /// The field [label], and its [value] once received.
-  const new(this.label, {this.value, super.key});
+  /// The field [label], and its [value] once received, hidden if [secret].
+  const new(this.label, {this.value, this.secret = false, super.key});
 
   /// The field.
   final String label;
@@ -186,10 +186,14 @@ class ReceivedLine extends StatelessWidget {
   /// What was received, or null.
   final String? value;
 
+  /// A password: dots stand for it, always as many.
+  final bool secret;
+
   static const _height = 86.0;
   static const _gap = 6.0;
   static const _rise = 14.0;
   static const _dash = '—';
+  static const _hidden = '•••••••••';
 
   @override
   Widget build(BuildContext context) {
@@ -221,7 +225,7 @@ class ReceivedLine extends StatelessWidget {
                 ),
               ),
               child: Text(
-                value,
+                secret ? _hidden : value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: ScreenOneFirstLaunchText.receivedValue,
@@ -264,6 +268,174 @@ class PrivacyNote extends StatelessWidget {
       Expanded(child: Text(text, style: ScreenOneFirstLaunchText.note)),
     ],
   );
+}
+
+/// The column under « Ajoutez votre abonnement », by the QR code: where the
+/// phone is, then the address and the code for a phone without a camera.
+class PhoneDetails extends StatelessWidget {
+  /// [status], then « [openHint] [address] [codeHint] [code] ».
+  const new({
+    required this.status,
+    required this.openHint,
+    required this.address,
+    required this.codeHint,
+    required this.code,
+    super.key,
+  });
+
+  /// Where the phone is: a [PhoneStatus].
+  final Widget status;
+
+  /// Before the address: « Ou ouvrez ».
+  final String openHint;
+
+  /// The address of the form, without `http://`.
+  final String address;
+
+  /// Before the code: « puis tapez le code ».
+  final String codeHint;
+
+  /// The code of the TV.
+  final String code;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      status,
+      const SizedBox(height: 64),
+      Text(openHint, style: ScreenOneFirstLaunchText.hint),
+      const SizedBox(height: 6),
+      Text(address, style: ScreenOneFirstLaunchText.address),
+      const SizedBox(height: 20),
+      Text(codeHint, style: ScreenOneFirstLaunchText.hint),
+      const SizedBox(height: 2),
+      Text(code, style: ScreenOneFirstLaunchText.code),
+    ],
+  );
+}
+
+/// « Reçu par la TV »: a [ReceivedLine] for each field, then a
+/// [PrivacyNote].
+class ReceivedColumn extends StatelessWidget {
+  /// [title] over [lines], and the [note] under them.
+  const new({
+    required this.title,
+    required this.lines,
+    required this.note,
+    super.key,
+  });
+
+  /// « Reçu par la TV ».
+  final String title;
+
+  /// A [ReceivedLine] for each field.
+  final List<Widget> lines;
+
+  /// What the padlock says.
+  final String note;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(title, style: ScreenOneFirstLaunchText.receivedTitle),
+      const SizedBox(height: 14),
+      ...lines,
+      const SizedBox(height: 26),
+      PrivacyNote(note),
+    ],
+  );
+}
+
+/// « Ajoutez votre abonnement », laid out on the board: the [title] and
+/// its [lead], then the [qrCode], the [phone] column, what was [received],
+/// and the [actions] under them. What is not given yet is left out.
+class PairingLayout extends StatelessWidget {
+  /// The screen, with what is ready of it.
+  const new({
+    required this.title,
+    required this.lead,
+    this.qrCode,
+    this.phone,
+    this.received,
+    this.actions,
+    super.key,
+  });
+
+  /// « Ajoutez votre abonnement ».
+  final String title;
+
+  /// « Scannez ce code avec votre téléphone. »
+  final String lead;
+
+  /// A [QrPlate].
+  final Widget? qrCode;
+
+  /// A [PhoneDetails].
+  final Widget? phone;
+
+  /// A [ReceivedColumn].
+  final Widget? received;
+
+  /// The buttons.
+  final Widget? actions;
+
+  static const _titleTop = 196.0;
+  static const _leadTop = 294.0;
+  static const _leadWidth = 860.0;
+  static const _qrTop = 430.0;
+  static const _columnsTop = 436.0;
+  static const _phoneLeft = 520.0;
+  static const _phoneWidth = 480.0;
+  static const _receivedLeft = 1120.0;
+  static const _receivedWidth = 680.0;
+  static const _actionsTop = 860.0;
+
+  @override
+  Widget build(BuildContext context) {
+    const left = ScreenOneSpace.screenMargin;
+    final qrCode = this.qrCode;
+    final phone = this.phone;
+    final received = this.received;
+    final actions = this.actions;
+    return Stack(
+      children: [
+        Positioned(
+          left: left,
+          top: _titleTop,
+          right: left,
+          child: Semantics(
+            header: true,
+            child: Text(title, style: ScreenOneFirstLaunchText.title),
+          ),
+        ),
+        Positioned(
+          left: left,
+          top: _leadTop,
+          width: _leadWidth,
+          child: Text(lead, style: ScreenOneFirstLaunchText.lead),
+        ),
+        if (qrCode != null) Positioned(left: left, top: _qrTop, child: qrCode),
+        if (phone != null)
+          Positioned(
+            left: _phoneLeft,
+            top: _columnsTop,
+            width: _phoneWidth,
+            child: phone,
+          ),
+        if (received != null)
+          Positioned(
+            left: _receivedLeft,
+            top: _columnsTop,
+            width: _receivedWidth,
+            child: received,
+          ),
+        if (actions != null)
+          Positioned(left: left, top: _actionsTop, child: actions),
+      ],
+    );
+  }
 }
 
 /// Text of the first launch (`PremierLancement.dc.html`).

@@ -213,6 +213,149 @@ void main() {
     });
   });
 
+  testWidgets('a password received shows as dots, always as many', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      const ReceivedLine('Mot de passe', value: 's3cret', secret: true),
+    );
+    await tester.pumpAndSettle();
+    final shown = tester.widget<Text>(find.textContaining('•')).data;
+
+    await show(
+      tester,
+      const ReceivedLine('Mot de passe', value: 'a longer one', secret: true),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('s3cret'), findsNothing);
+    expect(find.textContaining('longer'), findsNothing);
+    expect(tester.widget<Text>(find.textContaining('•')).data, shown);
+  });
+
+  testWidgets('a phone without a camera reads the address, then the code', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      const PhoneDetails(
+        status: PhoneStatus('Téléphone connecté', connected: true, done: true),
+        openHint: 'Ou ouvrez',
+        address: '192.168.1.23:8642',
+        codeHint: 'puis tapez le code',
+        code: '4821',
+      ),
+    );
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+
+    expect(top('Téléphone connecté'), lessThan(top('Ou ouvrez')));
+    expect(top('Ou ouvrez'), lessThan(top('192.168.1.23:8642')));
+    expect(top('192.168.1.23:8642'), lessThan(top('puis tapez le code')));
+    expect(top('puis tapez le code'), lessThan(top('4821')));
+  });
+
+  testWidgets('what the TV received spans its column, the note under it', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      const SizedBox(
+        width: 680,
+        child: ReceivedColumn(
+          title: 'Reçu par la TV',
+          lines: [
+            ReceivedLine('Adresse du serveur'),
+            ReceivedLine('Nom d’utilisateur'),
+          ],
+          note: 'Par votre Wi-Fi.',
+        ),
+      ),
+    );
+
+    for (final line in find.byType(ReceivedLine).evaluate()) {
+      expect(line.size!.width, 680);
+    }
+    expect(
+      tester.getTopLeft(find.byType(PrivacyNote)).dy,
+      greaterThan(tester.getBottomLeft(find.byType(ReceivedLine).last).dy),
+    );
+  });
+
+  group('the screen « Ajoutez votre abonnement »', () {
+    Future<void> layOut(WidgetTester tester, PairingLayout layout) async {
+      tester.view
+        ..physicalSize = const Size(1920, 1080)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await show(tester, SizedBox(width: 1920, height: 1080, child: layout));
+    }
+
+    Offset at(WidgetTester tester, Finder finder) =>
+        tester.getTopLeft(finder) -
+        tester.getTopLeft(find.byType(PairingLayout));
+
+    testWidgets('places each part as the mock-up does', (tester) async {
+      await layOut(
+        tester,
+        const PairingLayout(
+          title: 'Ajoutez votre abonnement',
+          lead: 'Scannez ce code avec votre téléphone.',
+          qrCode: SizedBox.square(key: Key('qr'), dimension: 340),
+          phone: SizedBox(key: Key('phone'), height: 10),
+          received: SizedBox(key: Key('received'), height: 10),
+          actions: SizedBox(key: Key('actions'), width: 10, height: 10),
+        ),
+      );
+      final phone = find.byKey(const Key('phone'));
+      final received = find.byKey(const Key('received'));
+
+      expect(
+        at(tester, find.text('Ajoutez votre abonnement')),
+        const Offset(120, 196),
+      );
+      expect(
+        at(tester, find.text('Scannez ce code avec votre téléphone.')),
+        const Offset(120, 294),
+      );
+      expect(at(tester, find.byKey(const Key('qr'))), const Offset(120, 430));
+      expect(at(tester, phone), const Offset(520, 436));
+      expect(tester.getSize(phone).width, 480);
+      expect(at(tester, received), const Offset(1120, 436));
+      expect(tester.getSize(received).width, 680);
+      expect(
+        at(tester, find.byKey(const Key('actions'))),
+        const Offset(120, 860),
+      );
+    });
+
+    testWidgets('shows only its title and lead until the rest is ready', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await layOut(
+        tester,
+        const PairingLayout(
+          title: 'Ajoutez votre abonnement',
+          lead: 'Scannez ce code avec votre téléphone.',
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byType(PairingLayout),
+          matching: find.byType(Positioned),
+        ),
+        findsNWidgets(2),
+      );
+      expect(
+        tester.getSemantics(find.text('Ajoutez votre abonnement')),
+        matchesSemantics(isHeader: true, label: 'Ajoutez votre abonnement'),
+      );
+      semantics.dispose();
+    });
+  });
+
   testWidgets('a privacy note puts a padlock before its text', (tester) async {
     await show(
       tester,
