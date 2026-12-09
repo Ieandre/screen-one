@@ -1,0 +1,102 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_database/src/engine.dart';
+import 'package:screen_one_database/src/tables.dart';
+import 'package:sqlite3/sqlite3.dart';
+
+part 'database.g.dart';
+
+/// The search index of the catalog: names only, accents and case ignored,
+/// with ready-made prefixes of 1 to 3 letters for search as you type.
+///
+/// It keeps no copy of the names: it reads them from `catalog_items`. A
+/// first import adds them to it; a refresh rebuilds it (see CatalogImport).
+/// Nothing else writes to `catalog_items`.
+const _createSearchIndex = '''
+CREATE VIRTUAL TABLE catalog_search USING fts5(
+  name,
+  content = 'catalog_items',
+  content_rowid = 'id',
+  tokenize = 'unicode61 remove_diacritics 2',
+  prefix = '1 2 3'
+)''';
+
+/// The local database of Screen One: the catalog of the sources, and its
+/// search index.
+///
+/// Several connections can use the same file at once: the app's, and the
+/// one of an import running on another isolate. Writes wait their turn for
+/// up to 10 s.
+@DriftDatabase(tables: [Sources, Categories, CatalogItems, CatalogImports])
+final class ScreenOneDatabase extends _$ScreenOneDatabase {
+  /// Opens the database stored in [file], on a background isolate: for the
+  /// app, whose interface must never wait for SQLite.
+  new open(File file)
+    : this._(
+        NativeDatabase.createInBackground(file, setup: _setUpConnection),
+        file,
+      );
+
+  /// Opens the database stored in [file] in the current isolate: for heavy
+  /// work that already runs away from the interface, such as an import.
+  new openHere(File file)
+    : this._(NativeDatabase(file, setup: _setUpConnection), file);
+
+  /// An empty database in memory, for tests.
+  new inMemory() : this._(NativeDatabase.memory(setup: _setUpConnection), null);
+
+  new _(super.e, this.file);
+
+  /// Where the database is stored; null when it is in memory.
+  final File? file;
+
+  @override
+  int get schemaVersion => 1;
+
+  /// The key of [source] in the catalog tables, or null when it has none
+  /// yet.
+  Future<int?> sourceKey(SourceId source) async {
+    final row = await (select(
+      sources,
+    )..where((s) => s.sourceId.equals(source.value))).getSingleOrNull();
+    return row?.key;
+  }
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (migrator) async {
+      await migrator.createAll();
+      await customStatement(_createSearchIndex);
+    },
+  );
+
+  /// Tells the queries watched on this connection that the catalog has
+  /// changed: an import on another connection does not tell them.
+  void catalogChanged() => notifyUpdates({
+    TableUpdate.onTable(sources),
+    TableUpdate.onTable(categories),
+    TableUpdate.onTable(catalogItems),
+    TableUpdate.onTable(catalogImports),
+  });
+}
+
+/// Prepares each new connection: checks the SQLite engine, then sets it up.
+///
+/// - Write-ahead log: readers never wait for a writer.
+/// - Synchronous writes only at checkpoints: safe with a write-ahead log,
+///   and much faster.
+/// - A write waits up to 10 s for another one to end.
+/// - The log is cut back to 8 MB after each checkpoint, as an import can
+///   make it grow to the size of the catalog.
+void _setUpConnection(Database database) {
+  checkEngine(database);
+  database
+    ..execute('PRAGMA journal_mode = WAL')
+    ..execute('PRAGMA synchronous = NORMAL')
+    ..execute('PRAGMA busy_timeout = 10000')
+    ..execute('PRAGMA journal_size_limit = 8388608')
+    ..execute('PRAGMA temp_store = MEMORY');
+}
