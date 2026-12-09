@@ -1,0 +1,9 @@
+name: screen_one_metadata
+description: >-
+  TMDB metadata of Screen One, behind the interface defined in screen_one_core. Pure Dart.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace

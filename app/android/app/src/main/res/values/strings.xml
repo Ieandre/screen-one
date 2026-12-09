@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand name, the same in every language. The other texts live in app/lib/l10n. -->
+    <string name="app_name" translatable="false">Screen One</string>
+</resources>

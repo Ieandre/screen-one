@@ -1,0 +1,121 @@
+# Checks every pull request and every change to main (DECISIONS.md, point 9).
+# A failing job keeps the change out.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Format, analysis, tests, licenses
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      - name: Get dependencies and generate translations
+        run: flutter pub get
+
+      - name: Every message is translated into every language
+        run: |
+          untranslated=app/build/untranslated_messages.json
+          if [ -s "$untranslated" ] && [ "$(tr -d '[:space:]' < "$untranslated")" != "{}" ]; then
+            cat "$untranslated"
+            exit 1
+          fi
+
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed app packages tool
+
+      - name: Analysis
+        run: flutter analyze --fatal-infos
+
+      - name: Tests and coverage
+        run: |
+          set -euo pipefail
+          for dir in packages/*/; do
+            name=$(basename "$dir")
+            logic=false
+            case "$name" in core|sources|sorting|metadata|database) logic=true ;; esac
+            if [ ! -d "$dir/test" ]; then
+              if $logic && [ -d "$dir/lib/src" ]; then
+                echo "::error::packages/$name has code but no tests"
+                exit 1
+              fi
+              continue
+            fi
+            echo "::group::packages/$name"
+            if grep -q 'sdk: flutter' "$dir/pubspec.yaml"; then
+              (cd "$dir" && flutter test --coverage)
+            else
+              (cd "$dir" && dart test --coverage-path=coverage/lcov.info)
+            fi
+            if $logic; then
+              dart run tool/check_coverage.dart "$dir/coverage/lcov.info" 90
+            fi
+            echo "::endgroup::"
+          done
+          (cd app && flutter test)
+
+      - name: Licenses of every dependency
+        run: dart run tool/check_licenses.dart
+
+  android:
+    name: Android APKs (armeabi-v7a, arm64-v8a)
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          cache: true
+      - name: Build
+        working-directory: app
+        run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-apks
+          path: app/build/app/outputs/flutter-apk/app-*-release.apk
+          retention-days: 7
+
+  windows:
+    name: Windows
+    needs: checks
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          cache: true
+      - name: Build
+        working-directory: app
+        run: flutter build windows --release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: app/build/windows/x64/runner/Release/
+          retention-days: 7

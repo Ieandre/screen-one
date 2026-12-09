@@ -1,0 +1,9 @@
+name: screen_one_sorting
+description: >-
+  Channel sorting, clean titles and badges of Screen One. Pure Dart, ported from the Python prototype in outils/rangement.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace

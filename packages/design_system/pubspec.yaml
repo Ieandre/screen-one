@@ -1,0 +1,14 @@
+name: screen_one_design_system
+description: >-
+  Components of the Screen One component board, with every visual value
+  (colors, sizes, radii, durations).
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter

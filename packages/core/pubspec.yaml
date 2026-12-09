@@ -1,0 +1,13 @@
+name: screen_one_core
+description: >-
+  Models, repository and service interfaces, expected errors, redaction and
+  clock of Screen One. Pure Dart, depends on no other module.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dev_dependencies:
+  test: ^1.32.0

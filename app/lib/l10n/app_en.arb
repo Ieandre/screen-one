@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "Screen One",
+  "@appTitle": {
+    "description": "Name of the app, shown in the window title and in the task switcher."
+  }
+}
