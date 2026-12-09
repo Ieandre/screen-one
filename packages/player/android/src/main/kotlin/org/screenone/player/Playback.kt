@@ -1,0 +1,394 @@
+package org.screenone.player
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import androidx.annotation.OptIn
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.Format
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
+import androidx.media3.common.VideoSize
+import androidx.media3.common.text.CueGroup
+import androidx.media3.common.util.StuckPlayerException
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
+import androidx.media3.exoplayer.DecoderReuseEvaluation
+import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import kotlin.math.roundToInt
+
+/** A stream to play, as the Dart side asks for it. */
+internal data class OpenRequest(
+    /** The number the Dart side gives the stream; every message about it carries it. */
+    val session: Int,
+    val address: String,
+    val live: Boolean,
+    val hls: Boolean,
+    val userAgent: String?,
+    val headers: Map<String, String>,
+    val startMs: Long?,
+    val audioLanguages: List<String>,
+    val subtitleLanguages: List<String>,
+    val tunneling: Boolean,
+) {
+    /** Never shows the address or the headers: they hold the credentials of the source. */
+    override fun toString() = "OpenRequest(session=$session, live=$live, hls=$hls)"
+}
+
+/**
+ * Plays the streams with ExoPlayer, one at a time, and tells the Dart side what happens through [emit].
+ *
+ * Everything runs on the main thread, as ExoPlayer asks.
+ */
+@OptIn(UnstableApi::class)
+internal class Playback(private val context: Context, private val emit: (Map<String, Any?>) -> Unit) {
+    private val gate = ConnectionGate()
+    private val main = Handler(Looper.getMainLooper())
+    private var player: ExoPlayer? = null
+    private var trackSelector: DefaultTrackSelector? = null
+    private var host: VideoHost? = null
+
+    /** The number the Dart side gave the current stream. */
+    private var session = 0
+
+    /** The number of the current stream for the [gate]: it only grows, whatever the Dart side does. */
+    private var gateSession = 0L
+    private var playing = false
+    private var frameRateMatching = true
+    private var frameRate = 0f
+
+    /** Draws the picture on [host], or nowhere when null. */
+    fun setHost(host: VideoHost?) {
+        val player = player
+        if (player != null) this.host?.detach(player)
+        this.host = host
+        if (host != null && player != null) {
+            host.attach(player)
+            host.show(playing)
+            host.keepScreenOn(player.isPlaying)
+        }
+    }
+
+    fun open(request: OpenRequest) {
+        val player = player ?: build()
+        val trackSelector = trackSelector!!
+        session = request.session
+        playing = true
+        frameRate = 0f
+        gateSession++
+        gate.begin(gateSession)
+        trackSelector.parameters = trackSelector.buildUponParameters()
+            .clearOverrides()
+            .setTunnelingEnabled(request.tunneling)
+            .setPreferredAudioLanguages(*request.audioLanguages.toTypedArray())
+            .setPreferredTextLanguages(*request.subtitleLanguages.toTypedArray())
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, request.subtitleLanguages.isEmpty())
+            .build()
+        val http = DefaultHttpDataSource.Factory()
+            .setAllowCrossProtocolRedirects(true)
+            .setConnectTimeoutMs(CONNECT_TIMEOUT_MS)
+            .setReadTimeoutMs(READ_TIMEOUT_MS)
+            .setDefaultRequestProperties(request.headers)
+        request.userAgent?.let(http::setUserAgent)
+        val item = MediaItem.Builder().setUri(request.address)
+        if (request.hls) item.setMimeType(MimeTypes.APPLICATION_M3U8)
+        val source = DefaultMediaSourceFactory(GatedDataSource.Factory(http, gate, gateSession))
+            .createMediaSource(item.build())
+        player.setMediaSource(source, request.startMs ?: C.TIME_UNSET)
+        player.prepare()
+        player.playWhenReady = true
+        host?.show(true)
+    }
+
+    fun play() {
+        player?.play()
+    }
+
+    fun pause() {
+        player?.pause()
+    }
+
+    fun seek(positionMs: Long) {
+        player?.seekTo(positionMs)
+    }
+
+    /**
+     * Plays the audio track, or shows the subtitle track, that [id] names in the last list sent, `group:track`; no
+     * subtitles when [id] is null. An [id] from an older list, which the stream has changed since, is ignored: the new
+     * list is on its way to the Dart side.
+     */
+    fun selectTrack(type: String, id: String?) {
+        val player = player ?: return
+        val trackSelector = trackSelector!!
+        val trackType = if (type == "audio") C.TRACK_TYPE_AUDIO else C.TRACK_TYPE_TEXT
+        val parameters = trackSelector.buildUponParameters()
+        if (id == null) {
+            parameters.clearOverridesOfType(trackType).setTrackTypeDisabled(trackType, true)
+        } else {
+            val (groupIndex, trackIndex) = id.split(':').map(String::toInt)
+            val group = player.currentTracks.groups.getOrNull(groupIndex)
+            if (group == null || group.type != trackType || trackIndex >= group.length) return
+            parameters.setTrackTypeDisabled(trackType, false)
+                .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, trackIndex))
+        }
+        trackSelector.parameters = parameters.build()
+    }
+
+    fun setFrameRateMatching(enabled: Boolean) {
+        frameRateMatching = enabled
+        if (!enabled) {
+            host?.resetFrameRate()
+        } else if (frameRate > 0f && playing) {
+            host?.matchFrameRate(frameRate)
+        }
+    }
+
+    /** Closes the stream; the screen goes back to its own refresh rate. */
+    fun stop() {
+        playing = false
+        gateSession++
+        gate.begin(gateSession)
+        main.removeCallbacks(progress)
+        player?.stop()
+        player?.clearMediaItems()
+        host?.show(false)
+        host?.keepScreenOn(false)
+        host?.resetFrameRate()
+    }
+
+    /** Frees ExoPlayer; the next [open] makes a new one. */
+    fun release() {
+        stop()
+        val player = player ?: return
+        host?.detach(player)
+        player.release()
+        this.player = null
+        trackSelector = null
+    }
+
+    private fun build(): ExoPlayer {
+        val trackSelector = DefaultTrackSelector(context)
+        val player = ExoPlayer.Builder(context, DefaultRenderersFactory(context).setEnableDecoderFallback(true))
+            .setTrackSelector(trackSelector)
+            .setLoadControl(DefaultLoadControl.Builder().setTargetBufferBytes(TARGET_BUFFER_BYTES).build())
+            .build()
+        player.setAudioAttributes(
+            AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
+            true,
+        )
+        player.addListener(listener)
+        player.addAnalyticsListener(analytics)
+        host?.attach(player)
+        this.player = player
+        this.trackSelector = trackSelector
+        return player
+    }
+
+    private fun send(type: String, values: Map<String, Any?> = emptyMap()) {
+        emit(values + mapOf("type" to type, "session" to session))
+    }
+
+    private fun sendState() {
+        val player = player ?: return
+        send("state", mapOf("state" to player.playbackState, "playWhenReady" to player.playWhenReady))
+    }
+
+    private fun sendProgress() {
+        val player = player ?: return
+        val duration = player.duration
+        send(
+            "progress",
+            mapOf(
+                "position" to player.currentPosition,
+                "buffered" to player.bufferedPosition,
+                "duration" to if (duration == C.TIME_UNSET) -1L else duration,
+            ),
+        )
+    }
+
+    /** Sends where the stream is, twice a second while it plays. */
+    private val progress = object : Runnable {
+        override fun run() {
+            val player = player ?: return
+            sendProgress()
+            if (player.isPlaying) main.postDelayed(this, PROGRESS_INTERVAL_MS)
+        }
+    }
+
+    private val listener = object : Player.Listener {
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            sendState()
+            sendProgress()
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = sendState()
+
+        /** Sends the position at once, then twice a second while the stream plays. */
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            host?.keepScreenOn(isPlaying)
+            main.removeCallbacks(progress)
+            main.post(progress)
+        }
+
+        override fun onPositionDiscontinuity(
+            oldPosition: Player.PositionInfo,
+            newPosition: Player.PositionInfo,
+            reason: Int,
+        ) = sendProgress()
+
+        override fun onRenderedFirstFrame() = send("firstFrame")
+
+        override fun onVideoSizeChanged(videoSize: VideoSize) {
+            if (videoSize.width > 0 && videoSize.height > 0) {
+                host?.setAspectRatio(videoSize.width * videoSize.pixelWidthHeightRatio / videoSize.height)
+            }
+        }
+
+        override fun onTracksChanged(tracks: Tracks) = send("tracks", Messages.tracks(tracks))
+
+        override fun onCues(cueGroup: CueGroup) = send("cues", mapOf("lines" to Messages.lines(cueGroup)))
+
+        override fun onPlayerError(error: PlaybackException) = recover(error)
+    }
+
+    private val analytics = object : AnalyticsListener {
+        override fun onVideoInputFormatChanged(
+            eventTime: AnalyticsListener.EventTime,
+            format: Format,
+            decoderReuseEvaluation: DecoderReuseEvaluation?,
+        ) {
+            if (format.width <= 0 || format.height <= 0) return
+            send("video", Messages.video(format))
+            frameRate = format.frameRate.coerceAtLeast(0f)
+            // A stream that does not tell its frame rate gets the screen's own rate, rather than the one of the
+            // film played before it.
+            if (frameRateMatching && frameRate > 0f) host?.matchFrameRate(frameRate) else host?.resetFrameRate()
+        }
+    }
+
+    /**
+     * Gets over the errors that have a cure, and sends the others.
+     *
+     * - A live stream that fell behind the window of its playlist starts again at the live edge.
+     * - In tunnel mode, some streams do not play: a sound track that does not start, a decoder that refuses the
+     *   stream, or no progress at all (DECISIONS.md, point 8). The stream starts again without the tunnel, where it was.
+     */
+    private fun recover(error: PlaybackException) {
+        val player = player ?: return
+        val trackSelector = trackSelector!!
+        when {
+            error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> {
+                player.seekToDefaultPosition()
+                player.prepare()
+            }
+
+            trackSelector.parameters.tunnelingEnabled && Messages.curedWithoutTunnel(error) -> {
+                trackSelector.parameters = trackSelector.buildUponParameters().setTunnelingEnabled(false).build()
+                player.prepare()
+            }
+
+            else -> send("error", Messages.error(error))
+        }
+    }
+
+    private companion object {
+        const val CONNECT_TIMEOUT_MS = 10_000
+        const val READ_TIMEOUT_MS = 15_000
+        const val PROGRESS_INTERVAL_MS = 500L
+
+        /** About half the default: the box has a Java heap of 256 MB (DECISIONS.md, point 8). */
+        const val TARGET_BUFFER_BYTES = 64 * 1024 * 1024
+    }
+}
+
+/** What the Dart side receives about the stream, as maps (see `exo_events.dart`). */
+@OptIn(UnstableApi::class)
+internal object Messages {
+    private val imageSubtitles = setOf(
+        MimeTypes.APPLICATION_PGS,
+        MimeTypes.APPLICATION_DVBSUBS,
+        MimeTypes.APPLICATION_VOBSUB,
+    )
+
+    fun tracks(tracks: Tracks): Map<String, Any?> {
+        val audio = mutableListOf<Map<String, Any?>>()
+        val text = mutableListOf<Map<String, Any?>>()
+        tracks.groups.forEachIndexed { groupIndex, group ->
+            val list = when (group.type) {
+                C.TRACK_TYPE_AUDIO -> audio
+                C.TRACK_TYPE_TEXT -> text
+                else -> return@forEachIndexed
+            }
+            for (trackIndex in 0 until group.length) {
+                val format = group.getTrackFormat(trackIndex)
+                list.add(
+                    mapOf(
+                        "id" to "$groupIndex:$trackIndex",
+                        "language" to format.language?.takeUnless { it == C.LANGUAGE_UNDETERMINED },
+                        "label" to format.label,
+                        "codec" to format.sampleMimeType,
+                        "channels" to format.channelCount,
+                        "selected" to group.isTrackSelected(trackIndex),
+                        "supported" to group.isTrackSupported(trackIndex),
+                        "forced" to (format.selectionFlags and C.SELECTION_FLAG_FORCED != 0),
+                        "description" to (format.roleFlags and C.ROLE_FLAG_DESCRIBES_VIDEO != 0),
+                        "image" to (format.sampleMimeType in imageSubtitles),
+                    ),
+                )
+            }
+        }
+        return mapOf("audio" to audio, "text" to text)
+    }
+
+    /** The text of the subtitles on screen, line by line. Subtitles made of pictures come later. */
+    fun lines(cues: CueGroup): List<String> =
+        cues.cues.mapNotNull { it.text?.toString() }.flatMap { it.lines() }.map(String::trim).filter(String::isNotEmpty)
+
+    fun video(format: Format): Map<String, Any?> = mapOf(
+        "width" to (format.width * format.pixelWidthHeightRatio).roundToInt(),
+        "height" to format.height,
+        "frameRate" to format.frameRate.toDouble(),
+        "hdr" to when {
+            format.sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION -> 3
+            format.colorInfo?.colorTransfer == C.COLOR_TRANSFER_ST2084 -> 1
+            format.colorInfo?.colorTransfer == C.COLOR_TRANSFER_HLG -> 2
+            else -> 0
+        },
+        "codec" to format.sampleMimeType,
+    )
+
+    /** The error, without its message, which may hold the address of the stream. */
+    fun error(error: PlaybackException): Map<String, Any?> = mapOf(
+        "code" to error.errorCode,
+        "name" to error.errorCodeName,
+        "status" to causes(error).filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
+            .firstOrNull()?.responseCode,
+        "stuck" to causes(error).any { it is StuckPlayerException },
+    )
+
+    /** Whether the stream may play without the tunnel mode (see `Playback.recover`). */
+    fun curedWithoutTunnel(error: PlaybackException): Boolean =
+        error.errorCode in tunnelErrors || causes(error).any { it is StuckPlayerException }
+
+    private val tunnelErrors = setOf(
+        PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
+        PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED,
+        PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+        PlaybackException.ERROR_CODE_DECODING_FAILED,
+    )
+
+    private fun causes(error: Throwable): Sequence<Throwable> = generateSequence(error) { it.cause }.take(MAX_CAUSES)
+
+    private const val MAX_CAUSES = 8
+}

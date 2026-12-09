@@ -89,6 +89,21 @@ void main() {
     });
   });
 
+  group('PlaybackFailure', () {
+    test('expected failures are exceptions that can be told apart', () {
+      const failure = PlaybackFailure.refused(status: 403);
+
+      expect(failure, isA<Exception>());
+      expect(failure, isA<StreamRefused>());
+      expect(failure, const PlaybackFailure.refused(status: 403));
+      expect(failure, isNot(const PlaybackFailure.refused(status: 401)));
+      expect(
+        const PlaybackFailure.unreachable(),
+        isNot(const PlaybackFailure.interrupted()),
+      );
+    });
+  });
+
   group('SortedChannel', () {
     SortedChannel channel(List<ChannelVersion> versions) => SortedChannel(
       name: 'TF1',

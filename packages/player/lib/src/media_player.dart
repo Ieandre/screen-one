@@ -1,0 +1,105 @@
+import 'package:screen_one_player/src/playback_state.dart';
+
+/// How a stream is packaged, when its address does not tell.
+enum StreamFormat {
+  /// Found from the address, then from the data: the usual case.
+  auto,
+
+  /// An HLS playlist, whatever its address ends with.
+  hls,
+}
+
+/// What to play, and how.
+final class MediaRequest {
+  /// Asks for the stream at [address].
+  const new(
+    this.address, {
+    this.live = false,
+    this.format = StreamFormat.auto,
+    this.userAgent,
+    this.headers = const {},
+    this.startAt,
+    this.audioLanguages = const [],
+    this.subtitleLanguages = const [],
+  });
+
+  /// The address of the stream. It holds the credentials of the source:
+  /// it never goes to a log, an error or a crash report.
+  final Uri address;
+
+  /// Whether it is a live channel: it has no end, and it ending means it
+  /// was cut.
+  final bool live;
+
+  /// How the stream is packaged.
+  final StreamFormat format;
+
+  /// The User-Agent of the source: some providers only serve their own.
+  final String? userAgent;
+
+  /// Other HTTP headers the playlist asks for, such as a `Referer`.
+  final Map<String, String> headers;
+
+  /// Where to start, to resume a film; from the start when null.
+  final Duration? startAt;
+
+  /// The languages wanted for the sound, the preferred first, as ISO 639
+  /// codes (`fr`, `en`). The stream's default when none matches.
+  final List<String> audioLanguages;
+
+  /// The languages wanted for subtitles, the preferred first. Empty: no
+  /// subtitles.
+  final List<String> subtitleLanguages;
+
+  /// Never shows [address] or [headers], which may hold credentials.
+  @override
+  String toString() => 'MediaRequest(live: $live, format: ${format.name})';
+}
+
+/// Plays one stream at a time, on the whole screen.
+///
+/// Every platform has its engine behind this interface (DECISIONS.md,
+/// point 9): the screens never depend on one of them.
+abstract interface class MediaPlayer {
+  /// The current state; [states] tells each change.
+  PlaybackState get state;
+
+  /// Every change of [state].
+  Stream<PlaybackState> get states;
+
+  /// The subtitles to draw, each time they change.
+  Stream<Subtitles> get subtitles;
+
+  /// Stops the current stream, if any, and plays [request].
+  ///
+  /// The previous stream's connections are closed before the new one opens:
+  /// many subscriptions allow a single connection at a time.
+  Future<void> open(MediaRequest request);
+
+  /// Plays, or resumes after [pause].
+  Future<void> play();
+
+  /// Pauses; the stream stays open.
+  Future<void> pause();
+
+  /// Moves to [position] in the stream.
+  Future<void> seekTo(Duration position);
+
+  /// Plays the sound of the track named [trackId].
+  Future<void> selectAudio(String trackId);
+
+  /// Shows the subtitles of the track named [trackId]; none when null.
+  Future<void> selectSubtitles(String? trackId);
+
+  /// Whether the screen switches to the frame rate of the film, 24 Hz for
+  /// a film at 24 frames per second: on unless the user turns it off
+  /// (DECISIONS.md, point 8).
+  Future<void> setFrameRateMatching({required bool enabled});
+
+  /// Stops playing and closes the stream: the player goes back to
+  /// [PlaybackPhase.idle], and the screen to its own frame rate.
+  Future<void> stop();
+
+  /// Stops playing and frees the player; it cannot be used again.
+  Future<void> dispose();
+}
