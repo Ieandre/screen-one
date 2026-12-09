@@ -1,23 +1,40 @@
 /// Fails when the line coverage of an LCOV report is below a minimum.
 ///
-/// Usage: `dart run tool/check_coverage.dart <lcov.info> <minimum percent>`
+/// Only the files of the package are counted, read from the `lib` folder next
+/// to the report's `coverage` folder: the report of a workspace package also
+/// lists the other packages it uses. Generated files (`*.freezed.dart`,
+/// `*.g.dart`) are not counted either: a tool writes them, not us.
+///
+/// Usage, from the repository root:
+/// `dart run tool/check_coverage.dart <package>/coverage/lcov.info <min %>`
 library;
 
 import 'dart:io';
 
+const _generated = ['.freezed.dart', '.g.dart'];
+
 void main(List<String> args) {
   if (args.length != 2) {
     stderr.writeln(
-      'Usage: dart run tool/check_coverage.dart <lcov.info> <minimum percent>',
+      'Usage: dart run tool/check_coverage.dart '
+      '<package>/coverage/lcov.info <minimum percent>',
     );
     exitCode = 64;
     return;
   }
   final minimum = double.parse(args[1]);
+  final report = File(args[0]).absolute;
+  final lib = _comparable(report.uri.resolve('../lib/').toFilePath());
   var found = 0;
   var hit = 0;
-  for (final line in File(args[0]).readAsLinesSync()) {
-    if (line.startsWith('LF:')) {
+  var counted = false;
+  for (final line in report.readAsLinesSync()) {
+    if (line.startsWith('SF:')) {
+      final file = _comparable(line.substring(3));
+      counted = file.startsWith(lib) && !_generated.any(file.endsWith);
+    } else if (!counted) {
+      continue;
+    } else if (line.startsWith('LF:')) {
       found += int.parse(line.substring(3));
     } else if (line.startsWith('LH:')) {
       hit += int.parse(line.substring(3));
@@ -30,3 +47,7 @@ void main(List<String> args) {
   );
   if (percent < minimum) exitCode = 1;
 }
+
+/// Windows paths ignore case.
+String _comparable(String path) =>
+    Platform.isWindows ? path.toLowerCase() : path;

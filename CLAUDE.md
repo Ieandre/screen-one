@@ -36,7 +36,7 @@ Screen One : appli IPTV gratuite et open source (MPL-2.0). C'est un lecteur vide
 - **Jamais versionnés** (déjà exclus par `.gitignore`) :
   - les images TMDB (`design/**/images/`) ;
   - le catalogue téléchargé et tout ce qui en sort (`donnees-locales/`).
-- **Git** : aucun commit ni push sans demande explicite. Aucun dépôt public sans le feu vert du porteur du projet.
+- **Git** : sur une branche de travail, commit, envoi et ouverture de la pull request se font sans demander (accord du porteur du projet, 2026-12-09), une fois toutes les vérifications passées. Jamais d'envoi direct sur `main`, jamais de fusion : c'est lui qui fusionne. Aucun dépôt public sans son feu vert.
 
 ## Échanges
 
@@ -189,6 +189,8 @@ dart run tool/check_licenses.dart                            # licences de toute
 
 - Le contrôle des fuites tourne tout seul avant chaque commit (`.githooks/pre-commit`, activé par `git config core.hooksPath .githooks`).
 - Les traductions sont générées par `flutter pub get` dans `app/lib/l10n/` et ne sont pas versionnées.
+- Les modèles freezed (`*.freezed.dart`) sont générés par `dart run build_runner build -d`, lancé dans le module, et versionnés. La compilation automatique vérifie qu'ils sont à jour. La couverture ne les compte pas.
+- Les données réelles (`donnees-locales/`) servent à vérifier le code en local, jamais dans un test versionné : les tests utilisent des données inventées.
 
 ## Design
 

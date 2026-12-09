@@ -730,6 +730,7 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
   - `database` : base locale et recherche ;
   - `player` : interface du lecteur ; ExoPlayer sur Android, par un module natif en Kotlin, et media_kit sur Windows ;
   - `design_system` : les composants de la planche, avec leurs valeurs (couleurs, tailles, arrondis, durées).
+- ✅ (2026-12-09, validé par le porteur du projet) Les paquets s'appellent `screen_one_<module>` (`screen_one_core`, `screen_one_sources`…), pour ne jamais entrer en conflit avec un paquet de pub.dev du même nom.
 - Sens des dépendances : `core` ne dépend de rien ; les autres modules dépendent de `core` et pas les uns des autres (toute exception est notée ici) ; seule `app` les assemble. Les modules en Dart pur n'importent pas Flutter : ils se testent vite et sans écran.
 - Dans `app/`, un dossier par partie de l'appli (premier lancement, accueil, films et séries, direct, recherche, lecteur, profils, paramètres), chacun en trois étages : `ui` (écrans et éléments), `state` (état de l'écran), `data` (accès aux dépôts). Un écran ne parle jamais directement au réseau ni à la base.
 - Le travail lourd (import, rangement, guide TV, recherche) tourne hors du fil de l'interface, pour garder 60 images/s.
@@ -757,6 +758,7 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
   - Windows : **media_kit**.
   - Mise en couches sur Android : l'activité dessine Flutter sur une surface transparente, au-dessus de la surface vidéo. Pas de « platform view ».
 - Aucune dépendance aux services Google : les Fire TV n'en ont pas.
+- ✅ (2026-12-09, validé par le porteur du projet) **Pas de Material** : depuis Flutter 3.50, les composants Material sont un paquet à part (`material_ui`). Le design de l'appli est entièrement sur mesure (`design_system`) : l'appli s'appuie sur les briques de base de Flutter (`WidgetsApp`) et n'ajoute pas ce paquet.
 
 **Écartés**
 - Bloc : beaucoup plus de code pour le même résultat, et son analyse ne tourne qu'en ligne de commande.

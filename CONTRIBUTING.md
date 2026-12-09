@@ -19,6 +19,8 @@ dart run tool/check_licenses.dart
 ```
 
 - Analysis uses `very_good_analysis`: zero warnings, infos included.
+- Generated code (`*.freezed.dart`) is committed. After changing a model, run `dart run build_runner build -d` in its package; the CI checks that the generated code is up to date.
+- Tests use invented data only: no real provider address, credential, or catalog.
 - Logic modules (`core`, `sources`, `sorting`, `metadata`, `database`) keep at least 90 % line coverage.
 - Golden images are produced and compared on Linux only, in GitHub Actions. Never update them on Windows or macOS: their rendering differs.
 - Every dependency, indirect ones included, must be under an allowed license (MIT, BSD, Apache-2.0, MPL-2.0, Zlib).
