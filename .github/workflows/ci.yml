@@ -67,6 +67,7 @@ jobs:
         run: flutter analyze --fatal-infos
 
       - name: Tests and coverage
+        id: tests
         run: |
           set -euo pipefail
           for dir in packages/*/; do
@@ -92,6 +93,28 @@ jobs:
             echo "::endgroup::"
           done
           (cd app && flutter test)
+
+      # A reference image that is new, or that differs, fails the tests. This
+      # run makes them again, to be looked at and, if right, added to the
+      # change: they are only ever made here, under Linux (DECISIONS.md,
+      # point 9).
+      - name: Make the reference images again
+        if: failure() && steps.tests.outcome == 'failure'
+        run: |
+          for dir in packages/*/; do
+            if grep -q '^  alchemist:' "$dir/pubspec.yaml"; then
+              (cd "$dir" && flutter test --tags golden --update-goldens) || true
+            fi
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure() && steps.tests.outcome == 'failure'
+        with:
+          name: reference-images
+          path: |
+            packages/*/test/goldens/
+            packages/*/test/failures/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Licenses of every dependency
         run: dart run tool/check_licenses.dart
