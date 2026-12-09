@@ -79,6 +79,50 @@ void main() {
     });
   });
 
+  group('Subscription', () {
+    final changed = DateTime.utc(2026, 12, 9, 21);
+    final xtream = Subscription.xtream(
+      XtreamSource(
+        id: const SourceId('source-1'),
+        servers: [Uri.parse('http://tv.example.net')],
+        username: 'alice',
+        password: 's3cret',
+      ),
+      modifiedAt: changed,
+    );
+    final playlist = Subscription.playlist(
+      PlaylistSource(
+        id: const SourceId('source-2'),
+        playlists: [Uri.parse('http://tv.example.net/get.php?password=s3cret')],
+      ),
+      modifiedAt: changed,
+    );
+
+    test('has the id of its source, whatever its kind', () {
+      expect(xtream.id, const SourceId('source-1'));
+      expect(playlist.id, const SourceId('source-2'));
+      expect(xtream.modifiedAt, changed);
+    });
+
+    test('never shows its credentials or its links as text', () {
+      for (final text in [xtream.toString(), playlist.toString()]) {
+        expect(text, isNot(contains('alice')));
+        expect(text, isNot(contains('s3cret')));
+        expect(text, isNot(contains('tv.example.net')));
+      }
+    });
+  });
+
+  group('VaultFailure', () {
+    test('expected failures are exceptions that can be told apart', () {
+      const failure = VaultFailure.unreadable();
+
+      expect(failure, isA<Exception>());
+      expect(failure, isA<VaultUnreadable>());
+      expect(failure, isNot(const VaultFailure.unwritable()));
+    });
+  });
+
   group('SourceFailure', () {
     test('expected failures are exceptions that can be told apart', () {
       const failure = SourceFailure.subscriptionExpired();
