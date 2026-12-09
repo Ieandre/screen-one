@@ -5,3 +5,5 @@ export 'src/catalog/catalog_import.dart';
 export 'src/catalog/catalog_store.dart';
 export 'src/database.dart';
 export 'src/engine.dart' show UnsupportedEngineException, minimumSqliteVersion;
+export 'src/guide/guide_import.dart';
+export 'src/guide/guide_store.dart';
