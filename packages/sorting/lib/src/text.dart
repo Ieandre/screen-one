@@ -27,12 +27,13 @@ bool _isAscii(String text) {
 
 bool _isCombining(int rune) {
   var low = 0;
-  var high = combiningMarks.length ~/ 2 - 1;
+  var high = combiningMarks.length - 1;
   while (low <= high) {
     final middle = (low + high) ~/ 2;
-    if (rune < combiningMarks[middle * 2]) {
+    final (first, last) = combiningMarks[middle];
+    if (rune < first) {
       high = middle - 1;
-    } else if (rune > combiningMarks[middle * 2 + 1]) {
+    } else if (rune > last) {
       low = middle + 1;
     } else {
       return true;

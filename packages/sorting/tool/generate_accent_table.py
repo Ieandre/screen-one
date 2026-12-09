@@ -74,10 +74,10 @@ def main():
     lines += [
         "};",
         "",
-        "/// The combining marks, as pairs of first and last code points.",
-        "const combiningMarks = <int>[",
+        "/// The combining marks, as ranges of code points, in order.",
+        "const combiningMarks = <(int, int)>[",
     ]
-    lines += [f"  0x{a:x}, 0x{b:x}," for a, b in ranges]
+    lines += [f"  (0x{a:x}, 0x{b:x})," for a, b in ranges]
     lines += [
         "];",
         "",
