@@ -48,6 +48,10 @@ final class MpvMediaPlayer implements MediaPlayer {
 
   /// While the stream waits for data, the longest it may get none: then the
   /// player gives up, as ExoPlayer does on Android.
+  ///
+  /// While the stream opens, each request to the server counts: a slow
+  /// server keeps the player waiting as long as it answers, as ExoPlayer
+  /// waits, request after request.
   final Duration dataWait;
 
   /// Longest wait for the message that tells why a stream stopped.
@@ -370,6 +374,7 @@ final class MpvMediaPlayer implements MediaPlayer {
 
   void _onMessage(MpvMessage message) {
     if (!_current) return;
+    if (!_loaded && isRequest(message)) _dataCame();
     _failure ??= failureOfMessage(message);
     if (_failure != null && _lastWords != null) _stopped();
   }

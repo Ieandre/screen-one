@@ -204,6 +204,11 @@ List<String> linesOf(String text) => [
     if (line.trim().isNotEmpty) line.trim(),
 ];
 
+/// Whether [message] tells of a new request to the server: curl says so as
+/// it opens each one, once the server answered the one before.
+bool isRequest(MpvMessage message) =>
+    message.prefix == 'curl' && message.text.startsWith('Opening ');
+
 /// The failure [message] tells of, if any: its kind only, never its text,
 /// which may hold the address of the stream.
 PlaybackFailure? failureOfMessage(MpvMessage message) {

@@ -62,8 +62,12 @@ final class _FakeMpv implements MpvEngine {
     );
   }
 
-  Future<void> write(String text, {String level = 'warn'}) async {
-    _messages.add((prefix: 'ffmpeg', level: level, text: text));
+  Future<void> write(
+    String text, {
+    String level = 'warn',
+    String prefix = 'ffmpeg',
+  }) async {
+    _messages.add((prefix: prefix, level: level, text: text));
     await pumpEventQueue();
   }
 }
@@ -338,6 +342,44 @@ void main() {
       expect(
         player.state.failure,
         const PlaybackFailure.unreachable(detail: 'no answer'),
+      );
+    });
+
+    test('waits for a slow server, as long as it answers', () async {
+      await open();
+      for (var request = 1; request <= 4; request++) {
+        await Future<void>.delayed(wait * 0.6);
+        await mpv.write(
+          'Opening https://tv.example.net/part$request.m4s',
+          level: 'v',
+          prefix: 'curl',
+        );
+      }
+
+      expect(player.state.phase, isNot(PlaybackPhase.failed));
+
+      await waitLonger();
+      expect(
+        player.state.failure,
+        const PlaybackFailure.unreachable(detail: 'no answer'),
+      );
+    });
+
+    test('counts only the data once the stream plays', () async {
+      await play();
+      await mpv.tell('paused-for-cache', 'yes');
+      for (var request = 1; request <= 4; request++) {
+        await Future<void>.delayed(wait * 0.6);
+        await mpv.write(
+          'Opening https://tv.example.net/live.m3u8',
+          level: 'v',
+          prefix: 'curl',
+        );
+      }
+
+      expect(
+        player.state.failure,
+        const PlaybackFailure.interrupted(detail: 'no data'),
       );
     });
 

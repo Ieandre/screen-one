@@ -15,7 +15,9 @@ final class MediaKitEngine implements MpvEngine {
     final player = Player(
       configuration: const PlayerConfiguration(
         title: 'Screen One',
-        logLevel: MPVLogLevel.warn,
+        // Down to `v`: curl tells each request it makes, which shows the
+        // server answers while a stream opens (a few lines a second).
+        logLevel: MPVLogLevel.v,
         // Only the network: a stream never reads a file of the computer.
         protocolWhitelist: [
           'tcp',

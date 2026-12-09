@@ -223,6 +223,18 @@ void main() {
     expect(linesOf(''), isEmpty);
   });
 
+  test('isRequest reads the requests curl makes', () {
+    bool request(String prefix, String text) =>
+        isRequest((prefix: prefix, level: 'v', text: text));
+
+    expect(request('curl', 'Opening https://tv.example.net/a.m3u8'), isTrue);
+    expect(
+      request('cplayer', 'Opening done: https://tv.example.net/'),
+      isFalse,
+    );
+    expect(request('curl', 'HTTP/1.1 200 OK'), isFalse);
+  });
+
   group('failureOfMessage', () {
     PlaybackFailure? failure(String text, {String level = 'warn'}) =>
         failureOfMessage((prefix: 'ffmpeg', level: level, text: text));
