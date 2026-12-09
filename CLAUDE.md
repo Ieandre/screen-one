@@ -125,6 +125,7 @@ C'est une priorité au même rang que le design : une appli premium qui rame n'e
 - **Construction des écrans** : les listes et les grilles se construisent au fur et à mesure de l'affichage, et seul ce qui change se redessine.
 - **Images** : décodées à leur taille d'affichage, avec un cache en mémoire plafonné.
 - **Fond préparé** : un grand fond et ses voiles sont assemblés une seule fois en une image. Quand on fait défiler vite, le fond attend qu'on s'arrête (0,3 s) avant de changer. Ce qui ne bouge pas se prépare une fois, au lieu d'être recalculé à chaque image.
+- **Verre préparé** : jamais de `BackdropFilter` dans l'interface. Le verre montre le fond des écrans, flouté une seule fois par `GlassBackdrop` (`DECISIONS.md`, point 9). Sur la box, un flou en direct coûte une image en retard à presque chaque appui.
 - **Travail lourd** : import, rangement, guide TV et recherche tournent hors du fil de l'interface.
   - La fonction confiée à `Isolate.run` est de premier niveau ou statique. Une fonction créée dans un écran emporte l'écran avec elle, et l'envoi vers l'autre fil échoue.
 - **Niveaux d'effets** : l'appli choisit un niveau, complet ou allégé, selon l'appareil.
