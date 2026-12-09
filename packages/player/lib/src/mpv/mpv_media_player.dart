@@ -18,7 +18,8 @@ import 'package:screen_one_player/src/playback_state.dart';
 /// effect yet on Windows.
 final class MpvMediaPlayer implements MediaPlayer {
   /// Creates the player; mpv through media_kit, unless [engine] is given.
-  new({MpvEngine? engine}) : _mpv = engine ?? MediaKitEngine() {
+  new({MpvEngine? engine, this.dataWait = const Duration(seconds: 15)})
+    : _mpv = engine ?? MediaKitEngine() {
     _messages = _mpv.messages.listen(_onMessage);
     // Every method waits for it, and fails as it failed.
     _setUp = _start()..ignore();
@@ -31,16 +32,23 @@ final class MpvMediaPlayer implements MediaPlayer {
     // 64 MB ahead, as on Android, and 16 MB behind, to go back a little.
     'demuxer-max-bytes': '67108864',
     'demuxer-max-back-bytes': '16777216',
-    // As long as ExoPlayer waits for the server, on Android.
+    // curl reads HTTP: it starts HLS streams two to three times faster than
+    // FFmpeg. It waits for a connection as long as ExoPlayer, on Android;
+    // [dataWait] watches the data, which curl would wait for for ever.
+    'curl-connect-timeout': '10',
+    // What FFmpeg still reads.
     'network-timeout': '15',
-    // FFmpeg reads the network, not curl: mpv's curl reader ignores
-    // network-timeout, and would wait for ever for a server gone silent.
-    'curl-enabled': 'no',
+    // Certificates are checked against those of Windows, as Android does.
+    'tls-verify': 'yes',
     'ytdl': 'no',
     // Without a sound output, a computer whose speakers are unplugged, the
     // sound plays into nothing, and the picture keeps its pace.
     'audio-fallback-to-null': 'yes',
   };
+
+  /// While the stream waits for data, the longest it may get none: then the
+  /// player gives up, as ExoPlayer does on Android.
+  final Duration dataWait;
 
   /// Longest wait for the message that tells why a stream stopped.
   @visibleForTesting
@@ -76,6 +84,9 @@ final class MpvMediaPlayer implements MediaPlayer {
 
   /// Running while mpv, idle, may still tell why the stream stopped.
   Timer? _lastWords;
+
+  /// Running while the stream waits for data.
+  Timer? _noData;
   var _loaded = false;
   var _waitingForData = false;
   var _seeking = false;
@@ -124,7 +135,9 @@ final class MpvMediaPlayer implements MediaPlayer {
       '-1',
       loadOptions(request),
     ]);
-    if (session == _session) _requested = true;
+    if (session != _session) return;
+    _requested = true;
+    _watchData();
   }
 
   @override
@@ -204,6 +217,7 @@ final class MpvMediaPlayer implements MediaPlayer {
         () => _state.copyWith(duration: _live ? null : durationOf(value)),
       ),
       'demuxer-cache-time': (value) => _onStream(() {
+        _dataCame();
         _bufferedUntil = durationOf(value);
         return _withBuffered(_state);
       }, quiet: true),
@@ -263,6 +277,42 @@ final class MpvMediaPlayer implements MediaPlayer {
     _current = false;
     _lastWords?.cancel();
     _lastWords = null;
+    _noData?.cancel();
+    _noData = null;
+  }
+
+  /// Watches the data while the stream waits for it: to start, after a
+  /// seek, or once its cache ran dry.
+  void _watchData() {
+    final waiting =
+        _current && _requested && (!_loaded || _waitingForData || _seeking);
+    if (!waiting) {
+      _noData?.cancel();
+      _noData = null;
+    } else {
+      _noData ??= Timer(dataWait, () => unawaited(_gaveUp()));
+    }
+  }
+
+  /// Data came: the wait starts again.
+  void _dataCame() {
+    if (_noData == null) return;
+    _noData!.cancel();
+    _noData = Timer(dataWait, () => unawaited(_gaveUp()));
+  }
+
+  /// No data for [dataWait]: the player lets the stream go.
+  Future<void> _gaveUp() async {
+    _noData = null;
+    if (!_current) return;
+    final failure =
+        _failure ??
+        (_loaded
+            ? const PlaybackFailure.interrupted(detail: 'no data')
+            : const PlaybackFailure.unreachable(detail: 'no answer'));
+    _letGo();
+    _fail(failure);
+    await _mpv.command(const ['stop']);
   }
 
   /// mpv let the stream go. It sends its messages after its other news, so
@@ -336,6 +386,7 @@ final class MpvMediaPlayer implements MediaPlayer {
           next.phase == _state.phase &&
           next.hasPicture == _state.hasPicture,
     );
+    _watchData();
   }
 
   PlaybackState _withPhase(PlaybackState state) {

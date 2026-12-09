@@ -74,12 +74,19 @@ void main() {
   late MpvMediaPlayer player;
   late List<PlaybackState> states;
 
-  setUp(() async {
-    mpv = _FakeMpv();
-    player = MpvMediaPlayer(engine: mpv);
+  /// A player of [mpv] that gives up after [dataWait] without data.
+  Future<void> startPlayer({Duration? dataWait}) async {
+    player = dataWait == null
+        ? MpvMediaPlayer(engine: mpv)
+        : MpvMediaPlayer(engine: mpv, dataWait: dataWait);
     states = [];
     player.states.listen(states.add);
     await pumpEventQueue();
+  }
+
+  setUp(() async {
+    mpv = _FakeMpv();
+    await startPlayer();
   });
   tearDown(() => player.dispose());
 
@@ -101,8 +108,9 @@ void main() {
       'cache-on-disk': 'no',
       'demuxer-max-bytes': '67108864',
       'demuxer-max-back-bytes': '16777216',
+      'curl-connect-timeout': '10',
       'network-timeout': '15',
-      'curl-enabled': 'no',
+      'tls-verify': 'yes',
       'ytdl': 'no',
       'audio-fallback-to-null': 'yes',
     });
@@ -304,6 +312,83 @@ void main() {
     );
     await mpv.tell('time-pos', '10.000000');
     expect(player.state.phase, PlaybackPhase.failed);
+  });
+
+  group('without data', () {
+    const wait = Duration(milliseconds: 100);
+    Future<void> waitLonger() => Future<void>.delayed(wait * 2);
+
+    setUp(() async {
+      await player.dispose();
+      await startPlayer(dataWait: wait);
+    });
+
+    test('gives up a server that does not answer', () async {
+      await open();
+      await waitLonger();
+
+      expect(player.state.phase, PlaybackPhase.failed);
+      expect(
+        player.state.failure,
+        const PlaybackFailure.unreachable(detail: 'no answer'),
+      );
+      expect(mpv.commands.last, ['stop']);
+
+      await mpv.tell('idle-active', 'yes');
+      expect(
+        player.state.failure,
+        const PlaybackFailure.unreachable(detail: 'no answer'),
+      );
+    });
+
+    test('gives up a stream whose data stopped', () async {
+      await play();
+      await mpv.tell('paused-for-cache', 'yes');
+      await waitLonger();
+
+      expect(
+        player.state.failure,
+        const PlaybackFailure.interrupted(detail: 'no data'),
+      );
+    });
+
+    test('tells what mpv said of it, if anything', () async {
+      await open();
+      await mpv.write('http: HTTP error 503 Service Unavailable');
+      await waitLonger();
+
+      expect(
+        player.state.failure,
+        const PlaybackFailure.unreachable(detail: 'HTTP 503'),
+      );
+    });
+
+    test('waits as long as data comes', () async {
+      await play();
+      await mpv.tell('paused-for-cache', 'yes');
+      for (var second = 1; second <= 4; second++) {
+        await Future<void>.delayed(wait * 0.6);
+        await mpv.tell('demuxer-cache-time', '$second.000000');
+      }
+
+      expect(player.state.phase, isNot(PlaybackPhase.failed));
+    });
+
+    test('does not watch a stream that plays', () async {
+      await play();
+      await waitLonger();
+
+      expect(player.state.phase, PlaybackPhase.ready);
+      expect(mpv.commands.last, isNot(['stop']));
+    });
+
+    test('stops watching a stream once stopped', () async {
+      await open();
+      await player.stop();
+      await waitLonger();
+
+      expect(player.state, const PlaybackState());
+    });
   });
 
   group('failures', () {

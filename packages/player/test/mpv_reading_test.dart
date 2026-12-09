@@ -261,6 +261,17 @@ void main() {
         failure('http: Error reading HTTP response: Error number -138'),
         const PlaybackFailure.unreachable(),
       );
+      for (final words in [
+        'error: Could not connect to server',
+        'error: Could not resolve hostname',
+        'error: SSL peer certificate or SSH remote key was not OK',
+      ]) {
+        expect(
+          failure(words, level: 'error'),
+          const PlaybackFailure.unreachable(),
+          reason: words,
+        );
+      }
       expect(
         failure('Failed to resolve hostname example.test', level: 'error'),
         const PlaybackFailure.unreachable(),

@@ -226,11 +226,15 @@ const _serious = {'fatal', 'error', 'warn'};
 
 final _httpStatus = RegExp(r'HTTP error (\d{3})\b');
 
-/// The connection failed: FFmpeg's network layers, `tcp:` and the like,
-/// name themselves first.
+/// The connection failed, as curl, which reads HTTP, or FFmpeg's network
+/// layers (`tcp:` and the like, which name themselves first) tell it.
 final _network = RegExp(
   '^(tcp|udp|tls|rtp): |Connection to [^ ]+ failed'
   '|Error reading HTTP response|Failed to resolve hostname|Connection refused'
+  // curl's words.
+  '|Could not connect to server|Could not resolve (host|proxy)'
+  '|Timeout was reached|Server returned nothing'
+  '|SSL connect error|SSL peer certificate|SSL certificate problem'
   '|Connection timed out|Network is unreachable|No route to host',
   caseSensitive: false,
 );
