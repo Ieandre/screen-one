@@ -405,7 +405,9 @@ class PairingLayout extends StatelessWidget {
           left: left,
           top: _titleTop,
           right: left,
+          // Its own node: the lead under it is not part of the title.
           child: Semantics(
+            container: true,
             header: true,
             child: Text(title, style: ScreenOneFirstLaunchText.title),
           ),

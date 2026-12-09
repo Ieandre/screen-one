@@ -35,5 +35,125 @@
   "menuHint": "Menu",
   "@menuHint": {
     "description": "Hint at the top of a page, next to an arrow up: the menu lies above."
+  },
+  "phoneTitle": "Add a subscription",
+  "@phoneTitle": {
+    "description": "Phone page sent by the TV: its title, above the form."
+  },
+  "phoneForTv": "For the TV “{name}”.",
+  "@phoneForTv": {
+    "description": "Phone page: under the title, the TV the subscription goes to.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living room"
+      }
+    }
+  },
+  "phoneCredentialsTab": "Credentials",
+  "@phoneCredentialsTab": {
+    "description": "Phone page: tab to enter a server address, a user name and a password."
+  },
+  "phoneLinkTab": "Playlist link",
+  "@phoneLinkTab": {
+    "description": "Phone page: tab to enter the link of a playlist."
+  },
+  "phoneServer": "Server address",
+  "@phoneServer": {
+    "description": "Phone page: label of the field for the address of the provider's server."
+  },
+  "phoneUsername": "User name",
+  "@phoneUsername": {
+    "description": "Phone page: label of the field for the user name of the subscription."
+  },
+  "phonePassword": "Password",
+  "@phonePassword": {
+    "description": "Phone page: label of the field for the password of the subscription."
+  },
+  "phonePlaylist": "Playlist link",
+  "@phonePlaylist": {
+    "description": "Phone page: label of the field for the link of the playlist."
+  },
+  "phoneGuide": "TV guide link",
+  "@phoneGuide": {
+    "description": "Phone page: label of the field for the link of the TV guide."
+  },
+  "phoneOptional": "Optional",
+  "@phoneOptional": {
+    "description": "Phone page: shown in a field that may stay empty."
+  },
+  "phoneMissing": "Required",
+  "@phoneMissing": {
+    "description": "Phone page: under a field left empty that must be filled in."
+  },
+  "phoneShowPassword": "Show the password",
+  "@phoneShowPassword": {
+    "description": "Phone page: spoken label of the eye button, when the password is hidden."
+  },
+  "phoneHidePassword": "Hide the password",
+  "@phoneHidePassword": {
+    "description": "Phone page: spoken label of the eye button, when the password is shown."
+  },
+  "phoneSend": "Send to the TV",
+  "@phoneSend": {
+    "description": "Phone page: the button that sends the subscription to the TV."
+  },
+  "phoneSending": "Sending…",
+  "@phoneSending": {
+    "description": "Phone page: the send button, while the TV receives the subscription."
+  },
+  "phoneLocalOnly": "Sent to the TV over your Wi-Fi, without going through the Internet.",
+  "@phoneLocalOnly": {
+    "description": "Phone page: under the send button, next to a padlock."
+  },
+  "phoneSent": "Sent",
+  "@phoneSent": {
+    "description": "Phone page: title once the TV has received the subscription."
+  },
+  "phoneNextOnTv": "Carry on with the TV “{name}”.",
+  "@phoneNextOnTv": {
+    "description": "Phone page, once sent: what to do next, with the name of the TV.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living room"
+      }
+    }
+  },
+  "phoneNextOnTheTv": "Carry on with the TV.",
+  "@phoneNextOnTheTv": {
+    "description": "Phone page, once sent: what to do next, when the TV has no name."
+  },
+  "phoneCanClose": "You can close this page.",
+  "@phoneCanClose": {
+    "description": "Phone page, once sent: the page is no longer needed."
+  },
+  "phoneAddAnother": "Add another subscription",
+  "@phoneAddAnother": {
+    "description": "Phone page, once sent: button to fill the form again."
+  },
+  "phoneCodeTitle": "Code of the TV",
+  "@phoneCodeTitle": {
+    "description": "Phone page opened without the QR code: title of the step that asks for the 4-digit code shown on the TV."
+  },
+  "phoneCodeLead": "Type the code shown on the TV.",
+  "@phoneCodeLead": {
+    "description": "Phone page: under the title of the code step."
+  },
+  "phoneCode": "Code",
+  "@phoneCode": {
+    "description": "Phone page: label of the field for the 4-digit code."
+  },
+  "phoneCodeWrong": "This code does not match. Check the one on the TV.",
+  "@phoneCodeWrong": {
+    "description": "Phone page: under the code field, when the code typed is not the one on the TV."
+  },
+  "phoneContinue": "Continue",
+  "@phoneContinue": {
+    "description": "Phone page: button of the code step."
+  },
+  "phoneTvLost": "The TV no longer answers. Check that it still shows the code.",
+  "@phoneTvLost": {
+    "description": "Phone page: message when the TV did not receive what was sent."
   }
 }
