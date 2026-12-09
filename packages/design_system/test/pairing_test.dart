@@ -153,6 +153,28 @@ void main() {
       expect(breathing, findsNothing);
     });
 
+    testWidgets('puts a long label on two lines, rather than out', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        const SizedBox(
+          width: 300,
+          child: PhoneStatus(
+            'Waiting for the phone in the living room',
+            connected: false,
+            done: false,
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byType(PhoneStatus)).height,
+        greaterThan(ScreenOneFirstLaunchText.status.fontSize! * 2),
+      );
+    });
+
     testWidgets('is read by screen readers as it changes', (tester) async {
       final semantics = tester.ensureSemantics();
       await show(
