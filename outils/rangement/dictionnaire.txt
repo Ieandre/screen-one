@@ -1,0 +1,376 @@
+# Dictionnaire maison des chaînes principales, par pays et par genre.
+# Il donne le nom officiel, le genre et le numéro TNT ; il passe avant la catégorie du fournisseur.
+# Format : [PAYS genre] puis une chaîne par ligne : « Nom | jetons »
+#   #n      numéro sur la TNT (France)
+#   @clé    logo de la maquette
+#   -dict   nom gardé pour la maquette, ignoré par le rangement
+#   autres jetons : réservés au générateur de la maquette
+# Les lignes qui commencent par # sont des commentaires.
+[FR gen]
+TF1 | #1 rich v=4K,FHD,HD,SD,HEVC
+France 2 | #2 rich v=4K,FHD,HD,SD,HEVC
+France 3 | #3 rich
+France 4 | #4 @france4
+France 5 | #5 rich
+M6 | #6 rich v=4K,FHD,HD,SD,HEVC
+Arte | #7 rich
+W9 | #9 rich
+TMC | #10 rich
+TFX | #11 @tfx
+T18 | #18 @t18
+Novo19 | #19 @novo19
+6ter | #22
+RMC Story | #23 @rmcstory
+Canal+ | rich v=4K,FHD,HD,SD,HEVC,Secours
+[FR info]
+BFMTV | #13 @bfmtv
+CNews | #14 @cnews
+LCI | #15
+franceinfo | #16 rich
+LCP | #8 @lcp
+Public Sénat
+France 24 | @france24
+Euronews | @euronews
+TV5Monde | @tv5
+BFM Business
+i24NEWS
+CNN International
+BBC News
+Al Jazeera English
+Sky News
+Bloomberg TV | -dict
+B Smart | -dict
+[FR sport]
+L’Équipe | #21 rich
+beIN SPORTS 1 | @bein v=4K,FHD,HD,SD,HEVC,Secours
+beIN SPORTS 2 | v=FHD,HD,SD,HEVC
+beIN SPORTS 3 | v=FHD,HD,SD,HEVC
+Canal+ Sport | v=FHD,HD,SD
+Canal+ Sport 360 | v=FHD,HD
+Canal+ Foot | v=FHD,HD
+RMC Sport 1 | v=FHD,HD,SD,Secours
+RMC Sport 2 | v=FHD,HD
+RMC Sport 3
+RMC Sport 4
+Eurosport 1 | v=FHD,HD,SD
+Eurosport 2 | v=FHD,HD
+Ligue 1+ | v=FHD,HD,SD
+Ligue 1+ 2
+Ligue 1+ 3
+DAZN 1 | v=FHD,HD
+DAZN 2
+Infosport+
+Equidia
+Golf+
+Automoto la chaîne
+Sport en France
+OM TV
+Motorvision TV | -dict
+Extreme Sports Channel | -dict
+Fight Sports | -dict
+[FR cine]
+Ciné+ Premier | rich
+Ciné+ Frisson
+Ciné+ Émotion
+Ciné+ Famiz
+Ciné+ Classic
+Ciné+ Festival
+Ciné+ OCS
+OCS Max
+OCS Choc
+OCS City
+OCS Géants
+Canal+ Cinéma(s)
+Canal+ Grand Écran
+Canal+ Box Office
+TCM Cinéma | rich
+Paramount Channel
+Action
+[FR series]
+Série Club | rich
+TF1 Séries Films | #20
+13e Rue
+Syfy | @syfy
+Warner TV
+Paramount Network
+Polar+
+Canal+ Séries
+RTL9
+AB1
+Novelas TV
+[FR kids]
+Gulli | #12 rich
+Canal J | @canalj
+TiJi | @tiji
+Disney Channel | @disney
+Disney Junior | @disneyjr
+Nickelodeon | @nick
+Nickelodeon Junior
+Nickelodeon Teen
+Cartoon Network | @cartoon
+Boomerang | @boomerang
+Cartoonito
+Boing
+Piwi+
+Télétoon+
+Canal+ Kids
+Mangas
+J-One
+[FR docs]
+RMC Découverte | #24 rich
+Planète+ | rich
+Planète+ Crime
+Planète+ Aventure
+National Geographic | @natgeo
+Nat Geo Wild
+Discovery Channel | @discovery
+Investigation Discovery
+Ushuaïa TV | @ushuaia
+Histoire TV | @histoire
+Toute l’Histoire
+Science & Vie TV
+Animaux
+Seasons
+Chasse & Pêche
+Trek
+Voyage
+Museum TV
+Crime District
+Canal+ Docs
+Montagne TV | -dict -epg
+Love Nature | -dict
+[FR music]
+CStar | #17 @cstar
+M6 Music
+MTV | @mtv
+MTV Hits
+MCM
+Mezzo | @mezzo
+Mezzo Live
+Trace Urban | @trace
+Trace Caribbean
+Melody
+NRJ Hits
+RFM TV
+Clubbing TV | -dict -epg
+[FR ent]
+RMC Life | #25
+Paris Première | @parispremiere
+Comédie+ | @comedie
+Téva
+E!
+Game One
+Elle Girl
+Gong
+[FR reg]
+France 3 Alpes | v=HD
+France 3 Alsace | v=HD
+France 3 Aquitaine | v=HD
+France 3 Auvergne | v=HD
+France 3 Basse-Normandie | v=HD
+France 3 Bourgogne | v=HD
+France 3 Bretagne | v=HD
+France 3 Centre-Val de Loire | v=HD
+France 3 Champagne-Ardenne | v=HD
+France 3 Corse ViaStella | v=HD
+France 3 Côte d’Azur | v=HD
+France 3 Franche-Comté | v=HD
+France 3 Haute-Normandie | v=HD
+France 3 Languedoc-Roussillon | v=HD
+France 3 Limousin | v=HD
+France 3 Lorraine | v=HD
+France 3 Midi-Pyrénées | v=HD
+France 3 Nord-Pas-de-Calais | v=HD
+France 3 Paris Île-de-France | v=HD
+France 3 Pays de la Loire | v=HD
+France 3 Picardie | v=HD
+France 3 Poitou-Charentes | v=HD
+France 3 Provence-Alpes | v=HD
+France 3 Rhône-Alpes | v=HD
+BFM Paris | v=HD
+BFM Lyon | v=HD
+BFM Marseille Provence | v=HD
+BFM Toulon Var | v=HD
+BFM Nice Côte d’Azur | v=HD
+BFM Grand Lille | v=HD
+BFM Grand Littoral | v=HD
+BFM Alsace | v=HD
+BFM DICI Haute-Provence | v=HD
+Guadeloupe La 1ère | v=HD
+Martinique La 1ère | v=HD
+Guyane La 1ère | v=HD
+Réunion La 1ère | v=HD
+Mayotte La 1ère | v=HD
+Polynésie La 1ère | v=HD
+Nouvelle-Calédonie La 1ère | v=HD
+Saint-Pierre-et-Miquelon La 1ère | v=HD
+Wallis-et-Futuna La 1ère | v=HD
+TV7 Bordeaux | v=HD -epg
+TéléGrenoble | v=HD -epg
+TVR | v=HD -epg
+Tébéo | v=HD -epg
+Tébésud | v=HD -epg
+Wéo | v=HD -epg
+Vià Occitanie | v=HD -epg
+8 Mont-Blanc | v=HD -epg
+Alsace 20 | v=HD -epg
+[FR h24]
+24/7 Friends | g=24/7 SERIES
+24/7 Malcolm | g=24/7 SERIES
+24/7 How I Met Your Mother | g=24/7 SERIES
+24/7 The Office | g=24/7 SERIES
+24/7 The Big Bang Theory | g=24/7 SERIES
+24/7 Kaamelott | g=24/7 SERIES
+24/7 Scrubs | g=24/7 SERIES
+24/7 Columbo | g=24/7 SERIES
+24/7 Dr House | g=24/7 SERIES
+24/7 Les Experts | g=24/7 SERIES
+24/7 NCIS | g=24/7 SERIES
+24/7 Charmed | g=24/7 SERIES
+24/7 Le Prince de Bel-Air | g=24/7 SERIES
+24/7 Seinfeld | g=24/7 SERIES
+24/7 Desperate Housewives | g=24/7 SERIES
+24/7 Louis de Funès | g=24/7 FILMS
+24/7 Jean-Paul Belmondo | g=24/7 FILMS
+24/7 Pierre Richard | g=24/7 FILMS
+24/7 Fast & Furious | g=24/7 FILMS
+24/7 Harry Potter | g=24/7 FILMS
+24/7 James Bond | g=24/7 FILMS
+24/7 Star Wars | g=24/7 FILMS
+24/7 Marvel | g=24/7 FILMS
+24/7 Rocky | g=24/7 FILMS
+24/7 Astérix | g=24/7 FILMS
+24/7 Bob l’éponge | g=24/7 ANIMES
+24/7 Dragon Ball Z | g=24/7 ANIMES
+24/7 One Piece | g=24/7 ANIMES
+24/7 Naruto | g=24/7 ANIMES
+24/7 Pokémon | g=24/7 ANIMES
+24/7 Les Simpson | g=24/7 ANIMES
+24/7 Tom et Jerry | g=24/7 ANIMES
+24/7 Scooby-Doo | g=24/7 ANIMES
+24/7 Les Griffin | g=24/7 ANIMES
+[FR other]
+KTO | -epg
+Le Figaro TV | -dict -epg
+IDF1 | -dict -epg
+Canal 32 | -dict -epg
+TV Vendée | -dict -epg
+Azur TV | -dict -epg
+Nollywood TV | -dict -epg g=AFRIQUE
+A+ | -dict -epg g=AFRIQUE
+Africa 24 | -dict -epg g=AFRIQUE
+[BE gen]
+La Une | v=FHD,HD,SD
+Tipik
+La Trois
+RTL-TVI | v=FHD,HD,SD
+Club RTL
+Plug RTL
+AB3
+Eén | v=FHD,HD g=BELGIE NL
+Canvas | g=BELGIE NL
+VTM | v=FHD,HD g=BELGIE NL
+VTM 2 | g=BELGIE NL
+VTM 3 | g=BELGIE NL
+VTM 4 | g=BELGIE NL
+Play4 | g=BELGIE NL
+Play5 | g=BELGIE NL
+Play6 | g=BELGIE NL
+Play7 | g=BELGIE NL
+VTM Gold | g=BELGIE NL
+[BE info]
+LN24
+Kanaal Z | g=BELGIE NL
+[BE docs]
+ABXplore
+[BE kids]
+Ketnet | g=BELGIE NL
+[BE sport]
+Eleven Pro League 1
+Eleven Pro League 2
+Eleven Pro League 3
+[BE reg]
+BX1 | v=HD -epg
+Télé MB | v=HD -epg
+Notélé | v=HD -epg
+TV Lux | v=HD -epg
+Canal Zoom | v=HD -epg
+Matélé | v=HD -epg
+Antenne Centre | v=HD -epg
+RTC Télé Liège | v=HD -epg
+Télésambre | v=HD -epg
+TV Com | v=HD -epg
+Vedia | v=HD -epg
+[CH gen]
+RTS 1 | v=FHD,HD,SD
+RTS 2
+SRF 1 | g=SCHWEIZ
+SRF zwei | g=SCHWEIZ
+RSI LA 1
+RSI LA 2
+3+ | g=SCHWEIZ
+4+ | g=SCHWEIZ
+5+ | g=SCHWEIZ
+6+ | g=SCHWEIZ
+TV24 | g=SCHWEIZ
+TV25 | g=SCHWEIZ
+S1 | g=SCHWEIZ
+[CH info]
+SRF info | g=SCHWEIZ
+[CH sport]
+blue Sport 1
+blue Sport 2
+MySports One
+[CH music]
+TVM3
+[CH reg]
+Léman Bleu | v=HD -epg
+La Télé | v=HD -epg
+Canal 9 | v=HD -epg
+Canal Alpha | v=HD -epg
+TeleZüri | v=HD -epg
+TeleBärn | v=HD -epg
+TeleBasel | v=HD -epg
+Tele 1 | v=HD -epg
+[QC gen]
+ICI Radio-Canada Télé | v=FHD,HD,SD
+TVA | v=FHD,HD,SD
+Noovo
+Télé-Québec
+Unis TV
+[QC info]
+ICI RDI
+LCN
+[QC sport]
+RDS | v=FHD,HD
+RDS 2
+RDS Info
+TVA Sports | v=FHD,HD
+TVA Sports 2
+[QC series]
+Séries+
+Z
+AddikTV
+Prise 2
+Elle Fictions
+[QC cine]
+Super Écran 1
+Super Écran 2
+Super Écran 3
+Super Écran 4
+Cinépop
+[QC docs]
+Historia
+Canal D
+ICI Explora
+Investigation
+[QC ent]
+Canal Vie
+Casa
+Évasion
+Moi et Cie
+ICI ARTV
+MAX
+[QC kids]
+Télétoon
+Yoopa

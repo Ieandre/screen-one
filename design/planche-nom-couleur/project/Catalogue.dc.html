@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Films, séries et Ma liste — Direction B</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050507}
+a{color:#B4B4BB}a:hover{color:#F5F5F7}
+.s1 *{box-sizing:border-box}
+.s1 button{font-family:inherit}
+.s1 button:focus,.s1:focus{outline:none}
+.s1 .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s1 .clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.s1 .glass{-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}
+.s1 .sheet{position:absolute;left:0;top:0;max-width:none}
+@keyframes s1-kb{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.06) translate3d(-1%,-0.6%,0)}}
+@keyframes s1-float{0%{transform:perspective(1000px) rotateX(1.6deg) rotateY(-2.4deg)}100%{transform:perspective(1000px) rotateX(-1.2deg) rotateY(2.4deg)}}
+@keyframes s1-glare{from{background-position:130% 0}to{background-position:-30% 0}}
+@keyframes s1-toast{0%{opacity:0;transform:translate(-50%,14px)}10%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+</style>
+</helmet>
+<div class="s1" tabIndex="0" onKeyDown="{{onKey}}" onFocus="{{onFocus}}" onBlur="{{onBlur}}" style="width: 1920px; height: 1080px; position: relative; overflow: hidden; background: #050507; font-family: Inter, system-ui, sans-serif; color: #F5F5F7">
+
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none">
+<sc-for list="{{preload}}" as="pl" hint-placeholder-count="0">
+<img src="{{pl.src}}" alt="" style="width: 1px; height: 1px">
+</sc-for>
+</div>
+
+<div style="position: absolute; inset: 0; opacity: {{heroO}}; pointer-events: {{heroPe}}; transition: opacity 520ms ease">
+<img src="{{bg0}}" alt="" style="position: absolute; left: -40px; top: -24px; width: 2000px; height: 1125px; object-fit: cover; opacity: {{bg0o}}; transition: opacity 950ms ease; animation: s1-kb 36s ease-in-out infinite alternate">
+<img src="{{bg1}}" alt="" style="position: absolute; left: -40px; top: -24px; width: 2000px; height: 1125px; object-fit: cover; opacity: {{bg1o}}; transition: opacity 950ms ease; animation: s1-kb 36s ease-in-out -18s infinite alternate">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,5,7,0.9) 0%, rgba(5,5,7,0.66) 26%, rgba(5,5,7,0.18) 52%, rgba(5,5,7,0) 66%)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(5,5,7,0.97) 0%, rgba(5,5,7,0.82) 26%, rgba(5,5,7,0.25) 48%, rgba(5,5,7,0) 60%)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,7,0.6) 0%, rgba(5,5,7,0) 18%)"></div>
+
+<div style="position: absolute; left: 120px; top: 170px; width: 900px; display: flex; flex-direction: column; gap: 22px; opacity: {{i0.o}}; transform: translateY({{i0.y}}px); transition: {{i0.tr}}; pointer-events: none">
+<div style="height: 220px; display: flex; align-items: flex-end">
+<img src="{{i0.logo}}" alt="{{i0.title}}" style="width: {{i0.iw}}px; height: {{i0.ih}}px; object-fit: contain; object-position: left bottom; filter: {{i0.lf}}">
+</div>
+<div style="display: flex; align-items: center; gap: 14px; font-size: 23px; font-weight: 500; color: #E4E4E7">
+<sc-if value="{{i0.rated}}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; align-items: center; gap: 8px; margin-right: 8px; font-family: Inter Tight, Inter, sans-serif; font-weight: 600; font-size: 28px; line-height: 32px; letter-spacing: -0.01em; color: #F5F5F7"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#E3C07E"><path d="M12 2.6l2.83 5.94 6.52.78-4.81 4.47 1.25 6.45L12 17.07l-5.79 3.17 1.25-6.45-4.81-4.47 6.52-.78z"></path></svg><span>{{i0.note}}</span></span>
+</sc-if>
+<span>{{i0.meta}}</span>
+<sc-for list="{{i0.badges}}" as="b" hint-placeholder-count="2">
+<span style="padding: 2px 10px; border: 1.5px solid rgba(245,245,247,0.45); border-radius: 6px; font-size: 17px; font-weight: 600; letter-spacing: 0.04em; color: #F5F5F7">{{b.t}}</span>
+</sc-for>
+</div>
+<p class="clamp3" style="margin: 0; max-width: 820px; font-size: 24px; line-height: 1.5; color: #D9D9DE; text-shadow: 0 2px 14px rgba(0,0,0,0.55)">{{i0.overview}}</p>
+</div>
+
+<div style="position: absolute; left: 120px; top: 170px; width: 900px; display: flex; flex-direction: column; gap: 22px; opacity: {{i1.o}}; transform: translateY({{i1.y}}px); transition: {{i1.tr}}; pointer-events: none">
+<div style="height: 220px; display: flex; align-items: flex-end">
+<img src="{{i1.logo}}" alt="{{i1.title}}" style="width: {{i1.iw}}px; height: {{i1.ih}}px; object-fit: contain; object-position: left bottom; filter: {{i1.lf}}">
+</div>
+<div style="display: flex; align-items: center; gap: 14px; font-size: 23px; font-weight: 500; color: #E4E4E7">
+<sc-if value="{{i1.rated}}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; align-items: center; gap: 8px; margin-right: 8px; font-family: Inter Tight, Inter, sans-serif; font-weight: 600; font-size: 28px; line-height: 32px; letter-spacing: -0.01em; color: #F5F5F7"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#E3C07E"><path d="M12 2.6l2.83 5.94 6.52.78-4.81 4.47 1.25 6.45L12 17.07l-5.79 3.17 1.25-6.45-4.81-4.47 6.52-.78z"></path></svg><span>{{i1.note}}</span></span>
+</sc-if>
+<span>{{i1.meta}}</span>
+<sc-for list="{{i1.badges}}" as="b" hint-placeholder-count="2">
+<span style="padding: 2px 10px; border: 1.5px solid rgba(245,245,247,0.45); border-radius: 6px; font-size: 17px; font-weight: 600; letter-spacing: 0.04em; color: #F5F5F7">{{b.t}}</span>
+</sc-for>
+</div>
+<p class="clamp3" style="margin: 0; max-width: 820px; font-size: 24px; line-height: 1.5; color: #D9D9DE; text-shadow: 0 2px 14px rgba(0,0,0,0.55)">{{i1.overview}}</p>
+</div>
+
+<div style="position: absolute; left: 0; top: 660px; width: 1920px; transform: translateY({{rowsY}}px); transition: transform 640ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="2">
+<section style="position: absolute; left: 0; top: {{r.top}}px; width: 1920px; padding-left: 120px; overflow-x: clip; opacity: {{r.o}}; pointer-events: {{r.pe}}; transition: opacity 420ms ease">
+<h2 style="font-family: Inter Tight, Inter, sans-serif; margin: 0 0 38px; font-size: 30px; font-weight: 600; letter-spacing: -0.015em">{{r.title}}</h2>
+<div style="display: flex; gap: 28px; transform: translateX({{r.x}}px); transition: transform 560ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{r.items}}" as="it" hint-placeholder-count="4">
+<button type="button" aria-label="{{it.label}}" onClick="{{it.pick}}" style="position: relative; flex: 0 0 448px; height: 252px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: {{it.z}}; transform: {{it.tf}}; transition: transform 420ms cubic-bezier(.2,.8,.2,1)">
+<span style="position: absolute; inset: 0; border-radius: 14px; overflow: hidden; background: {{it.cardBg}}; box-shadow: {{it.shadow}}; animation: {{it.float}}; transition: box-shadow 420ms ease, background 300ms ease">
+<sc-if value="{{it.isTitle}}" hint-placeholder-val="{{ true }}">
+<img src="{{it.bg}}" alt="" style="position: absolute; left: 0; top: 0; width: 448px; height: 252px; object-fit: cover; filter: {{it.imgF}}; transition: filter 420ms ease">
+<span style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 55%)"></span>
+<img src="{{it.logo}}" alt="" style="position: absolute; left: 22px; bottom: 24px; width: {{it.lw}}px; height: {{it.lh}}px; object-fit: contain; object-position: left bottom; filter: {{it.lf}}">
+</sc-if>
+<sc-if value="{{it.isMore}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 226px; top: 52px; width: 104px; height: 156px; border-radius: 8px; overflow: hidden; transform: rotate(-8deg); box-shadow: 0 14px 30px rgba(0,0,0,0.5)"><img class="sheet" src="{{it.sheet}}" alt="" style="width: {{it.sw}}px; height: {{it.sh}}px; transform: translate({{it.p0x}}px, {{it.p0y}}px)"></span>
+<span style="position: absolute; left: 330px; top: 52px; width: 104px; height: 156px; border-radius: 8px; overflow: hidden; transform: rotate(8deg); box-shadow: 0 14px 30px rgba(0,0,0,0.5)"><img class="sheet" src="{{it.sheet}}" alt="" style="width: {{it.sw}}px; height: {{it.sh}}px; transform: translate({{it.p2x}}px, {{it.p2y}}px)"></span>
+<span style="position: absolute; left: 278px; top: 40px; width: 104px; height: 156px; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 36px rgba(0,0,0,0.55)"><img class="sheet" src="{{it.sheet}}" alt="" style="width: {{it.sw}}px; height: {{it.sh}}px; transform: translate({{it.p1x}}px, {{it.p1y}}px)"></span>
+<span style="position: absolute; left: 30px; bottom: 30px; display: flex; align-items: center; gap: 10px; font-family: Inter Tight, Inter, sans-serif; font-weight: 600; font-size: 30px; letter-spacing: -0.015em; color: {{it.moreFg}}; transition: color 300ms ease">Tout voir<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></span>
+</sc-if>
+<span style="position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,0.26) 50%, rgba(255,255,255,0) 62%); background-size: 300% 100%; background-position: 130% 0; animation: {{it.glare}}"></span>
+<span style="position: absolute; inset: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,{{it.edge}})"></span>
+</span>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</div>
+</div>
+
+<div style="position: absolute; inset: 0; opacity: {{gridO}}; pointer-events: {{gridPe}}; transition: opacity 520ms ease">
+<div aria-hidden="true" style="position: absolute; inset: 0; background-color: {{amb}}; transition: background-color 900ms ease"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(ellipse 115% 90% at 10% -12%, rgba(5,5,7,0) 0%, rgba(5,5,7,0.8) 46%, #050507 76%)"></div>
+
+<div style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: translateY({{gridY}}px); transition: transform 620ms cubic-bezier(.2,.8,.2,1)">
+<h1 style="position: absolute; left: 120px; top: 108px; margin: 0; font-family: Inter Tight, Inter, sans-serif; font-weight: 600; font-size: 64px; line-height: 72px; letter-spacing: -0.025em">{{gTitle}}</h1>
+<div style="position: absolute; right: 120px; top: 122px; display: flex; align-items: center; gap: 6px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button type="button" onClick="{{t.pick}}" style="position: relative; height: 48px; padding: 0 22px; border: {{t.border}}; border-radius: 24px; background: {{t.bg}}; color: {{t.fg}}; font-size: 22px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background 200ms ease, color 200ms ease">{{t.label}}<span aria-hidden="true" style="position: absolute; left: 22px; right: 22px; bottom: 5px; height: 2px; border-radius: 1px; background: #E3C07E; opacity: {{t.lineO}}; transition: opacity 200ms ease"></span></button>
+</sc-for>
+</div>
+<div style="position: absolute; left: 120px; top: 250px; width: 1680px; height: 10px">
+<sc-for list="{{posters}}" as="p" hint-placeholder-count="8">
+<button type="button" aria-label="{{p.title}}" onClick="{{p.pick}}" style="position: absolute; left: 0; top: 0; width: 186px; height: 279px; padding: 0; border: 0; background: transparent; cursor: pointer; transform: translate({{p.x}}px, {{p.y}}px); opacity: {{p.o}}; pointer-events: {{p.pe}}; z-index: {{p.z}}; transition: transform 620ms cubic-bezier(.2,.8,.2,1), opacity 320ms ease">
+<span style="position: absolute; inset: 0; border-radius: 10px; overflow: hidden; background: #141418; transform: {{p.tf}}; box-shadow: {{p.shadow}}; transition: transform 380ms cubic-bezier(.2,.8,.2,1), box-shadow 380ms ease">
+<img class="sheet" src="{{p.sheet}}" alt="" style="width: {{p.sw}}px; height: {{p.sh}}px; transform: translate({{p.sx}}px, {{p.sy}}px); filter: {{p.imgF}}; transition: filter 380ms ease">
+<span style="position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,0.24) 50%, rgba(255,255,255,0) 62%); background-size: 300% 100%; background-position: 130% 0; animation: {{p.glare}}"></span>
+<span style="position: absolute; inset: 0; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(255,255,255,{{p.edge}})"></span>
+</span>
+<span style="position: absolute; left: 0; top: 304px; width: 250px; display: flex; flex-direction: column; gap: 6px; text-align: left; opacity: {{p.labelO}}; transition: opacity 260ms ease; pointer-events: none">
+<span class="clamp2" style="font-size: 21px; line-height: 26px; font-weight: 600; color: #F5F5F7">{{p.title}}</span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 19px; line-height: 24px; color: rgba(245,245,247,0.62)">
+<sc-if value="{{p.rated}}" hint-placeholder-val="{{ true }}">
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="#E3C07E"><path d="M12 2.6l2.83 5.94 6.52.78-4.81 4.47 1.25 6.45L12 17.07l-5.79 3.17 1.25-6.45-4.81-4.47 6.52-.78z"></path></svg><span style="font-weight: 600; color: #F5F5F7">{{p.note}}</span>
+</sc-if>
+<span>{{p.sub}}</span></span>
+</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 360px; width: 1920px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center">
+<span aria-hidden="true" style="width: 92px; height: 92px; border-radius: 50%; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; color: #F5F5F7"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span>
+<h2 style="margin: 10px 0 0; font-family: Inter Tight, Inter, sans-serif; font-weight: 600; font-size: 48px; line-height: 56px; letter-spacing: -0.02em">Ma liste est vide</h2>
+<p style="margin: 0; font-size: 24px; line-height: 34px; color: rgba(245,245,247,0.62)">Ajoutez un film ou une série avec + sur sa fiche.</p>
+</div>
+</sc-if>
+</div>
+
+<div style="position: absolute; left: 120px; top: 52px; display: flex; align-items: center; gap: 14px">
+<span aria-hidden="true" style="width: 46px; height: 19px; border-radius: 4px; background: linear-gradient(180deg, #F3DCAA 0%, #D6B06C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55)"></span>
+<span style="font-family: Inter Tight, Inter, sans-serif; font-weight: 600; font-size: 26px; letter-spacing: -0.02em; color: #F5F5F7">Screen One</span>
+</div>
+
+<div aria-hidden="true" style="position: absolute; right: 120px; top: 48px; width: 52px; height: 52px; border-radius: 50%; background: #26262C; border: 2px solid rgba(245,245,247,0.16); display: flex; align-items: center; justify-content: center; color: rgba(245,245,247,0.85)">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0"></path></svg>
+</div>
+
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 30px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 500; color: rgba(245,245,247,0.62); opacity: {{menuHintO}}; transition: opacity 300ms ease">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg>
+Menu
+</div>
+
+<nav class="glass" style="position: absolute; left: 50%; top: 40px; display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 40px; background: rgba(22,22,26,0.62); opacity: {{barO}}; pointer-events: {{barPe}}; transform: translate(-50%, {{barY}}px); transition: opacity 320ms ease, transform 420ms cubic-bezier(.2,.8,.2,1); z-index: 10">
+<sc-for list="{{menu}}" as="m" hint-placeholder-count="6">
+<button type="button" aria-label="{{m.label}}" onClick="{{m.pick}}" style="display: flex; align-items: center; height: 54px; padding: 0 {{m.px}}px; border: 0; border-radius: 27px; background: {{m.bg}}; color: {{m.fg}}; font-size: 22px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background 200ms ease, color 200ms ease">
+<sc-if value="{{m.isIcon}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM20.5 20.5l-4.6-4.6"></path></svg>
+</sc-if>
+<sc-if value="{{m.isText}}" hint-placeholder-val="{{ true }}">
+<span>{{m.label}}</span>
+</sc-if>
+</button>
+</sc-for>
+</nav>
+
+<div class="glass" style="position: absolute; right: 48px; bottom: 40px; display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-radius: 32px; background: rgba(28,28,32,0.62); font-size: 20px; color: #D4D4D8; z-index: 20; opacity: {{hintO}}; transition: opacity 500ms ease; pointer-events: none">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h18v11H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10"></path></svg>
+<span>{{hint}}</span>
+</div>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div class="glass" style="position: absolute; left: 50%; bottom: 72px; transform: translate(-50%,0); padding: 18px 32px; border-radius: 40px; background: rgba(28,28,32,0.74); font-size: 24px; font-weight: 500; white-space: nowrap; z-index: 21; animation: s1-toast 1.9s ease forwards">{{toast}}</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  data() {
+    if (!this._d) this._d = {"pages":{"films":{"rows":[{"title":"Tendances de la semaine","items":[{"title":"L'Odyssée","bg":"/_blob/5e152dd42334c5079fab15ec9ff46adb","logo":"/_blob/afbb2297dbd437b1a8d10ff03c9ae6fb","lw":300,"lh":36,"lf":"brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Aventure, Action · 2 h 52","iw":720,"ih":85,"overview":"Ulysse, roi d'Ithaque, entreprend un périple périlleux pour regagner son royaume après la guerre de Troie. Alors qu'ils traversent la Méditerranée avec ses soldats, ils se retrouvent bientôt à lutter non…","badges":[{"t":"4K"},{"t":"HDR"},{"t":"VF"}],"note":8.043,"votes":5903},{"title":"Spider-Man : Brand New Day","bg":"/_blob/e854ddd71d5ea9ad38f2e07097e88088","logo":"/_blob/14e0996e8e882217479f1f0b43897467","lw":207,"lh":63,"lf":"brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Science-fiction, Action · 2 h 30","iw":680,"ih":206,"overview":"Quatre ans se sont écoulés, Peter, désormais adulte, vit seul, s'est volontairement effacé de la vie et des souvenirs de ses proches.","badges":[{"t":"4K"},{"t":"HDR"},{"t":"MULTI"}],"note":8.433,"votes":7433},{"title":"Hunger Games : Lever de soleil sur la moisson","bg":"/_blob/767e77a9dc859569ae26f4344080de45","logo":"/_blob/98c89a35dbfab9ebab7c0118cf59efe2","lw":189,"lh":69,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Science-fiction, Action · 2 h 39","iw":603,"ih":220,"overview":"Vingt-quatre ans avant les Jeux qui verront triompher Katniss Everdeen, Haymitch Abernathy, 16 ans, est tiré au sort pour participer aux 50ème Hunger Games, les plus cruels jamais organisés.","badges":[{"t":"4K"},{"t":"VF"}],"note":7.62,"votes":638},{"title":"Street Fighter","bg":"/_blob/d52d8bbbeb626513ff2c4ada5655dfe7","logo":"/_blob/54c3c94969a8942f230e47bb50066854","lw":158,"lh":82,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Action, Fantastique · 2 h 00","iw":423,"ih":220,"overview":"En 1993, Ryu et Ken Masters, deux Street Fighters autrefois inséparables, sont replongés dans l’arène lorsque la mystérieuse Chun-Li les recrute pour le prochain World Warrior Tournament : un affrontement…","badges":[{"t":"HD"},{"t":"VF"}],"note":6.464,"votes":603},{"title":"Clayface","bg":"/_blob/3ec177d91e4df3075b122f21a99a7215","logo":"/_blob/a333df4ed60d6be1c0a2377aa0622514","lw":300,"lh":24,"lf":"brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Horreur, Thriller · 1 h 49","iw":720,"ih":57,"overview":"L'ascension fulgurante de Matt Hagen, de gamin des rues de Gotham à star hollywoodienne, est brutalement interrompue lorsqu'un baron du crime le laisse atrocement défiguré.","badges":[{"t":"HD"},{"t":"VOSTFR"}],"note":7.66,"votes":804}]},{"title":"Nouveautés","items":[{"title":"The Gallerist","bg":"/_blob/bb024ab4b126a6bfc000a182456e2117","logo":"/_blob/e9b46f1a56cb1158e9923007719c7a35","lw":200,"lh":65,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Comédie, Drame · 1 h 29","iw":657,"ih":213,"overview":"Une galeriste désespérée est prête à tout pour relancer sa carrière, allant jusqu’à faire passer un cadavre pour une œuvre d’art contemporaine lors d’Art Basel à Miami...","badges":[{"t":"HD"},{"t":"VOSTFR"}],"note":6.222,"votes":72},{"title":"L'Homme à la hotte","bg":"/_blob/ade58fac8570673ed04cd602d38cfa86","logo":"/_blob/2249c820f2f124c817ae95f1628bab6c","lw":173,"lh":75,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Familial, Comédie · 1 h 54","iw":505,"ih":220,"overview":"Quand le sac magique du Père Noël est volé par une elfe fripouille et rancunière, voilà que Noël est en danger. Avec sa plus grosse nuit de l'année qui approche à grands pas, le Père Noël recrute un voleur de…","badges":[{"t":"HD"},{"t":"VF"}],"note":6.504,"votes":250},{"title":"Violent Night 2","bg":"/_blob/4134426e89d46277be7219ba80bcd1e0","logo":"/_blob/07f75d5b1f1c412850e9f126fd1da169","lw":145,"lh":90,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Action, Comédie · 1 h 50","iw":354,"ih":220,"overview":"Coupé du pôle Nord et coincé dans le centre commercial délabré de Silver Bell dans le New Jersey, un père Noël toujours aussi blasé et bagarreur (David Harbour) doit défendre les commerçants terrorisés par un…","badges":[{"t":"HD"},{"t":"VF"}],"note":6.7,"votes":52},{"title":"Englouti","bg":"/_blob/e954fa4ba849b9ed2a4812613e5da644","logo":"/_blob/3dc1bf5bb852142a513aa2fc15b4d7a2","lw":203,"lh":64,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Thriller · 1 h 46","iw":667,"ih":210,"overview":"Au large de la côte californienne, Jay Gardiner part à la recherche de la dépouille de son père récemment disparu. Alors qu'il sonde les fonds marins, le jeune plongeur se retrouve soudainement avalé par un…","badges":[{"t":"HD"},{"t":"VF"}],"note":7.184,"votes":417}]},{"title":"Action","grid":"films-action","fan":[0,1,2],"items":[{"title":"Hope","bg":"/_blob/498e94dd0779df4c5bfff72786dd4053","logo":"/_blob/96a922bae113bdae2eeedcc77d95c922","lw":173,"lh":75,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Science-fiction, Mystère · 2 h 40","iw":507,"ih":220,"overview":"Le chef de la police de Hope Harbor, un petit village situé près de la zone coréenne démilitarisée, enquêtee sur le cas d'une vache morte portant des blessures béantes. Des chasseurs…","badges":[{"t":"HD"},{"t":"VF"}],"note":7.006,"votes":940},{"title":"The Dark Knight : Le Chevalier noir","bg":"/_blob/96eb8693b5d99890b979c18a55386360","logo":"/_blob/9b2409172afbd33abcd5949353dcd604","lw":204,"lh":64,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2008 · Action, Thriller · 2 h 32","iw":668,"ih":210,"overview":"Batman aborde une phase décisive de sa guerre contre le crime à Gotham City. Avec l'aide du lieutenant de police Jim Gordon et du nouveau procureur Harvey Dent, il entreprend de démanteler…","badges":[{"t":"HD"},{"t":"VF"}],"note":8.541,"votes":37600},{"title":"Inception","bg":"/_blob/945f176febe299588873b767bdaf5de9","logo":"/_blob/755b09963549d261a0bc5c5404d06742","lw":300,"lh":41,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2010 · Action, Science-fiction · 2 h 28","iw":720,"ih":98,"overview":"Dom Cobb est un voleur expérimenté, le meilleur dans l'art dangereux de l'extraction, voler les secrets les plus intimes enfouis au plus profond du subconscient durant une phase de rêve…","badges":[{"t":"HD"},{"t":"VF"}],"note":8.4,"votes":40947},{"title":"Iron Man","bg":"/_blob/2d35ea32c3a54446f7e562bc63da3058","logo":"/_blob/8b032aea5370c9accd5b35c8f7b21275","lw":228,"lh":57,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2008 · Action, Science-fiction · 2 h 05","iw":720,"ih":180,"overview":"Tony Stark, inventeur de génie, vendeur d'armes et playboy milliardaire, est kidnappé. Forcé par ses ravisseurs de fabriquer une arme redoutable, il construit en secret une armure…","badges":[{"t":"HD"},{"t":"VF"}],"note":7.669,"votes":29417},{"more":true,"title":"Tout voir"}]},{"title":"Comédie","grid":"films-comedie","fan":[4,5,6],"items":[{"title":"Maman, j'ai raté l'avion !","bg":"/_blob/338c91e960b954f85efcd7243a6795bf","logo":"/_blob/2eb3557ae7d6009e08eff8a139ce96e9","lw":229,"lh":57,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"1990 · Comédie, Familial · 1 h 43","iw":720,"ih":179,"overview":"La famille McCallister a décidé de passer les fêtes de Noël à Paris. Seulement Kate et Peter McCallister s'aperçoivent dans l'avion qu'il leur manque le plus jeune de leurs enfants, Kevin…","badges":[{"t":"HD"},{"t":"VF"}],"note":7.477,"votes":13241},{"title":"Maman, j'ai encore raté l'avion !","bg":"/_blob/a8ecb5190b5d28389caf550c7ae1bb35","logo":"/_blob/8e8e1e0bb90591ec5f65e48d83684fbb","lw":211,"lh":62,"lf":"brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"1992 · Comédie, Familial · 1 h 59","iw":692,"ih":202,"overview":"Après Paris, c'est à Miami que la tribu McCallister décide de passer les fêtes de Noël. À l'aube du jour J, toute la famille est sur le pied de guerre et file a l'aéroport en prenant bien…","badges":[{"t":"HD"},{"t":"VF"}],"note":6.8,"votes":11142},{"title":"Parasite","bg":"/_blob/091039d97992acaf8ca1a21adefc9d53","logo":"/_blob/411f7115795300c7f75ef737593c3b32","lw":300,"lh":41,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2019 · Comédie, Thriller · 2 h 15","iw":720,"ih":99,"overview":"Toute la famille de Ki-taek est au chômage. Elle s’intéresse particulièrement au train de vie de la richissime famille Park. Mais un incident se produit et les deux familles se retrouvent…","badges":[{"t":"HD"},{"t":"VF"}],"note":8.489,"votes":21883},{"title":"Pulp Fiction","bg":"/_blob/03a09dc17dda91b1a1ad7d1ebb18c283","logo":"/_blob/f699e2ee15fa60a2f7b890ab5d76b28a","lw":186,"lh":70,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"1994 · Thriller, Crime · 2 h 34","iw":584,"ih":220,"overview":"L’odyssée sanglante et burlesque de petits malfrats dans la jungle d’Hollywood : Deux petits tueurs, un dangereux gangster marié à une camée, un boxeur roublard, des prêteurs sur gages…","badges":[{"t":"HD"},{"t":"VF"}],"note":8.48,"votes":31499},{"more":true,"title":"Tout voir"}]},{"title":"Science-fiction","grid":"films-sf","fan":[0,1,2],"items":[{"title":"La Guerre des mondes","bg":"/_blob/9c2b996d8187512745a65a0ae996c772","logo":"/_blob/53968e03686216310fe5fc0496eb7836","lw":300,"lh":34,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2025 · Science-fiction, Thriller · 1 h 31","iw":720,"ih":81,"overview":"Une invasion gargantuesque approche dans cette nouvelle interprétation du légendaire roman homonyme devenu un classique de la science-fiction. La célèbre Eva Longoria partage l'affiche…","badges":[{"t":"HD"},{"t":"VF"}],"note":4.042,"votes":1238},{"title":"Dune : Deuxième partie","bg":"/_blob/de823b503e21fd76bbeb6dd556d6189e","logo":"/_blob/8865515c72d50fa8510ecddee78c4997","lw":265,"lh":49,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2024 · Science-fiction, Aventure · 2 h 45","iw":720,"ih":134,"overview":"Le voyage mythique de Paul Atreides qui s'allie à Chani et aux Fremen dans sa quête de vengeance envers les conspirateurs qui ont anéanti sa famille. Devant choisir entre l'amour de sa vie…","badges":[{"t":"HD"},{"t":"VF"}],"note":8.145,"votes":9179},{"title":"Resident Evil","bg":"/_blob/796070064eba72a5c201c7ffa5dc0299","logo":"/_blob/3e70a93df07822f48907dbfbafb998da","lw":219,"lh":59,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Horreur, Science-fiction · 1 h 34","iw":717,"ih":195,"overview":"Bryan, un coursier médical, est en train d'effectuer une livraison lorsqu'une épidémie soudaine se déclare, le forçant à lutter pour sa survie.","badges":[{"t":"4K"},{"t":"VF"}],"note":7.5,"votes":2830},{"title":"Projet Dernière Chance","bg":"/_blob/e41dde1cfeba917e68e9ea907409ea04","logo":"/_blob/c45e0b47fce97baf9a75fc5748160893","lw":180,"lh":72,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Science-fiction, Aventure · 2 h 35","iw":548,"ih":220,"overview":"Le professeur de sciences Ryland Grace se réveille à bord d’un vaisseau spatial, à des années-lumière de la Terre, sans aucun souvenir de qui il est ni de la façon dont il est arrivé là. À…","badges":[{"t":"4K"},{"t":"VF"}],"note":8.607,"votes":9190},{"more":true,"title":"Tout voir"}]},{"title":"Animation","grid":"films-animation","fan":[4,5,6],"items":[{"title":"Le Voyage de Chihiro","bg":"/_blob/e8bbf0092064e53b7b09112b332b3826","logo":"/_blob/e3d12c0f8db038d12c58107946f1cf10","lw":250,"lh":52,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2001 · Animation, Familial · 2 h 06","iw":720,"ih":149,"overview":"Chihiro, 10 ans, a tout d’une petite fille capricieuse. Elle s’apprête à emménager avec ses parents dans une nouvelle demeure. Sur la route, la petite famille se retrouve face à un immense…","badges":[{"t":"HD"},{"t":"VF"}],"note":8.537,"votes":19359},{"title":"Toy Story 5","bg":"/_blob/c639e81617ca3fafc6c3f516aefcf0aa","logo":"/_blob/f252a6530a33b6879428c99c39d7999c","lw":155,"lh":84,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Animation, Familial · 1 h 42","iw":407,"ih":220,"overview":"Buzz, Woody, Jessie et le reste de la bande verront leur travail remis en question lorsqu'ils découvriront que ce qui obsède les enfants d'aujourd'hui s’appelle... l'électronique !","badges":[{"t":"4K"},{"t":"VF"}],"note":8.222,"votes":2973},{"title":"Zootopie 2","bg":"/_blob/8f23f6efa354b6a884f15f2127233f58","logo":"/_blob/52e9413a57da0c2680dff4f3d2195eb8","lw":159,"lh":82,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2025 · Aventure, Animation · 1 h 48","iw":426,"ih":220,"overview":"Judy Hopps et Nick Wilde explorent à nouveau Zootopie, entre mystères, rires et rencontres inattendues. À travers chaque rue et chaque instant, ils découvrent que l’amitié et la curiosité…","badges":[{"t":"HD"},{"t":"VF"}],"note":7.659,"votes":3768},{"title":"Avatar Aang, le dernier maître de l'air","bg":"/_blob/f2f8fdf1df29585e61dbfac71039eb8c","logo":"/_blob/da03ee47d32f3cda7716f099de46ecd4","lw":176,"lh":74,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Animation, Aventure · 1 h 39","iw":525,"ih":220,"overview":"Avatar Aang, le dernier Maître de l'Air, apprend l'existence d'un pouvoir ancestral qui pourrait sauver sa culture. Avec ses amis, il se lance dans une quête mondiale pour le trouver avant…","badges":[{"t":"4K"},{"t":"VF"}],"note":8.933,"votes":1506},{"more":true,"title":"Tout voir"}]}]},"series":{"rows":[{"title":"Tendances de la semaine","items":[{"title":"Blade Runner 2099","bg":"/_blob/bc87df5216f46bae62aea720d6a49a61","logo":"/_blob/6f3c2b499c95480403bf1f517327eb10","lw":219,"lh":59,"lf":"brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Science-fiction, Drame · 1 saison","iw":720,"ih":194,"overview":"Cora, une fugitive devenue Blade Runner, fait équipe avec Olwen, une Réplicante mourante, pour traquer un fugitif dans un Los Angeles qui a retrouvé un nouveau souffle.","badges":[{"t":"4K"},{"t":"HDR"},{"t":"VF"}],"note":6.233,"votes":159},{"title":"The Body","bg":"/_blob/8d9b65038e1ed1a7a90f1d5552ff960e","logo":"/_blob/7772ad2a14441bdd88f4c60dae9c89e2","lw":202,"lh":64,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Mystère, Drame · 1 saison","iw":661,"ih":212,"overview":"Le soir d'Halloween, un rite d'initiation vire au cauchemar, faisant basculer une troupe de danseuses dans la culpabilité catholique, les désirs impies et les visions étranges.","badges":[{"t":"HD"},{"t":"VOSTFR"}],"note":8.085,"votes":207},{"title":"Dexter - Résurrection","bg":"/_blob/561c4d209decd10cb82df7b723cc6fb7","logo":"/_blob/544f92459a9c139ed83aae9f17208aaf","lw":212,"lh":61,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2025 · Crime, Drame · 2 saisons","iw":697,"ih":201,"overview":"Après avoir survécu à ses blessures, Dexter se retrouve à New York. Il tente de renouer une relation avec son fils mais des meurtres rituels ensanglantent Big Apple.","badges":[{"t":"HD"},{"t":"VF"}],"note":8.541,"votes":810},{"title":"Le Seigneur des anneaux : Les Anneaux de pouvoir","bg":"/_blob/728396c4d3f5de0a2eef83e5b3e2d470","logo":"/_blob/c0c4d329bcc8e3bfa72a0cf589d1a7aa","lw":300,"lh":38,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2022 · Aventure, Science-fiction · 3 saisons","iw":720,"ih":91,"overview":"Divers personnages, connus et inconnus, doivent faire face à la résurgence du mal en Terre du Milieu. Des profondeurs des Montagnes de Brume aux forêts majestueuses du Lindon, de l'île des Rois de Númenor aux…","badges":[{"t":"4K"},{"t":"HDR"},{"t":"MULTI"}],"note":7.222,"votes":4205},{"title":"Percy Jackson et les Olympiens","bg":"/_blob/1c8a17a10ab25890ad790e915fe1293e","logo":"/_blob/55f419f2432f2de1f78d92be0dec4353","lw":172,"lh":75,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2023 · Aventure, Science-fiction · 3 saisons","iw":502,"ih":220,"overview":"À 12 ans, Percy Jackson découvre qu’il est le fils de Poséidon, le dieu des mers et des tremblements de terre. Étant un demi-dieu, il se rend à la colonie des Sang-Mêlé, où tous les demi-dieux peuvent…","badges":[{"t":"HD"},{"t":"VF"}],"note":7.272,"votes":899}]},{"title":"Nouveautés","items":[{"title":"Trinity","bg":"/_blob/a2f167580071cab99e095ae8d7debf16","logo":"/_blob/987b1f92c67e21eb19b286e9bf3784ac","lw":300,"lh":25,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Politique, Drame · 1 saison","iw":720,"ih":60,"overview":"Une officière de marine héroïque entame une relation avec le charismatique ministre de la Défense, avant de découvrir qu'il pourrait être au cœur d’une dangereuse conspiration.","badges":[{"t":"HD"},{"t":"VOSTFR"}],"note":6.0,"votes":58},{"title":"Orgueil et Préjugés","bg":"/_blob/d5f419d679e40b56c8c6169406548856","logo":"/_blob/78016faf384a5e3ca59cee2a44567946","lw":300,"lh":23,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Drame · 1 saison","iw":720,"ih":55,"overview":"Les premières impressions hâtives laissent place à des sentiments plus profonds entre Elizabeth Bennet et M. Darcy dans cette nouvelle adaptation fidèle du roman classique.","badges":[{"t":"HD"},{"t":"VF"}],"note":6.135,"votes":26},{"title":"Le Joyau sacré","bg":"/_blob/4812a6b56ce1f597ea51aafd9ec8acb5","logo":"/_blob/42f6825ac815bf60bfd2f75e3a891e5b","lw":139,"lh":94,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2026 · Drame, Aventure · 1 saison","iw":325,"ih":220,"overview":"En 1258, alors que la défaite semble inévitable après trois décennies de guerre contre les Mongols, l'empereur de Goryeo ordonne que soit récupéré le joyau sacré d'Avalokiteshvara.","badges":[{"t":"HD"},{"t":"VOSTFR"}],"note":6.6,"votes":5},{"title":"Carl Hiaasen's Bad Monkey","bg":"/_blob/cb901fb0635dd5c13d1273f999c7fe07","logo":"/_blob/0349f6a1239a62ded6d0447b65ea73c7","lw":300,"lh":27,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2024 · Comédie, Crime · 2 saisons","iw":720,"ih":65,"overview":"Un policier devenu inspecteur de restaurants dans le sud de la Floride se retrouve entraîné dans un monde cupide et corrompu quand un touriste découvre un bras coupé en pêchant. Et oui, il y a un singe.","badges":[{"t":"HD"},{"t":"VF"}],"note":7.179,"votes":251}]},{"title":"Drame","grid":"series-drame","fan":[4,5,6],"items":[{"title":"À la Maison Blanche","bg":"/_blob/cd7547e1dd65cce1ad8d83accaa0e5ed","logo":"/_blob/5a9104b019c5647f877bf763c0b20285","lw":300,"lh":42,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"1999 · Drame · 7 saisons","iw":720,"ih":101,"overview":"« À la Maison Blanche » vous entraîne dans les coulisses du bureau ovale, pour découvrir comment le président Bartlet et son cabinet gouvernent la nation la plus puissante du monde et…","badges":[{"t":"HD"},{"t":"VF"}],"note":8.264,"votes":645},{"title":"Grey's Anatomy","bg":"/_blob/74f9ab5d698fa918458603f07bd2ddaa","logo":"/_blob/bf55324e8b6555370c271e11d334ecb8","lw":234,"lh":55,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2005 · Drame · 23 saisons","iw":720,"ih":170,"overview":"Meredith Grey, fille d'un chirurgien très réputé, commence son internat de première année en médecine chirurgicale dans un hôpital de Seattle. La jeune femme s'efforce de maintenir de…","badges":[{"t":"HD"},{"t":"VF"}],"note":8.198,"votes":11163},{"title":"The Gilded Age","bg":"/_blob/588223332cc5b43c9206fb2369fbd664","logo":"/_blob/0c51334dba2abbb2f2ddd3aabef85afa","lw":266,"lh":49,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2022 · Drame · 5 saisons","iw":720,"ih":132,"overview":"Aux États-Unis, le Gilded Age désigne la période de prospérité qui suivit la guerre de Sécession. En 1882, la jeune Marian Brook quitte la Pennsylvanie après la mort de son père pour…","badges":[{"t":"HD"},{"t":"VF"}],"note":7.7,"votes":315},{"title":"Urgences","bg":"/_blob/d7c3bc0727244b1e0d26bbc3b6b7218f","logo":"/_blob/9cf7ca147f606168a37e0b2ed7e23fa1","lw":236,"lh":55,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"1994 · Drame · 15 saisons","iw":720,"ih":168,"overview":"A Chicago, médecins, infirmières, standardistes et bien d'autres font vivre les urgences du Cook County General Hospital. Entre drames et naissances, les occupants des urgences forment une…","badges":[{"t":"HD"},{"t":"VF"}],"note":7.8,"votes":1003},{"more":true,"title":"Tout voir"}]},{"title":"Crime","grid":"series-crime","fan":[4,5,6],"items":[{"title":"New York Unité Spéciale","bg":"/_blob/f2547890f74466406f9bc6f64515c25b","logo":"/_blob/fe5e2d76661a6c0601fab1db6a48a4e0","lw":197,"lh":66,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"1999 · Crime, Drame · 28 saisons","iw":645,"ih":217,"overview":"Les inspecteurs qui font partie de la division des Crimes sexuels (SVU) du service de police de la ville de New York (NYPD) enquêtent sur des crimes de nature sexuelle. Alors que les…","badges":[{"t":"HD"},{"t":"VF"}],"note":7.96,"votes":4438},{"title":"Breaking Bad","bg":"/_blob/5bc94d5a7b130fc7f7de420a4c6b7e2c","logo":"/_blob/bc7a4e25b32d79429ec91037efea3406","lw":148,"lh":88,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2008 · Drame, Crime · 5 saisons","iw":369,"ih":220,"overview":"Un professeur de chimie atteint d'un cancer s'associe à un ancien élève pour fabriquer et vendre de la méthamphétamine afin d'assurer l'avenir financier de sa famille.","badges":[{"t":"HD"},{"t":"VF"}],"note":8.96,"votes":19284},{"title":"Esprits criminels","bg":"/_blob/31c372dc54212830cad5da8796f25c0e","logo":"/_blob/a33b81c32617b3a51a844623465bd8ea","lw":300,"lh":35,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2005 · Crime, Drame · 19 saisons","iw":720,"ih":84,"overview":"L'équipe des profilers étudie les comportements et les esprits torturés des criminels les plus dangereux du pays, afin d'anticiper les crimes d'un éventuel tueur. Chaque membre de cette…","badges":[{"t":"HD"},{"t":"VF"}],"note":8.297,"votes":4246},{"title":"The Rookie : Le Flic de Los Angeles","bg":"/_blob/1d63c7d14a7d0e563dff5d96dd85a148","logo":"/_blob/02bf24d85defeb2ce1ecfd6e1390c70d","lw":216,"lh":60,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2018 · Crime, Drame · 9 saisons","iw":710,"ih":197,"overview":"John Nolan, le rookie le plus âgé du LAPD, utilise son expérience de vie, sa détermination et son sens de l’humour pour suivre des recrues âgées de 20 ans de moins que lui.","badges":[{"t":"HD"},{"t":"VF"}],"note":8.529,"votes":3661},{"more":true,"title":"Tout voir"}]},{"title":"Science-fiction et fantastique","grid":"series-sff","fan":[2,5,6],"items":[{"title":"Stranger Things","bg":"/_blob/af6c997735903bdc584bf6abc08a7607","logo":"/_blob/69f6eaec1896e6886321e9da97811931","lw":187,"lh":70,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2016 · Action, Mystère · 5 saisons","iw":591,"ih":220,"overview":"Quand un jeune garçon disparaît, une petite ville découvre une affaire mystérieuse, des expériences secrètes, des forces surnaturelles terrifiantes... et une fillette.","badges":[{"t":"HD"},{"t":"VF"}],"note":8.537,"votes":22259},{"title":"The Walking Dead","bg":"/_blob/7ba3434cb1fda6e64b433b418798b421","logo":"/_blob/814939f9efafa0b0e49b83e920968d22","lw":241,"lh":54,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2010 · Action, Drame · 11 saisons","iw":720,"ih":162,"overview":"Après une apocalypse, ayant transformé la quasi-totalité de la population en zombies, un groupe d'hommes et de femmes, mené par le shérif adjoint Rick Grimes, tente de survivre… Ensemble…","badges":[{"t":"HD"},{"t":"VF"}],"note":8.076,"votes":18436},{"title":"American Horror Story","bg":"/_blob/66c6946875487e3edbea2cd71a7d3d0a","logo":"/_blob/bf8a8b16c04145a393742df9fafd728f","lw":120,"lh":94,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2011 · Drame, Mystère · 13 saisons","iw":281,"ih":220,"overview":"À chaque saison, son histoire. American Horror Story nous embarque dans des récits à la fois poignants et cauchemardesques, mêlant la peur, le gore et le politiquement correct. De quoi…","badges":[{"t":"HD"},{"t":"VF"}],"note":8.072,"votes":6335},{"title":"Vampire Diaries","bg":"/_blob/a704787835c0dae1412a11d718b27971","logo":"/_blob/b23e65d37b3f97a78896aa793bbf1596","lw":177,"lh":74,"lf":"drop-shadow(0 2px 10px rgba(0,0,0,0.45))","meta":"2009 · Drame, Science-fiction · 8 saisons","iw":529,"ih":220,"overview":"Quatre mois après le tragique accident de voiture qui a tué leurs parents, Elena Gilbert, 17 ans, et son frère Jeremy, 15 ans, essaient encore de s'adapter à cette nouvelle réalité. Belle…","badges":[{"t":"HD"},{"t":"VF"}],"note":8.295,"votes":9877},{"more":true,"title":"Tout voir"}]}]} },"grids":{"films-action":{"title":"Action","sprite":"/_blob/6b5ed951581a5560185879a4381c29ec","rows":3,"items":[{"title":"L'Odyssée","kind":"film","year":2026,"date":"2026-07-15","note":8.043,"votes":5906,"c":0,"r":0,"amb":"#67341E"},{"title":"Spider-Man : Brand New Day","kind":"film","year":2026,"date":"2026-07-29","note":8.433,"votes":7440,"c":1,"r":0,"amb":"#671E24"},{"title":"Hunger Games : Lever de soleil sur la moisson","kind":"film","year":2026,"date":"2026-11-18","note":7.62,"votes":638,"c":2,"r":0,"amb":"#443451"},{"title":"Street Fighter","kind":"film","year":2026,"date":"2026-10-13","note":6.464,"votes":603,"c":3,"r":0,"amb":"#67201E"},{"title":"Hope","kind":"film","year":2026,"date":"2026-07-15","note":7.01,"votes":941,"c":4,"r":0,"amb":"#344951"},{"title":"The Dark Knight : Le Chevalier noir","kind":"film","year":2008,"date":"2008-07-16","note":8.541,"votes":37601,"c":5,"r":0,"amb":"#1E4867"},{"title":"Inception","kind":"film","year":2010,"date":"2010-07-15","note":8.373,"votes":40949,"c":6,"r":0,"amb":"#1E3F67"},{"title":"Iron Man","kind":"film","year":2008,"date":"2008-04-30","note":7.669,"votes":29419,"c":7,"r":0,"amb":"#671F1E"},{"title":"Avengers","kind":"film","year":2012,"date":"2012-04-25","note":8.087,"votes":40601,"c":0,"r":1,"amb":"#344E51"},{"title":"Avengers : Infinity War","kind":"film","year":2018,"date":"2018-04-25","note":8.246,"votes":33587,"c":1,"r":1,"amb":"#2B255F"},{"title":"Avengers : Endgame","kind":"film","year":2019,"date":"2019-04-24","note":8.2,"votes":29645,"c":2,"r":1,"amb":"#2B275E"},{"title":"Spider-Man : No Way Home","kind":"film","year":2021,"date":"2021-12-15","note":7.943,"votes":23727,"c":3,"r":1,"amb":"#543C31"},{"title":"Le Seigneur des anneaux : La Communauté de l'anneau","kind":"film","year":2001,"date":"2001-12-18","note":8.453,"votes":29059,"c":4,"r":1,"amb":"#56432F"},{"title":"Matrix","kind":"film","year":1999,"date":"1999-03-31","note":8.266,"votes":29459,"c":5,"r":1,"amb":"#2A5B35"},{"title":"Le Seigneur des anneaux : Le Retour du roi","kind":"film","year":2003,"date":"2003-12-17","note":8.509,"votes":28003,"c":6,"r":1,"amb":"#514034"},{"title":"Hunger Games - La ballade du serpent et de l'oiseau chanteur","kind":"film","year":2023,"date":"2023-11-15","note":6.9,"votes":3983,"c":7,"r":1,"amb":"#67381E"},{"title":"The Dog Stars","kind":"film","year":2026,"date":"2026-08-26","note":7.172,"votes":1191,"c":0,"r":2,"amb":"#2D4457"},{"title":"Les 4 Fantastiques : Premiers Pas","kind":"film","year":2025,"date":"2025-07-23","note":6.92,"votes":4278,"c":1,"r":2,"amb":"#324753"},{"title":"Thunderbolts*","kind":"film","year":2025,"date":"2025-04-30","note":7.286,"votes":4427,"c":2,"r":2,"amb":"#5D5428"},{"title":"Deadpool & Wolverine","kind":"film","year":2024,"date":"2024-07-24","note":7.584,"votes":9974,"c":3,"r":2,"amb":"#65221F"},{"title":"Avatar Aang, le dernier maître de l'air","kind":"film","year":2026,"date":"2026-07-24","note":8.928,"votes":1508,"c":4,"r":2,"amb":"#372E56"},{"title":"Piège de cristal","kind":"film","year":1988,"date":"1988-07-15","note":7.8,"votes":12959,"c":5,"r":2,"amb":"#2A4A5B"},{"title":"Avengers : L'Ère d'Ultron","kind":"film","year":2015,"date":"2015-04-22","note":7.278,"votes":25489,"c":6,"r":2,"amb":"#2C4258"},{"title":"La Guerre des étoiles","kind":"film","year":1977,"date":"1977-05-25","note":8.207,"votes":23295,"c":7,"r":2,"amb":"#5B382A"}]},"films-comedie":{"title":"Comédie","sprite":"/_blob/36f3d1dca413b6c662e6b42830ec3332","rows":3,"items":[{"title":"Maman, j'ai raté l'avion !","kind":"film","year":1990,"date":"1990-11-16","note":7.477,"votes":13243,"c":0,"r":0,"amb":"#671F1E"},{"title":"Maman, j'ai encore raté l'avion !","kind":"film","year":1992,"date":"1992-11-15","note":6.803,"votes":11143,"c":1,"r":0,"amb":"#671E1E"},{"title":"Parasite","kind":"film","year":2019,"date":"2019-05-30","note":8.489,"votes":21883,"c":2,"r":0,"amb":"#513445"},{"title":"Pulp Fiction","kind":"film","year":1994,"date":"1994-09-10","note":8.48,"votes":31499,"c":3,"r":0,"amb":"#674F1E"},{"title":"Le Grinch","kind":"film","year":2000,"date":"2000-11-17","note":6.781,"votes":8658,"c":4,"r":0,"amb":"#2C4559"},{"title":"Deadpool & Wolverine","kind":"film","year":2024,"date":"2024-07-24","note":7.584,"votes":9974,"c":5,"r":0,"amb":"#65221F"},{"title":"The Holiday","kind":"film","year":2006,"date":"2006-12-05","note":7.097,"votes":5906,"c":6,"r":0,"amb":"#563A2E"},{"title":"Forrest Gump","kind":"film","year":1994,"date":"1994-06-23","note":8.463,"votes":31066,"c":7,"r":0,"amb":"#523E32"},{"title":"Retour vers le futur","kind":"film","year":1985,"date":"1985-07-03","note":8.332,"votes":22916,"c":0,"r":1,"amb":"#1E2B67"},{"title":"Barbie","kind":"film","year":2023,"date":"2023-07-19","note":6.901,"votes":11938,"c":1,"r":1,"amb":"#671E36"},{"title":"Le Loup de Wall Street","kind":"film","year":2013,"date":"2013-12-25","note":8.027,"votes":27102,"c":2,"r":1,"amb":"#5F4826"},{"title":"Vaiana, la légende du bout du monde","kind":"film","year":2026,"date":"2026-07-08","note":7.398,"votes":1122,"c":3,"r":1,"amb":"#1E5067"},{"title":"La La Land","kind":"film","year":2016,"date":"2016-12-01","note":7.9,"votes":18845,"c":4,"r":1,"amb":"#1E3567"},{"title":"Love Actually","kind":"film","year":2003,"date":"2003-09-07","note":7.098,"votes":7751,"c":5,"r":1,"amb":"#5F2926"},{"title":"L'Invitation","kind":"film","year":2026,"date":"2026-06-25","note":7.197,"votes":1067,"c":6,"r":1,"amb":"#475134"},{"title":"Violent Night","kind":"film","year":2022,"date":"2022-11-30","note":7.183,"votes":2759,"c":7,"r":1,"amb":"#2F3756"},{"title":"Red One","kind":"film","year":2024,"date":"2024-10-31","note":6.922,"votes":3298,"c":0,"r":2,"amb":"#333F52"},{"title":"Une Bataille après l'autre","kind":"film","year":2025,"date":"2025-09-23","note":7.34,"votes":4650,"c":1,"r":2,"amb":"#5D3428"},{"title":"Elfe","kind":"film","year":2003,"date":"2003-11-07","note":6.7,"votes":4841,"c":2,"r":2,"amb":"#1E4A67"},{"title":"Digger","kind":"film","year":2026,"date":"2026-09-28","note":7.47,"votes":550,"c":3,"r":2,"amb":"#2C5858"},{"title":"Le Diable s'habille en Prada","kind":"film","year":2006,"date":"2006-06-29","note":7.429,"votes":14523,"c":4,"r":2,"amb":"#671E1E"},{"title":"Les Moutons détectives","kind":"film","year":2026,"date":"2026-04-30","note":7.851,"votes":2005,"c":5,"r":2,"amb":"#5E4126"},{"title":"Once Upon a Time in... Hollywood","kind":"film","year":2019,"date":"2019-07-24","note":7.417,"votes":15686,"c":6,"r":2,"amb":"#5C3C28"},{"title":"Deadpool","kind":"film","year":2016,"date":"2016-02-09","note":7.626,"votes":33762,"c":7,"r":2,"amb":"#622329"}]},"films-sf":{"title":"Science-fiction","sprite":"/_blob/87cbda8fb4349152c1897cb08976f7f0","rows":3,"items":[{"title":"Spider-Man : Brand New Day","kind":"film","year":2026,"date":"2026-07-29","note":8.433,"votes":7440,"c":0,"r":0,"amb":"#671E24"},{"title":"Hunger Games : Lever de soleil sur la moisson","kind":"film","year":2026,"date":"2026-11-18","note":7.62,"votes":638,"c":1,"r":0,"amb":"#443451"},{"title":"Clayface","kind":"film","year":2026,"date":"2026-10-19","note":7.662,"votes":806,"c":2,"r":0,"amb":"#671F1E"},{"title":"La Guerre des mondes","kind":"film","year":2025,"date":"2025-07-29","note":4.042,"votes":1238,"c":3,"r":0,"amb":"#514134"},{"title":"Hope","kind":"film","year":2026,"date":"2026-07-15","note":7.01,"votes":941,"c":4,"r":0,"amb":"#344951"},{"title":"Dune : Deuxième partie","kind":"film","year":2024,"date":"2024-02-27","note":8.1,"votes":9181,"c":5,"r":0,"amb":"#67241E"},{"title":"Resident Evil","kind":"film","year":2026,"date":"2026-09-16","note":7.526,"votes":2831,"c":6,"r":0,"amb":"#671E1F"},{"title":"Projet Dernière Chance","kind":"film","year":2026,"date":"2026-03-15","note":8.606,"votes":9193,"c":7,"r":0,"amb":"#1E5567"},{"title":"Interstellar","kind":"film","year":2014,"date":"2014-11-04","note":8.494,"votes":42185,"c":0,"r":1,"amb":"#344851"},{"title":"Inception","kind":"film","year":2010,"date":"2010-07-15","note":8.373,"votes":40949,"c":1,"r":1,"amb":"#1E3F67"},{"title":"Iron Man","kind":"film","year":2008,"date":"2008-04-30","note":7.669,"votes":29419,"c":2,"r":1,"amb":"#671F1E"},{"title":"Avengers","kind":"film","year":2012,"date":"2012-04-25","note":8.087,"votes":40601,"c":3,"r":1,"amb":"#344E51"},{"title":"Avengers : Infinity War","kind":"film","year":2018,"date":"2018-04-25","note":8.246,"votes":33587,"c":4,"r":1,"amb":"#2B255F"},{"title":"Avengers : Endgame","kind":"film","year":2019,"date":"2019-04-24","note":8.2,"votes":29645,"c":5,"r":1,"amb":"#2B275E"},{"title":"Spider-Man : No Way Home","kind":"film","year":2021,"date":"2021-12-15","note":7.943,"votes":23727,"c":6,"r":1,"amb":"#543C31"},{"title":"Matrix","kind":"film","year":1999,"date":"1999-03-31","note":8.266,"votes":29459,"c":7,"r":1,"amb":"#2A5B35"},{"title":"Hunger Games : La Révolte, partie 1","kind":"film","year":2014,"date":"2014-11-19","note":6.817,"votes":17395,"c":0,"r":2,"amb":"#672A1E"},{"title":"Hunger Games - La ballade du serpent et de l'oiseau chanteur","kind":"film","year":2023,"date":"2023-11-15","note":6.9,"votes":3983,"c":1,"r":2,"amb":"#67381E"},{"title":"The Dog Stars","kind":"film","year":2026,"date":"2026-08-26","note":7.172,"votes":1191,"c":2,"r":2,"amb":"#2D4457"},{"title":"La fin d'Oak Street","kind":"film","year":2026,"date":"2026-08-12","note":7.0,"votes":2703,"c":3,"r":2,"amb":"#2A4E5A"},{"title":"Les 4 Fantastiques : Premiers Pas","kind":"film","year":2025,"date":"2025-07-23","note":6.92,"votes":4278,"c":4,"r":2,"amb":"#324753"},{"title":"Backrooms","kind":"film","year":2026,"date":"2026-05-27","note":6.979,"votes":4282,"c":5,"r":2,"amb":"#59572B"},{"title":"Thunderbolts*","kind":"film","year":2025,"date":"2025-04-30","note":7.286,"votes":4427,"c":6,"r":2,"amb":"#5D5428"},{"title":"Deadpool & Wolverine","kind":"film","year":2024,"date":"2024-07-24","note":7.584,"votes":9974,"c":7,"r":2,"amb":"#65221F"}]},"films-animation":{"title":"Animation","sprite":"/_blob/67a014f853cc9001372efc963f489daf","rows":3,"items":[{"title":"Le Voyage de Chihiro","kind":"film","year":2001,"date":"2001-07-20","note":8.5,"votes":19361,"c":0,"r":0,"amb":"#5A2D2A"},{"title":"Toy Story 5","kind":"film","year":2026,"date":"2026-06-17","note":8.222,"votes":2973,"c":1,"r":0,"amb":"#5B2E29"},{"title":"Zootopie 2","kind":"film","year":2025,"date":"2025-11-26","note":7.659,"votes":3768,"c":2,"r":0,"amb":"#343451"},{"title":"Avatar Aang, le dernier maître de l'air","kind":"film","year":2026,"date":"2026-07-24","note":8.928,"votes":1508,"c":3,"r":0,"amb":"#372E56"},{"title":"Spider-Man : Across the Spider-Verse","kind":"film","year":2023,"date":"2023-05-31","note":8.344,"votes":9661,"c":4,"r":0,"amb":"#65361F"},{"title":"Coyote vs. Acme","kind":"film","year":2026,"date":"2026-08-20","note":8.128,"votes":1655,"c":5,"r":0,"amb":"#67221E"},{"title":"Spider-Man : New Generation","kind":"film","year":2018,"date":"2018-12-06","note":8.404,"votes":18398,"c":6,"r":0,"amb":"#613324"},{"title":"Des Minions et des Monstres","kind":"film","year":2026,"date":"2026-06-24","note":7.507,"votes":1451,"c":7,"r":0,"amb":"#672B1E"},{"title":"Le Grinch","kind":"film","year":2018,"date":"2018-11-08","note":6.869,"votes":4620,"c":0,"r":1,"amb":"#456123"},{"title":"Super Mario Galaxy, le film","kind":"film","year":2026,"date":"2026-04-01","note":8.2,"votes":4046,"c":1,"r":1,"amb":"#29335C"},{"title":"Vice-versa 2","kind":"film","year":2024,"date":"2024-06-11","note":7.537,"votes":7234,"c":2,"r":1,"amb":"#303A54"},{"title":"Your Name.","kind":"film","year":2016,"date":"2016-07-01","note":8.492,"votes":13272,"c":3,"r":1,"amb":"#1E4A67"},{"title":"Le Roi lion","kind":"film","year":1994,"date":"1994-06-15","note":8.25,"votes":20528,"c":4,"r":1,"amb":"#672F1E"},{"title":"Vice-versa","kind":"film","year":2015,"date":"2015-06-17","note":7.906,"votes":24290,"c":5,"r":1,"amb":"#241E67"},{"title":"Zootopie","kind":"film","year":2016,"date":"2016-02-11","note":7.765,"votes":18849,"c":6,"r":1,"amb":"#3F3451"},{"title":"Chainsaw Man – Le Film : L'arc de Reze","kind":"film","year":2025,"date":"2025-09-19","note":8.55,"votes":1358,"c":7,"r":1,"amb":"#671E22"},{"title":"Super Mario Bros., le film","kind":"film","year":2023,"date":"2023-04-05","note":7.579,"votes":11403,"c":0,"r":2,"amb":"#673F1E"},{"title":"Shrek","kind":"film","year":2001,"date":"2001-05-18","note":7.781,"votes":19717,"c":1,"r":2,"amb":"#1E5066"},{"title":"Jumpers","kind":"film","year":2026,"date":"2026-03-04","note":8.1,"votes":2590,"c":2,"r":2,"amb":"#67561E"},{"title":"Demon Slayer : Kimetsu no Yaiba La Forteresse Infinie","kind":"film","year":2025,"date":"2025-07-18","note":8.795,"votes":2423,"c":3,"r":2,"amb":"#67331E"},{"title":"Moi, moche et méchant 2","kind":"film","year":2013,"date":"2013-06-26","note":6.952,"votes":12435,"c":4,"r":2,"amb":"#524032"},{"title":"Le Château ambulant","kind":"film","year":2004,"date":"2004-09-09","note":8.39,"votes":11749,"c":5,"r":2,"amb":"#1E4E67"},{"title":"Toy Story","kind":"film","year":1995,"date":"1995-11-22","note":7.99,"votes":20946,"c":6,"r":2,"amb":"#1E5067"},{"title":"WALL·E","kind":"film","year":2008,"date":"2008-06-26","note":8.1,"votes":21318,"c":7,"r":2,"amb":"#1E3D67"}]},"series-drame":{"title":"Drame","sprite":"/_blob/d37b6b6d78615e13f04c6316744f76a5","rows":3,"items":[{"title":"À la Maison Blanche","kind":"serie","year":1999,"date":"1999-09-22","note":8.264,"votes":645,"c":0,"r":0,"amb":"#513A34"},{"title":"Grey's Anatomy","kind":"serie","year":2005,"date":"2005-03-27","note":8.2,"votes":11163,"c":1,"r":0,"amb":"#5C4029"},{"title":"The Gilded Age","kind":"serie","year":2022,"date":"2022-01-24","note":7.7,"votes":315,"c":2,"r":0,"amb":"#513834"},{"title":"Urgences","kind":"serie","year":1994,"date":"1994-09-19","note":7.8,"votes":1003,"c":3,"r":0,"amb":"#2B2E5A"},{"title":"The Last Kingdom","kind":"serie","year":2015,"date":"2015-10-10","note":8.254,"votes":2115,"c":4,"r":0,"amb":"#28415D"},{"title":"Nurse Jackie","kind":"serie","year":2009,"date":"2009-06-08","note":7.088,"votes":272,"c":5,"r":0,"amb":"#613924"},{"title":"Dr. House","kind":"serie","year":2004,"date":"2004-11-16","note":8.556,"votes":8098,"c":6,"r":0,"amb":"#304555"},{"title":"Beverly Hills 90210","kind":"serie","year":1990,"date":"1990-10-04","note":7.244,"votes":874,"c":7,"r":0,"amb":"#2C3459"},{"title":"Chicago Fire","kind":"serie","year":2012,"date":"2012-10-10","note":8.407,"votes":2481,"c":0,"r":1,"amb":"#67351E"},{"title":"The Last of Us","kind":"serie","year":2023,"date":"2023-01-15","note":8.389,"votes":7576,"c":1,"r":1,"amb":"#4A5134"},{"title":"Desperate Housewives","kind":"serie","year":2004,"date":"2004-10-03","note":7.886,"votes":2193,"c":2,"r":1,"amb":"#563C2F"},{"title":"Shameless","kind":"serie","year":2011,"date":"2011-01-09","note":8.166,"votes":3626,"c":3,"r":1,"amb":"#67551E"},{"title":"New York Section Criminelle","kind":"serie","year":2001,"date":"2001-09-30","note":7.573,"votes":393,"c":4,"r":1,"amb":"#313953"},{"title":"Lost : Les Disparus","kind":"serie","year":2004,"date":"2004-09-22","note":8.0,"votes":5521,"c":5,"r":1,"amb":"#315352"},{"title":"The Chosen","kind":"serie","year":2019,"date":"2019-04-21","note":8.875,"votes":1107,"c":6,"r":1,"amb":"#67341E"},{"title":"Chicago Med","kind":"serie","year":2015,"date":"2015-11-17","note":8.2,"votes":1296,"c":7,"r":1,"amb":"#216354"},{"title":"The Good Wife","kind":"serie","year":2009,"date":"2009-09-22","note":7.6,"votes":736,"c":0,"r":2,"amb":"#5E2C26"},{"title":"Suits, avocats sur mesure","kind":"serie","year":2011,"date":"2011-06-23","note":8.221,"votes":6080,"c":1,"r":2,"amb":"#582C2C"},{"title":"Good Doctor","kind":"serie","year":2017,"date":"2017-09-25","note":8.449,"votes":13007,"c":2,"r":2,"amb":"#214F64"},{"title":"Gilmore Girls","kind":"serie","year":2000,"date":"2000-10-05","note":7.9,"votes":1356,"c":3,"r":2,"amb":"#573D2D"},{"title":"This is Us","kind":"serie","year":2016,"date":"2016-09-20","note":8.226,"votes":1709,"c":4,"r":2,"amb":"#563B2E"},{"title":"Young Sheldon","kind":"serie","year":2017,"date":"2017-09-25","note":8.017,"votes":3187,"c":5,"r":2,"amb":"#672B1E"},{"title":"Les Frères Scott","kind":"serie","year":2003,"date":"2003-09-23","note":7.8,"votes":645,"c":6,"r":2,"amb":"#67301E"},{"title":"Les Enquêtes de Murdoch","kind":"serie","year":2008,"date":"2008-01-24","note":7.7,"votes":309,"c":7,"r":2,"amb":"#612F24"}]},"series-crime":{"title":"Crime","sprite":"/_blob/0b8e7aa60da4bf23bd634f1878e93c6e","rows":3,"items":[{"title":"New York Unité Spéciale","kind":"serie","year":1999,"date":"1999-09-20","note":7.96,"votes":4439,"c":0,"r":0,"amb":"#343B51"},{"title":"Breaking Bad","kind":"serie","year":2008,"date":"2008-01-20","note":8.96,"votes":19284,"c":1,"r":0,"amb":"#1E5667"},{"title":"Esprits criminels","kind":"serie","year":2005,"date":"2005-09-22","note":8.297,"votes":4246,"c":2,"r":0,"amb":"#514234"},{"title":"The Rookie : Le Flic de Los Angeles","kind":"serie","year":2018,"date":"2018-10-16","note":8.529,"votes":3661,"c":3,"r":0,"amb":"#674D1E"},{"title":"Slow Horses","kind":"serie","year":2022,"date":"2022-04-01","note":8.096,"votes":1183,"c":4,"r":0,"amb":"#525033"},{"title":"Sur écoute","kind":"serie","year":2002,"date":"2002-06-02","note":8.6,"votes":2948,"c":5,"r":0,"amb":"#345151"},{"title":"Ozark","kind":"serie","year":2017,"date":"2017-07-21","note":8.195,"votes":3048,"c":6,"r":0,"amb":"#1E5967"},{"title":"New York Police Judiciaire","kind":"serie","year":1990,"date":"1990-09-13","note":7.275,"votes":748,"c":7,"r":0,"amb":"#2C4258"},{"title":"Mentalist","kind":"serie","year":2008,"date":"2008-09-23","note":8.422,"votes":5083,"c":0,"r":1,"amb":"#5B382A"},{"title":"Peaky Blinders","kind":"serie","year":2013,"date":"2013-09-12","note":8.521,"votes":11618,"c":1,"r":1,"amb":"#304855"},{"title":"NCIS : Enquêtes Spéciales","kind":"serie","year":2003,"date":"2003-09-23","note":7.605,"votes":2636,"c":2,"r":1,"amb":"#643920"},{"title":"Killing Eve","kind":"serie","year":2018,"date":"2018-04-08","note":7.884,"votes":1617,"c":3,"r":1,"amb":"#2C3258"},{"title":"Les Experts","kind":"serie","year":2000,"date":"2000-10-06","note":7.592,"votes":1464,"c":4,"r":1,"amb":"#1E4A67"},{"title":"Tulsa King","kind":"serie","year":2022,"date":"2022-11-13","note":8.321,"votes":3002,"c":5,"r":1,"amb":"#573C2E"},{"title":"Bones","kind":"serie","year":2005,"date":"2005-09-13","note":8.167,"votes":3654,"c":6,"r":1,"amb":"#57462E"},{"title":"MobLand","kind":"serie","year":2025,"date":"2025-03-30","note":8.679,"votes":1367,"c":7,"r":1,"amb":"#51343D"},{"title":"Blacklist","kind":"serie","year":2013,"date":"2013-09-23","note":7.626,"votes":3810,"c":0,"r":2,"amb":"#5B2E29"},{"title":"Hawaii 5-0","kind":"serie","year":2010,"date":"2010-09-20","note":7.734,"votes":1935,"c":1,"r":2,"amb":"#206563"},{"title":"Les Experts : Miami","kind":"serie","year":2002,"date":"2002-09-23","note":7.668,"votes":1773,"c":2,"r":2,"amb":"#2E4056"},{"title":"24 heures chrono","kind":"serie","year":2001,"date":"2001-11-06","note":7.79,"votes":1951,"c":3,"r":2,"amb":"#515134"},{"title":"Dexter","kind":"serie","year":2006,"date":"2006-10-01","note":8.2,"votes":6102,"c":4,"r":2,"amb":"#671E22"},{"title":"NCIS : Los Angeles","kind":"serie","year":2009,"date":"2009-09-22","note":7.532,"votes":1281,"c":5,"r":2,"amb":"#67491E"},{"title":"Chicago Police Department","kind":"serie","year":2014,"date":"2014-01-08","note":8.417,"votes":2663,"c":6,"r":2,"amb":"#224163"},{"title":"9-1-1","kind":"serie","year":2018,"date":"2018-01-03","note":8.2,"votes":2907,"c":7,"r":2,"amb":"#623623"}]},"series-sff":{"title":"Science-fiction et fantastique","sprite":"/_blob/a0f44f0e81c5bd5a4f9a2834e6c28830","rows":3,"items":[{"title":"Stranger Things","kind":"serie","year":2016,"date":"2016-07-15","note":8.537,"votes":22259,"c":0,"r":0,"amb":"#671E21"},{"title":"The Walking Dead","kind":"serie","year":2010,"date":"2010-10-31","note":8.076,"votes":18436,"c":1,"r":0,"amb":"#55492F"},{"title":"Le Seigneur des anneaux : Les Anneaux de pouvoir","kind":"serie","year":2022,"date":"2022-09-01","note":7.223,"votes":4206,"c":2,"r":0,"amb":"#67331E"},{"title":"American Horror Story","kind":"serie","year":2011,"date":"2011-10-05","note":8.072,"votes":6335,"c":3,"r":0,"amb":"#671E26"},{"title":"Vampire Diaries","kind":"serie","year":2009,"date":"2009-09-10","note":8.295,"votes":9877,"c":4,"r":0,"amb":"#671E2B"},{"title":"Locke & Key","kind":"serie","year":2020,"date":"2020-02-07","note":7.718,"votes":1554,"c":5,"r":0,"amb":"#67241E"},{"title":"Supernatural","kind":"serie","year":2005,"date":"2005-09-13","note":8.315,"votes":8885,"c":6,"r":0,"amb":"#2C3459"},{"title":"Flash","kind":"serie","year":2014,"date":"2014-10-07","note":7.736,"votes":11903,"c":7,"r":0,"amb":"#671E23"},{"title":"Game of Thrones","kind":"serie","year":2011,"date":"2011-04-17","note":8.476,"votes":28302,"c":0,"r":1,"amb":"#344251"},{"title":"Doctor Who","kind":"serie","year":1963,"date":"1963-11-23","note":7.899,"votes":733,"c":1,"r":1,"amb":"#273E5E"},{"title":"The Magicians","kind":"serie","year":2015,"date":"2015-12-16","note":7.6,"votes":1749,"c":2,"r":1,"amb":"#304055"},{"title":"L'impératrice remariée","kind":"serie","year":2026,"date":"2026-11-03","note":8.8,"votes":203,"c":3,"r":1,"amb":"#5B3529"},{"title":"FROM","kind":"serie","year":2022,"date":"2022-02-20","note":8.486,"votes":4512,"c":4,"r":1,"amb":"#5D4528"},{"title":"Eureka","kind":"serie","year":2006,"date":"2006-07-18","note":7.7,"votes":761,"c":5,"r":1,"amb":"#323452"},{"title":"Black Mirror","kind":"serie","year":2011,"date":"2011-12-04","note":8.293,"votes":6778,"c":6,"r":1,"amb":"#513437"},{"title":"Smallville","kind":"serie","year":2001,"date":"2001-10-16","note":8.184,"votes":4702,"c":7,"r":1,"amb":"#1E1E67"},{"title":"Star Trek : La Nouvelle Génération","kind":"serie","year":1987,"date":"1987-09-28","note":8.38,"votes":1919,"c":0,"r":2,"amb":"#34514C"},{"title":"X-Files : Aux frontières du réel","kind":"serie","year":1993,"date":"1993-09-10","note":8.369,"votes":3824,"c":1,"r":2,"amb":"#1E3767"},{"title":"Charmed","kind":"serie","year":1998,"date":"1998-10-07","note":8.1,"votes":2637,"c":2,"r":2,"amb":"#5E2826"},{"title":"Stargate SG-1","kind":"serie","year":1997,"date":"1997-07-27","note":8.3,"votes":1952,"c":3,"r":2,"amb":"#1E4667"},{"title":"Star Trek: Voyager","kind":"serie","year":1995,"date":"1995-01-16","note":7.765,"votes":1202,"c":4,"r":2,"amb":"#1E3B67"},{"title":"Person of Interest","kind":"serie","year":2011,"date":"2011-09-22","note":8.1,"votes":2259,"c":5,"r":2,"amb":"#1E4D67"},{"title":"The Boys","kind":"serie","year":2019,"date":"2019-07-25","note":8.42,"votes":13759,"c":6,"r":2,"amb":"#671E1E"},{"title":"Star Trek: Deep Space Nine","kind":"serie","year":1993,"date":"1993-01-03","note":7.912,"votes":1066,"c":7,"r":2,"amb":"#2A535B"}]},"maliste":{"title":"Ma liste","sprite":"/_blob/c62440d4eb85daa7f5159183cc2292fc","rows":2,"items":[{"title":"L'Odyssée","kind":"film","year":2026,"date":"2026-07-15","note":8.043,"votes":5902,"c":0,"r":0,"amb":"#67341E"},{"title":"Street Fighter","kind":"film","year":2026,"date":"2026-10-13","note":6.464,"votes":603,"c":1,"r":0,"amb":"#67201E"},{"title":"Beverly Hills 90210","kind":"serie","year":1990,"date":"1990-10-04","note":7.244,"votes":874,"c":2,"r":0,"amb":"#2C3459"},{"title":"Le Seigneur des anneaux : Les Anneaux de pouvoir","kind":"serie","year":2022,"date":"2022-09-01","note":7.2,"votes":4205,"c":3,"r":0,"amb":"#67331E"},{"title":"Forrest Gump","kind":"film","year":1994,"date":"1994-06-23","note":8.463,"votes":31066,"c":4,"r":0,"amb":"#523E32"},{"title":"New York Police Judiciaire","kind":"serie","year":1990,"date":"1990-09-13","note":7.275,"votes":748,"c":5,"r":0,"amb":"#2C4258"},{"title":"Hope","kind":"film","year":2026,"date":"2026-07-15","note":7.01,"votes":941,"c":6,"r":0,"amb":"#344951"},{"title":"Flash","kind":"serie","year":2014,"date":"2014-10-07","note":7.736,"votes":11903,"c":7,"r":0,"amb":"#671E23"},{"title":"Des Minions et des Monstres","kind":"film","year":2026,"date":"2026-06-24","note":7.507,"votes":1451,"c":0,"r":1,"amb":"#672B1E"},{"title":"Avengers","kind":"film","year":2012,"date":"2012-04-25","note":8.087,"votes":40601,"c":1,"r":1,"amb":"#344E51"},{"title":"Chicago Fire","kind":"serie","year":2012,"date":"2012-10-10","note":8.407,"votes":2481,"c":2,"r":1,"amb":"#67351E"},{"title":"Retour vers le futur","kind":"film","year":1985,"date":"1985-07-03","note":8.332,"votes":22916,"c":3,"r":1,"amb":"#1E2B67"},{"title":"Mentalist","kind":"serie","year":2008,"date":"2008-09-23","note":8.422,"votes":5083,"c":4,"r":1,"amb":"#5B382A"},{"title":"Interstellar","kind":"film","year":2014,"date":"2014-11-04","note":8.494,"votes":42185,"c":5,"r":1,"amb":"#344851"}]} } };
+    return this._d;
+  }
+  menuDefs() {
+    return [
+      { label: 'Recherche', icon: true },
+      { label: 'Accueil' },
+      { label: 'Films', page: 'films' },
+      { label: 'Séries', page: 'series' },
+      { label: 'Direct' },
+      { label: 'Ma liste', page: 'maliste' }
+    ];
+  }
+  pageMenu(page) { return { films: 2, series: 3, maliste: 5 }[page]; }
+  st() {
+    const s = this.state || {};
+    const D = this.data();
+    const zero = (p) => ({ row: 0, cols: D.pages[p].rows.map(() => 0) });
+    const page = s.page || 'films';
+    return {
+      page,
+      rowsPage: s.rowsPage || 'films',
+      area: s.area || 'rows',
+      back: s.back || 'rows',
+      menu: s.menu == null ? this.pageMenu(page) : s.menu,
+      pos: s.pos || { films: zero('films'), series: zero('series') },
+      front: s.front || 0,
+      l0: s.l0 || 'films:0-0',
+      l1: s.l1 || 'films:0-0',
+      grid: s.grid || '',
+      gi: s.gi || 0,
+      tab: s.tab || 0,
+      sorts: s.sorts || {},
+      filter: s.filter || 0,
+      empty: !!s.empty,
+      started: !!s.started,
+      focused: !!s.focused,
+      toast: s.toast || ''
+    };
+  }
+  componentWillUnmount() { clearTimeout(this._tt); }
+  showToast(text) {
+    clearTimeout(this._tt);
+    this.setState({ toast: text });
+    this._tt = setTimeout(() => this.setState({ toast: '' }), 1900);
+  }
+  itemAt(key) {
+    const a = key.split(':');
+    const p = a[1].split('-');
+    return this.data().pages[a[0]].rows[+p[0]].items[+p[1]];
+  }
+  layerFor(s, key) {
+    const frontKey = s.front === 0 ? s.l0 : s.l1;
+    if (key === frontKey) return {};
+    const back = 1 - s.front;
+    const out = { front: back };
+    out[back === 0 ? 'l0' : 'l1'] = key;
+    return out;
+  }
+  heroKey(page, P) {
+    const items = this.data().pages[page].rows[P.row].items;
+    let c = P.cols[P.row];
+    while (c > 0 && items[c].more) c -= 1;
+    return page + ':' + P.row + '-' + c;
+  }
+  gridKey(s) { return s.page === 'maliste' ? 'maliste' : (s.grid || 'films-action'); }
+  order(s, key) {
+    const G = this.data().grids[key];
+    const idx = G.items.map((_, i) => i);
+    if (key === 'maliste') {
+      if (s.empty) return [];
+      if (s.filter === 1) return idx.filter((i) => G.items[i].kind === 'film');
+      if (s.filter === 2) return idx.filter((i) => G.items[i].kind === 'serie');
+      return idx;
+    }
+    const mode = s.sorts[key] || 0;
+    const it = G.items;
+    if (mode === 1) idx.sort((a, b) => (it[b].date || '').localeCompare(it[a].date || '') || a - b);
+    else if (mode === 2) idx.sort((a, b) => (it[b].votes >= 50 ? it[b].note : -1) - (it[a].votes >= 50 ? it[a].note : -1) || a - b);
+    else if (mode === 3) idx.sort((a, b) => it[a].title.localeCompare(it[b].title, 'fr', { sensitivity: 'base' }) || a - b);
+    return idx;
+  }
+  tabsFor(s) {
+    if (this.gridKey(s) === 'maliste') {
+      const demo = { label: s.empty ? '▶ Démo : remplir la liste' : '▶ Démo : liste vide', demo: true };
+      return (s.empty ? [] : ['Tout', 'Films', 'Séries'].map((label) => ({ label }))).concat([demo]);
+    }
+    return ['Populaires', 'Récents', 'Mieux notés', 'A à Z'].map((label) => ({ label }));
+  }
+  activeTab(s) { return this.gridKey(s) === 'maliste' ? s.filter : (s.sorts[this.gridKey(s)] || 0); }
+  openPage(i, s) {
+    const m = this.menuDefs()[i];
+    if (!m.page) {
+      this.showToast(m.label);
+      this.setState({ area: s.back, menu: i });
+      return;
+    }
+    if (m.page === 'maliste') {
+      this.setState({ page: 'maliste', area: s.empty ? 'tabs' : 'grid', back: s.empty ? 'tabs' : 'grid', menu: i, gi: 0, tab: 0 });
+      return;
+    }
+    const P = s.pos[m.page];
+    this.setState(Object.assign({ page: m.page, rowsPage: m.page, area: 'rows', back: 'rows', menu: i, grid: '' }, this.layerFor(s, this.heroKey(m.page, P))));
+  }
+  applyTab(s, tab) {
+    const T = this.tabsFor(s);
+    const t = T[tab];
+    if (!t) return;
+    if (t.demo) {
+      const empty = !s.empty;
+      this.setState({ empty, area: 'tabs', tab: empty ? 0 : 3, gi: 0, filter: 0, started: true });
+      return;
+    }
+    if (this.gridKey(s) === 'maliste') this.setState({ filter: tab, tab, gi: 0, area: 'tabs', started: true });
+    else {
+      const sorts = Object.assign({}, s.sorts);
+      sorts[this.gridKey(s)] = tab;
+      this.setState({ sorts, tab, gi: 0, area: 'tabs', started: true });
+    }
+  }
+  leaveGrid(s) {
+    if (s.page === 'maliste') this.setState({ area: 'menu', back: s.area, menu: 5, started: true });
+    else this.setState({ area: 'rows', started: true });
+  }
+  pickCard(r, i) {
+    const s = this.st();
+    const P = s.pos[s.rowsPage];
+    if (s.area === 'rows' && P.row === r && P.cols[r] === i) { this.enterCard(s); return; }
+    const cols = P.cols.slice();
+    cols[r] = i;
+    const pos = Object.assign({}, s.pos);
+    pos[s.rowsPage] = { row: r, cols };
+    const it = this.data().pages[s.rowsPage].rows[r].items[i];
+    this.setState(Object.assign({ area: 'rows', pos, started: true }, it.more ? {} : this.layerFor(s, s.rowsPage + ':' + r + '-' + i)));
+  }
+  enterCard(s) {
+    const P = s.pos[s.page];
+    const R = this.data().pages[s.page].rows[P.row];
+    const it = R.items[P.cols[P.row]];
+    if (it.more) this.setState({ area: 'grid', grid: R.grid, gi: 0, tab: s.sorts[R.grid] || 0, started: true });
+    else this.showToast('Fiche · ' + it.title);
+  }
+  pickPoster(rank) {
+    const s = this.st();
+    const key = this.gridKey(s);
+    if (s.area === 'grid' && s.gi === rank) {
+      const G = this.data().grids[key];
+      this.showToast('Fiche · ' + G.items[this.order(s, key)[rank]].title);
+      return;
+    }
+    this.setState({ area: 'grid', gi: rank, started: true });
+  }
+  pickTab(i) { this.applyTab(this.st(), i); }
+  pickMenu(i) {
+    const s = this.st();
+    if (s.area === 'menu' && s.menu === i) { this.openPage(i, s); return; }
+    this.setState({ area: 'menu', back: s.area === 'menu' ? s.back : s.area, menu: i, started: true });
+  }
+  onKey(e) {
+    const k = e.key;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape', 'Backspace', ' '].indexOf(k) < 0) return;
+    e.preventDefault();
+    const s = this.st();
+    const D = this.data();
+    const M = this.menuDefs();
+    const back = k === 'Escape' || k === 'Backspace';
+    const ok = k === 'Enter' || k === ' ';
+    if (s.area === 'menu') {
+      if (k === 'ArrowLeft') this.setState({ menu: Math.max(0, s.menu - 1), started: true });
+      else if (k === 'ArrowRight') this.setState({ menu: Math.min(M.length - 1, s.menu + 1), started: true });
+      else if (k === 'ArrowDown' || back) this.setState({ area: s.back, menu: this.pageMenu(s.page), started: true });
+      else if (ok) this.openPage(s.menu, s);
+      return;
+    }
+    if (s.area === 'rows') {
+      const P = s.pos[s.page];
+      const RR = D.pages[s.page].rows;
+      const cols = P.cols.slice();
+      let row = P.row;
+      if (ok) { this.enterCard(s); return; }
+      if (k === 'ArrowUp') {
+        if (row === 0) { this.setState({ area: 'menu', back: 'rows', menu: this.pageMenu(s.page), started: true }); return; }
+        row -= 1;
+      } else if (k === 'ArrowDown') row = Math.min(RR.length - 1, row + 1);
+      else if (k === 'ArrowRight') cols[row] = Math.min(RR[row].items.length - 1, cols[row] + 1);
+      else if (k === 'ArrowLeft') cols[row] = Math.max(0, cols[row] - 1);
+      else if (back) {
+        if (row > 0) row = 0;
+        else { this.setState({ area: 'menu', back: 'rows', menu: this.pageMenu(s.page), started: true }); return; }
+      }
+      const pos = Object.assign({}, s.pos);
+      pos[s.page] = { row, cols };
+      const it = RR[row].items[cols[row]];
+      this.setState(Object.assign({ pos, started: true }, it.more ? {} : this.layerFor(s, s.page + ':' + row + '-' + cols[row])));
+      return;
+    }
+    const key = this.gridKey(s);
+    const n = this.order(s, key).length;
+    if (s.area === 'tabs') {
+      const T = this.tabsFor(s);
+      if (k === 'ArrowLeft') this.setState({ tab: Math.max(0, s.tab - 1), started: true });
+      else if (k === 'ArrowRight') this.setState({ tab: Math.min(T.length - 1, s.tab + 1), started: true });
+      else if (k === 'ArrowDown') { if (n) this.setState({ area: 'grid', gi: Math.min(s.gi, n - 1), started: true }); }
+      else if (k === 'ArrowUp') this.setState({ area: 'menu', back: 'tabs', menu: this.pageMenu(s.page), started: true });
+      else if (back) this.leaveGrid(s);
+      else if (ok) this.applyTab(s, s.tab);
+      return;
+    }
+    const C = 8;
+    let gi = Math.min(s.gi, Math.max(0, n - 1));
+    if (ok) { this.showToast('Fiche · ' + D.grids[key].items[this.order(s, key)[gi]].title); return; }
+    if (back) { this.leaveGrid(s); return; }
+    if (k === 'ArrowRight') { if (gi % C < C - 1 && gi + 1 < n) gi += 1; }
+    else if (k === 'ArrowLeft') { if (gi % C > 0) gi -= 1; }
+    else if (k === 'ArrowDown') { if (gi + C < n) gi += C; else if (Math.floor(gi / C) < Math.floor((n - 1) / C)) gi = n - 1; }
+    else if (k === 'ArrowUp') {
+      if (gi < C) { this.setState({ area: 'tabs', tab: this.activeTab(s), started: true }); return; }
+      gi -= C;
+    }
+    this.setState({ gi, started: true });
+  }
+  renderVals() {
+    const D = this.data();
+    const s = this.st();
+    const inMenu = s.area === 'menu';
+    const where = inMenu ? s.back : s.area;
+    const onGrid = s.page === 'maliste' || where === 'grid' || where === 'tabs';
+    const fmt = (n) => (n || 0).toFixed(1).replace('.', ',');
+    const info = (it, front) => Object.assign({}, it, {
+      rated: it.votes >= 50,
+      note: fmt(it.note),
+      o: front ? 1 : 0,
+      y: front ? 0 : -12,
+      tr: front
+        ? 'opacity 560ms ease 140ms, transform 720ms cubic-bezier(.2,.8,.2,1) 140ms'
+        : 'opacity 240ms ease, transform 240ms ease'
+    });
+    const rp = s.rowsPage;
+    const P = s.pos[rp];
+    const RR = D.pages[rp].rows;
+    const rows = RR.map((R, r) => {
+      const o = r < P.row ? 0 : r === P.row ? (inMenu ? 0.55 : 1) : r === P.row + 1 ? 0.42 : 0;
+      const G = R.grid ? D.grids[R.grid] : null;
+      return {
+        title: R.title,
+        top: r * 380,
+        o,
+        pe: o > 0.5 ? 'auto' : 'none',
+        x: -Math.max(0, P.cols[r] - 1) * 476,
+        items: R.items.map((it, i) => {
+          const f = !inMenu && !onGrid && P.row === r && P.cols[r] === i;
+          const common = {
+            z: f ? 3 : 1,
+            tf: f ? 'translateY(-14px) scale(1.09)' : 'translateY(0px) scale(1)',
+            shadow: f ? '0 40px 70px rgba(0,0,0,0.62), 0 12px 24px rgba(0,0,0,0.4)' : '0 10px 26px rgba(0,0,0,0.35)',
+            float: f ? 's1-float 4.8s ease-in-out infinite alternate' : 'none',
+            glare: f ? 's1-glare 1.5s cubic-bezier(.2,.7,.2,1) 160ms both' : 'none',
+            edge: f ? 0.22 : 0.06,
+            pick: () => this.pickCard(r, i)
+          };
+          if (it.more) {
+            const cell = (j) => G.items[R.fan[j]];
+            return Object.assign(common, {
+              isTitle: false, isMore: true, label: 'Tout voir · ' + R.title,
+              cardBg: f ? '#F5F5F7' : 'rgba(255,255,255,0.07)',
+              moreFg: f ? '#0B0B0E' : '#F5F5F7',
+              sheet: G.sprite, sw: 8 * 104, sh: G.rows * 156,
+              p0x: -cell(1).c * 104, p0y: -cell(1).r * 156,
+              p1x: -cell(0).c * 104, p1y: -cell(0).r * 156,
+              p2x: -cell(2).c * 104, p2y: -cell(2).r * 156
+            });
+          }
+          return Object.assign({}, it, common, {
+            isTitle: true, isMore: false, label: it.title, cardBg: '#141418',
+            imgF: f ? 'brightness(1.04) saturate(1.05)' : (r === P.row ? 'brightness(0.74) saturate(0.9)' : 'brightness(0.6)')
+          });
+        })
+      };
+    });
+    const a = this.itemAt(s.l0);
+    const b = this.itemAt(s.l1);
+
+    const key = this.gridKey(s);
+    const G = D.grids[key];
+    const list = this.order(s, key);
+    const rank = {};
+    list.forEach((idx, r) => { rank[idx] = r; });
+    const gi = Math.min(s.gi, Math.max(0, list.length - 1));
+    const gridFocus = s.area === 'grid' && onGrid;
+    const posters = G.items.map((it, i) => {
+      const vis = rank[i] !== undefined;
+      const rr = vis ? rank[i] : i;
+      const f = gridFocus && vis && rr === gi;
+      return {
+        title: it.title,
+        x: (rr % 8) * 213,
+        y: Math.floor(rr / 8) * 384,
+        o: vis ? 1 : 0,
+        pe: vis ? 'auto' : 'none',
+        z: f ? 3 : 1,
+        sheet: G.sprite,
+        sw: 8 * 186,
+        sh: G.rows * 279,
+        sx: -it.c * 186,
+        sy: -it.r * 279,
+        tf: f ? 'translateY(-8px) scale(1.1)' : 'translateY(0px) scale(1)',
+        shadow: f ? '0 34px 60px rgba(0,0,0,0.6), 0 10px 22px rgba(0,0,0,0.4)' : '0 8px 20px rgba(0,0,0,0.35)',
+        glare: f ? 's1-glare 1.5s cubic-bezier(.2,.7,.2,1) 160ms both' : 'none',
+        imgF: f ? 'brightness(1.04)' : (gridFocus ? 'brightness(0.8)' : 'brightness(0.9)'),
+        edge: f ? 0.22 : 0.05,
+        labelO: f ? 1 : 0,
+        rated: it.votes >= 50,
+        note: fmt(it.note),
+        sub: [it.votes >= 50 ? '' : null, it.year ? String(it.year) : null, key === 'maliste' ? (it.kind === 'serie' ? 'Série' : 'Film') : null].filter((x) => x !== null).join(' · '),
+        pick: () => this.pickPoster(rr)
+      };
+    });
+    const focusItem = list.length ? G.items[list[gridFocus ? gi : 0]] : null;
+    const T = this.tabsFor(s);
+    const act = this.activeTab(s);
+    const tabs = T.map((t, i) => {
+      const f = s.area === 'tabs' && s.tab === i;
+      const on = !t.demo && i === act;
+      return {
+        label: t.label,
+        bg: f ? '#F5F5F7' : 'rgba(0,0,0,0)',
+        fg: f ? '#0B0B0E' : (on ? '#E3C07E' : 'rgba(245,245,247,0.62)'),
+        border: t.demo ? (f ? '1.5px dashed #F5F5F7' : '1.5px dashed rgba(245,245,247,0.32)') : '0',
+        lineO: on && !f ? 1 : 0,
+        pick: () => this.pickTab(i)
+      };
+    });
+    const activeMenu = this.pageMenu(s.page);
+    const menu = this.menuDefs().map((m, i) => {
+      const f = inMenu && s.menu === i;
+      return {
+        label: m.label,
+        isIcon: !!m.icon,
+        isText: !m.icon,
+        px: m.icon ? 14 : 26,
+        bg: f ? '#F5F5F7' : 'rgba(0,0,0,0)',
+        fg: f ? '#0B0B0E' : (i === activeMenu ? '#E3C07E' : 'rgba(245,245,247,0.78)'),
+        pick: () => this.pickMenu(i)
+      };
+    });
+    const preload = [];
+    RR.forEach((R) => R.items.forEach((it) => { if (it.bg && preload.indexOf(it.bg) < 0) preload.push(it.bg); }));
+    const topOfGrid = s.area === 'tabs' || (s.area === 'grid' && gi < 8);
+    return {
+      onKey: (e) => this.onKey(e),
+      onFocus: () => { if (!this.st().focused) this.setState({ focused: true }); },
+      onBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) this.setState({ focused: false }); },
+      preload: preload.map((src) => ({ src })),
+      heroO: onGrid ? 0 : 1,
+      heroPe: onGrid ? 'none' : 'auto',
+      bg0: a.bg,
+      bg1: b.bg,
+      bg0o: s.front === 0 ? 1 : 0,
+      bg1o: s.front === 1 ? 1 : 0,
+      i0: info(a, s.front === 0),
+      i1: info(b, s.front === 1),
+      rowsY: -P.row * 380,
+      rows,
+      gridO: onGrid ? 1 : 0,
+      gridPe: onGrid ? 'auto' : 'none',
+      amb: focusItem && !s.empty ? focusItem.amb : '#141419',
+      gridY: s.area === 'grid' ? -Math.max(0, Math.floor(gi / 8) - 1) * 384 : 0,
+      gTitle: G.title,
+      tabs,
+      posters,
+      isEmpty: key === 'maliste' && s.empty,
+      menu,
+      barO: inMenu ? 1 : 0,
+      barY: inMenu ? 0 : -24,
+      barPe: inMenu ? 'auto' : 'none',
+      menuHintO: inMenu ? 0 : ((!onGrid && P.row === 0) || (onGrid && topOfGrid) ? 1 : 0),
+      hasToast: !!s.toast,
+      toast: s.toast,
+      hint: s.focused ? 'Flèches pour naviguer · Entrée pour valider · Échap pour revenir' : 'Cliquez dans l’écran, puis pilotez avec les flèches',
+      hintO: s.started ? 0 : 1
+    };
+  }
+}
+</script>
+</body>
+</html>

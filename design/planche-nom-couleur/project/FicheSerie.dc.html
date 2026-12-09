@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche série — Direction B, Salle de projection</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050507}
+.s1 *{box-sizing:border-box}
+.s1 button{font-family:inherit}
+.s1 button:focus,.s1:focus{outline:none}
+.s1 .clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.s1 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s1 .glass{-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}
+@keyframes s1-kb{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.06) translate3d(-1%,-0.6%,0)}}
+@keyframes s1-float{0%{transform:perspective(1000px) rotateX(1.6deg) rotateY(-2.4deg)}100%{transform:perspective(1000px) rotateX(-1.2deg) rotateY(2.4deg)}}
+@keyframes s1-glare{from{background-position:130% 0}to{background-position:-30% 0}}
+@keyframes s1-toast{0%{opacity:0;transform:translate(-50%,14px)}10%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+@keyframes s1-epA{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:translateX(0)}}
+@keyframes s1-epB{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:translateX(0)}}
+@keyframes s1-epC{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:translateX(0)}}
+</style>
+</helmet>
+<div class="s1" tabIndex="0" onKeyDown="{{onKey}}" onFocus="{{onFocus}}" onBlur="{{onBlur}}" style="width: 1920px; height: 1080px; position: relative; overflow: hidden; background: #050507; font-family: Inter, system-ui, sans-serif; color: #F5F5F7">
+
+<img src="{{bg}}" alt="" style="position: absolute; left: -40px; top: -24px; width: 2000px; height: 1125px; object-fit: cover; animation: s1-kb 36s ease-in-out infinite alternate">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,5,7,0.92) 0%, rgba(5,5,7,0.72) 30%, rgba(5,5,7,0.22) 58%, rgba(5,5,7,0) 72%)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(5,5,7,0.98) 0%, rgba(5,5,7,0.86) 24%, rgba(5,5,7,0.3) 46%, rgba(5,5,7,0) 58%)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,7,0.55) 0%, rgba(5,5,7,0) 16%)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: #050507; opacity: {{dimO}}; transition: opacity 640ms ease"></div>
+
+<div aria-hidden="true" style="position: absolute; left: 120px; top: 84px; height: 60px; display: flex; align-items: flex-end; opacity: {{compactO}}; transform: translateY({{compactY}}px); transition: opacity 420ms ease, transform 520ms cubic-bezier(.2,.8,.2,1); z-index: 5; pointer-events: none">
+<img src="{{logo}}" alt="" style="width: {{slw}}px; height: {{slh}}px; object-fit: contain; object-position: left bottom; filter: {{lf}}">
+</div>
+
+<div style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: translateY({{pageY}}px); transition: transform 640ms cubic-bezier(.2,.8,.2,1)">
+
+<div style="position: absolute; left: 120px; top: 130px; width: 1040px; display: flex; flex-direction: column; opacity: {{headO}}; pointer-events: {{headPe}}; transition: opacity 420ms ease">
+<div style="height: 170px; display: flex; align-items: flex-end">
+<img src="{{logo}}" alt="{{title}}" style="width: {{lw}}px; height: {{lh}}px; object-fit: contain; object-position: left bottom; filter: {{lf}}">
+</div>
+<sc-if value="{{hasTagline}}" hint-placeholder-val="{{ true }}">
+<div style="margin-top: 24px; height: 32px; font-family: Inter Tight, Inter, sans-serif; font-weight: 600; font-size: 26px; line-height: 32px; color: #E3C07E; letter-spacing: 0.01em">{{tagline}}</div>
+</sc-if>
+<div style="margin-top: {{metaMt}}px; height: 36px; display: flex; align-items: center; gap: 14px; font-size: 23px; font-weight: 500; color: #E4E4E7">
+<sc-if value="{{rated}}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; align-items: center; gap: 8px; margin-right: 8px; font-family: Inter Tight, Inter, sans-serif; font-weight: 600; font-size: 28px; line-height: 32px; letter-spacing: -0.01em; color: #F5F5F7"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#E3C07E"><path d="M12 2.6l2.83 5.94 6.52.78-4.81 4.47 1.25 6.45L12 17.07l-5.79 3.17 1.25-6.45-4.81-4.47 6.52-.78z"/></svg><span>{{note}}</span></span>
+</sc-if>
+<span>{{meta}}</span>
+<span style="padding: 2px 10px; border-radius: 6px; background: rgba(245,245,247,0.18); font-size: 17px; font-weight: 700; color: #F5F5F7">{{cert}}</span>
+<sc-for list="{{badges}}" as="b" hint-placeholder-count="3">
+<span style="padding: 2px 10px; border: 1.5px solid rgba(245,245,247,0.45); border-radius: 6px; font-size: 17px; font-weight: 600; letter-spacing: 0.04em; color: #F5F5F7">{{b.t}}</span>
+</sc-for>
+</div>
+<p class="clamp3" style="margin: 28px 0 0; width: 880px; height: 108px; font-size: 23px; line-height: 36px; color: #D4D4D8; text-shadow: 0 2px 14px rgba(0,0,0,0.55)">{{overview}}</p>
+<div style="margin-top: 56px; height: 80px; display: flex; align-items: center; gap: 20px">
+<button type="button" aria-label="{{pb.aria}}" onClick="{{pb.pick}}" style="display: flex; align-items: center; gap: 16px; height: 80px; padding: 0 46px 0 38px; border: 0; border-radius: 18px; background: {{pb.bg}}; color: #0B0B0E; box-shadow: {{pb.sh}}; transform: scale({{pb.sc}}); white-space: nowrap; cursor: pointer; transition: transform 360ms cubic-bezier(.2,.8,.2,1), box-shadow 360ms ease">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"></path></svg>
+<span style="display: flex; flex-direction: column; align-items: flex-start; gap: 5px">
+<span style="font-size: 25px; line-height: 28px; font-weight: 600; letter-spacing: 0.005em">{{pb.text}}</span>
+<sc-if value="{{pb.hasSub}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 20px; font-weight: 600; color: rgba(11,11,14,0.66)">
+<span style="width: 64px; height: 4px; border-radius: 2px; background: rgba(11,11,14,0.18)"><span style="display: block; height: 4px; border-radius: 2px; width: {{pb.pct}}; background: rgba(11,11,14,0.72)"></span></span>
+<span>{{pb.sub}}</span>
+</span>
+</sc-if>
+</span>
+</button>
+<sc-for list="{{ibtns}}" as="b" hint-placeholder-count="3">
+<button type="button" class="glass" aria-label="{{b.label}}" onClick="{{b.pick}}" style="position: relative; flex: 0 0 80px; width: 80px; height: 80px; padding: 0; border: 0; border-radius: 40px; background: {{b.bg}}; color: {{b.fg}}; box-shadow: {{b.sh}}; transform: scale({{b.sc}}); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 360ms cubic-bezier(.2,.8,.2,1), background 240ms ease, color 240ms ease, box-shadow 360ms ease">
+<sc-if value="{{b.isVer}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 2.8 7.8 12 12.4l9.2-4.6L12 3.2z"></path><path d="M2.8 12.1 12 16.7l9.2-4.6"></path><path d="M2.8 16.4 12 21l9.2-4.6"></path></svg>
+</sc-if>
+<sc-if value="{{b.isAdd}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+</sc-if>
+<sc-if value="{{b.isAdded}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</sc-if>
+<sc-if value="{{b.isMore}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="18.5" cy="12" r="1.8"></circle></svg>
+</sc-if>
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 92px; transform: translate(-50%, {{b.ly}}px); opacity: {{b.lo}}; white-space: nowrap; font-size: 18px; line-height: 24px; font-weight: 500; color: #F5F5F7; text-shadow: 0 2px 10px rgba(0,0,0,0.7); pointer-events: none; transition: opacity 260ms ease, transform 360ms cubic-bezier(.2,.8,.2,1)">{{b.label}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{isSerie}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 120px; top: 790px; height: 56px; display: flex; align-items: center; gap: 12px; opacity: {{tabsO}}; pointer-events: {{tabsPe}}; transition: opacity 420ms ease">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button type="button" onClick="{{t.pick}}" style="height: 56px; padding: 0 28px; border: 0; border-radius: 28px; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}; transform: scale({{t.sc}}); font-size: 22px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: transform 320ms cubic-bezier(.2,.8,.2,1), background 220ms ease, color 220ms ease">{{t.label}}</button>
+</sc-for>
+<span style="margin-left: 18px; font-size: 20px; color: rgba(245,245,247,0.58)">{{seasonInfo}}</span>
+</div>
+
+<section style="position: absolute; left: 0; top: 880px; width: 1920px; padding-left: 120px; overflow-x: clip; opacity: {{epsO}}; pointer-events: {{epsPe}}; transition: opacity 420ms ease">
+<div style="animation: {{epAnim}}">
+<div style="display: flex; gap: 28px; transform: translateX({{epX}}px); transition: transform 560ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{eps}}" as="e" hint-placeholder-count="4">
+<button type="button" aria-label="{{e.aria}}" onClick="{{e.pick}}" style="flex: 0 0 400px; display: flex; flex-direction: column; align-items: stretch; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer">
+<span style="position: relative; display: block; width: 400px; height: 225px; border-radius: 12px; overflow: hidden; background: #141418; transform-origin: 50% 100%; transform: {{e.tf}}; box-shadow: {{e.sh}}; transition: transform 420ms cubic-bezier(.2,.8,.2,1), box-shadow 420ms ease">
+<img src="{{e.still}}" alt="" style="position: absolute; left: 0; top: 0; width: 400px; height: 225px; object-fit: cover; filter: {{e.imgF}}; transition: filter 420ms ease">
+<span style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 45%)"></span>
+<sc-if value="{{e.isVu}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 14px; top: 14px; display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 9px; border-radius: 16px; background: rgba(10,10,12,0.72); font-size: 16px; font-weight: 600; color: #F5F5F7"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E3C07E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Vu</span>
+</sc-if>
+<span style="position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: rgba(245,245,247,0.92); color: #0B0B0E; display: flex; align-items: center; justify-content: center; opacity: {{e.playO}}; transform: scale({{e.playS}}); transition: opacity 320ms ease, transform 420ms cubic-bezier(.2,.8,.2,1)"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a.9.9 0 0 0 1.36.77l11-6.8a.9.9 0 0 0 0-1.54l-11-6.8A.9.9 0 0 0 8 5.2z"></path></svg></span>
+<sc-if value="{{e.hasBar}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 16px; right: 16px; bottom: 14px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.28)"><span style="display: block; height: 5px; border-radius: 3px; width: {{e.pct}}; background: #E3C07E"></span></span>
+</sc-if>
+<span style="position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,0.24) 50%, rgba(255,255,255,0) 62%); background-size: 300% 100%; background-position: 130% 0; animation: {{e.glare}}"></span>
+<span style="position: absolute; inset: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,{{e.edge}})"></span>
+</span>
+<span style="margin-top: 20px; height: 22px; font-size: 18px; line-height: 22px; font-weight: 600; color: {{e.labelC}}">{{e.label}}</span>
+<span class="ell" style="margin-top: 6px; height: 30px; font-size: 23px; line-height: 30px; font-weight: 600; color: {{e.titleC}}; transition: color 320ms ease">{{e.title}}</span>
+<span class="clamp3" style="margin-top: 8px; font-size: 19px; line-height: 28px; color: {{e.descC}}; transition: color 320ms ease">{{e.overview}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</section>
+</sc-if>
+
+<section style="position: absolute; left: 0; top: {{castTop}}px; width: 1920px; padding-left: 120px; overflow-x: clip; opacity: {{castO}}; pointer-events: {{castPe}}; transition: opacity 420ms ease">
+<h2 style="font-family: Inter Tight, Inter, sans-serif; margin: 0 0 24px; height: 36px; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.015em">Distribution</h2>
+<div style="display: flex; gap: 40px; padding-top: 8px; transform: translateX({{castX}}px); transition: transform 560ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{cast}}" as="c" hint-placeholder-count="6">
+<button type="button" aria-label="{{c.name}}" onClick="{{c.pick}}" style="flex: 0 0 190px; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer">
+<span style="display: block; width: 150px; height: 150px; border-radius: 50%; overflow: hidden; background: #1A1A1F; transform: scale({{c.sc}}); box-shadow: {{c.sh}}; transition: transform 420ms cubic-bezier(.2,.8,.2,1), box-shadow 420ms ease">
+<img src="{{c.photo}}" alt="" style="width: 150px; height: 150px; object-fit: cover; object-position: 50% 22%; filter: {{c.f}}; transition: filter 420ms ease">
+</span>
+<span class="ell" style="margin-top: 20px; max-width: 190px; font-size: 21px; line-height: 28px; font-weight: 600; color: {{c.nameC}}; transition: color 320ms ease">{{c.name}}</span>
+<span class="ell" style="margin-top: 2px; max-width: 190px; font-size: 18px; line-height: 24px; color: rgba(245,245,247,0.52)">{{c.role}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<sc-if value="{{isFilm}}" hint-placeholder-val="{{ true }}">
+<section style="position: absolute; left: 0; top: 1180px; width: 1920px; padding-left: 120px; overflow-x: clip; opacity: {{simO}}; pointer-events: {{simPe}}; transition: opacity 420ms ease">
+<h2 style="font-family: Inter Tight, Inter, sans-serif; margin: 0 0 24px; height: 36px; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.015em">Titres similaires</h2>
+<div style="display: flex; gap: 28px; transform: translateX({{simX}}px); transition: transform 560ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{similar}}" as="it" hint-placeholder-count="4">
+<button type="button" aria-label="{{it.title}}" onClick="{{it.pick}}" style="position: relative; flex: 0 0 448px; height: 252px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: {{it.z}}; transform: {{it.tf}}; transition: transform 420ms cubic-bezier(.2,.8,.2,1)">
+<span style="position: absolute; inset: 0; border-radius: 14px; overflow: hidden; background: #141418; box-shadow: {{it.shadow}}; animation: {{it.float}}; transition: box-shadow 420ms ease">
+<img src="{{it.bg}}" alt="" style="position: absolute; left: 0; top: 0; width: 448px; height: 252px; object-fit: cover; filter: {{it.imgF}}; transition: filter 420ms ease">
+<span style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 55%)"></span>
+<img src="{{it.logo}}" alt="" style="position: absolute; left: 22px; bottom: 24px; width: {{it.lw}}px; height: {{it.lh}}px; object-fit: contain; object-position: left bottom; filter: {{it.lf}}">
+<span style="position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,0.26) 50%, rgba(255,255,255,0) 62%); background-size: 300% 100%; background-position: 130% 0; animation: {{it.glare}}"></span>
+<span style="position: absolute; inset: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,{{it.edge}})"></span>
+</span>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<section aria-hidden="{{infoHidden}}" style="position: absolute; left: 120px; top: {{infoTop}}px; width: 1680px; opacity: {{infoO}}; transition: opacity 420ms ease; pointer-events: none">
+<h2 style="font-family: Inter Tight, Inter, sans-serif; margin: 0 0 24px; height: 36px; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.015em">Informations</h2>
+<div style="display: grid; grid-template-columns: repeat(4, 400px); column-gap: 26px; row-gap: 26px">
+<sc-for list="{{info}}" as="n" hint-placeholder-count="8">
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<span style="font-size: 18px; line-height: 22px; font-weight: 600; color: rgba(245,245,247,0.46)">{{n.l}}</span>
+<span class="ell" style="font-size: 21px; line-height: 30px; color: #E4E4E7">{{n.v}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+</div>
+
+<div onClick="{{closePanel}}" style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); opacity: {{scrimO}}; pointer-events: {{scrimPe}}; transition: opacity 420ms ease; z-index: 30"></div>
+<aside class="glass" aria-hidden="{{panelHidden}}" style="position: absolute; top: 0; right: 0; width: 760px; height: 1080px; padding: 132px 72px 72px; display: flex; flex-direction: column; background: rgba(18,18,22,0.82); box-shadow: -40px 0 80px rgba(0,0,0,0.45); transform: translateX({{panelX}}px); transition: transform 560ms cubic-bezier(.2,.8,.2,1); z-index: 31">
+<h2 style="margin: 0; font-family: Inter Tight, Inter, sans-serif; font-weight: 600; font-size: 42px; letter-spacing: -0.02em">{{pTitle}}</h2>
+<div style="margin-top: 40px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{pItems}}" as="p" hint-placeholder-count="3">
+<button type="button" onClick="{{p.pick}}" style="display: flex; align-items: center; gap: 20px; width: 100%; padding: 20px 26px; border: 0; border-radius: 18px; background: {{p.bg}}; color: {{p.fg}}; text-align: left; transform: scale({{p.sc}}); cursor: pointer; transition: transform 320ms cubic-bezier(.2,.8,.2,1), background 220ms ease, color 220ms ease">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; align-items: center; gap: 12px; font-size: 25px; line-height: 32px; font-weight: 600">
+<span>{{p.label}}</span>
+<sc-if value="{{p.rec}}" hint-placeholder-val="{{ false }}">
+<span style="padding: 3px 10px; border-radius: 6px; background: #E3C07E; color: #0B0B0E; font-size: 17px; line-height: 20px; font-weight: 600">Recommandée</span>
+</sc-if>
+</span>
+<sc-if value="{{p.hasSub}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 19px; line-height: 26px; color: {{p.subC}}">{{p.sub}}</span>
+</sc-if>
+</span>
+<sc-if value="{{p.checked}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="flex: 0 0 30px; color: {{p.checkC}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</sc-if>
+</button>
+</sc-for>
+</div>
+</aside>
+
+<div class="glass" style="position: absolute; right: 48px; bottom: 40px; display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-radius: 32px; background: rgba(28,28,32,0.62); font-size: 20px; color: #D4D4D8; z-index: 20; opacity: {{hintO}}; transition: opacity 500ms ease; pointer-events: none">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h18v11H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10"></path></svg>
+<span>{{hint}}</span>
+</div>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div class="glass" style="position: absolute; left: 50%; bottom: 72px; transform: translate(-50%,0); padding: 18px 32px; border-radius: 40px; background: rgba(28,28,32,0.78); font-size: 24px; font-weight: 500; white-space: nowrap; z-index: 40; animation: s1-toast 1.9s ease forwards">{{toast}}</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  data() {
+    if (!this._d) this._d = {"bg": "/_blob/728396c4d3f5de0a2eef83e5b3e2d470", "logo": "/_blob/c0c4d329bcc8e3bfa72a0cf589d1a7aa", "lw": 860, "lh": 108, "slw": 356, "slh": 45, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "kind": "serie", "title": "Le Seigneur des anneaux : Les Anneaux de pouvoir", "short": "Les Anneaux de pouvoir", "tagline": "", "meta": "2022 · Aventure, Science-fiction · 3 saisons", "cert": "12+", "note": 7.2, "votes": 4205, "overview": "Divers personnages, connus et inconnus, doivent faire face à la résurgence du mal en Terre du Milieu. Des profondeurs des Montagnes de Brume aux forêts majestueuses du Lindon, de l'île des Rois de Númenor aux contrées les plus éloignées du monde, ces royaumes et personnages vont forger un héritage qui demeurera bien après leur disparition.", "playSub": "S3 · É2 · Il reste 41 min", "playPct": "41%", "playLabel": "Reprendre", "playToast": "Reprise · S3 · É2 · Le Cadeau des Hommes", "versions": [{"label": "4K HDR · MULTI", "sub": "Audio : français 5.1, anglais 5.1 · Sous-titres : français, anglais", "audio": "Français 5.1, anglais 5.1", "subs": "Français, anglais", "rec": true, "badges": [{"t": "4K"}, {"t": "HDR"}, {"t": "MULTI"}]}, {"label": "1080p · VF", "sub": "Audio : français 5.1", "audio": "Français 5.1", "subs": "Aucun", "rec": false, "badges": [{"t": "HD"}, {"t": "VF"}]}, {"label": "1080p · VOSTFR", "sub": "Audio : anglais 5.1 · Sous-titres : français (incrustés)", "audio": "Anglais 5.1", "subs": "Français (incrustés)", "rec": false, "badges": [{"t": "HD"}, {"t": "VOSTFR"}]}], "genres": "Aventure, Science-fiction", "crewLabel": "Création", "crew": "Patrick McKay, John D. Payne", "certLong": "Déconseillé aux moins de 12 ans", "source": "Abonnement principal", "more": [{"label": "Revoir l’épisode depuis le début", "sub": "S3 · É2 · Le Cadeau des Hommes", "toast": "Lecture · S3 · É2 depuis le début"}, {"label": "Marquer la saison 3 comme vue", "sub": "", "toast": "Saison 3 marquée comme vue"}, {"label": "Corriger la fiche", "sub": "", "toast": "Correction de la fiche · écran à venir"}, {"label": "Informations techniques", "sub": "", "toast": "Informations techniques · écran à venir"}], "inList": true, "cast": [{"name": "Morfydd Clark", "role": "Galadriel", "photo": "/_blob/3eaaddba231f413fec7bf65991b61b80"}, {"name": "Robert Aramayo", "role": "Elrond", "photo": "/_blob/d68566acf63cb0103734e1c8b744e3c2"}, {"name": "Owain Arthur", "role": "Durin IV", "photo": "/_blob/af34a8433dd4f960add9afe3283b6b36"}, {"name": "Sophia Nomvete", "role": "Disa", "photo": "/_blob/86e759f09389b2b3ce935c3eb88e757f"}, {"name": "Charlie Vickers", "role": "Halbrand", "photo": "/_blob/acd73eb01cc38058eafe65058df5c57e"}, {"name": "Ismael Cruz Cordova", "role": "Arondir", "photo": "/_blob/2eef154222b4fbad769d27da03de223b"}, {"name": "Daniel Weyman", "role": "The Stranger", "photo": "/_blob/b2744fb651f705dc6c45efdf7852a546"}, {"name": "Benjamin Walker", "role": "High King Gil-Galad", "photo": "/_blob/9c1d7ad89a13c6438e00b0a47b1ff088"}], "similar": [], "seasons": [{"n": 1, "label": "Saison 1", "info": "8 épisodes · saison terminée", "episodes": [{"n": 1, "title": "L'Ombre du Passé", "overview": "Galadriel est préoccupée par des indices suggérant le retour d'un mal ancien. Arondir fait une troublante découverte. Elrond se voit proposer un nouveau projet intrigant. Nori enfreint la règle fondamentale de la communauté des Piévelus.", "still": "/_blob/27c0fecf0f2c08e711880bfc12365901", "label": "Épisode 1 · 66 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 2, "title": "À la dérive", "overview": "Galadriel trouve un nouvel allié ; Elrond est froidement reçu par un vieil ami ; Nori s'efforce d'aider un Étranger ; Arondir cherche des réponses tandis que Bronwyn prévient son peuple d'une menace.", "still": "/_blob/a7220581a91012face8ff057903230a3", "label": "Épisode 2 · 68 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 3, "title": "Adar", "overview": "Arondir se retrouve prisonnier. Galadriel et Halbrand explorent un royaume légendaire. Elendil se voit confier une nouvelle mission. Nori doit subir la conséquence de ses actes.", "still": "/_blob/79bde95a3afd09bcc90f2f2699652fe4", "label": "Épisode 3 · 70 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 4, "title": "La Grande Vague", "overview": "La foi de la Reine Régente Míriel est mise à l'épreuve ; Isildur se trouve à un carrefour ; Elrond découvre un secret ; Arondir reçoit un ultimatum ; Theo désobéit à Bronwyn.", "still": "/_blob/e3e8d41e173a8f018c56263e26d71909", "label": "Épisode 4 · 72 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 5, "title": "Séparations", "overview": "Nori doute de son instinct ; Elrond s'éfforce de rester fidèle à son serment ; Hallbrand envisage son destin ; Les hommes des Terres du Sud se préparent à l'attaque.", "still": "/_blob/56cc91eab73b61cc22b62018f8c66010", "label": "Épisode 5 · 73 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 6, "title": "Udûn", "overview": "Adar et son armée marchent sur Ostirith...", "still": "/_blob/8ff7b99ce70305f61e77320bec6bb63f", "label": "Épisode 6 · 70 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 7, "title": "L'œil", "overview": "Les survivants d'un cataclysme essaient de se mettre en sécurité. Les Piévelus affrontent le mal. Durin est déchiré entre amitié et devoir. Adar envisage un nouveau nom...", "still": "/_blob/7ec24a7d562a7ad715140bd7d57865a7", "label": "Épisode 7 · 73 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 8, "title": "Alliés", "overview": "De nouvelles alliances sont forgées...", "still": "/_blob/29087775d15cfe40c125237d95750a50", "label": "Épisode 8 · 73 min", "isVu": true, "hasBar": true, "pct": "100%"}], "focusEp": 0}, {"n": 2, "label": "Saison 2", "info": "8 épisodes · saison terminée", "episodes": [{"n": 1, "title": "Les Anneaux des Elfes sous les Étoiles", "overview": "Sauron marchande avec Adar. L'Étranger et Nori s'aventurent sur des terres nouvelles. Les Trois Anneaux Elfiques affrontent leur jugement.", "still": "/_blob/856fece3e76dcdeda655319659373bd4", "label": "Épisode 1 · 77 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 2, "title": "Là où les étoiles sont étranges", "overview": "Les ténèbres s'emparent de Khazad-dûm. Sauron et Galadriel cherchent de nouveux alliés. Une menace se dresse sur le chemin de l'Étranger et des Piévelues.", "still": "/_blob/2563039a8d630931fd2de63bfc430e45", "label": "Épisode 2 · 63 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 3, "title": "L'Aigle et le Sceptre", "overview": "Isildur retrouve un vieil ami. Arondir se débat avec le changement. Miriel voit se lever l'opposition. Annatar conseille Celebrimbor.", "still": "/_blob/4596715ae883a3c2db8e4b92d293780d", "label": "Épisode 3 · 67 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 4, "title": "L'aîné", "overview": "L'Étranger trouve ce qu'il cherchait. Arondir et Isildur sont à la recherche de Theo. Galadriel et Elrond tombent dans un piège.", "still": "/_blob/4fff900a896531ada09ddb262839694d", "label": "Épisode 4 · 66 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 5, "title": "Salles de Pierre", "overview": "Alors que Durin commence à se méfier des anneaux des nains, Celebrimbor doit revoir ses priorités. Pris dans les courants contraires de Numenor, Elendil cherche l'espoir.", "still": "/_blob/f423d6509d0044eea21a8b0cbc37d44c", "label": "Épisode 5 · 62 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 6, "title": "Où est-il ?", "overview": "Galadriel réfléchit à une proposition. Elendil attend son jugement. L'Étranger arrive à un tournant. Le plan de Sauron porte ses fruits.", "still": "/_blob/1ea65d58e4551b5bc5cad43b9d24eb3e", "label": "Épisode 6 · 64 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 7, "title": "Condamné", "overview": "Le destin de l'Eregion est tracé.", "still": "/_blob/9c1a671e89988a9627dc52f4f367a2c5", "label": "Épisode 7 · 73 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 8, "title": "L'Ombre et la Flamme", "overview": "Les peuples libres de la Terre du Milieu se battent contre les forces des ténèbres.", "still": "/_blob/8adb82f88f0dec2e99036b4ddfe973e5", "label": "Épisode 8 · 74 min", "isVu": true, "hasBar": true, "pct": "100%"}], "focusEp": 0}, {"n": 3, "label": "Saison 3", "info": "8 épisodes · 1 vu, 1 en cours", "episodes": [{"n": 1, "title": "Marnûkh", "overview": "La guerre entre les Elfes et Sauron fait rage. Galadriel se souvient d'un amour perdu. Durin célèbre le retour de son frère... et d'un hôte inattendu.", "still": "/_blob/e34cdf7728d87247ecc81bf6b1df85b6", "label": "Épisode 1 · 74 min", "isVu": true, "hasBar": true, "pct": "100%"}, {"n": 2, "title": "Le Cadeau des Hommes", "overview": "C'est le chaos à Númenor. Theo entrevoit une issue. Les nains cherchent une solution. Face au plan de Sauron, les Elfes se lancent dans une mission.", "still": "/_blob/b3f3112b88932531d16cdc4fa2a793d6", "label": "Épisode 2 · Il reste 41 min", "isVu": false, "hasBar": true, "pct": "41%"}, {"n": 3, "title": "Le Feu secret", "overview": "Gandalf tente de préserver Rhûn de la guerre. Elendil chasse un espion. Mamûkh guide ses alliés à Gundabad, tandis que Sauron doute des Orques.", "still": "/_blob/c09770f46e6b06691af52411550864b7", "label": "Épisode 3 · 59 min", "isVu": false, "hasBar": false, "pct": "0%"}, {"n": 4, "title": "Gundabad", "overview": "Sans remplir ses promesses, Gundabad a plus à offrir que nos héros espéraient. Elrond confie une mission à Gil-galad. Durin défend son trône.", "still": "/_blob/b68c8cddb23e46df62e16cd6adb836e9", "label": "Épisode 4 · 58 min", "isVu": false, "hasBar": false, "pct": "0%"}, {"n": 5, "title": "La Dame de la Lórien", "overview": "Galadriel retrouve un amour perdu, et Sauron retrouve Galadriel. Elrond et Gil-galad atteignent Númenor. Gandalf se perd dans sa quête de paix.", "still": "/_blob/68a550f88b5bc3a2187e8f8d030e6d92", "label": "Épisode 5 · 55 min", "isVu": false, "hasBar": false, "pct": "0%"}, {"n": 6, "title": "Valinor", "overview": "Galadriel reçoit une aide inattendue. Sauron profite de son avantage. Les tensions à Númenor ont une issue surprenante. Thráin se perd dans sa quête.", "still": "/_blob/4d861795a9a395584e271d9368947eae", "label": "Épisode 6 · 65 min", "isVu": false, "hasBar": false, "pct": "0%"}, {"n": 7, "title": "Orodruin", "overview": "Sauron cherche à achever l'anneau unique.", "still": "/_blob/dd6d54c5067c4820e7e790d2ad80824d", "label": "Épisode 7 · 68 min", "isVu": false, "hasBar": false, "pct": "0%"}, {"n": 8, "title": "La Ruine des Hommes", "overview": "Sauron est à deux doigts de vaincre. Les forces du bien et du mal s'affrontent pour sceller le destin de Terre du Milieu.", "still": "/_blob/c8d4f37fdcbaae6e9cae784e102b0465", "label": "Épisode 8 · 71 min", "isVu": false, "hasBar": false, "pct": "0%"}], "focusEp": 1}], "startSeason": 2};
+    return this._d;
+  }
+  zones() {
+    return this.data().kind === 'serie' ? ['buttons', 'seasons', 'episodes', 'cast'] : ['buttons', 'cast', 'similar'];
+  }
+  st() {
+    const s = this.state || {};
+    const D = this.data();
+    return {
+      zone: s.zone || 'buttons',
+      btn: s.btn || 0,
+      cast: s.cast || 0,
+      sim: s.sim || 0,
+      season: s.season == null ? D.startSeason : s.season,
+      eps: s.eps || D.seasons.map((S) => S.focusEp),
+      panel: !!s.panel,
+      pKind: s.pKind || 'versions',
+      pIdx: s.pIdx || 0,
+      ver: s.ver || 0,
+      inList: s.inList == null ? D.inList : s.inList,
+      started: !!s.started,
+      focused: !!s.focused,
+      toast: s.toast || ''
+    };
+  }
+  componentWillUnmount() { clearTimeout(this._tt); }
+  showToast(text) {
+    clearTimeout(this._tt);
+    this.setState({ toast: text });
+    this._tt = setTimeout(() => this.setState({ toast: '' }), 1900);
+  }
+  buttons(s) {
+    const D = this.data();
+    return [
+      { kind: 'play', text: D.playLabel },
+      { kind: 'ver', text: D.versions[s.ver].label },
+      { kind: 'list', text: 'Ma liste' },
+      { kind: 'more', text: '' }
+    ];
+  }
+  panelList(kind) {
+    const D = this.data();
+    return kind === 'versions' ? D.versions : D.more;
+  }
+  zoneLen(s, zone) {
+    const D = this.data();
+    if (zone === 'buttons') return 4;
+    if (zone === 'seasons') return D.seasons.length;
+    if (zone === 'episodes') return D.seasons[s.season].episodes.length;
+    if (zone === 'cast') return D.cast.length;
+    return D.similar.length;
+  }
+  focusIdx(s, zone) {
+    if (zone === 'buttons') return s.btn;
+    if (zone === 'seasons') return s.season;
+    if (zone === 'episodes') return s.eps[s.season];
+    if (zone === 'cast') return s.cast;
+    return s.sim;
+  }
+  focusPatch(s, zone, i) {
+    if (zone === 'buttons') return { btn: i };
+    if (zone === 'seasons') return { season: i };
+    if (zone === 'episodes') { const eps = s.eps.slice(); eps[s.season] = i; return { eps }; }
+    if (zone === 'cast') return { cast: i };
+    return { sim: i };
+  }
+  activate(zone, i) {
+    const D = this.data();
+    const s = this.st();
+    if (zone === 'buttons') {
+      const kind = this.buttons(s)[i].kind;
+      if (kind === 'play') this.showToast(D.playToast + ' · ' + D.versions[s.ver].label);
+      else if (kind === 'ver') this.setState({ panel: true, pKind: 'versions', pIdx: s.ver });
+      else if (kind === 'list') { this.setState({ inList: !s.inList }); this.showToast(s.inList ? 'Retiré de Ma liste' : 'Ajouté à Ma liste'); }
+      else this.setState({ panel: true, pKind: 'more', pIdx: 0 });
+    } else if (zone === 'seasons') {
+      this.setState({ zone: 'episodes' });
+    } else if (zone === 'episodes') {
+      const S = D.seasons[s.season];
+      const e = S.episodes[i];
+      this.showToast('Lecture · S' + S.n + ' · É' + e.n + ' · ' + e.title);
+    } else if (zone === 'cast') {
+      this.showToast('Recherche dans le catalogue · ' + D.cast[i].name);
+    } else {
+      this.showToast('Ouverture de la fiche · ' + D.similar[i].title);
+    }
+  }
+  pick(zone, i) {
+    const s = this.st();
+    if (s.panel) { this.setState({ panel: false }); return; }
+    if (s.zone === zone && this.focusIdx(s, zone) === i) {
+      this.setState({ started: true });
+      this.activate(zone, i);
+      return;
+    }
+    this.setState(Object.assign({ zone, started: true }, this.focusPatch(s, zone, i)));
+  }
+  activatePanel(i) {
+    const D = this.data();
+    const s = this.st();
+    if (s.pKind === 'versions') {
+      this.setState({ ver: i, panel: false });
+      this.showToast('Version choisie · ' + D.versions[i].label);
+    } else {
+      this.setState({ panel: false });
+      this.showToast(D.more[i].toast);
+    }
+  }
+  pickPanel(i) {
+    const s = this.st();
+    if (!s.panel) return;
+    if (s.pIdx === i) { this.activatePanel(i); return; }
+    this.setState({ pIdx: i, started: true });
+  }
+  onKey(e) {
+    const k = e.key;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape', 'Backspace', ' '].indexOf(k) < 0) return;
+    e.preventDefault();
+    const s = this.st();
+    if (s.panel) {
+      const n = this.panelList(s.pKind).length;
+      if (k === 'ArrowUp') this.setState({ pIdx: Math.max(0, s.pIdx - 1), started: true });
+      else if (k === 'ArrowDown') this.setState({ pIdx: Math.min(n - 1, s.pIdx + 1), started: true });
+      else if (k === 'Enter' || k === ' ') this.activatePanel(s.pIdx);
+      else if (k === 'Escape' || k === 'Backspace' || k === 'ArrowLeft') this.setState({ panel: false, started: true });
+      return;
+    }
+    const Z = this.zones();
+    const zi = Z.indexOf(s.zone);
+    const next = { started: true };
+    if (k === 'ArrowUp') { if (zi > 0) next.zone = Z[zi - 1]; }
+    else if (k === 'ArrowDown') { if (zi < Z.length - 1) next.zone = Z[zi + 1]; }
+    else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      const len = this.zoneLen(s, s.zone);
+      const cur = this.focusIdx(s, s.zone);
+      const ni = Math.max(0, Math.min(len - 1, cur + (k === 'ArrowRight' ? 1 : -1)));
+      Object.assign(next, this.focusPatch(s, s.zone, ni));
+    }
+    else if (k === 'Escape' || k === 'Backspace') {
+      if (s.zone !== 'buttons') next.zone = 'buttons';
+      else this.showToast('Retour à l’accueil');
+    }
+    else {
+      this.setState(next);
+      this.activate(s.zone, this.focusIdx(s, s.zone));
+      return;
+    }
+    this.setState(next);
+  }
+  renderVals() {
+    const D = this.data();
+    const s = this.st();
+    const serie = D.kind === 'serie';
+    const z = s.zone;
+    const live = !s.panel;
+    const pageY = z === 'buttons' ? 0 : serie ? (z === 'cast' ? -1000 : -580) : (z === 'similar' ? -790 : -600);
+    const V = D.versions[s.ver];
+    const rated = D.votes >= 50;
+    const noteTxt = rated ? D.note.toFixed(1).replace('.', ',') : '';
+    const info = [
+      { l: 'Genres', v: D.genres },
+      { l: D.crewLabel, v: D.crew },
+      { l: 'Classification', v: D.certLong },
+      { l: 'Source', v: D.source },
+      { l: 'Version', v: V.label },
+      { l: 'Audio', v: V.audio },
+      { l: 'Sous-titres', v: V.subs },
+      { l: 'Note TMDB', v: rated ? noteTxt + ' sur 10 · ' + D.votes.toLocaleString('fr-FR') + ' votes' : 'Pas encore assez de votes' }
+    ];
+    const infoO = (serie ? z === 'cast' : z === 'similar') ? 1 : 0;
+    const kinds = this.buttons(s);
+    const fb = (i) => live && z === 'buttons' && s.btn === i;
+    const pf = fb(0);
+    const pb = {
+      text: D.playLabel,
+      hasSub: !!D.playSub,
+      sub: D.playSub,
+      pct: D.playPct,
+      aria: D.playSub ? D.playLabel + ' · ' + D.playSub : D.playLabel,
+      bg: pf ? 'linear-gradient(180deg, #F5DDAB 0%, #E7C687 100%)' : 'linear-gradient(180deg, #E8C98C 0%, #DBB572 100%)',
+      sh: pf
+        ? 'inset 0 1px 0 rgba(255,255,255,0.6), 0 26px 56px rgba(227,192,126,0.3), 0 12px 24px rgba(0,0,0,0.45)'
+        : 'inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -1px 0 rgba(0,0,0,0.14), 0 10px 28px rgba(0,0,0,0.4)',
+      sc: pf ? 1.06 : 1,
+      pick: () => this.pick('buttons', 0)
+    };
+    const labels = {
+      ver: 'Version · ' + D.versions[s.ver].label,
+      list: s.inList ? 'Dans Ma liste' : 'Ajouter à Ma liste',
+      more: 'Plus d’options'
+    };
+    const ibtns = kinds.slice(1).map((b, k) => {
+      const i = k + 1;
+      const f = fb(i);
+      return {
+        label: labels[b.kind],
+        isVer: b.kind === 'ver',
+        isAdd: b.kind === 'list' && !s.inList,
+        isAdded: b.kind === 'list' && s.inList,
+        isMore: b.kind === 'more',
+        bg: f ? '#F5F5F7' : 'rgba(255,255,255,0.1)',
+        fg: f ? '#0B0B0E' : '#F5F5F7',
+        sh: f ? '0 18px 40px rgba(0,0,0,0.5)' : 'inset 0 0 0 1px rgba(255,255,255,0.18), inset 0 1px 0 rgba(255,255,255,0.12)',
+        sc: f ? 1.1 : 1,
+        lo: f ? 1 : 0,
+        ly: f ? 0 : -6,
+        pick: () => this.pick('buttons', i)
+      };
+    });
+    const cast = D.cast.map((c, i) => {
+      const f = live && z === 'cast' && s.cast === i;
+      return Object.assign({}, c, {
+        sc: f ? 1.1 : 1,
+        sh: f ? '0 0 0 4px #F5F5F7, 0 22px 44px rgba(0,0,0,0.55)' : '0 0 0 1px rgba(255,255,255,0.12), 0 10px 24px rgba(0,0,0,0.35)',
+        f: f ? 'none' : (z === 'cast' ? 'brightness(0.82)' : 'brightness(0.7) saturate(0.85)'),
+        nameC: f ? '#F5F5F7' : 'rgba(245,245,247,0.78)',
+        pick: () => this.pick('cast', i)
+      });
+    });
+    const similar = D.similar.map((it, i) => {
+      const f = live && z === 'similar' && s.sim === i;
+      return Object.assign({}, it, {
+        z: f ? 3 : 1,
+        tf: f ? 'translateY(-14px) scale(1.09)' : 'translateY(0px) scale(1)',
+        shadow: f ? '0 40px 70px rgba(0,0,0,0.62), 0 12px 24px rgba(0,0,0,0.4)' : '0 10px 26px rgba(0,0,0,0.35)',
+        float: f ? 's1-float 4.8s ease-in-out infinite alternate' : 'none',
+        glare: f ? 's1-glare 1.5s cubic-bezier(.2,.7,.2,1) 160ms both' : 'none',
+        imgF: f ? 'brightness(1.04) saturate(1.05)' : (z === 'similar' ? 'brightness(0.74) saturate(0.9)' : 'brightness(0.6)'),
+        edge: f ? 0.22 : 0.06,
+        pick: () => this.pick('similar', i)
+      });
+    });
+    const S = serie ? D.seasons[s.season] : null;
+    const ec = serie ? s.eps[s.season] : 0;
+    const nearEps = z === 'seasons' || z === 'episodes';
+    const tabs = D.seasons.map((T, i) => {
+      const f = live && z === 'seasons' && s.season === i;
+      const sel = s.season === i;
+      return {
+        label: T.label,
+        bg: f ? '#F5F5F7' : (sel ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0)'),
+        fg: f ? '#0B0B0E' : (sel ? '#F5F5F7' : 'rgba(245,245,247,0.6)'),
+        sh: f ? '0 14px 34px rgba(0,0,0,0.45)' : (sel ? 'inset 0 0 0 1px rgba(255,255,255,0.14)' : 'none'),
+        sc: f ? 1.06 : 1,
+        pick: () => this.pick('seasons', i)
+      };
+    });
+    const eps = serie ? S.episodes.map((e, i) => {
+      const f = live && z === 'episodes' && ec === i;
+      return Object.assign({}, e, {
+        aria: 'Épisode ' + e.n + ' · ' + e.title,
+        tf: f ? 'translateY(-8px) scale(1.06)' : 'translateY(0px) scale(1)',
+        sh: f ? '0 34px 64px rgba(0,0,0,0.62), 0 12px 24px rgba(0,0,0,0.4)' : '0 10px 26px rgba(0,0,0,0.35)',
+        imgF: f ? 'brightness(1.04) saturate(1.05)' : (nearEps ? 'brightness(0.72) saturate(0.9)' : 'brightness(0.6)'),
+        glare: f ? 's1-glare 1.5s cubic-bezier(.2,.7,.2,1) 160ms both' : 'none',
+        edge: f ? 0.22 : 0.06,
+        playO: f ? 1 : 0,
+        playS: f ? 1 : 0.8,
+        labelC: f ? '#E3C07E' : 'rgba(245,245,247,0.5)',
+        titleC: f ? '#F5F5F7' : 'rgba(245,245,247,0.8)',
+        descC: f ? 'rgba(245,245,247,0.78)' : 'rgba(245,245,247,0.48)',
+        pick: () => this.pick('episodes', i)
+      });
+    }) : [];
+    const pList = this.panelList(s.pKind);
+    const pItems = pList.map((it, i) => {
+      const f = s.pIdx === i;
+      return {
+        label: it.label,
+        sub: it.sub,
+        hasSub: !!it.sub,
+        rec: !!it.rec,
+        checked: s.pKind === 'versions' && s.ver === i,
+        bg: f ? '#F5F5F7' : 'rgba(255,255,255,0.06)',
+        fg: f ? '#0B0B0E' : '#F5F5F7',
+        subC: f ? 'rgba(11,11,14,0.62)' : 'rgba(245,245,247,0.58)',
+        checkC: f ? '#9A7433' : '#E3C07E',
+        sc: f && s.panel ? 1.02 : 1,
+        pick: () => this.pickPanel(i)
+      };
+    });
+    const isVer = s.pKind === 'versions';
+    const castO = serie
+      ? (z === 'cast' ? 1 : nearEps ? 0.45 : 0)
+      : (z === 'cast' ? 1 : z === 'similar' ? 0 : 0.5);
+    const epsO = z === 'buttons' ? 0.55 : nearEps ? 1 : 0;
+    const simO = z === 'similar' ? 1 : z === 'cast' ? 0.45 : 0;
+    return {
+      onKey: (e) => this.onKey(e),
+      onFocus: () => { if (!this.st().focused) this.setState({ focused: true }); },
+      onBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) this.setState({ focused: false }); },
+      bg: D.bg,
+      logo: D.logo,
+      lw: D.lw,
+      lh: D.lh,
+      slw: D.slw,
+      slh: D.slh,
+      lf: D.lf,
+      title: D.title,
+      isFilm: !serie,
+      isSerie: serie,
+      hasTagline: !!D.tagline,
+      tagline: D.tagline,
+      metaMt: D.tagline ? 22 : 24,
+      meta: D.meta,
+      rated,
+      note: noteTxt,
+      cert: D.cert,
+      badges: D.versions[s.ver].badges,
+      overview: D.overview,
+      pb,
+      ibtns,
+      pageY,
+      dimO: z === 'buttons' ? 0 : 0.6,
+      headO: z === 'buttons' ? 1 : 0,
+      headPe: z === 'buttons' ? 'auto' : 'none',
+      compactO: z === 'buttons' ? 0 : 1,
+      compactY: z === 'buttons' ? 12 : 0,
+      tabs,
+      tabsO: z === 'buttons' ? 0.7 : nearEps ? 1 : 0,
+      tabsPe: z === 'cast' ? 'none' : 'auto',
+      seasonInfo: serie ? S.info : '',
+      eps,
+      epsO,
+      epsPe: epsO > 0.5 ? 'auto' : 'none',
+      epX: -Math.max(0, ec - 1) * 428,
+      epAnim: ['s1-epA', 's1-epB', 's1-epC'][s.season % 3] + ' 520ms cubic-bezier(.2,.8,.2,1) both',
+      castTop: serie ? 1340 : 850,
+      cast,
+      castO,
+      castPe: castO > 0.4 ? 'auto' : 'none',
+      castX: s.cast >= 6 ? -(s.cast - 5) * 230 : 0,
+      similar,
+      simO,
+      simPe: simO > 0.4 ? 'auto' : 'none',
+      simX: -Math.max(0, s.sim - 1) * 476,
+      info,
+      infoO,
+      infoHidden: infoO ? 'false' : 'true',
+      infoTop: serie ? 1670 : 1550,
+      closePanel: () => this.setState({ panel: false }),
+      scrimO: s.panel ? 1 : 0,
+      scrimPe: s.panel ? 'auto' : 'none',
+      panelX: s.panel ? 0 : 820,
+      panelHidden: s.panel ? 'false' : 'true',
+      pTitle: isVer ? 'Versions' : 'Options',
+      pItems,
+      hasToast: !!s.toast,
+      toast: s.toast,
+      hint: s.focused ? 'Flèches pour naviguer · Entrée pour valider · Échap pour revenir' : 'Cliquez sur l’écran pour le piloter au clavier',
+      hintO: s.started ? 0 : 1
+    };
+  }
+}
+</script>
+</body>
+</html>

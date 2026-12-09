@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Après l’import : rangement, pays et Mes chaînes — Direction B</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050507}
+.s1 *{box-sizing:border-box}
+.s1 button{font-family:inherit}
+.s1 button:focus,.s1:focus{outline:none}
+.s1 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s1 .num{font-variant-numeric:tabular-nums}
+.s1 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.s1 .disp{font-family:'Inter Tight',Inter,system-ui,sans-serif}
+.s1 .glass{-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%)}
+@keyframes s1-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes s1-fade{from{opacity:0}to{opacity:1}}
+@keyframes s1-toast{0%{opacity:0;transform:translate(-50%,14px)}10%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+@keyframes s1-kb{from{transform:scale(1.06) translate3d(0,0,0)}to{transform:scale(1) translate3d(0,0,0)}}
+</style>
+</helmet>
+<div class="s1" tabIndex="0" onKeyDown="{{onKey}}" onFocus="{{onFocus}}" onBlur="{{onBlur}}" style="width: 1920px; height: 1080px; position: relative; overflow: hidden; background: #050507; font-family: Inter, system-ui, sans-serif; color: #F5F5F7">
+
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; opacity: {{lightO}}; transition: opacity 2200ms ease">
+<sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+<img src="{{finalSrc}}" alt="" style="position: absolute; left: -40px; top: -24px; width: 2000px; height: 1125px; object-fit: cover; animation: s1-kb 14s cubic-bezier(.2,.6,.2,1) forwards">
+</sc-if>
+<div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,5,7,0.94) 0%, rgba(5,5,7,0.72) 32%, rgba(5,5,7,0.12) 62%, rgba(5,5,7,0) 74%), linear-gradient(0deg, rgba(5,5,7,0.95) 0%, rgba(5,5,7,0.5) 26%, rgba(5,5,7,0) 48%), linear-gradient(180deg, rgba(5,5,7,0.55) 0%, rgba(5,5,7,0) 16%)"></div>
+</div>
+
+<div style="position: absolute; left: 120px; top: 62px; display: flex; align-items: center; gap: 14px">
+<span aria-hidden="true" style="width: 46px; height: 19px; border-radius: 4px; background: linear-gradient(180deg, #F3DCAA 0%, #D6B06C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55)"></span>
+<span class="disp" style="font-weight: 600; font-size: 26px; letter-spacing: -0.02em; color: #F5F5F7">Screen One</span>
+</div>
+
+<sc-if value="{{s0}}" hint-placeholder-val="{{ true }}">
+<section style="position: absolute; inset: 0; animation: s1-in 600ms cubic-bezier(.2,.8,.2,1)">
+<h1 class="disp" style="position: absolute; left: 120px; top: 176px; margin: 0; font-weight: 600; font-size: 72px; line-height: 80px; letter-spacing: -0.03em">Votre liste est rangée</h1>
+<p style="position: absolute; left: 120px; top: 278px; width: 760px; margin: 0; font-size: 24px; line-height: 36px; color: rgba(245,245,247,0.72)">Rien n’est supprimé : la liste d’origine reste accessible.</p>
+<div style="position: absolute; left: 120px; top: 400px; display: flex">
+<sc-for list="{{figures}}" as="u" hint-placeholder-count="3">
+<div style="width: {{u.w}}px; padding-left: {{u.pl}}px; border-left: {{u.bl}}; display: flex; flex-direction: column; gap: 8px">
+<span class="disp num" style="font-weight: 500; font-size: 64px; line-height: 66px; letter-spacing: -0.03em; color: #F5F5F7">{{u.big}}</span>
+<span style="font-size: 19px; line-height: 27px; color: rgba(245,245,247,0.58)">{{u.label}}</span>
+</div>
+</sc-for>
+</div>
+<ul style="position: absolute; left: 120px; top: 590px; width: 800px; margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(245,245,247,0.1)">
+<sc-for list="{{ledger}}" as="v" hint-placeholder-count="5">
+<li style="height: 56px; display: flex; align-items: center; gap: 24px; border-bottom: 1px solid rgba(245,245,247,0.1); opacity: {{v.o}}; transition: opacity 600ms ease">
+<span class="disp num" style="flex: 0 0 92px; text-align: right; font-weight: 500; font-size: 26px; letter-spacing: -0.01em; color: #F5F5F7">{{v.n}}</span>
+<span class="ell" style="flex: 1; font-size: 20px; color: rgba(245,245,247,0.68)">{{v.t}}</span>
+</li>
+</sc-for>
+</ul>
+
+<h2 class="disp" style="position: absolute; left: 1000px; top: 184px; margin: 0; font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.02em; color: rgba(245,245,247,0.9)">Avant, après</h2>
+<div role="tablist" style="position: absolute; left: 984px; top: 236px; display: flex; gap: 4px">
+<sc-for list="{{exTabs}}" as="e" hint-placeholder-count="4">
+<button type="button" role="tab" aria-selected="{{e.aria}}" onClick="{{e.pick}}" style="position: relative; height: 52px; padding: 0 16px; border: 0; border-radius: 26px; background: {{e.bg}}; color: {{e.fg}}; font-size: 20px; font-weight: 600; white-space: nowrap; cursor: pointer; transform: scale({{e.sc}}); transition: background 200ms ease, color 200ms ease, transform 240ms cubic-bezier(.2,.8,.2,1)">{{e.label}}<span aria-hidden="true" style="position: absolute; left: 16px; right: 16px; bottom: 5px; height: 2px; border-radius: 1px; background: #E3C07E; opacity: {{e.ul}}"></span></button>
+</sc-for>
+</div>
+<span class="disp" style="position: absolute; left: 1000px; top: 316px; font-weight: 600; font-size: 38px; line-height: 44px; letter-spacing: -0.025em">{{ex.title}}</span>
+<span style="position: absolute; left: 1000px; top: 382px; font-size: 18px; color: rgba(245,245,247,0.5)">Dans la liste du fournisseur</span>
+<div style="position: absolute; left: 1000px; top: 414px; width: 800px; display: flex; flex-direction: column">
+<sc-for list="{{ex.raw}}" as="w" hint-placeholder-count="5">
+<span class="mono" style="height: 33px; display: flex; align-items: center; gap: 18px; font-size: 16px; opacity: {{w.o}}">
+<span class="ell" style="flex: 0 0 200px; color: rgba(245,245,247,0.4)">{{w.g}}</span>
+<span class="ell" style="flex: 1; color: rgba(245,245,247,0.86); text-decoration: {{w.td}}">{{w.r}}</span>
+<sc-if value="{{w.drop}}" hint-placeholder-val="{{ false }}">
+<span style="flex: 0 0 auto; font-family: Inter, sans-serif; font-size: 15px; font-weight: 500; color: #FF8A84">retiré</span>
+</sc-if>
+</span>
+</sc-for>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 1000px; top: 666px; width: 800px; display: flex; align-items: center; gap: 16px">
+<span style="font-size: 18px; color: rgba(245,245,247,0.5); white-space: nowrap">Dans Screen One</span>
+<span style="flex: 1; height: 1px; background: rgba(245,245,247,0.12)"></span>
+</div>
+<div style="position: absolute; left: 1000px; top: 708px; width: 800px; display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{ex.clean}}" as="c" hint-placeholder-count="2">
+<div style="height: 96px; display: flex; align-items: center; gap: 24px">
+<span style="flex: 0 0 150px; height: 88px; border-radius: 14px; background: rgba(245,245,247,0.06); display: flex; align-items: center; justify-content: center">
+<sc-if value="{{c.hasLogo}}" hint-placeholder-val="{{ true }}">
+<img src="{{c.logo}}" alt="" style="width: {{c.lw}}px; height: {{c.lh}}px; object-fit: contain">
+</sc-if>
+<sc-if value="{{c.noLogo}}" hint-placeholder-val="{{ false }}">
+<span class="disp" style="padding: 0 10px; text-align: center; font-weight: 600; font-size: 18px; line-height: 1.15">{{c.name}}</span>
+</sc-if>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; align-items: baseline; gap: 14px">
+<span class="ell" style="font-size: 26px; line-height: 32px; font-weight: 600">{{c.name}}</span>
+<span class="ell" style="font-size: 18px; color: rgba(245,245,247,0.5)">{{c.path}}</span>
+</span>
+<span style="display: flex; align-items: center; gap: 16px; height: 26px; font-size: 18px">
+<sc-if value="{{c.hasNum}}" hint-placeholder-val="{{ false }}">
+<span class="disp num" style="font-weight: 500; color: #E3C07E">{{c.numLabel}}</span>
+</sc-if>
+<sc-if value="{{c.hasEvent}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; gap: 10px; min-width: 0; color: #F5F5F7"><span style="flex: 0 0 8px; height: 8px; border-radius: 50%; background: #FF453A"></span><span class="ell num">{{c.event}}</span></span>
+</sc-if>
+<sc-if value="{{c.hasVersions}}" hint-placeholder-val="{{ true }}">
+<span class="ell" style="color: rgba(245,245,247,0.6); letter-spacing: 0.01em">{{c.versions}}</span>
+</sc-if>
+</span>
+</span>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{s1}}" hint-placeholder-val="{{ false }}">
+<section style="position: absolute; inset: 0; animation: s1-in 600ms cubic-bezier(.2,.8,.2,1)">
+<h1 class="disp" style="position: absolute; left: 120px; top: 176px; margin: 0; font-weight: 600; font-size: 72px; line-height: 80px; letter-spacing: -0.03em">Quels pays regardez-vous ?</h1>
+<p style="position: absolute; left: 120px; top: 278px; width: 1580px; margin: 0; font-size: 24px; line-height: 36px; color: rgba(245,245,247,0.72)">Les autres restent accessibles par la recherche et le guide.</p>
+<span style="position: absolute; left: 120px; top: 356px; font-size: 20px; color: rgba(245,245,247,0.55)">Suggérés</span>
+<div style="position: absolute; left: 120px; top: 396px; display: flex; gap: 25px">
+<sc-for list="{{sugg}}" as="g" hint-placeholder-count="5">
+<button type="button" role="checkbox" aria-checked="{{g.aria}}" onClick="{{g.pick}}" style="width: 316px; height: 140px; padding: 20px 24px; border: 0; border-radius: 20px; background: {{g.bg}}; color: {{g.fg}}; box-shadow: {{g.sh}}; display: flex; flex-direction: column; justify-content: space-between; text-align: left; cursor: pointer; transform: scale({{g.sc}}); transition: background 220ms ease, color 220ms ease, transform 280ms cubic-bezier(.2,.8,.2,1)">
+<span style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 16px; font-weight: 600; letter-spacing: 0.04em; color: {{g.subC}}">{{g.code}}</span>
+<sc-if value="{{g.on}}" hint-placeholder-val="{{ true }}">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{g.chk}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</sc-if>
+</span>
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span class="disp ell" style="font-size: 32px; line-height: 38px; font-weight: 600; letter-spacing: -0.02em">{{g.name}}</span>
+<span class="num" style="font-size: 18px; color: {{g.subC}}">{{g.count}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+<span style="position: absolute; left: 120px; top: 590px; font-size: 20px; color: rgba(245,245,247,0.55)">Autres pays et régions</span>
+<div style="position: absolute; left: 120px; top: 630px; width: 1680px; height: 240px">
+<sc-for list="{{others}}" as="o" hint-placeholder-count="18">
+<button type="button" role="{{o.role}}" aria-checked="{{o.aria}}" onClick="{{o.pick}}" style="position: absolute; left: {{o.x}}px; top: {{o.y}}px; width: 262px; height: 64px; padding: 0 20px; border: 0; border-radius: 14px; background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; transform: scale({{o.sc}}); transition: background 200ms ease, color 200ms ease, transform 240ms cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" style="flex: 0 0 18px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{o.chk}}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</sc-if>
+<span class="ell" style="flex: 1; font-size: 20px; font-weight: {{o.fw}}">{{o.name}}</span>
+<span class="num" style="font-size: 16px; color: {{o.subC}}">{{o.count}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+<section style="position: absolute; inset: 0; animation: s1-in 600ms cubic-bezier(.2,.8,.2,1)">
+<h1 class="disp" style="position: absolute; left: 120px; top: 168px; margin: 0; font-weight: 600; font-size: 72px; line-height: 80px; letter-spacing: -0.03em">Mes chaînes, numérotées comme à la télé</h1>
+<p style="position: absolute; left: 120px; top: 268px; width: 1640px; margin: 0; font-size: 24px; line-height: 36px; color: rgba(245,245,247,0.72)">La TNT garde ses numéros. Vos ajouts suivent, à partir du 26.</p>
+<span class="num" style="position: absolute; left: 120px; top: 346px; font-size: 20px; color: rgba(245,245,247,0.55)">{{tntHead}}</span>
+<div style="position: absolute; left: 120px; top: 384px; width: 1690px; height: 320px">
+<sc-for list="{{tnt}}" as="n" hint-placeholder-count="25">
+<button type="button" role="checkbox" aria-checked="{{n.aria}}" aria-label="{{n.aria2}}" onClick="{{n.pick}}" style="position: absolute; left: {{n.x}}px; top: {{n.y}}px; width: 170px; height: 92px; padding: 0; border: {{n.bd}}; border-radius: 14px; background: {{n.bg}}; box-shadow: {{n.sh}}; color: #F5F5F7; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: {{n.o}}; transform: scale({{n.sc}}); transition: opacity 260ms ease, background 200ms ease, transform 260ms cubic-bezier(.2,.8,.2,1)">
+<span class="disp num" style="position: absolute; left: 12px; top: 8px; font-size: 17px; font-weight: 500; color: {{n.numC}}; text-decoration: {{n.td}}">{{n.num}}</span>
+<sc-if value="{{n.missing}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; right: 12px; top: 10px; font-size: 14px; color: rgba(245,245,247,0.55)">absente</span>
+</sc-if>
+<sc-if value="{{n.hasLogo}}" hint-placeholder-val="{{ true }}">
+<img src="{{n.logo}}" alt="" style="margin-top: 10px; width: {{n.lw}}px; height: {{n.lh}}px; object-fit: contain">
+</sc-if>
+<sc-if value="{{n.noLogo}}" hint-placeholder-val="{{ false }}">
+<span class="disp" style="margin-top: 10px; padding: 0 10px; text-align: center; font-weight: 600; font-size: {{n.fs}}px; line-height: 1.12">{{n.name}}</span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+<span style="position: absolute; left: 120px; top: 720px; font-size: 20px; color: rgba(245,245,247,0.55)">Les plus regardées de votre liste</span>
+<div style="position: absolute; left: 120px; top: 758px; width: 1690px; height: 100px">
+<sc-for list="{{adds}}" as="a" hint-placeholder-count="9">
+<button type="button" role="checkbox" aria-checked="{{a.aria}}" aria-label="{{a.aria2}}" onClick="{{a.pick}}" style="position: absolute; left: {{a.x}}px; top: 0; width: 170px; height: 92px; padding: 0; border: 0; border-radius: 14px; background: {{a.bg}}; box-shadow: {{a.sh}}; color: #F5F5F7; display: flex; align-items: center; justify-content: center; cursor: pointer; transform: scale({{a.sc}}); transition: background 200ms ease, transform 260ms cubic-bezier(.2,.8,.2,1)">
+<span class="disp num" style="position: absolute; left: 12px; top: 8px; font-size: 17px; font-weight: 500; color: {{a.numC}}">{{a.num}}</span>
+<sc-if value="{{a.hasLogo}}" hint-placeholder-val="{{ true }}">
+<img src="{{a.logo}}" alt="" style="margin-top: 10px; width: {{a.lw}}px; height: {{a.lh}}px; object-fit: contain; opacity: {{a.lo}}; transition: opacity 200ms ease">
+</sc-if>
+<sc-if value="{{a.noLogo}}" hint-placeholder-val="{{ false }}">
+<span class="disp" style="margin-top: 10px; padding: 0 10px; text-align: center; font-weight: 600; font-size: {{a.fs}}px; line-height: 1.12; opacity: {{a.lo}}">{{a.name}}</span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+<section style="position: absolute; inset: 0; animation: s1-fade 1400ms ease">
+<h1 class="disp" style="position: absolute; left: 120px; top: 470px; margin: 0; font-weight: 600; font-size: 104px; line-height: 108px; letter-spacing: -0.035em">Bonne séance</h1>
+<div style="position: absolute; left: 120px; top: 636px; display: flex">
+<sc-for list="{{tips}}" as="t" hint-placeholder-count="3">
+<div style="width: {{t.w}}px; padding-left: {{t.pl}}px; padding-right: 36px; border-left: {{t.bl}}; display: flex; flex-direction: column; gap: 8px">
+<span class="disp num" style="font-weight: 500; font-size: 30px; line-height: 36px; letter-spacing: -0.01em; color: #F5F5F7">{{t.keys}}</span>
+<span style="font-size: 21px; line-height: 28px; font-weight: 600">{{t.title}}</span>
+<span style="font-size: 18px; line-height: 27px; color: rgba(245,245,247,0.6)">{{t.text}}</span>
+</div>
+</sc-for>
+</div>
+<p style="position: absolute; right: 120px; top: 986px; margin: 0; font-size: 18px; line-height: 28px; color: rgba(245,245,247,0.5); white-space: nowrap">{{finalCaption}}</p>
+</section>
+</sc-if>
+
+<div style="position: absolute; left: {{btnX}}px; top: {{btnY}}px; display: flex; align-items: center; gap: 18px">
+<sc-for list="{{btns}}" as="b" hint-placeholder-count="2">
+<button type="button" class="{{b.cls}}" onClick="{{b.pick}}" style="height: 76px; padding: 0 38px; border: 0; border-radius: 18px; background: {{b.bg}}; color: {{b.fg}}; box-shadow: {{b.sh}}; font-size: 24px; font-weight: 600; white-space: nowrap; cursor: pointer; transform: scale({{b.sc}}); transition: background 220ms ease, color 220ms ease, box-shadow 360ms ease, transform 360ms cubic-bezier(.2,.8,.2,1)">{{b.label}}</button>
+</sc-for>
+<span class="num" style="margin-left: 22px; font-size: 20px; color: rgba(245,245,247,0.58)">{{summary}}</span>
+</div>
+
+<div class="glass" style="position: absolute; left: 50%; top: 40px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-radius: 30px; background: rgba(20,20,24,0.66); font-size: 19px; color: #D4D4D8; z-index: 40; opacity: {{hintO}}; transition: opacity 500ms ease; pointer-events: none">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h18v11H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10"></path></svg>
+<span>Cliquez dans l’écran, puis pilotez avec les flèches</span>
+</div>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div class="glass" style="position: absolute; left: 50%; top: 56px; transform: translate(-50%,0); padding: 16px 30px; border-radius: 36px; background: rgba(20,20,24,0.82); font-size: 22px; font-weight: 500; white-space: nowrap; z-index: 41; animation: s1-toast 2.4s ease forwards">{{toast}}</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  data() {
+    if (!this._d) this._d = {"logos":[{"src":"/_blob/f94741492a85542990934582f5c1dbc6","b":[157,57],"m":[99,36],"g":[107,39],"x":[267,97],"o":[102,37]},{"src":"/_blob/affc910315f8cd008e3269a1e39d8501","b":[184,35],"m":[118,22],"g":[149,28],"x":[370,70],"o":[140,27]},{"src":"/_blob/62e6c06a2b72247b3faa90fddd3136d0","b":[184,35],"m":[118,22],"g":[150,28],"x":[372,70],"o":[140,26]},{"src":"/_blob/0aa35efb54675da301ee119f970995ed","b":[184,34],"m":[118,22],"g":[150,28],"x":[375,69],"o":[140,26]},{"src":"/_blob/da9aca739f2f57001957b70f764f3fba","b":[184,35],"m":[118,22],"g":[150,28],"x":[372,70],"o":[140,26]},{"src":"/_blob/8a068523d305d54272734c5b0ce09a72","b":[106,80],"m":[69,52],"g":[56,42],"x":[186,140],"o":[69,52]},{"src":"/_blob/fd1f1bff4e4054c728a616ccd7c921e0","b":[184,45],"m":[118,29],"g":[131,32],"x":[326,80],"o":[125,31]},{"src":"/_blob/1afe62af7d3ddbafa5104e217ecc943e","b":[130,69],"m":[82,44],"g":[78,42],"x":[220,118],"o":[84,45]},{"src":"/_blob/6d51d924e3588a52f7ae45e51e19bfe7","b":[136,66],"m":[86,42],"g":[86,42],"x":[231,113],"o":[88,43]},{"src":"/_blob/5381e11cd974227e77da9200a9c9fc00","b":[158,57],"m":[100,36],"g":[108,39],"x":[268,97],"o":[102,37]},{"src":"/_blob/f3b6156db9a91414041cd087fdd41517","b":[154,58],"m":[97,37],"g":[105,40],"x":[262,99],"o":[100,38]},{"src":"/_blob/865aeba80ee0d9896560feb4d9c51dd1","b":[87,80],"m":[57,52],"g":[46,42],"x":[163,150],"o":[57,52]},{"src":"/_blob/5647a24d0d95cf5fd63055224858841e","b":[184,40],"m":[118,25],"g":[140,30],"x":[348,75],"o":[133,29]},{"src":"/_blob/cb667aa2720dcb272f155fa462ec7874","b":[184,46],"m":[118,30],"g":[129,33],"x":[321,81],"o":[123,31]},{"src":"/_blob/b3694fb365e1f68cc61ba33ab9a549b8","b":[176,51],"m":[111,32],"g":[120,35],"x":[299,87],"o":[114,33]},{"src":"/_blob/d5fe4016501b56cab610183be3736b6f","b":[80,80],"m":[52,52],"g":[42,42],"x":[150,150],"o":[52,52]},{"src":"/_blob/66840eb1fe3f0ddfb4eb8208c48e6db6","b":[184,35],"m":[118,22],"g":[150,28],"x":[372,70],"o":[140,26]},{"src":"/_blob/102498766bc691741750b19bc527c5c6","b":[131,69],"m":[83,43],"g":[80,42],"x":[223,117],"o":[85,45]},{"src":"/_blob/e957db8e5461262cfabee045d08060c8","b":[184,24],"m":[118,16],"g":[150,20],"x":[380,50],"o":[140,19]},{"src":"/_blob/b4fbda682077569189cbf07e7ee0aecd","b":[182,50],"m":[115,31],"g":[124,34],"x":[309,84],"o":[118,32]},{"src":"/_blob/2c59fa33ea12ba3c96d059af01568331","b":[184,33],"m":[118,21],"g":[150,27],"x":[380,67],"o":[140,25]},{"src":"/_blob/9bcf6605b94bc041fbd710f66813f430","b":[80,80],"m":[52,52],"g":[42,42],"x":[150,150],"o":[52,52]},{"src":"/_blob/43104893ab61fcc9127485212a54c653","b":[184,22],"m":[118,14],"g":[150,18],"x":[380,46],"o":[140,17]},{"src":"/_blob/5ad72da27472223edc54f27fd4e682d1","b":[184,24],"m":[118,15],"g":[150,20],"x":[380,49],"o":[140,18]},{"src":"/_blob/3ffb5880860b6324f282ff5041ab1328","b":[184,38],"m":[118,24],"g":[143,29],"x":[356,73],"o":[136,28]},{"src":"/_blob/fad3186ce375c144d7bc36f8da8367a4","b":[184,45],"m":[118,29],"g":[131,32],"x":[326,80],"o":[125,31]},{"src":"/_blob/5181a33a10feed770065ad5fbbbb43ba","b":[184,46],"m":[118,30],"g":[130,32],"x":[322,81],"o":[123,31]},{"src":"/_blob/8b066fbf71dc1a2fe06778873e3b1015","b":[155,58],"m":[98,37],"g":[106,40],"x":[264,98],"o":[101,38]},{"src":"/_blob/36c76356b016208c29b3e8de37c36108","b":[177,51],"m":[112,32],"g":[121,35],"x":[301,86],"o":[115,33]},{"src":"/_blob/535c90f350a3e507a719ea6aa96ee869","b":[175,52],"m":[110,33],"g":[119,35],"x":[297,88],"o":[113,33]},{"src":"/_blob/d9b5698e07b5bf0d8b398b992e9f8684","b":[184,38],"m":[118,24],"g":[142,30],"x":[354,73],"o":[135,28]},{"src":"/_blob/36eb64ab005a689977efb278d1676266","b":[122,74],"m":[77,47],"g":[69,42],"x":[207,126],"o":[79,48]},{"src":"/_blob/ee75c7eb1acbb3fc5ece335b95561a41","b":[184,34],"m":[118,22],"g":[150,27],"x":[377,69],"o":[140,26]},{"src":"/_blob/a1e241b043999432382702a6539c312a","b":[122,74],"m":[77,47],"g":[69,42],"x":[207,126],"o":[79,48]},{"src":"/_blob/c40f0c90c21586aed4334bedfe1fd53d","b":[149,60],"m":[94,38],"g":[102,41],"x":[253,103],"o":[97,39]},{"src":"/_blob/c145a7741df8d96a08bebe74956f0753","b":[172,52],"m":[109,33],"g":[118,36],"x":[293,89],"o":[112,34]},{"src":"/_blob/f9489b48b4dc2825ec649bb4bab81713","b":[184,27],"m":[118,17],"g":[150,22],"x":[380,56],"o":[140,21]},{"src":"/_blob/ea70419d3a85943a3b0e6736223a43e4","b":[106,80],"m":[69,52],"g":[55,42],"x":[185,140],"o":[69,52]},{"src":"/_blob/bf1418b6dcc8a1405a0e404ff9a57ea1","b":[123,73],"m":[78,46],"g":[70,42],"x":[208,125],"o":[80,48]},{"src":"/_blob/050e3cd79705141347860437fdcdf431","b":[123,73],"m":[78,46],"g":[70,42],"x":[208,125],"o":[80,48]},{"src":"/_blob/05e18fa066a6d3b25b0174065959f2bf","b":[137,66],"m":[87,42],"g":[88,42],"x":[233,112],"o":[89,43]},{"src":"/_blob/ad62f88ce67d4219a534bf2cb854e404","b":[117,77],"m":[74,48],"g":[64,42],"x":[200,130],"o":[76,50]},{"src":"/_blob/86d782ee81a249ec0a296450294a6f4c","b":[184,35],"m":[118,22],"g":[149,28],"x":[370,70],"o":[140,27]}],"source":"Abonnement principal","lang":"français","stats":{"raw":"28 942","groups":"449","countries":112,"channels":"23 823","genres":13,"separators":"806","merged":"4 138","eventChannels":"7 949","eventsTonight":394,"pct":89,"adult":173},"examples":[{"title":"Une chaîne, six entrées","chip":"Versions","clean":[{"name":"TF1","logo":0,"path":"Généralistes","versions":["4K","FHD","HD","HEVC","SD"],"num":1,"event":""},{"name":"TF1 +1","logo":-1,"path":"Généralistes","versions":["FHD","HD"],"num":0,"event":""}],"raw":[["EU | FRANCE GENERALE","FR| TF1 UHD",0],["EU | FRANCE GENERALE","FR| TF1 FHD",0],["EU | FRANCE GENERALE","FR| TF1 HD",0],["EU | FRANCE GENERALE","FR| TF1 HEVC",0],["EU | FRANCE GENERALE","FR| TF1 SD",0],["EU | FRANCE GENERALE","FR| TF1 +1 FHD",0]]},{"title":"Les secours reconnus","chip":"Secours","clean":[{"name":"Canal+ Foot","logo":-1,"path":"Sport › Canal+ Sport","versions":["4K","FHD","HD","HEVC","SD","Secours"],"num":0,"event":""}],"raw":[["EU | FRANCE SPORTS","FR| CANAL+ FOOT FHD",0],["EU | FRANCE SPORTS","FR| CANAL+ FOOT FHD [BK]",0],["EU | FRANCE SPORTS","FR| CANAL+ FOOT HD",0],["EU | FRANCE SPORTS","FR| CANAL+ FOOT HD [BK]",0],["EU | FRANCE SPORTS","FR| CANAL+ FOOT HEVC",0],["EU | FRANCE SPORTS","FR| CANAL+ FOOT HEVC [BK]",0],["EU | FRANCE SPORTS","FR| CANAL+ FOOT UHD",0]]},{"title":"Le match lu dans le nom","chip":"Matchs","clean":[{"name":"UEFA 01","logo":-1,"path":"Événements › UEFA · International","versions":["Standard"],"num":0,"event":"UEFA · Beşiktaş – Hapoel Be'er Sheva · 18:45"},{"name":"DAZN 16","logo":-1,"path":"Événements › DAZN","versions":["Standard"],"num":0,"event":"NHL.TV · Avalanche – Islanders · 20:00"}],"raw":[["VIP | UEFA PPV","PPV| UEFA 01 [Beşiktaş vs Hapoel Be'er Sheva 17:45pm]",0],["EU | FRANCE DAZN S2 SPORTS","FR| DAZN 16 [Avalanche vs. Islanders | NHL.TV (2026-12-07 19:00:00)]",0]]},{"title":"Les décorations retirées","chip":"Décorations","clean":[{"name":"beIN SPORTS MAX 4","logo":-1,"path":"Événements › beIN SPORTS MAX","versions":["FHD","HD"],"num":0,"event":""}],"raw":[["EU | FRANCE GENERALE","✦●✦| GENERAL FHD |✦●✦",1],["EU | FRANCE GENERALE","✦●✦| GENERAL HD |✦●✦",1],["EU | FRANCE GENERALE","✦●✦| GENERAL HEVC |✦●✦",1],["Accout Information","Account Information",1],["EU | FRANCE SPORTS","FR| BEIN SPORTS MAX4 FHD (EVENT ONLY)",0],["EU | FRANCE SPORTS","FR| BEIN SPORTS MAX4 HD (EVENT ONLY)",0],["EU | FRANCE DOM TOM","FR-REU| Bein sports max 4 HD",0]]}],"suggested":[{"code":"FR","name":"France","n":919},{"code":"INT","name":"International","n":845},{"code":"BE","name":"Belgique","n":244},{"code":"CH","name":"Suisse","n":164},{"code":"QC","name":"Québec","n":133}],"others":[{"name":"États-Unis","n":6110},{"name":"Suède","n":1177},{"name":"Monde arabe","n":1052},{"name":"Royaume-Uni","n":890},{"name":"Allemagne","n":838},{"name":"Canada anglais","n":823},{"name":"Inde","n":666},{"name":"Albanie","n":594},{"name":"Ex-Yougoslavie","n":552},{"name":"Turquie","n":481},{"name":"Afrique (autres)","n":455},{"name":"Danemark","n":424},{"name":"Mexique","n":404},{"name":"Espagne","n":401},{"name":"Pays-Bas","n":373},{"name":"Grèce","n":368},{"name":"Italie","n":366}],"othersRest":90,"tnt":[{"name":"TF1","logo":0,"num":1},{"name":"France 2","logo":1,"num":2},{"name":"France 3","logo":2,"num":3},{"name":"France 4","logo":3,"num":4},{"name":"France 5","logo":4,"num":5},{"name":"M6","logo":5,"num":6},{"name":"Arte","logo":6,"num":7},{"name":"LCP","logo":7,"num":8},{"name":"W9","logo":8,"num":9},{"name":"TMC","logo":9,"num":10},{"name":"TFX","logo":10,"num":11},{"name":"Gulli","logo":11,"num":12},{"name":"BFMTV","logo":12,"num":13},{"name":"CNews","logo":13,"num":14},{"name":"LCI","logo":-1,"num":15},{"name":"franceinfo","logo":-1,"num":16},{"name":"CStar","logo":14,"num":17},{"name":"T18","logo":15,"num":18},{"name":"Novo19","logo":-1,"num":19,"missing":true},{"name":"TF1 Séries Films","logo":-1,"num":20},{"name":"L’Équipe","logo":16,"num":21},{"name":"6ter","logo":-1,"num":22},{"name":"RMC Story","logo":17,"num":23},{"name":"RMC Découverte","logo":18,"num":24},{"name":"RMC Life","logo":-1,"num":25}],"suggest":[{"name":"Canal+","logo":26},{"name":"beIN SPORTS 1","logo":20},{"name":"Ciné+ Premier","logo":27},{"name":"TCM Cinéma","logo":28},{"name":"Série Club","logo":-1},{"name":"Planète+","logo":31},{"name":"Paris Première","logo":19},{"name":"RMC Sport 1","logo":-1},{"name":"Eurosport 1","logo":-1}]};
+    return this._d;
+  }
+  st() {
+    const s = this.state || {};
+    return {
+      step: s.step || 0,
+      fr: s.fr == null ? 1 : s.fr,
+      fc: s.fc || 0,
+      ex: s.ex || 0,
+      sugg: s.sugg || [0, 1],
+      oth: s.oth || [],
+      off: s.off || [],
+      add: s.add || [],
+      rev: s.rev == null ? 5 : s.rev,
+      started: !!s.started,
+      focused: !!s.focused,
+      toast: s.toast || ''
+    };
+  }
+  componentDidMount() {
+    this.setState({ rev: 0 });
+    this._rv = setInterval(() => {
+      const s = this.st();
+      if (s.rev >= 5) { clearInterval(this._rv); return; }
+      this.setState({ rev: s.rev + 1 });
+    }, 380);
+  }
+  componentWillUnmount() { clearInterval(this._rv); clearTimeout(this._tt); }
+  showToast(text) {
+    clearTimeout(this._tt);
+    this.setState({ toast: text });
+    this._tt = setTimeout(() => this.setState({ toast: '' }), 2400);
+  }
+  fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  // Rangées de focus de chaque étape : [nombre d'éléments par rangée]
+  grid(s) {
+    const D = this.data();
+    if (s.step === 0) return [D.examples.length, 2];
+    if (s.step === 1) return [D.suggested.length, 6, 6, 6, 2];
+    if (s.step === 2) return [9, 9, 7, D.suggest.length, 2];
+    return [2];
+  }
+  btnRow(s) { return this.grid(s).length - 1; }
+  goStep(step) {
+    const g = this.grid({ step: step });
+    this.setState({ step: step, fr: g.length - 1, fc: 0 });
+  }
+  selCount(s) {
+    const D = this.data();
+    let n = 0;
+    s.sugg.forEach((i) => { n += D.suggested[i].n; });
+    s.oth.forEach((i) => { n += D.others[i].n; });
+    return n;
+  }
+  act(r, c) {
+    const s = this.st();
+    const D = this.data();
+    const last = this.btnRow(s);
+    if (s.step === 0) {
+      if (r === 0) this.setState({ ex: c });
+      else if (c === 0) this.goStep(1);
+      else this.showToast('Réglages du rangement : Paramètres › Chaînes');
+      return;
+    }
+    if (s.step === 1) {
+      if (r === last) { this.goStep(c === 0 ? 2 : 0); return; }
+      if (r === 0) {
+        const on = s.sugg.indexOf(c) >= 0;
+        if (on && s.sugg.length + s.oth.length === 1) { this.showToast('Choisissez au moins un pays'); return; }
+        this.setState({ sugg: on ? s.sugg.filter((x) => x !== c) : s.sugg.concat([c]).sort((a, b) => a - b) });
+        return;
+      }
+      const i = (r - 1) * 6 + c;
+      if (i >= D.others.length) { this.showToast('Les ' + D.othersRest + ' autres : dans le guide, bouton « Pays et régions »'); return; }
+      const on = s.oth.indexOf(i) >= 0;
+      if (on && s.sugg.length + s.oth.length === 1) { this.showToast('Choisissez au moins un pays'); return; }
+      this.setState({ oth: on ? s.oth.filter((x) => x !== i) : s.oth.concat([i]) });
+      return;
+    }
+    if (s.step === 2) {
+      if (r === last) { this.goStep(c === 0 ? 3 : 1); return; }
+      if (r < 3) {
+        if (D.tnt[r * 9 + c].missing) { this.showToast(D.tnt[r * 9 + c].name + ' n’est pas dans votre liste : le n° ' + D.tnt[r * 9 + c].num + ' reste libre'); return; }
+        const num = D.tnt[r * 9 + c].num;
+        const on = s.off.indexOf(num) < 0;
+        this.setState({ off: on ? s.off.concat([num]) : s.off.filter((x) => x !== num) });
+        this.showToast((on ? 'Retirée · ' : 'Remise · n° ' + num + ' · ') + D.tnt[r * 9 + c].name);
+        return;
+      }
+      const has = s.add.indexOf(c) >= 0;
+      const add = has ? s.add.filter((x) => x !== c) : s.add.concat([c]);
+      this.setState({ add: add });
+      this.showToast(has ? 'Retirée · ' + D.suggest[c].name : 'Ajoutée · n° ' + (26 + add.indexOf(c)) + ' · ' + D.suggest[c].name);
+      return;
+    }
+    if (c === 0) this.showToast('Guide TV : voir la maquette suivante');
+    else this.goStep(0);
+  }
+  onKey(e) {
+    const k = e.key;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape', 'Backspace'].indexOf(k) < 0) return;
+    e.preventDefault();
+    const s = this.st();
+    if (!s.started) this.setState({ started: true, focused: true });
+    const g = this.grid(s);
+    if (k === 'ArrowLeft') this.setState({ fc: Math.max(0, s.fc - 1) });
+    else if (k === 'ArrowRight') this.setState({ fc: Math.min(g[s.fr] - 1, s.fc + 1) });
+    else if (k === 'ArrowUp' || k === 'ArrowDown') {
+      const fr = Math.max(0, Math.min(g.length - 1, s.fr + (k === 'ArrowUp' ? -1 : 1)));
+      if (fr === s.fr) return;
+      let fc = Math.min(s.fc, g[fr] - 1);
+      if (s.step === 0 && fr === 0) fc = s.ex;
+      if (fr === g.length - 1) fc = 0;
+      this.setState({ fr: fr, fc: fc });
+    } else if (k === 'Enter') this.act(s.fr, s.fc);
+    else if (s.step > 0) this.goStep(s.step - 1);
+    else this.showToast('La configuration se reprend dans Paramètres › Chaînes');
+  }
+  onFocus(e) {
+    if (e && e.currentTarget && e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+    this.setState({ started: true, focused: true });
+  }
+  onBlur(e) {
+    if (e && e.currentTarget && e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+    this.setState({ focused: false });
+  }
+  logo(i, name) {
+    const L = i >= 0 ? this.data().logos[i] : null;
+    return { name: name, hasLogo: !!L, noLogo: !L, logo: L ? L.src : '', lw: L ? L.o[0] : 0, lh: L ? L.o[1] : 0, fs: name.length > 14 ? 16 : 20 };
+  }
+  pickFn(r, c) {
+    return () => {
+      const q = this.st();
+      if (q.fr === r && q.fc === c) this.act(r, c);
+      else this.setState(Object.assign({ fr: r, fc: c }, q.step === 0 && r === 0 ? { ex: c } : {}));
+    };
+  }
+  renderVals() {
+    const s = this.st();
+    const D = this.data();
+    const St = D.stats;
+    const foc = (r, c) => s.fr === r && s.fc === c;
+    // Sélection (focus) : blanc qui s'avance, comme partout dans l'appli ; choix fait : teinte champagne
+    const ring = '0 0 0 3px #F5F5F7, 0 20px 44px rgba(0,0,0,0.55)';
+    // Étape 1 : une composition de chiffres plutôt que des tuiles
+    const figures = [
+      { big: St.channels, label: 'chaînes, au lieu de ' + St.raw + ' entrées' },
+      { big: String(St.genres), label: 'genres, au lieu de ' + St.groups + ' catégories' },
+      { big: String(St.countries), label: 'pays et régions, les vôtres en premier' }
+    ].map((u, i) => Object.assign(u, { w: i === 0 ? 300 : 230, pl: i === 0 ? 0 : 28, bl: i === 0 ? '0' : '1px solid rgba(245,245,247,0.12)' }));
+    const ledger = [
+      [St.separators, 'séparateurs et titres décoratifs retirés'],
+      [St.merged, 'doublons regroupés en versions : 4K, FHD, HD, SD, HEVC, secours'],
+      [St.eventChannels, 'canaux d’événements reconnus, ' + St.eventsTonight + ' matchs annoncés ce soir'],
+      [St.pct + ' %', 'des chaînes classées par genre, le reste dans « Autres »'],
+      [St.adult, 'chaînes pour adultes masquées, visibles avec le code parental']
+    ].map((l, i) => ({ n: l[0], t: l[1], o: s.rev > i ? 1 : 0 }));
+    const exTabs = D.examples.map((e, i) => {
+      const f = s.step === 0 && foc(0, i);
+      const sel = s.ex === i;
+      return {
+        label: e.chip, pick: this.pickFn(0, i), sc: f ? 1.06 : 1, aria: sel ? 'true' : 'false', ul: sel && !f ? 1 : 0,
+        bg: f ? '#F5F5F7' : 'rgba(245,245,247,0)', fg: f ? '#0B0B0E' : (sel ? '#F5F5F7' : 'rgba(245,245,247,0.55)')
+      };
+    });
+    const E = D.examples[s.ex];
+    const ex = {
+      title: E.title,
+      raw: E.raw.map((r) => ({ g: r[0], r: r[1], drop: !!r[2], o: r[2] ? 0.5 : 1, td: r[2] ? 'line-through' : 'none' })),
+      clean: E.clean.map((c) => Object.assign(this.logo(c.logo, c.name), {
+        path: c.path, hasNum: !!c.num, numLabel: 'n° ' + c.num, hasEvent: !!c.event, event: c.event,
+        hasVersions: !c.event, versions: c.versions.join('  ·  ')
+      }))
+    };
+    // Étape 2
+    const sugg = D.suggested.map((c, i) => {
+      const f = s.step === 1 && foc(0, i);
+      const on = s.sugg.indexOf(i) >= 0;
+      return {
+        code: c.code, name: c.name, count: this.fmt(c.n) + ' chaînes', on: on, aria: on ? 'true' : 'false', pick: this.pickFn(0, i), sc: f ? 1.05 : 1,
+        bg: f ? '#F5F5F7' : (on ? 'rgba(227,192,126,0.14)' : 'rgba(245,245,247,0.045)'),
+        fg: f ? '#0B0B0E' : (on ? '#F5F5F7' : 'rgba(245,245,247,0.62)'),
+        subC: f ? '#52525B' : (on ? 'rgba(245,245,247,0.62)' : 'rgba(245,245,247,0.42)'),
+        chk: f ? '#8A6A32' : '#E3C07E', sh: f ? '0 24px 50px rgba(0,0,0,0.55)' : 'none'
+      };
+    });
+    const others = D.others.map((c, i) => ({ name: c.name, count: this.fmt(c.n), more: false, i: i }))
+      .concat([{ name: D.othersRest + ' autres pays et régions', count: '', more: true, i: -1 }])
+      .map((c, k) => {
+        const r = Math.floor(k / 6) + 1;
+        const f = s.step === 1 && foc(r, k % 6);
+        const on = !c.more && s.oth.indexOf(c.i) >= 0;
+        return {
+          name: c.name, count: c.count, x: (k % 6) * 283, y: (r - 1) * 76, pick: this.pickFn(r, k % 6),
+          role: c.more ? 'button' : 'checkbox', aria: on ? 'true' : 'false', sc: f ? 1.06 : 1, on: on, fw: on || f ? 600 : 500,
+          bg: f ? '#F5F5F7' : (on ? 'rgba(227,192,126,0.14)' : (c.more ? 'rgba(245,245,247,0)' : 'rgba(245,245,247,0.045)')),
+          fg: f ? '#0B0B0E' : (on ? '#F5F5F7' : (c.more ? 'rgba(245,245,247,0.55)' : 'rgba(245,245,247,0.72)')),
+          subC: f ? '#52525B' : 'rgba(245,245,247,0.42)', chk: f ? '#8A6A32' : '#E3C07E', sh: f ? '0 18px 40px rgba(0,0,0,0.55)' : 'none'
+        };
+      });
+    const selNames = s.sugg.map((i) => D.suggested[i].name).concat(s.oth.map((i) => D.others[i].name));
+    // Étape 3
+    const tnt = D.tnt.map((c, k) => {
+      const r = Math.floor(k / 9);
+      const f = s.step === 2 && foc(r, k % 9);
+      const off = s.off.indexOf(c.num) >= 0 || !!c.missing;
+      return Object.assign(this.logo(c.logo, c.name), {
+        num: String(c.num), x: (k % 9) * 189, y: r * 106, pick: this.pickFn(r, k % 9), o: c.missing ? (f ? 0.85 : 0.5) : (off && !f ? 0.3 : 1),
+        aria: off ? 'false' : 'true', aria2: c.num + ' ' + c.name + (c.missing ? ', absente de la liste' : ''), sc: f ? 1.08 : 1, td: off ? 'line-through' : 'none',
+        missing: !!c.missing, bd: c.missing && !f ? '1px dashed rgba(245,245,247,0.2)' : '0',
+        bg: f ? '#1C1C22' : (c.missing ? 'rgba(245,245,247,0)' : '#111115'), sh: f ? ring : 'none',
+        numC: off ? 'rgba(245,245,247,0.5)' : '#E3C07E'
+      });
+    });
+    const adds = D.suggest.map((c, i) => {
+      const f = s.step === 2 && foc(3, i);
+      const pos = s.add.indexOf(i);
+      const on = pos >= 0;
+      return Object.assign(this.logo(c.logo, c.name), {
+        x: i * 189, pick: this.pickFn(3, i), num: on ? String(26 + pos) : '+', numC: on ? '#E3C07E' : 'rgba(245,245,247,0.55)',
+        aria: on ? 'true' : 'false', aria2: (on ? (26 + pos) + ' ' : 'Ajouter ') + c.name, sc: f ? 1.08 : 1, lo: on || f ? 1 : 0.45,
+        bg: f ? '#1C1C22' : (on ? '#111115' : 'rgba(245,245,247,0.025)'), sh: f ? ring : 'none'
+      });
+    });
+    const found = D.tnt.filter((c) => !c.missing);
+    const absent = D.tnt.filter((c) => c.missing);
+    const mineCount = found.length - s.off.length + s.add.length;
+    const tntText = (absent.length ? found.length + ' des 25 chaînes de la TNT sont dans votre liste et gardent leur numéro habituel ; ' +
+      absent.map((c) => 'le ' + c.num + ' (' + c.name + ', absente)').join(', ') + (absent.length > 1 ? ' restent libres.' : ' reste libre.')
+      : 'Les 25 chaînes de la TNT sont dans votre liste et gardent leur numéro habituel.');
+    // Boutons : principal en matière champagne, secondaire en verre
+    const defs = [[['Continuer', true], ['Réglages du rangement', false]], [['Continuer', true], ['Retour', false]], [['Terminer', true], ['Retour', false]], [['Ouvrir le guide TV', true], ['Revoir les étapes', false]]][s.step];
+    const br = this.btnRow(s);
+    const btns = defs.map((d, i) => {
+      const f = foc(br, i);
+      const P = d[1] ? {
+        bg: f ? 'linear-gradient(180deg, #F5DDAB 0%, #E7C687 100%)' : 'linear-gradient(180deg, #E8C98C 0%, #DBB572 100%)', fg: '#0B0B0E',
+        sh: f ? 'inset 0 1px 0 rgba(255,255,255,0.6), 0 26px 56px rgba(227,192,126,0.3), 0 12px 24px rgba(0,0,0,0.45)' : 'inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -1px 0 rgba(0,0,0,0.14), 0 10px 28px rgba(0,0,0,0.4)'
+      } : { bg: f ? '#F5F5F7' : 'rgba(245,245,247,0.1)', fg: f ? '#0B0B0E' : '#F5F5F7', sh: f ? '0 22px 48px rgba(0,0,0,0.5)' : 'none' };
+      return Object.assign({ label: d[0], pick: this.pickFn(br, i), sc: f ? 1.06 : 1, cls: d[1] ? '' : 'glass' }, P);
+    });
+    const summary = [
+      '',
+      'Affichés : ' + selNames.join(', ') + ' · ' + this.fmt(this.selCount(s)) + ' chaînes',
+      'Mes chaînes : ' + mineCount + ' chaînes' + (s.add.length ? ', dont ' + s.add.length + ' ajoutée' + (s.add.length > 1 ? 's' : '') : ''),
+      ''
+    ][s.step];
+    const pos = [[120, 940], [120, 940], [120, 940], [120, 860]][s.step];
+    const tips = [
+      { keys: '↑ ↓', title: 'Zapper', text: '← pour la chaîne précédente.' },
+      { keys: '1 2 3', title: 'Aller à un numéro', text: '13 pour BFMTV, 21 pour L’Équipe.' },
+      { keys: 'Recherche', title: 'Tout le reste', text: 'Quelques lettres suffisent.' }
+    ].map((t, i) => Object.assign(t, { w: i === 0 ? 340 : 376, pl: i === 0 ? 0 : 36, bl: i === 0 ? '0' : '1px solid rgba(245,245,247,0.14)' }));
+    return {
+      onKey: (e) => this.onKey(e), onFocus: (e) => this.onFocus(e), onBlur: (e) => this.onBlur(e),
+      lang: D.lang, st: St,
+      s0: s.step === 0, s1: s.step === 1, s2: s.step === 2, s3: s.step === 3,
+      // La séance commence : à la fin, l'image revient en plein écran
+      lightO: s.step === 3 ? 1 : 0, finalSrc: '/_blob/5e152dd42334c5079fab15ec9ff46adb', finalCaption: 'L’Odyssée (2026)',
+      figures: figures, ledger: ledger, exTabs: exTabs, ex: ex,
+      sugg: sugg, others: others,
+      tntText: tntText, tntHead: 'TNT · ' + found.length + ' sur 25', tnt: tnt, adds: adds,
+      tips: tips,
+      btns: btns, btnX: pos[0], btnY: pos[1], summary: summary,
+      hintO: s.focused ? 0 : 1, hasToast: !!s.toast, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

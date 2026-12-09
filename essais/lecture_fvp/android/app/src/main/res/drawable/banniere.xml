@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bannière du lanceur Google TV (320 × 180) : simple aplat champagne pour l'essai. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <size android:width="320dp" android:height="180dp" />
+    <gradient android:angle="315" android:startColor="#E3C07E" android:endColor="#8A6A33" />
+</shape>

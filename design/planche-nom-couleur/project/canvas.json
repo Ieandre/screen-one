@@ -1,0 +1,521 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "DirectionA.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "accueil",
+      "title": "Direction A — Vitrine",
+      "w": 1920,
+      "x": 0,
+      "y": 0
+    },
+    "DirectionB.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "accueil",
+      "title": "Direction B — Salle de projection",
+      "w": 1920,
+      "x": 2000,
+      "y": 0
+    },
+    "FicheFilm.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fiches",
+      "title": "Fiche film — L'Odyssée",
+      "w": 1920,
+      "x": 0,
+      "y": 0
+    },
+    "FicheSerie.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "fiches",
+      "title": "Fiche série — Les Anneaux de pouvoir",
+      "w": 1920,
+      "x": 2000,
+      "y": 0
+    },
+    "Grille.dc.html": {
+      "h": 880,
+      "page": "planche",
+      "title": "Toutes les combinaisons",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 810,
+      "page": "planche",
+      "title": "Accueil TV — essai du nom et de la couleur",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Lecteur.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "lecteur",
+      "title": "Lecteur — en lecture (S3 · É2 à 28:12)",
+      "w": 1920,
+      "x": 0,
+      "y": 0
+    },
+    "LecteurFin.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "lecteur",
+      "title": "Lecteur — fin d’épisode (compte à rebours)",
+      "w": 1920,
+      "x": 2000,
+      "y": 0
+    },
+    "GuideTV.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "direct",
+      "title": "Guide TV à grande échelle — Mes chaînes, genres, pays et régions, recherche",
+      "w": 1920,
+      "x": 2000,
+      "y": 0
+    },
+    "Direct.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "direct",
+      "title": "Direct — zapping, numéros, mini-guide par genre",
+      "w": 1920,
+      "x": 4000,
+      "y": 0
+    },
+    "Organisation.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "direct",
+      "title": "Premier rangement — après l’import de la liste",
+      "w": 1920,
+      "x": 0,
+      "y": 0
+    },
+    "PremierLancement.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "lancement",
+      "w": 1920,
+      "x": 0,
+      "y": 0,
+      "title": "Premier lancement — accueil, abonnement, import, profils"
+    },
+    "SaisieTelephone.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "lancement",
+      "w": 390,
+      "x": 2040,
+      "y": 118,
+      "title": "Téléphone — formulaire servi par la TV"
+    },
+    "Catalogue.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "catalogue",
+      "w": 1920,
+      "x": 0,
+      "y": 0,
+      "title": "Films, séries et Ma liste"
+    },
+    "Recherche.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "recherche",
+      "w": 1920,
+      "x": 0,
+      "y": 0,
+      "title": "Recherche — films, séries, chaînes et programmes"
+    },
+    "Parametres.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "parametres",
+      "w": 1920,
+      "x": 0,
+      "y": 0,
+      "title": "Paramètres — rubriques à gauche, réglages à droite"
+    },
+    "ErreurChaine.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "erreurs",
+      "w": 1920,
+      "x": 0,
+      "y": 0,
+      "title": "Chaîne en panne"
+    },
+    "ErreurFilm.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "erreurs",
+      "w": 1920,
+      "x": 2000,
+      "y": 0,
+      "title": "Film illisible"
+    },
+    "ErreurConnexion.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "erreurs",
+      "w": 1920,
+      "x": 4000,
+      "y": 0,
+      "title": "Connexion perdue"
+    },
+    "ErreurServeur.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "erreurs",
+      "w": 1920,
+      "x": 0,
+      "y": 1400,
+      "title": "Serveur du fournisseur injoignable"
+    },
+    "ErreurExpire.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "erreurs",
+      "w": 1920,
+      "x": 2000,
+      "y": 1400,
+      "title": "Abonnement expiré"
+    },
+    "ErreurEcran.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "erreurs",
+      "w": 1920,
+      "x": 4000,
+      "y": 1400,
+      "title": "Un autre appareil a pris la place"
+    },
+    "CompCouleurs.dc.html": {
+      "h": 1080,
+      "page": "composants",
+      "w": 1920,
+      "x": 0,
+      "y": 0,
+      "title": "Couleurs et texte"
+    },
+    "CompFormes.dc.html": {
+      "h": 1080,
+      "page": "composants",
+      "w": 1920,
+      "x": 2000,
+      "y": 0,
+      "title": "Formes, espaces et mouvement"
+    },
+    "CompBoutons.dc.html": {
+      "h": 1080,
+      "page": "composants",
+      "w": 1920,
+      "x": 4000,
+      "y": 0,
+      "title": "Boutons et commandes"
+    },
+    "CompAffiches.dc.html": {
+      "h": 1080,
+      "page": "composants",
+      "w": 1920,
+      "x": 0,
+      "y": 1400,
+      "title": "Affiches, vignettes et avatars"
+    },
+    "CompListes.dc.html": {
+      "h": 1080,
+      "page": "composants",
+      "w": 1920,
+      "x": 2000,
+      "y": 1400,
+      "title": "Listes, volets et messages"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-07T15:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "composants",
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "composants-titre",
+    "composants-mode-emploi",
+    "erreurs-titre",
+    "erreurs-mode-emploi",
+    "parametres-titre",
+    "parametres-mode-emploi",
+    "recherche-titre",
+    "recherche-mode-emploi",
+    "catalogue-titre",
+    "catalogue-mode-emploi",
+    "lancement-titre",
+    "lancement-mode-emploi",
+    "accueil-titre",
+    "accueil-mode-emploi",
+    "fiches-titre",
+    "fiches-mode-emploi",
+    "lecteur-titre",
+    "lecteur-mode-emploi",
+    "direct-titre",
+    "direct-mode-emploi"
+  ],
+  "notes": {
+    "accueil-mode-emploi": {
+      "fill": "orange",
+      "page": "accueil",
+      "text": "Mode d'emploi : bouton Play sur un écran, cliquez dedans, puis naviguez comme avec une télécommande. Flèches = se déplacer, Entrée = valider, Échap = revenir. À gauche depuis la première colonne (A) ou en haut depuis la première rangée (B) : le menu.",
+      "w": 440,
+      "x": 4000,
+      "y": 0
+    },
+    "accueil-titre": {
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "accueil",
+      "text": "Accueil Screen One — deux directions à comparer",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "fiches-mode-emploi": {
+      "fill": "orange",
+      "page": "fiches",
+      "text": "Mode d'emploi : bouton Play sur un écran, cliquez dedans, puis pilotez comme avec une télécommande. Flèches = se déplacer, Entrée = valider, Échap = revenir.\n\nÀ essayer : le bouton de version (« 4K HDR · VF ») ouvre le choix de la version, « ⋯ » ouvre les options (dont « Corriger la fiche »), « Ma liste » s'active et se désactive. Descendez pour la distribution, les titres similaires et les informations.\n\nSérie : en bas, les onglets de saison changent les épisodes affichés ; le focus part sur l'épisode en cours (S3 · É2).",
+      "w": 460,
+      "x": 4000,
+      "y": 0
+    },
+    "fiches-titre": {
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "fiches",
+      "text": "Fiches film et série — direction B",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "lecteur-titre": {
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "lecteur",
+      "text": "Lecteur — direction B",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "lecteur-mode-emploi": {
+      "fill": "orange",
+      "page": "lecteur",
+      "w": 460,
+      "x": 4000,
+      "y": 0,
+      "text": "Mode d'emploi : bouton Play sur un écran, cliquez dedans : la lecture démarre. Les commandes disparaissent après 5 s ; n'importe quelle flèche les rappelle sans toucher à la lecture.\n\nSur la barre : ← → pour reculer ou avancer (appuis rapprochés = pas plus grands : 10 s, 30 s, 1 min, 2 min, 5 min), Entrée = pause, ↓ = les boutons.\n\nBoutons : Épisodes (tiroir en bas), Audio et sous-titres (deux colonnes), Épisode suivant, Options (format d'image, vitesse, informations techniques). Échap ferme un panneau, puis masque les commandes.\n\nSous-titres décalés : Audio et sous-titres, choisir des sous-titres, puis « Synchroniser » sous la liste. ← si le texte arrive après la voix, → s'il arrive avant : 0,1 s par appui, plus vite en restant appuyé. ↓ : Réécouter (5 s en arrière) et Remettre à zéro. Entrée valide, Échap annule.\n\nÉcran 2 : fin d'épisode. Compte à rebours de 10 s avant l'épisode suivant ; Entrée = lire maintenant, « Regarder le générique » = annuler."
+    },
+    "direct-titre": {
+      "kind": "title1",
+      "maxW": 5920,
+      "page": "direct",
+      "text": "Direct et guide TV à grande échelle — direction B",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "direct-mode-emploi": {
+      "fill": "orange",
+      "page": "direct",
+      "w": 480,
+      "x": 6000,
+      "y": 0,
+      "text": "Mode d'emploi : bouton Play sur un écran, cliquez dedans, puis pilotez comme avec une télécommande. Les données viennent d'une vraie liste IPTV, rangée par un prototype de l'algorithme : 28 942 entrées, 449 catégories, 112 pays et régions. Six sont détaillés chaîne par chaîne : France, International, Belgique, Suisse, Québec et Brésil.\n\nÉcran 1, Premier rangement : ce que l'appli a nettoyé, avec quatre exemples avant/après tirés de la liste. Puis les pays et régions (France et International cochés), puis Mes chaînes : la TNT garde ses numéros (le 19, absent de la liste, reste libre), vos ajouts commencent au 26. Pour finir, « Bonne séance » : l'image revient en plein écran, comme quand la projection commence.\n\nÉcran 2, Guide TV : Mes chaînes par défaut. Au-dessus de la grille, la rangée des genres ; Entrée sur un genre marqué › pour affiner (Sport › beIN SPORTS). Au bout de la rangée : Pays et régions, puis Listes du fournisseur. Pour regarder un autre pays sans changer ses réglages : dans Pays et régions, tapez b jusqu'à Brésil, puis Parcourir ; ou tapez « bres » dans la recherche. La pastille « Brésil visite ✕ » ramène à vos pays. Chiffres = numéro (1 puis 3 = BFMTV), lettres = recherche dans toute la liste.\n\nÉcran 3, Direct (France 2) : ↑ ↓ zappent dans la liste d'où vient la chaîne, ← chaîne précédente, chiffres = numéro, → options (dont Version), Entrée = mini-guide, puis ← pour les genres. Le n° 27, beIN SPORTS 1, simule une version en panne : bascule automatique sur la suivante.\n\nLes matchs sont lus dans le nom des canaux et convertis à l'heure de Paris. Les programmes des autres chaînes sont simulés ; beaucoup de chaînes n'ont pas de logo dans la maquette : c'est le repli typographique prévu."
+    },
+    "lancement-titre": {
+      "kind": "title1",
+      "maxW": 2430,
+      "page": "lancement",
+      "w": 240,
+      "x": 0,
+      "y": -320,
+      "text": "Premier lancement — direction B"
+    },
+    "lancement-mode-emploi": {
+      "fill": "orange",
+      "page": "lancement",
+      "w": 460,
+      "x": 2520,
+      "y": 0,
+      "text": "Mode d'emploi : bouton Play sur l'écran TV, cliquez dedans, puis pilotez comme avec une télécommande (flèches, Entrée, Échap). Les boutons en pointillés « ▶ Démo » simulent ce qui se passe hors de la TV.\n\n1. Bienvenue : des images de films en fondu enchaîné, le logo, « Commencer » et la langue de l'appareil (Entrée sur « Français » passe l'accueil en anglais). En bas, une seule ligne : gratuit, open source, sans compte ni publicité ; Screen One ne fournit aucune chaîne. Ensuite, l'image s'assombrit d'étape en étape : la salle s'éteint.\n\n2. Ajouter l'abonnement : le QR code ouvre sur le téléphone un formulaire servi par la TV elle-même (écran de droite, cliquable), sans aucun serveur. « ▶ Démo : simuler le téléphone » montre la réception. Sinon, saisie à la télécommande : Identifiants ou Lien de la liste, clavier à l'écran (⇧ pour les majuscules), clavier physique sur PC. L'adresse est tolérante (http:// ajouté) ; un lien qui contient les identifiants est reconnu ; un simple lien signale ce qui manque. Sur PC, cet écran propose directement la saisie au clavier.\n\n3. Vérification, en langage courant : serveur, identifiants, expiration, écrans simultanés.\n\n4. Import : les affiches arrivent sur le mur, films puis séries, sans aucun compteur ni effet de chargement. Les chaînes sont prêtes tout de suite ; on crée les profils pendant que le reste arrive.\n\n5. Profils : nom (majuscule automatique), couleur, profil enfant (10 ou 12 ans). Entrée sur un profil pour le modifier ou le supprimer.\n\n6. Dernière étape, puis Premier rangement (page Direct et guide TV, écran 1). « ▶ Démo » montre « Qui regarde ? » au lancement suivant : cet écran n'apparaît qu'à partir de deux profils.\n\nAdresse, identifiants et QR code sont fictifs (domaine réservé .example) ; le QR code ne se lit pas."
+    },
+    "catalogue-titre": {
+      "kind": "title1",
+      "maxW": 1920,
+      "page": "catalogue",
+      "w": 240,
+      "x": 0,
+      "y": -320,
+      "text": "Films, séries et Ma liste — direction B"
+    },
+    "catalogue-mode-emploi": {
+      "fill": "orange",
+      "page": "catalogue",
+      "w": 460,
+      "x": 2000,
+      "y": 0,
+      "text": "Mode d'emploi : bouton Play sur l'écran, cliquez dedans, puis pilotez comme avec une télécommande (flèches, Entrée, Échap).\n\nFilms : même écran que l'accueil, avec des rangées par genre. Au bout de chaque rangée de genre, « Tout voir » ouvre toutes les affiches du genre.\n\nDans la grille, montez sur les tris : Populaires, Récents, Mieux notés, A à Z. Les affiches glissent à leur nouvelle place. Le fond prend la couleur de l'affiche sélectionnée. Échap revient aux rangées.\n\nEn haut depuis la première rangée ou depuis les tris : le menu, pour passer à Séries ou à Ma liste.\n\nMa liste : les titres ajoutés avec + sur leur fiche, filtrés par Tout, Films ou Séries. « ▶ Démo : liste vide » montre l'écran quand rien n'a encore été ajouté.\n\nTitres, affiches et notes : ceux de la liste de test, rapprochés de TMDB."
+    },
+    "recherche-titre": {
+      "kind": "title1",
+      "maxW": 1920,
+      "page": "recherche",
+      "w": 240,
+      "x": 0,
+      "y": -320,
+      "text": "Recherche — direction B"
+    },
+    "recherche-mode-emploi": {
+      "fill": "orange",
+      "page": "recherche",
+      "w": 460,
+      "x": 2000,
+      "y": 0,
+      "text": "Mode d'emploi : bouton Play sur l'écran, cliquez dedans. Tapez directement au clavier de l'ordinateur, ou utilisez le clavier à l'écran avec les flèches et Entrée. Échap revient.\n\nUne seule recherche pour tout : films, séries, acteurs et réalisateurs, chaînes, programmes de ce soir (dès 3 lettres). La rangée qui correspond le mieux passe en premier.\n\nÀ essayer :\n• « esprits » : la série, et ce soir sur TF1 à 23:00 ;\n• « nolan » ou « zendaya » : une personne ; Entrée ouvre ses films et séries disponibles, Échap revient ;\n• « brking bad » ou « stranjer » : les fautes de frappe sont tolérées, les accents ignorés ;\n• « 2 » : un numéro de Mes chaînes ;\n• « lord of the rings » : le titre original marche aussi ;\n• « bres » : un pays, à parcourir dans le guide TV.\n\nAvant de taper : les recherches récentes et les tendances.\n\nTitres et chaînes : ceux des autres maquettes et de la liste de test."
+    },
+    "parametres-titre": {
+      "kind": "title1",
+      "maxW": 1920,
+      "page": "parametres",
+      "w": 240,
+      "x": 0,
+      "y": -320,
+      "text": "Paramètres — direction B"
+    },
+    "parametres-mode-emploi": {
+      "fill": "orange",
+      "page": "parametres",
+      "w": 460,
+      "x": 2000,
+      "y": 0,
+      "text": "Mode d'emploi : bouton Play sur l'écran, cliquez dedans, puis flèches, Entrée et Échap.\n\nLes Paramètres s'ouvrent par l'engrenage, en dernier dans le menu du haut. L'avatar, en haut à droite, sert à changer de profil.\n\nÀ gauche les rubriques, à droite leurs réglages. Entrée sur un réglage ouvre ses choix sur le côté ; les interrupteurs basculent directement.\n\nÀ essayer :\n• Profils › Contenus pour adultes : le cadenas demande le code parental (1234 dans la maquette) ;\n• Abonnements › Supprimer : la confirmation se place sur Annuler ;\n• Langue · Language : écrit dans les deux langues, pour qui ne lit pas le français.\n\nAbonnement et profils fictifs (domaine réservé .example)."
+    },
+    "erreurs-titre": {
+      "kind": "title1",
+      "maxW": 5920,
+      "page": "erreurs",
+      "w": 240,
+      "x": 0,
+      "y": -320,
+      "text": "Quand ça ne va pas — direction B"
+    },
+    "erreurs-mode-emploi": {
+      "fill": "orange",
+      "page": "erreurs",
+      "w": 460,
+      "x": 6000,
+      "y": 0,
+      "text": "Mode d'emploi : bouton Play sur un écran, cliquez dedans, puis ← → et Entrée. Échap = Retour.\n\nMême présentation partout : ce qui se passe, en une phrase ; ce qu'on peut faire ; le premier bouton est le plus utile. Jamais de code d'erreur à l'écran : ils sont dans « Détails ».\n\nÀ essayer :\n• Chaîne en panne : Réessayer, la chaîne repart dans une autre version ;\n• Connexion perdue : attendre deux essais automatiques, la lecture reprend seule ;\n• Film illisible : Lire en 4K HDR · MULTI.\n\nQuand la lecture reprend, Entrée relance la démonstration.\n\nAbonnement fictif (domaine réservé .example)."
+    },
+    "composants-titre": {
+      "kind": "title1",
+      "maxW": 5920,
+      "page": "composants",
+      "w": 240,
+      "x": 0,
+      "y": -320,
+      "text": "Composants — direction B"
+    },
+    "composants-mode-emploi": {
+      "fill": "orange",
+      "page": "composants",
+      "w": 460,
+      "x": 4000,
+      "y": 1400,
+      "text": "La référence pour coder l'appli : chaque élément qui revient d'un écran à l'autre, au repos et à la sélection, avec ses couleurs, ses tailles, ses arrondis et ses durées d'animation.\n\nLes valeurs sont relevées dans les maquettes validées ; en cas d'écart, c'est cette planche qui fait foi.\n\nRien à cliquer : les petites animations de « Formes, espaces et mouvement » tournent seules."
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Grille.dc.html",
+    "DirectionA.dc.html",
+    "DirectionB.dc.html",
+    "FicheFilm.dc.html",
+    "FicheSerie.dc.html",
+    "Lecteur.dc.html",
+    "LecteurFin.dc.html",
+    "Organisation.dc.html",
+    "GuideTV.dc.html",
+    "Direct.dc.html",
+    "PremierLancement.dc.html",
+    "SaisieTelephone.dc.html",
+    "Catalogue.dc.html",
+    "Recherche.dc.html",
+    "Parametres.dc.html",
+    "ErreurChaine.dc.html",
+    "ErreurFilm.dc.html",
+    "ErreurConnexion.dc.html",
+    "ErreurServeur.dc.html",
+    "ErreurExpire.dc.html",
+    "ErreurEcran.dc.html",
+    "CompCouleurs.dc.html",
+    "CompFormes.dc.html",
+    "CompBoutons.dc.html",
+    "CompAffiches.dc.html",
+    "CompListes.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "composants",
+      "name": "Composants"
+    },
+    {
+      "id": "erreurs",
+      "name": "Quand ça ne va pas"
+    },
+    {
+      "id": "parametres",
+      "name": "Paramètres"
+    },
+    {
+      "id": "recherche",
+      "name": "Recherche"
+    },
+    {
+      "id": "catalogue",
+      "name": "Films, séries et Ma liste"
+    },
+    {
+      "id": "lancement",
+      "name": "Premier lancement"
+    },
+    {
+      "id": "direct",
+      "name": "Direct et guide TV"
+    },
+    {
+      "id": "lecteur",
+      "name": "Lecteur"
+    },
+    {
+      "id": "fiches",
+      "name": "Fiches film et série"
+    },
+    {
+      "id": "accueil",
+      "name": "Maquette accueil"
+    },
+    {
+      "id": "planche",
+      "name": "Planche nom et couleur"
+    }
+  ],
+  "title": "Screen One — Design"
+}

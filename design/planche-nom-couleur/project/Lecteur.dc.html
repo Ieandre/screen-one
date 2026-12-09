@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Lecteur en lecture — Direction B, Salle de projection</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+.s1 *{box-sizing:border-box}
+.s1 button{font-family:inherit}
+.s1 button:focus,.s1:focus{outline:none}
+.s1 .clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.s1 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s1 .num{font-variant-numeric:tabular-nums}
+.s1 .glass{-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}
+@keyframes s1-kb{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.035) translate3d(-0.6%,-0.4%,0)}}
+@keyframes s1-inA{from{opacity:0}to{opacity:1}}
+@keyframes s1-inB{from{opacity:0}to{opacity:1}}
+@keyframes s1-glare{from{background-position:130% 0}to{background-position:-30% 0}}
+@keyframes s1-toast{0%{opacity:0;transform:translate(-50%,14px)}10%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+</style>
+</helmet>
+<div class="s1" tabIndex="0" onKeyDown="{{onKey}}" onFocus="{{onFocus}}" onBlur="{{onBlur}}" style="width: 1920px; height: 1080px; position: relative; overflow: hidden; background: #000; font-family: Inter, system-ui, sans-serif; color: #F5F5F7">
+
+<img src="{{nextStill}}" alt="" aria-hidden="true" style="position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(60px) saturate(1.2); opacity: {{ambientO}}; transition: opacity 900ms ease">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 40%, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.85) 80%); opacity: {{ambientO}}; transition: opacity 900ms ease"></div>
+
+<div style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: {{vidT}}; border-radius: {{vidR}}px; overflow: hidden; box-shadow: {{vidSh}}; transition: transform 900ms cubic-bezier(.2,.8,.2,1), border-radius 900ms ease, box-shadow 900ms ease">
+<div style="position: absolute; inset: 0; transform: {{fmtT}}; transition: transform 600ms cubic-bezier(.2,.8,.2,1)">
+<img src="{{frame}}" alt="" style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; animation: {{frameAnim}}; animation-play-state: {{playState}}">
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: #000; opacity: {{vidDim}}; transition: opacity 600ms ease"></div>
+</div>
+
+<button type="button" aria-label="Afficher les commandes" onClick="{{wake}}" style="position: absolute; inset: 0; width: 1920px; height: 1080px; padding: 0; border: 0; background: transparent; cursor: default"></button>
+
+<div aria-live="polite" style="position: absolute; left: 0; right: 0; bottom: {{subB}}px; display: flex; justify-content: center; opacity: {{subO}}; pointer-events: none; transition: bottom 420ms cubic-bezier(.2,.8,.2,1), opacity 240ms ease">
+<span style="max-width: 1400px; text-align: center; font-size: 46px; line-height: 60px; font-weight: 600; color: #FFFFFF; text-shadow: 0 0 8px rgba(0,0,0,0.9), 0 2px 4px rgba(0,0,0,0.95)">{{subText}}</span>
+</div>
+
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 26%); opacity: {{osdO}}; pointer-events: none; transition: opacity 420ms ease"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.55) 20%, rgba(0,0,0,0) 40%); opacity: {{bottomO}}; pointer-events: none; transition: opacity 420ms ease"></div>
+
+<div style="position: absolute; left: 96px; top: 64px; display: flex; flex-direction: column; gap: 16px; opacity: {{osdO}}; pointer-events: none; transition: opacity 420ms ease">
+<img src="{{logo}}" alt="{{showTitle}}" style="width: {{lw}}px; height: {{lh}}px; object-fit: contain; object-position: left center; filter: {{lf}}">
+<span style="font-size: 26px; line-height: 32px; font-weight: 500; color: #E4E4E7">{{epLine}}</span>
+</div>
+
+<div class="num" style="position: absolute; right: 96px; top: 60px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; opacity: {{osdO}}; pointer-events: none; transition: opacity 420ms ease">
+<span style="font-size: 34px; line-height: 40px; font-weight: 600">{{clock}}</span>
+<span style="font-size: 20px; line-height: 26px; color: rgba(245,245,247,0.62)">{{endsAt}}</span>
+</div>
+
+<div class="glass num" aria-hidden="{{techHidden}}" style="position: absolute; left: 96px; top: 196px; width: 640px; padding: 22px 26px; border-radius: 18px; background: rgba(14,14,18,0.72); display: flex; flex-direction: column; gap: 8px; opacity: {{techO}}; transform: translateY({{techY}}px); pointer-events: none; transition: opacity 320ms ease, transform 420ms cubic-bezier(.2,.8,.2,1)">
+<span style="font-size: 17px; font-weight: 600; color: #E3C07E">Informations techniques</span>
+<sc-for list="{{tech}}" as="r" hint-placeholder-count="7">
+<span style="display: flex; gap: 18px; font-size: 18px; line-height: 26px">
+<span style="flex: 0 0 150px; color: rgba(245,245,247,0.55)">{{r.k}}</span>
+<span class="ell" style="color: #F5F5F7">{{r.v}}</span>
+</span>
+</sc-for>
+</div>
+
+<div style="opacity: {{bottomO}}; pointer-events: {{bottomPe}}; transition: opacity 420ms ease">
+<button type="button" aria-label="Position de lecture" onClick="{{seekClick}}" style="position: absolute; left: 96px; top: 880px; width: 1728px; height: 40px; padding: 0; border: 0; background: transparent; cursor: pointer">
+<span style="position: absolute; left: 0; right: 0; top: 50%; height: {{barH}}px; border-radius: 6px; transform: translateY(-50%); background: rgba(255,255,255,0.22); overflow: hidden; transition: height 260ms ease">
+<span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{bufPct}}; background: rgba(255,255,255,0.32)"></span>
+<span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{pct}}; background: #E3C07E; transition: width {{barTr}}"></span>
+</span>
+<span style="position: absolute; left: {{pct}}; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: #F5F5F7; box-shadow: 0 4px 16px rgba(0,0,0,0.5); transform: scale({{knobS}}); transition: transform 260ms cubic-bezier(.2,.8,.2,1), left {{barTr}}"></span>
+<span class="glass num" style="position: absolute; left: {{pct}}; bottom: 46px; display: flex; align-items: baseline; gap: 10px; padding: 10px 18px; border-radius: 24px; background: rgba(20,20,24,0.78); white-space: nowrap; transform: translateX(-50%) translateY({{bubY}}px); opacity: {{bubO}}; transition: opacity 220ms ease, transform 320ms cubic-bezier(.2,.8,.2,1)">
+<span style="font-size: 26px; font-weight: 600; color: #F5F5F7">{{elapsed}}</span>
+<span style="font-size: 19px; font-weight: 600; color: #E3C07E">{{seekDelta}}</span>
+</span>
+</button>
+<span class="num" style="position: absolute; left: 96px; top: 926px; font-size: 22px; line-height: 28px; font-weight: 500; color: #E4E4E7">{{elapsed}}</span>
+<span class="num" style="position: absolute; right: 96px; top: 926px; font-size: 22px; line-height: 28px; font-weight: 500; color: rgba(245,245,247,0.7)">{{remaining}}</span>
+
+<div style="position: absolute; left: 96px; top: 974px; display: flex; gap: 16px">
+<sc-for list="{{ctrlL}}" as="c" hint-placeholder-count="3">
+<button type="button" class="glass" aria-label="{{c.label}}" onClick="{{c.pick}}" style="display: flex; align-items: center; height: 64px; min-width: 64px; padding: 0 {{c.pr}}px 0 17px; border: 0; border-radius: 32px; background: {{c.bg}}; color: {{c.fg}}; box-shadow: {{c.sh}}; transform: scale({{c.sc}}); cursor: pointer; transition: transform 320ms cubic-bezier(.2,.8,.2,1), background 220ms ease, color 220ms ease, padding 320ms ease">
+<sc-if value="{{c.isPlay}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" style="flex: 0 0 30px"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"></path></svg>
+</sc-if>
+<sc-if value="{{c.isPause}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" style="flex: 0 0 30px"><rect x="6" y="4.5" width="4" height="15" rx="1.2"></rect><rect x="14" y="4.5" width="4" height="15" rx="1.2"></rect></svg>
+</sc-if>
+<sc-if value="{{c.isBack}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 30px"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"></path><path d="M4.2 3.8v3.6h3.6"></path><text x="12.2" y="15.4" font-size="7.2" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Inter, sans-serif">10</text></svg>
+</sc-if>
+<sc-if value="{{c.isFwd}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 30px"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"></path><path d="M19.8 3.8v3.6h-3.6"></path><text x="11.8" y="15.4" font-size="7.2" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Inter, sans-serif">10</text></svg>
+</sc-if>
+<span style="max-width: {{c.lw}}px; margin-left: {{c.lm}}px; opacity: {{c.lo}}; overflow: hidden; white-space: nowrap; font-size: 21px; line-height: 26px; font-weight: 600; transition: max-width 360ms cubic-bezier(.2,.8,.2,1), margin-left 360ms ease, opacity 260ms ease">{{c.label}}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="position: absolute; right: 96px; top: 974px; display: flex; gap: 16px">
+<sc-for list="{{ctrlR}}" as="c" hint-placeholder-count="4">
+<button type="button" class="glass" aria-label="{{c.label}}" onClick="{{c.pick}}" style="display: flex; align-items: center; height: 64px; min-width: 64px; padding: 0 {{c.pr}}px 0 17px; border: 0; border-radius: 32px; background: {{c.bg}}; color: {{c.fg}}; box-shadow: {{c.sh}}; transform: scale({{c.sc}}); cursor: pointer; transition: transform 320ms cubic-bezier(.2,.8,.2,1), background 220ms ease, color 220ms ease, padding 320ms ease">
+<sc-if value="{{c.isEps}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 30px"><rect x="3" y="8" width="18" height="12" rx="2"></rect><path d="M6 5h12M8.5 2.5h7"></path></svg>
+</sc-if>
+<sc-if value="{{c.isAudio}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 30px"><path d="M4 5.5h16a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1h-9l-4.5 3.5V17H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z"></path><path d="M7 10h4M13.5 10H17M7 13.5h7"></path></svg>
+</sc-if>
+<sc-if value="{{c.isNext}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" style="flex: 0 0 30px"><path d="M5 5.6v12.8a.9.9 0 0 0 1.4.75l9.3-6.4a.9.9 0 0 0 0-1.5L6.4 4.85A.9.9 0 0 0 5 5.6z"></path><rect x="17" y="4.5" width="2.6" height="15" rx="1"></rect></svg>
+</sc-if>
+<sc-if value="{{c.isMore}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" style="flex: 0 0 30px"><circle cx="5.5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="18.5" cy="12" r="1.8"></circle></svg>
+</sc-if>
+<span style="max-width: {{c.lw}}px; margin-left: {{c.lm}}px; opacity: {{c.lo}}; overflow: hidden; white-space: nowrap; font-size: 21px; line-height: 26px; font-weight: 600; transition: max-width 360ms cubic-bezier(.2,.8,.2,1), margin-left 360ms ease, opacity 260ms ease">{{c.label}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="position: absolute; left: 96px; top: 800px; display: flex; flex-direction: column; gap: 8px; opacity: {{postO}}; pointer-events: none; transition: opacity 600ms ease 300ms">
+<span style="font-size: 18px; font-weight: 600; color: rgba(245,245,247,0.55)">Générique de fin</span>
+<span style="font-size: 26px; line-height: 32px; font-weight: 500; color: #E4E4E7">{{epLine}}</span>
+</div>
+
+<div style="position: absolute; left: 1310px; top: 120px; width: 514px; display: flex; flex-direction: column; opacity: {{postO}}; transform: translateX({{postX}}px); pointer-events: {{postPe}}; transition: opacity 600ms ease 200ms, transform 800ms cubic-bezier(.2,.8,.2,1) 150ms">
+<span style="height: 22px; font-size: 18px; line-height: 22px; font-weight: 600; color: #E3C07E">Épisode suivant</span>
+<span style="position: relative; display: block; margin-top: 16px; width: 514px; height: 289px; border-radius: 14px; overflow: hidden; background: #141418; box-shadow: 0 24px 60px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.08)">
+<img src="{{nextStill}}" alt="" style="width: 514px; height: 289px; object-fit: cover">
+</span>
+<span style="margin-top: 22px; height: 26px; font-size: 20px; line-height: 26px; font-weight: 500; color: rgba(245,245,247,0.62)">{{nextMeta}}</span>
+<span class="ell" style="margin-top: 6px; height: 44px; font-family: Inter Tight, Inter, sans-serif; font-size: 36px; line-height: 44px; font-weight: 600; letter-spacing: -0.01em">{{nextTitle}}</span>
+<span class="clamp3" style="margin-top: 10px; height: 90px; font-size: 20px; line-height: 30px; color: rgba(245,245,247,0.66)">{{nextOverview}}</span>
+<div style="margin-top: 30px; display: flex; flex-direction: column; gap: 14px">
+<button type="button" onClick="{{post0.pick}}" style="position: relative; display: flex; align-items: center; gap: 14px; width: 514px; height: 72px; padding: 0 28px; border: 0; border-radius: 16px; overflow: hidden; background: {{post0.bg}}; color: #0B0B0E; box-shadow: {{post0.sh}}; transform: scale({{post0.sc}}); cursor: pointer; transition: transform 320ms cubic-bezier(.2,.8,.2,1), box-shadow 320ms ease">
+<span aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{countPct}}; background: rgba(255,255,255,0.32); transition: width 1000ms linear"></span>
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="position: relative"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"></path></svg>
+<span style="position: relative; flex: 1; text-align: left; font-size: 24px; font-weight: 600">Lire maintenant</span>
+<span class="num" style="position: relative; font-size: 20px; font-weight: 600; color: rgba(11,11,14,0.62)">{{countLabel}}</span>
+</button>
+<button type="button" class="glass" onClick="{{post1.pick}}" style="display: flex; align-items: center; justify-content: center; width: 514px; height: 64px; padding: 0 28px; border: 0; border-radius: 16px; background: {{post1.bg}}; color: {{post1.fg}}; box-shadow: {{post1.sh}}; transform: scale({{post1.sc}}); font-size: 22px; font-weight: 600; cursor: pointer; transition: transform 320ms cubic-bezier(.2,.8,.2,1), background 220ms ease, color 220ms ease">Regarder le générique</button>
+</div>
+</div>
+
+<section aria-hidden="{{epsHidden}}" style="position: absolute; left: 0; top: 560px; width: 1920px; height: 520px; padding-top: 70px; background: linear-gradient(0deg, rgba(6,6,8,0.97) 0%, rgba(6,6,8,0.92) 72%, rgba(6,6,8,0) 100%); transform: translateY({{drawerY}}px); pointer-events: {{drawerPe}}; transition: transform 560ms cubic-bezier(.2,.8,.2,1); z-index: 25">
+<div style="display: flex; align-items: baseline; gap: 18px; padding-left: 96px">
+<h2 style="margin: 0; font-family: Inter Tight, Inter, sans-serif; font-size: 34px; font-weight: 600; letter-spacing: -0.01em">{{seasonLabel}}</h2>
+<span style="font-size: 20px; color: rgba(245,245,247,0.58)">{{seasonInfo}}</span>
+</div>
+<div style="margin-top: 28px; padding-left: 96px; overflow-x: clip">
+<div style="display: flex; gap: 24px; transform: translateX({{drawerX}}px); transition: transform 520ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{epCards}}" as="e" hint-placeholder-count="5">
+<button type="button" aria-label="{{e.aria}}" onClick="{{e.pick}}" style="flex: 0 0 384px; display: flex; flex-direction: column; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer">
+<span style="position: relative; display: block; width: 384px; height: 216px; border-radius: 12px; overflow: hidden; background: #141418; transform-origin: 50% 100%; transform: {{e.tf}}; box-shadow: {{e.sh}}; transition: transform 420ms cubic-bezier(.2,.8,.2,1), box-shadow 420ms ease">
+<img src="{{e.still}}" alt="" style="position: absolute; left: 0; top: 0; width: 384px; height: 216px; object-fit: cover; filter: {{e.imgF}}; transition: filter 420ms ease">
+<sc-if value="{{e.hasBar}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 14px; right: 14px; bottom: 12px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.28)"><span style="display: block; height: 5px; border-radius: 3px; width: {{e.pct}}; background: #E3C07E"></span></span>
+</sc-if>
+<span style="position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,0.24) 50%, rgba(255,255,255,0) 62%); background-size: 300% 100%; background-position: 130% 0; animation: {{e.glare}}"></span>
+<span style="position: absolute; inset: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,{{e.edge}})"></span>
+</span>
+<span style="margin-top: 16px; height: 22px; font-size: 18px; line-height: 22px; font-weight: 600; color: {{e.labelC}}">{{e.label}}</span>
+<span class="ell" style="margin-top: 4px; height: 30px; font-size: 23px; line-height: 30px; font-weight: 600; color: {{e.titleC}}">{{e.title}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section aria-hidden="{{syncHidden}}" style="position: absolute; left: 0; top: 700px; width: 1920px; height: 380px; background: linear-gradient(0deg, rgba(6,6,8,0.95) 0%, rgba(6,6,8,0.88) 62%, rgba(6,6,8,0) 100%); opacity: {{syncO}}; transform: translateY({{syncY}}px); pointer-events: {{syncPe}}; transition: opacity 360ms ease, transform 560ms cubic-bezier(.2,.8,.2,1); z-index: 26">
+<span style="position: absolute; left: 96px; top: 92px; font-family: Inter Tight, Inter, sans-serif; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em">Synchroniser les sous-titres</span>
+<span style="position: absolute; right: 96px; top: 98px; font-size: 20px; line-height: 26px; color: rgba(245,245,247,0.55)">Entrée pour valider · Retour pour annuler</span>
+<span style="position: absolute; left: 96px; top: 158px; width: 250px; text-align: right; font-size: 22px; line-height: 28px; font-weight: 600; color: {{syncLC}}; transition: color 200ms ease">Le texte arrive<br>après la voix</span>
+<span aria-hidden="true" style="position: absolute; left: 362px; top: 170px; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid currentColor; display: flex; align-items: center; justify-content: center; color: {{syncLC}}; opacity: {{syncArrO}}; transition: color 200ms ease, opacity 200ms ease"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></span>
+<button type="button" aria-label="Décalage des sous-titres" onClick="{{syncClick}}" style="position: absolute; left: 410px; top: 166px; width: 1100px; height: 40px; padding: 0; border: 0; background: transparent; cursor: pointer">
+<span style="position: absolute; left: 0; right: 0; top: 50%; height: {{syncBarH}}px; border-radius: 4px; transform: translateY(-50%); background: rgba(255,255,255,0.22); transition: height 220ms ease"></span>
+<span style="position: absolute; left: 549px; top: 7px; width: 2px; height: 26px; border-radius: 1px; background: rgba(245,245,247,0.55)"></span>
+<span style="position: absolute; left: {{syncFillL}}px; top: 50%; width: {{syncFillW}}px; height: {{syncBarH}}px; border-radius: 4px; transform: translateY(-50%); background: #E3C07E; transition: left 160ms ease-out, width 160ms ease-out, height 220ms ease"></span>
+<span style="position: absolute; left: {{syncKnobX}}px; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #F5F5F7; box-shadow: {{syncKnobSh}}; transform: scale({{syncKnobS}}); transition: left 160ms ease-out, transform 260ms cubic-bezier(.2,.8,.2,1), box-shadow 260ms ease"></span>
+</button>
+<span aria-hidden="true" style="position: absolute; left: 1526px; top: 170px; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid currentColor; display: flex; align-items: center; justify-content: center; color: {{syncRC}}; opacity: {{syncArrO}}; transition: color 200ms ease, opacity 200ms ease"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+<span style="position: absolute; left: 1574px; top: 158px; width: 250px; font-size: 22px; line-height: 28px; font-weight: 600; color: {{syncRC}}; transition: color 200ms ease">Le texte arrive<br>avant la voix</span>
+<span aria-live="polite" class="num" style="position: absolute; left: 0; right: 0; top: 222px; text-align: center; font-size: 26px; line-height: 32px; font-weight: 600; color: {{syncTC}}">{{syncText}}</span>
+<div style="position: absolute; left: 0; right: 0; top: 282px; display: flex; justify-content: center; gap: 16px">
+<button type="button" class="glass" onClick="{{sb0.pick}}" style="display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 26px 0 20px; border: 0; border-radius: 28px; background: {{sb0.bg}}; color: {{sb0.fg}}; box-shadow: {{sb0.sh}}; transform: scale({{sb0.sc}}); font-size: 21px; font-weight: 600; cursor: pointer; transition: transform 320ms cubic-bezier(.2,.8,.2,1), background 220ms ease, color 220ms ease">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"></path><path d="M4.2 3.8v3.6h3.6"></path><text x="12.2" y="15.4" font-size="7.6" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Inter, sans-serif">5</text></svg>
+<span>Réécouter</span>
+</button>
+<button type="button" class="glass" onClick="{{sb1.pick}}" style="display: flex; align-items: center; height: 56px; padding: 0 26px; border: 0; border-radius: 28px; background: {{sb1.bg}}; color: {{sb1.fg}}; box-shadow: {{sb1.sh}}; transform: scale({{sb1.sc}}); font-size: 21px; font-weight: 600; cursor: pointer; opacity: {{sb1.o}}; transition: transform 320ms cubic-bezier(.2,.8,.2,1), background 220ms ease, color 220ms ease, opacity 220ms ease">Remettre à zéro</button>
+</div>
+</section>
+
+<div onClick="{{closePanel}}" style="position: absolute; inset: 0; background: rgba(0,0,0,0.45); opacity: {{scrimO}}; pointer-events: {{scrimPe}}; transition: opacity 420ms ease; z-index: 30"></div>
+
+<aside class="glass" aria-hidden="{{audioHidden}}" style="position: absolute; top: 0; right: 0; width: 1000px; height: 1080px; padding: 120px 80px 72px; display: flex; flex-direction: column; background: rgba(16,16,20,0.84); box-shadow: -40px 0 80px rgba(0,0,0,0.45); transform: translateX({{audioX}}px); transition: transform 560ms cubic-bezier(.2,.8,.2,1); z-index: 31">
+<h2 style="margin: 0; font-family: Inter Tight, Inter, sans-serif; font-weight: 600; font-size: 42px; letter-spacing: -0.02em">Audio et sous-titres</h2>
+<div style="margin-top: 44px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="margin-bottom: 8px; font-size: 18px; font-weight: 600; color: rgba(245,245,247,0.5)">Audio</span>
+<sc-for list="{{audioItems}}" as="p" hint-placeholder-count="2">
+<button type="button" onClick="{{p.pick}}" style="display: flex; align-items: center; gap: 16px; width: 100%; padding: 18px 22px; border: 0; border-radius: 16px; background: {{p.bg}}; color: {{p.fg}}; text-align: left; transform: scale({{p.sc}}); cursor: pointer; transition: transform 320ms cubic-bezier(.2,.8,.2,1), background 220ms ease, color 220ms ease">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 24px; line-height: 30px; font-weight: 600">{{p.label}}</span>
+<span class="ell" style="font-size: 18px; line-height: 24px; color: {{p.subC}}">{{p.sub}}</span>
+</span>
+<sc-if value="{{p.checked}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 28px; color: {{p.checkC}}"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</sc-if>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="margin-bottom: 8px; font-size: 18px; font-weight: 600; color: rgba(245,245,247,0.5)">Sous-titres</span>
+<sc-for list="{{subItems}}" as="p" hint-placeholder-count="4">
+<button type="button" onClick="{{p.pick}}" style="display: flex; align-items: center; gap: 16px; width: 100%; padding: 18px 22px; border: 0; border-radius: 16px; background: {{p.bg}}; color: {{p.fg}}; text-align: left; transform: scale({{p.sc}}); cursor: pointer; transition: transform 320ms cubic-bezier(.2,.8,.2,1), background 220ms ease, color 220ms ease">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 24px; line-height: 30px; font-weight: 600">{{p.label}}</span>
+<sc-if value="{{p.hasSub}}" hint-placeholder-val="{{ true }}">
+<span class="ell" style="font-size: 18px; line-height: 24px; color: {{p.subC}}">{{p.sub}}</span>
+</sc-if>
+</span>
+<sc-if value="{{p.checked}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 28px; color: {{p.checkC}}"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</sc-if>
+</button>
+</sc-for>
+<sc-if value="{{hasSync}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{syncItem.pick}}" style="margin-top: 14px; display: flex; align-items: center; gap: 16px; width: 100%; padding: 18px 22px; border: 0; border-radius: 16px; background: {{syncItem.bg}}; color: {{syncItem.fg}}; text-align: left; transform: scale({{syncItem.sc}}); cursor: pointer; transition: transform 320ms cubic-bezier(.2,.8,.2,1), background 220ms ease, color 220ms ease">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 24px; line-height: 30px; font-weight: 600">Synchroniser</span>
+<span class="ell num" style="font-size: 18px; line-height: 24px; color: {{syncItem.subC}}">{{syncItem.sub}}</span>
+</span>
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 24px; opacity: 0.6"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+</sc-if>
+</div>
+</div>
+</aside>
+
+<aside class="glass" aria-hidden="{{moreHidden}}" style="position: absolute; top: 0; right: 0; width: 760px; height: 1080px; padding: 120px 72px 72px; display: flex; flex-direction: column; background: rgba(16,16,20,0.84); box-shadow: -40px 0 80px rgba(0,0,0,0.45); transform: translateX({{moreX}}px); transition: transform 560ms cubic-bezier(.2,.8,.2,1); z-index: 31">
+<h2 style="margin: 0; font-family: Inter Tight, Inter, sans-serif; font-weight: 600; font-size: 42px; letter-spacing: -0.02em">Options de lecture</h2>
+<div style="margin-top: 44px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{moreItems}}" as="p" hint-placeholder-count="3">
+<button type="button" onClick="{{p.pick}}" style="display: flex; align-items: center; gap: 20px; width: 100%; padding: 22px 26px; border: 0; border-radius: 18px; background: {{p.bg}}; color: {{p.fg}}; text-align: left; transform: scale({{p.sc}}); cursor: pointer; transition: transform 320ms cubic-bezier(.2,.8,.2,1), background 220ms ease, color 220ms ease">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 25px; line-height: 32px; font-weight: 600">{{p.label}}</span>
+</span>
+<span style="font-size: 22px; font-weight: 600; color: {{p.valC}}; white-space: nowrap">{{p.value}}</span>
+</button>
+</sc-for>
+</div>
+</aside>
+
+<div class="glass" style="position: absolute; left: 50%; top: 40px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-radius: 32px; background: rgba(28,28,32,0.62); font-size: 20px; color: #D4D4D8; z-index: 40; opacity: {{hintO}}; transition: opacity 500ms ease; pointer-events: none">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h18v11H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10"></path></svg>
+<span>Cliquez dans l’écran pour lancer la lecture</span>
+</div>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div class="glass" style="position: absolute; left: 50%; top: 60px; transform: translate(-50%,0); padding: 18px 32px; border-radius: 40px; background: rgba(28,28,32,0.8); font-size: 24px; font-weight: 500; white-space: nowrap; z-index: 41; animation: s1-toast 2.2s ease forwards">{{toast}}</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  data() {
+    if (!this._d) this._d = {"logo": "/_blob/c0c4d329bcc8e3bfa72a0cf589d1a7aa", "lw": 320, "lh": 40, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "showTitle": "Les Anneaux de pouvoir", "season": 3, "episodes": [{"n": 1, "title": "Marnûkh", "overview": "La guerre entre les Elfes et Sauron fait rage. Galadriel se souvient d'un amour perdu. Durin célèbre le retour de son frère... et d'un hôte inattendu.", "runtime": 74, "still": "/_blob/e34cdf7728d87247ecc81bf6b1df85b6", "frame": "/_blob/42b32e146e1e04ca8fa7960ff731dfae"}, {"n": 2, "title": "Le Cadeau des Hommes", "overview": "C'est le chaos à Númenor. Theo entrevoit une issue. Les nains cherchent une solution. Face au plan de Sauron, les Elfes se lancent dans une mission.", "runtime": 69, "still": "/_blob/b3f3112b88932531d16cdc4fa2a793d6", "frame": "/_blob/dbd0cf4a455d7251f4c763aefc6302a4"}, {"n": 3, "title": "Le Feu secret", "overview": "Gandalf tente de préserver Rhûn de la guerre. Elendil chasse un espion. Mamûkh guide ses alliés à Gundabad, tandis que Sauron doute des Orques.", "runtime": 59, "still": "/_blob/c09770f46e6b06691af52411550864b7", "frame": "/_blob/059337b30439fc67794c8c689c2ef98e"}, {"n": 4, "title": "Gundabad", "overview": "Sans remplir ses promesses, Gundabad a plus à offrir que nos héros espéraient. Elrond confie une mission à Gil-galad. Durin défend son trône.", "runtime": 58, "still": "/_blob/b68c8cddb23e46df62e16cd6adb836e9", "frame": "/_blob/fdcbd935bdca3b9544109892ff56a9a1"}, {"n": 5, "title": "La Dame de la Lórien", "overview": "Galadriel retrouve un amour perdu, et Sauron retrouve Galadriel. Elrond et Gil-galad atteignent Númenor. Gandalf se perd dans sa quête de paix.", "runtime": 55, "still": "/_blob/68a550f88b5bc3a2187e8f8d030e6d92", "frame": "/_blob/18bc9acf1da31c75faf6e938e85873e8"}, {"n": 6, "title": "Valinor", "overview": "Galadriel reçoit une aide inattendue. Sauron profite de son avantage. Les tensions à Númenor ont une issue surprenante. Thráin se perd dans sa quête.", "runtime": 65, "still": "/_blob/4d861795a9a395584e271d9368947eae", "frame": "/_blob/d4210bb8942b204b358cffbe6308089c"}, {"n": 7, "title": "Orodruin", "overview": "Sauron cherche à achever l'anneau unique.", "runtime": 68, "still": "/_blob/dd6d54c5067c4820e7e790d2ad80824d", "frame": "/_blob/9db4281190f3cf9081a02660f0af2108"}, {"n": 8, "title": "La Ruine des Hommes", "overview": "Sauron est à deux doigts de vaincre. Les forces du bien et du mal s'affrontent pour sceller le destin de Terre du Milieu.", "runtime": 71, "still": "/_blob/c8d4f37fdcbaae6e9cae784e102b0465", "frame": "/_blob/f0e77efe03d333a8376093900b1f45a8"}], "startEp": 1, "audio": [{"label": "Français", "sub": "Dolby Digital Plus 5.1 · VF"}, {"label": "Anglais", "sub": "Dolby Digital Plus 5.1 · VO"}], "subs": [{"label": "Désactivés", "sub": ""}, {"label": "Français", "sub": "Complets"}, {"label": "Français", "sub": "Sourds et malentendants"}, {"label": "Anglais", "sub": "Complets"}], "subLines": ["", "Nous partirons à l’aube, avec ou sans eux.", "[Le vent se lève] Nous partirons à l’aube, avec ou sans eux.", "We leave at dawn, with or without them."], "version": "4K HDR · MULTI", "source": "Abonnement principal", "scene": "play", "startT": 1692, "clockBase": 78420};
+    return this._d;
+  }
+  speeds() { return [1, 1.25, 1.5, 0.75]; }
+  speedLabels() { return ['1×', '1,25×', '1,5×', '0,75×']; }
+  formats() { return ['Original', 'Remplir l’écran', 'Étirer']; }
+  formatTransforms() { return ['scale(1)', 'scale(1.16)', 'scale(1.14, 1)']; }
+  ctrlDefs() {
+    return [
+      { kind: 'play' }, { kind: 'back', label: 'Reculer de 10 s' }, { kind: 'fwd', label: 'Avancer de 10 s' },
+      { kind: 'eps', label: 'Épisodes' }, { kind: 'audio', label: 'Audio et sous-titres' },
+      { kind: 'next', label: 'Épisode suivant' }, { kind: 'more', label: 'Options de lecture' }
+    ];
+  }
+  st() {
+    const s = this.state || {};
+    const D = this.data();
+    return {
+      ep: s.ep == null ? D.startEp : s.ep,
+      t: s.t == null ? D.startT : s.t,
+      playing: s.playing == null ? true : s.playing,
+      idle: s.idle || 0,
+      zone: s.zone || 'bar',
+      ctrl: s.ctrl || 0,
+      panel: s.panel || '',
+      aCol: s.aCol || 0,
+      aCur: s.aCur || [0, 0],
+      audio: s.audio || 0,
+      sub: s.sub || 0,
+      syncV: s.syncV || 0,
+      syncPrev: s.syncPrev || 0,
+      syncF: s.syncF || 0,
+      mIdx: s.mIdx || 0,
+      eIdx: s.eIdx == null ? D.startEp : s.eIdx,
+      fmt: s.fmt || 0,
+      speed: s.speed || 0,
+      tech: !!s.tech,
+      postDismissed: !!s.postDismissed,
+      pIdx: s.pIdx || 0,
+      count: s.count == null ? 10 : s.count,
+      seekFlash: s.seekFlash || 0,
+      seekDelta: s.seekDelta || '',
+      ticks: s.ticks || 0,
+      epAnim: s.epAnim || 0,
+      started: !!s.started,
+      focused: !!s.focused,
+      toast: s.toast || ''
+    };
+  }
+  componentDidMount() { this._iv = setInterval(() => this.tick(), 1000); }
+  componentWillUnmount() { clearInterval(this._iv); clearTimeout(this._tt); }
+  fmt(sec) {
+    const v = Math.max(0, Math.floor(sec));
+    const h = Math.floor(v / 3600);
+    const m = Math.floor((v % 3600) / 60);
+    const x = v % 60;
+    const p = (n) => (n < 10 ? '0' : '') + n;
+    return h ? h + ':' + p(m) + ':' + p(x) : m + ':' + p(x);
+  }
+  clockFmt(sec) {
+    const v = Math.floor(sec) % 86400;
+    const p = (n) => (n < 10 ? '0' : '') + n;
+    return p(Math.floor(v / 3600)) + ':' + p(Math.floor((v % 3600) / 60));
+  }
+  dur(s) { return this.data().episodes[s.ep].runtime * 60; }
+  postVisible(s) {
+    const D = this.data();
+    return !s.postDismissed && !!D.episodes[s.ep + 1] && s.t >= this.dur(s) - 100;
+  }
+  osdVisible(s) {
+    return !this.postVisible(s) && (!s.started || !s.playing || s.panel !== '' || s.idle < 5);
+  }
+  showToast(text) {
+    clearTimeout(this._tt);
+    this.setState({ toast: text });
+    this._tt = setTimeout(() => this.setState({ toast: '' }), 2200);
+  }
+  tick() {
+    const s = this.st();
+    if (!s.started) return;
+    const next = { ticks: s.ticks + 1, idle: s.idle + 1 };
+    if (s.seekFlash > 0) next.seekFlash = s.seekFlash - 1;
+    if (s.playing) {
+      const d = this.dur(s);
+      next.t = Math.min(d, s.t + this.speeds()[s.speed]);
+      if (next.t >= d) { this.goTo(s.ep + 1, 'auto'); return; }
+      if (this.postVisible(s)) {
+        if (s.count <= 1) { this.goTo(s.ep + 1, 'auto'); return; }
+        next.count = s.count - 1;
+      }
+    }
+    this.setState(next);
+  }
+  goTo(i, why) {
+    const D = this.data();
+    const s = this.st();
+    const E = D.episodes[i];
+    if (!E) {
+      this.setState({ postDismissed: true, playing: false, idle: 0 });
+      this.showToast('Dernier épisode disponible de la saison');
+      return;
+    }
+    this.setState({
+      ep: i, t: 0, playing: true, idle: 0, zone: 'bar', panel: '', postDismissed: false,
+      count: 10, pIdx: 0, eIdx: i, seekFlash: 0, epAnim: s.epAnim + 1, started: true
+    });
+    this.showToast((why === 'auto' ? 'Épisode suivant · ' : 'Lecture · ') + 'S' + D.season + ' · É' + E.n + ' · ' + E.title);
+  }
+  seekBy(sec, delta) {
+    const s = this.st();
+    const t = Math.max(0, Math.min(this.dur(s) - 1, s.t + sec));
+    this.setState({ t, seekFlash: 2, seekDelta: delta, idle: 0, started: true });
+  }
+  seek(dir) {
+    const now = Date.now();
+    const same = this._sd === dir && now - (this._st || 0) < 900;
+    this._sn = same ? (this._sn || 0) + 1 : 0;
+    this._sd = dir;
+    this._st = now;
+    const steps = [10, 10, 10, 30, 30, 60, 60, 120, 120, 300];
+    const step = steps[Math.min(this._sn, steps.length - 1)];
+    const label = step >= 60 ? (step / 60) + ' min' : step + ' s';
+    this.seekBy(dir * step, (dir > 0 ? '+' : '−') + label);
+  }
+  activateCtrl(i) {
+    const s = this.st();
+    const kind = this.ctrlDefs()[i].kind;
+    const base = { idle: 0, started: true };
+    if (kind === 'play') this.setState(Object.assign(base, { playing: !s.playing }));
+    else if (kind === 'back') this.seekBy(-10, '−10 s');
+    else if (kind === 'fwd') this.seekBy(10, '+10 s');
+    else if (kind === 'eps') this.setState(Object.assign(base, { panel: 'eps', eIdx: s.ep }));
+    else if (kind === 'audio') this.setState(Object.assign(base, { panel: 'audio', aCol: 0, aCur: [s.audio, s.sub] }));
+    else if (kind === 'next') this.goTo(s.ep + 1, 'manual');
+    else this.setState(Object.assign(base, { panel: 'more', mIdx: 0 }));
+  }
+  syncMax() { return 300; }
+  syncFmt(v) {
+    if (!v) return 'Synchronisés';
+    return 'Affichés ' + (Math.abs(v) / 10).toFixed(1).replace('.', ',') + ' s ' + (v > 0 ? 'plus tard' : 'plus tôt');
+  }
+  syncPos(v) { return (v < 0 ? -1 : 1) * Math.sqrt(Math.abs(v) / this.syncMax()); }
+  openSync() {
+    const s = this.st();
+    this.setState({ panel: 'sync', syncPrev: s.syncV, syncF: 0, playing: true, idle: 0, started: true });
+  }
+  syncStep(dir) {
+    const now = Date.now();
+    const same = this._yd === dir && now - (this._yt || 0) < 350;
+    this._yn = same ? (this._yn || 0) + 1 : 0;
+    this._yd = dir;
+    this._yt = now;
+    const step = this._yn >= 12 ? 5 : 1;
+    const v = Math.max(-this.syncMax(), Math.min(this.syncMax(), this.st().syncV + dir * step));
+    this.setState({ syncV: v, syncF: 0, idle: 0 });
+  }
+  closeSync(keep) {
+    const s = this.st();
+    if (!keep) {
+      this.setState({ syncV: s.syncPrev, panel: 'audio', aCol: 1, aCur: [s.audio, this.data().subs.length], idle: 0 });
+      return;
+    }
+    this.setState({ panel: '', zone: 'bar', idle: 0 });
+    this.showToast(s.syncV ? 'Sous-titres ' + this.syncFmt(s.syncV).toLowerCase() + ' · retenu pour la série' : 'Sous-titres synchronisés');
+  }
+  activateSync(i) {
+    if (i === 0) this.closeSync(true);
+    else if (i === 1) { this.seekBy(-5, '−5 s'); this.setState({ syncF: 1 }); }
+    else this.setState({ syncV: 0, syncF: 2, idle: 0 });
+  }
+  activateMore(i) {
+    const s = this.st();
+    const base = { idle: 0, mIdx: i };
+    if (i === 0) this.setState(Object.assign(base, { fmt: (s.fmt + 1) % this.formats().length }));
+    else if (i === 1) this.setState(Object.assign(base, { speed: (s.speed + 1) % this.speeds().length }));
+    else this.setState(Object.assign(base, { tech: !s.tech }));
+  }
+  chooseAudio(col, i) {
+    const D = this.data();
+    const aCur = this.st().aCur.slice();
+    aCur[col] = i;
+    if (col === 0) {
+      this.setState({ audio: i, aCol: 0, aCur, idle: 0 });
+      this.showToast('Audio · ' + D.audio[i].label);
+    } else {
+      this.setState({ sub: i, aCol: 1, aCur, idle: 0 });
+      const S = D.subs[i];
+      this.showToast(i === 0 ? 'Sous-titres désactivés' : 'Sous-titres · ' + S.label + (S.sub ? ' (' + S.sub.toLowerCase() + ')' : ''));
+    }
+  }
+  activatePost(i) {
+    if (i === 0) this.goTo(this.st().ep + 1, 'manual');
+    else this.setState({ postDismissed: true, idle: 5, started: true });
+  }
+  pickCtrl(i) {
+    const s = this.st();
+    if (s.panel) { this.setState({ panel: '' }); return; }
+    if (this.osdVisible(s) && s.zone === 'ctrl' && s.ctrl === i) { this.activateCtrl(i); return; }
+    this.setState({ zone: 'ctrl', ctrl: i, idle: 0, started: true });
+  }
+  onKey(e) {
+    const k = e.key;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape', 'Backspace', ' '].indexOf(k) < 0) return;
+    e.preventDefault();
+    const D = this.data();
+    const s = this.st();
+    const ok = k === 'Enter' || k === ' ';
+    const back = k === 'Escape' || k === 'Backspace';
+    const base = { started: true, idle: 0 };
+    if (s.panel === 'sync') {
+      if (back) this.closeSync(false);
+      else if (s.syncF === 0) {
+        if (k === 'ArrowLeft') this.syncStep(-1);
+        else if (k === 'ArrowRight') this.syncStep(1);
+        else if (k === 'ArrowDown') this.setState(Object.assign(base, { syncF: 1 }));
+        else if (ok) this.closeSync(true);
+      } else {
+        if (k === 'ArrowUp') this.setState(Object.assign(base, { syncF: 0 }));
+        else if (k === 'ArrowLeft') this.setState(Object.assign(base, { syncF: 1 }));
+        else if (k === 'ArrowRight') this.setState(Object.assign(base, { syncF: 2 }));
+        else if (ok) this.activateSync(s.syncF);
+      }
+      return;
+    }
+    if (s.panel === 'audio') {
+      const lens = [D.audio.length, D.subs.length + (s.sub ? 1 : 0)];
+      const aCur = s.aCur.slice();
+      if (k === 'ArrowUp') aCur[s.aCol] = Math.max(0, aCur[s.aCol] - 1);
+      else if (k === 'ArrowDown') aCur[s.aCol] = Math.min(lens[s.aCol] - 1, aCur[s.aCol] + 1);
+      else if (k === 'ArrowLeft') { if (s.aCol === 0) { this.setState(Object.assign(base, { panel: '' })); return; } this.setState(Object.assign(base, { aCol: 0 })); return; }
+      else if (k === 'ArrowRight') { this.setState(Object.assign(base, { aCol: 1 })); return; }
+      else if (ok) { if (s.aCol === 1 && aCur[1] === D.subs.length) this.openSync(); else this.chooseAudio(s.aCol, aCur[s.aCol]); return; }
+      else if (back) { this.setState(Object.assign(base, { panel: '' })); return; }
+      this.setState(Object.assign(base, { aCur }));
+      return;
+    }
+    if (s.panel === 'more') {
+      if (k === 'ArrowUp') this.setState(Object.assign(base, { mIdx: Math.max(0, s.mIdx - 1) }));
+      else if (k === 'ArrowDown') this.setState(Object.assign(base, { mIdx: Math.min(2, s.mIdx + 1) }));
+      else if (ok) this.activateMore(s.mIdx);
+      else if (back || k === 'ArrowLeft') this.setState(Object.assign(base, { panel: '' }));
+      return;
+    }
+    if (s.panel === 'eps') {
+      const n = D.episodes.length;
+      if (k === 'ArrowLeft') this.setState(Object.assign(base, { eIdx: Math.max(0, s.eIdx - 1) }));
+      else if (k === 'ArrowRight') this.setState(Object.assign(base, { eIdx: Math.min(n - 1, s.eIdx + 1) }));
+      else if (ok) { if (s.eIdx === s.ep) this.setState(Object.assign(base, { panel: '' })); else this.goTo(s.eIdx, 'manual'); }
+      else if (back || k === 'ArrowUp') this.setState(Object.assign(base, { panel: '' }));
+      return;
+    }
+    if (this.postVisible(s)) {
+      if (k === 'ArrowUp') this.setState({ pIdx: 0, started: true });
+      else if (k === 'ArrowDown') this.setState({ pIdx: 1, started: true });
+      else if (ok) this.activatePost(s.pIdx);
+      else if (back) this.activatePost(1);
+      return;
+    }
+    if (!this.osdVisible(s)) {
+      if (ok) this.setState(Object.assign(base, { playing: !s.playing }));
+      else if (back) this.showToast('Retour à la fiche');
+      else this.setState(Object.assign(base, { zone: 'bar' }));
+      return;
+    }
+    if (s.zone === 'bar') {
+      if (k === 'ArrowLeft' || k === 'ArrowRight') this.seek(k === 'ArrowRight' ? 1 : -1);
+      else if (k === 'ArrowDown') this.setState(Object.assign(base, { zone: 'ctrl' }));
+      else if (ok) this.setState(Object.assign(base, { playing: !s.playing }));
+      else if (back) { if (s.playing) this.setState({ idle: 99, started: true }); else this.showToast('Retour à la fiche'); }
+      else this.setState(base);
+      return;
+    }
+    const n = this.ctrlDefs().length;
+    if (k === 'ArrowLeft') this.setState(Object.assign(base, { ctrl: Math.max(0, s.ctrl - 1) }));
+    else if (k === 'ArrowRight') this.setState(Object.assign(base, { ctrl: Math.min(n - 1, s.ctrl + 1) }));
+    else if (k === 'ArrowUp') this.setState(Object.assign(base, { zone: 'bar' }));
+    else if (ok) this.activateCtrl(s.ctrl);
+    else if (back) this.setState(Object.assign(base, { zone: 'bar', idle: s.playing ? 99 : 0 }));
+    else this.setState(base);
+  }
+  renderVals() {
+    const D = this.data();
+    const s = this.st();
+    const E = D.episodes[s.ep];
+    const N = D.episodes[s.ep + 1] || null;
+    const d = E.runtime * 60;
+    const post = this.postVisible(s);
+    const osd = this.osdVisible(s);
+    const bottom = osd && s.panel !== 'eps' && s.panel !== 'sync';
+    const live = osd && !s.panel;
+    const pct = (Math.min(1, s.t / d) * 100).toFixed(2) + '%';
+    const buf = (Math.min(1, (s.t + 95) / d) * 100).toFixed(2) + '%';
+    const clock = D.clockBase + s.ticks;
+    const spd = this.speeds()[s.speed];
+    const ctrl = (c, i) => {
+      const f = live && s.zone === 'ctrl' && s.ctrl === i;
+      const label = c.kind === 'play' ? (s.playing ? 'Pause' : 'Lecture') : c.label;
+      return {
+        label,
+        isPlay: c.kind === 'play' && !s.playing,
+        isPause: c.kind === 'play' && s.playing,
+        isBack: c.kind === 'back',
+        isFwd: c.kind === 'fwd',
+        isEps: c.kind === 'eps',
+        isAudio: c.kind === 'audio',
+        isNext: c.kind === 'next',
+        isMore: c.kind === 'more',
+        bg: f ? '#F5F5F7' : 'rgba(255,255,255,0.1)',
+        fg: f ? '#0B0B0E' : '#F5F5F7',
+        sh: f ? '0 16px 36px rgba(0,0,0,0.5)' : 'inset 0 0 0 1px rgba(255,255,255,0.16)',
+        sc: f ? 1.08 : 1,
+        lw: f ? 320 : 0,
+        lm: f ? 12 : 0,
+        lo: f ? 1 : 0,
+        pr: f ? 26 : 17,
+        pick: () => this.pickCtrl(i)
+      };
+    };
+    const defs = this.ctrlDefs();
+    const ctrls = defs.map(ctrl);
+    const pickItem = (col, i) => () => {
+      const c = this.st();
+      if (c.aCol === col && c.aCur[col] === i) this.chooseAudio(col, i);
+      else { const aCur = c.aCur.slice(); aCur[col] = i; this.setState({ aCol: col, aCur, idle: 0 }); }
+    };
+    const item = (it, col, i, sel) => {
+      const f = s.panel === 'audio' && s.aCol === col && s.aCur[col] === i;
+      return {
+        label: it.label,
+        sub: it.sub || '',
+        hasSub: !!it.sub,
+        checked: sel === i,
+        bg: f ? '#F5F5F7' : 'rgba(255,255,255,0.06)',
+        fg: f ? '#0B0B0E' : '#F5F5F7',
+        subC: f ? 'rgba(11,11,14,0.6)' : 'rgba(245,245,247,0.55)',
+        checkC: f ? '#9A7433' : '#E3C07E',
+        sc: f ? 1.02 : 1,
+        pick: pickItem(col, i)
+      };
+    };
+    const moreDefs = [
+      { label: 'Format d’image', sub: '', value: this.formats()[s.fmt] },
+      { label: 'Vitesse de lecture', sub: '', value: this.speedLabels()[s.speed] },
+      { label: 'Informations techniques', sub: '', value: s.tech ? 'Affichées' : 'Masquées' }
+    ];
+    const moreItems = moreDefs.map((m, i) => {
+      const f = s.panel === 'more' && s.mIdx === i;
+      return Object.assign({}, m, {
+        bg: f ? '#F5F5F7' : 'rgba(255,255,255,0.06)',
+        fg: f ? '#0B0B0E' : '#F5F5F7',
+        subC: f ? 'rgba(11,11,14,0.6)' : 'rgba(245,245,247,0.55)',
+        valC: f ? '#8A6628' : '#E3C07E',
+        sc: f ? 1.02 : 1,
+        pick: () => { const c = this.st(); if (c.mIdx === i) this.activateMore(i); else this.setState({ mIdx: i, idle: 0 }); }
+      });
+    });
+    const epCards = D.episodes.map((x, i) => {
+      const f = s.panel === 'eps' && s.eIdx === i;
+      const state = i < s.ep ? 'Vu' : i === s.ep ? 'En cours' : x.runtime + ' min';
+      return {
+        aria: 'Épisode ' + x.n + ' · ' + x.title,
+        title: x.title,
+        still: x.still,
+        label: 'Épisode ' + x.n + ' · ' + state,
+        hasBar: i <= s.ep,
+        pct: i < s.ep ? '100%' : pct,
+        tf: f ? 'translateY(-8px) scale(1.06)' : 'translateY(0px) scale(1)',
+        sh: f ? '0 30px 60px rgba(0,0,0,0.62)' : '0 10px 26px rgba(0,0,0,0.35)',
+        imgF: f ? 'brightness(1.04)' : 'brightness(0.7)',
+        glare: f ? 's1-glare 1.5s cubic-bezier(.2,.7,.2,1) 160ms both' : 'none',
+        edge: f ? 0.22 : 0.06,
+        labelC: f ? '#E3C07E' : 'rgba(245,245,247,0.5)',
+        titleC: f ? '#F5F5F7' : 'rgba(245,245,247,0.75)',
+        pick: () => { const c = this.st(); if (c.eIdx === i) { if (i === c.ep) this.setState({ panel: '' }); else this.goTo(i, 'manual'); } else this.setState({ eIdx: i, idle: 0 }); }
+      };
+    });
+    const rate = 16.2 + ((s.ticks * 7) % 23) / 10;
+    const tech = [
+      { k: 'Version', v: D.version },
+      { k: 'Vidéo', v: 'HEVC Main 10 · 3840×2160 · HDR10 · 23,976 i/s' },
+      { k: 'Audio', v: 'E-AC-3 5.1 · 640 kb/s · ' + D.audio[s.audio].label },
+      { k: 'Débit', v: rate.toFixed(1).replace('.', ',') + ' Mb/s' },
+      { k: 'Mémoire tampon', v: (11 + (s.ticks % 5) * 0.4).toFixed(1).replace('.', ',') + ' s' },
+      { k: 'Décodage', v: 'Matériel · 0 image perdue' },
+      { k: 'Source', v: D.source }
+    ];
+    const postBtn = (i) => {
+      const f = post && s.pIdx === i;
+      return i === 0
+        ? {
+          bg: f ? 'linear-gradient(180deg, #F5DDAB 0%, #E7C687 100%)' : 'linear-gradient(180deg, #E8C98C 0%, #DBB572 100%)',
+          sh: f ? 'inset 0 1px 0 rgba(255,255,255,0.6), 0 22px 48px rgba(227,192,126,0.3), 0 10px 22px rgba(0,0,0,0.45)' : 'inset 0 1px 0 rgba(255,255,255,0.42), 0 10px 26px rgba(0,0,0,0.4)',
+          sc: f ? 1.04 : 1,
+          pick: () => { const c = this.st(); if (c.pIdx === 0) this.activatePost(0); else this.setState({ pIdx: 0, started: true }); }
+        }
+        : {
+          bg: f ? '#F5F5F7' : 'rgba(255,255,255,0.1)',
+          fg: f ? '#0B0B0E' : '#F5F5F7',
+          sh: f ? '0 16px 36px rgba(0,0,0,0.5)' : 'inset 0 0 0 1px rgba(255,255,255,0.16)',
+          sc: f ? 1.04 : 1,
+          pick: () => { const c = this.st(); if (c.pIdx === 1) this.activatePost(1); else this.setState({ pIdx: 1, started: true }); }
+        };
+    };
+    const sync = s.panel === 'sync';
+    const sbtn = (i) => {
+      const f = sync && s.syncF === i;
+      return {
+        bg: f ? '#F5F5F7' : 'rgba(255,255,255,0.1)',
+        fg: f ? '#0B0B0E' : '#F5F5F7',
+        sh: f ? '0 16px 36px rgba(0,0,0,0.5)' : 'inset 0 0 0 1px rgba(255,255,255,0.16)',
+        sc: f ? 1.06 : 1,
+        o: 1,
+        pick: () => { const c = this.st(); if (c.syncF === i) this.activateSync(i); else this.setState({ syncF: i, idle: 0 }); }
+      };
+    };
+    const subLine = D.subLines[s.sub] || '';
+    return {
+      onKey: (e) => this.onKey(e),
+      onFocus: () => {
+        const c = this.st();
+        if (!c.started && !this.postVisible(c)) this.showToast('Reprise à ' + this.fmt(c.t));
+        if (!c.focused || !c.started) this.setState({ focused: true, started: true, idle: 0 });
+      },
+      onBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) this.setState({ focused: false }); },
+      wake: () => {
+        const c = this.st();
+        if (c.panel === 'sync') this.closeSync(true);
+        else if (c.panel) this.setState({ panel: '' });
+        else this.setState({ idle: 0, started: true });
+      },
+      frame: E.frame,
+      frameAnim: (s.epAnim % 2 ? 's1-inB' : 's1-inA') + ' 900ms ease both, s1-kb 30s ease-in-out infinite alternate',
+      playState: s.playing ? 'running' : 'paused',
+      fmtT: this.formatTransforms()[s.fmt],
+      vidT: post ? 'translate(96px, 120px) scale(0.6)' : 'translate(0px, 0px) scale(1)',
+      vidR: post ? 26 : 0,
+      vidSh: post ? '0 40px 100px rgba(0,0,0,0.7)' : 'none',
+      vidDim: !s.playing && !post ? 0.32 : 0,
+      ambientO: post ? 1 : 0,
+      nextStill: N ? N.still : E.still,
+      logo: D.logo,
+      lw: D.lw,
+      lh: D.lh,
+      lf: D.lf,
+      showTitle: D.showTitle,
+      epLine: 'S' + D.season + ' · É' + E.n + ' · ' + E.title,
+      epShort: 'S' + D.season + ' · É' + E.n + ' · ' + E.title,
+      clock: this.clockFmt(clock),
+      endsAt: 'Fin à ' + this.clockFmt(clock + (d - s.t) / spd),
+      osdO: osd && s.panel !== 'sync' ? 1 : 0,
+      bottomO: bottom ? 1 : 0,
+      bottomPe: bottom ? 'auto' : 'none',
+      techO: s.tech && !post ? 1 : 0,
+      techY: s.tech && !post ? 0 : -10,
+      techHidden: s.tech && !post ? 'false' : 'true',
+      tech,
+      seekClick: (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        const c = this.st();
+        const t = Math.round(ratio * (this.dur(c) - 1));
+        const delta = t - c.t;
+        this.setState({ t, zone: 'bar', idle: 0, started: true, seekFlash: 2, seekDelta: (delta >= 0 ? '+' : '−') + this.fmt(Math.abs(delta)) });
+      },
+      barH: live && s.zone === 'bar' ? 10 : 6,
+      knobS: live && s.zone === 'bar' ? 1 : 0,
+      pct,
+      barTr: s.seekFlash > 0 ? '220ms ease-out' : '1000ms linear',
+      bufPct: buf,
+      bubO: s.seekFlash > 0 ? 1 : 0,
+      bubY: s.seekFlash > 0 ? 0 : 8,
+      seekDelta: s.seekDelta,
+      elapsed: this.fmt(s.t),
+      remaining: '−' + this.fmt(d - s.t),
+      ctrlL: ctrls.slice(0, 3),
+      ctrlR: ctrls.slice(3),
+      subText: subLine,
+      subO: subLine && !post ? 1 : 0,
+      subB: s.panel === 'sync' ? 404 : (bottom ? 236 : 96),
+      postO: post ? 1 : 0,
+      postX: post ? 0 : 60,
+      postPe: post ? 'auto' : 'none',
+      nextMeta: N ? 'S' + D.season + ' · É' + N.n + ' · ' + N.runtime + ' min' : '',
+      nextTitle: N ? N.title : '',
+      nextOverview: N ? N.overview : '',
+      countPct: post ? ((10 - s.count) / 10 * 100) + '%' : '0%',
+      countLabel: s.started ? s.count + ' s' : '10 s',
+      post0: postBtn(0),
+      post1: postBtn(1),
+      epsHidden: s.panel === 'eps' ? 'false' : 'true',
+      drawerY: s.panel === 'eps' ? 0 : 540,
+      drawerPe: s.panel === 'eps' ? 'auto' : 'none',
+      drawerX: -Math.max(0, s.eIdx - 2) * 408,
+      seasonLabel: 'Saison ' + D.season,
+      seasonInfo: D.episodes.length + ' épisodes',
+      epCards,
+      closePanel: () => this.setState({ panel: '' }),
+      scrimO: s.panel === 'audio' || s.panel === 'more' ? 1 : 0,
+      scrimPe: s.panel === 'audio' || s.panel === 'more' ? 'auto' : 'none',
+      audioX: s.panel === 'audio' ? 0 : 1060,
+      audioHidden: s.panel === 'audio' ? 'false' : 'true',
+      audioItems: D.audio.map((it, i) => item(it, 0, i, s.audio)),
+      subItems: D.subs.map((it, i) => item(it, 1, i, s.sub)),
+      hasSync: s.sub > 0,
+      syncItem: (() => {
+        const f = s.panel === 'audio' && s.aCol === 1 && s.aCur[1] === D.subs.length;
+        return {
+          sub: this.syncFmt(s.syncV),
+          bg: f ? '#F5F5F7' : 'rgba(255,255,255,0.06)',
+          fg: f ? '#0B0B0E' : '#F5F5F7',
+          subC: f ? 'rgba(11,11,14,0.6)' : (s.syncV ? '#E3C07E' : 'rgba(245,245,247,0.55)'),
+          sc: f ? 1.02 : 1,
+          pick: () => { const c = this.st(); if (c.aCol === 1 && c.aCur[1] === D.subs.length) this.openSync(); else this.setState({ aCol: 1, aCur: [c.aCur[0], D.subs.length], idle: 0 }); }
+        };
+      })(),
+      syncHidden: sync ? 'false' : 'true',
+      syncO: sync ? 1 : 0,
+      syncY: sync ? 0 : 60,
+      syncPe: sync ? 'auto' : 'none',
+      syncKnobX: Math.round(550 + this.syncPos(s.syncV) * 550),
+      syncFillL: Math.round(550 + Math.min(0, this.syncPos(s.syncV)) * 550),
+      syncFillW: Math.round(Math.abs(this.syncPos(s.syncV)) * 550),
+      syncBarH: sync && s.syncF === 0 ? 8 : 5,
+      syncKnobS: sync && s.syncF === 0 ? 1.15 : 0.85,
+      syncKnobSh: sync && s.syncF === 0 ? '0 0 0 6px rgba(245,245,247,0.18), 0 6px 18px rgba(0,0,0,0.55)' : '0 4px 12px rgba(0,0,0,0.5)',
+      syncArrO: sync && s.syncF === 0 ? 1 : 0.4,
+      syncLC: s.syncV < 0 ? '#F5F5F7' : (s.syncV > 0 ? 'rgba(245,245,247,0.42)' : 'rgba(245,245,247,0.7)'),
+      syncRC: s.syncV > 0 ? '#F5F5F7' : (s.syncV < 0 ? 'rgba(245,245,247,0.42)' : 'rgba(245,245,247,0.7)'),
+      syncText: this.syncFmt(s.syncV),
+      syncTC: s.syncV ? '#E3C07E' : '#F5F5F7',
+      syncClick: (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const p = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+        this.setState({ syncV: (p < 0 ? -1 : 1) * Math.round(p * p * this.syncMax()), syncF: 0, idle: 0 });
+      },
+      sb0: sbtn(1),
+      sb1: Object.assign(sbtn(2), { o: s.syncV ? 1 : 0.45 }),
+      moreX: s.panel === 'more' ? 0 : 820,
+      moreHidden: s.panel === 'more' ? 'false' : 'true',
+      moreItems,
+      hintO: s.started ? 0 : 1,
+      hasToast: !!s.toast,
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

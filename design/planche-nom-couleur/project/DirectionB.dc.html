@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil — Direction B, Salle de projection</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050507}
+a{color:#B4B4BB}a:hover{color:#F5F5F7}
+.s1 *{box-sizing:border-box}
+.s1 button{font-family:inherit}
+.s1 button:focus,.s1:focus{outline:none}
+.s1 .clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.s1 .glass{-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}
+@keyframes s1-kb{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.06) translate3d(-1%,-0.6%,0)}}
+@keyframes s1-float{0%{transform:perspective(1000px) rotateX(1.6deg) rotateY(-2.4deg)}100%{transform:perspective(1000px) rotateX(-1.2deg) rotateY(2.4deg)}}
+@keyframes s1-glare{from{background-position:130% 0}to{background-position:-30% 0}}
+@keyframes s1-toast{0%{opacity:0;transform:translate(-50%,14px)}10%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+</style>
+</helmet>
+<div class="s1" tabIndex="0" onKeyDown="{{onKey}}" onFocus="{{onFocus}}" onBlur="{{onBlur}}" style="width: 1920px; height: 1080px; position: relative; overflow: hidden; background: #050507; font-family: Inter, system-ui, sans-serif; color: #F5F5F7">
+
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none">
+<sc-for list="{{preload}}" as="p" hint-placeholder-count="0">
+<img src="{{p.src}}" alt="" style="width: 1px; height: 1px">
+</sc-for>
+</div>
+
+<img src="{{bg0}}" alt="" style="position: absolute; left: -40px; top: -24px; width: 2000px; height: 1125px; object-fit: cover; opacity: {{bg0o}}; transition: opacity 950ms ease; animation: s1-kb 36s ease-in-out infinite alternate">
+<img src="{{bg1}}" alt="" style="position: absolute; left: -40px; top: -24px; width: 2000px; height: 1125px; object-fit: cover; opacity: {{bg1o}}; transition: opacity 950ms ease; animation: s1-kb 36s ease-in-out -18s infinite alternate">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,5,7,0.9) 0%, rgba(5,5,7,0.66) 26%, rgba(5,5,7,0.18) 52%, rgba(5,5,7,0) 66%)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(5,5,7,0.97) 0%, rgba(5,5,7,0.82) 26%, rgba(5,5,7,0.25) 48%, rgba(5,5,7,0) 60%)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,7,0.6) 0%, rgba(5,5,7,0) 18%)"></div>
+
+<div style="position: absolute; left: 120px; top: 52px; display: flex; align-items: center; gap: 14px">
+<span aria-hidden="true" style="width: 46px; height: 19px; border-radius: 4px; background: linear-gradient(180deg, #F3DCAA 0%, #D6B06C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55)"></span>
+<span style="font-family: Inter Tight, Inter, sans-serif; font-weight: 600; font-size: 26px; letter-spacing: -0.02em; color: #F5F5F7">Screen One</span>
+</div>
+
+<div aria-hidden="true" style="position: absolute; right: 120px; top: 48px; width: 52px; height: 52px; border-radius: 50%; background: #26262C; border: 2px solid rgba(245,245,247,0.16); display: flex; align-items: center; justify-content: center; color: rgba(245,245,247,0.85)">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0"></path></svg>
+</div>
+
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 30px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 500; color: rgba(245,245,247,0.62); opacity: {{menuHintO}}; transition: opacity 300ms ease">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg>
+Menu
+</div>
+
+<nav class="glass" style="position: absolute; left: 50%; top: 40px; display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 40px; background: rgba(22,22,26,0.62); opacity: {{barO}}; pointer-events: {{barPe}}; transform: translate(-50%, {{barY}}px); transition: opacity 320ms ease, transform 420ms cubic-bezier(.2,.8,.2,1); z-index: 10">
+<sc-for list="{{menu}}" as="m" hint-placeholder-count="6">
+<button type="button" aria-label="{{m.label}}" onClick="{{m.pick}}" style="display: flex; align-items: center; height: 54px; padding: 0 {{m.px}}px; border: 0; border-radius: 27px; background: {{m.bg}}; color: {{m.fg}}; font-size: 22px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background 200ms ease, color 200ms ease">
+<sc-if value="{{m.isIcon}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM20.5 20.5l-4.6-4.6"></path></svg>
+</sc-if>
+<sc-if value="{{m.isText}}" hint-placeholder-val="{{ true }}">
+<span>{{m.label}}</span>
+</sc-if>
+</button>
+</sc-for>
+</nav>
+
+<div style="position: absolute; left: 120px; top: 170px; width: 900px; display: flex; flex-direction: column; gap: 22px; opacity: {{i0.o}}; transform: translateY({{i0.y}}px); transition: {{i0.tr}}; pointer-events: none">
+<div style="height: 220px; display: flex; align-items: flex-end">
+<img src="{{i0.logo}}" alt="{{i0.title}}" style="width: {{i0.iw}}px; height: {{i0.ih}}px; object-fit: contain; object-position: left bottom; filter: {{i0.lf}}">
+</div>
+<div style="display: flex; align-items: center; gap: 14px; font-size: 23px; font-weight: 500; color: #E4E4E7">
+<sc-if value="{{i0.rated}}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; align-items: center; gap: 8px; margin-right: 8px; font-family: Inter Tight, Inter, sans-serif; font-weight: 600; font-size: 28px; line-height: 32px; letter-spacing: -0.01em; color: #F5F5F7"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#E3C07E"><path d="M12 2.6l2.83 5.94 6.52.78-4.81 4.47 1.25 6.45L12 17.07l-5.79 3.17 1.25-6.45-4.81-4.47 6.52-.78z"/></svg><span>{{i0.note}}</span></span>
+</sc-if>
+<span>{{i0.meta}}</span>
+<sc-for list="{{i0.badges}}" as="b" hint-placeholder-count="2">
+<span style="padding: 2px 10px; border: 1.5px solid rgba(245,245,247,0.45); border-radius: 6px; font-size: 17px; font-weight: 600; letter-spacing: 0.04em; color: #F5F5F7">{{b.t}}</span>
+</sc-for>
+</div>
+<p class="clamp3" style="margin: 0; max-width: 820px; font-size: 24px; line-height: 1.5; color: #D9D9DE; text-shadow: 0 2px 14px rgba(0,0,0,0.55)">{{i0.overview}}</p>
+<sc-if value="{{i0.hasProg}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 18px; font-size: 21px; font-weight: 500; color: #D4D4D8">
+<span style="width: 240px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.25)"><span style="display: block; height: 5px; border-radius: 3px; width: {{i0.pct}}; background: #E3C07E"></span></span>
+<span>{{i0.prog}}</span>
+</div>
+</sc-if>
+</div>
+
+<div style="position: absolute; left: 120px; top: 170px; width: 900px; display: flex; flex-direction: column; gap: 22px; opacity: {{i1.o}}; transform: translateY({{i1.y}}px); transition: {{i1.tr}}; pointer-events: none">
+<div style="height: 220px; display: flex; align-items: flex-end">
+<img src="{{i1.logo}}" alt="{{i1.title}}" style="width: {{i1.iw}}px; height: {{i1.ih}}px; object-fit: contain; object-position: left bottom; filter: {{i1.lf}}">
+</div>
+<div style="display: flex; align-items: center; gap: 14px; font-size: 23px; font-weight: 500; color: #E4E4E7">
+<sc-if value="{{i1.rated}}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; align-items: center; gap: 8px; margin-right: 8px; font-family: Inter Tight, Inter, sans-serif; font-weight: 600; font-size: 28px; line-height: 32px; letter-spacing: -0.01em; color: #F5F5F7"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#E3C07E"><path d="M12 2.6l2.83 5.94 6.52.78-4.81 4.47 1.25 6.45L12 17.07l-5.79 3.17 1.25-6.45-4.81-4.47 6.52-.78z"/></svg><span>{{i1.note}}</span></span>
+</sc-if>
+<span>{{i1.meta}}</span>
+<sc-for list="{{i1.badges}}" as="b" hint-placeholder-count="2">
+<span style="padding: 2px 10px; border: 1.5px solid rgba(245,245,247,0.45); border-radius: 6px; font-size: 17px; font-weight: 600; letter-spacing: 0.04em; color: #F5F5F7">{{b.t}}</span>
+</sc-for>
+</div>
+<p class="clamp3" style="margin: 0; max-width: 820px; font-size: 24px; line-height: 1.5; color: #D9D9DE; text-shadow: 0 2px 14px rgba(0,0,0,0.55)">{{i1.overview}}</p>
+<sc-if value="{{i1.hasProg}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 18px; font-size: 21px; font-weight: 500; color: #D4D4D8">
+<span style="width: 240px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.25)"><span style="display: block; height: 5px; border-radius: 3px; width: {{i1.pct}}; background: #E3C07E"></span></span>
+<span>{{i1.prog}}</span>
+</div>
+</sc-if>
+</div>
+
+<div style="position: absolute; left: 0; top: 660px; width: 1920px; transform: translateY({{rowsY}}px); transition: transform 640ms cubic-bezier(.2,.8,.2,1)">
+
+<section style="position: absolute; left: 0; top: 0; width: 1920px; padding-left: 120px; overflow-x: clip; opacity: {{r0.o}}; pointer-events: {{r0.pe}}; transition: opacity 420ms ease">
+<h2 style="font-family: Inter Tight, Inter, sans-serif; margin: 0 0 38px; font-size: 30px; font-weight: 600; letter-spacing: -0.015em">{{r0.title}}</h2>
+<div style="display: flex; gap: 28px; transform: translateX({{r0.x}}px); transition: transform 560ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{r0.items}}" as="it" hint-placeholder-count="4">
+<button type="button" aria-label="{{it.title}}" onClick="{{it.pick}}" style="position: relative; flex: 0 0 448px; height: 252px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: {{it.z}}; transform: {{it.tf}}; transition: transform 420ms cubic-bezier(.2,.8,.2,1)">
+<span style="position: absolute; inset: 0; border-radius: 14px; overflow: hidden; background: #141418; box-shadow: {{it.shadow}}; animation: {{it.float}}; transition: box-shadow 420ms ease">
+<img src="{{it.bg}}" alt="" style="position: absolute; left: 0; top: 0; width: 448px; height: 252px; object-fit: cover; filter: {{it.imgF}}; transition: filter 420ms ease">
+<span style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 55%)"></span>
+<img src="{{it.logo}}" alt="" style="position: absolute; left: 22px; bottom: {{it.logoB}}px; width: {{it.lw}}px; height: {{it.lh}}px; object-fit: contain; object-position: left bottom; filter: {{it.lf}}">
+<span style="position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,0.26) 50%, rgba(255,255,255,0) 62%); background-size: 300% 100%; background-position: 130% 0; animation: {{it.glare}}"></span>
+<span style="position: absolute; inset: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,{{it.edge}})"></span>
+</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section style="position: absolute; left: 0; top: 380px; width: 1920px; padding-left: 120px; overflow-x: clip; opacity: {{r1.o}}; pointer-events: {{r1.pe}}; transition: opacity 420ms ease">
+<h2 style="font-family: Inter Tight, Inter, sans-serif; margin: 0 0 38px; font-size: 30px; font-weight: 600; letter-spacing: -0.015em">{{r1.title}}</h2>
+<div style="display: flex; gap: 28px; transform: translateX({{r1.x}}px); transition: transform 560ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{r1.items}}" as="it" hint-placeholder-count="4">
+<button type="button" aria-label="{{it.title}}" onClick="{{it.pick}}" style="position: relative; flex: 0 0 448px; height: 252px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: {{it.z}}; transform: {{it.tf}}; transition: transform 420ms cubic-bezier(.2,.8,.2,1)">
+<span style="position: absolute; inset: 0; border-radius: 14px; overflow: hidden; background: #141418; box-shadow: {{it.shadow}}; animation: {{it.float}}; transition: box-shadow 420ms ease">
+<img src="{{it.bg}}" alt="" style="position: absolute; left: 0; top: 0; width: 448px; height: 252px; object-fit: cover; filter: {{it.imgF}}; transition: filter 420ms ease">
+<span style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0) 58%)"></span>
+<img src="{{it.logo}}" alt="" style="position: absolute; left: 22px; bottom: {{it.logoB}}px; width: {{it.lw}}px; height: {{it.lh}}px; object-fit: contain; object-position: left bottom; filter: {{it.lf}}">
+<span style="position: absolute; left: 22px; right: 22px; bottom: 18px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.28)"><span style="display: block; height: 5px; border-radius: 3px; width: {{it.pct}}; background: #E3C07E"></span></span>
+<span style="position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,0.26) 50%, rgba(255,255,255,0) 62%); background-size: 300% 100%; background-position: 130% 0; animation: {{it.glare}}"></span>
+<span style="position: absolute; inset: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,{{it.edge}})"></span>
+</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section style="position: absolute; left: 0; top: 760px; width: 1920px; padding-left: 120px; overflow-x: clip; opacity: {{r2.o}}; pointer-events: {{r2.pe}}; transition: opacity 420ms ease">
+<h2 style="font-family: Inter Tight, Inter, sans-serif; margin: 0 0 38px; font-size: 30px; font-weight: 600; letter-spacing: -0.015em">{{r2.title}}</h2>
+<div style="display: flex; gap: 28px; transform: translateX({{r2.x}}px); transition: transform 560ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{r2.items}}" as="it" hint-placeholder-count="4">
+<button type="button" aria-label="{{it.title}}" onClick="{{it.pick}}" style="position: relative; flex: 0 0 448px; height: 252px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: {{it.z}}; transform: {{it.tf}}; transition: transform 420ms cubic-bezier(.2,.8,.2,1)">
+<span style="position: absolute; inset: 0; border-radius: 14px; overflow: hidden; background: #141418; box-shadow: {{it.shadow}}; animation: {{it.float}}; transition: box-shadow 420ms ease">
+<img src="{{it.bg}}" alt="" style="position: absolute; left: 0; top: 0; width: 448px; height: 252px; object-fit: cover; filter: {{it.imgF}}; transition: filter 420ms ease">
+<span style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 55%)"></span>
+<img src="{{it.logo}}" alt="" style="position: absolute; left: 22px; bottom: {{it.logoB}}px; width: {{it.lw}}px; height: {{it.lh}}px; object-fit: contain; object-position: left bottom; filter: {{it.lf}}">
+<span style="position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,0.26) 50%, rgba(255,255,255,0) 62%); background-size: 300% 100%; background-position: 130% 0; animation: {{it.glare}}"></span>
+<span style="position: absolute; inset: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,{{it.edge}})"></span>
+</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section style="position: absolute; left: 0; top: 1140px; width: 1920px; padding-left: 120px; overflow-x: clip; opacity: {{r3.o}}; pointer-events: {{r3.pe}}; transition: opacity 420ms ease">
+<h2 style="font-family: Inter Tight, Inter, sans-serif; margin: 0 0 38px; font-size: 30px; font-weight: 600; letter-spacing: -0.015em">{{r3.title}}</h2>
+<div style="display: flex; gap: 28px; transform: translateX({{r3.x}}px); transition: transform 560ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{r3.items}}" as="it" hint-placeholder-count="4">
+<button type="button" aria-label="{{it.title}}" onClick="{{it.pick}}" style="position: relative; flex: 0 0 448px; height: 252px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: {{it.z}}; transform: {{it.tf}}; transition: transform 420ms cubic-bezier(.2,.8,.2,1)">
+<span style="position: absolute; inset: 0; border-radius: 14px; overflow: hidden; background: #141418; box-shadow: {{it.shadow}}; animation: {{it.float}}; transition: box-shadow 420ms ease">
+<img src="{{it.bg}}" alt="" style="position: absolute; left: 0; top: 0; width: 448px; height: 252px; object-fit: cover; filter: {{it.imgF}}; transition: filter 420ms ease">
+<span style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 55%)"></span>
+<img src="{{it.logo}}" alt="" style="position: absolute; left: 22px; bottom: {{it.logoB}}px; width: {{it.lw}}px; height: {{it.lh}}px; object-fit: contain; object-position: left bottom; filter: {{it.lf}}">
+<span style="position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,0.26) 50%, rgba(255,255,255,0) 62%); background-size: 300% 100%; background-position: 130% 0; animation: {{it.glare}}"></span>
+<span style="position: absolute; inset: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,{{it.edge}})"></span>
+</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+</div>
+
+<div class="glass" style="position: absolute; right: 48px; bottom: 40px; display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-radius: 32px; background: rgba(28,28,32,0.62); font-size: 20px; color: #D4D4D8; z-index: 20; opacity: {{hintO}}; transition: opacity 500ms ease; pointer-events: none">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h18v11H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10"></path></svg>
+<span>{{hint}}</span>
+</div>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div class="glass" style="position: absolute; left: 50%; bottom: 72px; transform: translate(-50%,0); padding: 18px 32px; border-radius: 40px; background: rgba(28,28,32,0.74); font-size: 24px; font-weight: 500; white-space: nowrap; z-index: 21; animation: s1-toast 1.9s ease forwards">{{toast}}</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  data() {
+    if (!this._d) this._d = {"rows": [{"title": "À la une ce soir", "items": [{"title": "Dune : Troisième partie", "bg": "/_blob/128d786b3b358445ceda0e790ed08a15", "logo": "/_blob/b11417a08f90a18a0b2d4f32c1656b29", "lw": 251, "lh": 52, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Science-fiction, Aventure · 2 h 30", "iw": 720, "ih": 148, "overview": "L'empereur Paul Atraides fait face aux retombées de son ascensions au pouvoir alors que des complots politiques et une guerre sainte à l'échelle de la galaxie mettent en danger l'avenir que lui seul peut voir.", "badges": [{"t": "4K"}, {"t": "HDR"}, {"t": "MULTI"}], "hasProg": false, "prog": "", "pct": "0%", "note": 0.0, "votes": 0}, {"title": "L'Odyssée", "bg": "/_blob/5e152dd42334c5079fab15ec9ff46adb", "logo": "/_blob/afbb2297dbd437b1a8d10ff03c9ae6fb", "lw": 300, "lh": 36, "lf": "brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Aventure, Action · 2 h 52", "iw": 720, "ih": 85, "overview": "Ulysse, roi d'Ithaque, entreprend un périple périlleux pour regagner son royaume après la guerre de Troie. Alors qu'ils traversent la Méditerranée avec ses soldats, ils se retrouvent bientôt à lutter non…", "badges": [{"t": "4K"}, {"t": "HDR"}, {"t": "VF"}], "hasProg": false, "prog": "", "pct": "0%", "note": 8.043, "votes": 5903}, {"title": "Avengers : Doomsday", "bg": "/_blob/e71a824432632157e2f4569e4e2e0d78", "logo": "/_blob/95f721cd9e383ec30aeb4b3b70673ee0", "lw": 188, "lh": 69, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Science-fiction, Action · 2 h 45", "iw": 598, "ih": 220, "overview": "Les Avengers, les Wakandais, les Quatre Fantastiques, les New Avengers et les X-Men, tous héros issus de trois univers distincts se retrouvent sur une trajectoire de collision mortelle et font face à une…", "badges": [{"t": "4K"}, {"t": "HDR"}, {"t": "VF"}], "hasProg": false, "prog": "", "pct": "0%", "note": 0.0, "votes": 0}, {"title": "Spider-Man : Brand New Day", "bg": "/_blob/e854ddd71d5ea9ad38f2e07097e88088", "logo": "/_blob/14e0996e8e882217479f1f0b43897467", "lw": 207, "lh": 63, "lf": "brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Science-fiction, Action · 2 h 30", "iw": 680, "ih": 206, "overview": "Quatre ans se sont écoulés, Peter, désormais adulte, vit seul, s'est volontairement effacé de la vie et des souvenirs de ses proches.", "badges": [{"t": "4K"}, {"t": "HDR"}, {"t": "MULTI"}], "hasProg": false, "prog": "", "pct": "0%", "note": 8.433, "votes": 7433}, {"title": "Blade Runner 2099", "bg": "/_blob/bc87df5216f46bae62aea720d6a49a61", "logo": "/_blob/6f3c2b499c95480403bf1f517327eb10", "lw": 219, "lh": 59, "lf": "brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Science-fiction, Drame · 1 saison", "iw": 720, "ih": 194, "overview": "Cora, une fugitive devenue Blade Runner, fait équipe avec Olwen, une Réplicante mourante, pour traquer un fugitif dans un Los Angeles qui a retrouvé un nouveau souffle.", "badges": [{"t": "4K"}, {"t": "HDR"}, {"t": "VF"}], "hasProg": false, "prog": "", "pct": "0%", "note": 6.233, "votes": 159}, {"title": "Hunger Games : Lever de soleil sur la moisson", "bg": "/_blob/767e77a9dc859569ae26f4344080de45", "logo": "/_blob/98c89a35dbfab9ebab7c0118cf59efe2", "lw": 189, "lh": 69, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Science-fiction, Action · 2 h 39", "iw": 603, "ih": 220, "overview": "Vingt-quatre ans avant les Jeux qui verront triompher Katniss Everdeen, Haymitch Abernathy, 16 ans, est tiré au sort pour participer aux 50ème Hunger Games, les plus cruels jamais organisés.", "badges": [{"t": "4K"}, {"t": "VF"}], "hasProg": false, "prog": "", "pct": "0%", "note": 7.62, "votes": 638}, {"title": "Le Joyau sacré", "bg": "/_blob/4812a6b56ce1f597ea51aafd9ec8acb5", "logo": "/_blob/42f6825ac815bf60bfd2f75e3a891e5b", "lw": 139, "lh": 94, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Drame, Aventure · 1 saison", "iw": 325, "ih": 220, "overview": "En 1258, alors que la défaite semble inévitable après trois décennies de guerre contre les Mongols, l'empereur de Goryeo ordonne que soit récupéré le joyau sacré d'Avalokiteshvara.", "badges": [{"t": "HD"}, {"t": "VOSTFR"}], "hasProg": false, "prog": "", "pct": "0%", "note": 6.6, "votes": 5}]}, {"title": "Reprendre la lecture", "items": [{"title": "Dexter - Résurrection", "bg": "/_blob/561c4d209decd10cb82df7b723cc6fb7", "logo": "/_blob/544f92459a9c139ed83aae9f17208aaf", "lw": 212, "lh": 61, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2025 · Crime, Drame · 2 saisons", "iw": 697, "ih": 201, "overview": "Après avoir survécu à ses blessures, Dexter se retrouve à New York. Il tente de renouer une relation avec son fils mais des meurtres rituels ensanglantent Big Apple.", "badges": [{"t": "HD"}, {"t": "VF"}], "hasProg": true, "prog": "S2 · É4 · Il reste 23 min", "pct": "62%", "note": 8.541, "votes": 810}, {"title": "Le Seigneur des anneaux : Les Anneaux de pouvoir", "bg": "/_blob/728396c4d3f5de0a2eef83e5b3e2d470", "logo": "/_blob/c0c4d329bcc8e3bfa72a0cf589d1a7aa", "lw": 300, "lh": 38, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2022 · Aventure, Science-fiction · 3 saisons", "iw": 720, "ih": 91, "overview": "Divers personnages, connus et inconnus, doivent faire face à la résurgence du mal en Terre du Milieu. Des profondeurs des Montagnes de Brume aux forêts majestueuses du Lindon, de l'île des Rois de Númenor aux…", "badges": [{"t": "4K"}, {"t": "HDR"}, {"t": "MULTI"}], "hasProg": true, "prog": "S3 · É2 · Il reste 41 min", "pct": "41%", "note": 7.222, "votes": 4205}, {"title": "Englouti", "bg": "/_blob/e954fa4ba849b9ed2a4812613e5da644", "logo": "/_blob/3dc1bf5bb852142a513aa2fc15b4d7a2", "lw": 203, "lh": 64, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Thriller · 1 h 46", "iw": 667, "ih": 210, "overview": "Au large de la côte californienne, Jay Gardiner part à la recherche de la dépouille de son père récemment disparu. Alors qu'il sonde les fonds marins, le jeune plongeur se retrouve soudainement avalé par un…", "badges": [{"t": "HD"}, {"t": "VF"}], "hasProg": true, "prog": "Il reste 38 min", "pct": "64%", "note": 7.184, "votes": 417}, {"title": "Percy Jackson et les Olympiens", "bg": "/_blob/1c8a17a10ab25890ad790e915fe1293e", "logo": "/_blob/55f419f2432f2de1f78d92be0dec4353", "lw": 172, "lh": 75, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2023 · Aventure, Science-fiction · 3 saisons", "iw": 502, "ih": 220, "overview": "À 12 ans, Percy Jackson découvre qu’il est le fils de Poséidon, le dieu des mers et des tremblements de terre. Étant un demi-dieu, il se rend à la colonie des Sang-Mêlé, où tous les demi-dieux peuvent…", "badges": [{"t": "HD"}, {"t": "VF"}], "hasProg": true, "prog": "S2 · É7 · Il reste 12 min", "pct": "80%", "note": 7.272, "votes": 899}, {"title": "Street Fighter", "bg": "/_blob/d52d8bbbeb626513ff2c4ada5655dfe7", "logo": "/_blob/54c3c94969a8942f230e47bb50066854", "lw": 158, "lh": 82, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Action, Fantastique · 2 h 00", "iw": 423, "ih": 220, "overview": "En 1993, Ryu et Ken Masters, deux Street Fighters autrefois inséparables, sont replongés dans l’arène lorsque la mystérieuse Chun-Li les recrute pour le prochain World Warrior Tournament : un affrontement…", "badges": [{"t": "HD"}, {"t": "VF"}], "hasProg": true, "prog": "Il reste 1 h 35", "pct": "21%", "note": 6.464, "votes": 603}, {"title": "The Body", "bg": "/_blob/8d9b65038e1ed1a7a90f1d5552ff960e", "logo": "/_blob/7772ad2a14441bdd88f4c60dae9c89e2", "lw": 202, "lh": 64, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Mystère, Drame · 1 saison", "iw": 661, "ih": 212, "overview": "Le soir d'Halloween, un rite d'initiation vire au cauchemar, faisant basculer une troupe de danseuses dans la culpabilité catholique, les désirs impies et les visions étranges.", "badges": [{"t": "HD"}, {"t": "VOSTFR"}], "hasProg": true, "prog": "S1 · É3 · Il reste 29 min", "pct": "45%", "note": 8.085, "votes": 207}]}, {"title": "Séries à dévorer", "items": [{"title": "Trinity", "bg": "/_blob/a2f167580071cab99e095ae8d7debf16", "logo": "/_blob/987b1f92c67e21eb19b286e9bf3784ac", "lw": 300, "lh": 25, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Politique, Drame · 1 saison", "iw": 720, "ih": 60, "overview": "Une officière de marine héroïque entame une relation avec le charismatique ministre de la Défense, avant de découvrir qu'il pourrait être au cœur d’une dangereuse conspiration.", "badges": [{"t": "HD"}, {"t": "VOSTFR"}], "hasProg": false, "prog": "", "pct": "0%", "note": 6.0, "votes": 58}, {"title": "Orgueil et Préjugés", "bg": "/_blob/d5f419d679e40b56c8c6169406548856", "logo": "/_blob/78016faf384a5e3ca59cee2a44567946", "lw": 300, "lh": 23, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Drame · 1 saison", "iw": 720, "ih": 55, "overview": "Les premières impressions hâtives laissent place à des sentiments plus profonds entre Elizabeth Bennet et M. Darcy dans cette nouvelle adaptation fidèle du roman classique.", "badges": [{"t": "HD"}, {"t": "VF"}], "hasProg": false, "prog": "", "pct": "0%", "note": 6.135, "votes": 26}, {"title": "Carl Hiaasen's Bad Monkey", "bg": "/_blob/cb901fb0635dd5c13d1273f999c7fe07", "logo": "/_blob/0349f6a1239a62ded6d0447b65ea73c7", "lw": 300, "lh": 27, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2024 · Comédie, Crime · 2 saisons", "iw": 720, "ih": 65, "overview": "Un policier devenu inspecteur de restaurants dans le sud de la Floride se retrouve entraîné dans un monde cupide et corrompu quand un touriste découvre un bras coupé en pêchant. Et oui, il y a un singe.", "badges": [{"t": "HD"}, {"t": "VF"}], "hasProg": false, "prog": "", "pct": "0%", "note": 7.179, "votes": 251}, {"title": "Le Joyau sacré", "bg": "/_blob/4812a6b56ce1f597ea51aafd9ec8acb5", "logo": "/_blob/42f6825ac815bf60bfd2f75e3a891e5b", "lw": 139, "lh": 94, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Drame, Aventure · 1 saison", "iw": 325, "ih": 220, "overview": "En 1258, alors que la défaite semble inévitable après trois décennies de guerre contre les Mongols, l'empereur de Goryeo ordonne que soit récupéré le joyau sacré d'Avalokiteshvara.", "badges": [{"t": "HD"}, {"t": "VOSTFR"}], "hasProg": false, "prog": "", "pct": "0%", "note": 6.6, "votes": 5}, {"title": "The Body", "bg": "/_blob/8d9b65038e1ed1a7a90f1d5552ff960e", "logo": "/_blob/7772ad2a14441bdd88f4c60dae9c89e2", "lw": 202, "lh": 64, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Mystère, Drame · 1 saison", "iw": 661, "ih": 212, "overview": "Le soir d'Halloween, un rite d'initiation vire au cauchemar, faisant basculer une troupe de danseuses dans la culpabilité catholique, les désirs impies et les visions étranges.", "badges": [{"t": "HD"}, {"t": "VOSTFR"}], "hasProg": false, "prog": "", "pct": "0%", "note": 8.085, "votes": 207}, {"title": "Blade Runner 2099", "bg": "/_blob/bc87df5216f46bae62aea720d6a49a61", "logo": "/_blob/6f3c2b499c95480403bf1f517327eb10", "lw": 219, "lh": 59, "lf": "brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Science-fiction, Drame · 1 saison", "iw": 720, "ih": 194, "overview": "Cora, une fugitive devenue Blade Runner, fait équipe avec Olwen, une Réplicante mourante, pour traquer un fugitif dans un Los Angeles qui a retrouvé un nouveau souffle.", "badges": [{"t": "4K"}, {"t": "HDR"}, {"t": "VF"}], "hasProg": false, "prog": "", "pct": "0%", "note": 6.233, "votes": 159}, {"title": "Le Seigneur des anneaux : Les Anneaux de pouvoir", "bg": "/_blob/728396c4d3f5de0a2eef83e5b3e2d470", "logo": "/_blob/c0c4d329bcc8e3bfa72a0cf589d1a7aa", "lw": 300, "lh": 38, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2022 · Aventure, Science-fiction · 3 saisons", "iw": 720, "ih": 91, "overview": "Divers personnages, connus et inconnus, doivent faire face à la résurgence du mal en Terre du Milieu. Des profondeurs des Montagnes de Brume aux forêts majestueuses du Lindon, de l'île des Rois de Númenor aux…", "badges": [{"t": "4K"}, {"t": "HDR"}, {"t": "MULTI"}], "hasProg": false, "prog": "", "pct": "0%", "note": 7.222, "votes": 4205}]}, {"title": "Nouveautés films", "items": [{"title": "The Gallerist", "bg": "/_blob/bb024ab4b126a6bfc000a182456e2117", "logo": "/_blob/e9b46f1a56cb1158e9923007719c7a35", "lw": 200, "lh": 65, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Comédie, Drame · 1 h 29", "iw": 657, "ih": 213, "overview": "Une galeriste désespérée est prête à tout pour relancer sa carrière, allant jusqu’à faire passer un cadavre pour une œuvre d’art contemporaine lors d’Art Basel à Miami...", "badges": [{"t": "HD"}, {"t": "VOSTFR"}], "hasProg": false, "prog": "", "pct": "0%", "note": 6.222, "votes": 72}, {"title": "L'Homme à la hotte", "bg": "/_blob/ade58fac8570673ed04cd602d38cfa86", "logo": "/_blob/2249c820f2f124c817ae95f1628bab6c", "lw": 173, "lh": 75, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Familial, Comédie · 1 h 54", "iw": 505, "ih": 220, "overview": "Quand le sac magique du Père Noël est volé par une elfe fripouille et rancunière, voilà que Noël est en danger. Avec sa plus grosse nuit de l'année qui approche à grands pas, le Père Noël recrute un voleur de…", "badges": [{"t": "HD"}, {"t": "VF"}], "hasProg": false, "prog": "", "pct": "0%", "note": 6.504, "votes": 250}, {"title": "Violent Night 2", "bg": "/_blob/4134426e89d46277be7219ba80bcd1e0", "logo": "/_blob/07f75d5b1f1c412850e9f126fd1da169", "lw": 145, "lh": 90, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Action, Comédie · 1 h 50", "iw": 354, "ih": 220, "overview": "Coupé du pôle Nord et coincé dans le centre commercial délabré de Silver Bell dans le New Jersey, un père Noël toujours aussi blasé et bagarreur (David Harbour) doit défendre les commerçants terrorisés par un…", "badges": [{"t": "HD"}, {"t": "VF"}], "hasProg": false, "prog": "", "pct": "0%", "note": 6.7, "votes": 52}, {"title": "Clayface", "bg": "/_blob/3ec177d91e4df3075b122f21a99a7215", "logo": "/_blob/a333df4ed60d6be1c0a2377aa0622514", "lw": 300, "lh": 24, "lf": "brightness(0) invert(1) drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Horreur, Thriller · 1 h 49", "iw": 720, "ih": 57, "overview": "L'ascension fulgurante de Matt Hagen, de gamin des rues de Gotham à star hollywoodienne, est brutalement interrompue lorsqu'un baron du crime le laisse atrocement défiguré.", "badges": [{"t": "HD"}, {"t": "VOSTFR"}], "hasProg": false, "prog": "", "pct": "0%", "note": 7.66, "votes": 804}, {"title": "Hunger Games : Lever de soleil sur la moisson", "bg": "/_blob/767e77a9dc859569ae26f4344080de45", "logo": "/_blob/98c89a35dbfab9ebab7c0118cf59efe2", "lw": 189, "lh": 69, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Science-fiction, Action · 2 h 39", "iw": 603, "ih": 220, "overview": "Vingt-quatre ans avant les Jeux qui verront triompher Katniss Everdeen, Haymitch Abernathy, 16 ans, est tiré au sort pour participer aux 50ème Hunger Games, les plus cruels jamais organisés.", "badges": [{"t": "4K"}, {"t": "VF"}], "hasProg": false, "prog": "", "pct": "0%", "note": 7.62, "votes": 638}, {"title": "Street Fighter", "bg": "/_blob/d52d8bbbeb626513ff2c4ada5655dfe7", "logo": "/_blob/54c3c94969a8942f230e47bb50066854", "lw": 158, "lh": 82, "lf": "drop-shadow(0 2px 10px rgba(0,0,0,0.45))", "meta": "2026 · Action, Fantastique · 2 h 00", "iw": 423, "ih": 220, "overview": "En 1993, Ryu et Ken Masters, deux Street Fighters autrefois inséparables, sont replongés dans l’arène lorsque la mystérieuse Chun-Li les recrute pour le prochain World Warrior Tournament : un affrontement…", "badges": [{"t": "HD"}, {"t": "VF"}], "hasProg": false, "prog": "", "pct": "0%", "note": 6.464, "votes": 603}]}], "preload": [{"src": "/_blob/128d786b3b358445ceda0e790ed08a15"}, {"src": "/_blob/1c8a17a10ab25890ad790e915fe1293e"}, {"src": "/_blob/3ec177d91e4df3075b122f21a99a7215"}, {"src": "/_blob/4134426e89d46277be7219ba80bcd1e0"}, {"src": "/_blob/4812a6b56ce1f597ea51aafd9ec8acb5"}, {"src": "/_blob/561c4d209decd10cb82df7b723cc6fb7"}, {"src": "/_blob/5e152dd42334c5079fab15ec9ff46adb"}, {"src": "/_blob/728396c4d3f5de0a2eef83e5b3e2d470"}, {"src": "/_blob/767e77a9dc859569ae26f4344080de45"}, {"src": "/_blob/8d9b65038e1ed1a7a90f1d5552ff960e"}, {"src": "/_blob/a2f167580071cab99e095ae8d7debf16"}, {"src": "/_blob/ade58fac8570673ed04cd602d38cfa86"}, {"src": "/_blob/bb024ab4b126a6bfc000a182456e2117"}, {"src": "/_blob/bc87df5216f46bae62aea720d6a49a61"}, {"src": "/_blob/cb901fb0635dd5c13d1273f999c7fe07"}, {"src": "/_blob/d52d8bbbeb626513ff2c4ada5655dfe7"}, {"src": "/_blob/d5f419d679e40b56c8c6169406548856"}, {"src": "/_blob/e71a824432632157e2f4569e4e2e0d78"}, {"src": "/_blob/e854ddd71d5ea9ad38f2e07097e88088"}, {"src": "/_blob/e954fa4ba849b9ed2a4812613e5da644"}]};
+    return this._d;
+  }
+  menuDefs() {
+    return [
+      { label: 'Recherche', icon: true },
+      { label: 'Accueil' },
+      { label: 'Films' },
+      { label: 'Séries' },
+      { label: 'Direct' },
+      { label: 'Ma liste' }
+    ];
+  }
+  st() {
+    const s = this.state || {};
+    return {
+      area: s.area || 'rows',
+      row: s.row || 0,
+      cols: s.cols || [0, 0, 0, 0],
+      menu: s.menu == null ? 1 : s.menu,
+      front: s.front || 0,
+      l0: s.l0 || '0-0',
+      l1: s.l1 || '0-0',
+      started: !!s.started,
+      focused: !!s.focused,
+      toast: s.toast || ''
+    };
+  }
+  componentWillUnmount() { clearTimeout(this._tt); }
+  showToast(text) {
+    clearTimeout(this._tt);
+    this.setState({ toast: text });
+    this._tt = setTimeout(() => this.setState({ toast: '' }), 1900);
+  }
+  itemAt(key) {
+    const p = key.split('-');
+    return this.data().rows[+p[0]].items[+p[1]];
+  }
+  layerFor(s, row, col) {
+    const key = row + '-' + col;
+    const frontKey = s.front === 0 ? s.l0 : s.l1;
+    if (key === frontKey) return {};
+    const back = 1 - s.front;
+    const out = { front: back };
+    out[back === 0 ? 'l0' : 'l1'] = key;
+    return out;
+  }
+  pick(row, col) {
+    const s = this.st();
+    if (s.area === 'rows' && s.row === row && s.cols[row] === col) {
+      this.showToast('Lecture · ' + this.itemAt(row + '-' + col).title);
+      return;
+    }
+    const cols = s.cols.slice();
+    cols[row] = col;
+    this.setState(Object.assign({ area: 'rows', row, cols, started: true }, this.layerFor(s, row, col)));
+  }
+  pickMenu(i) {
+    const s = this.st();
+    if (s.area === 'menu' && s.menu === i) {
+      this.showToast(this.menuDefs()[i].label);
+      this.setState({ area: 'rows' });
+      return;
+    }
+    this.setState({ area: 'menu', menu: i, started: true });
+  }
+  onKey(e) {
+    const k = e.key;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape', 'Backspace', ' '].indexOf(k) < 0) return;
+    e.preventDefault();
+    const s = this.st();
+    const D = this.data();
+    const M = this.menuDefs();
+    const next = { started: true };
+    if (s.area === 'menu') {
+      if (k === 'ArrowLeft') next.menu = Math.max(0, s.menu - 1);
+      else if (k === 'ArrowRight') next.menu = Math.min(M.length - 1, s.menu + 1);
+      else if (k === 'ArrowDown' || k === 'Escape' || k === 'Backspace') next.area = 'rows';
+      else if (k === 'Enter' || k === ' ') { this.showToast(M[s.menu].label); next.area = 'rows'; }
+      this.setState(next);
+      return;
+    }
+    const cols = s.cols.slice();
+    let row = s.row;
+    if (k === 'ArrowUp') { if (row === 0) next.area = 'menu'; else row -= 1; }
+    else if (k === 'ArrowDown') row = Math.min(D.rows.length - 1, row + 1);
+    else if (k === 'ArrowRight') cols[row] = Math.min(D.rows[row].items.length - 1, cols[row] + 1);
+    else if (k === 'ArrowLeft') cols[row] = Math.max(0, cols[row] - 1);
+    else if (k === 'Escape' || k === 'Backspace') { if (row > 0) row = 0; else next.area = 'menu'; }
+    else this.showToast('Lecture · ' + D.rows[row].items[cols[row]].title);
+    next.row = row;
+    next.cols = cols;
+    this.setState(Object.assign(next, this.layerFor(s, row, cols[row])));
+  }
+  renderVals() {
+    const D = this.data();
+    const s = this.st();
+    const inMenu = s.area === 'menu';
+    const info = (it, front) => Object.assign({}, it, {
+      rated: it.votes >= 50,
+      note: (it.note || 0).toFixed(1).replace('.', ','),
+      o: front ? 1 : 0,
+      y: front ? 0 : -12,
+      tr: front
+        ? 'opacity 560ms ease 140ms, transform 720ms cubic-bezier(.2,.8,.2,1) 140ms'
+        : 'opacity 240ms ease, transform 240ms ease'
+    });
+    const row = (r) => {
+      const R = D.rows[r];
+      const o = r < s.row ? 0 : r === s.row ? (inMenu ? 0.55 : 1) : r === s.row + 1 ? 0.42 : 0;
+      return {
+        title: R.title,
+        o,
+        pe: o > 0.5 ? 'auto' : 'none',
+        x: -Math.max(0, s.cols[r] - 1) * 476,
+        items: R.items.map((it, i) => {
+          const f = !inMenu && s.row === r && s.cols[r] === i;
+          return Object.assign({}, it, {
+            z: f ? 3 : 1,
+            tf: f ? 'translateY(-14px) scale(1.09)' : 'translateY(0px) scale(1)',
+            shadow: f ? '0 40px 70px rgba(0,0,0,0.62), 0 12px 24px rgba(0,0,0,0.4)' : '0 10px 26px rgba(0,0,0,0.35)',
+            float: f ? 's1-float 4.8s ease-in-out infinite alternate' : 'none',
+            glare: f ? 's1-glare 1.5s cubic-bezier(.2,.7,.2,1) 160ms both' : 'none',
+            imgF: f ? 'brightness(1.04) saturate(1.05)' : (r === s.row ? 'brightness(0.74) saturate(0.9)' : 'brightness(0.6)'),
+            edge: f ? 0.22 : 0.06,
+            logoB: it.hasProg ? 40 : 24,
+            pick: () => this.pick(r, i)
+          });
+        })
+      };
+    };
+    const a = this.itemAt(s.l0);
+    const b = this.itemAt(s.l1);
+    const menu = this.menuDefs().map((m, i) => {
+      const f = inMenu && s.menu === i;
+      return {
+        label: m.label,
+        isIcon: !!m.icon,
+        isText: !m.icon,
+        px: m.icon ? 14 : 26,
+        bg: f ? '#F5F5F7' : 'rgba(0,0,0,0)',
+        fg: f ? '#0B0B0E' : (i === 1 ? '#E3C07E' : 'rgba(245,245,247,0.78)'),
+        pick: () => this.pickMenu(i)
+      };
+    });
+    return {
+      onKey: (e) => this.onKey(e),
+      onFocus: () => { if (!this.st().focused) this.setState({ focused: true }); },
+      onBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) this.setState({ focused: false }); },
+      preload: D.preload,
+      bg0: a.bg,
+      bg1: b.bg,
+      bg0o: s.front === 0 ? 1 : 0,
+      bg1o: s.front === 1 ? 1 : 0,
+      i0: info(a, s.front === 0),
+      i1: info(b, s.front === 1),
+      rowsY: -s.row * 380,
+      r0: row(0),
+      r1: row(1),
+      r2: row(2),
+      r3: row(3),
+      menu,
+      barO: inMenu ? 1 : 0,
+      barY: inMenu ? 0 : -24,
+      barPe: inMenu ? 'auto' : 'none',
+      menuHintO: !inMenu && s.row === 0 ? 1 : 0,
+      hasToast: !!s.toast,
+      toast: s.toast,
+      hint: s.focused ? 'Flèches pour naviguer · Entrée pour valider · Échap pour revenir' : 'Cliquez sur l’écran pour le piloter au clavier',
+      hintO: s.started ? 0 : 1
+    };
+  }
+}
+</script>
+</body>
+</html>

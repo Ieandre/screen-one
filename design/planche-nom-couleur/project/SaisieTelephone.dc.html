@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ajout d’un abonnement depuis le téléphone — formulaire servi par la TV</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050507}
+.ph *{box-sizing:border-box}
+.ph button{font-family:inherit}
+.ph button:focus-visible{outline:2px solid #E3C07E;outline-offset:2px}
+.ph .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph .disp{font-family:'Inter Tight',Inter,system-ui,sans-serif}
+.ph .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@keyframes ph-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ph-spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div class="ph" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0B0E; font-family: Inter, system-ui, sans-serif; color: #F5F5F7">
+
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 48px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 600">
+<span>21:47</span>
+<span style="display: flex; align-items: center; gap: 6px">
+<svg width="18" height="12" viewBox="0 0 18 12" fill="#F5F5F7"><rect x="0" y="8" width="3" height="4" rx="1"></rect><rect x="5" y="5.5" width="3" height="6.5" rx="1"></rect><rect x="10" y="3" width="3" height="9" rx="1"></rect><rect x="15" y="0" width="3" height="12" rx="1"></rect></svg>
+<svg width="16" height="12" viewBox="0 0 24 18" fill="none" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round"><path d="M2 6.5a15 15 0 0 1 20 0M5.5 10a10 10 0 0 1 13 0M9 13.5a5 5 0 0 1 6 0"></path></svg>
+<svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x="0.5" y="0.5" width="22" height="11" rx="3" stroke="#F5F5F7" opacity="0.5"></rect><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#F5F5F7"></rect><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#F5F5F7" opacity="0.5"></rect></svg>
+</span>
+</div>
+<div style="position: absolute; left: 16px; top: 52px; width: 358px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; color: rgba(245,245,247,0.75)">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8h.01M11 12h1v4h1"></path></svg>
+<span class="mono">{{addr}}</span>
+</div>
+
+<div style="position: absolute; left: 24px; top: 120px; display: flex; align-items: center; gap: 10px">
+<span aria-hidden="true" style="width: 29px; height: 12px; border-radius: 3px; background: linear-gradient(180deg, #F3DCAA 0%, #D6B06C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55)"></span>
+<span class="disp" style="font-weight: 600; font-size: 18px; letter-spacing: -0.02em; color: #F5F5F7">Screen One</span>
+</div>
+
+<sc-if value="{{isForm}}" hint-placeholder-val="{{ true }}">
+<section style="position: absolute; left: 0; top: 168px; width: 390px; padding: 0 24px; display: flex; flex-direction: column; animation: ph-in 400ms ease">
+<h1 class="disp" style="margin: 0; font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.025em">Ajouter un abonnement</h1>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 22px; color: rgba(245,245,247,0.6)">Pour la TV « {{tv}} ».</p>
+<div role="tablist" style="margin-top: 18px; height: 42px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,0.07); display: flex">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+<button type="button" role="tab" aria-selected="{{t.aria}}" onClick="{{t.pick}}" style="flex: 1; height: 34px; border: none; border-radius: 9px; background: {{t.bg}}; color: {{t.fg}}; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 200ms ease, color 200ms ease">{{t.label}}</button>
+</sc-for>
+</div>
+<div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{fields}}" as="f" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 500; color: rgba(245,245,247,0.6)">{{f.label}}</span>
+<div style="height: 50px; padding: 0 6px 0 14px; border: 0; box-shadow: inset 0 0 0 1px {{f.bd}}; border-radius: 12px; background: rgba(255,255,255,0.06); display: flex; align-items: center; gap: 8px">
+<span class="ell mono" style="flex: 1; min-width: 0; font-size: 15px; color: {{f.vc}}">{{f.shown}}</span>
+<sc-if value="{{f.isPass}}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="{{f.eyeLabel}}" onClick="{{f.eye}}" style="flex: 0 0 38px; height: 38px; padding: 0; border: none; border-radius: 9px; background: transparent; color: rgba(245,245,247,0.7); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+</button>
+</sc-if>
+<button type="button" onClick="{{f.paste}}" style="flex: 0 0 auto; height: 36px; padding: 0 12px; border: none; border-radius: 9px; background: rgba(255,255,255,0.1); color: #F5F5F7; font-size: 14px; font-weight: 600; cursor: pointer">Coller</button>
+</div>
+<sc-if value="{{f.hasMsg}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; line-height: 18px; color: {{f.mc}}">{{f.msg}}</span>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<button type="button" onClick="{{send}}" style="margin-top: 22px; height: 54px; border: none; border-radius: 14px; background: linear-gradient(180deg, #E8C98C 0%, #DBB572 100%); color: #0B0B0E; font-size: 17px; font-weight: 600; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -1px 0 rgba(0,0,0,0.14), 0 8px 22px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; gap: 10px">
+<sc-if value="{{sending}}" hint-placeholder-val="{{ false }}">
+<span style="width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(11,11,14,0.25); border-top-color: #0B0B0E; animation: ph-spin 700ms linear infinite"></span>
+</sc-if>
+<span>{{sendLabel}}</span>
+</button>
+<div style="margin-top: 16px; display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 19px; color: rgba(245,245,247,0.55)">
+<svg aria-hidden="true" style="flex: 0 0 16px; margin-top: 1px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<span>Envoyé à la TV par votre Wi-Fi, sans passer par Internet.</span>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{isSent}}" hint-placeholder-val="{{ false }}">
+<section style="position: absolute; left: 0; top: 176px; width: 390px; padding: 0 24px; display: flex; flex-direction: column; animation: ph-in 400ms ease">
+<h1 class="disp" style="margin: 0; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 34px; line-height: 40px; letter-spacing: -0.025em"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#E3C07E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>C’est envoyé</h1>
+<p style="margin: 10px 0 0; font-size: 16px; line-height: 24px; color: rgba(245,245,247,0.7)">La suite se passe sur la TV « {{tv}} ».</p>
+<p style="margin: 18px 0 0; font-size: 14px; line-height: 21px; color: rgba(245,245,247,0.5)">Vous pouvez fermer cette page.</p>
+<button type="button" onClick="{{again}}" style="margin-top: 30px; align-self: flex-start; height: 50px; padding: 0 22px; border: 0; border-radius: 14px; background: rgba(255,255,255,0.1); color: #F5F5F7; font-size: 16px; font-weight: 600; cursor: pointer">Ajouter un autre abonnement</button>
+</section>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 20px; bottom: 40px; width: 350px; padding: 14px 18px; border-radius: 14px; background: rgba(40,40,46,0.96); border: 0; font-size: 14px; line-height: 20px; text-align: center; animation: ph-in 300ms ease">{{toast}}</div>
+</sc-if>
+<div aria-hidden="true" style="position: absolute; left: 128px; bottom: 8px; width: 134px; height: 5px; border-radius: 3px; background: rgba(245,245,247,0.6)"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  data() {
+    if (!this._d) this._d = {"addr":"192.168.1.42:8080","tv":"Salon"};
+    return this._d;
+  }
+  st() {
+    const s = this.state || {};
+    return { tab: s.tab || 0, vals: s.vals || [['', '', ''], ['', '']], show: !!s.show, phase: s.phase || 'form', tried: !!s.tried, toast: s.toast || '' };
+  }
+  componentWillUnmount() { clearTimeout(this._tt); clearTimeout(this._ts); }
+  showToast(text) {
+    clearTimeout(this._tt);
+    this.setState({ toast: text });
+    this._tt = setTimeout(() => this.setState({ toast: '' }), 2600);
+  }
+  defs(tab) {
+    if (tab === 0) {
+      return [{ label: 'Adresse du serveur', ph: '', ex: 'http://fournisseur.example:8080', need: true, hint: '' },
+        { label: 'Nom d’utilisateur', ph: '', ex: 'demo-salon', need: true, hint: '' },
+        { label: 'Mot de passe', ph: '', ex: 'Salon2026', need: true, hint: '', pass: true }];
+    }
+    return [{ label: 'Lien de la liste', ph: '', ex: 'http://fournisseur.example:8080/get.php?username=demo-salon&password=Salon2026&type=m3u_plus', need: true, hint: '' },
+      { label: 'Lien du guide TV', ph: 'Facultatif', ex: 'http://fournisseur.example:8080/xmltv.php', need: false, hint: '' }];
+  }
+  paste(i) {
+    return () => {
+      const q = this.st();
+      const vals = q.vals.map((v) => v.slice());
+      vals[q.tab][i] = this.defs(q.tab)[i].ex;
+      this.setState({ vals: vals });
+      this.showToast('Collé depuis le presse-papiers (exemple)');
+    };
+  }
+  send() {
+    const q = this.st();
+    if (q.phase !== 'form') return;
+    const missing = this.defs(q.tab).some((d, i) => d.need && !q.vals[q.tab][i]);
+    if (missing) { this.setState({ tried: true }); return; }
+    this.setState({ phase: 'sending', tried: false });
+    this._ts = setTimeout(() => this.setState({ phase: 'sent' }), 900);
+  }
+  renderVals() {
+    const s = this.st();
+    const D = this.data();
+    const tabs = ['Identifiants', 'Lien de la liste'].map((label, i) => ({
+      label: label, aria: s.tab === i ? 'true' : 'false', pick: () => this.setState({ tab: i, tried: false }),
+      bg: s.tab === i ? '#F5F5F7' : 'transparent', fg: s.tab === i ? '#0B0B0E' : 'rgba(245,245,247,0.75)'
+    }));
+    const fields = this.defs(s.tab).map((d, i) => {
+      const v = s.vals[s.tab][i];
+      const err = s.tried && d.need && !v;
+      const msg = err ? 'À remplir' : d.hint;
+      return {
+        label: d.label, shown: v ? (d.pass && !s.show ? '•'.repeat(v.length) : v) : d.ph, vc: v ? '#F5F5F7' : 'rgba(245,245,247,0.35)',
+        bd: err ? '#FF6B61' : 'rgba(255,255,255,0)',
+        isPass: !!d.pass, eye: () => this.setState({ show: !this.st().show }), eyeLabel: s.show ? 'Masquer le mot de passe' : 'Afficher le mot de passe',
+        paste: this.paste(i), hasMsg: !!msg, msg: msg, mc: err ? '#FF8A84' : 'rgba(245,245,247,0.45)'
+      };
+    });
+    return {
+      addr: D.addr, tv: D.tv, isForm: s.phase !== 'sent', isSent: s.phase === 'sent', sending: s.phase === 'sending',
+      sendLabel: s.phase === 'sending' ? 'Envoi…' : 'Envoyer à la TV',
+      tabs: tabs, fields: fields, send: () => this.send(),
+      again: () => this.setState({ phase: 'form', vals: [['', '', ''], ['', '']], tab: 0, show: false }),
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

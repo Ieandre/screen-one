@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Premier lancement : accueil, abonnement, import et profils — Direction B</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050507}
+.s1 *{box-sizing:border-box}
+.s1 button{font-family:inherit}
+.s1 button:focus,.s1:focus{outline:none}
+.s1 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s1 .num{font-variant-numeric:tabular-nums}
+.s1 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.s1 .disp{font-family:'Inter Tight',Inter,system-ui,sans-serif}
+.s1 .glass{-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%)}
+@keyframes s1-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes s1-fade{from{opacity:0}to{opacity:1}}
+@keyframes s1-toast{0%{opacity:0;transform:translate(-50%,14px)}10%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+@keyframes s1-breathe{0%,100%{opacity:1}50%{opacity:0.3}}
+@keyframes s1-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes s1-kb{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.07) translate3d(-1.2%,-0.8%,0)}}
+@keyframes s1-sweep{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+@keyframes s1-rise{from{transform:translateY(0)}to{transform:translateY(-150px)}}
+</style>
+</helmet>
+<div class="s1" tabIndex="0" onKeyDown="{{onKey}}" onFocus="{{onFocus}}" onBlur="{{onBlur}}" style="width: 1920px; height: 1080px; position: relative; overflow: hidden; background: #050507; font-family: Inter, system-ui, sans-serif; color: #F5F5F7">
+
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+<sc-for list="{{bgs}}" as="g" hint-placeholder-count="4">
+<img src="{{g.src}}" alt="" style="position: absolute; left: -40px; top: -24px; width: 2000px; height: 1125px; object-fit: cover; opacity: {{g.o}}; transition: opacity 1600ms ease; animation: s1-kb 34s ease-in-out infinite alternate">
+</sc-for>
+<div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,5,7,0.92) 0%, rgba(5,5,7,0.7) 30%, rgba(5,5,7,0.12) 60%, rgba(5,5,7,0) 72%), linear-gradient(0deg, rgba(5,5,7,0.95) 0%, rgba(5,5,7,0.55) 24%, rgba(5,5,7,0) 46%), linear-gradient(180deg, rgba(5,5,7,0.55) 0%, rgba(5,5,7,0) 16%)"></div>
+<div style="position: absolute; inset: 0; background: #050507; opacity: {{veil}}; transition: opacity 1400ms ease"></div>
+</div>
+
+<sc-if value="{{sQ}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none; animation: s1-fade 900ms ease">
+<img src="{{back}}" alt="" style="position: absolute; left: -60px; top: -60px; width: 2040px; height: 1200px; object-fit: cover; opacity: 0.32; filter: blur(30px) saturate(115%)">
+<div style="position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%, rgba(5,5,7,0.25) 0%, rgba(5,5,7,0.82) 70%, #050507 100%)"></div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasWall}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; left: 800px; top: -40px; width: 1140px; height: 1700px; opacity: {{wallO}}; filter: blur({{wallBl}}px); transition: opacity 900ms ease, filter 900ms ease; pointer-events: none">
+<div style="position: absolute; inset: 0; animation: s1-rise 48s ease-in-out infinite alternate">
+<sc-for list="{{wall}}" as="w" hint-placeholder-count="36">
+<div style="position: absolute; left: {{w.x}}px; top: {{w.y}}px; width: 172px; height: 258px; border-radius: 10px; overflow: hidden; background: #0E0E12">
+<img src="{{w.src}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: {{w.o}}; transform: scale({{w.sc}}); transition: opacity 900ms ease, transform 1100ms cubic-bezier(.2,.8,.2,1)">
+</div>
+</sc-for>
+</div>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, #050507 0%, #050507 34%, rgba(5,5,7,0.86) 44%, rgba(5,5,7,0.25) 62%, rgba(5,5,7,0.1) 100%), linear-gradient(180deg, rgba(5,5,7,0.75) 0%, rgba(5,5,7,0) 18%, rgba(5,5,7,0) 80%, rgba(5,5,7,0.9) 100%); opacity: {{wallFadeO}}; transition: opacity 900ms ease; pointer-events: none"></div>
+</sc-if>
+
+<sc-if value="{{showLogo}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 120px; top: 62px; display: flex; align-items: center; gap: 14px; animation: s1-fade 600ms ease">
+<span aria-hidden="true" style="width: 46px; height: 19px; border-radius: 4px; background: linear-gradient(180deg, #F3DCAA 0%, #D6B06C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.55)"></span>
+<span class="disp" style="font-weight: 600; font-size: 26px; letter-spacing: -0.02em; color: #F5F5F7">Screen One</span>
+</div>
+</sc-if>
+
+<sc-if value="{{hasImpPill}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; right: 120px; top: 62px; width: 380px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px">
+<span style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 500; color: rgba(245,245,247,0.72); white-space: nowrap">
+<sc-if value="{{impPillDone}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E3C07E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</sc-if>
+<span>{{impPillT}}</span>
+</span>
+<span aria-hidden="true" style="width: 220px; height: 2px; border-radius: 1px; background: rgba(245,245,247,0.14); overflow: hidden">
+<span style="display: block; height: 2px; width: {{impPct}}; background: #E3C07E; transition: width 400ms ease"></span>
+</span>
+</div>
+</sc-if>
+
+<sc-if value="{{sW}}" hint-placeholder-val="{{ true }}">
+<section style="position: absolute; inset: 0; animation: s1-fade 1200ms ease">
+<div style="position: absolute; left: 120px; top: 660px; width: 1100px; display: flex; flex-direction: column">
+<h1 style="margin: 0; display: flex; align-items: center; gap: 30px">
+<span aria-hidden="true" style="flex: 0 0 112px; height: 47px; border-radius: 7px; background: linear-gradient(180deg, #F3DCAA 0%, #D6B06C 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 0 60px rgba(227,192,126,0.18)"></span>
+<span class="disp" style="font-weight: 600; font-size: 108px; line-height: 112px; letter-spacing: -0.035em; color: #F5F5F7">Screen One</span>
+</h1>
+</div>
+<p style="position: absolute; left: 120px; top: 986px; width: 1240px; margin: 0; font-size: 18px; line-height: 28px; color: rgba(245,245,247,0.5)">{{wt.legal}}</p>
+<p style="position: absolute; right: 120px; top: 986px; margin: 0; font-size: 18px; line-height: 28px; color: rgba(245,245,247,0.5); text-align: right; white-space: nowrap">{{caption}}</p>
+</section>
+</sc-if>
+
+<sc-if value="{{sA}}" hint-placeholder-val="{{ false }}">
+<section style="position: absolute; inset: 0; animation: s1-in 600ms cubic-bezier(.2,.8,.2,1)">
+<h1 class="disp" style="position: absolute; left: 120px; top: 196px; margin: 0; font-weight: 600; font-size: 68px; line-height: 76px; letter-spacing: -0.03em">Ajoutez votre abonnement</h1>
+<p style="position: absolute; left: 120px; top: 294px; width: 860px; margin: 0; font-size: 28px; line-height: 40px; color: rgba(245,245,247,0.72)">Scannez ce code avec votre téléphone.</p>
+<div style="position: absolute; left: 120px; top: 430px; width: 340px; height: 340px; padding: 22px; border-radius: 22px; background: #F5F5F7; box-shadow: 0 30px 80px rgba(0,0,0,0.5)">
+<svg role="img" aria-label="QR code du formulaire" width="296" height="296" viewBox="0 0 29 29" shape-rendering="crispEdges"><path d="{{qr}}" fill="#0B0B0E"></path></svg>
+</div>
+<div style="position: absolute; left: 520px; top: 436px; width: 480px; display: flex; flex-direction: column">
+<span style="display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 500; color: {{qrStC}}">
+<span style="flex: 0 0 10px; height: 10px; border-radius: 50%; background: {{qrDot}}; animation: {{qrAnim}}"></span>
+<span>{{qrStatus}}</span>
+</span>
+<span style="margin-top: 64px; font-size: 20px; line-height: 28px; color: rgba(245,245,247,0.55)">Ou ouvrez</span>
+<span class="mono" style="margin-top: 6px; font-size: 28px; line-height: 36px; color: #F5F5F7">{{lanShort}}</span>
+<span style="margin-top: 20px; font-size: 20px; line-height: 28px; color: rgba(245,245,247,0.55)">puis tapez le code</span>
+<span class="disp num" style="margin-top: 2px; font-weight: 500; font-size: 64px; line-height: 72px; letter-spacing: 0.14em; color: #F5F5F7">{{pin}}</span>
+</div>
+<div style="position: absolute; left: 1120px; top: 436px; width: 680px; display: flex; flex-direction: column">
+<span style="font-size: 24px; font-weight: 600; color: #F5F5F7">Reçu par la TV</span>
+<div style="margin-top: 14px; display: flex; flex-direction: column">
+<sc-for list="{{mirror}}" as="m" hint-placeholder-count="3">
+<div style="height: 86px; display: flex; flex-direction: column; justify-content: center; gap: 6px; border-bottom: 1px solid rgba(245,245,247,0.1)">
+<span style="font-size: 18px; color: rgba(245,245,247,0.5)">{{m.label}}</span>
+<sc-if value="{{m.has}}" hint-placeholder-val="{{ false }}">
+<span class="mono ell" style="font-size: 26px; line-height: 34px; color: #F5F5F7; animation: s1-in 450ms ease">{{m.val}}</span>
+</sc-if>
+<sc-if value="{{m.none}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 26px; line-height: 34px; color: rgba(245,245,247,0.22)">—</span>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<span style="margin-top: 26px; display: flex; align-items: flex-start; gap: 14px; font-size: 19px; line-height: 29px; color: rgba(245,245,247,0.58)">
+<svg aria-hidden="true" style="flex: 0 0 22px; margin-top: 3px" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<span>Vos identifiants passent par votre Wi-Fi, jamais par un serveur.</span>
+</span>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{sR}}" hint-placeholder-val="{{ false }}">
+<section style="position: absolute; inset: 0; animation: s1-in 600ms cubic-bezier(.2,.8,.2,1)">
+<h1 class="disp" style="position: absolute; left: 120px; top: 196px; margin: 0; font-weight: 600; font-size: 60px; line-height: 68px; letter-spacing: -0.03em">{{remoteTitle}}</h1>
+<div role="tablist" style="position: absolute; left: 104px; top: 290px; display: flex; gap: 6px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+<button type="button" role="tab" aria-selected="{{t.aria}}" onClick="{{t.pick}}" style="position: relative; height: 58px; padding: 0 18px; border: 0; border-radius: 29px; background: {{t.bg}}; color: {{t.fg}}; font-size: 23px; font-weight: 600; white-space: nowrap; cursor: pointer; transform: scale({{t.sc}}); transition: background 200ms ease, color 200ms ease, transform 260ms cubic-bezier(.2,.8,.2,1)">{{t.label}}<span aria-hidden="true" style="position: absolute; left: 18px; right: 18px; bottom: 6px; height: 3px; border-radius: 2px; background: #E3C07E; opacity: {{t.ul}}"></span></button>
+</sc-for>
+</div>
+<div style="position: absolute; left: 102px; top: 384px; width: 816px; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{fields}}" as="f" hint-placeholder-count="3">
+<button type="button" aria-label="{{f.label}}" onClick="{{f.pick}}" style="position: relative; height: 112px; padding: 14px 18px 0; border: 0; border-radius: 16px; background: {{f.bg}}; color: #F5F5F7; display: flex; flex-direction: column; align-items: stretch; gap: 10px; text-align: left; cursor: text; transform: scale({{f.sc}}); transition: background 200ms ease, transform 260ms cubic-bezier(.2,.8,.2,1)">
+<span style="font-size: 18px; font-weight: 500; color: {{f.lc}}">{{f.label}}</span>
+<span style="display: flex; align-items: center; height: 40px; min-width: 0; overflow: hidden">
+<sc-if value="{{f.has}}" hint-placeholder-val="{{ false }}">
+<span class="mono" style="font-size: 27px; white-space: pre; color: #F5F5F7">{{f.val}}</span>
+</sc-if>
+<sc-if value="{{f.caret}}" hint-placeholder-val="{{ false }}">
+<span style="flex: 0 0 3px; height: 32px; margin-left: 2px; border-radius: 2px; background: #E3C07E; animation: s1-blink 1s step-end infinite"></span>
+</sc-if>
+<sc-if value="{{f.empty}}" hint-placeholder-val="{{ true }}">
+<span class="ell" style="margin-left: 8px; font-size: 22px; color: rgba(245,245,247,0.34)">{{f.ph}}</span>
+</sc-if>
+</span>
+<span aria-hidden="true" style="position: absolute; left: 18px; right: 18px; bottom: 12px; height: 2px; border-radius: 1px; background: {{f.ul}}; transition: background 200ms ease"></span>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{sC}}" hint-placeholder-val="{{ false }}">
+<section style="position: absolute; inset: 0; animation: s1-in 600ms cubic-bezier(.2,.8,.2,1)">
+<h1 class="disp" style="position: absolute; left: 120px; top: 196px; margin: 0; font-weight: 600; font-size: 68px; line-height: 76px; letter-spacing: -0.03em">{{chkTitle}}</h1>
+<ul style="position: absolute; left: 120px; top: 330px; width: 1100px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border-top: 1px solid rgba(245,245,247,0.1)">
+<sc-for list="{{chkRows}}" as="h" hint-placeholder-count="5">
+<li style="height: 88px; display: flex; align-items: center; gap: 24px; border-bottom: 1px solid rgba(245,245,247,0.1); opacity: {{h.o}}; transition: opacity 500ms ease">
+<span style="flex: 0 0 26px; display: flex; justify-content: center">
+<sc-if value="{{h.done}}" hint-placeholder-val="{{ true }}">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E3C07E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</sc-if>
+<sc-if value="{{h.cur}}" hint-placeholder-val="{{ false }}">
+<span style="width: 9px; height: 9px; border-radius: 50%; background: #F5F5F7; animation: s1-breathe 1.1s ease-in-out infinite"></span>
+</sc-if>
+</span>
+<span class="ell" style="flex: 0 1 auto; font-size: 26px; font-weight: 500">{{h.t}}</span>
+<span class="ell num" style="flex: 1 1 auto; text-align: right; font-size: 21px; color: rgba(245,245,247,0.55)">{{h.s}}</span>
+</li>
+</sc-for>
+</ul>
+</section>
+</sc-if>
+
+<sc-if value="{{sI}}" hint-placeholder-val="{{ false }}">
+<section style="position: absolute; inset: 0; animation: s1-in 600ms cubic-bezier(.2,.8,.2,1)">
+<h1 class="disp" style="position: absolute; left: 120px; top: 176px; width: 640px; margin: 0; font-weight: 600; font-size: 68px; line-height: 76px; letter-spacing: -0.03em">{{impTitle}}</h1>
+<ul style="position: absolute; left: 120px; top: 400px; width: 600px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+<sc-for list="{{phases}}" as="p" hint-placeholder-count="4">
+<li style="position: relative; height: 76px; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid rgba(245,245,247,0.1)">
+<span style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+<span style="font-size: 26px; line-height: 32px; font-weight: 600; color: {{p.fg}}">{{p.t}}</span>
+<span style="font-size: 19px; font-weight: 500; color: {{p.stC}}; white-space: nowrap">{{p.st}}</span>
+</span>
+<sc-if value="{{p.run}}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden"><span style="display: block; width: 40%; height: 2px; background: linear-gradient(90deg, rgba(227,192,126,0) 0%, #E3C07E 50%, rgba(227,192,126,0) 100%); animation: s1-sweep 1.6s ease-in-out infinite"></span></span>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+</section>
+</sc-if>
+
+<sc-if value="{{sPL}}" hint-placeholder-val="{{ false }}">
+<section style="position: absolute; inset: 0; animation: s1-in 600ms cubic-bezier(.2,.8,.2,1)">
+<h1 class="disp" style="position: absolute; left: 120px; top: 196px; margin: 0; font-weight: 600; font-size: 68px; line-height: 76px; letter-spacing: -0.03em">Un profil par personne</h1>
+<div style="position: absolute; left: 120px; top: 360px; display: flex; gap: 60px">
+<sc-for list="{{cards}}" as="a" hint-placeholder-count="3">
+<button type="button" aria-label="{{a.aria}}" onClick="{{a.pick}}" style="width: 200px; padding: 0; border: none; background: none; color: #F5F5F7; display: flex; flex-direction: column; align-items: center; gap: 24px; cursor: pointer; transform: scale({{a.sc}}); transition: transform 300ms cubic-bezier(.2,.8,.2,1)">
+<span class="disp" style="width: 200px; height: 200px; border-radius: 50%; background: {{a.bg}}; border: {{a.bd}}; box-shadow: {{a.sh}}; display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: {{a.fs}}px; color: {{a.fg}}; transition: box-shadow 240ms ease">{{a.ini}}</span>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span class="ell" style="max-width: 220px; font-size: 26px; font-weight: {{a.fw}}; color: {{a.nc}}">{{a.name}}</span>
+<span class="ell" style="max-width: 220px; height: 24px; font-size: 18px; color: rgba(245,245,247,0.5)">{{a.kidT}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{sPE}}" hint-placeholder-val="{{ false }}">
+<section style="position: absolute; inset: 0; animation: s1-in 600ms cubic-bezier(.2,.8,.2,1)">
+<h1 class="disp" style="position: absolute; left: 120px; top: 196px; margin: 0; font-weight: 600; font-size: 60px; line-height: 68px; letter-spacing: -0.03em">{{edTitle}}</h1>
+<span class="disp" aria-hidden="true" style="position: absolute; left: 120px; top: 312px; width: 168px; height: 168px; border-radius: 50%; background: {{ed.bg}}; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 24px 60px rgba(0,0,0,0.5); color: {{ed.fg}}; display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: 72px; transition: background 400ms ease">{{ed.ini}}</span>
+<button type="button" aria-label="Nom du profil" onClick="{{ed.namePick}}" style="position: absolute; left: 318px; top: 322px; width: 600px; height: 112px; padding: 10px 20px 0; border: 0; border-radius: 16px; background: {{ed.nbg}}; color: #F5F5F7; display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: left; cursor: text; transform: scale({{ed.nsc}}); transition: background 200ms ease, transform 260ms cubic-bezier(.2,.8,.2,1)">
+<span style="font-size: 18px; font-weight: 500; color: rgba(245,245,247,0.55)">Nom</span>
+<span style="display: flex; align-items: center; height: 60px">
+<sc-if value="{{ed.nameHas}}" hint-placeholder-val="{{ false }}">
+<span class="disp" style="font-size: 48px; font-weight: 600; letter-spacing: -0.02em; white-space: pre">{{ed.name}}</span>
+</sc-if>
+<sc-if value="{{ed.caret}}" hint-placeholder-val="{{ true }}">
+<span style="flex: 0 0 3px; height: 44px; margin-left: 3px; border-radius: 2px; background: #E3C07E; animation: s1-blink 1s step-end infinite"></span>
+</sc-if>
+</span>
+<span aria-hidden="true" style="position: absolute; left: 20px; right: 20px; bottom: 10px; height: 2px; border-radius: 1px; background: {{ed.nul}}"></span>
+</button>
+<span style="position: absolute; left: 120px; top: 534px; font-size: 20px; font-weight: 500; color: rgba(245,245,247,0.55)">Couleur</span>
+<div style="position: absolute; left: 120px; top: 574px; display: flex; gap: 22px">
+<sc-for list="{{swatches}}" as="e" hint-placeholder-count="8">
+<button type="button" aria-label="{{e.aria}}" aria-pressed="{{e.on}}" onClick="{{e.pick}}" style="width: 66px; height: 66px; padding: 0; border: none; border-radius: 50%; background: {{e.bg}}; box-shadow: {{e.sh}}; cursor: pointer; transform: scale({{e.sc}}); transition: transform 240ms cubic-bezier(.2,.8,.2,1), box-shadow 200ms ease"></button>
+</sc-for>
+</div>
+<button type="button" role="switch" aria-checked="{{ed.kidOn}}" onClick="{{ed.kidPick}}" style="position: absolute; left: 102px; top: 700px; width: 816px; height: 88px; padding: 0 22px; border: 0; border-radius: 16px; background: {{ed.kbg}}; color: {{ed.kfg}}; display: flex; align-items: center; justify-content: space-between; gap: 20px; text-align: left; cursor: pointer; transform: scale({{ed.ksc}}); transition: background 200ms ease, color 200ms ease, transform 260ms cubic-bezier(.2,.8,.2,1)">
+<span style="font-size: 25px; font-weight: 500">Profil enfant</span>
+<span style="display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 500; color: {{ed.kvc}}; white-space: nowrap">{{ed.kidT}}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></span>
+</button>
+<p style="position: absolute; left: 120px; top: 806px; width: 780px; margin: 0; font-size: 19px; line-height: 29px; color: rgba(245,245,247,0.55)">{{ed.kidDesc}}</p>
+</section>
+</sc-if>
+
+<sc-if value="{{hasKb}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Clavier" style="position: absolute; left: 1000px; top: {{kbY}}px; width: 800px; height: {{kbH}}px">
+<sc-for list="{{kb}}" as="k" hint-placeholder-count="48">
+<button type="button" aria-label="{{k.aria}}" onClick="{{k.pick}}" style="position: absolute; left: {{k.x}}px; top: {{k.y}}px; width: {{k.w}}px; height: 66px; padding: 0; border: 0; border-radius: 12px; background: {{k.bg}}; color: {{k.fg}}; box-shadow: {{k.sh}}; font-size: {{k.fs}}px; font-weight: 500; cursor: pointer; transform: scale({{k.sc}}); transition: background 150ms ease, color 150ms ease, transform 200ms cubic-bezier(.2,.8,.2,1)">{{k.t}}</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{sY}}" hint-placeholder-val="{{ false }}">
+<section style="position: absolute; inset: 0; animation: s1-in 700ms cubic-bezier(.2,.8,.2,1)">
+<h1 class="disp" style="position: absolute; left: 120px; top: 560px; margin: 0; font-weight: 600; font-size: 84px; line-height: 92px; letter-spacing: -0.035em">Dernière étape</h1>
+<p style="position: absolute; left: 120px; top: 674px; width: 860px; margin: 0; font-size: 30px; line-height: 42px; color: rgba(245,245,247,0.78)">Vos pays et vos chaînes.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{sQ}}" hint-placeholder-val="{{ false }}">
+<section style="position: absolute; inset: 0; animation: s1-fade 900ms ease">
+<h1 class="disp" style="position: absolute; left: 0; top: 240px; width: 1920px; margin: 0; text-align: center; font-weight: 600; font-size: 76px; line-height: 84px; letter-spacing: -0.03em">Qui regarde ?</h1>
+<div style="position: absolute; left: 0; top: 420px; width: 1920px; display: flex; justify-content: center; gap: 72px">
+<sc-for list="{{whoCards}}" as="o" hint-placeholder-count="3">
+<button type="button" aria-label="{{o.aria}}" onClick="{{o.pick}}" style="width: 220px; padding: 0; border: none; background: none; color: #F5F5F7; display: flex; flex-direction: column; align-items: center; gap: 26px; cursor: pointer; transform: scale({{o.sc}}); transition: transform 300ms cubic-bezier(.2,.8,.2,1)">
+<span class="disp" style="width: 220px; height: 220px; border-radius: 50%; background: {{o.bg}}; border: {{o.bd}}; box-shadow: {{o.sh}}; display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: {{o.fs}}px; color: {{o.fg}}; transition: box-shadow 240ms ease">{{o.ini}}</span>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span class="ell" style="max-width: 240px; font-size: 28px; font-weight: {{o.fw}}; color: {{o.nc}}">{{o.name}}</span>
+<span class="ell" style="max-width: 240px; height: 24px; font-size: 18px; color: rgba(245,245,247,0.5)">{{o.kidT}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<div style="position: absolute; left: {{btnX}}px; top: {{btnY}}px; width: {{btnW}}px; display: flex; justify-content: {{btnJ}}; align-items: center; gap: 18px">
+<sc-for list="{{btns}}" as="b" hint-placeholder-count="2">
+<button type="button" class="{{b.cls}}" onClick="{{b.pick}}" style="display: flex; align-items: center; gap: 12px; height: 76px; padding: 0 38px; border: {{b.bd}}; border-radius: 18px; background: {{b.bg}}; color: {{b.fg}}; box-shadow: {{b.sh}}; font-size: 24px; font-weight: 600; white-space: nowrap; cursor: pointer; opacity: {{b.o}}; transform: scale({{b.sc}}); transition: background 220ms ease, color 220ms ease, box-shadow 360ms ease, opacity 300ms ease, transform 360ms cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{b.globe}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"></path></svg>
+</sc-if>
+<span>{{b.label}}</span>
+</button>
+</sc-for>
+</div>
+
+<div class="glass" style="position: absolute; left: 50%; top: 40px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-radius: 30px; background: rgba(20,20,24,0.66); font-size: 19px; color: #D4D4D8; z-index: 40; opacity: {{hintO}}; transition: opacity 500ms ease; pointer-events: none">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h18v11H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10"></path></svg>
+<span>Cliquez dans l’écran, puis pilotez avec les flèches</span>
+</div>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div class="glass" style="position: absolute; left: 50%; top: 56px; transform: translate(-50%,0); padding: 16px 30px; border-radius: 36px; background: rgba(20,20,24,0.82); font-size: 22px; font-weight: 500; white-space: nowrap; z-index: 41; animation: s1-toast 2.8s ease forwards">{{toast}}</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  data() {
+    if (!this._d) this._d = {"posters":[{"src":"/_blob/7e854e141fcda073c43d37fb97a1260d","slot":19},{"src":"/_blob/1570dc60ca49d7735dcd2ba7092c7516","slot":23},{"src":"/_blob/200d3de00c2f25b45c9fa0b2094b69ec","slot":17},{"src":"/_blob/065fe4f741805fd0f215153b2ff2c400","slot":34},{"src":"/_blob/005475fd43622004cf72d6370fe4ba5e","slot":10},{"src":"/_blob/6b336d5facc74a55a6bb40dc66642ead","slot":3},{"src":"/_blob/fc1b7f0bb2ec0cd69bc98533390c53ac","slot":31},{"src":"/_blob/0d202ce1984878056b38568137228fa8","slot":30},{"src":"/_blob/55d1a15614ef92091b70b052d459a051","slot":16},{"src":"/_blob/551df3095f3dd2aa3594efa304ed82d2","slot":7},{"src":"/_blob/ed936b7b56968ce31f49bba9833b327f","slot":24},{"src":"/_blob/419553e6ffba87ecb6a2df17783528e0","slot":8},{"src":"/_blob/f9cfd7096d74018242a819ac99e2cb66","slot":6},{"src":"/_blob/94112dedf52b550582bd91522c04cd12","slot":1},{"src":"/_blob/f6b65a056122f74557a66f43179555dd","slot":25},{"src":"/_blob/3c373b73f62307d1e91ca8e5784f38cf","slot":15},{"src":"/_blob/2cc2d85056de2767efc1998eada53880","slot":12},{"src":"/_blob/163f9c45c93d02458e0d524c15f13d76","slot":2},{"src":"/_blob/789b67859d94450d1d001515a2f6d5df","slot":13},{"src":"/_blob/05557a854ac81baf5f687121589b283e","slot":14},{"src":"/_blob/af34a8433dd4f960add9afe3283b6b36","slot":35},{"src":"/_blob/2eef154222b4fbad769d27da03de223b","slot":11},{"src":"/_blob/2e4692b6e9a7479f18bb5770e0c9ea13","slot":26},{"src":"/_blob/ef591d0fec94941fce42cb267def52dd","slot":0},{"src":"/_blob/453db061ac8bf6e634e602c3a74e5232","slot":9},{"src":"/_blob/b2744fb651f705dc6c45efdf7852a546","slot":32},{"src":"/_blob/9c1d7ad89a13c6438e00b0a47b1ff088","slot":27},{"src":"/_blob/837b728fac643539ec37458f4e4f5c37","slot":22},{"src":"/_blob/86e759f09389b2b3ce935c3eb88e757f","slot":20},{"src":"/_blob/d68566acf63cb0103734e1c8b744e3c2","slot":28},{"src":"/_blob/89bc873a4b59548541abbf4d022ea93c","slot":4},{"src":"/_blob/0f80ab99a162fd0dfcdb43a31a9a0eda","slot":29},{"src":"/_blob/e1f62852c4170de3a0e51c6dc32ba4f9","slot":33},{"src":"/_blob/acd73eb01cc38058eafe65058df5c57e","slot":18},{"src":"/_blob/3eaaddba231f413fec7bf65991b61b80","slot":5},{"src":"/_blob/ffc18e02db14da39f7dd232a4bb02514","slot":21}],"films":19,"back":"/_blob/5e152dd42334c5079fab15ec9ff46adb","qr":"M0 0h7v1h-7zM8 0h6v1h-6zM16 0h1v1h-1zM18 0h2v1h-2zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM11 1h1v1h-1zM17 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h3v1h-3zM12 2h4v1h-4zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h3v1h-3zM16 3h4v1h-4zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h3v1h-3zM16 4h5v1h-5zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM12 5h1v1h-1zM17 5h2v1h-2zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h2v1h-2zM13 7h6v1h-6zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM8 8h3v1h-3zM13 8h2v1h-2zM16 8h2v1h-2zM21 8h2v1h-2zM27 8h1v1h-1zM0 9h4v1h-4zM8 9h1v1h-1zM10 9h1v1h-1zM15 9h1v1h-1zM17 9h6v1h-6zM24 9h3v1h-3zM1 10h3v1h-3zM6 10h1v1h-1zM10 10h2v1h-2zM14 10h1v1h-1zM16 10h2v1h-2zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h3v1h-3zM0 11h1v1h-1zM2 11h2v1h-2zM7 11h1v1h-1zM18 11h1v1h-1zM20 11h4v1h-4zM26 11h1v1h-1zM28 11h1v1h-1zM0 12h1v1h-1zM3 12h2v1h-2zM6 12h3v1h-3zM19 12h1v1h-1zM21 12h4v1h-4zM28 12h1v1h-1zM0 13h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM9 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM28 13h1v1h-1zM3 14h1v1h-1zM5 14h4v1h-4zM18 14h2v1h-2zM21 14h1v1h-1zM23 14h1v1h-1zM28 14h1v1h-1zM0 15h2v1h-2zM3 15h1v1h-1zM5 15h1v1h-1zM8 15h3v1h-3zM18 15h2v1h-2zM21 15h1v1h-1zM23 15h2v1h-2zM28 15h1v1h-1zM0 16h2v1h-2zM3 16h1v1h-1zM6 16h1v1h-1zM8 16h3v1h-3zM20 16h1v1h-1zM22 16h1v1h-1zM24 16h2v1h-2zM4 17h2v1h-2zM8 17h3v1h-3zM18 17h4v1h-4zM24 17h2v1h-2zM27 17h1v1h-1zM1 18h1v1h-1zM4 18h5v1h-5zM11 18h2v1h-2zM14 18h1v1h-1zM19 18h1v1h-1zM21 18h1v1h-1zM24 18h2v1h-2zM27 18h1v1h-1zM0 19h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM7 19h2v1h-2zM11 19h3v1h-3zM15 19h3v1h-3zM19 19h3v1h-3zM24 19h2v1h-2zM27 19h2v1h-2zM0 20h3v1h-3zM5 20h2v1h-2zM8 20h2v1h-2zM11 20h5v1h-5zM17 20h12v1h-12zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM18 21h3v1h-3zM24 21h2v1h-2zM28 21h1v1h-1zM0 22h7v1h-7zM8 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM15 23h3v1h-3zM19 23h2v1h-2zM24 23h3v1h-3zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM13 24h6v1h-6zM20 24h5v1h-5zM27 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h1v1h-1zM10 25h2v1h-2zM13 25h5v1h-5zM21 25h1v1h-1zM25 25h3v1h-3zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM9 26h6v1h-6zM16 26h1v1h-1zM20 26h1v1h-1zM23 26h1v1h-1zM27 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM13 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM26 27h3v1h-3zM0 28h7v1h-7zM12 28h2v1h-2zM15 28h1v1h-1zM17 28h1v1h-1zM27 28h2v1h-2z","lan":"http://192.168.1.42:8080","pin":"4827","stats":{"raw":"28 942","channels":"23 823","countries":112}};
+    return this._d;
+  }
+  films() {
+    return [
+      { src: '/_blob/5e152dd42334c5079fab15ec9ff46adb', t: 'L’Odyssée', y: '2026' },
+      { src: '/_blob/128d786b3b358445ceda0e790ed08a15', t: 'Dune : Troisième partie', y: '2026' },
+      { src: '/_blob/728396c4d3f5de0a2eef83e5b3e2d470', t: 'Les Anneaux de pouvoir', y: '2022' },
+      { src: '/_blob/bc87df5216f46bae62aea720d6a49a61', t: 'Blade Runner 2099', y: '2026' }
+    ];
+  }
+  st() {
+    const s = this.state || {};
+    return {
+      scr: s.scr || 'welcome', z: s.z || 'B', r: s.r || 0, c: s.c || 0, bgi: s.bgi || 0,
+      en: !!s.en, sim: s.sim || 0, origin: s.origin || 'phone', kind: s.kind || 'xc', host: s.host || 'fournisseur.example',
+      tab: s.tab || 0, vals: s.vals || [['', '', ''], ['', '']], af: s.af || 0, caps: !!s.caps,
+      chk: s.chk || 0, imp: s.imp || 0, profiles: s.profiles || [], ed: s.ed || null,
+      started: !!s.started, focused: !!s.focused, toast: s.toast || ''
+    };
+  }
+  componentDidMount() {
+    this._cy = setInterval(() => {
+      const s = this.st();
+      if (s.scr === 'welcome') this.setState({ bgi: (s.bgi + 1) % this.films().length });
+    }, 7000);
+  }
+  componentWillUnmount() { clearInterval(this._cy); clearTimeout(this._tt); clearTimeout(this._ts); clearTimeout(this._tc); clearTimeout(this._ti); }
+  showToast(text) {
+    clearTimeout(this._tt);
+    this.setState({ toast: text });
+    this._tt = setTimeout(() => this.setState({ toast: '' }), 2800);
+  }
+  // ---- Données fixes
+  // Avatars : une couleur profonde et mate, éclairée en haut à gauche, comme un rond de lumière sur l'écran.
+  pal() {
+    return [['#EED3A0', '#A27A3E', '#2A1E0C'], ['#E0717C', '#7C1F2E', '#FFFFFF'], ['#B888CC', '#4D2864', '#FFFFFF'], ['#7CA0DE', '#1F3A70', '#FFFFFF'],
+      ['#5FBDB3', '#13504E', '#FFFFFF'], ['#AFC888', '#3F5C33', '#FFFFFF'], ['#E8956A', '#86401F', '#FFFFFF'], ['#A9B1C0', '#3B4150', '#FFFFFF']];
+  }
+  avBg(i) {
+    const p = this.pal()[i % 8];
+    return 'radial-gradient(circle at 32% 24%, ' + p[0] + ' 0%, ' + p[1] + ' 82%)';
+  }
+  kb(kind) {
+    if (kind === 'url') {
+      return ['1234567890'.split('').concat(['⌫']), 'abcdefghij'.split('').concat([':']), 'klmnopqrst'.split('').concat(['/']),
+        'uvwxyz'.split('').concat(['.', '-', '_', '@', '⇧']), ['http://', '.com', '.net', 'Tout effacer']];
+    }
+    return ['abcdefghij'.split('').concat(['⌫']), 'klmnopqrst'.split('').concat(['⇧']), 'uvwxyz'.split('').concat(['é', 'è', 'ë', 'ç', '-']), ['Espace', 'Tout effacer']];
+  }
+  fieldDefs(tab) {
+    if (tab === 0) {
+      return [{ label: 'Adresse du serveur', ph: '', mask: false },
+        { label: 'Nom d’utilisateur', ph: '', mask: false },
+        { label: 'Mot de passe', ph: '', mask: true }];
+    }
+    return [{ label: 'Lien de la liste', ph: '', mask: false },
+      { label: 'Lien du guide TV', ph: 'Facultatif', mask: false }];
+  }
+  demoProfiles() { return [{ name: 'Camille', col: 0, kid: 0 }, { name: 'Sam', col: 3, kid: 0 }, { name: 'Léo', col: 4, kid: 1 }]; }
+  whoList(s) { return s.profiles.length >= 2 ? s.profiles : this.demoProfiles(); }
+  wallCount(s) { return Math.max(0, Math.min(36, s.imp - 4)); }
+  // ---- Navigation
+  layout(s) {
+    if (s.scr === 'remote') return { T: 2, L: this.fieldDefs(s.tab).map(() => 1), K: this.kb('url').map((r) => r.length), B: 3 };
+    if (s.scr === 'check') return { B: 3 };
+    if (s.scr === 'profiles') {
+      const n = s.profiles.length;
+      return s.ed ? { L: [1, 8, 1], K: this.kb('name').map((r) => r.length), B: s.ed.i >= 0 ? 3 : 2 } : { L: [n + (n < 6 ? 1 : 0)], B: 1 };
+    }
+    if (s.scr === 'who') return { L: [this.whoList(s).length], B: 1 };
+    return { B: 2 };
+  }
+  toL(s, r, c) { return Object.assign({ z: 'L', r: r, c: c }, s.scr === 'remote' ? { af: r } : {}); }
+  move(s, k) {
+    const Lo = this.layout(s);
+    const L = Lo.L || [];
+    const K = Lo.K || [];
+    const mapCol = (c, from, to) => (from <= 1 ? 0 : Math.round(c * (to - 1) / (from - 1)));
+    const r = s.r;
+    const c = s.c;
+    if (s.z === 'T') {
+      if (k === 'ArrowLeft') return { c: Math.max(0, c - 1) };
+      if (k === 'ArrowRight') return { c: Math.min(Lo.T - 1, c + 1) };
+      if (k === 'ArrowDown') return L.length ? this.toL(s, 0, 0) : null;
+      return null;
+    }
+    if (s.z === 'L') {
+      if (k === 'ArrowLeft') return c > 0 ? { c: c - 1 } : null;
+      if (k === 'ArrowRight') return c < L[r] - 1 ? { c: c + 1 } : (K.length ? { z: 'K', r: Math.min(r, K.length - 1), c: 0 } : null);
+      if (k === 'ArrowUp') return r > 0 ? this.toL(s, r - 1, Math.min(c, L[r - 1] - 1)) : (Lo.T ? { z: 'T', r: 0, c: s.tab } : null);
+      return r < L.length - 1 ? this.toL(s, r + 1, Math.min(c, L[r + 1] - 1)) : { z: 'B', r: 0, c: 0 };
+    }
+    if (s.z === 'K') {
+      if (k === 'ArrowLeft') return c > 0 ? { c: c - 1 } : (L.length ? this.toL(s, s.scr === 'remote' ? s.af : 0, 0) : null);
+      if (k === 'ArrowRight') return c < K[r] - 1 ? { c: c + 1 } : null;
+      if (k === 'ArrowUp') return r > 0 ? { r: r - 1, c: mapCol(c, K[r], K[r - 1]) } : (Lo.T ? { z: 'T', r: 0, c: s.tab } : null);
+      return r < K.length - 1 ? { r: r + 1, c: mapCol(c, K[r], K[r + 1]) } : { z: 'B', r: 0, c: 0 };
+    }
+    if (k === 'ArrowLeft') return { c: Math.max(0, c - 1) };
+    if (k === 'ArrowRight') return { c: Math.min(Lo.B - 1, c + 1) };
+    if (k === 'ArrowUp') {
+      if (!L.length) return K.length ? { z: 'K', r: K.length - 1, c: 0 } : null;
+      const lr = L.length - 1;
+      return this.toL(s, lr, L[lr] > 1 && !s.ed ? Math.min(c, L[lr] - 1) : 0);
+    }
+    return null;
+  }
+  focusFor(scr) {
+    if (scr === 'add') return { z: 'B', r: 0, c: 1 };
+    if (scr === 'remote') return { z: 'L', r: 0, c: 0, af: 0 };
+    if (scr === 'who' || scr === 'profiles') return { z: 'L', r: 0, c: 0 };
+    return { z: 'B', r: 0, c: 0 };
+  }
+  goScreen(scr, extra) {
+    this.setState(Object.assign({ scr: scr }, this.focusFor(scr), extra || {}));
+    if (scr === 'import') this.startImport();
+  }
+  newEd(profiles) {
+    const used = profiles.map((p) => p.col);
+    let col = 0;
+    while (used.indexOf(col) >= 0 && col < 7) col++;
+    return { i: -1, name: '', col: col, kid: 0 };
+  }
+  goProfiles(s) {
+    if (s.profiles.length) this.goScreen('profiles', { ed: null });
+    else this.setState({ scr: 'profiles', ed: this.newEd([]), z: 'K', r: 0, c: 0 });
+  }
+  // ---- Minuteries : téléphone simulé, vérification, import
+  simStep(k) {
+    this.setState({ sim: k });
+    const delays = [0, 1400, 650, 650, 650];
+    if (k < 5) this._ts = setTimeout(() => this.simStep(k + 1), delays[k]);
+    else this._ts = setTimeout(() => { this._ts = null; this.goCheck('phone', 'fournisseur.example', 'xc'); }, 900);
+  }
+  cancelSim() { clearTimeout(this._ts); this._ts = null; this.setState({ sim: 0 }); }
+  goCheck(origin, host, kind) {
+    clearTimeout(this._tc);
+    this.setState({ scr: 'check', z: 'B', r: 0, c: 0, origin: origin, host: host, kind: kind, chk: 0 });
+    this._tc = setTimeout(() => this.chkStep(1), 700);
+  }
+  chkStep(k) {
+    this.setState({ chk: k });
+    if (k < 5) this._tc = setTimeout(() => this.chkStep(k + 1), 650);
+  }
+  startImport() {
+    if (this._impOn) return;
+    this._impOn = true;
+    this._ti = setTimeout(() => this.impStep(1), 300);
+  }
+  impStep(k) {
+    this.setState({ imp: k });
+    if (k < 40) this._ti = setTimeout(() => this.impStep(k + 1), k < 4 ? 450 : 200);
+  }
+  // ---- Saisie
+  typing(s) { return s.scr === 'remote' || (s.scr === 'profiles' && !!s.ed); }
+  setField(s, fn) {
+    if (s.scr === 'remote') {
+      const vals = s.vals.map((v) => v.slice());
+      vals[s.tab][s.af] = fn(vals[s.tab][s.af]);
+      this.setState({ vals: vals });
+    } else {
+      this.setState({ ed: Object.assign({}, s.ed, { name: fn(s.ed.name) }) });
+    }
+  }
+  insert(s, ch) {
+    if (s.scr === 'remote') {
+      if (s.vals[s.tab][s.af].length >= 200) return;
+      this.setField(s, (v) => v + ch);
+      return;
+    }
+    const name = s.ed.name;
+    if (name.length >= 14) { this.showToast('14 caractères au plus'); return; }
+    const last = name.slice(-1);
+    this.setField(s, (v) => v + (!name || last === ' ' || last === '-' ? ch.toUpperCase() : ch));
+  }
+  keyAct(s, r, c) {
+    const t = this.kb(s.scr === 'remote' ? 'url' : 'name')[r][c];
+    if (t === '⌫') this.setField(s, (v) => v.slice(0, -1));
+    else if (t === '⇧') this.setState({ caps: !s.caps });
+    else if (t === 'Tout effacer') this.setField(s, () => '');
+    else if (t === 'Espace') this.insert(s, ' ');
+    else this.insert(s, t.length === 1 && s.caps ? t.toUpperCase() : t);
+  }
+  normUrl(u) {
+    let x = u.replace(/\s+/g, '');
+    const added = !/^[a-z][a-z0-9+.-]*:\/\//i.test(x);
+    if (added) x = 'http://' + x;
+    const m = x.match(/^[a-z][a-z0-9+.-]*:\/\/([^/:?#]+)/i);
+    const host = m ? m[1].toLowerCase() : '';
+    return { ok: !!host && (host.indexOf('.') > 0 || host === 'localhost') && host.slice(-1) !== '.', host: host, added: added };
+  }
+  verify(s) {
+    const v = s.vals[s.tab].map((x) => x.trim());
+    const fail = (i, text) => { this.showToast(text); this.setState({ z: 'L', r: i, c: 0, af: i }); };
+    if (s.tab === 0) {
+      const miss = ['l’adresse du serveur', 'le nom d’utilisateur', 'le mot de passe'];
+      const i = v.findIndex((x) => !x);
+      if (i >= 0) { fail(i, 'Il manque ' + miss[i]); return; }
+    } else if (!v[0]) { fail(0, 'Il manque le lien de la liste'); return; }
+    const n = this.normUrl(v[0]);
+    if (!n.ok) { fail(0, 'Cette adresse ne ressemble pas à celle d’un serveur : vérifiez-la'); return; }
+    const xc = s.tab === 0 || (/[?&]username=/.test(v[0]) && /[?&]password=/.test(v[0]));
+    if (s.tab === 1 && xc) this.showToast('Identifiants trouvés dans le lien : films, séries et guide TV inclus');
+    else if (n.added) this.showToast('« http:// » ajouté au début de l’adresse');
+    this.goCheck('remote', n.host, xc ? 'xc' : 'm3u');
+  }
+  fillExample(s) {
+    const vals = s.vals.map((v) => v.slice());
+    if (s.tab === 0) vals[0] = ['fournisseur.example:8080', 'demo-salon', 'Salon2026'];
+    else vals[1] = ['http://fournisseur.example:8080/get.php?username=demo-salon&password=Salon2026&type=m3u_plus', ''];
+    this.setState({ vals: vals, z: 'B', r: 0, c: 0 });
+    this.showToast(s.tab === 0 ? 'Exemple rempli sans « http:// » : Screen One l’ajoutera' : 'Exemple rempli : un lien qui contient les identifiants');
+  }
+  // ---- Profils
+  saveEd(s) {
+    const name = s.ed.name.trim();
+    if (!name) { this.showToast('Donnez un nom au profil'); this.setState({ z: 'L', r: 0, c: 0 }); return; }
+    if (s.profiles.some((p, i) => i !== s.ed.i && p.name.toLowerCase() === name.toLowerCase())) { this.showToast('« ' + name + ' » existe déjà'); return; }
+    const p = { name: name, col: s.ed.col, kid: s.ed.kid };
+    const isNew = s.ed.i < 0;
+    const profiles = isNew ? s.profiles.concat([p]) : s.profiles.map((x, i) => (i === s.ed.i ? p : x));
+    this.setState({ profiles: profiles, ed: null, z: 'L', r: 0, c: isNew && profiles.length < 6 ? profiles.length : (isNew ? profiles.length - 1 : s.ed.i) });
+    this.showToast('Profil « ' + name + ' » ' + (isNew ? 'créé' : 'modifié'));
+  }
+  cancelEd(s) {
+    if (!s.profiles.length) { this.goScreen('import', { ed: null }); return; }
+    this.setState({ ed: null, z: 'L', r: 0, c: Math.max(0, s.ed.i) });
+  }
+  deleteEd(s) {
+    const profiles = s.profiles.filter((x, i) => i !== s.ed.i);
+    this.showToast('Profil « ' + s.profiles[s.ed.i].name + ' » supprimé');
+    if (!profiles.length) this.setState({ profiles: profiles, ed: this.newEd([]), z: 'K', r: 0, c: 0 });
+    else this.setState({ profiles: profiles, ed: null, z: 'L', r: 0, c: 0 });
+  }
+  // ---- Actions
+  act(s) {
+    const z = s.z;
+    const r = s.r;
+    const c = s.c;
+    if (s.scr === 'welcome') {
+      if (c === 0) this.goScreen('add');
+      else {
+        this.setState({ en: !s.en });
+        this.showToast(s.en ? 'Interface en français' : 'Interface in English · the next screens of this mockup stay in French');
+      }
+      return;
+    }
+    if (s.scr === 'add') {
+      if (c === 0) { this.cancelSim(); this.goScreen('remote', { origin: 'remote' }); }
+      else if (s.sim) this.showToast('Le téléphone est déjà connecté');
+      else this.simStep(1);
+      return;
+    }
+    if (s.scr === 'remote') {
+      if (z === 'T') { if (c !== s.tab) this.setState({ tab: c, af: 0 }); return; }
+      if (z === 'L') { this.setState({ z: 'K', r: 0, c: 0, af: r }); return; }
+      if (z === 'K') { this.keyAct(s, r, c); return; }
+      if (c === 0) this.verify(s);
+      else if (c === 1) this.goScreen('add');
+      else this.fillExample(s);
+      return;
+    }
+    if (s.scr === 'check') {
+      if (s.chk < 5) { this.showToast('Un instant : la vérification se termine'); return; }
+      if (c === 0) this.goScreen('import');
+      else if (c === 1) this.showToast('Un seul abonnement actif à la fois : on en change dans Paramètres');
+      else if (s.origin === 'phone') this.goScreen('remote', { origin: 'remote', tab: 0, vals: [['http://fournisseur.example:8080', 'demo-salon', 'Salon2026'], s.vals[1]] });
+      else this.goScreen('remote');
+      return;
+    }
+    if (s.scr === 'import') {
+      if (c === 0) { this.goProfiles(s); return; }
+      const profiles = s.profiles.length ? s.profiles : [{ name: 'Principal', col: 0, kid: 0 }];
+      this.goScreen('ready', { profiles: profiles, ed: null });
+      if (!s.profiles.length) this.showToast('Profil « Principal » créé');
+      return;
+    }
+    if (s.scr === 'profiles' && !s.ed) {
+      if (z === 'B') { this.goScreen('ready', { ed: null }); return; }
+      if (c < s.profiles.length) {
+        const p = s.profiles[c];
+        this.setState({ ed: { i: c, name: p.name, col: p.col, kid: p.kid }, z: 'K', r: 0, c: 0 });
+      } else this.setState({ ed: this.newEd(s.profiles), z: 'K', r: 0, c: 0 });
+      return;
+    }
+    if (s.scr === 'profiles') {
+      if (z === 'L') {
+        if (r === 0) this.setState({ z: 'K', r: 0, c: 0 });
+        else if (r === 1) this.setState({ ed: Object.assign({}, s.ed, { col: c }) });
+        else this.setState({ ed: Object.assign({}, s.ed, { kid: (s.ed.kid + 1) % 3 }) });
+        return;
+      }
+      if (z === 'K') { this.keyAct(s, r, c); return; }
+      if (c === 0) this.saveEd(s);
+      else if (c === 1) this.cancelEd(s);
+      else this.deleteEd(s);
+      return;
+    }
+    if (s.scr === 'ready') {
+      if (c === 0) { this.showToast('Écran suivant : « Premier rangement », page Direct et guide TV'); return; }
+      this.goScreen('who');
+      if (s.profiles.length < 2) this.showToast('Démo avec des profils d’exemple : cet écran n’apparaît qu’à partir de deux profils');
+      return;
+    }
+    if (z === 'L') {
+      const p = this.whoList(s)[c];
+      this.showToast('Bonjour ' + p.name);
+    } else this.goProfiles(s);
+  }
+  back(s) {
+    if (s.scr === 'welcome') this.showToast('Pour quitter : touche Accueil de la télécommande');
+    else if (s.scr === 'add') { this.cancelSim(); this.goScreen('welcome'); }
+    else if (s.scr === 'remote') this.goScreen('add');
+    else if (s.scr === 'check') { clearTimeout(this._tc); this.cancelSim(); this.goScreen(s.origin === 'phone' ? 'add' : 'remote'); }
+    else if (s.scr === 'import') this.showToast('L’import continue en arrière-plan');
+    else if (s.scr === 'profiles') { if (s.ed) this.cancelEd(s); else this.goScreen('import'); }
+    else if (s.scr === 'ready') this.goProfiles(s);
+    else this.goScreen('ready');
+  }
+  onKey(e) {
+    const k = e.key;
+    const s = this.st();
+    const typing = this.typing(s);
+    const navKey = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape', 'Backspace'].indexOf(k) >= 0;
+    const printable = typing && k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
+    if (!navKey && !printable) return;
+    e.preventDefault();
+    if (!s.started) this.setState({ started: true, focused: true });
+    if (printable) { this.insert(s, k); return; }
+    if (k === 'Backspace' && typing) { this.setField(s, (v) => v.slice(0, -1)); return; }
+    if (k === 'Enter') { this.act(s); return; }
+    if (k === 'Escape' || k === 'Backspace') { this.back(s); return; }
+    const m = this.move(s, k);
+    if (m) this.setState(m);
+  }
+  onFocus(e) {
+    if (e && e.currentTarget && e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+    this.setState({ started: true, focused: true });
+  }
+  onBlur(e) {
+    if (e && e.currentTarget && e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+    this.setState({ focused: false });
+  }
+  pickFn(z, r, c) {
+    return () => {
+      const q = this.st();
+      if (q.z === z && q.r === r && q.c === c) this.act(q);
+      else this.setState(Object.assign({ z: z, r: r, c: c }, q.scr === 'remote' && z === 'L' ? { af: r } : {}));
+    };
+  }
+  keyPick(r, c) {
+    return () => {
+      const q = this.st();
+      this.setState({ z: 'K', r: r, c: c });
+      this.keyAct(q, r, c);
+    };
+  }
+  avatarCard(p, f, pick, big) {
+    const pal = p ? this.pal()[p.col % 8] : null;
+    return {
+      pick: pick, name: p ? p.name : 'Ajouter', ini: p ? p.name.charAt(0).toUpperCase() : '+',
+      aria: p ? p.name + (p.kid ? ', profil enfant' : '') : 'Ajouter un profil',
+      bg: p ? this.avBg(p.col) : (f ? 'rgba(245,245,247,0.14)' : 'rgba(245,245,247,0.04)'),
+      bd: p ? '0' : '2px solid rgba(245,245,247,' + (f ? '0.9' : '0.22') + ')',
+      fg: p ? pal[2] : 'rgba(245,245,247,0.8)', fs: p ? (big ? 96 : 88) : (big ? 90 : 84),
+      sh: f ? '0 0 0 6px #050507, 0 0 0 10px #F5F5F7, 0 30px 70px rgba(0,0,0,0.55)' : (p ? 'inset 0 1px 0 rgba(255,255,255,0.28), 0 18px 44px rgba(0,0,0,0.4)' : 'none'),
+      sc: f ? 1.08 : 1, kidT: p && p.kid ? (p.kid === 1 ? 'Enfant, jusqu’à 10 ans' : 'Enfant, jusqu’à 12 ans') : '',
+      nc: f ? '#F5F5F7' : 'rgba(245,245,247,0.62)', fw: f ? 600 : 500
+    };
+  }
+  // ---- Rendu
+  renderVals() {
+    const s = this.st();
+    const D = this.data();
+    const F = this.films();
+    const scr = s.scr;
+    const foc = (z, r, c) => s.z === z && s.r === r && s.c === c;
+    const W = this.wallCount(s);
+    const NF = D.films;
+    const n = s.profiles.length;
+    // La salle s'éteint : le film de l'accueil reste derrière les étapes, de plus en plus sombre
+    const veil = { welcome: 0, add: 0.84, remote: 0.9, check: 0.86 }[scr];
+    const bgs = F.map((f, i) => ({ src: f.src, o: veil === undefined ? 0 : (i === s.bgi ? 1 : 0) }));
+    // Accueil
+    const wt = s.en ? {
+      legal: 'Free, open-source player. Screen One provides no channels and no content.'
+    } : {
+      legal: 'Lecteur gratuit et open source. Screen One ne fournit aucune chaîne ni aucun contenu.'
+    };
+    const fc = F[s.bgi];
+    // Ajout par QR code
+    const simTexts = ['En attente du téléphone', 'Téléphone connecté', 'Réception…', 'Réception…', 'Réception…', 'Reçu'];
+    const mirror = [['Adresse du serveur', 'http://fournisseur.example:8080'], ['Nom d’utilisateur', 'demo-salon'], ['Mot de passe', '•••••••••']].map((m, i) => {
+      const has = s.sim >= i + 2;
+      return { label: m[0], val: m[1], has: has, none: !has };
+    });
+    // Saisie à la télécommande
+    const defs = this.fieldDefs(s.tab);
+    const typingFocus = s.z === 'L' || s.z === 'K';
+    const fields = scr !== 'remote' ? [] : defs.map((d, i) => {
+      const v = s.vals[s.tab][i];
+      const f = foc('L', i, 0);
+      const active = s.af === i;
+      const shown = d.mask ? '•'.repeat(v.length) : v;
+      return {
+        label: d.label, ph: d.ph, val: shown.length > 44 ? '…' + shown.slice(-43) : shown, has: v.length > 0, empty: v.length === 0,
+        caret: active && typingFocus, pick: this.pickFn('L', i, 0), sc: f ? 1.02 : 1,
+        bg: f ? 'rgba(245,245,247,0.12)' : 'rgba(245,245,247,0)',
+        ul: f ? '#F5F5F7' : (active ? '#E3C07E' : 'rgba(245,245,247,0.2)'),
+        lc: f || active ? '#F5F5F7' : 'rgba(245,245,247,0.55)'
+      };
+    });
+    const tabs = ['Identifiants', 'Lien de la liste'].map((label, i) => {
+      const f = foc('T', 0, i);
+      const sel = s.tab === i;
+      return {
+        label: label, pick: this.pickFn('T', 0, i), aria: sel ? 'true' : 'false', sc: f ? 1.06 : 1, ul: sel && !f ? 1 : 0,
+        bg: f ? '#F5F5F7' : 'rgba(245,245,247,0)', fg: f ? '#0B0B0E' : (sel ? '#F5F5F7' : 'rgba(245,245,247,0.55)')
+      };
+    });
+    // Clavier à l'écran
+    const kbKind = scr === 'remote' ? 'url' : (scr === 'profiles' && s.ed ? 'name' : '');
+    const kb = [];
+    let kbRows = 0;
+    if (kbKind) {
+      const rows = this.kb(kbKind);
+      kbRows = rows.length;
+      rows.forEach((row, r) => {
+        const w = row.length === 11 ? 64 : Math.floor((800 - 10 * (row.length - 1)) / row.length);
+        row.forEach((t, c) => {
+          const f = foc('K', r, c);
+          const special = t.length > 1 || t === '⌫' || t === '⇧';
+          const on = t === '⇧' && s.caps;
+          kb.push({
+            t: !special && s.caps ? t.toUpperCase() : t, aria: t === '⌫' ? 'Effacer' : (t === '⇧' ? 'Majuscules' : t),
+            x: c * (w + 9.6), y: r * 76, w: w, pick: this.keyPick(r, c), sc: f ? 1.14 : 1, fs: t.length > 2 ? 19 : 26,
+            bg: f ? '#F5F5F7' : (on ? '#E3C07E' : (special ? 'rgba(245,245,247,0.1)' : 'rgba(245,245,247,0.055)')),
+            fg: f || on ? '#0B0B0E' : '#F5F5F7', sh: f ? '0 14px 30px rgba(0,0,0,0.5)' : 'none'
+          });
+        });
+      });
+    }
+    const kbY = scr === 'remote' ? 300 : 312;
+    // Vérification
+    const xc = s.kind === 'xc';
+    const epg = s.vals[1][1].trim();
+    const chkDefs = xc ? [['Le serveur répond', s.host], ['Identifiants acceptés', ''], ['Actif jusqu’au 14 mars 2027', 'encore 97 jours'],
+      ['Un écran à la fois', 'un deuxième appareil coupe le premier'], ['Chaînes, films et séries', 'guide TV inclus']]
+      : [['Le lien répond', s.host], ['Liste lue', D.stats.raw + ' entrées'], ['Chaînes, films et séries trouvés', ''],
+        ['Guide TV', epg ? 'lien ajouté' : 'absent : à ajouter dans Paramètres'], ['Expiration et écrans simultanés', 'non communiqués par le lien']];
+    const chkRows = chkDefs.map((d, i) => ({ t: d[0], s: s.chk > i ? d[1] : '', done: s.chk > i, cur: s.chk === i, o: s.chk > i ? 1 : (s.chk === i ? 0.6 : 0.2) }));
+    const chkOk = s.chk >= 5;
+    // Import
+    const chDone = s.imp >= 3;
+    const filmsDone = W >= NF;
+    const impDone = W >= 36;
+    const ph = [
+      { t: 'Chaînes', done: chDone, run: !chDone, d: D.stats.channels },
+      { t: 'Films', done: filmsDone, run: chDone && !filmsDone },
+      { t: 'Séries', done: impDone, run: filmsDone && !impDone },
+      { t: 'Guide TV', done: W >= 28, run: W >= 10 && W < 28 }
+    ];
+    const phases = ph.map((p) => Object.assign(p, {
+      st: p.done ? (p.d || 'Prêt') : (p.run ? 'En cours' : 'Ensuite'),
+      stC: p.done ? '#E3C07E' : (p.run ? '#F5F5F7' : 'rgba(245,245,247,0.4)'),
+      fg: p.done || p.run ? '#F5F5F7' : 'rgba(245,245,247,0.45)'
+    }));
+    // Mur d'affiches : chaque affiche arrive à son rang (slot), à une place fixe ; les places vides restent sombres
+    const wall = D.posters.map((p, i) => {
+      const on = p.slot < W;
+      return { x: (i % 6) * 190, y: Math.floor(i / 6) * 276, src: p.src, o: on ? 1 : 0, sc: on ? 1 : 0.94 };
+    });
+    // Profils
+    const listItems = s.profiles.map((p) => p).concat(n < 6 ? [null] : []);
+    const cards = scr === 'profiles' && !s.ed ? listItems.map((p, c) => this.avatarCard(p, foc('L', 0, c), this.pickFn('L', 0, c), false)) : [];
+    const e = s.ed || { i: -1, name: '', col: 0, kid: 0 };
+    const epal = this.pal()[e.col];
+    const fn = foc('L', 0, 0) && !!s.ed;
+    const fk = foc('L', 2, 0) && !!s.ed;
+    const kidTxt = ['Non', 'Jusqu’à 10 ans', 'Jusqu’à 12 ans'];
+    const ed = {
+      bg: this.avBg(e.col), fg: epal[2], ini: e.name ? e.name.charAt(0).toUpperCase() : '',
+      kidDesc: ['', 'Programmes -10 ans et chaînes Jeunesse. Code parental pour quitter ce profil.',
+        'Programmes -12 ans. Code parental pour quitter ce profil.'][e.kid],
+      namePick: this.pickFn('L', 0, 0), nameHas: !!e.name, nameEmpty: !e.name, name: e.name, caret: (s.z === 'L' && s.r === 0) || s.z === 'K',
+      nbg: fn ? 'rgba(245,245,247,0.12)' : 'rgba(245,245,247,0)', nsc: fn ? 1.02 : 1, nul: fn ? '#F5F5F7' : '#E3C07E',
+      kidPick: this.pickFn('L', 2, 0), kidOn: e.kid ? 'true' : 'false', kidT: kidTxt[e.kid],
+      kbg: fk ? '#F5F5F7' : 'rgba(245,245,247,0.06)', kfg: fk ? '#0B0B0E' : '#F5F5F7', kvc: fk ? '#3F3F46' : 'rgba(245,245,247,0.62)', ksc: fk ? 1.02 : 1
+    };
+    const swatches = scr === 'profiles' && s.ed ? this.pal().map((p, i) => {
+      const f = foc('L', 1, i);
+      const sel = e.col === i;
+      return {
+        pick: this.pickFn('L', 1, i), bg: this.avBg(i), on: sel ? 'true' : 'false', aria: 'Couleur ' + (i + 1), sc: f ? 1.16 : 1,
+        sh: f ? '0 0 0 4px #050507, 0 0 0 7px #F5F5F7, 0 12px 26px rgba(0,0,0,0.5)' : (sel ? '0 0 0 4px #050507, 0 0 0 6px rgba(245,245,247,0.7)' : 'inset 0 1px 0 rgba(255,255,255,0.25)')
+      };
+    }) : [];
+    const whoCards = scr === 'who' ? this.whoList(s).map((p, c) => this.avatarCard(p, foc('L', 0, c), this.pickFn('L', 0, c), true)) : [];
+    // Boutons : principal en matière champagne, secondaires en verre, démos en pointillés
+    const B = {
+      welcome: [[s.en ? 'Get started' : 'Commencer', 'p'], [s.en ? 'English' : 'Français', 's', true]],
+      add: [['Saisir à la télécommande', 's'], ['▶ Démo : simuler le téléphone', 'd']],
+      remote: [['Vérifier', 'p'], ['Revenir au QR code', 's'], ['▶ Démo : remplir l’exemple', 'd']],
+      check: [['Importer le catalogue', 'p'], ['Ajouter un autre abonnement', 's'], ['Modifier', 's']],
+      import: [['Créer les profils', 'p'], ['Plus tard', 's']],
+      profiles: s.ed ? [['Enregistrer', 'p'], ['Annuler', 's']].concat(s.ed.i >= 0 ? [['Supprimer', 's']] : []) : [['Continuer', 'p']],
+      ready: [['Continuer', 'p'], ['▶ Démo : « Qui regarde ? »', 'd']],
+      who: [['Gérer les profils', 's']]
+    }[scr];
+    const btns = B.map((d, i) => {
+      const f = foc('B', 0, i);
+      const kind = d[1];
+      const off = scr === 'check' && i === 0 && !chkOk;
+      const P = {
+        p: {
+          bg: f ? 'linear-gradient(180deg, #F5DDAB 0%, #E7C687 100%)' : 'linear-gradient(180deg, #E8C98C 0%, #DBB572 100%)', fg: '#0B0B0E', bd: '0',
+          sh: f ? 'inset 0 1px 0 rgba(255,255,255,0.6), 0 26px 56px rgba(227,192,126,0.3), 0 12px 24px rgba(0,0,0,0.45)' : 'inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -1px 0 rgba(0,0,0,0.14), 0 10px 28px rgba(0,0,0,0.4)'
+        },
+        s: { bg: f ? '#F5F5F7' : 'rgba(245,245,247,0.1)', fg: f ? '#0B0B0E' : '#F5F5F7', bd: '0', sh: f ? '0 22px 48px rgba(0,0,0,0.5)' : 'none' },
+        d: { bg: f ? '#F5F5F7' : 'rgba(245,245,247,0)', fg: f ? '#0B0B0E' : 'rgba(245,245,247,0.72)', bd: f ? '1.5px solid #F5F5F7' : '1.5px dashed rgba(245,245,247,0.32)', sh: 'none' }
+      }[kind];
+      return Object.assign({ label: d[0], pick: this.pickFn('B', 0, i), sc: f ? 1.06 : 1, o: off ? 0.45 : 1, cls: kind === 's' ? 'glass' : '', globe: !!d[2] }, P);
+    });
+    const pos = {
+      welcome: [120, 820, 1680, 'flex-start'], add: [120, 860, 960, 'flex-start'], remote: [120, 930, 1680, 'flex-start'], check: [120, 930, 1680, 'flex-start'],
+      import: [120, 920, 760, 'flex-start'], profiles: s.ed ? [120, 940, 1680, 'flex-start'] : [120, 900, 1680, 'flex-start'], ready: [120, 820, 1680, 'flex-start'], who: [0, 880, 1920, 'center']
+    }[scr];
+    const wallScr = scr === 'import' || scr === 'profiles' || scr === 'ready';
+    return {
+      onKey: (ev) => this.onKey(ev), onFocus: (ev) => this.onFocus(ev), onBlur: (ev) => this.onBlur(ev),
+      sW: scr === 'welcome', sA: scr === 'add', sR: scr === 'remote', sC: scr === 'check', sI: scr === 'import',
+      sPL: scr === 'profiles' && !s.ed, sPE: scr === 'profiles' && !!s.ed, sY: scr === 'ready', sQ: scr === 'who',
+      bgs: bgs, veil: veil === undefined ? 1 : veil,
+      showLogo: scr !== 'welcome' && scr !== 'who',
+      wt: wt, caption: fc.t + ' (' + fc.y + ')',
+      qr: D.qr, lanShort: D.lan.replace(/^https?:\/\//, ''), pin: D.pin, qrStatus: simTexts[s.sim],
+      qrDot: s.sim ? '#E3C07E' : 'rgba(245,245,247,0.55)', qrAnim: s.sim < 5 ? 's1-breathe 1.6s ease-in-out infinite' : 'none', qrStC: s.sim ? '#F5F5F7' : 'rgba(245,245,247,0.72)',
+      mirror: mirror,
+      remoteTitle: 'Saisir à la télécommande', tabs: tabs, fields: fields,
+      hasKb: !!kbKind, kb: kb, kbY: kbY, kbH: kbRows * 76 - 10,
+      chkTitle: chkOk ? 'Abonnement reconnu' : 'Vérification',
+      chkRows: chkRows,
+      impTitle: impDone ? 'Votre catalogue est là' : 'Votre catalogue arrive', phases: phases,
+      hasWall: wallScr, wall: wall,
+      wallO: scr === 'import' ? 1 : (scr === 'ready' ? 0.5 : 0.16), wallBl: scr === 'import' ? 0 : (scr === 'ready' ? 2 : 14), wallFadeO: scr === 'profiles' ? 0.6 : 1,
+      hasImpPill: scr === 'profiles' || scr === 'ready', impPillDone: impDone, impPct: Math.round(Math.min(1, W / 36) * 100) + '%',
+      impPillT: s.imp < 3 ? 'Import : lecture de la liste' : (impDone ? 'Catalogue complet' : (filmsDone ? 'Import des séries' : 'Import des films')),
+      cards: cards, edTitle: e.i >= 0 ? 'Modifier le profil' : (n ? 'Nouveau profil' : 'Votre profil'), ed: ed, swatches: swatches,
+      back: D.back, whoCards: whoCards,
+      btns: btns, btnX: pos[0], btnY: pos[1], btnW: pos[2], btnJ: pos[3],
+      hintO: s.focused ? 0 : 1, hasToast: !!s.toast, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

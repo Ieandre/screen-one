@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Formes, espaces et mouvement — Planche des composants</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050507}
+.s1 *{box-sizing:border-box}
+.s1 .disp{font-family:Inter Tight,Inter,sans-serif;font-weight:600}
+.s1 .bt{position:absolute;left:96px;top:56px;font-family:Inter Tight,Inter,sans-serif;font-weight:600;font-size:44px;line-height:52px;letter-spacing:-0.02em}
+.s1 .lab{font-size:19px;line-height:24px;font-weight:600;color:rgba(245,245,247,0.5)}
+.s1 .cap{font-size:17px;line-height:22px;color:rgba(245,245,247,0.5)}
+.s1 .val{font-family:JetBrains Mono,ui-monospace,monospace;font-size:15px;line-height:20px;color:rgba(245,245,247,0.5)}
+.s1 .grp{position:absolute;display:flex;flex-direction:column;gap:16px}
+.s1 .row{display:flex;align-items:flex-start;gap:36px}
+.s1 .st{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.s1 .glass{-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}
+.s1 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s1 .num{font-variant-numeric:tabular-nums}
+@keyframes s1-spin{to{transform:rotate(360deg)}}
+@keyframes s1-slide{0%{transform:translateX(0);animation-timing-function:cubic-bezier(.2,.8,.2,1)}18%{transform:translateX(204px)}50%{transform:translateX(204px);animation-timing-function:cubic-bezier(.2,.8,.2,1)}68%{transform:translateX(0)}100%{transform:translateX(0)}}
+@keyframes s1-col{0%,42%{background:rgba(255,255,255,0.1);color:#F5F5F7}49%,92%{background:#F5F5F7;color:#0B0B0E}99%,100%{background:rgba(255,255,255,0.1);color:#F5F5F7}}
+@keyframes s1-sheet{0%{transform:translateX(110%);animation-timing-function:cubic-bezier(.2,.8,.2,1)}18%{transform:translateX(0)}55%{transform:translateX(0);animation-timing-function:cubic-bezier(.2,.8,.2,1)}73%{transform:translateX(110%)}100%{transform:translateX(110%)}}
+@keyframes s1-fade{0%,10%{opacity:0}25%,75%{opacity:1}90%,100%{opacity:0}}
+</style>
+</helmet>
+<div class="s1" style="width: 1920px; height: 1080px; position: relative; overflow: hidden; background: #050507; font-family: Inter, system-ui, sans-serif; color: #F5F5F7">
+<span class="bt">Formes, espaces et mouvement</span>
+<div class="grp" style="left: 96px; top: 170px; width: 820px">
+<span class="lab">marges</span>
+<div style="position: relative; width: 640px; height: 360px; border-radius: 8px; background: rgba(255,255,255,0.03); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.28)">
+<span style="position: absolute; left: 40px; top: 0; bottom: 0; border-left: 2px solid rgba(227,192,126,0.75)"></span>
+<span style="position: absolute; right: 40px; top: 0; bottom: 0; border-left: 2px solid rgba(227,192,126,0.75)"></span>
+<span style="position: absolute; left: 32px; top: 0; bottom: 0; border-left: 2px dotted rgba(245,245,247,0.5)"></span>
+<span style="position: absolute; right: 32px; top: 0; bottom: 0; border-left: 2px dotted rgba(245,245,247,0.5)"></span>
+<span style="position: absolute; left: 0; right: 0; top: 18px; border-top: 1.5px dashed rgba(245,245,247,0.35)"></span>
+<span style="position: absolute; left: 0; right: 0; bottom: 18px; border-top: 1.5px dashed rgba(245,245,247,0.35)"></span>
+<span style="position: absolute; left: 58px; top: 40px; width: 180px; height: 12px; border-radius: 3px; background: rgba(245,245,247,0.5)"></span>
+<span style="position: absolute; left: 58px; top: 100px; display: flex; gap: 10px"><span style="width: 62px; height: 93px; border-radius: 4px; background: rgba(245,245,247,0.32)"></span><span style="width: 62px; height: 93px; border-radius: 4px; background: rgba(245,245,247,0.2)"></span><span style="width: 62px; height: 93px; border-radius: 4px; background: rgba(245,245,247,0.2)"></span><span style="width: 62px; height: 93px; border-radius: 4px; background: rgba(245,245,247,0.2)"></span><span style="width: 62px; height: 93px; border-radius: 4px; background: rgba(245,245,247,0.2)"></span><span style="width: 62px; height: 93px; border-radius: 4px; background: rgba(245,245,247,0.2)"></span><span style="width: 62px; height: 93px; border-radius: 4px; background: rgba(245,245,247,0.2)"></span></span>
+<span style="position: absolute; right: 12px; bottom: 26px; font-size: 15px; color: rgba(245,245,247,0.45)">1920 × 1080, au tiers</span>
+</div><div style="display: flex; flex-direction: column; gap: 6px"><span style="display: flex; align-items: center; gap: 14px; font-size: 20px; line-height: 28px; color: rgba(245,245,247,0.74)"><span style="width: 34px; border-top: 2px solid rgba(227,192,126,0.75)"></span>120 px : accueil, catalogue, recherche, paramètres</span><span style="display: flex; align-items: center; gap: 14px; font-size: 20px; line-height: 28px; color: rgba(245,245,247,0.74)"><span style="width: 34px; border-top: 2px dotted rgba(245,245,247,0.6)"></span>96 px : lecteur et direct</span><span style="display: flex; align-items: center; gap: 14px; font-size: 20px; line-height: 28px; color: rgba(245,245,247,0.74)"><span style="width: 34px; border-top: 1.5px dashed rgba(245,245,247,0.45)"></span>54 px : rien d’important plus près du haut ou du bas</span></div>
+</div>
+<div class="grp" style="left: 96px; top: 760px; width: 820px">
+<span class="lab">titre et sélection</span>
+<div style="display: flex; align-items: flex-start; gap: 40px"><div style="position: relative; width: 140px"><span class="disp" style="display: block; font-size: 30px; line-height: 36px; letter-spacing: -0.015em">Films</span><span style="display: block; margin-top: 19px"><span style="position: relative; display: block; width: 93px; height: 140px; border-radius: 6px; overflow: hidden; transform: translateY(-7px) scale(1.09); transform-origin: 50% 50%; box-shadow: 0 20px 36px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.22)"><img src="/_blob/6b5ed951581a5560185879a4381c29ec" alt="" style="width: 744px; height: 418px; transform: translate(-465px, 0px)"></span></span><span style="position: absolute; left: 104px; top: 36px; height: 19px; border-left: 2px solid #E3C07E"></span></div><span style="max-width: 600px; font-size: 20px; line-height: 30px; color: rgba(245,245,247,0.74)">Sous un titre de rangée, 38 px de marge (34 dans la recherche) : une fois l’affiche agrandie, il reste au moins 12 px entre le titre et l’image.</span></div>
+</div>
+<div class="grp" style="left: 1000px; top: 170px; width: 824px">
+<span class="lab">rayons</span>
+<div class="row" style="gap: 22px; align-items: flex-start"><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 120px"><span style="height: 90px; display: flex; align-items: flex-end"><span style="width: 112px; height: 48px; border-radius: 24px; background: rgba(245,245,247,0.16); box-shadow: inset 0 0 0 1.5px rgba(245,245,247,0.4)"></span></span><span style="font-size: 20px; font-weight: 600">moitié</span><span class="cap">boutons, menu, notifications</span></div><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 120px"><span style="height: 90px; display: flex; align-items: flex-end"><span style="width: 84px; height: 60px; border-radius: 18px; background: rgba(245,245,247,0.16); box-shadow: inset 0 0 0 1.5px rgba(245,245,247,0.4)"></span></span><span style="font-size: 20px; font-weight: 600">18</span><span class="cap">bouton principal, lignes</span></div><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 120px"><span style="height: 90px; display: flex; align-items: flex-end"><span style="width: 84px; height: 60px; border-radius: 16px; background: rgba(245,245,247,0.16); box-shadow: inset 0 0 0 1.5px rgba(245,245,247,0.4)"></span></span><span style="font-size: 20px; font-weight: 600">16</span><span class="cap">logos, choix</span></div><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 120px"><span style="height: 90px; display: flex; align-items: flex-end"><span style="width: 70px; height: 60px; border-radius: 14px; background: rgba(245,245,247,0.16); box-shadow: inset 0 0 0 1.5px rgba(245,245,247,0.4)"></span></span><span style="font-size: 20px; font-weight: 600">14</span><span class="cap">touches</span></div><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 120px"><span style="height: 90px; display: flex; align-items: flex-end"><span style="width: 96px; height: 54px; border-radius: 12px; background: rgba(245,245,247,0.16); box-shadow: inset 0 0 0 1.5px rgba(245,245,247,0.4)"></span></span><span style="font-size: 20px; font-weight: 600">12</span><span class="cap">vignettes</span></div><div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 120px"><span style="height: 90px; display: flex; align-items: flex-end"><span style="width: 60px; height: 90px; border-radius: 10px; background: rgba(245,245,247,0.16); box-shadow: inset 0 0 0 1.5px rgba(245,245,247,0.4)"></span></span><span style="font-size: 20px; font-weight: 600">10</span><span class="cap">affiches</span></div></div>
+</div>
+<div class="grp" style="left: 1000px; top: 430px; width: 824px">
+<span class="lab">sélection</span>
+<div class="row" style="gap: 32px; align-items: flex-start"><div class="st"><span class="glass" style="display: inline-flex; align-items: center; gap: 12px; height: 68px; padding: 0 32px; border-radius: 34px; background: rgba(255,255,255,0.12); color: #F5F5F7; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16); transform: scale(1); font-size: 23px; font-weight: 600; white-space: nowrap">Réessayer</span><span class="cap">repos</span></div><div class="st"><span class="glass" style="display: inline-flex; align-items: center; gap: 12px; height: 68px; padding: 0 32px; border-radius: 34px; background: #F5F5F7; color: #0B0B0E; box-shadow: 0 16px 36px rgba(0,0,0,0.5); transform: scale(1.05); font-size: 23px; font-weight: 600; white-space: nowrap">Réessayer</span><span class="cap">sélection</span></div><span style="max-width: 380px; font-size: 20px; line-height: 30px; color: rgba(245,245,247,0.74)">La sélection est blanche et s’avance : ×1,05 à ×1,10, ombre portée noire. Un choix fait est champagne.</span></div>
+</div>
+<div class="grp" style="left: 1000px; top: 600px; width: 824px">
+<span class="lab">mouvement</span>
+<div style="display: flex; flex-direction: column; gap: 18px"><div style="display: flex; align-items: center; gap: 30px"><span style="position: relative; flex: 0 0 240px; height: 40px; display: flex; align-items: center"><span style="position: absolute; left: 0; right: 0; top: 19px; height: 2px; background: rgba(255,255,255,0.12)"></span><span style="position: absolute; left: 0; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: #F5F5F7; animation: s1-slide 3s infinite"></span></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 20px; line-height: 26px">déplacer, agrandir : 320 à 620 ms</span><span class="val">cubic-bezier(.2, .8, .2, 1)</span></span></div><div style="display: flex; align-items: center; gap: 30px"><span style="position: relative; flex: 0 0 240px; height: 40px; display: flex; align-items: center"><span style="height: 40px; padding: 0 22px; display: inline-flex; align-items: center; border-radius: 20px; font-size: 18px; font-weight: 600; animation: s1-col 2.6s linear infinite">Guide TV</span></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 20px; line-height: 26px">couleur de sélection : 160 à 240 ms</span><span class="val">ease</span></span></div><div style="display: flex; align-items: center; gap: 30px"><span style="position: relative; flex: 0 0 240px; height: 40px; display: flex; align-items: center"><span style="position: relative; width: 240px; height: 40px; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,0.05)"><span style="position: absolute; right: 0; top: 0; bottom: 0; width: 90px; background: rgba(245,245,247,0.3); animation: s1-sheet 3s infinite"></span></span></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 20px; line-height: 26px">volets : 460 à 560 ms</span><span class="val">même courbe</span></span></div><div style="display: flex; align-items: center; gap: 30px"><span style="position: relative; flex: 0 0 240px; height: 40px; display: flex; align-items: center"><span style="width: 140px; height: 40px; border-radius: 20px; background: rgba(245,245,247,0.3); animation: s1-fade 3s ease infinite"></span></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 20px; line-height: 26px">fondus : 300 à 600 ms ; notification : 2,2 à 2,6 s</span><span class="val">ease</span></span></div></div>
+</div>
+<div class="grp" style="left: 1000px; top: 930px; width: 824px">
+<span class="lab">verre</span>
+<span style="font-size: 20px; line-height: 30px; color: rgba(245,245,247,0.74)">Fond rgba(22, 22, 26, 0.62), flou 28 px, saturation 150 %. Sur la box, si le flou coûte trop cher : même teinte, opaque à 92 %.</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

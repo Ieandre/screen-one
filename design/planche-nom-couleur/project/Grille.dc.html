@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Toutes les combinaisons nom et couleur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0A0D}
+a{color:#A1A1AA}a:hover{color:#F5F5F7}
+</style>
+</helmet>
+<div style="width: 1440px; height: 880px; box-sizing: border-box; padding: 48px; background: #0A0A0D; font-family: Inter, system-ui, sans-serif; color: #F5F5F7; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: Manrope, sans-serif; font-weight: 800; font-size: 30px; letter-spacing: -0.02em">Noms × couleurs d'accent</h1>
+<p style="margin: 0; font-size: 16px; color: #A1A1AA">Chaque nom finaliste dans chaque couleur, sur le fond sombre de l'application.</p>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
+<sc-for list="{{colors}}" as="c" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 50%; background: {{c.hex}}"></span>
+<div style="display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600">{{c.label}}</span>
+<span style="font-size: 13px; color: #8A8A93">{{c.hex}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 20px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="16">
+<div style="box-sizing: border-box; height: 120px; padding: 20px 24px; border-radius: 12px; background: #141418; border: 1px solid #222228; display: flex; flex-direction: column; justify-content: space-between">
+<span style="font-family: Manrope, sans-serif; font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: -0.02em; color: {{t.hex}}">{{t.nom}}</span>
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border-radius: 6px; background: {{t.hex}}; color: #0A0A0D; font-size: 13px; font-weight: 600">
+<svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="#0A0A0D"><path d="M7 4.5v15l12.5-7.5z"></path></svg>
+Lecture
+</span>
+<div style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.2)">
+<div style="width: 58%; height: 4px; border-radius: 2px; background: {{t.hex}}"></div>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const colors = [
+      { label: 'Or champagne', hex: '#E3C07E' },
+      { label: 'Cuivre', hex: '#E08A5C' },
+      { label: 'Lavande', hex: '#B7A8FF' },
+      { label: 'Blanc (sobre)', hex: '#F2F2F2' }
+    ];
+    const noms = ['Screen One', 'Ciné Club', 'Front Row', 'Lounge TV'];
+    const tiles = [];
+    noms.forEach((nom) => colors.forEach((c) => tiles.push({ nom, hex: c.hex })));
+    return { colors, tiles };
+  }
+}
+</script>
+</body>
+</html>

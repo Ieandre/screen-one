@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Listes, volets et messages — Planche des composants</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050507}
+.s1 *{box-sizing:border-box}
+.s1 .disp{font-family:Inter Tight,Inter,sans-serif;font-weight:600}
+.s1 .bt{position:absolute;left:96px;top:56px;font-family:Inter Tight,Inter,sans-serif;font-weight:600;font-size:44px;line-height:52px;letter-spacing:-0.02em}
+.s1 .lab{font-size:19px;line-height:24px;font-weight:600;color:rgba(245,245,247,0.5)}
+.s1 .cap{font-size:17px;line-height:22px;color:rgba(245,245,247,0.5)}
+.s1 .val{font-family:JetBrains Mono,ui-monospace,monospace;font-size:15px;line-height:20px;color:rgba(245,245,247,0.5)}
+.s1 .grp{position:absolute;display:flex;flex-direction:column;gap:16px}
+.s1 .row{display:flex;align-items:flex-start;gap:36px}
+.s1 .st{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.s1 .glass{-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}
+.s1 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s1 .num{font-variant-numeric:tabular-nums}
+@keyframes s1-spin{to{transform:rotate(360deg)}}
+@keyframes s1-slide{0%{transform:translateX(0);animation-timing-function:cubic-bezier(.2,.8,.2,1)}18%{transform:translateX(204px)}50%{transform:translateX(204px);animation-timing-function:cubic-bezier(.2,.8,.2,1)}68%{transform:translateX(0)}100%{transform:translateX(0)}}
+@keyframes s1-col{0%,42%{background:rgba(255,255,255,0.1);color:#F5F5F7}49%,92%{background:#F5F5F7;color:#0B0B0E}99%,100%{background:rgba(255,255,255,0.1);color:#F5F5F7}}
+@keyframes s1-sheet{0%{transform:translateX(110%);animation-timing-function:cubic-bezier(.2,.8,.2,1)}18%{transform:translateX(0)}55%{transform:translateX(0);animation-timing-function:cubic-bezier(.2,.8,.2,1)}73%{transform:translateX(110%)}100%{transform:translateX(110%)}}
+@keyframes s1-fade{0%,10%{opacity:0}25%,75%{opacity:1}90%,100%{opacity:0}}
+</style>
+</helmet>
+<div class="s1" style="width: 1920px; height: 1080px; position: relative; overflow: hidden; background: #050507; font-family: Inter, system-ui, sans-serif; color: #F5F5F7">
+<span class="bt">Listes, volets et messages</span>
+<div class="grp" style="left: 96px; top: 170px; width: 820px">
+<span class="lab">lignes de réglage : repos, sélection, interrupteur, code, suppression</span>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="display: flex; align-items: center; gap: 24px; width: 820px; height: 80px; padding: 0 28px; border-radius: 18px; background: rgba(255,255,255,0); color: #F5F5F7"><span class="ell" style="flex: 1; font-size: 26px; font-weight: 500; color: #F5F5F7">Qualité</span><span class="ell" style="max-width: 420px; font-size: 23px; color: rgba(245,245,247,0.6)">La meilleure possible</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.55"><path d="M9 5l7 7-7 7"></path></svg></span><span style="display: flex; align-items: center; gap: 24px; width: 820px; height: 80px; padding: 0 28px; border-radius: 18px; background: #F5F5F7; color: #0B0B0E"><span class="ell" style="flex: 1; font-size: 26px; font-weight: 500; color: #0B0B0E">Sous-titres</span><span class="ell" style="max-width: 420px; font-size: 23px; color: #52525B">Si l’audio n’est pas en français</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.55"><path d="M9 5l7 7-7 7"></path></svg></span><span style="display: flex; align-items: center; gap: 24px; width: 820px; height: 80px; padding: 0 28px; border-radius: 18px; background: rgba(255,255,255,0); color: #F5F5F7"><span class="ell" style="flex: 1; font-size: 26px; font-weight: 500; color: #F5F5F7">Épisode suivant automatique</span><span class="ell" style="max-width: 420px; font-size: 23px; color: rgba(245,245,247,0.6)"></span><span style="position: relative; display: inline-block; width: 64px; height: 36px; border-radius: 18px; background: #E3C07E"><span style="position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.35); transform: translateX(28px)"></span></span></span><span style="display: flex; align-items: center; gap: 24px; width: 820px; height: 80px; padding: 0 28px; border-radius: 18px; background: rgba(255,255,255,0); color: #F5F5F7"><span class="ell" style="flex: 1; font-size: 26px; font-weight: 500; color: #F5F5F7">Contenus pour adultes</span><span class="ell" style="max-width: 420px; font-size: 23px; color: rgba(245,245,247,0.6)">Masqués</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.55"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span><span style="display: flex; align-items: center; gap: 24px; width: 820px; height: 80px; padding: 0 28px; border-radius: 18px; background: rgba(255,255,255,0); color: #F5F5F7"><span class="ell" style="flex: 1; font-size: 26px; font-weight: 500; color: #FF6B63">Supprimer l’abonnement</span><span class="ell" style="max-width: 420px; font-size: 23px; color: rgba(245,245,247,0.6)"></span></span></div>
+</div>
+<div class="grp" style="left: 96px; top: 676px; width: 820px">
+<span class="lab">choix dans un volet : coche champagne sur le choix en cours</span>
+<div class="glass" style="width: 640px; padding: 26px 16px 16px; border-radius: 0; background: rgba(22,22,26,0.94); box-shadow: -30px 0 80px rgba(0,0,0,0.5)"><span class="disp" style="display: block; padding: 0 24px 18px; font-size: 32px; letter-spacing: -0.02em">Mise à jour de la liste</span><span style="display: flex; align-items: center; gap: 18px; height: 76px; padding: 0 24px; border-radius: 16px; background: rgba(255,255,255,0); color: #F5F5F7"><span style="flex: 0 0 28px; display: flex; color: #E3C07E; opacity: 1"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span style="font-size: 25px; font-weight: 600">Chaque nuit</span></span><span style="display: flex; align-items: center; gap: 18px; height: 76px; padding: 0 24px; border-radius: 16px; background: #F5F5F7; color: #0B0B0E"><span style="flex: 0 0 28px; display: flex; color: #0B0B0E; opacity: 0"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span style="font-size: 25px; font-weight: 600">À chaque démarrage</span></span><span style="display: flex; align-items: center; gap: 18px; height: 76px; padding: 0 24px; border-radius: 16px; background: rgba(255,255,255,0); color: #F5F5F7"><span style="flex: 0 0 28px; display: flex; color: #E3C07E; opacity: 0"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span style="font-size: 25px; font-weight: 500">Seulement à la demande</span></span></div>
+</div>
+<div class="grp" style="left: 1000px; top: 170px; width: 824px">
+<span class="lab">barre de lecture : chargé, lu, position, saut</span>
+<div style="position: relative; width: 824px; height: 130px"><span class="glass num" style="position: absolute; left: 330px; top: 0; transform: translateX(-50%); display: flex; align-items: baseline; gap: 10px; padding: 10px 18px; border-radius: 24px; background: rgba(20,20,24,0.78); white-space: nowrap"><span style="font-size: 26px; font-weight: 600">28:12</span><span style="font-size: 19px; font-weight: 600; color: #E3C07E">+1 min</span></span><span style="position: absolute; left: 0; right: 0; top: 70px; height: 10px; border-radius: 6px; background: rgba(255,255,255,0.22); overflow: hidden"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 52%; background: rgba(255,255,255,0.32)"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 40%; background: #E3C07E"></span></span><span style="position: absolute; left: 330px; top: 61px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: #F5F5F7; box-shadow: 0 4px 16px rgba(0,0,0,0.5)"></span><span class="num" style="position: absolute; left: 0; top: 98px; font-size: 22px; font-weight: 500; color: #E4E4E7">28:12</span><span class="num" style="position: absolute; right: 0; top: 98px; font-size: 22px; font-weight: 500; color: rgba(245,245,247,0.7)">−40:48</span></div>
+</div>
+<div class="grp" style="left: 1000px; top: 380px; width: 824px">
+<span class="lab">progressions fines</span>
+<div class="row" style="gap: 60px; align-items: flex-end"><div class="st"><span style="display: block; width: 260px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.28)"><span style="display: block; width: 41%; height: 5px; border-radius: 3px; background: #E3C07E"></span></span><span class="cap">reprise, programme en cours</span></div><div class="st"><span style="display: block; width: 260px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.14)"><span style="display: block; width: 63%; height: 3px; border-radius: 2px; background: #E3C07E"></span></span><span class="cap">nouvel essai automatique</span></div></div>
+</div>
+<div class="grp" style="left: 1000px; top: 520px; width: 824px">
+<span class="lab">messages</span>
+<div class="row" style="gap: 50px; align-items: center"><div class="st"><span class="glass" style="display: inline-flex; padding: 18px 32px; border-radius: 40px; background: rgba(28,28,32,0.8); font-size: 24px; font-weight: 500; white-space: nowrap">Liste mise à jour</span><span class="cap">notification, en bas ou en haut</span></div><div class="st"><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 500; color: rgba(245,245,247,0.62)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg>Menu</span><span class="cap">menu au-dessus</span></div></div>
+</div>
+<div class="grp" style="left: 1000px; top: 690px; width: 824px">
+<span class="lab">chargement</span>
+<div class="row" style="gap: 36px; align-items: center"><span style="display: block; width: 84px; height: 84px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.18); border-top-color: #F5F5F7; animation: s1-spin 0.9s linear infinite"></span><span style="max-width: 560px; font-size: 20px; line-height: 30px; color: rgba(245,245,247,0.74)">Un anneau seulement pour la connexion à une chaîne ou à un film. Ailleurs, l’écran s’affiche aussitôt, depuis la base locale.</span></div>
+</div>
+<div class="grp" style="left: 1000px; top: 870px; width: 824px">
+<span class="lab">champ de recherche</span>
+<span style="display: flex; flex-direction: column; gap: 14px; width: 620px"><span class="disp" style="display: flex; align-items: center; font-size: 44px; line-height: 52px; letter-spacing: -0.02em">dune<span style="width: 3px; height: 44px; margin-left: 4px; background: #E3C07E"></span></span><span style="height: 2px; background: #E3C07E"></span></span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

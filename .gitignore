@@ -1,0 +1,13 @@
+# Secrets et identifiants locaux (clé TMDB, sources IPTV de test) : jamais versionnés
+.env
+.env.*
+!.env.example
+
+# Images TMDB téléchargées pour les maquettes : jamais versionnées (droits des ayants droit)
+design/**/images/
+
+# Catalogue téléchargé depuis la source de test (noms de chaînes, URL de flux) : jamais versionné
+donnees-locales/
+
+# Copies de sauvegarde de DECISIONS.md faites avant chaque modification : jamais versionnées
+DECISIONS_avant_*.md
