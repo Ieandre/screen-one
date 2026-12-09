@@ -38,6 +38,14 @@ jobs:
             exit 1
           fi
 
+      - name: Generated code is up to date
+        run: |
+          set -euo pipefail
+          for pubspec in $(grep -l 'build_runner:' packages/*/pubspec.yaml app/pubspec.yaml); do
+            (cd "$(dirname "$pubspec")" && dart run build_runner build --delete-conflicting-outputs)
+          done
+          git diff --exit-code -- '*.freezed.dart' '*.g.dart'
+
       - name: Format
         run: dart format --output=none --set-exit-if-changed app packages tool
 

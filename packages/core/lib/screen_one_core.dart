@@ -2,5 +2,9 @@
 /// module of Screen One.
 library;
 
+export 'src/catalog/catalog_entries.dart';
 export 'src/clock.dart';
+export 'src/errors/source_failure.dart';
 export 'src/redactor.dart';
+export 'src/sources/account.dart';
+export 'src/sources/xtream_source.dart';
