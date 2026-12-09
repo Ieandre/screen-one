@@ -40,6 +40,15 @@ abstract final class ScreenOneIcons {
   /// Add, to « Ma liste ».
   static const add = IconShape.stroked('M12 5v14M5 12h14', stroke: 2);
 
+  /// A globe: the language of the app.
+  static const globe = IconShape.stroked(
+    'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z '
+    'M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9 '
+    'c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z',
+    stroke: 1.8,
+    roundJoins: true,
+  );
+
   /// Audio and subtitles.
   static const subtitles = IconShape.stroked(
     'M4 5.5h16a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1h-9l-4.5 3.5V17H4 '

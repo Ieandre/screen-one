@@ -152,6 +152,11 @@ abstract final class ScreenOneShadows {
     css(const Color(0x80000000), y: 18, blur: 40),
   ];
 
+  /// The glow around the large mark of « Bienvenue ».
+  static final List<BoxShadow> logoGlow = [
+    css(ScreenOneColors.champagne.withValues(alpha: 0.18), blur: 60),
+  ];
+
   /// Under the white plate of the QR code.
   static final List<BoxShadow> qrPlate = [
     css(const Color(0x80000000), y: 30, blur: 80),

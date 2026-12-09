@@ -741,6 +741,42 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'the first launch',
+    fileName: 'first_launch',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'large mark',
+          child: const ScreenOneLogo.large('Screen One'),
+        ),
+        GoldenTestScenario(
+          name: 'small mark',
+          child: const ScreenOneLogo.small('Screen One'),
+        ),
+        GoldenTestScenario(
+          name: 'buttons of « Bienvenue »',
+          child: const ButtonRow(
+            children: [
+              PrimaryButton(
+                label: 'Commencer',
+                icon: null,
+                autofocus: true,
+                onPressed: _none,
+              ),
+              GlassButton(
+                label: 'Français',
+                icon: ScreenOneIcons.globe,
+                onPressed: _none,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}
