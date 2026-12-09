@@ -14,8 +14,11 @@ class ScreenOneApp extends StatelessWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, _) =>
-          const ColoredBox(color: ScreenOneColors.background),
+      textStyle: ScreenOneText.body,
+      // Every screen is laid out on the board, 1920 units wide.
+      builder: (context, _) => const DesignCanvas(
+        child: ColoredBox(color: ScreenOneColors.background),
+      ),
     );
   }
 }

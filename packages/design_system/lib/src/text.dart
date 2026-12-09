@@ -1,0 +1,185 @@
+import 'package:flutter/widgets.dart';
+import 'package:screen_one_design_system/src/colors.dart';
+
+/// The type scale of the component board (`CompCouleurs.dc.html`), in board
+/// units (see `DesignCanvas`).
+///
+/// Titles are in Inter Tight, running text in Inter, addresses in JetBrains
+/// Mono: the three fonts come with the app (`fonts/`, OFL). Line heights are
+/// spread evenly above and below the text, as on the web pages of the board.
+abstract final class ScreenOneText {
+  static const _package = 'screen_one_design_system';
+
+  /// Title of a screen: « Films ».
+  static const screenTitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 64,
+    height: 72 / 64,
+    letterSpacing: 64 * -0.025,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Title of a panel: « Audio et sous-titres ».
+  static const panelTitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 40,
+    height: 48 / 40,
+    letterSpacing: 40 * -0.02,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Title of a row: « À la une ce soir ».
+  static const rowTitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 30,
+    height: 36 / 30,
+    letterSpacing: 30 * -0.015,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Running text, summaries.
+  static const body = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 26,
+    height: 38 / 26,
+    color: ScreenOneColors.textBody,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Running text, where room is short.
+  static const bodySmall = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 23,
+    height: 36 / 23,
+    color: ScreenOneColors.textBody,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The main button: « Lecture ».
+  static const buttonLarge = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 25,
+    height: 28 / 25,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Buttons in glass, discreet buttons, rows of a setting.
+  static const button = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 23,
+    height: 28 / 23,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The top menu, tabs and sorts.
+  static const choice = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 22,
+    height: 28 / 22,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Small buttons: the player's, the wide keys of the keyboard.
+  static const buttonSmall = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 21,
+    height: 26 / 21,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Secondary information: « 2026 · Aventure, Action · 2 h 52 ».
+  static const secondary = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 20,
+    height: 26 / 20,
+    color: ScreenOneColors.textSecondary,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Small labels, always in lower case: « audio ».
+  static const label = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 18,
+    height: 24 / 18,
+    color: ScreenOneColors.textHint,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The smallest text, under the main button's label: « S3 · É2 ».
+  static const caption = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 16,
+    height: 20 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Addresses: « fournisseur.example ».
+  static const address = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.code,
+    fontWeight: FontWeight.w400,
+    fontSize: 20,
+    height: 26 / 20,
+    color: ScreenOneColors.textSecondary,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// A letter of the on-screen keyboard.
+  static const key = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 28,
+    height: 34 / 28,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// A digit of the parental code.
+  static const digit = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 32,
+    height: 38 / 32,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+}
+
+/// The families of the three fonts, as `pubspec.yaml` declares them.
+abstract final class ScreenOneFonts {
+  /// Inter Tight, for titles.
+  static const titles = 'InterTight';
+
+  /// Inter, for running text, buttons and labels.
+  static const text = 'Inter';
+
+  /// JetBrains Mono, for addresses.
+  static const code = 'JetBrainsMono';
+}
