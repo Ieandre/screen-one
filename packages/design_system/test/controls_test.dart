@@ -71,6 +71,24 @@ void main() {
       expect(textColor(tester, 'Films'), ScreenOneColors.champagne);
       expect(textColor(tester, 'Séries'), ScreenOneColors.onSelection);
     });
+
+    testWidgets('lets an item be selected from elsewhere', (tester) async {
+      final nodes = [for (final _ in items) FocusNode()];
+      addTearDown(() {
+        for (final node in nodes) {
+          node.dispose();
+        }
+      });
+      await show(
+        tester,
+        TopMenu(items: items, current: 2, focusNodes: nodes, onPressed: (_) {}),
+      );
+
+      nodes[3].requestFocus();
+      await tester.pumpAndSettle();
+
+      expect(textColor(tester, 'Séries'), ScreenOneColors.onSelection);
+    });
   });
 
   group('a tab', () {

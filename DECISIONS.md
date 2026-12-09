@@ -70,6 +70,7 @@ Toute décision est jugée à cette aune : **l'utilisateur ne doit jamais avoir 
 
 **Principes découlant de ce choix**
 - Interface pensée **télécommande d'abord** : tout se pilote avec flèches / OK / retour (gestion explicite du focus). Sur PC, clavier + souris.
+  - **Touche Retour** ✅ (2026-12-09, décision du porteur du projet) : dans une page, Retour remonte au menu du haut, sur la page en cours (comme dans les maquettes). Dans le menu, Retour ramène sur l'Accueil ; dans le menu de l'Accueil, il quitte l'appli, comme sur Google TV et Netflix. Les maquettes ne permettaient jamais de quitter avec Retour, ce que Google demande en principe aux applis TV. Sur PC, Échap et Retour arrière (effacement) jouent le rôle de Retour.
 - **Appareils modestes visés** : beaucoup d'appareils Android TV ont 1 à 2 Go de RAM et un système 32 bits même sur une puce 64 bits.
   - APK pour `armeabi-v7a` et `arm64-v8a` ; Android 7.0 (API 24) au minimum (voir point 9).
   - Images décodées à leur taille d'affichage, cache d'images borné, chargement paresseux.

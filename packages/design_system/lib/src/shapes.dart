@@ -26,6 +26,12 @@ abstract final class ScreenOneSpace {
 
   /// From the bottom of the screen to a notification.
   static const notificationBottom = 72.0;
+
+  /// From the top of the screen to the menu.
+  static const menuTop = 40.0;
+
+  /// From the top of the screen to the hint « ⌃ Menu ».
+  static const menuHintTop = 30.0;
 }
 
 /// Radii of the component board. Buttons, the menu and notifications are
@@ -61,6 +67,13 @@ abstract final class ScreenOneMotion {
 
   /// The curve of colors and fades: CSS `ease`.
   static const Curve ease = Curves.ease;
+
+  /// The menu at the top fading in or out, with [ease].
+  static const menuFade = Duration(milliseconds: 320);
+
+  /// The menu at the top dropping into place, or rising out of sight, with
+  /// [curve].
+  static const menuSlide = Duration(milliseconds: 420);
 
   /// The selection stepping forward (320 to 620 ms on the board: the
   /// shortest, for buttons and keys).

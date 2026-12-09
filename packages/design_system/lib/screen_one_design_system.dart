@@ -20,6 +20,7 @@ export 'src/icons/icons.dart';
 export 'src/keys.dart';
 export 'src/licenses.dart';
 export 'src/lists.dart';
+export 'src/menu_layout.dart';
 export 'src/messages.dart';
 export 'src/pictures.dart' show ChannelLogo, EpisodeThumbnail, Poster;
 export 'src/progress.dart';
