@@ -31,9 +31,13 @@ class _ScreenOneAppState extends State<ScreenOneApp> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       textStyle: ScreenOneText.body,
-      // Every screen is laid out on the board, 1920 units wide.
+      // Every screen is laid out on the board, 1920 units wide, over the
+      // background the glass is frosted with.
       builder: (context, screens) => DesignCanvas(
-        child: ColoredBox(color: ScreenOneColors.background, child: screens),
+        child: GlassBackdrop(
+          background: const ColoredBox(color: ScreenOneColors.background),
+          child: screens ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }
