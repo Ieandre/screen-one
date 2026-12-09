@@ -42,7 +42,7 @@ void main() {
 
       expect(textColor(tester, 'Films'), ScreenOneColors.champagne);
       expect(textColor(tester, 'Accueil'), ScreenOneColors.textMenu);
-      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(find.byType(Glass), findsOneWidget);
       expect(find.bySemanticsLabel('Paramètres'), findsOneWidget);
     });
 

@@ -140,19 +140,19 @@ void main() {
   });
 
   group('a button in glass', () {
-    testWidgets('blurs what lies behind, until it turns white', (tester) async {
+    testWidgets('is in glass, until it turns white', (tester) async {
       final node = FocusNode();
       addTearDown(node.dispose);
       await show(
         tester,
         GlassButton(label: 'Réessayer', focusNode: node, onPressed: () {}),
       );
-      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(find.byType(Glass), findsOneWidget);
 
       node.requestFocus();
       await tester.pumpAndSettle();
 
-      expect(find.byType(BackdropFilter), findsNothing);
+      expect(find.byType(Glass), findsNothing);
     });
 
     testWidgets('is discreet without glass', (tester) async {
@@ -161,7 +161,7 @@ void main() {
         GlassButton.discreet(label: 'Détails', onPressed: () {}),
       );
 
-      expect(find.byType(BackdropFilter), findsNothing);
+      expect(find.byType(Glass), findsNothing);
       expect(textColor(tester, 'Détails'), ScreenOneColors.textDiscreet);
     });
 
