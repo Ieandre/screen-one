@@ -1,0 +1,171 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_player/src/exo/exo_events.dart';
+import 'package:screen_one_player/src/media_player.dart';
+import 'package:screen_one_player/src/playback_state.dart';
+
+/// The player of Android: ExoPlayer (Media3), driven by the Kotlin code of
+/// this module.
+///
+/// The picture has its own surface, under the app's screens, at the
+/// definition of the stream (4K, HDR): the screens leave its place
+/// transparent, and nothing drawn over it can blur it. There is one such
+/// surface, hence one player at a time.
+final class ExoMediaPlayer implements MediaPlayer {
+  /// Creates the player.
+  ///
+  /// With `tunneling`, the chip of the device keeps picture and sound in
+  /// step itself (DECISIONS.md, point 8). The Kotlin side turns it off for
+  /// a stream that it cannot play that way.
+  new({this._tunneling = true}) {
+    if (_alive) {
+      throw StateError('A player already exists: dispose of it first.');
+    }
+    _alive = true;
+    _native = _events.receiveBroadcastStream().listen(
+      _onEvent,
+      onError: _onChannelError,
+    );
+  }
+
+  static const _methods = MethodChannel('org.screenone.player');
+  static const _events = EventChannel('org.screenone.player/events');
+  static var _alive = false;
+
+  final bool _tunneling;
+  late final StreamSubscription<Object?> _native;
+  final _states = StreamController<PlaybackState>.broadcast();
+  final _subtitles = StreamController<Subtitles>.broadcast();
+  var _state = const PlaybackState();
+  var _subtitlesShown = false;
+  var _disposed = false;
+
+  /// The number of the current stream: messages about an earlier one are
+  /// late, and dropped.
+  var _session = 0;
+  var _live = false;
+
+  @override
+  PlaybackState get state => _state;
+
+  @override
+  Stream<PlaybackState> get states => _states.stream;
+
+  @override
+  Stream<Subtitles> get subtitles => _subtitles.stream;
+
+  @override
+  Future<void> open(MediaRequest request) async {
+    _checkAlive();
+    _session++;
+    _live = request.live;
+    _clearSubtitles();
+    _setState(
+      const PlaybackState(phase: PlaybackPhase.opening, playWhenReady: true),
+    );
+    await _methods.invokeMethod<void>('open', {
+      'session': _session,
+      'address': request.address.toString(),
+      'live': request.live,
+      'hls': request.format == StreamFormat.hls,
+      'userAgent': request.userAgent,
+      'headers': request.headers,
+      'startMs': request.startAt?.inMilliseconds,
+      'audioLanguages': request.audioLanguages,
+      'subtitleLanguages': request.subtitleLanguages,
+      'tunneling': _tunneling,
+    });
+  }
+
+  @override
+  Future<void> play() => _call('play');
+
+  @override
+  Future<void> pause() => _call('pause');
+
+  @override
+  Future<void> seekTo(Duration position) {
+    _setState(_state.copyWith(position: position));
+    return _call('seek', {'ms': position.inMilliseconds});
+  }
+
+  @override
+  Future<void> selectAudio(String trackId) =>
+      _call('selectTrack', {'type': 'audio', 'id': trackId});
+
+  @override
+  Future<void> selectSubtitles(String? trackId) {
+    if (trackId == null) _clearSubtitles();
+    return _call('selectTrack', {'type': 'text', 'id': trackId});
+  }
+
+  @override
+  Future<void> setFrameRateMatching({required bool enabled}) =>
+      _call('frameRateMatching', {'enabled': enabled});
+
+  @override
+  Future<void> stop() async {
+    _checkAlive();
+    _session++;
+    _clearSubtitles();
+    _setState(const PlaybackState());
+    await _methods.invokeMethod<void>('stop');
+  }
+
+  @override
+  Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
+    _alive = false;
+    await _native.cancel();
+    await _methods.invokeMethod<void>('release');
+    await _states.close();
+    await _subtitles.close();
+  }
+
+  Future<void> _call(String method, [Map<String, Object?>? arguments]) {
+    _checkAlive();
+    return _methods.invokeMethod<void>(method, arguments);
+  }
+
+  void _onEvent(Object? message) {
+    final event = message! as Map<Object?, Object?>;
+    if (event['session'] != _session) return;
+    if (event['type'] == 'cues') {
+      final lines = (event['lines']! as List<Object?>).cast<String>();
+      _subtitlesShown = lines.isNotEmpty;
+      _subtitles.add(Subtitles(lines));
+      return;
+    }
+    _setState(applyEvent(_state, event, live: _live));
+  }
+
+  /// The Kotlin side reports failures as messages, never as channel
+  /// errors: one is a fault of the module itself.
+  void _onChannelError(Object error) {
+    _setState(
+      _state.copyWith(
+        phase: PlaybackPhase.failed,
+        failure: PlaybackFailure.other('player channel: ${error.runtimeType}'),
+      ),
+    );
+  }
+
+  void _setState(PlaybackState state) {
+    if (state == _state) return;
+    _state = state;
+    _states.add(state);
+  }
+
+  void _clearSubtitles() {
+    if (!_subtitlesShown) return;
+    _subtitlesShown = false;
+    _subtitles.add(const Subtitles([]));
+  }
+
+  void _checkAlive() {
+    if (_disposed) throw StateError('This player was disposed of.');
+  }
+}

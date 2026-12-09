@@ -1,0 +1,230 @@
+// Checks the player on an Android device, with public test videos: never
+// with a subscription, which allows one connection at a time and is the
+// project owner's to start (CLAUDE.md).
+//
+// On the box, from app/:
+//   flutter test integration_test/player_test.dart -d <ip:port>
+//
+// The timings it prints are measured in debug mode: they tell whether the
+// player works, not how fast the app is.
+
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_player/screen_one_player.dart';
+
+/// One hour of a frame counter, in a plain MP4 file (ExoPlayer test media).
+final Uri _hourLong = Uri.parse(
+  'https://storage.googleapis.com/exoplayer-test-media-1/mp4/frame-counter-one-hour.mp4',
+);
+
+/// Tears of Steel, in HLS, with English and Italian sound, both in AAC.
+final Uri _twoLanguages = Uri.parse(
+  'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel-multi-lang.ism/.m3u8',
+);
+
+/// Apple's HLS example, with English subtitles.
+final Uri _subtitled = Uri.parse(
+  'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8',
+);
+
+/// A live HLS channel (Unified Streaming demo).
+final Uri _live = Uri.parse(
+  'https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8',
+);
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  late ExoMediaPlayer player;
+  late Stopwatch clock;
+
+  setUp(() async {
+    player = ExoMediaPlayer();
+    // Each switch of the screen's rate blanks some televisions for a second.
+    await player.setFrameRateMatching(enabled: false);
+    clock = Stopwatch()..start();
+  });
+  tearDown(() => player.dispose());
+
+  /// The first state that meets [wanted]; fails on a failure, or after
+  /// [timeout].
+  Future<PlaybackState> until(
+    bool Function(PlaybackState state) wanted, {
+    Duration timeout = const Duration(seconds: 20),
+  }) async {
+    final state = wanted(player.state)
+        ? player.state
+        : await player.states
+              .firstWhere(
+                (state) => wanted(state) || state.phase == PlaybackPhase.failed,
+              )
+              .timeout(timeout);
+    expect(state.failure, isNull, reason: 'the stream failed');
+    return state;
+  }
+
+  Future<void> playing() =>
+      until((state) => state.isPlaying && state.hasPicture);
+
+  void report(String step) =>
+      debugPrint('$step: ${clock.elapsedMilliseconds} ms');
+
+  /// A picture on screen, transparent: the video shows through.
+  Future<void> show(WidgetTester tester) =>
+      tester.pumpWidget(const SizedBox.expand());
+
+  testWidgets('plays a film, then moves far into it', (tester) async {
+    await show(tester);
+
+    await player.open(MediaRequest(_hourLong));
+    await playing();
+    report('film started');
+    expect(player.state.duration, greaterThan(const Duration(minutes: 59)));
+
+    clock.reset();
+    await player.seekTo(const Duration(minutes: 40));
+    await until(
+      (state) =>
+          state.isPlaying && state.position > const Duration(minutes: 40),
+    );
+    report('40 minutes further');
+
+    await player.pause();
+    await until((state) => !state.playWhenReady);
+    await player.play();
+    await until((state) => state.isPlaying);
+  });
+
+  testWidgets('switches the sound between two AAC tracks', (tester) async {
+    await show(tester);
+
+    await player.open(
+      MediaRequest(
+        _twoLanguages,
+        format: StreamFormat.hls,
+        audioLanguages: const ['en'],
+      ),
+    );
+    await playing();
+    final english = player.state.audioTracks.firstWhere(
+      (track) => track.isSelected,
+    );
+    expect(english.language, 'en');
+    final italian = player.state.audioTracks.firstWhere(
+      (track) => track.language == 'it',
+    );
+
+    clock.reset();
+    await player.selectAudio(italian.id);
+    await until(
+      (state) =>
+          state.isPlaying &&
+          state.audioTracks.any(
+            (track) => track.isSelected && track.language == 'it',
+          ),
+    );
+    report('Italian sound');
+    // Sound tracks are told apart by language, so that the switch can be
+    // seen; the tunnel mode may have been left on the way.
+    await Future<void>.delayed(const Duration(seconds: 3));
+    expect(player.state.isPlaying, isTrue);
+  });
+
+  testWidgets('shows the subtitles asked for', (tester) async {
+    await show(tester);
+    final subtitles = player.subtitles.firstWhere(
+      (subtitles) => subtitles.lines.isNotEmpty,
+    );
+
+    await player.open(
+      MediaRequest(
+        _subtitled,
+        format: StreamFormat.hls,
+        subtitleLanguages: const ['en'],
+      ),
+    );
+    await playing();
+
+    final first = await subtitles.timeout(const Duration(seconds: 30));
+    report('subtitles');
+    debugPrint('first subtitle: ${first.lines}');
+    expect(
+      player.state.subtitleTracks.where((track) => track.isSelected),
+      isNotEmpty,
+    );
+  });
+
+  testWidgets('plays a live channel, and zaps', (tester) async {
+    await show(tester);
+
+    await player.open(
+      MediaRequest(_live, live: true, format: StreamFormat.hls),
+    );
+    await playing();
+    report('live channel started');
+    expect(player.state.duration, isNull);
+
+    clock.reset();
+    await player.open(MediaRequest(_hourLong));
+    await playing();
+    report('zapped to the film');
+    expect(player.state.duration, isNotNull);
+
+    await player.stop();
+    expect(player.state, const PlaybackState());
+  });
+
+  group('failures', () {
+    late HttpServer server;
+    setUp(() async {
+      server = (await HttpServer.bind(InternetAddress.loopbackIPv4, 0))
+        ..listen(_answer);
+    });
+    tearDown(() => server.close(force: true));
+
+    Uri local(String path) => Uri.parse('http://127.0.0.1:${server.port}$path');
+
+    Future<PlaybackFailure?> failureOf(Uri address) async {
+      await player.open(MediaRequest(address, live: true));
+      final state = await player.states
+          .firstWhere((state) => state.phase == PlaybackPhase.failed)
+          .timeout(const Duration(seconds: 30));
+      return state.failure;
+    }
+
+    testWidgets('tell a missing stream, a refused one, and no server', (
+      tester,
+    ) async {
+      await show(tester);
+
+      expect(
+        await failureOf(local('/missing.ts')),
+        const PlaybackFailure.notFound(),
+      );
+      expect(
+        await failureOf(local('/refused.ts')),
+        const PlaybackFailure.refused(status: 403),
+      );
+      final port = server.port;
+      await server.close(force: true);
+      expect(
+        await failureOf(Uri.parse('http://127.0.0.1:$port/gone.ts')),
+        isA<StreamUnreachable>(),
+      );
+    });
+  });
+}
+
+/// Answers like a provider's server: « not found » for `/missing.ts`,
+/// « forbidden » for any other stream.
+Future<void> _answer(HttpRequest request) async {
+  request.response.statusCode = switch (request.uri.path) {
+    '/missing.ts' => HttpStatus.notFound,
+    _ => HttpStatus.forbidden,
+  };
+  await request.response.close();
+}

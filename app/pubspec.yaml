@@ -14,10 +14,14 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
+  screen_one_core: any
   screen_one_design_system: any
+  screen_one_player: any
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
 flutter:
