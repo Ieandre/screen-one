@@ -15,9 +15,9 @@ import 'support/prototype_format.dart';
 const _fixtures = 'test/fixtures/sorting';
 
 /// A local list and the prototype's dump of it, given by the environment.
-final _local = Platform.environment;
-final _localList = _local['SORTING_LIST'];
-final _localPrototype = _local['SORTING_PROTOTYPE'];
+final Map<String, String> _local = Platform.environment;
+final String? _localList = _local['SORTING_LIST'];
+final String? _localPrototype = _local['SORTING_PROTOTYPE'];
 
 void main() {
   test('sorts the invented list as the Python prototype does', () {
