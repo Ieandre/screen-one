@@ -110,4 +110,40 @@ abstract final class ScreenOneColors {
 
   /// The sign of the avatar that adds a profile: « + ».
   static const addProfileSign = Color(0xCCF5F5F7);
+
+  /// The value of a setting, at rest: « La meilleure possible », 60 %.
+  static const settingValue = Color(0x99F5F5F7);
+
+  /// The value of a setting, on the white selection.
+  static const settingValueOnSelection = Color(0xFF52525B);
+
+  /// The track of a switch that is off, on the white selection: black, 16 %.
+  static const switchOffOnSelection = Color(0x29000000);
+
+  /// The tint of a side panel: 94 %.
+  static const panel = Color(0xF016161A);
+
+  /// The track of the playback bar: white, 22 %.
+  static const playbackTrack = Color(0x38FFFFFF);
+
+  /// What is already loaded, on the playback bar: white, 32 %.
+  static const playbackBuffered = Color(0x52FFFFFF);
+
+  /// The time played, under the playback bar.
+  static const playbackTime = Color(0xFFE4E4E7);
+
+  /// The time left, under the playback bar: 70 %.
+  static const playbackTimeLeft = Color(0xB3F5F5F7);
+
+  /// The tint of the bubble above the playback bar, over the video.
+  static const playbackBubble = Color(0xC7141418);
+
+  /// The track of a thin progress line, for a new attempt: white, 14 %.
+  static const thinTrack = Color(0x24FFFFFF);
+
+  /// The tint of a notification: « Liste mise à jour ».
+  static const notification = Color(0xCC1C1C20);
+
+  /// The track of the loading ring: white, 18 %.
+  static const ringTrack = Color(0x2EFFFFFF);
 }

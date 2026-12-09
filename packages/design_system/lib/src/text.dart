@@ -324,6 +324,136 @@ abstract final class ScreenOnePictureText {
   );
 }
 
+/// Text of the lists, panels and messages (`CompListes.dc.html`).
+abstract final class ScreenOneListText {
+  static const _package = 'screen_one_design_system';
+
+  /// The name of a setting: « Qualité ».
+  static const settingLabel = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 26,
+    height: 32 / 26,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The value of a setting: « La meilleure possible ».
+  static const settingValue = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 23,
+    height: 30 / 23,
+    color: ScreenOneColors.settingValue,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// A choice in a panel: « Chaque nuit ».
+  static const choice = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 25,
+    height: 30 / 25,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// A choice in a panel, made or selected.
+  static const choiceMade = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 25,
+    height: 30 / 25,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// What a panel explains, under its title.
+  static const panelText = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 22,
+    height: 32 / 22,
+    color: ScreenOneColors.textSecondary,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The time aimed at, in the bubble of the playback bar: « 28:12 ».
+  static const bubbleTime = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 26,
+    height: 32 / 26,
+    color: ScreenOneColors.text,
+    fontFeatures: [FontFeature.tabularFigures()],
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The jump, in the bubble of the playback bar: « +1 min ».
+  static const bubbleJump = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 19,
+    height: 24 / 19,
+    color: ScreenOneColors.champagne,
+    fontFeatures: [FontFeature.tabularFigures()],
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The times under the playback bar: « 28:12 », « −40:48 ».
+  static const playbackTime = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 22,
+    height: 28 / 22,
+    color: ScreenOneColors.playbackTime,
+    fontFeatures: [FontFeature.tabularFigures()],
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// A notification: « Liste mise à jour ».
+  static const notification = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 24,
+    height: 30 / 24,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// What lies above: « Menu ».
+  static const hint = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 18,
+    height: 24 / 18,
+    color: ScreenOneColors.textSecondary,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// What is searched for, as it is typed: « dune ».
+  static const searchQuery = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 44,
+    height: 52 / 44,
+    letterSpacing: 44 * -0.02,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+}
+
 /// The families of the three fonts, as `pubspec.yaml` declares them.
 abstract final class ScreenOneFonts {
   /// Inter Tight, for titles.

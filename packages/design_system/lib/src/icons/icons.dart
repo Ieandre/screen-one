@@ -49,6 +49,34 @@ abstract final class ScreenOneIcons {
     roundJoins: true,
   );
 
+  /// Further: a setting that opens a panel.
+  static const chevron = IconShape.stroked(
+    'M9 5l7 7-7 7',
+    stroke: 2.2,
+    roundJoins: true,
+  );
+
+  /// Above: what lies over the screen, the menu.
+  static const chevronUp = IconShape.stroked(
+    'M6 15l6-6 6 6',
+    stroke: 2,
+    roundJoins: true,
+  );
+
+  /// Locked: a setting behind the parental code.
+  static const lock = IconShape.stroked(
+    'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+    stroke: 2,
+    roundJoins: true,
+  );
+
+  /// The choice made, in a panel.
+  static const check = IconShape.stroked(
+    'M5 12.5l4.5 4.5L19 7.5',
+    stroke: 2.6,
+    roundJoins: true,
+  );
+
   /// The star of a rating.
   static const star = IconShape.filled(
     'M12 2.6l2.83 5.94 6.52.78-4.81 4.47 1.25 6.45L12 17.07l-5.79 3.17 '

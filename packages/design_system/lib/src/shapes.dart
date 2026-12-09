@@ -23,6 +23,9 @@ abstract final class ScreenOneSpace {
 
   /// The same, in the search.
   static const searchRowTitleGap = 34.0;
+
+  /// From the bottom of the screen to a notification.
+  static const notificationBottom = 72.0;
 }
 
 /// Radii of the component board. Buttons, the menu and notifications are
@@ -80,6 +83,18 @@ abstract final class ScreenOneMotion {
 
   /// The pace of the glint: fast, then slowing down.
   static const glintCurve = Cubic(0.2, 0.7, 0.2, 1);
+
+  /// A side panel that slides in or out.
+  static const panel = Duration(milliseconds: 460);
+
+  /// The playback bar that thickens, and its knob that appears.
+  static const bar = Duration(milliseconds: 260);
+
+  /// How long a notification stays.
+  static const notification = Duration(milliseconds: 2400);
+
+  /// A turn of the loading ring.
+  static const spin = Duration(milliseconds: 900);
 }
 
 /// How much the selection steps forward: ×1.05 to ×1.10 on the board.
@@ -160,6 +175,16 @@ abstract final class ScreenOneShadows {
     css(const Color(0x8C000000), y: 24, blur: 50),
   ];
 
+  /// On the left of a side panel.
+  static final List<BoxShadow> panel = [
+    css(const Color(0x80000000), x: -30, blur: 80),
+  ];
+
+  /// Under the knob of the playback bar.
+  static final List<BoxShadow> playbackKnob = [
+    css(const Color(0x80000000), y: 4, blur: 16),
+  ];
+
   /// Under the knob of a switch.
   static final List<BoxShadow> knob = [
     css(const Color(0x59000000), y: 2, blur: 6),
@@ -188,11 +213,16 @@ abstract final class ScreenOneShadows {
 
   /// A CSS shadow: its blur is twice the standard deviation of the gaussian,
   /// where Flutter's [BoxShadow.blurRadius] has its own scale.
-  static BoxShadow css(Color color, {required double y, required double blur}) {
+  static BoxShadow css(
+    Color color, {
+    required double blur,
+    double x = 0,
+    double y = 0,
+  }) {
     final sigma = blur / 2;
     return BoxShadow(
       color: color,
-      offset: Offset(0, y),
+      offset: Offset(x, y),
       blurRadius: sigma <= 0.5 ? 0 : (sigma - 0.5) / 0.57735,
     );
   }
