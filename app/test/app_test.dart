@@ -17,7 +17,7 @@ void main() {
 
     expect(find.byType(DesignCanvas), findsOneWidget);
     expect(
-      MediaQuery.sizeOf(tester.element(find.byType(ColoredBox).last)).width,
+      MediaQuery.sizeOf(tester.element(find.byType(MenuLayout))).width,
       DesignCanvas.width,
     );
   });

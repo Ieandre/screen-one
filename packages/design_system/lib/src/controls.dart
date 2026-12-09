@@ -82,15 +82,20 @@ final class TopMenuItem {
 }
 
 /// The menu at the top of the main screens, in glass: the current page in
-/// champagne, the selection in white. It shows when going up.
+/// champagne, the selection in white. It shows when going up: see
+/// `MenuLayout`.
 class TopMenu extends StatelessWidget {
   /// A menu of [items], at [current].
   const new({
     required this.items,
     required this.current,
     required this.onPressed,
+    this.focusNodes,
     super.key,
-  });
+  }) : assert(
+         focusNodes == null || focusNodes.length == items.length,
+         'One focus node per item',
+       );
 
   /// Its items, from the left.
   final List<TopMenuItem> items;
@@ -100,6 +105,10 @@ class TopMenu extends StatelessWidget {
 
   /// Called with the index of the item pressed.
   final ValueChanged<int> onPressed;
+
+  /// The focus of each item, to select one from elsewhere: going up selects
+  /// the current page.
+  final List<FocusNode>? focusNodes;
 
   static const _padding = 8.0;
   static const _itemHeight = 54.0;
@@ -123,6 +132,7 @@ class TopMenu extends StatelessWidget {
                 _MenuEntry(
                   item: item,
                   current: index == current,
+                  focusNode: focusNodes?[index],
                   onPressed: () => onPressed(index),
                 ),
               ],
@@ -138,16 +148,19 @@ class _MenuEntry extends StatelessWidget {
   const new({
     required this.item,
     required this.current,
+    required this.focusNode,
     required this.onPressed,
   });
 
   final TopMenuItem item;
   final bool current;
+  final FocusNode? focusNode;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) => Selectable(
     onPressed: onPressed,
+    focusNode: focusNode,
     label: item.icon == null ? null : item.label,
     builder: (context, selected) => SelectionColors(
       selected: selected,

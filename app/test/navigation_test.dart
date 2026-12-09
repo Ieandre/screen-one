@@ -1,0 +1,204 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:screen_one/app.dart';
+import 'package:screen_one/navigation/empty_page.dart';
+import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one_design_system/screen_one_design_system.dart';
+
+void main() {
+  /// How many times the app asked to be closed.
+  var exits = 0;
+
+  Future<void> start(WidgetTester tester) async {
+    exits = 0;
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'SystemNavigator.pop') exits++;
+        return null;
+      });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await tester.pumpWidget(const ScreenOneApp());
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+    await tester.sendKeyEvent(key);
+    await tester.pumpAndSettle();
+  }
+
+  /// The remote's Back key, as the system gives it.
+  Future<void> systemBack(WidgetTester tester) async {
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      SystemChannels.navigation.name,
+      SystemChannels.navigation.codec.encodeMethodCall(
+        const MethodCall('popRoute'),
+      ),
+      (_) {},
+    );
+    await tester.pumpAndSettle();
+  }
+
+  MenuPage current(WidgetTester tester) =>
+      MenuPage.values[tester.widget<TopMenu>(find.byType(TopMenu)).current];
+
+  bool menuShown(WidgetTester tester) =>
+      tester.widget<MenuLayout>(find.byType(MenuLayout)).menuShown;
+
+  /// The page of the menu selected, if the selection is in the menu.
+  MenuPage? selectedItem() =>
+      MenuPage.values.asNameMap()[primaryFocus?.debugLabel];
+
+  /// The selection is in the page shown.
+  bool pageSelected(WidgetTester tester) {
+    final shown = tester.element(find.byType(EmptyPage));
+    var inPage = false;
+    primaryFocus?.context?.visitAncestorElements((ancestor) {
+      inPage = ancestor == shown;
+      return !inPage;
+    });
+    return inPage;
+  }
+
+  testWidgets('opens on Home, the page selected and the menu hidden', (
+    tester,
+  ) async {
+    await start(tester);
+
+    expect(current(tester), MenuPage.home);
+    expect(pageSelected(tester), isTrue);
+    expect(menuShown(tester), isFalse);
+    expect(tester.widget<MenuLayout>(find.byType(MenuLayout)).hintShown, true);
+    expect(find.text('Menu'), findsOneWidget);
+  });
+
+  testWidgets('goes up from the page to the menu, on the current page', (
+    tester,
+  ) async {
+    await start(tester);
+
+    await press(tester, LogicalKeyboardKey.arrowUp);
+
+    expect(menuShown(tester), isTrue);
+    expect(selectedItem(), MenuPage.home);
+    expect(tester.widget<MenuLayout>(find.byType(MenuLayout)).hintShown, false);
+  });
+
+  testWidgets('moves along the menu, stopping at its ends', (tester) async {
+    await start(tester);
+    await press(tester, LogicalKeyboardKey.arrowUp);
+
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    expect(selectedItem(), MenuPage.search);
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    expect(selectedItem(), MenuPage.search);
+
+    for (final _ in MenuPage.values) {
+      await press(tester, LogicalKeyboardKey.arrowRight);
+    }
+    expect(selectedItem(), MenuPage.settings);
+
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    expect(selectedItem(), MenuPage.settings);
+    expect(current(tester), MenuPage.home);
+  });
+
+  testWidgets('opens the page selected with OK, and selects it', (
+    tester,
+  ) async {
+    await start(tester);
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+
+    await press(tester, LogicalKeyboardKey.select);
+
+    expect(current(tester), MenuPage.films);
+    expect(pageSelected(tester), isTrue);
+    expect(menuShown(tester), isFalse);
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    expect(selectedItem(), MenuPage.films);
+  });
+
+  testWidgets('goes back down to the page, as it was', (tester) async {
+    await start(tester);
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+
+    await press(tester, LogicalKeyboardKey.arrowDown);
+
+    expect(current(tester), MenuPage.home);
+    expect(pageSelected(tester), isTrue);
+    expect(menuShown(tester), isFalse);
+    // Going up again selects the current page, not the item left.
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    expect(selectedItem(), MenuPage.home);
+  });
+
+  testWidgets('opening the current page again goes back to it', (tester) async {
+    await start(tester);
+    await press(tester, LogicalKeyboardKey.arrowUp);
+
+    await press(tester, LogicalKeyboardKey.select);
+
+    expect(current(tester), MenuPage.home);
+    expect(pageSelected(tester), isTrue);
+  });
+
+  for (final (name, back) in <(String, Future<void> Function(WidgetTester))>[
+    ('the remote', systemBack),
+    ('Escape', (tester) => press(tester, LogicalKeyboardKey.escape)),
+    ('Backspace', (tester) => press(tester, LogicalKeyboardKey.backspace)),
+  ]) {
+    testWidgets('$name goes back to the menu, then Home, then out', (
+      tester,
+    ) async {
+      await start(tester);
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      for (final _ in [MenuPage.films, MenuPage.series, MenuPage.live]) {
+        await press(tester, LogicalKeyboardKey.arrowRight);
+      }
+      await press(tester, LogicalKeyboardKey.select);
+      expect(current(tester), MenuPage.live);
+
+      await back(tester);
+      expect(menuShown(tester), isTrue);
+      expect(selectedItem(), MenuPage.live);
+      expect(current(tester), MenuPage.live);
+
+      await back(tester);
+      expect(current(tester), MenuPage.home);
+      expect(selectedItem(), MenuPage.home);
+      expect(exits, 0);
+
+      await back(tester);
+      expect(exits, 1);
+    });
+  }
+
+  testWidgets('keeps the pages out of sight out of reach of the remote', (
+    tester,
+  ) async {
+    await start(tester);
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    await press(tester, LogicalKeyboardKey.select);
+    await press(tester, LogicalKeyboardKey.escape);
+    await press(tester, LogicalKeyboardKey.escape);
+    expect(current(tester), MenuPage.home);
+
+    final pages = find.byType(EmptyPage, skipOffstage: false);
+    expect(pages, findsNWidgets(2));
+    final films = tester
+        .elementList(pages)
+        .singleWhere((page) => page != tester.element(find.byType(EmptyPage)));
+    late final Element inFilms;
+    void visit(Element element) => element.widget is SizedBox
+        ? inFilms = element
+        : element.visitChildElements(visit);
+    films.visitChildElements(visit);
+    expect(Focus.of(inFilms).canRequestFocus, isFalse);
+  });
+}

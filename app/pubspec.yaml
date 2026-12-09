@@ -13,6 +13,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  go_router: ^18.2.0
   intl: any
   screen_one_core: any
   screen_one_design_system: any

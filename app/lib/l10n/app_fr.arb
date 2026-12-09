@@ -1,4 +1,12 @@
 {
   "@@locale": "fr",
-  "appTitle": "Screen One"
+  "appTitle": "Screen One",
+  "menuSearch": "Recherche",
+  "menuHome": "Accueil",
+  "menuFilms": "Films",
+  "menuSeries": "Séries",
+  "menuLive": "Direct",
+  "menuMyList": "Ma liste",
+  "menuSettings": "Paramètres",
+  "menuHint": "Menu"
 }

@@ -3,5 +3,37 @@
   "appTitle": "Screen One",
   "@appTitle": {
     "description": "Name of the app, shown in the window title and in the task switcher."
+  },
+  "menuSearch": "Search",
+  "@menuSearch": {
+    "description": "Menu at the top: the search page, shown as a magnifier."
+  },
+  "menuHome": "Home",
+  "@menuHome": {
+    "description": "Menu at the top: the home page."
+  },
+  "menuFilms": "Movies",
+  "@menuFilms": {
+    "description": "Menu at the top: the films of the subscriptions."
+  },
+  "menuSeries": "TV Shows",
+  "@menuSeries": {
+    "description": "Menu at the top: the series of the subscriptions."
+  },
+  "menuLive": "Live TV",
+  "@menuLive": {
+    "description": "Menu at the top: the live channels and the TV guide."
+  },
+  "menuMyList": "My List",
+  "@menuMyList": {
+    "description": "Menu at the top: the films and series added to the list."
+  },
+  "menuSettings": "Settings",
+  "@menuSettings": {
+    "description": "Menu at the top: the settings, shown as a gear."
+  },
+  "menuHint": "Menu",
+  "@menuHint": {
+    "description": "Hint at the top of a page, next to an arrow up: the menu lies above."
   }
 }
