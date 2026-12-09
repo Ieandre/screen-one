@@ -4,6 +4,7 @@ library;
 
 export 'src/catalog/catalog_entries.dart';
 export 'src/catalog/playlist_entry.dart';
+export 'src/channels/sorted_channel.dart';
 export 'src/clock.dart';
 export 'src/errors/source_failure.dart';
 export 'src/guide/guide_items.dart';

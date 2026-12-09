@@ -131,6 +131,36 @@ void main() {
       expect(info.isTrial, isTrue);
     });
 
+    test("reads how far the server's clock is from UTC", () async {
+      for (final (time, expected) in [
+        ('2026-12-07 22:30:41', const Duration(hours: 2)),
+        ('2026-12-07 20:30:00', Duration.zero),
+        ('2026-12-07T16:00', const Duration(hours: -4, minutes: -30)),
+        ('2026-12-08 02:15:00', const Duration(hours: 5, minutes: 45)),
+        ('2026-12-08 12:30:00', null),
+        ('7 December, 22:30', null),
+        (null, null),
+      ]) {
+        final json = _accountJson();
+        json['server_info'] = {
+          'timestamp_now': _epoch(DateTime.utc(2026, 12, 7, 20, 30)),
+          'time_now': time,
+        };
+        network.answer = (request) => jsonAnswer(json);
+
+        final info = await client().account();
+
+        expect(info.serverUtcOffset, expected, reason: time);
+      }
+    });
+
+    test('has no offset without server information', () async {
+      final json = _accountJson()..remove('server_info');
+      network.answer = (request) => jsonAnswer(json);
+
+      expect((await client().account()).serverUtcOffset, isNull);
+    });
+
     test('reads the other states of a subscription', () async {
       for (final (status, expected) in [
         ('Expired', AccountStatus.expired),

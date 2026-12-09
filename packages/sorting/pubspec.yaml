@@ -7,3 +7,9 @@ environment:
   sdk: ^3.14.0
 
 resolution: workspace
+
+dependencies:
+  screen_one_core: any
+
+dev_dependencies:
+  test: ^1.32.0

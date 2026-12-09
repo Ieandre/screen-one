@@ -88,4 +88,55 @@ void main() {
       expect(failure, isNot(const SourceFailure.serverUnreachable()));
     });
   });
+
+  group('SortedChannel', () {
+    SortedChannel channel(List<ChannelVersion> versions) => SortedChannel(
+      name: 'TF1',
+      country: 'FR',
+      genre: ChannelGenre.general,
+      versions: versions,
+    );
+
+    test('lists the qualities of its versions, best first, once each', () {
+      final tf1 = channel(const [
+        ChannelVersion(streamId: 1, quality: ChannelQuality.sd),
+        ChannelVersion(streamId: 2, quality: ChannelQuality.uhd),
+        ChannelVersion(streamId: 3, quality: ChannelQuality.unknown),
+        ChannelVersion(streamId: 4, quality: ChannelQuality.sd, backup: true),
+      ]);
+
+      expect(tf1.qualities, [ChannelQuality.uhd, ChannelQuality.sd]);
+      expect(tf1.hasBackup, isTrue);
+    });
+
+    test('keeps an unknown quality when it is the only one', () {
+      final tf1 = channel(const [
+        ChannelVersion(streamId: 1, quality: ChannelQuality.unknown),
+      ]);
+
+      expect(tf1.qualities, [ChannelQuality.unknown]);
+      expect(tf1.hasBackup, isFalse);
+      expect(tf1.subgroup, null);
+      expect(tf1.caribbeanFeed, isFalse);
+    });
+
+    test('a subgroup is a brand or a named group', () {
+      expect(
+        const ChannelSubgroup.brand('Ciné+'),
+        isA<BrandSubgroup>().having((s) => s.name, 'name', 'Ciné+'),
+      );
+      expect(
+        const ChannelSubgroup.named(SubgroupName.overseas),
+        isNot(const ChannelSubgroup.named(SubgroupName.local)),
+      );
+    });
+
+    test('an event has a title, and may have a competition and times', () {
+      const event = ChannelEvent(title: 'Lens – Lille');
+
+      expect(event.competition, null);
+      expect(event.start, null);
+      expect(event, const ChannelEvent(title: 'Lens – Lille'));
+    });
+  });
 }

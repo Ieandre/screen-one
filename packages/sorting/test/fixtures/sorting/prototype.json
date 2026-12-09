@@ -1,0 +1,2408 @@
+{
+ "channels": [
+  {
+   "country": "AFR",
+   "entries": [
+    "AF| AFRICA MAGIC EPIC"
+   ],
+   "event": null,
+   "genre": "cine",
+   "name": "Africa Magic Epic",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "AFR",
+   "entries": [
+    "AF| NOLLYWOOD TV"
+   ],
+   "event": null,
+   "genre": "cine",
+   "name": "Nollywood TV",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "ARB",
+   "entries": [
+    "AR| MBC 3"
+   ],
+   "event": null,
+   "genre": "kids",
+   "name": "Mbc 3",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "ARB",
+   "entries": [
+    "AR| SHAHID VIP 1"
+   ],
+   "event": null,
+   "genre": "other",
+   "name": "Shahid VIP 1",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "ARB",
+   "entries": [
+    "AR| SPACETOON"
+   ],
+   "event": null,
+   "genre": "kids",
+   "name": "Spacetoon",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "BE",
+   "entries": [
+    "BE| CLUB RTL"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Club RTL",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "BE",
+   "entries": [
+    "BE| DAZN PPV 25 [EVENT ONLY]"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "DAZN PPV 25",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "BE",
+   "entries": [
+    "BE| LA UNE HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "La Une",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "BE",
+   "entries": [
+    "BE| PLAY SPORTS 1"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "Play Sports 1",
+   "sub": "Play et VOO Sport",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "BE",
+   "entries": [
+    "BE| RTL TVI HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "RTL-TVI",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "BE",
+   "entries": [
+    "BE| OD NETFLIX | STRANGER THINGS"
+   ],
+   "event": null,
+   "genre": "h24",
+   "name": "Stranger Things",
+   "sub": "Séries",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "BE",
+   "entries": [
+    "BE| OD DISNEY+ | THE MANDALORIAN"
+   ],
+   "event": null,
+   "genre": "h24",
+   "name": "The Mandalorian",
+   "sub": "Séries",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "BE",
+   "entries": [
+    "BE| TIPIK HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Tipik",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "BE",
+   "entries": [
+    "BE| VOO SPORT 1"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "VOO Sport 1",
+   "sub": "Play et VOO Sport",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "BR",
+   "entries": [
+    "BR| CANCAO NOVA"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Cancao Nova",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "BR",
+   "entries": [
+    "BR| GLOBO RJ HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Globo Rj",
+   "sub": "Globo",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "BR",
+   "entries": [
+    "BR| GLOBO SP HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Globo Sp",
+   "sub": "Globo",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "BR",
+   "entries": [
+    "BR| PREMIERE 1"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Première 1",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "BR",
+   "entries": [
+    "BR| PREMIERE 2"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Première 2",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "BR",
+   "entries": [
+    "BR| RECORD TV HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Record TV",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "BR",
+   "entries": [
+    "BR| REDE VIDA"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Rede Vida",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "BR",
+   "entries": [
+    "BR| SBT HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "SBT",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "BR",
+   "entries": [
+    "BR| TELECINE ACTION"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Telecine Action",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "CA",
+   "entries": [
+    "CA| DAZN 63 [EVENT ONLY]"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "DAZN 63",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "CA",
+   "entries": [
+    "CA| TSN 2 HD",
+    "CA| TSN 2 HD [BACK-UP]"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "Tsn 2",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD",
+    "Secours"
+   ]
+  },
+  {
+   "country": "CH",
+   "entries": [
+    "CH| BLUE SPORT LIVE 5"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "Blue Sport Live 5",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "CH",
+   "entries": [
+    "CH| MYSPORTS 1"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "Mysports 1",
+   "sub": "MySports",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "CH",
+   "entries": [
+    "CH| MYSPORTS 2"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "Mysports 2",
+   "sub": "MySports",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "CH",
+   "entries": [
+    "CH| RTS 1 HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "RTS 1",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "CH",
+   "entries": [
+    "CH| RTS 2 HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "RTS 2",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "CH",
+   "entries": [
+    "CH| BLUE SPORT 1 HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "blue Sport 1",
+   "sub": "Blue Sport",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "CH",
+   "entries": [
+    "CH| BLUE SPORT 2 HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "blue Sport 2",
+   "sub": "Blue Sport",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "DE",
+   "entries": [
+    "DE| SKY SPORT 1 HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "Sky Sport 1",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "DE",
+   "entries": [
+    "DE| SKY SPORT 2 HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "Sky Sport 2",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "DE",
+   "entries": [
+    "DE| TELEKOM FUßBALL 1 NUR LIVE-SPIELE"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "TELEKOM FUßBALL 1 NUR LIVE-SPIELE",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "ES",
+   "entries": [
+    "ES| ANTENA 3 HD"
+   ],
+   "event": null,
+   "genre": "ent",
+   "name": "Antena 3",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "ES",
+   "entries": [
+    "ES| LALIGA+ 12 [EVENT ONLY]"
+   ],
+   "event": null,
+   "genre": "ent",
+   "name": "Laliga+ 12",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| 13EME RUE HD"
+   ],
+   "event": null,
+   "genre": "series",
+   "name": "13e Rue",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| ARTE HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Arte",
+   "sub": "",
+   "tnt": 7,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| BFM LYON"
+   ],
+   "event": null,
+   "genre": "reg",
+   "name": "BFM Lyon",
+   "sub": "BFM régions",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| BFM PARIS"
+   ],
+   "event": null,
+   "genre": "reg",
+   "name": "BFM Paris",
+   "sub": "BFM régions",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| BFM TV HD"
+   ],
+   "event": null,
+   "genre": "info",
+   "name": "BFMTV",
+   "sub": "",
+   "tnt": 13,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| BOOMERANG+1 SD"
+   ],
+   "event": null,
+   "genre": "kids",
+   "name": "Boomerang+1",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "SD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "24/7| BOX OFFICE 1"
+   ],
+   "event": null,
+   "genre": "h24",
+   "name": "Box Office 1",
+   "sub": "Canal+ Box Office",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "24/7| BOX OFFICE 2"
+   ],
+   "event": null,
+   "genre": "h24",
+   "name": "Box Office 2",
+   "sub": "Canal+ Box Office",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| CNEWS HD"
+   ],
+   "event": null,
+   "genre": "info",
+   "name": "CNews",
+   "sub": "",
+   "tnt": 14,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| CANAL J"
+   ],
+   "event": null,
+   "genre": "kids",
+   "name": "Canal J",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR-CAR| CANAL J"
+   ],
+   "event": null,
+   "genre": "reg",
+   "name": "Canal J (Antilles)",
+   "sub": "Outre-mer",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| CANAL+ LIVE 3 [EVENT ONLY]"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "Canal+ Live 3",
+   "sub": "Canal+ Live",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| CANAL+ LIVE 4 [EVENT ONLY]"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "Canal+ Live 4",
+   "sub": "Canal+ Live",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| CANAL+ SPORT 360 HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "Canal+ Sport 360",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| CHERIE 25 HD",
+    "FR| CHERRIE 25 SD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Cherie 25",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD",
+    "SD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| CINE+ CLASSIC HD"
+   ],
+   "event": null,
+   "genre": "cine",
+   "name": "Ciné+ Classic",
+   "sub": "Ciné+",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| CINE+ FRISSON HD"
+   ],
+   "event": null,
+   "genre": "cine",
+   "name": "Ciné+ Frisson",
+   "sub": "Ciné+",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| COMEDIE+ HD"
+   ],
+   "event": null,
+   "genre": "ent",
+   "name": "Comédie+",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| DAZN JUPILER 4 [EVENT ONLY]"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "DAZN Jupiler 4",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| DISNEY CHANNEL HD"
+   ],
+   "event": null,
+   "genre": "kids",
+   "name": "Disney Channel",
+   "sub": "Disney",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| DISNEY JUNIOR HD"
+   ],
+   "event": null,
+   "genre": "kids",
+   "name": "Disney Junior",
+   "sub": "Disney",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| EURONEWS FRENCH"
+   ],
+   "event": null,
+   "genre": "info",
+   "name": "Euronews",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| EUROSPORT 1 HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "Eurosport 1",
+   "sub": "Eurosport",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| EUROSPORT 2 HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "Eurosport 2",
+   "sub": "Eurosport",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| FRANCE 2 HD",
+    "FR| FRANCE 2 [BACK-UP]"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "France 2",
+   "sub": "",
+   "tnt": 2,
+   "versions": [
+    "HD",
+    "Secours"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| FRANCE 3 HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "France 3",
+   "sub": "",
+   "tnt": 3,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| FRANCE 3 ALPES"
+   ],
+   "event": null,
+   "genre": "reg",
+   "name": "France 3 Alpes",
+   "sub": "France 3 régions",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| FRANCE 3 BRETAGNE"
+   ],
+   "event": null,
+   "genre": "reg",
+   "name": "France 3 Bretagne",
+   "sub": "France 3 régions",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| GOLF CHANNEL"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "Golf Channel",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| GUADELOUPE LA 1ERE"
+   ],
+   "event": null,
+   "genre": "reg",
+   "name": "Guadeloupe La 1ère",
+   "sub": "Outre-mer",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| GULLI HD"
+   ],
+   "event": null,
+   "genre": "kids",
+   "name": "Gulli",
+   "sub": "",
+   "tnt": 12,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| HISTOIRE ET CIVILISATIONS"
+   ],
+   "event": null,
+   "genre": "docs",
+   "name": "Histoire et Civilisations",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| LCI HD"
+   ],
+   "event": null,
+   "genre": "info",
+   "name": "LCI",
+   "sub": "",
+   "tnt": 15,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "24/7| LES SIMPSON"
+   ],
+   "event": null,
+   "genre": "h24",
+   "name": "Les Simpson",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| LIGUE 1+ 01 [Lens vs Lille (2026-12-07 20:45:00)]"
+   ],
+   "event": {
+    "competition": "",
+    "end": 1425,
+    "start": 1305,
+    "title": "Lens – Lille"
+   },
+   "genre": "event",
+   "name": "Ligue 1+ 01",
+   "sub": "Ligue 1+",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| LIGUE 1+ 02 [Nantes vs Brest (2026-12-07 21:00:00)]"
+   ],
+   "event": {
+    "competition": "",
+    "end": 1440,
+    "start": 1320,
+    "title": "Nantes – Brest"
+   },
+   "genre": "event",
+   "name": "Ligue 1+ 02",
+   "sub": "Ligue 1+",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| LIGUE 1+ 03"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "Ligue 1+ 03",
+   "sub": "Ligue 1+",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| L'EQUIPE HD",
+    "FR| L’EQUIPE SD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "L’Équipe",
+   "sub": "",
+   "tnt": 21,
+   "versions": [
+    "HD",
+    "SD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| M6 FHD",
+    "FR| M6 HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "M6",
+   "sub": "",
+   "tnt": 6,
+   "versions": [
+    "FHD",
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| MCM"
+   ],
+   "event": null,
+   "genre": "music",
+   "name": "MCM",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| MTV FRANCE"
+   ],
+   "event": null,
+   "genre": "music",
+   "name": "MTV",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| MARTINIQUE LA 1ERE"
+   ],
+   "event": null,
+   "genre": "reg",
+   "name": "Martinique La 1ère",
+   "sub": "Outre-mer",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| MEZZO HD"
+   ],
+   "event": null,
+   "genre": "music",
+   "name": "Mezzo",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| NATIONAL GEO HD"
+   ],
+   "event": null,
+   "genre": "docs",
+   "name": "National Geographic",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "24/7| NETFLIX 1"
+   ],
+   "event": null,
+   "genre": "h24",
+   "name": "Netflix 1",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| NICKELODEON JUNIOR"
+   ],
+   "event": null,
+   "genre": "kids",
+   "name": "Nickelodeon Junior",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| NOUVELLE CHAINE LOCALE"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Nouvelle Chaine Locale",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| OCS GEANTS"
+   ],
+   "event": null,
+   "genre": "cine",
+   "name": "OCS Géants",
+   "sub": "OCS",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| OCS MAX HD"
+   ],
+   "event": null,
+   "genre": "cine",
+   "name": "OCS Max",
+   "sub": "OCS",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| PARAMOUNT CHANNEL HD"
+   ],
+   "event": null,
+   "genre": "cine",
+   "name": "Paramount Channel",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| PIWI+ HD"
+   ],
+   "event": null,
+   "genre": "kids",
+   "name": "Piwi+",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| PLANETE+ HD"
+   ],
+   "event": null,
+   "genre": "docs",
+   "name": "Planète+",
+   "sub": "Planète+",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| PLANETE+ CRIME"
+   ],
+   "event": null,
+   "genre": "docs",
+   "name": "Planète+ Crime",
+   "sub": "Planète+",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| PRIME 12 [Ligue 1 | Toulouse vs Pau (2026-12-08 18:30)]"
+   ],
+   "event": {
+    "competition": "Ligue 1",
+    "end": 2730,
+    "start": 2610,
+    "title": "Toulouse – Pau"
+   },
+   "genre": "event",
+   "name": "Prime 12",
+   "sub": "Prime Video",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| PRIME 13 [EVENT ONLY]"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "Prime 13",
+   "sub": "Prime Video",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "XXX| PRIVATE SPORT"
+   ],
+   "event": null,
+   "genre": "adult",
+   "name": "Private Sport",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| RMC DECOUVERTE HD"
+   ],
+   "event": null,
+   "genre": "docs",
+   "name": "RMC Découverte",
+   "sub": "",
+   "tnt": 24,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| RMC SPORT 1 HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "RMC Sport 1",
+   "sub": "RMC Sport",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| RMC SPORTS 2 HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "RMC Sport 2",
+   "sub": "RMC Sport",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| (SKWEEK) - EVENT 1"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "Skweek Event 1",
+   "sub": "Skweek",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| (SKWEEK) - EVENT 2"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "Skweek Event 2",
+   "sub": "Skweek",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| SPORT EN DIRECT 7"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "Sport en Direct 7",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| SCI FI SD",
+    "FR| SYFY HD"
+   ],
+   "event": null,
+   "genre": "series",
+   "name": "Syfy",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD",
+    "SD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| TCM CINEMA HD"
+   ],
+   "event": null,
+   "genre": "cine",
+   "name": "TCM Cinéma",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| TF1 4K",
+    "FR| TF1 FHD",
+    "FR| TF1 FHD [BK]",
+    "FR| TF1 HD",
+    "FR| TF1 HEVC",
+    "FR| TF1 SD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "TF1",
+   "sub": "",
+   "tnt": 1,
+   "versions": [
+    "4K",
+    "FHD",
+    "HD",
+    "HEVC",
+    "SD",
+    "Secours"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR-CAR| TF1 HD"
+   ],
+   "event": null,
+   "genre": "reg",
+   "name": "TF1 (Antilles)",
+   "sub": "Outre-mer",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| TF1 +1 HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "TF1 +1",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| TF1 SERIES FILM"
+   ],
+   "event": null,
+   "genre": "series",
+   "name": "TF1 Séries Films",
+   "sub": "",
+   "tnt": 20,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR-CAR| TF1 SERIES FILMS"
+   ],
+   "event": null,
+   "genre": "reg",
+   "name": "TF1 Séries Films (Antilles)",
+   "sub": "Outre-mer",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| TMC HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "TMC",
+   "sub": "",
+   "tnt": 10,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| TMC +1 SD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "TMC +1",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "SD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "(FR) TV5 MONDE"
+   ],
+   "event": null,
+   "genre": "info",
+   "name": "TV5Monde",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| TV7 BORDEAUX"
+   ],
+   "event": null,
+   "genre": "reg",
+   "name": "TV7 Bordeaux",
+   "sub": "Locales",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| TOUTE L'HISTOIRE"
+   ],
+   "event": null,
+   "genre": "docs",
+   "name": "Toute l’Histoire",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| TRACE CARIBBEAN"
+   ],
+   "event": null,
+   "genre": "music",
+   "name": "Trace Caribbean",
+   "sub": "Trace",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| TRACE URBAN"
+   ],
+   "event": null,
+   "genre": "music",
+   "name": "Trace Urban",
+   "sub": "Trace",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| USHUAIA TV HD"
+   ],
+   "event": null,
+   "genre": "docs",
+   "name": "Ushuaïa TV",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| W9 HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "W9",
+   "sub": "",
+   "tnt": 9,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR-CAR| ZOUK TV SD"
+   ],
+   "event": null,
+   "genre": "reg",
+   "name": "Zouk TV (Antilles)",
+   "sub": "Outre-mer",
+   "tnt": 0,
+   "versions": [
+    "SD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| BEIN SPORTS 1 FHD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "beIN SPORTS 1",
+   "sub": "beIN SPORTS",
+   "tnt": 0,
+   "versions": [
+    "FHD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| BEIN SPORTS 2 FHD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "beIN SPORTS 2",
+   "sub": "beIN SPORTS",
+   "tnt": 0,
+   "versions": [
+    "FHD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| BEIN SPORTS 3 HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "beIN SPORTS 3",
+   "sub": "beIN SPORTS",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| FRANCE INFO HD"
+   ],
+   "event": null,
+   "genre": "info",
+   "name": "franceinfo",
+   "sub": "",
+   "tnt": 16,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "FR",
+   "entries": [
+    "FR| I24 NEWS"
+   ],
+   "event": null,
+   "genre": "info",
+   "name": "i24NEWS",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "GB",
+   "entries": [
+    "UK| BBC 1 HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "BBC One",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "GB",
+   "entries": [
+    "UK| FILM4+1 SD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Film4+1",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "SD"
+   ]
+  },
+  {
+   "country": "GB",
+   "entries": [
+    "UK| ITV 4 HD",
+    "UK| ITV 4 [BK]"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Itv 4",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD",
+    "Secours"
+   ]
+  },
+  {
+   "country": "GB",
+   "entries": [
+    "UK| LIVE FOOTBALL 12 [Brighton vs Liverpool 17:15 pm]"
+   ],
+   "event": {
+    "competition": "",
+    "end": 1215,
+    "start": 1095,
+    "title": "Brighton – Liverpool"
+   },
+   "genre": "event",
+   "name": "Live Football 12",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "GB",
+   "entries": [
+    "PPV| SETANTA EVENT 03 [EVENT ONLY]"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "Setanta Event 03",
+   "sub": "Setanta Event",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "GB",
+   "entries": [
+    "PPV| SETANTA EVENT 04 [EVENT ONLY]"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "Setanta Event 04",
+   "sub": "Setanta Event",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "GB",
+   "entries": [
+    "UK| SKY SPORTS F1 50FPS HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Sky Sports F1",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "GR",
+   "entries": [
+    "GR| ΕΡΤ1 HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "ΕΡΤ1",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "GR",
+   "entries": [
+    "GR| ΣΚΑΪ ΣΕΙΡΕΣ"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "ΣΚΑΪ ΣΕΙΡΕΣ",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "IN",
+   "entries": [
+    "IN| KTV HD"
+   ],
+   "event": null,
+   "genre": "other",
+   "name": "Ktv",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "IN",
+   "entries": [
+    "IN| SUN TV HD"
+   ],
+   "event": null,
+   "genre": "ent",
+   "name": "Sun TV",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "INT",
+   "entries": [
+    "XXX| BLUE NIGHT"
+   ],
+   "event": null,
+   "genre": "adult",
+   "name": "Blue Night",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "INT",
+   "entries": [
+    "VIP| CHRISTMAS MOVIES 1"
+   ],
+   "event": null,
+   "genre": "other",
+   "name": "Christmas Movies 1",
+   "sub": "Noël",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "INT",
+   "entries": [
+    "VIP| CHRISTMAS MOVIES 2"
+   ],
+   "event": null,
+   "genre": "other",
+   "name": "Christmas Movies 2",
+   "sub": "Noël",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "INT",
+   "entries": [
+    "VIP| FIFA+ 1"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "FIFA+ 1",
+   "sub": "FIFA+",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "INT",
+   "entries": [
+    "VIP| FIFA+ 2"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "FIFA+ 2",
+   "sub": "FIFA+",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "INT",
+   "entries": [
+    "PPV| FOOTBALL 01 [Arsenal v Chelsea 17:15 pm]"
+   ],
+   "event": {
+    "competition": "",
+    "end": 1215,
+    "start": 1095,
+    "title": "Arsenal – Chelsea"
+   },
+   "genre": "event",
+   "name": "Football 01",
+   "sub": "Football",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "INT",
+   "entries": [
+    "PPV| FOOTBALL 02 [Celtic vs Rangers 8pm]"
+   ],
+   "event": {
+    "competition": "",
+    "end": 1380,
+    "start": 1260,
+    "title": "Celtic – Rangers"
+   },
+   "genre": "event",
+   "name": "Football 02",
+   "sub": "Football",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "INT",
+   "entries": [
+    "PPV| FOOTBALL 03 [NO EVENT]"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "Football 03",
+   "sub": "Football",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "INT",
+   "entries": [
+    "XXX| RED NIGHT"
+   ],
+   "event": null,
+   "genre": "adult",
+   "name": "Red Night",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "INT",
+   "entries": [
+    "PPV| UEFA 19 [Kairat vs Mjallby 15:30pm]"
+   ],
+   "event": {
+    "competition": "",
+    "end": 1110,
+    "start": 990,
+    "title": "Kairat – Mjallby"
+   },
+   "genre": "event",
+   "name": "UEFA 19",
+   "sub": "UEFA",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "INT",
+   "entries": [
+    "PPV| UEFA 20 [Lens vs Lille 9:00pm]"
+   ],
+   "event": {
+    "competition": "",
+    "end": 1440,
+    "start": 1320,
+    "title": "Lens – Lille"
+   },
+   "genre": "event",
+   "name": "UEFA 20",
+   "sub": "UEFA",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "INT",
+   "entries": [
+    "PPV| UEFA 21"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "UEFA 21",
+   "sub": "UEFA",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "QC",
+   "entries": [
+    "CA| ICI TELE HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "ICI Télé",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "QC",
+   "entries": [
+    "CA| NOOVO HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "Noovo",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "QC",
+   "entries": [
+    "CA| RDS HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "RDS",
+   "sub": "RDS et TVA Sports",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "QC",
+   "entries": [
+    "CA| RDS 2 HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "RDS 2",
+   "sub": "RDS et TVA Sports",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "QC",
+   "entries": [
+    "CA| SUPER ECRAN 1"
+   ],
+   "event": null,
+   "genre": "cine",
+   "name": "Super Écran 1",
+   "sub": "Super Écran",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "QC",
+   "entries": [
+    "CA| SUPER ECRAN 2"
+   ],
+   "event": null,
+   "genre": "cine",
+   "name": "Super Écran 2",
+   "sub": "Super Écran",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "QC",
+   "entries": [
+    "CA| TVA HD"
+   ],
+   "event": null,
+   "genre": "gen",
+   "name": "TVA",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "QC",
+   "entries": [
+    "CA| TVA SPORTS HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "TVA Sports",
+   "sub": "RDS et TVA Sports",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "TR",
+   "entries": [
+    "TR| CNN TURK HD"
+   ],
+   "event": null,
+   "genre": "info",
+   "name": "CNN Turk",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "TR",
+   "entries": [
+    "TR| HABERTURK HD"
+   ],
+   "event": null,
+   "genre": "info",
+   "name": "Haberturk",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "US",
+   "entries": [
+    "US| ESPN HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "ESPN",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "US",
+   "entries": [
+    "US| ESPN+ 068 [Gonzaga vs. Baylor Dec 07 7:30PM ET (2026-12-08 00:30:15)]"
+   ],
+   "event": {
+    "competition": "",
+    "end": 1650,
+    "start": 1530,
+    "title": "Gonzaga – Baylor Dec 07 7:30PM"
+   },
+   "genre": "event",
+   "name": "ESPN+ 068",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "US",
+   "entries": [
+    "US| ESPN 2 HD"
+   ],
+   "event": null,
+   "genre": "sport",
+   "name": "ESPN2",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "HD"
+   ]
+  },
+  {
+   "country": "US",
+   "entries": [
+    "24/7| FRIENDS"
+   ],
+   "event": null,
+   "genre": "h24",
+   "name": "Friends",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "US",
+   "entries": [
+    "US| NBA LIVE [KM] 01 [Indiana Pacers vs Miami Heat = @ Dec 7 7:00 PM]"
+   ],
+   "event": {
+    "competition": "",
+    "end": 1620,
+    "start": 1500,
+    "title": "Indiana Pacers – Miami Heat"
+   },
+   "genre": "event",
+   "name": "NBA Live 01",
+   "sub": "NBA Live",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "US",
+   "entries": [
+    "US| NBA LIVE [KM] 02 [Toronto Raptors vs Charlotte Hornets @ Dec 7th 7:30 PM]"
+   ],
+   "event": {
+    "competition": "",
+    "end": 1650,
+    "start": 1530,
+    "title": "Toronto Raptors – Charlotte Hornets"
+   },
+   "genre": "event",
+   "name": "NBA Live 02",
+   "sub": "NBA Live",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "US",
+   "entries": [
+    "US| NHL LIVE 10 [EVENT ONLY]"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "NHL Live 10",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "US",
+   "entries": [
+    "US| OHL FIXTURES 03"
+   ],
+   "event": null,
+   "genre": "event",
+   "name": "Ohl Fixtures 03",
+   "sub": "",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "US",
+   "entries": [
+    "US| WHL FIXTURES 16 [Round 2 - Game 2: POR @ EVT | GAME REPLAYS | Sat Dec 5th 9:05PM]"
+   ],
+   "event": {
+    "competition": "Round 2",
+    "end": -1135,
+    "start": -1255,
+    "title": "Game 2: POR – EVT"
+   },
+   "genre": "event",
+   "name": "Whl Fixtures 16",
+   "sub": "Whl Fixtures",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  },
+  {
+   "country": "US",
+   "entries": [
+    "US| WHL FIXTURES 17 [Round 2 - Game 3: EVT @ POR | UPCOMING | Wed Dec 9th 10:00PM]"
+   ],
+   "event": {
+    "competition": "Round 2",
+    "end": 4680,
+    "start": 4560,
+    "title": "Game 3: EVT – POR"
+   },
+   "genre": "event",
+   "name": "Whl Fixtures 17",
+   "sub": "Whl Fixtures",
+   "tnt": 0,
+   "versions": [
+    "Standard"
+   ]
+  }
+ ],
+ "summary": {
+  "categories": 39,
+  "entries": 181,
+  "junk": 3,
+  "missingTnt": [
+   "France 4",
+   "France 5",
+   "TFX",
+   "T18",
+   "Novo19",
+   "6ter",
+   "RMC Story",
+   "LCP",
+   "CStar",
+   "RMC Life"
+  ],
+  "separators": 2,
+  "typos": 1
+ }
+}

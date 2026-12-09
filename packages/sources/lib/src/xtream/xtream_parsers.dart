@@ -89,7 +89,31 @@ AccountInfo parseAccount(Map<String, Object?> json) {
     activeConnections: readInt(user['active_cons']),
     isTrial: readInt(user['is_trial']) == 1,
     createdAt: readEpochSeconds(user['created_at']),
+    serverUtcOffset: _serverUtcOffset(json['server_info']),
   );
+}
+
+final _serverTime = RegExp(
+  r'^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$',
+);
+
+/// The server's clock minus UTC, from its local time and its timestamp,
+/// rounded to the quarter hour; null when the server does not give both.
+Duration? _serverUtcOffset(Object? info) {
+  if (info is! Map<String, Object?>) return null;
+  final utc = readEpochSeconds(info['timestamp_now']);
+  final local = _serverTime.firstMatch(readString(info['time_now']) ?? '');
+  if (utc == null || local == null) return null;
+  final [year, month, day, hour, minute] = [
+    for (var group = 1; group <= 5; group++) int.parse(local[group]!),
+  ];
+  final second = int.parse(local[6] ?? '0');
+  final shown = DateTime.utc(year, month, day, hour, minute, second);
+  const quarter = 15;
+  final minutes = shown.difference(utc).inSeconds / 60;
+  final offset = (minutes / quarter).round() * quarter;
+  // No clock on Earth is more than 14 hours away from UTC.
+  return offset.abs() > 14 * 60 ? null : Duration(minutes: offset);
 }
 
 /// The rating out of 10: `rating` when usable, else `rating_5based` doubled.

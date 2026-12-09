@@ -38,5 +38,9 @@ abstract class AccountInfo with _$AccountInfo {
 
     /// When the subscription was created.
     DateTime? createdAt,
+
+    /// How far the server's clock is ahead of UTC. Event channels give the
+    /// time of their match in it.
+    Duration? serverUtcOffset,
   }) = _AccountInfo;
 }

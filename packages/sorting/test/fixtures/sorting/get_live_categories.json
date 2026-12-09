@@ -1,0 +1,197 @@
+[
+ {
+  "category_id": "1",
+  "category_name": "EU | FRANCE GENERALE ",
+  "parent_id": 0
+ },
+ {
+  "category_id": "2",
+  "category_name": "EU | FRANCE SPORTS ",
+  "parent_id": 0
+ },
+ {
+  "category_id": "3",
+  "category_name": "EU | FRANCE CINEMA ",
+  "parent_id": 0
+ },
+ {
+  "category_id": "4",
+  "category_name": "EU | FRANCE INFORMATION",
+  "parent_id": 0
+ },
+ {
+  "category_id": "5",
+  "category_name": "EU | FRANCE ENFANTS",
+  "parent_id": 0
+ },
+ {
+  "category_id": "6",
+  "category_name": "EU | FRANCE DOCUMENTARY",
+  "parent_id": 0
+ },
+ {
+  "category_id": "7",
+  "category_name": "EU | FRANCE MUSIC ",
+  "parent_id": 0
+ },
+ {
+  "category_id": "8",
+  "category_name": "EU | FRANCE REGIONAL",
+  "parent_id": 0
+ },
+ {
+  "category_id": "9",
+  "category_name": "EU | FRANCE DOM TOM ",
+  "parent_id": 0
+ },
+ {
+  "category_id": "10",
+  "category_name": "EU | FRANCE PPV",
+  "parent_id": 0
+ },
+ {
+  "category_id": "11",
+  "category_name": "EU | FRANCE DIVERTISSEMENT",
+  "parent_id": 0
+ },
+ {
+  "category_id": "12",
+  "category_name": "VIP | UEFA PPV",
+  "parent_id": 0
+ },
+ {
+  "category_id": "13",
+  "category_name": "VIP | FOOTBALL PPV",
+  "parent_id": 0
+ },
+ {
+  "category_id": "14",
+  "category_name": "VIP | CHRISTMAS",
+  "parent_id": 0
+ },
+ {
+  "category_id": "15",
+  "category_name": "VIP | FIFA PLUS",
+  "parent_id": 0
+ },
+ {
+  "category_id": "16",
+  "category_name": "24/7 | FRENCH",
+  "parent_id": 0
+ },
+ {
+  "category_id": "17",
+  "category_name": "EU | BELGIUM GENERAL",
+  "parent_id": 0
+ },
+ {
+  "category_id": "18",
+  "category_name": "EU | BELGIUM SPORT",
+  "parent_id": 0
+ },
+ {
+  "category_id": "19",
+  "category_name": "EU | BELGIUM ON DEMAND",
+  "parent_id": 0
+ },
+ {
+  "category_id": "20",
+  "category_name": "EU | SWITZERLAND GENERAL",
+  "parent_id": 0
+ },
+ {
+  "category_id": "21",
+  "category_name": "EU | SWITZERLAND BLUE SPORTS",
+  "parent_id": 0
+ },
+ {
+  "category_id": "22",
+  "category_name": "AM | CANADA FRANÇAIS",
+  "parent_id": 0
+ },
+ {
+  "category_id": "23",
+  "category_name": "AM | CANADA SPORTS/EVENTS",
+  "parent_id": 0
+ },
+ {
+  "category_id": "24",
+  "category_name": "AM | BRAZIL",
+  "parent_id": 0
+ },
+ {
+  "category_id": "25",
+  "category_name": "AM | USA SPORTS  ",
+  "parent_id": 0
+ },
+ {
+  "category_id": "26",
+  "category_name": "AM | USA FIXTURES",
+  "parent_id": 0
+ },
+ {
+  "category_id": "27",
+  "category_name": "EU | UK GENERAL ",
+  "parent_id": 0
+ },
+ {
+  "category_id": "28",
+  "category_name": "EU | UK LIVE EVENTS-PPV",
+  "parent_id": 0
+ },
+ {
+  "category_id": "29",
+  "category_name": "EU | GERMANY SPORT",
+  "parent_id": 0
+ },
+ {
+  "category_id": "30",
+  "category_name": "EU | GREECE ΓΕΝΙΚΑ",
+  "parent_id": 0
+ },
+ {
+  "category_id": "31",
+  "category_name": "AR | KIDS",
+  "parent_id": 0
+ },
+ {
+  "category_id": "32",
+  "category_name": "VIP | SHAHID",
+  "parent_id": 0
+ },
+ {
+  "category_id": "33",
+  "category_name": "AF | AFRICA CINEMA",
+  "parent_id": 0
+ },
+ {
+  "category_id": "34",
+  "category_name": "EU | TURK HABER",
+  "parent_id": 0
+ },
+ {
+  "category_id": "35",
+  "category_name": "EU | SPAIN ENTERTAIMENT",
+  "parent_id": 0
+ },
+ {
+  "category_id": "36",
+  "category_name": "AS | INDIA TAMIL",
+  "parent_id": 0
+ },
+ {
+  "category_id": "37",
+  "category_name": "XX | ADULTS",
+  "parent_id": 0
+ },
+ {
+  "category_id": "38",
+  "category_name": "ACCOUNT INFORMATION",
+  "parent_id": 0
+ },
+ {
+  "category_id": "39",
+  "category_name": "24/7 | ENGLISH",
+  "parent_id": 0
+ }
+]
