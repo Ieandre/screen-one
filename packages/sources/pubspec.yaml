@@ -1,0 +1,9 @@
+name: screen_one_sources
+description: >-
+  Xtream Codes, M3U and XMLTV sources of Screen One. Pure Dart.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace

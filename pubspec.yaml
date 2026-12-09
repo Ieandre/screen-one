@@ -1,0 +1,20 @@
+name: screen_one_workspace
+description: Workspace root of Screen One. Holds the shared lint rules and the repository tools.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  # Exact Flutter version, also read by the CI. Bump it on purpose, one version at a time, with every check green.
+  flutter: 3.50.2
+
+# Listed one by one: package:test cannot gather coverage with a glob here on Windows.
+workspace:
+  - app
+  - packages/core
+  - packages/database
+  - packages/design_system
+  - packages/metadata
+  - packages/sorting
+  - packages/sources
+dev_dependencies:
+  very_good_analysis: ^11.1.0

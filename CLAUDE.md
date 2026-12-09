@@ -17,7 +17,7 @@ Screen One : appli IPTV gratuite et open source (MPL-2.0). C'est un lecteur vide
 - Le design (point 6) et l'architecture (point 9) sont validés.
 - L'étape 0 du plan est terminée (2026-12-09) : lecteur choisi (ExoPlayer sur Android, media_kit sur Windows), budgets fixés (`DECISIONS.md`, points 8 et 9).
 - La suite se fait sans la box. Sa fiche détaillée (écran, son, décodeurs, télécommande, mémoire) est dans `donnees-locales/box/`, sur le poste.
-- Le code de l'appli n'existe pas encore. Il commence à l'étape 1, avec le dépôt public sur GitHub et la compilation par GitHub Actions.
+- L'étape 1 (socle) est en cours. En place : l'espace de travail, les modules, l'appli minimale (Android TV et Windows) et la compilation automatique (`.github/workflows/ci.yml`).
 - Le dossier est un dépôt git relié au dépôt GitHub `screen-one`, **privé** pour l'instant (créé le 2026-12-09). Il ne devient public que sur le feu vert du porteur du projet.
 - Nom technique de l'appli : `org.screenone.app` (définitif).
 - Les applis d'essai de `essais/` sont jetables : les règles de code ci-dessous ne s'y appliquent pas.
@@ -56,6 +56,8 @@ Le dépôt est un espace de travail Dart (pub workspace) : un seul `pubspec.lock
 - **`packages/database`** : base locale et recherche.
 - **`packages/player`** : interface du lecteur ; ExoPlayer (Media3) sur Android, par un module natif en Kotlin, et media_kit sur Windows.
 - **`packages/design_system`** : les composants de la planche, avec toutes les valeurs visuelles.
+
+Les paquets s'appellent `screen_one_<module>` (`screen_one_core`…), pour ne jamais entrer en conflit avec un paquet de pub.dev. Les modules sont listés un par un dans le `pubspec.yaml` racine : avec un motif (`packages/*`), la couverture des tests échoue sous Windows.
 
 **Sens des dépendances**
 - `core` ne dépend de rien.
@@ -173,13 +175,20 @@ La box de référence est une Xiaomi TV Box S 3e génération. Ses limites s'app
 - Les commits sont en anglais, au format Conventional Commits (`feat:`, `fix:`…).
 - C'est le porteur du projet qui décide de fusionner.
 
-Avant de dire qu'une modification est finie, ces trois commandes doivent passer sur les modules touchés :
+Avant de dire qu'une modification est finie, ces vérifications doivent passer (ce sont celles de la compilation automatique) :
 
 ```sh
-dart format --output=none --set-exit-if-changed .
-flutter analyze --fatal-infos
-flutter test
+flutter pub get                                              # à la racine : un seul pubspec.lock pour tout
+dart format --output=none --set-exit-if-changed app packages tool
+flutter analyze --fatal-infos                                # à la racine : analyse tout l'espace de travail
+cd packages/core && dart test --coverage-path=coverage/lcov.info   # module en Dart pur
+dart run tool/check_coverage.dart packages/core/coverage/lcov.info 90
+cd app && flutter test                                       # appli et modules Flutter
+dart run tool/check_licenses.dart                            # licences de toutes les dépendances
 ```
+
+- Le contrôle des fuites tourne tout seul avant chaque commit (`.githooks/pre-commit`, activé par `git config core.hooksPath .githooks`).
+- Les traductions sont générées par `flutter pub get` dans `app/lib/l10n/` et ne sont pas versionnées.
 
 ## Design
 
@@ -202,6 +211,9 @@ flutter test
 ```sh
 export PATH="/c/Project-gitlab/tools/flutter/bin:$PATH"
 ADB=/c/Project-gitlab/tools/android-sdk/platform-tools/adb.exe
+
+# Appli : APK 32 et 64 bits (Android TV), comme la compilation automatique
+cd app && flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
 
 # Essais de lecture de l'étape 0 : essais/lecture (media_kit), essais/lecture_fvp (fvp), essais/lecture_exo (ExoPlayer, retenu)
 # Essais de fluidité, d'import, d'ouverture et du serveur du QR code : essais/etape0
