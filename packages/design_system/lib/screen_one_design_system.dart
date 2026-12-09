@@ -12,6 +12,7 @@ export 'src/avatars.dart';
 export 'src/badges.dart';
 export 'src/brand.dart';
 export 'src/buttons.dart';
+export 'src/check.dart';
 export 'src/colors.dart';
 export 'src/controls.dart';
 export 'src/design_canvas.dart';

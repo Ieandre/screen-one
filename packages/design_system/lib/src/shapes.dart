@@ -114,6 +114,19 @@ abstract final class ScreenOneMotion {
 
   /// What the phone sent, coming into its line.
   static const received = Duration(milliseconds: 450);
+
+  /// Between « Reçu » and « Vérification », for « Reçu » to be read.
+  static const receivedPause = Duration(milliseconds: 900);
+
+  /// Between two lines of « Vérification » that tick, one after the other;
+  /// also before the first one.
+  static const checkStep = Duration(milliseconds: 650);
+
+  /// A line of « Vérification » coming out of the dark.
+  static const checkLine = Duration(milliseconds: 500);
+
+  /// A breath of the dot of the line being checked.
+  static const checkBreathe = Duration(milliseconds: 1100);
 }
 
 /// How much the selection steps forward: ×1.05 to ×1.10 on the board.

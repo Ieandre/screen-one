@@ -86,6 +86,12 @@ abstract final class ScreenOneIcons {
     roundJoins: true,
   );
 
+  /// A cross: what failed, in « Vérification ».
+  static const cross = IconShape.stroked(
+    'M6.5 6.5l11 11M17.5 6.5l-11 11',
+    stroke: 2.6,
+  );
+
   /// The star of a rating.
   static const star = IconShape.filled(
     'M12 2.6l2.83 5.94 6.52.78-4.81 4.47 1.25 6.45L12 17.07l-5.79 3.17 '
