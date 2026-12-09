@@ -145,3 +145,110 @@ class CatalogImports extends Table {
   @override
   Set<Column<Object>> get primaryKey => {source, kind};
 }
+
+/// The channels of each stored TV guide.
+@DataClassName('GuideChannelRow')
+class GuideChannels extends Table {
+  /// The number of the guide: [GuideImports] tells the one in use for each
+  /// source.
+  IntColumn get guide => integer()();
+
+  /// The guide identifier, lower-cased: identifiers are compared without
+  /// case.
+  TextColumn get channelKey => text()();
+
+  /// The guide identifier, as the guide writes it.
+  TextColumn get channelId => text()();
+
+  /// The names of the channel, the main one first, one per line.
+  TextColumn get names => text()();
+
+  /// The logo the guide gives.
+  TextColumn get logo => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {guide, channelKey};
+}
+
+/// The programs of each stored TV guide, from yesterday to D+3.
+///
+/// Times are in seconds since 1970, UTC.
+@DataClassName('GuideProgramRow')
+class GuidePrograms extends Table {
+  /// The number of the guide: [GuideImports] tells the one in use for each
+  /// source.
+  IntColumn get guide => integer()();
+
+  /// The guide identifier of the channel, lower-cased.
+  TextColumn get channel => text()();
+
+  /// When the program starts.
+  IntColumn get startsAt => integer()();
+
+  /// When the program ends. When the guide does not say, the start of the
+  /// next program of the channel; null for the last one.
+  IntColumn get endsAt => integer().nullable()();
+
+  /// The title.
+  TextColumn get title => text()();
+
+  /// The episode title, or a short line about the program.
+  TextColumn get subtitle => text().nullable()();
+
+  /// The summary.
+  TextColumn get description => text().nullable()();
+
+  /// Genres, as the guide writes them, one per line.
+  TextColumn get categories => text().nullable()();
+
+  /// Season number.
+  IntColumn get season => integer().nullable()();
+
+  /// Episode number.
+  IntColumn get episode => integer().nullable()();
+
+  /// Year the program was made.
+  IntColumn get year => integer().nullable()();
+
+  /// Age rating, as the guide writes it.
+  TextColumn get rating => text().nullable()();
+
+  /// Whether it is a first broadcast.
+  BoolColumn get isNew => boolean().withDefault(const Constant(false))();
+
+  /// The image the guide gives.
+  TextColumn get image => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {guide, channel, startsAt};
+}
+
+/// The TV guide in use for each source: the last one imported.
+///
+/// A new guide is written under a number of its own while the current one
+/// stays in use; this table then points to it, and the previous one is
+/// deleted. Rows of a guide that no source points to are left over by an
+/// interrupted import.
+@DataClassName('GuideImportRow')
+class GuideImports extends Table {
+  /// The source: its key in [Sources].
+  IntColumn get source => integer()();
+
+  /// The number of its guide, in [GuidePrograms] and [GuideChannels].
+  IntColumn get guide => integer()();
+
+  /// Seconds since 1970, UTC.
+  IntColumn get importedAt => integer()();
+
+  /// Number of programs imported.
+  IntColumn get programCount => integer()();
+
+  /// Start of the first program; null when there is none.
+  IntColumn get firstStart => integer().nullable()();
+
+  /// End of the last program; null when there is none.
+  IntColumn get lastEnd => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {source};
+}

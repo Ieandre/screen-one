@@ -24,13 +24,23 @@ CREATE VIRTUAL TABLE catalog_search USING fts5(
   prefix = '1 2 3'
 )''';
 
-/// The local database of Screen One: the catalog of the sources, and its
-/// search index.
+/// The local database of Screen One: the catalog of the sources with its
+/// search index, and their TV guide.
 ///
 /// Several connections can use the same file at once: the app's, and the
 /// one of an import running on another isolate. Writes wait their turn for
 /// up to 10 s.
-@DriftDatabase(tables: [Sources, Categories, CatalogItems, CatalogImports])
+@DriftDatabase(
+  tables: [
+    Sources,
+    Categories,
+    CatalogItems,
+    CatalogImports,
+    GuideChannels,
+    GuidePrograms,
+    GuideImports,
+  ],
+)
 final class ScreenOneDatabase extends _$ScreenOneDatabase {
   /// Opens the database stored in [file], on a background isolate: for the
   /// app, whose interface must never wait for SQLite.
@@ -53,8 +63,9 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
   /// Where the database is stored; null when it is in memory.
   final File? file;
 
+  /// 1: the catalog. 2: the TV guide.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   /// The key of [source] in the catalog tables, or null when it has none
   /// yet.
@@ -70,6 +81,13 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
     onCreate: (migrator) async {
       await migrator.createAll();
       await customStatement(_createSearchIndex);
+    },
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await migrator.createTable(guideChannels);
+        await migrator.createTable(guidePrograms);
+        await migrator.createTable(guideImports);
+      }
     },
   );
 

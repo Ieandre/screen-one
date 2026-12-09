@@ -1929,6 +1929,1631 @@ class CatalogImportsCompanion extends UpdateCompanion<CatalogImportRow> {
   }
 }
 
+class $GuideChannelsTable extends GuideChannels
+    with TableInfo<$GuideChannelsTable, GuideChannelRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GuideChannelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _guideMeta = const VerificationMeta('guide');
+  @override
+  late final GeneratedColumn<int> guide = GeneratedColumn<int>(
+    'guide',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _channelKeyMeta = const VerificationMeta(
+    'channelKey',
+  );
+  @override
+  late final GeneratedColumn<String> channelKey = GeneratedColumn<String>(
+    'channel_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _channelIdMeta = const VerificationMeta(
+    'channelId',
+  );
+  @override
+  late final GeneratedColumn<String> channelId = GeneratedColumn<String>(
+    'channel_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _namesMeta = const VerificationMeta('names');
+  @override
+  late final GeneratedColumn<String> names = GeneratedColumn<String>(
+    'names',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _logoMeta = const VerificationMeta('logo');
+  @override
+  late final GeneratedColumn<String> logo = GeneratedColumn<String>(
+    'logo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    guide,
+    channelKey,
+    channelId,
+    names,
+    logo,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'guide_channels';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GuideChannelRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('guide')) {
+      context.handle(
+        _guideMeta,
+        guide.isAcceptableOrUnknown(data['guide']!, _guideMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_guideMeta);
+    }
+    if (data.containsKey('channel_key')) {
+      context.handle(
+        _channelKeyMeta,
+        channelKey.isAcceptableOrUnknown(data['channel_key']!, _channelKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_channelKeyMeta);
+    }
+    if (data.containsKey('channel_id')) {
+      context.handle(
+        _channelIdMeta,
+        channelId.isAcceptableOrUnknown(data['channel_id']!, _channelIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_channelIdMeta);
+    }
+    if (data.containsKey('names')) {
+      context.handle(
+        _namesMeta,
+        names.isAcceptableOrUnknown(data['names']!, _namesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_namesMeta);
+    }
+    if (data.containsKey('logo')) {
+      context.handle(
+        _logoMeta,
+        logo.isAcceptableOrUnknown(data['logo']!, _logoMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {guide, channelKey};
+  @override
+  GuideChannelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GuideChannelRow(
+      guide: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}guide'],
+      )!,
+      channelKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}channel_key'],
+      )!,
+      channelId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}channel_id'],
+      )!,
+      names: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}names'],
+      )!,
+      logo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}logo'],
+      ),
+    );
+  }
+
+  @override
+  $GuideChannelsTable createAlias(String alias) {
+    return $GuideChannelsTable(attachedDatabase, alias);
+  }
+}
+
+class GuideChannelRow extends DataClass implements Insertable<GuideChannelRow> {
+  /// The number of the guide: [GuideImports] tells the one in use for each
+  /// source.
+  final int guide;
+
+  /// The guide identifier, lower-cased: identifiers are compared without
+  /// case.
+  final String channelKey;
+
+  /// The guide identifier, as the guide writes it.
+  final String channelId;
+
+  /// The names of the channel, the main one first, one per line.
+  final String names;
+
+  /// The logo the guide gives.
+  final String? logo;
+  const GuideChannelRow({
+    required this.guide,
+    required this.channelKey,
+    required this.channelId,
+    required this.names,
+    this.logo,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['guide'] = Variable<int>(guide);
+    map['channel_key'] = Variable<String>(channelKey);
+    map['channel_id'] = Variable<String>(channelId);
+    map['names'] = Variable<String>(names);
+    if (!nullToAbsent || logo != null) {
+      map['logo'] = Variable<String>(logo);
+    }
+    return map;
+  }
+
+  GuideChannelsCompanion toCompanion(bool nullToAbsent) {
+    return GuideChannelsCompanion(
+      guide: Value(guide),
+      channelKey: Value(channelKey),
+      channelId: Value(channelId),
+      names: Value(names),
+      logo: logo == null && nullToAbsent ? const Value.absent() : Value(logo),
+    );
+  }
+
+  factory GuideChannelRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GuideChannelRow(
+      guide: serializer.fromJson<int>(json['guide']),
+      channelKey: serializer.fromJson<String>(json['channelKey']),
+      channelId: serializer.fromJson<String>(json['channelId']),
+      names: serializer.fromJson<String>(json['names']),
+      logo: serializer.fromJson<String?>(json['logo']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'guide': serializer.toJson<int>(guide),
+      'channelKey': serializer.toJson<String>(channelKey),
+      'channelId': serializer.toJson<String>(channelId),
+      'names': serializer.toJson<String>(names),
+      'logo': serializer.toJson<String?>(logo),
+    };
+  }
+
+  GuideChannelRow copyWith({
+    int? guide,
+    String? channelKey,
+    String? channelId,
+    String? names,
+    Value<String?> logo = const Value.absent(),
+  }) => GuideChannelRow(
+    guide: guide ?? this.guide,
+    channelKey: channelKey ?? this.channelKey,
+    channelId: channelId ?? this.channelId,
+    names: names ?? this.names,
+    logo: logo.present ? logo.value : this.logo,
+  );
+  GuideChannelRow copyWithCompanion(GuideChannelsCompanion data) {
+    return GuideChannelRow(
+      guide: data.guide.present ? data.guide.value : this.guide,
+      channelKey: data.channelKey.present
+          ? data.channelKey.value
+          : this.channelKey,
+      channelId: data.channelId.present ? data.channelId.value : this.channelId,
+      names: data.names.present ? data.names.value : this.names,
+      logo: data.logo.present ? data.logo.value : this.logo,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GuideChannelRow(')
+          ..write('guide: $guide, ')
+          ..write('channelKey: $channelKey, ')
+          ..write('channelId: $channelId, ')
+          ..write('names: $names, ')
+          ..write('logo: $logo')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(guide, channelKey, channelId, names, logo);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GuideChannelRow &&
+          other.guide == this.guide &&
+          other.channelKey == this.channelKey &&
+          other.channelId == this.channelId &&
+          other.names == this.names &&
+          other.logo == this.logo);
+}
+
+class GuideChannelsCompanion extends UpdateCompanion<GuideChannelRow> {
+  final Value<int> guide;
+  final Value<String> channelKey;
+  final Value<String> channelId;
+  final Value<String> names;
+  final Value<String?> logo;
+  final Value<int> rowid;
+  const GuideChannelsCompanion({
+    this.guide = const Value.absent(),
+    this.channelKey = const Value.absent(),
+    this.channelId = const Value.absent(),
+    this.names = const Value.absent(),
+    this.logo = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GuideChannelsCompanion.insert({
+    required int guide,
+    required String channelKey,
+    required String channelId,
+    required String names,
+    this.logo = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : guide = Value(guide),
+       channelKey = Value(channelKey),
+       channelId = Value(channelId),
+       names = Value(names);
+  static Insertable<GuideChannelRow> custom({
+    Expression<int>? guide,
+    Expression<String>? channelKey,
+    Expression<String>? channelId,
+    Expression<String>? names,
+    Expression<String>? logo,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (guide != null) 'guide': guide,
+      if (channelKey != null) 'channel_key': channelKey,
+      if (channelId != null) 'channel_id': channelId,
+      if (names != null) 'names': names,
+      if (logo != null) 'logo': logo,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GuideChannelsCompanion copyWith({
+    Value<int>? guide,
+    Value<String>? channelKey,
+    Value<String>? channelId,
+    Value<String>? names,
+    Value<String?>? logo,
+    Value<int>? rowid,
+  }) {
+    return GuideChannelsCompanion(
+      guide: guide ?? this.guide,
+      channelKey: channelKey ?? this.channelKey,
+      channelId: channelId ?? this.channelId,
+      names: names ?? this.names,
+      logo: logo ?? this.logo,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (guide.present) {
+      map['guide'] = Variable<int>(guide.value);
+    }
+    if (channelKey.present) {
+      map['channel_key'] = Variable<String>(channelKey.value);
+    }
+    if (channelId.present) {
+      map['channel_id'] = Variable<String>(channelId.value);
+    }
+    if (names.present) {
+      map['names'] = Variable<String>(names.value);
+    }
+    if (logo.present) {
+      map['logo'] = Variable<String>(logo.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GuideChannelsCompanion(')
+          ..write('guide: $guide, ')
+          ..write('channelKey: $channelKey, ')
+          ..write('channelId: $channelId, ')
+          ..write('names: $names, ')
+          ..write('logo: $logo, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GuideProgramsTable extends GuidePrograms
+    with TableInfo<$GuideProgramsTable, GuideProgramRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GuideProgramsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _guideMeta = const VerificationMeta('guide');
+  @override
+  late final GeneratedColumn<int> guide = GeneratedColumn<int>(
+    'guide',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _channelMeta = const VerificationMeta(
+    'channel',
+  );
+  @override
+  late final GeneratedColumn<String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startsAtMeta = const VerificationMeta(
+    'startsAt',
+  );
+  @override
+  late final GeneratedColumn<int> startsAt = GeneratedColumn<int>(
+    'starts_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endsAtMeta = const VerificationMeta('endsAt');
+  @override
+  late final GeneratedColumn<int> endsAt = GeneratedColumn<int>(
+    'ends_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subtitleMeta = const VerificationMeta(
+    'subtitle',
+  );
+  @override
+  late final GeneratedColumn<String> subtitle = GeneratedColumn<String>(
+    'subtitle',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoriesMeta = const VerificationMeta(
+    'categories',
+  );
+  @override
+  late final GeneratedColumn<String> categories = GeneratedColumn<String>(
+    'categories',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _seasonMeta = const VerificationMeta('season');
+  @override
+  late final GeneratedColumn<int> season = GeneratedColumn<int>(
+    'season',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _episodeMeta = const VerificationMeta(
+    'episode',
+  );
+  @override
+  late final GeneratedColumn<int> episode = GeneratedColumn<int>(
+    'episode',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _yearMeta = const VerificationMeta('year');
+  @override
+  late final GeneratedColumn<int> year = GeneratedColumn<int>(
+    'year',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
+  @override
+  late final GeneratedColumn<String> rating = GeneratedColumn<String>(
+    'rating',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isNewMeta = const VerificationMeta('isNew');
+  @override
+  late final GeneratedColumn<bool> isNew = GeneratedColumn<bool>(
+    'is_new',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_new" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _imageMeta = const VerificationMeta('image');
+  @override
+  late final GeneratedColumn<String> image = GeneratedColumn<String>(
+    'image',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    guide,
+    channel,
+    startsAt,
+    endsAt,
+    title,
+    subtitle,
+    description,
+    categories,
+    season,
+    episode,
+    year,
+    rating,
+    isNew,
+    image,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'guide_programs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GuideProgramRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('guide')) {
+      context.handle(
+        _guideMeta,
+        guide.isAcceptableOrUnknown(data['guide']!, _guideMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_guideMeta);
+    }
+    if (data.containsKey('channel')) {
+      context.handle(
+        _channelMeta,
+        channel.isAcceptableOrUnknown(data['channel']!, _channelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_channelMeta);
+    }
+    if (data.containsKey('starts_at')) {
+      context.handle(
+        _startsAtMeta,
+        startsAt.isAcceptableOrUnknown(data['starts_at']!, _startsAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startsAtMeta);
+    }
+    if (data.containsKey('ends_at')) {
+      context.handle(
+        _endsAtMeta,
+        endsAt.isAcceptableOrUnknown(data['ends_at']!, _endsAtMeta),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('subtitle')) {
+      context.handle(
+        _subtitleMeta,
+        subtitle.isAcceptableOrUnknown(data['subtitle']!, _subtitleMeta),
+      );
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('categories')) {
+      context.handle(
+        _categoriesMeta,
+        categories.isAcceptableOrUnknown(data['categories']!, _categoriesMeta),
+      );
+    }
+    if (data.containsKey('season')) {
+      context.handle(
+        _seasonMeta,
+        season.isAcceptableOrUnknown(data['season']!, _seasonMeta),
+      );
+    }
+    if (data.containsKey('episode')) {
+      context.handle(
+        _episodeMeta,
+        episode.isAcceptableOrUnknown(data['episode']!, _episodeMeta),
+      );
+    }
+    if (data.containsKey('year')) {
+      context.handle(
+        _yearMeta,
+        year.isAcceptableOrUnknown(data['year']!, _yearMeta),
+      );
+    }
+    if (data.containsKey('rating')) {
+      context.handle(
+        _ratingMeta,
+        rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta),
+      );
+    }
+    if (data.containsKey('is_new')) {
+      context.handle(
+        _isNewMeta,
+        isNew.isAcceptableOrUnknown(data['is_new']!, _isNewMeta),
+      );
+    }
+    if (data.containsKey('image')) {
+      context.handle(
+        _imageMeta,
+        image.isAcceptableOrUnknown(data['image']!, _imageMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {guide, channel, startsAt};
+  @override
+  GuideProgramRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GuideProgramRow(
+      guide: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}guide'],
+      )!,
+      channel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}channel'],
+      )!,
+      startsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}starts_at'],
+      )!,
+      endsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ends_at'],
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      subtitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtitle'],
+      ),
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      categories: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}categories'],
+      ),
+      season: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}season'],
+      ),
+      episode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}episode'],
+      ),
+      year: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}year'],
+      ),
+      rating: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rating'],
+      ),
+      isNew: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_new'],
+      )!,
+      image: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image'],
+      ),
+    );
+  }
+
+  @override
+  $GuideProgramsTable createAlias(String alias) {
+    return $GuideProgramsTable(attachedDatabase, alias);
+  }
+}
+
+class GuideProgramRow extends DataClass implements Insertable<GuideProgramRow> {
+  /// The number of the guide: [GuideImports] tells the one in use for each
+  /// source.
+  final int guide;
+
+  /// The guide identifier of the channel, lower-cased.
+  final String channel;
+
+  /// When the program starts.
+  final int startsAt;
+
+  /// When the program ends. When the guide does not say, the start of the
+  /// next program of the channel; null for the last one.
+  final int? endsAt;
+
+  /// The title.
+  final String title;
+
+  /// The episode title, or a short line about the program.
+  final String? subtitle;
+
+  /// The summary.
+  final String? description;
+
+  /// Genres, as the guide writes them, one per line.
+  final String? categories;
+
+  /// Season number.
+  final int? season;
+
+  /// Episode number.
+  final int? episode;
+
+  /// Year the program was made.
+  final int? year;
+
+  /// Age rating, as the guide writes it.
+  final String? rating;
+
+  /// Whether it is a first broadcast.
+  final bool isNew;
+
+  /// The image the guide gives.
+  final String? image;
+  const GuideProgramRow({
+    required this.guide,
+    required this.channel,
+    required this.startsAt,
+    this.endsAt,
+    required this.title,
+    this.subtitle,
+    this.description,
+    this.categories,
+    this.season,
+    this.episode,
+    this.year,
+    this.rating,
+    required this.isNew,
+    this.image,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['guide'] = Variable<int>(guide);
+    map['channel'] = Variable<String>(channel);
+    map['starts_at'] = Variable<int>(startsAt);
+    if (!nullToAbsent || endsAt != null) {
+      map['ends_at'] = Variable<int>(endsAt);
+    }
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || subtitle != null) {
+      map['subtitle'] = Variable<String>(subtitle);
+    }
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || categories != null) {
+      map['categories'] = Variable<String>(categories);
+    }
+    if (!nullToAbsent || season != null) {
+      map['season'] = Variable<int>(season);
+    }
+    if (!nullToAbsent || episode != null) {
+      map['episode'] = Variable<int>(episode);
+    }
+    if (!nullToAbsent || year != null) {
+      map['year'] = Variable<int>(year);
+    }
+    if (!nullToAbsent || rating != null) {
+      map['rating'] = Variable<String>(rating);
+    }
+    map['is_new'] = Variable<bool>(isNew);
+    if (!nullToAbsent || image != null) {
+      map['image'] = Variable<String>(image);
+    }
+    return map;
+  }
+
+  GuideProgramsCompanion toCompanion(bool nullToAbsent) {
+    return GuideProgramsCompanion(
+      guide: Value(guide),
+      channel: Value(channel),
+      startsAt: Value(startsAt),
+      endsAt: endsAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endsAt),
+      title: Value(title),
+      subtitle: subtitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subtitle),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      categories: categories == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categories),
+      season: season == null && nullToAbsent
+          ? const Value.absent()
+          : Value(season),
+      episode: episode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(episode),
+      year: year == null && nullToAbsent ? const Value.absent() : Value(year),
+      rating: rating == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rating),
+      isNew: Value(isNew),
+      image: image == null && nullToAbsent
+          ? const Value.absent()
+          : Value(image),
+    );
+  }
+
+  factory GuideProgramRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GuideProgramRow(
+      guide: serializer.fromJson<int>(json['guide']),
+      channel: serializer.fromJson<String>(json['channel']),
+      startsAt: serializer.fromJson<int>(json['startsAt']),
+      endsAt: serializer.fromJson<int?>(json['endsAt']),
+      title: serializer.fromJson<String>(json['title']),
+      subtitle: serializer.fromJson<String?>(json['subtitle']),
+      description: serializer.fromJson<String?>(json['description']),
+      categories: serializer.fromJson<String?>(json['categories']),
+      season: serializer.fromJson<int?>(json['season']),
+      episode: serializer.fromJson<int?>(json['episode']),
+      year: serializer.fromJson<int?>(json['year']),
+      rating: serializer.fromJson<String?>(json['rating']),
+      isNew: serializer.fromJson<bool>(json['isNew']),
+      image: serializer.fromJson<String?>(json['image']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'guide': serializer.toJson<int>(guide),
+      'channel': serializer.toJson<String>(channel),
+      'startsAt': serializer.toJson<int>(startsAt),
+      'endsAt': serializer.toJson<int?>(endsAt),
+      'title': serializer.toJson<String>(title),
+      'subtitle': serializer.toJson<String?>(subtitle),
+      'description': serializer.toJson<String?>(description),
+      'categories': serializer.toJson<String?>(categories),
+      'season': serializer.toJson<int?>(season),
+      'episode': serializer.toJson<int?>(episode),
+      'year': serializer.toJson<int?>(year),
+      'rating': serializer.toJson<String?>(rating),
+      'isNew': serializer.toJson<bool>(isNew),
+      'image': serializer.toJson<String?>(image),
+    };
+  }
+
+  GuideProgramRow copyWith({
+    int? guide,
+    String? channel,
+    int? startsAt,
+    Value<int?> endsAt = const Value.absent(),
+    String? title,
+    Value<String?> subtitle = const Value.absent(),
+    Value<String?> description = const Value.absent(),
+    Value<String?> categories = const Value.absent(),
+    Value<int?> season = const Value.absent(),
+    Value<int?> episode = const Value.absent(),
+    Value<int?> year = const Value.absent(),
+    Value<String?> rating = const Value.absent(),
+    bool? isNew,
+    Value<String?> image = const Value.absent(),
+  }) => GuideProgramRow(
+    guide: guide ?? this.guide,
+    channel: channel ?? this.channel,
+    startsAt: startsAt ?? this.startsAt,
+    endsAt: endsAt.present ? endsAt.value : this.endsAt,
+    title: title ?? this.title,
+    subtitle: subtitle.present ? subtitle.value : this.subtitle,
+    description: description.present ? description.value : this.description,
+    categories: categories.present ? categories.value : this.categories,
+    season: season.present ? season.value : this.season,
+    episode: episode.present ? episode.value : this.episode,
+    year: year.present ? year.value : this.year,
+    rating: rating.present ? rating.value : this.rating,
+    isNew: isNew ?? this.isNew,
+    image: image.present ? image.value : this.image,
+  );
+  GuideProgramRow copyWithCompanion(GuideProgramsCompanion data) {
+    return GuideProgramRow(
+      guide: data.guide.present ? data.guide.value : this.guide,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      startsAt: data.startsAt.present ? data.startsAt.value : this.startsAt,
+      endsAt: data.endsAt.present ? data.endsAt.value : this.endsAt,
+      title: data.title.present ? data.title.value : this.title,
+      subtitle: data.subtitle.present ? data.subtitle.value : this.subtitle,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      categories: data.categories.present
+          ? data.categories.value
+          : this.categories,
+      season: data.season.present ? data.season.value : this.season,
+      episode: data.episode.present ? data.episode.value : this.episode,
+      year: data.year.present ? data.year.value : this.year,
+      rating: data.rating.present ? data.rating.value : this.rating,
+      isNew: data.isNew.present ? data.isNew.value : this.isNew,
+      image: data.image.present ? data.image.value : this.image,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GuideProgramRow(')
+          ..write('guide: $guide, ')
+          ..write('channel: $channel, ')
+          ..write('startsAt: $startsAt, ')
+          ..write('endsAt: $endsAt, ')
+          ..write('title: $title, ')
+          ..write('subtitle: $subtitle, ')
+          ..write('description: $description, ')
+          ..write('categories: $categories, ')
+          ..write('season: $season, ')
+          ..write('episode: $episode, ')
+          ..write('year: $year, ')
+          ..write('rating: $rating, ')
+          ..write('isNew: $isNew, ')
+          ..write('image: $image')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    guide,
+    channel,
+    startsAt,
+    endsAt,
+    title,
+    subtitle,
+    description,
+    categories,
+    season,
+    episode,
+    year,
+    rating,
+    isNew,
+    image,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GuideProgramRow &&
+          other.guide == this.guide &&
+          other.channel == this.channel &&
+          other.startsAt == this.startsAt &&
+          other.endsAt == this.endsAt &&
+          other.title == this.title &&
+          other.subtitle == this.subtitle &&
+          other.description == this.description &&
+          other.categories == this.categories &&
+          other.season == this.season &&
+          other.episode == this.episode &&
+          other.year == this.year &&
+          other.rating == this.rating &&
+          other.isNew == this.isNew &&
+          other.image == this.image);
+}
+
+class GuideProgramsCompanion extends UpdateCompanion<GuideProgramRow> {
+  final Value<int> guide;
+  final Value<String> channel;
+  final Value<int> startsAt;
+  final Value<int?> endsAt;
+  final Value<String> title;
+  final Value<String?> subtitle;
+  final Value<String?> description;
+  final Value<String?> categories;
+  final Value<int?> season;
+  final Value<int?> episode;
+  final Value<int?> year;
+  final Value<String?> rating;
+  final Value<bool> isNew;
+  final Value<String?> image;
+  final Value<int> rowid;
+  const GuideProgramsCompanion({
+    this.guide = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.startsAt = const Value.absent(),
+    this.endsAt = const Value.absent(),
+    this.title = const Value.absent(),
+    this.subtitle = const Value.absent(),
+    this.description = const Value.absent(),
+    this.categories = const Value.absent(),
+    this.season = const Value.absent(),
+    this.episode = const Value.absent(),
+    this.year = const Value.absent(),
+    this.rating = const Value.absent(),
+    this.isNew = const Value.absent(),
+    this.image = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GuideProgramsCompanion.insert({
+    required int guide,
+    required String channel,
+    required int startsAt,
+    this.endsAt = const Value.absent(),
+    required String title,
+    this.subtitle = const Value.absent(),
+    this.description = const Value.absent(),
+    this.categories = const Value.absent(),
+    this.season = const Value.absent(),
+    this.episode = const Value.absent(),
+    this.year = const Value.absent(),
+    this.rating = const Value.absent(),
+    this.isNew = const Value.absent(),
+    this.image = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : guide = Value(guide),
+       channel = Value(channel),
+       startsAt = Value(startsAt),
+       title = Value(title);
+  static Insertable<GuideProgramRow> custom({
+    Expression<int>? guide,
+    Expression<String>? channel,
+    Expression<int>? startsAt,
+    Expression<int>? endsAt,
+    Expression<String>? title,
+    Expression<String>? subtitle,
+    Expression<String>? description,
+    Expression<String>? categories,
+    Expression<int>? season,
+    Expression<int>? episode,
+    Expression<int>? year,
+    Expression<String>? rating,
+    Expression<bool>? isNew,
+    Expression<String>? image,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (guide != null) 'guide': guide,
+      if (channel != null) 'channel': channel,
+      if (startsAt != null) 'starts_at': startsAt,
+      if (endsAt != null) 'ends_at': endsAt,
+      if (title != null) 'title': title,
+      if (subtitle != null) 'subtitle': subtitle,
+      if (description != null) 'description': description,
+      if (categories != null) 'categories': categories,
+      if (season != null) 'season': season,
+      if (episode != null) 'episode': episode,
+      if (year != null) 'year': year,
+      if (rating != null) 'rating': rating,
+      if (isNew != null) 'is_new': isNew,
+      if (image != null) 'image': image,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GuideProgramsCompanion copyWith({
+    Value<int>? guide,
+    Value<String>? channel,
+    Value<int>? startsAt,
+    Value<int?>? endsAt,
+    Value<String>? title,
+    Value<String?>? subtitle,
+    Value<String?>? description,
+    Value<String?>? categories,
+    Value<int?>? season,
+    Value<int?>? episode,
+    Value<int?>? year,
+    Value<String?>? rating,
+    Value<bool>? isNew,
+    Value<String?>? image,
+    Value<int>? rowid,
+  }) {
+    return GuideProgramsCompanion(
+      guide: guide ?? this.guide,
+      channel: channel ?? this.channel,
+      startsAt: startsAt ?? this.startsAt,
+      endsAt: endsAt ?? this.endsAt,
+      title: title ?? this.title,
+      subtitle: subtitle ?? this.subtitle,
+      description: description ?? this.description,
+      categories: categories ?? this.categories,
+      season: season ?? this.season,
+      episode: episode ?? this.episode,
+      year: year ?? this.year,
+      rating: rating ?? this.rating,
+      isNew: isNew ?? this.isNew,
+      image: image ?? this.image,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (guide.present) {
+      map['guide'] = Variable<int>(guide.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>(channel.value);
+    }
+    if (startsAt.present) {
+      map['starts_at'] = Variable<int>(startsAt.value);
+    }
+    if (endsAt.present) {
+      map['ends_at'] = Variable<int>(endsAt.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (subtitle.present) {
+      map['subtitle'] = Variable<String>(subtitle.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (categories.present) {
+      map['categories'] = Variable<String>(categories.value);
+    }
+    if (season.present) {
+      map['season'] = Variable<int>(season.value);
+    }
+    if (episode.present) {
+      map['episode'] = Variable<int>(episode.value);
+    }
+    if (year.present) {
+      map['year'] = Variable<int>(year.value);
+    }
+    if (rating.present) {
+      map['rating'] = Variable<String>(rating.value);
+    }
+    if (isNew.present) {
+      map['is_new'] = Variable<bool>(isNew.value);
+    }
+    if (image.present) {
+      map['image'] = Variable<String>(image.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GuideProgramsCompanion(')
+          ..write('guide: $guide, ')
+          ..write('channel: $channel, ')
+          ..write('startsAt: $startsAt, ')
+          ..write('endsAt: $endsAt, ')
+          ..write('title: $title, ')
+          ..write('subtitle: $subtitle, ')
+          ..write('description: $description, ')
+          ..write('categories: $categories, ')
+          ..write('season: $season, ')
+          ..write('episode: $episode, ')
+          ..write('year: $year, ')
+          ..write('rating: $rating, ')
+          ..write('isNew: $isNew, ')
+          ..write('image: $image, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GuideImportsTable extends GuideImports
+    with TableInfo<$GuideImportsTable, GuideImportRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GuideImportsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<int> source = GeneratedColumn<int>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _guideMeta = const VerificationMeta('guide');
+  @override
+  late final GeneratedColumn<int> guide = GeneratedColumn<int>(
+    'guide',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _importedAtMeta = const VerificationMeta(
+    'importedAt',
+  );
+  @override
+  late final GeneratedColumn<int> importedAt = GeneratedColumn<int>(
+    'imported_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _programCountMeta = const VerificationMeta(
+    'programCount',
+  );
+  @override
+  late final GeneratedColumn<int> programCount = GeneratedColumn<int>(
+    'program_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _firstStartMeta = const VerificationMeta(
+    'firstStart',
+  );
+  @override
+  late final GeneratedColumn<int> firstStart = GeneratedColumn<int>(
+    'first_start',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastEndMeta = const VerificationMeta(
+    'lastEnd',
+  );
+  @override
+  late final GeneratedColumn<int> lastEnd = GeneratedColumn<int>(
+    'last_end',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    source,
+    guide,
+    importedAt,
+    programCount,
+    firstStart,
+    lastEnd,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'guide_imports';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GuideImportRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('guide')) {
+      context.handle(
+        _guideMeta,
+        guide.isAcceptableOrUnknown(data['guide']!, _guideMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_guideMeta);
+    }
+    if (data.containsKey('imported_at')) {
+      context.handle(
+        _importedAtMeta,
+        importedAt.isAcceptableOrUnknown(data['imported_at']!, _importedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_importedAtMeta);
+    }
+    if (data.containsKey('program_count')) {
+      context.handle(
+        _programCountMeta,
+        programCount.isAcceptableOrUnknown(
+          data['program_count']!,
+          _programCountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_programCountMeta);
+    }
+    if (data.containsKey('first_start')) {
+      context.handle(
+        _firstStartMeta,
+        firstStart.isAcceptableOrUnknown(data['first_start']!, _firstStartMeta),
+      );
+    }
+    if (data.containsKey('last_end')) {
+      context.handle(
+        _lastEndMeta,
+        lastEnd.isAcceptableOrUnknown(data['last_end']!, _lastEndMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {source};
+  @override
+  GuideImportRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GuideImportRow(
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source'],
+      )!,
+      guide: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}guide'],
+      )!,
+      importedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}imported_at'],
+      )!,
+      programCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}program_count'],
+      )!,
+      firstStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}first_start'],
+      ),
+      lastEnd: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_end'],
+      ),
+    );
+  }
+
+  @override
+  $GuideImportsTable createAlias(String alias) {
+    return $GuideImportsTable(attachedDatabase, alias);
+  }
+}
+
+class GuideImportRow extends DataClass implements Insertable<GuideImportRow> {
+  /// The source: its key in [Sources].
+  final int source;
+
+  /// The number of its guide, in [GuidePrograms] and [GuideChannels].
+  final int guide;
+
+  /// Seconds since 1970, UTC.
+  final int importedAt;
+
+  /// Number of programs imported.
+  final int programCount;
+
+  /// Start of the first program; null when there is none.
+  final int? firstStart;
+
+  /// End of the last program; null when there is none.
+  final int? lastEnd;
+  const GuideImportRow({
+    required this.source,
+    required this.guide,
+    required this.importedAt,
+    required this.programCount,
+    this.firstStart,
+    this.lastEnd,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source'] = Variable<int>(source);
+    map['guide'] = Variable<int>(guide);
+    map['imported_at'] = Variable<int>(importedAt);
+    map['program_count'] = Variable<int>(programCount);
+    if (!nullToAbsent || firstStart != null) {
+      map['first_start'] = Variable<int>(firstStart);
+    }
+    if (!nullToAbsent || lastEnd != null) {
+      map['last_end'] = Variable<int>(lastEnd);
+    }
+    return map;
+  }
+
+  GuideImportsCompanion toCompanion(bool nullToAbsent) {
+    return GuideImportsCompanion(
+      source: Value(source),
+      guide: Value(guide),
+      importedAt: Value(importedAt),
+      programCount: Value(programCount),
+      firstStart: firstStart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(firstStart),
+      lastEnd: lastEnd == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastEnd),
+    );
+  }
+
+  factory GuideImportRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GuideImportRow(
+      source: serializer.fromJson<int>(json['source']),
+      guide: serializer.fromJson<int>(json['guide']),
+      importedAt: serializer.fromJson<int>(json['importedAt']),
+      programCount: serializer.fromJson<int>(json['programCount']),
+      firstStart: serializer.fromJson<int?>(json['firstStart']),
+      lastEnd: serializer.fromJson<int?>(json['lastEnd']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'source': serializer.toJson<int>(source),
+      'guide': serializer.toJson<int>(guide),
+      'importedAt': serializer.toJson<int>(importedAt),
+      'programCount': serializer.toJson<int>(programCount),
+      'firstStart': serializer.toJson<int?>(firstStart),
+      'lastEnd': serializer.toJson<int?>(lastEnd),
+    };
+  }
+
+  GuideImportRow copyWith({
+    int? source,
+    int? guide,
+    int? importedAt,
+    int? programCount,
+    Value<int?> firstStart = const Value.absent(),
+    Value<int?> lastEnd = const Value.absent(),
+  }) => GuideImportRow(
+    source: source ?? this.source,
+    guide: guide ?? this.guide,
+    importedAt: importedAt ?? this.importedAt,
+    programCount: programCount ?? this.programCount,
+    firstStart: firstStart.present ? firstStart.value : this.firstStart,
+    lastEnd: lastEnd.present ? lastEnd.value : this.lastEnd,
+  );
+  GuideImportRow copyWithCompanion(GuideImportsCompanion data) {
+    return GuideImportRow(
+      source: data.source.present ? data.source.value : this.source,
+      guide: data.guide.present ? data.guide.value : this.guide,
+      importedAt: data.importedAt.present
+          ? data.importedAt.value
+          : this.importedAt,
+      programCount: data.programCount.present
+          ? data.programCount.value
+          : this.programCount,
+      firstStart: data.firstStart.present
+          ? data.firstStart.value
+          : this.firstStart,
+      lastEnd: data.lastEnd.present ? data.lastEnd.value : this.lastEnd,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GuideImportRow(')
+          ..write('source: $source, ')
+          ..write('guide: $guide, ')
+          ..write('importedAt: $importedAt, ')
+          ..write('programCount: $programCount, ')
+          ..write('firstStart: $firstStart, ')
+          ..write('lastEnd: $lastEnd')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(source, guide, importedAt, programCount, firstStart, lastEnd);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GuideImportRow &&
+          other.source == this.source &&
+          other.guide == this.guide &&
+          other.importedAt == this.importedAt &&
+          other.programCount == this.programCount &&
+          other.firstStart == this.firstStart &&
+          other.lastEnd == this.lastEnd);
+}
+
+class GuideImportsCompanion extends UpdateCompanion<GuideImportRow> {
+  final Value<int> source;
+  final Value<int> guide;
+  final Value<int> importedAt;
+  final Value<int> programCount;
+  final Value<int?> firstStart;
+  final Value<int?> lastEnd;
+  const GuideImportsCompanion({
+    this.source = const Value.absent(),
+    this.guide = const Value.absent(),
+    this.importedAt = const Value.absent(),
+    this.programCount = const Value.absent(),
+    this.firstStart = const Value.absent(),
+    this.lastEnd = const Value.absent(),
+  });
+  GuideImportsCompanion.insert({
+    this.source = const Value.absent(),
+    required int guide,
+    required int importedAt,
+    required int programCount,
+    this.firstStart = const Value.absent(),
+    this.lastEnd = const Value.absent(),
+  }) : guide = Value(guide),
+       importedAt = Value(importedAt),
+       programCount = Value(programCount);
+  static Insertable<GuideImportRow> custom({
+    Expression<int>? source,
+    Expression<int>? guide,
+    Expression<int>? importedAt,
+    Expression<int>? programCount,
+    Expression<int>? firstStart,
+    Expression<int>? lastEnd,
+  }) {
+    return RawValuesInsertable({
+      if (source != null) 'source': source,
+      if (guide != null) 'guide': guide,
+      if (importedAt != null) 'imported_at': importedAt,
+      if (programCount != null) 'program_count': programCount,
+      if (firstStart != null) 'first_start': firstStart,
+      if (lastEnd != null) 'last_end': lastEnd,
+    });
+  }
+
+  GuideImportsCompanion copyWith({
+    Value<int>? source,
+    Value<int>? guide,
+    Value<int>? importedAt,
+    Value<int>? programCount,
+    Value<int?>? firstStart,
+    Value<int?>? lastEnd,
+  }) {
+    return GuideImportsCompanion(
+      source: source ?? this.source,
+      guide: guide ?? this.guide,
+      importedAt: importedAt ?? this.importedAt,
+      programCount: programCount ?? this.programCount,
+      firstStart: firstStart ?? this.firstStart,
+      lastEnd: lastEnd ?? this.lastEnd,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (source.present) {
+      map['source'] = Variable<int>(source.value);
+    }
+    if (guide.present) {
+      map['guide'] = Variable<int>(guide.value);
+    }
+    if (importedAt.present) {
+      map['imported_at'] = Variable<int>(importedAt.value);
+    }
+    if (programCount.present) {
+      map['program_count'] = Variable<int>(programCount.value);
+    }
+    if (firstStart.present) {
+      map['first_start'] = Variable<int>(firstStart.value);
+    }
+    if (lastEnd.present) {
+      map['last_end'] = Variable<int>(lastEnd.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GuideImportsCompanion(')
+          ..write('source: $source, ')
+          ..write('guide: $guide, ')
+          ..write('importedAt: $importedAt, ')
+          ..write('programCount: $programCount, ')
+          ..write('firstStart: $firstStart, ')
+          ..write('lastEnd: $lastEnd')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   _$ScreenOneDatabase(QueryExecutor e) : super(e);
   $ScreenOneDatabaseManager get managers => $ScreenOneDatabaseManager(this);
@@ -1936,6 +3561,9 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $CatalogItemsTable catalogItems = $CatalogItemsTable(this);
   late final $CatalogImportsTable catalogImports = $CatalogImportsTable(this);
+  late final $GuideChannelsTable guideChannels = $GuideChannelsTable(this);
+  late final $GuideProgramsTable guidePrograms = $GuideProgramsTable(this);
+  late final $GuideImportsTable guideImports = $GuideImportsTable(this);
   late final Index catalogItemsKey = Index(
     'catalog_items_key',
     'CREATE UNIQUE INDEX catalog_items_key ON catalog_items (source, kind, item_id)',
@@ -1957,6 +3585,9 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     categories,
     catalogItems,
     catalogImports,
+    guideChannels,
+    guidePrograms,
+    guideImports,
     catalogItemsKey,
     catalogItemsCategory,
     catalogItemsAdded,
@@ -2975,6 +4606,855 @@ typedef $$CatalogImportsTableProcessedTableManager =
       CatalogImportRow,
       PrefetchHooks Function()
     >;
+typedef $$GuideChannelsTableCreateCompanionBuilder =
+    GuideChannelsCompanion Function({
+      required int guide,
+      required String channelKey,
+      required String channelId,
+      required String names,
+      Value<String?> logo,
+      Value<int> rowid,
+    });
+typedef $$GuideChannelsTableUpdateCompanionBuilder =
+    GuideChannelsCompanion Function({
+      Value<int> guide,
+      Value<String> channelKey,
+      Value<String> channelId,
+      Value<String> names,
+      Value<String?> logo,
+      Value<int> rowid,
+    });
+
+class $$GuideChannelsTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $GuideChannelsTable> {
+  $$GuideChannelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get guide => $composableBuilder(
+    column: $table.guide,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get channelKey => $composableBuilder(
+    column: $table.channelKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get channelId => $composableBuilder(
+    column: $table.channelId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get names => $composableBuilder(
+    column: $table.names,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get logo => $composableBuilder(
+    column: $table.logo,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GuideChannelsTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $GuideChannelsTable> {
+  $$GuideChannelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get guide => $composableBuilder(
+    column: $table.guide,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get channelKey => $composableBuilder(
+    column: $table.channelKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get channelId => $composableBuilder(
+    column: $table.channelId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get names => $composableBuilder(
+    column: $table.names,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get logo => $composableBuilder(
+    column: $table.logo,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GuideChannelsTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $GuideChannelsTable> {
+  $$GuideChannelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get guide =>
+      $composableBuilder(column: $table.guide, builder: (column) => column);
+
+  GeneratedColumn<String> get channelKey => $composableBuilder(
+    column: $table.channelKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get channelId =>
+      $composableBuilder(column: $table.channelId, builder: (column) => column);
+
+  GeneratedColumn<String> get names =>
+      $composableBuilder(column: $table.names, builder: (column) => column);
+
+  GeneratedColumn<String> get logo =>
+      $composableBuilder(column: $table.logo, builder: (column) => column);
+}
+
+class $$GuideChannelsTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $GuideChannelsTable,
+          GuideChannelRow,
+          $$GuideChannelsTableFilterComposer,
+          $$GuideChannelsTableOrderingComposer,
+          $$GuideChannelsTableAnnotationComposer,
+          $$GuideChannelsTableCreateCompanionBuilder,
+          $$GuideChannelsTableUpdateCompanionBuilder,
+          (
+            GuideChannelRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $GuideChannelsTable,
+              GuideChannelRow
+            >,
+          ),
+          GuideChannelRow,
+          PrefetchHooks Function()
+        > {
+  $$GuideChannelsTableTableManager(
+    _$ScreenOneDatabase db,
+    $GuideChannelsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GuideChannelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GuideChannelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GuideChannelsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> guide = const Value.absent(),
+                Value<String> channelKey = const Value.absent(),
+                Value<String> channelId = const Value.absent(),
+                Value<String> names = const Value.absent(),
+                Value<String?> logo = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GuideChannelsCompanion(
+                guide: guide,
+                channelKey: channelKey,
+                channelId: channelId,
+                names: names,
+                logo: logo,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int guide,
+                required String channelKey,
+                required String channelId,
+                required String names,
+                Value<String?> logo = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GuideChannelsCompanion.insert(
+                guide: guide,
+                channelKey: channelKey,
+                channelId: channelId,
+                names: names,
+                logo: logo,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GuideChannelsTable, GuideChannelRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $GuideChannelsTable,
+                    GuideChannelRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GuideChannelsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $GuideChannelsTable,
+      GuideChannelRow,
+      $$GuideChannelsTableFilterComposer,
+      $$GuideChannelsTableOrderingComposer,
+      $$GuideChannelsTableAnnotationComposer,
+      $$GuideChannelsTableCreateCompanionBuilder,
+      $$GuideChannelsTableUpdateCompanionBuilder,
+      (
+        GuideChannelRow,
+        BaseReferences<
+          _$ScreenOneDatabase,
+          $GuideChannelsTable,
+          GuideChannelRow
+        >,
+      ),
+      GuideChannelRow,
+      PrefetchHooks Function()
+    >;
+typedef $$GuideProgramsTableCreateCompanionBuilder =
+    GuideProgramsCompanion Function({
+      required int guide,
+      required String channel,
+      required int startsAt,
+      Value<int?> endsAt,
+      required String title,
+      Value<String?> subtitle,
+      Value<String?> description,
+      Value<String?> categories,
+      Value<int?> season,
+      Value<int?> episode,
+      Value<int?> year,
+      Value<String?> rating,
+      Value<bool> isNew,
+      Value<String?> image,
+      Value<int> rowid,
+    });
+typedef $$GuideProgramsTableUpdateCompanionBuilder =
+    GuideProgramsCompanion Function({
+      Value<int> guide,
+      Value<String> channel,
+      Value<int> startsAt,
+      Value<int?> endsAt,
+      Value<String> title,
+      Value<String?> subtitle,
+      Value<String?> description,
+      Value<String?> categories,
+      Value<int?> season,
+      Value<int?> episode,
+      Value<int?> year,
+      Value<String?> rating,
+      Value<bool> isNew,
+      Value<String?> image,
+      Value<int> rowid,
+    });
+
+class $$GuideProgramsTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $GuideProgramsTable> {
+  $$GuideProgramsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get guide => $composableBuilder(
+    column: $table.guide,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startsAt => $composableBuilder(
+    column: $table.startsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endsAt => $composableBuilder(
+    column: $table.endsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subtitle => $composableBuilder(
+    column: $table.subtitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categories => $composableBuilder(
+    column: $table.categories,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get episode => $composableBuilder(
+    column: $table.episode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isNew => $composableBuilder(
+    column: $table.isNew,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get image => $composableBuilder(
+    column: $table.image,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GuideProgramsTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $GuideProgramsTable> {
+  $$GuideProgramsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get guide => $composableBuilder(
+    column: $table.guide,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startsAt => $composableBuilder(
+    column: $table.startsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endsAt => $composableBuilder(
+    column: $table.endsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subtitle => $composableBuilder(
+    column: $table.subtitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categories => $composableBuilder(
+    column: $table.categories,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get episode => $composableBuilder(
+    column: $table.episode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isNew => $composableBuilder(
+    column: $table.isNew,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get image => $composableBuilder(
+    column: $table.image,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GuideProgramsTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $GuideProgramsTable> {
+  $$GuideProgramsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get guide =>
+      $composableBuilder(column: $table.guide, builder: (column) => column);
+
+  GeneratedColumn<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<int> get startsAt =>
+      $composableBuilder(column: $table.startsAt, builder: (column) => column);
+
+  GeneratedColumn<int> get endsAt =>
+      $composableBuilder(column: $table.endsAt, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get subtitle =>
+      $composableBuilder(column: $table.subtitle, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categories => $composableBuilder(
+    column: $table.categories,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => column);
+
+  GeneratedColumn<int> get episode =>
+      $composableBuilder(column: $table.episode, builder: (column) => column);
+
+  GeneratedColumn<int> get year =>
+      $composableBuilder(column: $table.year, builder: (column) => column);
+
+  GeneratedColumn<String> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => column);
+
+  GeneratedColumn<bool> get isNew =>
+      $composableBuilder(column: $table.isNew, builder: (column) => column);
+
+  GeneratedColumn<String> get image =>
+      $composableBuilder(column: $table.image, builder: (column) => column);
+}
+
+class $$GuideProgramsTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $GuideProgramsTable,
+          GuideProgramRow,
+          $$GuideProgramsTableFilterComposer,
+          $$GuideProgramsTableOrderingComposer,
+          $$GuideProgramsTableAnnotationComposer,
+          $$GuideProgramsTableCreateCompanionBuilder,
+          $$GuideProgramsTableUpdateCompanionBuilder,
+          (
+            GuideProgramRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $GuideProgramsTable,
+              GuideProgramRow
+            >,
+          ),
+          GuideProgramRow,
+          PrefetchHooks Function()
+        > {
+  $$GuideProgramsTableTableManager(
+    _$ScreenOneDatabase db,
+    $GuideProgramsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GuideProgramsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GuideProgramsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GuideProgramsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> guide = const Value.absent(),
+                Value<String> channel = const Value.absent(),
+                Value<int> startsAt = const Value.absent(),
+                Value<int?> endsAt = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> subtitle = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String?> categories = const Value.absent(),
+                Value<int?> season = const Value.absent(),
+                Value<int?> episode = const Value.absent(),
+                Value<int?> year = const Value.absent(),
+                Value<String?> rating = const Value.absent(),
+                Value<bool> isNew = const Value.absent(),
+                Value<String?> image = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GuideProgramsCompanion(
+                guide: guide,
+                channel: channel,
+                startsAt: startsAt,
+                endsAt: endsAt,
+                title: title,
+                subtitle: subtitle,
+                description: description,
+                categories: categories,
+                season: season,
+                episode: episode,
+                year: year,
+                rating: rating,
+                isNew: isNew,
+                image: image,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int guide,
+                required String channel,
+                required int startsAt,
+                Value<int?> endsAt = const Value.absent(),
+                required String title,
+                Value<String?> subtitle = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String?> categories = const Value.absent(),
+                Value<int?> season = const Value.absent(),
+                Value<int?> episode = const Value.absent(),
+                Value<int?> year = const Value.absent(),
+                Value<String?> rating = const Value.absent(),
+                Value<bool> isNew = const Value.absent(),
+                Value<String?> image = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GuideProgramsCompanion.insert(
+                guide: guide,
+                channel: channel,
+                startsAt: startsAt,
+                endsAt: endsAt,
+                title: title,
+                subtitle: subtitle,
+                description: description,
+                categories: categories,
+                season: season,
+                episode: episode,
+                year: year,
+                rating: rating,
+                isNew: isNew,
+                image: image,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GuideProgramsTable, GuideProgramRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $GuideProgramsTable,
+                    GuideProgramRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GuideProgramsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $GuideProgramsTable,
+      GuideProgramRow,
+      $$GuideProgramsTableFilterComposer,
+      $$GuideProgramsTableOrderingComposer,
+      $$GuideProgramsTableAnnotationComposer,
+      $$GuideProgramsTableCreateCompanionBuilder,
+      $$GuideProgramsTableUpdateCompanionBuilder,
+      (
+        GuideProgramRow,
+        BaseReferences<
+          _$ScreenOneDatabase,
+          $GuideProgramsTable,
+          GuideProgramRow
+        >,
+      ),
+      GuideProgramRow,
+      PrefetchHooks Function()
+    >;
+typedef $$GuideImportsTableCreateCompanionBuilder =
+    GuideImportsCompanion Function({
+      Value<int> source,
+      required int guide,
+      required int importedAt,
+      required int programCount,
+      Value<int?> firstStart,
+      Value<int?> lastEnd,
+    });
+typedef $$GuideImportsTableUpdateCompanionBuilder =
+    GuideImportsCompanion Function({
+      Value<int> source,
+      Value<int> guide,
+      Value<int> importedAt,
+      Value<int> programCount,
+      Value<int?> firstStart,
+      Value<int?> lastEnd,
+    });
+
+class $$GuideImportsTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $GuideImportsTable> {
+  $$GuideImportsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get guide => $composableBuilder(
+    column: $table.guide,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get programCount => $composableBuilder(
+    column: $table.programCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get firstStart => $composableBuilder(
+    column: $table.firstStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastEnd => $composableBuilder(
+    column: $table.lastEnd,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GuideImportsTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $GuideImportsTable> {
+  $$GuideImportsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get guide => $composableBuilder(
+    column: $table.guide,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get programCount => $composableBuilder(
+    column: $table.programCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get firstStart => $composableBuilder(
+    column: $table.firstStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastEnd => $composableBuilder(
+    column: $table.lastEnd,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GuideImportsTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $GuideImportsTable> {
+  $$GuideImportsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<int> get guide =>
+      $composableBuilder(column: $table.guide, builder: (column) => column);
+
+  GeneratedColumn<int> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get programCount => $composableBuilder(
+    column: $table.programCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get firstStart => $composableBuilder(
+    column: $table.firstStart,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastEnd =>
+      $composableBuilder(column: $table.lastEnd, builder: (column) => column);
+}
+
+class $$GuideImportsTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $GuideImportsTable,
+          GuideImportRow,
+          $$GuideImportsTableFilterComposer,
+          $$GuideImportsTableOrderingComposer,
+          $$GuideImportsTableAnnotationComposer,
+          $$GuideImportsTableCreateCompanionBuilder,
+          $$GuideImportsTableUpdateCompanionBuilder,
+          (
+            GuideImportRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $GuideImportsTable,
+              GuideImportRow
+            >,
+          ),
+          GuideImportRow,
+          PrefetchHooks Function()
+        > {
+  $$GuideImportsTableTableManager(
+    _$ScreenOneDatabase db,
+    $GuideImportsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GuideImportsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GuideImportsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GuideImportsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> source = const Value.absent(),
+                Value<int> guide = const Value.absent(),
+                Value<int> importedAt = const Value.absent(),
+                Value<int> programCount = const Value.absent(),
+                Value<int?> firstStart = const Value.absent(),
+                Value<int?> lastEnd = const Value.absent(),
+              }) => GuideImportsCompanion(
+                source: source,
+                guide: guide,
+                importedAt: importedAt,
+                programCount: programCount,
+                firstStart: firstStart,
+                lastEnd: lastEnd,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> source = const Value.absent(),
+                required int guide,
+                required int importedAt,
+                required int programCount,
+                Value<int?> firstStart = const Value.absent(),
+                Value<int?> lastEnd = const Value.absent(),
+              }) => GuideImportsCompanion.insert(
+                source: source,
+                guide: guide,
+                importedAt: importedAt,
+                programCount: programCount,
+                firstStart: firstStart,
+                lastEnd: lastEnd,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GuideImportsTable, GuideImportRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $GuideImportsTable,
+                    GuideImportRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GuideImportsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $GuideImportsTable,
+      GuideImportRow,
+      $$GuideImportsTableFilterComposer,
+      $$GuideImportsTableOrderingComposer,
+      $$GuideImportsTableAnnotationComposer,
+      $$GuideImportsTableCreateCompanionBuilder,
+      $$GuideImportsTableUpdateCompanionBuilder,
+      (
+        GuideImportRow,
+        BaseReferences<_$ScreenOneDatabase, $GuideImportsTable, GuideImportRow>,
+      ),
+      GuideImportRow,
+      PrefetchHooks Function()
+    >;
 
 class $ScreenOneDatabaseManager {
   final _$ScreenOneDatabase _db;
@@ -2987,4 +5467,10 @@ class $ScreenOneDatabaseManager {
       $$CatalogItemsTableTableManager(_db, _db.catalogItems);
   $$CatalogImportsTableTableManager get catalogImports =>
       $$CatalogImportsTableTableManager(_db, _db.catalogImports);
+  $$GuideChannelsTableTableManager get guideChannels =>
+      $$GuideChannelsTableTableManager(_db, _db.guideChannels);
+  $$GuideProgramsTableTableManager get guidePrograms =>
+      $$GuideProgramsTableTableManager(_db, _db.guidePrograms);
+  $$GuideImportsTableTableManager get guideImports =>
+      $$GuideImportsTableTableManager(_db, _db.guideImports);
 }

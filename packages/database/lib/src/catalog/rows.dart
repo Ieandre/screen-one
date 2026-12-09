@@ -5,11 +5,13 @@ import 'package:screen_one_database/src/database.dart';
 int? toSeconds(DateTime? time) =>
     time == null ? null : time.millisecondsSinceEpoch ~/ 1000;
 
-DateTime? _fromSeconds(int? seconds) => seconds == null
+/// The time stored as [seconds] since 1970, UTC.
+DateTime? fromSeconds(int? seconds) => seconds == null
     ? null
     : DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true);
 
-Uri? _uri(String? text) => text == null ? null : Uri.tryParse(text);
+/// The address stored as [text].
+Uri? uriOf(String? text) => text == null ? null : Uri.tryParse(text);
 
 /// The values of a staged row, in the order of the staging table's columns:
 /// kind, item id, name, category, image, added at, rating, number, guide
@@ -75,9 +77,9 @@ LiveEntry liveOf(CatalogItemRow row) => LiveEntry(
   name: row.name,
   categoryId: row.categoryId,
   number: row.number,
-  logo: _uri(row.image),
+  logo: uriOf(row.image),
   guideId: row.guideId,
-  addedAt: _fromSeconds(row.addedAt),
+  addedAt: fromSeconds(row.addedAt),
   archiveDays: row.archiveDays,
 );
 
@@ -86,9 +88,9 @@ MovieEntry movieOf(CatalogItemRow row) => MovieEntry(
   streamId: row.itemId,
   name: row.name,
   categoryId: row.categoryId,
-  poster: _uri(row.image),
+  poster: uriOf(row.image),
   rating: row.rating,
-  addedAt: _fromSeconds(row.addedAt),
+  addedAt: fromSeconds(row.addedAt),
   containerExtension: row.extension,
 );
 
@@ -98,9 +100,9 @@ SeriesEntry seriesOf(CatalogItemRow row) => SeriesEntry(
   seriesId: row.itemId,
   name: row.name,
   categoryId: row.categoryId,
-  cover: _uri(row.image),
+  cover: uriOf(row.image),
   genre: row.genre,
-  releaseDate: _fromSeconds(row.releasedAt),
+  releaseDate: fromSeconds(row.releasedAt),
   rating: row.rating,
-  updatedAt: _fromSeconds(row.addedAt),
+  updatedAt: fromSeconds(row.addedAt),
 );
