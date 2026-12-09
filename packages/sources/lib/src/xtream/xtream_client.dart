@@ -1,10 +1,10 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:logging/logging.dart';
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_sources/src/http/requests.dart';
 import 'package:screen_one_sources/src/json_object_splitter.dart';
 import 'package:screen_one_sources/src/xtream/xtream_parsers.dart';
 
@@ -175,36 +175,15 @@ final class XtreamClient {
     ResponseType responseType,
     CancelToken? cancelToken,
   ) async {
-    final servers = _source.servers;
-    for (var attempt = 0; attempt < servers.length; attempt++) {
-      final index = (_serverIndex + attempt) % servers.length;
-      try {
-        final response = await _dio.getUri<T>(
-          _apiUrl(servers[index], query),
-          options: Options(responseType: responseType),
-          cancelToken: cancelToken,
-        );
-        _serverIndex = index;
-        return response;
-      } on DioException catch (error) {
-        if (error.type == DioExceptionType.cancel) {
-          throw const SourceFailure.cancelled();
-        }
-        final status = error.response?.statusCode;
-        if (error.type == DioExceptionType.badResponse &&
-            status != null &&
-            status < 500) {
-          throw SourceFailure.unexpectedResponse('HTTP $status');
-        }
-        _log.info(
-          _redactor.redact(
-            'Server ${index + 1} of ${servers.length} did not answer: '
-            '${error.type.name}',
-          ),
-        );
-      }
-    }
-    throw const SourceFailure.serverUnreachable();
+    final (response, index) = await getFromFirstAnswering<T>(
+      _dio,
+      [for (final server in _source.servers) _apiUrl(server, query)],
+      responseType: responseType,
+      first: _serverIndex,
+      cancelToken: cancelToken,
+    );
+    _serverIndex = index;
+    return response;
   }
 
   Stream<T> _list<T>(
@@ -217,31 +196,27 @@ final class XtreamClient {
       ResponseType.stream,
       cancelToken,
     );
+    yield* guardList(_parse(response.data!.stream, action, parse), action);
+  }
+
+  Stream<T> _parse<T>(
+    Stream<Uint8List> body,
+    String action,
+    T? Function(Map<String, Object?> json) parse,
+  ) async* {
     final splitter = JsonObjectSplitter();
     var rejected = 0;
-    try {
-      await for (final chunk in response.data!.stream) {
-        for (final json in splitter.add(chunk)) {
-          final item = parse(json);
-          if (item == null) {
-            rejected++;
-          } else {
-            yield item;
-          }
+    await for (final chunk in body) {
+      for (final json in splitter.add(chunk)) {
+        final item = parse(json);
+        if (item == null) {
+          rejected++;
+        } else {
+          yield item;
         }
       }
-      splitter.close();
-    } on FormatException catch (error) {
-      throw SourceFailure.unexpectedResponse('$action: ${error.message}');
-    } on DioException catch (error) {
-      if (error.type == DioExceptionType.cancel) {
-        throw const SourceFailure.cancelled();
-      }
-      throw const SourceFailure.serverUnreachable();
-    } on IOException {
-      // The connection dropped in the middle of the list.
-      throw const SourceFailure.serverUnreachable();
     }
+    splitter.close();
     final skipped = rejected + splitter.skipped;
     if (skipped > 0) {
       _log.warning('$action: $skipped entries skipped (unreadable).');

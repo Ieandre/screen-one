@@ -44,6 +44,25 @@ void main() {
     });
   });
 
+  group('PlaylistSource and PlaylistEntry', () {
+    test('never show their links as text', () {
+      final link = Uri.parse('http://tv.example.net/get.php?password=s3cret');
+      final texts = [
+        PlaylistSource(id: const SourceId('s'), playlists: [link]).toString(),
+        PlaylistEntry(
+          name: 'TF1',
+          url: link,
+          kind: CatalogKind.live,
+        ).toString(),
+      ];
+
+      for (final text in texts) {
+        expect(text, isNot(contains('s3cret')));
+        expect(text, isNot(contains('tv.example.net')));
+      }
+    });
+  });
+
   group('SourceFailure', () {
     test('expected failures are exceptions that can be told apart', () {
       const failure = SourceFailure.subscriptionExpired();
