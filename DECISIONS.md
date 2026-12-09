@@ -693,6 +693,9 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
 - Modules : sources (Xtream, M3U, XMLTV), base locale, métadonnées, lecteur, rangement ; navigation à la télécommande ; français et anglais ; composants du design.
 - Identifiant stable et date de modification sur chaque donnée personnelle (précaution du point 7).
 - Portage du rangement en Dart, vérifié contre le prototype Python : sur un jeu d'essai inventé dans la compilation automatique, sur la vraie liste en local uniquement (elle ne quitte pas `donnees-locales/`).
+  - ✅ (2026-12-09) Fait (`packages/sorting`). Sur la vraie liste, le portage donne le même résultat que le prototype : 23 996 chaînes (23 823 hors adultes), regroupées de la même façon. Le rangement prend environ 1,3 s sur le PC ; reste à le mesurer sur la box.
+  - Écarts voulus avec le prototype : les dates américaines (« Dec 7 7:00 PM ») sont lues à l'heure d'été quand elle s'applique (60 matchs de la liste de test avancés d'une heure) ; l'année d'une date américaine est la plus récente qui ne place pas le match à plus de deux mois ; les accents des mots français (Télé, Cinéma…) ne sont rendus que dans les pays francophones ; l'heure des matchs est donnée en heure universelle, d'après le décalage de l'horloge du serveur.
+  - Erreur corrigée dans le prototype et dans le portage : la catégorie « EU | UKRAINE » était lue comme le Royaume-Uni. 54 chaînes retrouvent leur pays : la liste de test compte désormais 113 pays et régions.
 
 **Étape 2 — Le direct, premier usage réel** : premier lancement, import, premier rangement, chaînes, lecture, zapping, Mes chaînes, guide TV.
 - Sortie : le porteur du projet l'utilise chez lui à la place de son appli actuelle.
@@ -726,6 +729,7 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
   - `core` (Dart pur) : modèles (chaîne, film, série, épisode, profil, abonnement), interfaces des dépôts et des services, erreurs prévues, journal avec masquage, horloge ;
   - `sources` (Dart pur) : Xtream Codes, M3U, XMLTV ;
   - `sorting` (Dart pur) : rangement des chaînes, titres propres et badges ; portage du prototype `outils/rangement/` ;
+    - ✅ (2026-12-09, validé par le porteur du projet) La base iptv-org est **intégrée à l'appli**, réduite aux champs utiles (3 Mo, 0,5 Mo une fois compressée), et mise à jour avec elle : le rangement marche hors ligne et ne dépend d'aucun serveur extérieur.
   - `metadata` (Dart pur) : TMDB, derrière l'interface définie dans `core` ;
   - `database` : base locale et recherche ;
   - `player` : interface du lecteur ; ExoPlayer sur Android, par un module natif en Kotlin, et media_kit sur Windows ;
