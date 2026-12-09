@@ -663,6 +663,84 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'the phone pairing',
+    fileName: 'pairing',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      children: [
+        GoldenTestScenario(
+          name: 'QR code',
+          child: const QrPlate(
+            'http://192.168.1.23:8642/?code=4821',
+            semanticLabel: 'QR code du formulaire',
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'where the phone is',
+          // Still, for the picture: the dot breathes in the app.
+          child: const TickerMode(
+            enabled: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 24,
+              children: [
+                PhoneStatus(
+                  'En attente du téléphone',
+                  connected: false,
+                  done: false,
+                ),
+                PhoneStatus('Téléphone connecté', connected: true, done: false),
+                PhoneStatus('Reçu', connected: true, done: true),
+              ],
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'received by the TV',
+          child: const SizedBox(
+            width: 680,
+            child: ReceivedColumn(
+              title: 'Reçu par la TV',
+              lines: [
+                ReceivedLine(
+                  'Adresse du serveur',
+                  value: 'http://tv.example.net:8080',
+                ),
+                ReceivedLine('Nom d’utilisateur', value: 'salon'),
+                ReceivedLine('Mot de passe', value: 's3cret', secret: true),
+              ],
+              note:
+                  'Vos identifiants passent par votre Wi-Fi, '
+                  'jamais par un serveur.',
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'phone without a camera',
+          child: const TickerMode(
+            enabled: false,
+            child: SizedBox(
+              width: 480,
+              child: PhoneDetails(
+                status: PhoneStatus(
+                  'En attente du téléphone',
+                  connected: false,
+                  done: false,
+                ),
+                openHint: 'Ou ouvrez',
+                address: '192.168.1.23:8642',
+                codeHint: 'puis tapez le code',
+                code: '4821',
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

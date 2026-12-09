@@ -12,6 +12,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  qr: ^4.0.1
 
 dev_dependencies:
   alchemist: ^0.15.0
