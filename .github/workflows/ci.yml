@@ -46,6 +46,20 @@ jobs:
           done
           git diff --exit-code -- '*.freezed.dart' '*.g.dart'
 
+      # The sorting is checked against its Python prototype (DECISIONS.md,
+      # point 8). Python 3.12 is pinned: its Unicode version (15.0) makes
+      # the accent table.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Python references of the sorting are up to date
+        run: |
+          set -euo pipefail
+          (cd packages/sorting && python -I tool/generate_accent_table.py)
+          python -I packages/sorting/tool/prototype_dump.py \
+            packages/sorting/test/fixtures/sorting packages/sorting/test/fixtures/sorting/prototype.json
+          git diff --exit-code -- packages/sorting
+
       - name: Format
         run: dart format --output=none --set-exit-if-changed app packages tool
 

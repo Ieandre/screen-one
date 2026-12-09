@@ -1,0 +1,1450 @@
+[
+ {
+  "num": 1,
+  "name": "✦●✦ FRANCE ✦●✦",
+  "stream_type": "live",
+  "stream_id": 5001,
+  "epg_channel_id": null,
+  "category_id": "1"
+ },
+ {
+  "num": 2,
+  "name": "FR| TF1 FHD",
+  "stream_type": "live",
+  "stream_id": 5002,
+  "epg_channel_id": "TF1.fr",
+  "category_id": "1"
+ },
+ {
+  "num": 3,
+  "name": "FR| TF1 HD",
+  "stream_type": "live",
+  "stream_id": 5003,
+  "epg_channel_id": "TF1.fr",
+  "category_id": "1"
+ },
+ {
+  "num": 4,
+  "name": "FR| TF1 4K",
+  "stream_type": "live",
+  "stream_id": 5004,
+  "epg_channel_id": null,
+  "category_id": "1"
+ },
+ {
+  "num": 5,
+  "name": "FR| TF1 HEVC",
+  "stream_type": "live",
+  "stream_id": 5005,
+  "epg_channel_id": null,
+  "category_id": "1"
+ },
+ {
+  "num": 6,
+  "name": "FR| TF1 SD",
+  "stream_type": "live",
+  "stream_id": 5006,
+  "epg_channel_id": null,
+  "category_id": "1"
+ },
+ {
+  "num": 7,
+  "name": "FR| TF1 FHD [BK]",
+  "stream_type": "live",
+  "stream_id": 5007,
+  "epg_channel_id": "TF1.fr",
+  "category_id": "1"
+ },
+ {
+  "num": 8,
+  "name": "FR| TF1 +1 HD",
+  "stream_type": "live",
+  "stream_id": 5008,
+  "epg_channel_id": null,
+  "category_id": "1"
+ },
+ {
+  "num": 9,
+  "name": "FR| FRANCE 2 HD",
+  "stream_type": "live",
+  "stream_id": 5009,
+  "epg_channel_id": "France2.fr",
+  "category_id": "1"
+ },
+ {
+  "num": 10,
+  "name": "FR| FRANCE 2 [BACK-UP]",
+  "stream_type": "live",
+  "stream_id": 5010,
+  "epg_channel_id": null,
+  "category_id": "1"
+ },
+ {
+  "num": 11,
+  "name": "FR| FRANCE 3 HD",
+  "stream_type": "live",
+  "stream_id": 5011,
+  "epg_channel_id": null,
+  "category_id": "1"
+ },
+ {
+  "num": 12,
+  "name": "FR| M6 FHD",
+  "stream_type": "live",
+  "stream_id": 5012,
+  "epg_channel_id": "M6.fr",
+  "category_id": "1"
+ },
+ {
+  "num": 13,
+  "name": "FR| M6 HD",
+  "stream_type": "live",
+  "stream_id": 5013,
+  "epg_channel_id": null,
+  "category_id": "1"
+ },
+ {
+  "num": 14,
+  "name": "FR| ARTE HD",
+  "stream_type": "live",
+  "stream_id": 5014,
+  "epg_channel_id": null,
+  "category_id": "1"
+ },
+ {
+  "num": 15,
+  "name": "FR| TMC HD",
+  "stream_type": "live",
+  "stream_id": 5015,
+  "epg_channel_id": "TMC.fr",
+  "category_id": "1"
+ },
+ {
+  "num": 16,
+  "name": "FR| TMC +1 SD",
+  "stream_type": "live",
+  "stream_id": 5016,
+  "epg_channel_id": "TMC.fr",
+  "category_id": "1"
+ },
+ {
+  "num": 17,
+  "name": "FR| W9 HD",
+  "stream_type": "live",
+  "stream_id": 5017,
+  "epg_channel_id": null,
+  "category_id": "1"
+ },
+ {
+  "num": 18,
+  "name": "FR| CHERIE 25 HD",
+  "stream_type": "live",
+  "stream_id": 5018,
+  "epg_channel_id": "Cherie25.fr",
+  "category_id": "1"
+ },
+ {
+  "num": 19,
+  "name": "FR| CHERRIE 25 SD",
+  "stream_type": "live",
+  "stream_id": 5019,
+  "epg_channel_id": "cherie25.fr",
+  "category_id": "1"
+ },
+ {
+  "num": 20,
+  "name": "(FR) TV5 MONDE",
+  "stream_type": "live",
+  "stream_id": 5020,
+  "epg_channel_id": null,
+  "category_id": "1"
+ },
+ {
+  "num": 21,
+  "name": "FR| HD",
+  "stream_type": "live",
+  "stream_id": 5021,
+  "epg_channel_id": null,
+  "category_id": "1"
+ },
+ {
+  "num": 22,
+  "name": "FR| NOUVELLE CHAINE LOCALE",
+  "stream_type": "live",
+  "stream_id": 5022,
+  "epg_channel_id": null,
+  "category_id": "1"
+ },
+ {
+  "num": 23,
+  "name": "##### SPORTS #####",
+  "stream_type": "live",
+  "stream_id": 5023,
+  "epg_channel_id": null,
+  "category_id": "2"
+ },
+ {
+  "num": 24,
+  "name": "FR| BEIN SPORTS 1 FHD",
+  "stream_type": "live",
+  "stream_id": 5024,
+  "epg_channel_id": "beINSports1.fr",
+  "category_id": "2"
+ },
+ {
+  "num": 25,
+  "name": "FR| BEIN SPORTS 2 FHD",
+  "stream_type": "live",
+  "stream_id": 5025,
+  "epg_channel_id": null,
+  "category_id": "2"
+ },
+ {
+  "num": 26,
+  "name": "FR| BEIN SPORTS 3 HD",
+  "stream_type": "live",
+  "stream_id": 5026,
+  "epg_channel_id": null,
+  "category_id": "2"
+ },
+ {
+  "num": 27,
+  "name": "FR| RMC SPORT 1 HD",
+  "stream_type": "live",
+  "stream_id": 5027,
+  "epg_channel_id": null,
+  "category_id": "2"
+ },
+ {
+  "num": 28,
+  "name": "FR| RMC SPORTS 2 HD",
+  "stream_type": "live",
+  "stream_id": 5028,
+  "epg_channel_id": null,
+  "category_id": "2"
+ },
+ {
+  "num": 29,
+  "name": "FR| EUROSPORT 1 HD",
+  "stream_type": "live",
+  "stream_id": 5029,
+  "epg_channel_id": null,
+  "category_id": "2"
+ },
+ {
+  "num": 30,
+  "name": "FR| EUROSPORT 2 HD",
+  "stream_type": "live",
+  "stream_id": 5030,
+  "epg_channel_id": null,
+  "category_id": "2"
+ },
+ {
+  "num": 31,
+  "name": "FR| L'EQUIPE HD",
+  "stream_type": "live",
+  "stream_id": 5031,
+  "epg_channel_id": null,
+  "category_id": "2"
+ },
+ {
+  "num": 32,
+  "name": "FR| L’EQUIPE SD",
+  "stream_type": "live",
+  "stream_id": 5032,
+  "epg_channel_id": null,
+  "category_id": "2"
+ },
+ {
+  "num": 33,
+  "name": "FR| CANAL+ SPORT 360 HD",
+  "stream_type": "live",
+  "stream_id": 5033,
+  "epg_channel_id": null,
+  "category_id": "2"
+ },
+ {
+  "num": 34,
+  "name": "FR| GOLF CHANNEL",
+  "stream_type": "live",
+  "stream_id": 5034,
+  "epg_channel_id": null,
+  "category_id": "2"
+ },
+ {
+  "num": 35,
+  "name": "FR| CINE+ FRISSON HD",
+  "stream_type": "live",
+  "stream_id": 5035,
+  "epg_channel_id": null,
+  "category_id": "3"
+ },
+ {
+  "num": 36,
+  "name": "FR| CINE+ CLASSIC HD",
+  "stream_type": "live",
+  "stream_id": 5036,
+  "epg_channel_id": null,
+  "category_id": "3"
+ },
+ {
+  "num": 37,
+  "name": "FR| OCS MAX HD",
+  "stream_type": "live",
+  "stream_id": 5037,
+  "epg_channel_id": null,
+  "category_id": "3"
+ },
+ {
+  "num": 38,
+  "name": "FR| OCS GEANTS",
+  "stream_type": "live",
+  "stream_id": 5038,
+  "epg_channel_id": null,
+  "category_id": "3"
+ },
+ {
+  "num": 39,
+  "name": "FR| TCM CINEMA HD",
+  "stream_type": "live",
+  "stream_id": 5039,
+  "epg_channel_id": null,
+  "category_id": "3"
+ },
+ {
+  "num": 40,
+  "name": "FR| PARAMOUNT CHANNEL HD",
+  "stream_type": "live",
+  "stream_id": 5040,
+  "epg_channel_id": null,
+  "category_id": "3"
+ },
+ {
+  "num": 41,
+  "name": "FR| BFM TV HD",
+  "stream_type": "live",
+  "stream_id": 5041,
+  "epg_channel_id": null,
+  "category_id": "4"
+ },
+ {
+  "num": 42,
+  "name": "FR| FRANCE INFO HD",
+  "stream_type": "live",
+  "stream_id": 5042,
+  "epg_channel_id": null,
+  "category_id": "4"
+ },
+ {
+  "num": 43,
+  "name": "FR| CNEWS HD",
+  "stream_type": "live",
+  "stream_id": 5043,
+  "epg_channel_id": null,
+  "category_id": "4"
+ },
+ {
+  "num": 44,
+  "name": "FR| EURONEWS FRENCH",
+  "stream_type": "live",
+  "stream_id": 5044,
+  "epg_channel_id": null,
+  "category_id": "4"
+ },
+ {
+  "num": 45,
+  "name": "FR| I24 NEWS",
+  "stream_type": "live",
+  "stream_id": 5045,
+  "epg_channel_id": null,
+  "category_id": "4"
+ },
+ {
+  "num": 46,
+  "name": "FR| LCI HD",
+  "stream_type": "live",
+  "stream_id": 5046,
+  "epg_channel_id": null,
+  "category_id": "4"
+ },
+ {
+  "num": 47,
+  "name": "FR| GULLI HD",
+  "stream_type": "live",
+  "stream_id": 5047,
+  "epg_channel_id": null,
+  "category_id": "5"
+ },
+ {
+  "num": 48,
+  "name": "FR| CANAL J",
+  "stream_type": "live",
+  "stream_id": 5048,
+  "epg_channel_id": null,
+  "category_id": "5"
+ },
+ {
+  "num": 49,
+  "name": "FR| NICKELODEON JUNIOR",
+  "stream_type": "live",
+  "stream_id": 5049,
+  "epg_channel_id": null,
+  "category_id": "5"
+ },
+ {
+  "num": 50,
+  "name": "FR| DISNEY CHANNEL HD",
+  "stream_type": "live",
+  "stream_id": 5050,
+  "epg_channel_id": null,
+  "category_id": "5"
+ },
+ {
+  "num": 51,
+  "name": "FR| DISNEY JUNIOR HD",
+  "stream_type": "live",
+  "stream_id": 5051,
+  "epg_channel_id": null,
+  "category_id": "5"
+ },
+ {
+  "num": 52,
+  "name": "FR| BOOMERANG+1 SD",
+  "stream_type": "live",
+  "stream_id": 5052,
+  "epg_channel_id": null,
+  "category_id": "5"
+ },
+ {
+  "num": 53,
+  "name": "FR| PIWI+ HD",
+  "stream_type": "live",
+  "stream_id": 5053,
+  "epg_channel_id": null,
+  "category_id": "5"
+ },
+ {
+  "num": 54,
+  "name": "FR| PLANETE+ HD",
+  "stream_type": "live",
+  "stream_id": 5054,
+  "epg_channel_id": null,
+  "category_id": "6"
+ },
+ {
+  "num": 55,
+  "name": "FR| PLANETE+ CRIME",
+  "stream_type": "live",
+  "stream_id": 5055,
+  "epg_channel_id": null,
+  "category_id": "6"
+ },
+ {
+  "num": 56,
+  "name": "FR| USHUAIA TV HD",
+  "stream_type": "live",
+  "stream_id": 5056,
+  "epg_channel_id": null,
+  "category_id": "6"
+ },
+ {
+  "num": 57,
+  "name": "FR| TOUTE L'HISTOIRE",
+  "stream_type": "live",
+  "stream_id": 5057,
+  "epg_channel_id": null,
+  "category_id": "6"
+ },
+ {
+  "num": 58,
+  "name": "FR| RMC DECOUVERTE HD",
+  "stream_type": "live",
+  "stream_id": 5058,
+  "epg_channel_id": null,
+  "category_id": "6"
+ },
+ {
+  "num": 59,
+  "name": "FR| HISTOIRE ET CIVILISATIONS",
+  "stream_type": "live",
+  "stream_id": 5059,
+  "epg_channel_id": null,
+  "category_id": "6"
+ },
+ {
+  "num": 60,
+  "name": "FR| MTV FRANCE",
+  "stream_type": "live",
+  "stream_id": 5060,
+  "epg_channel_id": null,
+  "category_id": "7"
+ },
+ {
+  "num": 61,
+  "name": "FR| TRACE URBAN",
+  "stream_type": "live",
+  "stream_id": 5061,
+  "epg_channel_id": null,
+  "category_id": "7"
+ },
+ {
+  "num": 62,
+  "name": "FR| TRACE CARIBBEAN",
+  "stream_type": "live",
+  "stream_id": 5062,
+  "epg_channel_id": null,
+  "category_id": "7"
+ },
+ {
+  "num": 63,
+  "name": "FR| MEZZO HD",
+  "stream_type": "live",
+  "stream_id": 5063,
+  "epg_channel_id": null,
+  "category_id": "7"
+ },
+ {
+  "num": 64,
+  "name": "FR| MCM",
+  "stream_type": "live",
+  "stream_id": 5064,
+  "epg_channel_id": null,
+  "category_id": "7"
+ },
+ {
+  "num": 65,
+  "name": "FR| FRANCE 3 ALPES",
+  "stream_type": "live",
+  "stream_id": 5065,
+  "epg_channel_id": null,
+  "category_id": "8"
+ },
+ {
+  "num": 66,
+  "name": "FR| FRANCE 3 BRETAGNE",
+  "stream_type": "live",
+  "stream_id": 5066,
+  "epg_channel_id": null,
+  "category_id": "8"
+ },
+ {
+  "num": 67,
+  "name": "FR| BFM LYON",
+  "stream_type": "live",
+  "stream_id": 5067,
+  "epg_channel_id": null,
+  "category_id": "8"
+ },
+ {
+  "num": 68,
+  "name": "FR| BFM PARIS",
+  "stream_type": "live",
+  "stream_id": 5068,
+  "epg_channel_id": null,
+  "category_id": "8"
+ },
+ {
+  "num": 69,
+  "name": "FR| TV7 BORDEAUX",
+  "stream_type": "live",
+  "stream_id": 5069,
+  "epg_channel_id": null,
+  "category_id": "8"
+ },
+ {
+  "num": 70,
+  "name": "FR| GUADELOUPE LA 1ERE",
+  "stream_type": "live",
+  "stream_id": 5070,
+  "epg_channel_id": null,
+  "category_id": "9"
+ },
+ {
+  "num": 71,
+  "name": "FR| MARTINIQUE LA 1ERE",
+  "stream_type": "live",
+  "stream_id": 5071,
+  "epg_channel_id": null,
+  "category_id": "9"
+ },
+ {
+  "num": 72,
+  "name": "FR-CAR| TF1 HD",
+  "stream_type": "live",
+  "stream_id": 5072,
+  "epg_channel_id": null,
+  "category_id": "9"
+ },
+ {
+  "num": 73,
+  "name": "FR-CAR| CANAL J",
+  "stream_type": "live",
+  "stream_id": 5073,
+  "epg_channel_id": null,
+  "category_id": "9"
+ },
+ {
+  "num": 74,
+  "name": "FR-CAR| ZOUK TV SD",
+  "stream_type": "live",
+  "stream_id": 5074,
+  "epg_channel_id": null,
+  "category_id": "9"
+ },
+ {
+  "num": 75,
+  "name": "FR-CAR| TF1 SERIES FILMS",
+  "stream_type": "live",
+  "stream_id": 5075,
+  "epg_channel_id": null,
+  "category_id": "9"
+ },
+ {
+  "num": 76,
+  "name": "FR| LIGUE 1+ 01 [Lens vs Lille (2026-12-07 20:45:00)]",
+  "stream_type": "live",
+  "stream_id": 5076,
+  "epg_channel_id": null,
+  "category_id": "10"
+ },
+ {
+  "num": 77,
+  "name": "FR| LIGUE 1+ 02 [Nantes vs Brest (2026-12-07 21:00:00)]",
+  "stream_type": "live",
+  "stream_id": 5077,
+  "epg_channel_id": null,
+  "category_id": "10"
+ },
+ {
+  "num": 78,
+  "name": "FR| LIGUE 1+ 03",
+  "stream_type": "live",
+  "stream_id": 5078,
+  "epg_channel_id": null,
+  "category_id": "10"
+ },
+ {
+  "num": 79,
+  "name": "FR| CANAL+ LIVE 3 [EVENT ONLY]",
+  "stream_type": "live",
+  "stream_id": 5079,
+  "epg_channel_id": null,
+  "category_id": "10"
+ },
+ {
+  "num": 80,
+  "name": "FR| CANAL+ LIVE 4 [EVENT ONLY]",
+  "stream_type": "live",
+  "stream_id": 5080,
+  "epg_channel_id": null,
+  "category_id": "10"
+ },
+ {
+  "num": 81,
+  "name": "FR| PRIME 12 [Ligue 1 | Toulouse vs Pau (2026-12-08 18:30)]",
+  "stream_type": "live",
+  "stream_id": 5081,
+  "epg_channel_id": null,
+  "category_id": "10"
+ },
+ {
+  "num": 82,
+  "name": "FR| PRIME 13 [EVENT ONLY]",
+  "stream_type": "live",
+  "stream_id": 5082,
+  "epg_channel_id": null,
+  "category_id": "10"
+ },
+ {
+  "num": 83,
+  "name": "FR| (SKWEEK) - EVENT 1",
+  "stream_type": "live",
+  "stream_id": 5083,
+  "epg_channel_id": null,
+  "category_id": "10"
+ },
+ {
+  "num": 84,
+  "name": "FR| (SKWEEK) - EVENT 2",
+  "stream_type": "live",
+  "stream_id": 5084,
+  "epg_channel_id": null,
+  "category_id": "10"
+ },
+ {
+  "num": 85,
+  "name": "FR| DAZN JUPILER 4 [EVENT ONLY]",
+  "stream_type": "live",
+  "stream_id": 5085,
+  "epg_channel_id": null,
+  "category_id": "10"
+ },
+ {
+  "num": 86,
+  "name": "FR| SPORT EN DIRECT 7",
+  "stream_type": "live",
+  "stream_id": 5086,
+  "epg_channel_id": null,
+  "category_id": "10"
+ },
+ {
+  "num": 87,
+  "name": "FR| COMEDIE+ HD",
+  "stream_type": "live",
+  "stream_id": 5087,
+  "epg_channel_id": null,
+  "category_id": "11"
+ },
+ {
+  "num": 88,
+  "name": "FR| TF1 SERIES FILM",
+  "stream_type": "live",
+  "stream_id": 5088,
+  "epg_channel_id": null,
+  "category_id": "11"
+ },
+ {
+  "num": 89,
+  "name": "FR| SYFY HD",
+  "stream_type": "live",
+  "stream_id": 5089,
+  "epg_channel_id": null,
+  "category_id": "11"
+ },
+ {
+  "num": 90,
+  "name": "FR| SCI FI SD",
+  "stream_type": "live",
+  "stream_id": 5090,
+  "epg_channel_id": null,
+  "category_id": "11"
+ },
+ {
+  "num": 91,
+  "name": "FR| 13EME RUE HD",
+  "stream_type": "live",
+  "stream_id": 5091,
+  "epg_channel_id": null,
+  "category_id": "11"
+ },
+ {
+  "num": 92,
+  "name": "FR| NATIONAL GEO HD",
+  "stream_type": "live",
+  "stream_id": 5092,
+  "epg_channel_id": null,
+  "category_id": "11"
+ },
+ {
+  "num": 93,
+  "name": "PPV| UEFA 19 [Kairat vs Mjallby 15:30pm]",
+  "stream_type": "live",
+  "stream_id": 5093,
+  "epg_channel_id": null,
+  "category_id": "12"
+ },
+ {
+  "num": 94,
+  "name": "PPV| UEFA 20 [Lens vs Lille 9:00pm]",
+  "stream_type": "live",
+  "stream_id": 5094,
+  "epg_channel_id": null,
+  "category_id": "12"
+ },
+ {
+  "num": 95,
+  "name": "PPV| UEFA 21",
+  "stream_type": "live",
+  "stream_id": 5095,
+  "epg_channel_id": null,
+  "category_id": "12"
+ },
+ {
+  "num": 96,
+  "name": "PPV| FOOTBALL 01 [Arsenal v Chelsea 17:15 pm]",
+  "stream_type": "live",
+  "stream_id": 5096,
+  "epg_channel_id": null,
+  "category_id": "13"
+ },
+ {
+  "num": 97,
+  "name": "PPV| FOOTBALL 02 [Celtic vs Rangers 8pm]",
+  "stream_type": "live",
+  "stream_id": 5097,
+  "epg_channel_id": null,
+  "category_id": "13"
+ },
+ {
+  "num": 98,
+  "name": "PPV| FOOTBALL 03 [NO EVENT]",
+  "stream_type": "live",
+  "stream_id": 5098,
+  "epg_channel_id": null,
+  "category_id": "13"
+ },
+ {
+  "num": 99,
+  "name": "VIP| CHRISTMAS MOVIES 1",
+  "stream_type": "live",
+  "stream_id": 5099,
+  "epg_channel_id": null,
+  "category_id": "14"
+ },
+ {
+  "num": 100,
+  "name": "VIP| CHRISTMAS MOVIES 2",
+  "stream_type": "live",
+  "stream_id": 5100,
+  "epg_channel_id": null,
+  "category_id": "14"
+ },
+ {
+  "num": 101,
+  "name": "VIP| FIFA+ 1",
+  "stream_type": "live",
+  "stream_id": 5101,
+  "epg_channel_id": null,
+  "category_id": "15"
+ },
+ {
+  "num": 102,
+  "name": "VIP| FIFA+ 2",
+  "stream_type": "live",
+  "stream_id": 5102,
+  "epg_channel_id": null,
+  "category_id": "15"
+ },
+ {
+  "num": 103,
+  "name": "24/7| LES SIMPSON",
+  "stream_type": "live",
+  "stream_id": 5103,
+  "epg_channel_id": null,
+  "category_id": "16"
+ },
+ {
+  "num": 104,
+  "name": "24/7| BOX OFFICE 1",
+  "stream_type": "live",
+  "stream_id": 5104,
+  "epg_channel_id": null,
+  "category_id": "16"
+ },
+ {
+  "num": 105,
+  "name": "24/7| BOX OFFICE 2",
+  "stream_type": "live",
+  "stream_id": 5105,
+  "epg_channel_id": null,
+  "category_id": "16"
+ },
+ {
+  "num": 106,
+  "name": "24/7| NETFLIX 1",
+  "stream_type": "live",
+  "stream_id": 5106,
+  "epg_channel_id": null,
+  "category_id": "16"
+ },
+ {
+  "num": 107,
+  "name": "24/7| FRIENDS",
+  "stream_type": "live",
+  "stream_id": 5107,
+  "epg_channel_id": null,
+  "category_id": "39"
+ },
+ {
+  "num": 108,
+  "name": "BE| LA UNE HD",
+  "stream_type": "live",
+  "stream_id": 5108,
+  "epg_channel_id": null,
+  "category_id": "17"
+ },
+ {
+  "num": 109,
+  "name": "BE| TIPIK HD",
+  "stream_type": "live",
+  "stream_id": 5109,
+  "epg_channel_id": null,
+  "category_id": "17"
+ },
+ {
+  "num": 110,
+  "name": "BE| RTL TVI HD",
+  "stream_type": "live",
+  "stream_id": 5110,
+  "epg_channel_id": null,
+  "category_id": "17"
+ },
+ {
+  "num": 111,
+  "name": "BE| CLUB RTL",
+  "stream_type": "live",
+  "stream_id": 5111,
+  "epg_channel_id": null,
+  "category_id": "17"
+ },
+ {
+  "num": 112,
+  "name": "BE| PLAY SPORTS 1",
+  "stream_type": "live",
+  "stream_id": 5112,
+  "epg_channel_id": null,
+  "category_id": "18"
+ },
+ {
+  "num": 113,
+  "name": "BE| VOO SPORT 1",
+  "stream_type": "live",
+  "stream_id": 5113,
+  "epg_channel_id": null,
+  "category_id": "18"
+ },
+ {
+  "num": 114,
+  "name": "BE| DAZN PPV 25 [EVENT ONLY]",
+  "stream_type": "live",
+  "stream_id": 5114,
+  "epg_channel_id": null,
+  "category_id": "18"
+ },
+ {
+  "num": 115,
+  "name": "BE| OD NETFLIX | STRANGER THINGS",
+  "stream_type": "live",
+  "stream_id": 5115,
+  "epg_channel_id": null,
+  "category_id": "19"
+ },
+ {
+  "num": 116,
+  "name": "BE| OD DISNEY+ | THE MANDALORIAN",
+  "stream_type": "live",
+  "stream_id": 5116,
+  "epg_channel_id": null,
+  "category_id": "19"
+ },
+ {
+  "num": 117,
+  "name": "CH| RTS 1 HD",
+  "stream_type": "live",
+  "stream_id": 5117,
+  "epg_channel_id": null,
+  "category_id": "20"
+ },
+ {
+  "num": 118,
+  "name": "CH| RTS 2 HD",
+  "stream_type": "live",
+  "stream_id": 5118,
+  "epg_channel_id": null,
+  "category_id": "20"
+ },
+ {
+  "num": 119,
+  "name": "CH| BLUE SPORT 1 HD",
+  "stream_type": "live",
+  "stream_id": 5119,
+  "epg_channel_id": null,
+  "category_id": "21"
+ },
+ {
+  "num": 120,
+  "name": "CH| BLUE SPORT 2 HD",
+  "stream_type": "live",
+  "stream_id": 5120,
+  "epg_channel_id": null,
+  "category_id": "21"
+ },
+ {
+  "num": 121,
+  "name": "CH| MYSPORTS 1",
+  "stream_type": "live",
+  "stream_id": 5121,
+  "epg_channel_id": null,
+  "category_id": "21"
+ },
+ {
+  "num": 122,
+  "name": "CH| MYSPORTS 2",
+  "stream_type": "live",
+  "stream_id": 5122,
+  "epg_channel_id": null,
+  "category_id": "21"
+ },
+ {
+  "num": 123,
+  "name": "CH| BLUE SPORT LIVE 5",
+  "stream_type": "live",
+  "stream_id": 5123,
+  "epg_channel_id": null,
+  "category_id": "21"
+ },
+ {
+  "num": 124,
+  "name": "CA| TVA HD",
+  "stream_type": "live",
+  "stream_id": 5124,
+  "epg_channel_id": null,
+  "category_id": "22"
+ },
+ {
+  "num": 125,
+  "name": "CA| RDS HD",
+  "stream_type": "live",
+  "stream_id": 5125,
+  "epg_channel_id": null,
+  "category_id": "22"
+ },
+ {
+  "num": 126,
+  "name": "CA| RDS 2 HD",
+  "stream_type": "live",
+  "stream_id": 5126,
+  "epg_channel_id": null,
+  "category_id": "22"
+ },
+ {
+  "num": 127,
+  "name": "CA| TVA SPORTS HD",
+  "stream_type": "live",
+  "stream_id": 5127,
+  "epg_channel_id": null,
+  "category_id": "22"
+ },
+ {
+  "num": 128,
+  "name": "CA| NOOVO HD",
+  "stream_type": "live",
+  "stream_id": 5128,
+  "epg_channel_id": null,
+  "category_id": "22"
+ },
+ {
+  "num": 129,
+  "name": "CA| ICI TELE HD",
+  "stream_type": "live",
+  "stream_id": 5129,
+  "epg_channel_id": null,
+  "category_id": "22"
+ },
+ {
+  "num": 130,
+  "name": "CA| SUPER ECRAN 1",
+  "stream_type": "live",
+  "stream_id": 5130,
+  "epg_channel_id": null,
+  "category_id": "22"
+ },
+ {
+  "num": 131,
+  "name": "CA| SUPER ECRAN 2",
+  "stream_type": "live",
+  "stream_id": 5131,
+  "epg_channel_id": null,
+  "category_id": "22"
+ },
+ {
+  "num": 132,
+  "name": "CA| TSN 2 HD [BACK-UP]",
+  "stream_type": "live",
+  "stream_id": 5132,
+  "epg_channel_id": null,
+  "category_id": "23"
+ },
+ {
+  "num": 133,
+  "name": "CA| TSN 2 HD",
+  "stream_type": "live",
+  "stream_id": 5133,
+  "epg_channel_id": null,
+  "category_id": "23"
+ },
+ {
+  "num": 134,
+  "name": "CA| DAZN 63 [EVENT ONLY]",
+  "stream_type": "live",
+  "stream_id": 5134,
+  "epg_channel_id": null,
+  "category_id": "23"
+ },
+ {
+  "num": 135,
+  "name": "BR| GLOBO SP HD",
+  "stream_type": "live",
+  "stream_id": 5135,
+  "epg_channel_id": null,
+  "category_id": "24"
+ },
+ {
+  "num": 136,
+  "name": "BR| GLOBO RJ HD",
+  "stream_type": "live",
+  "stream_id": 5136,
+  "epg_channel_id": null,
+  "category_id": "24"
+ },
+ {
+  "num": 137,
+  "name": "BR| SBT HD",
+  "stream_type": "live",
+  "stream_id": 5137,
+  "epg_channel_id": null,
+  "category_id": "24"
+ },
+ {
+  "num": 138,
+  "name": "BR| RECORD TV HD",
+  "stream_type": "live",
+  "stream_id": 5138,
+  "epg_channel_id": null,
+  "category_id": "24"
+ },
+ {
+  "num": 139,
+  "name": "BR| REDE VIDA",
+  "stream_type": "live",
+  "stream_id": 5139,
+  "epg_channel_id": null,
+  "category_id": "24"
+ },
+ {
+  "num": 140,
+  "name": "BR| CANCAO NOVA",
+  "stream_type": "live",
+  "stream_id": 5140,
+  "epg_channel_id": null,
+  "category_id": "24"
+ },
+ {
+  "num": 141,
+  "name": "BR| PREMIERE 1",
+  "stream_type": "live",
+  "stream_id": 5141,
+  "epg_channel_id": null,
+  "category_id": "24"
+ },
+ {
+  "num": 142,
+  "name": "BR| PREMIERE 2",
+  "stream_type": "live",
+  "stream_id": 5142,
+  "epg_channel_id": null,
+  "category_id": "24"
+ },
+ {
+  "num": 143,
+  "name": "BR| TELECINE ACTION",
+  "stream_type": "live",
+  "stream_id": 5143,
+  "epg_channel_id": null,
+  "category_id": "24"
+ },
+ {
+  "num": 144,
+  "name": "US| ESPN HD",
+  "stream_type": "live",
+  "stream_id": 5144,
+  "epg_channel_id": "ESPN.us",
+  "category_id": "25"
+ },
+ {
+  "num": 145,
+  "name": "US| ESPN 2 HD",
+  "stream_type": "live",
+  "stream_id": 5145,
+  "epg_channel_id": null,
+  "category_id": "25"
+ },
+ {
+  "num": 146,
+  "name": "US| NBA LIVE [KM] 01 [Indiana Pacers vs Miami Heat = @ Dec 7 7:00 PM]",
+  "stream_type": "live",
+  "stream_id": 5146,
+  "epg_channel_id": null,
+  "category_id": "25"
+ },
+ {
+  "num": 147,
+  "name": "US| NBA LIVE [KM] 02 [Toronto Raptors vs Charlotte Hornets @ Dec 7th 7:30 PM]",
+  "stream_type": "live",
+  "stream_id": 5147,
+  "epg_channel_id": null,
+  "category_id": "25"
+ },
+ {
+  "num": 148,
+  "name": "US| ESPN+ 068 [Gonzaga vs. Baylor Dec 07 7:30PM ET (2026-12-08 00:30:15)]",
+  "stream_type": "live",
+  "stream_id": 5148,
+  "epg_channel_id": null,
+  "category_id": "25"
+ },
+ {
+  "num": 149,
+  "name": "US| NHL LIVE 10 [EVENT ONLY]",
+  "stream_type": "live",
+  "stream_id": 5149,
+  "epg_channel_id": null,
+  "category_id": "25"
+ },
+ {
+  "num": 150,
+  "name": "US| WHL FIXTURES 16 [Round 2 - Game 2: POR @ EVT | GAME REPLAYS | Sat Dec 5th 9:05PM]",
+  "stream_type": "live",
+  "stream_id": 5150,
+  "epg_channel_id": null,
+  "category_id": "26"
+ },
+ {
+  "num": 151,
+  "name": "US| WHL FIXTURES 17 [Round 2 - Game 3: EVT @ POR | UPCOMING | Wed Dec 9th 10:00PM]",
+  "stream_type": "live",
+  "stream_id": 5151,
+  "epg_channel_id": null,
+  "category_id": "26"
+ },
+ {
+  "num": 152,
+  "name": "US| OHL FIXTURES 03",
+  "stream_type": "live",
+  "stream_id": 5152,
+  "epg_channel_id": null,
+  "category_id": "26"
+ },
+ {
+  "num": 153,
+  "name": "UK| BBC 1 HD",
+  "stream_type": "live",
+  "stream_id": 5153,
+  "epg_channel_id": "bbcone.uk",
+  "category_id": "27"
+ },
+ {
+  "num": 154,
+  "name": "UK| ITV 4 [BK]",
+  "stream_type": "live",
+  "stream_id": 5154,
+  "epg_channel_id": null,
+  "category_id": "27"
+ },
+ {
+  "num": 155,
+  "name": "UK| ITV 4 HD",
+  "stream_type": "live",
+  "stream_id": 5155,
+  "epg_channel_id": null,
+  "category_id": "27"
+ },
+ {
+  "num": 156,
+  "name": "UK| FILM4+1 SD",
+  "stream_type": "live",
+  "stream_id": 5156,
+  "epg_channel_id": null,
+  "category_id": "27"
+ },
+ {
+  "num": 157,
+  "name": "UK| SKY SPORTS F1 50FPS HD",
+  "stream_type": "live",
+  "stream_id": 5157,
+  "epg_channel_id": null,
+  "category_id": "27"
+ },
+ {
+  "num": 158,
+  "name": "UK| LIVE FOOTBALL 12 [Brighton vs Liverpool 17:15 pm]",
+  "stream_type": "live",
+  "stream_id": 5158,
+  "epg_channel_id": null,
+  "category_id": "28"
+ },
+ {
+  "num": 159,
+  "name": "PPV| SETANTA EVENT 03 [EVENT ONLY]",
+  "stream_type": "live",
+  "stream_id": 5159,
+  "epg_channel_id": null,
+  "category_id": "28"
+ },
+ {
+  "num": 160,
+  "name": "PPV| SETANTA EVENT 04 [EVENT ONLY]",
+  "stream_type": "live",
+  "stream_id": 5160,
+  "epg_channel_id": null,
+  "category_id": "28"
+ },
+ {
+  "num": 161,
+  "name": "DE| SKY SPORT 1 HD",
+  "stream_type": "live",
+  "stream_id": 5161,
+  "epg_channel_id": "SkySport1.de",
+  "category_id": "29"
+ },
+ {
+  "num": 162,
+  "name": "DE| SKY SPORT 2 HD",
+  "stream_type": "live",
+  "stream_id": 5162,
+  "epg_channel_id": "SkySport1.de",
+  "category_id": "29"
+ },
+ {
+  "num": 163,
+  "name": "DE| TELEKOM FUßBALL 1 NUR LIVE-SPIELE",
+  "stream_type": "live",
+  "stream_id": 5163,
+  "epg_channel_id": null,
+  "category_id": "29"
+ },
+ {
+  "num": 164,
+  "name": "GR| ΕΡΤ1 HD",
+  "stream_type": "live",
+  "stream_id": 5164,
+  "epg_channel_id": null,
+  "category_id": "30"
+ },
+ {
+  "num": 165,
+  "name": "GR| ΣΚΑΪ ΣΕΙΡΕΣ",
+  "stream_type": "live",
+  "stream_id": 5165,
+  "epg_channel_id": null,
+  "category_id": "30"
+ },
+ {
+  "num": 166,
+  "name": "AR| SPACETOON",
+  "stream_type": "live",
+  "stream_id": 5166,
+  "epg_channel_id": null,
+  "category_id": "31"
+ },
+ {
+  "num": 167,
+  "name": "AR| MBC 3",
+  "stream_type": "live",
+  "stream_id": 5167,
+  "epg_channel_id": null,
+  "category_id": "31"
+ },
+ {
+  "num": 168,
+  "name": "AR| SHAHID VIP 1",
+  "stream_type": "live",
+  "stream_id": 5168,
+  "epg_channel_id": null,
+  "category_id": "32"
+ },
+ {
+  "num": 169,
+  "name": "AF| NOLLYWOOD TV",
+  "stream_type": "live",
+  "stream_id": 5169,
+  "epg_channel_id": null,
+  "category_id": "33"
+ },
+ {
+  "num": 170,
+  "name": "AF| AFRICA MAGIC EPIC",
+  "stream_type": "live",
+  "stream_id": 5170,
+  "epg_channel_id": null,
+  "category_id": "33"
+ },
+ {
+  "num": 171,
+  "name": "TR| HABERTURK HD",
+  "stream_type": "live",
+  "stream_id": 5171,
+  "epg_channel_id": null,
+  "category_id": "34"
+ },
+ {
+  "num": 172,
+  "name": "TR| CNN TURK HD",
+  "stream_type": "live",
+  "stream_id": 5172,
+  "epg_channel_id": null,
+  "category_id": "34"
+ },
+ {
+  "num": 173,
+  "name": "ES| ANTENA 3 HD",
+  "stream_type": "live",
+  "stream_id": 5173,
+  "epg_channel_id": null,
+  "category_id": "35"
+ },
+ {
+  "num": 174,
+  "name": "ES| LALIGA+ 12 [EVENT ONLY]",
+  "stream_type": "live",
+  "stream_id": 5174,
+  "epg_channel_id": null,
+  "category_id": "35"
+ },
+ {
+  "num": 175,
+  "name": "IN| SUN TV HD",
+  "stream_type": "live",
+  "stream_id": 5175,
+  "epg_channel_id": "SunTV.in",
+  "category_id": "36"
+ },
+ {
+  "num": 176,
+  "name": "IN| KTV HD",
+  "stream_type": "live",
+  "stream_id": 5176,
+  "epg_channel_id": null,
+  "category_id": "36"
+ },
+ {
+  "num": 177,
+  "name": "XXX| BLUE NIGHT",
+  "stream_type": "live",
+  "stream_id": 5177,
+  "epg_channel_id": null,
+  "category_id": "37"
+ },
+ {
+  "num": 178,
+  "name": "XXX| RED NIGHT",
+  "stream_type": "live",
+  "stream_id": 5178,
+  "epg_channel_id": null,
+  "category_id": "37"
+ },
+ {
+  "num": 179,
+  "name": "XXX| PRIVATE SPORT",
+  "stream_type": "live",
+  "stream_id": 5179,
+  "epg_channel_id": null,
+  "category_id": "2"
+ },
+ {
+  "num": 180,
+  "name": "Account Information - Expiry",
+  "stream_type": "live",
+  "stream_id": 5180,
+  "epg_channel_id": null,
+  "category_id": "38"
+ },
+ {
+  "num": 181,
+  "name": "Account Information",
+  "stream_type": "live",
+  "stream_id": 5181,
+  "epg_channel_id": null,
+  "category_id": "1"
+ }
+]

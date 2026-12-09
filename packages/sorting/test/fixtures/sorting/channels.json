@@ -1,0 +1,107 @@
+[
+ {
+  "id": "BBCOne.uk",
+  "name": "BBC One",
+  "alt_names": [
+   "BBC 1"
+  ],
+  "country": "UK",
+  "categories": [
+   "general"
+  ]
+ },
+ {
+  "id": "ESPN.us",
+  "name": "ESPN",
+  "alt_names": [],
+  "country": "US",
+  "categories": [
+   "sports"
+  ]
+ },
+ {
+  "id": "ESPN2.us",
+  "name": "ESPN2",
+  "alt_names": [
+   "ESPN 2"
+  ],
+  "country": "US",
+  "categories": [
+   "sports"
+  ]
+ },
+ {
+  "id": "SunTV.in",
+  "name": "Sun TV",
+  "alt_names": [],
+  "country": "IN",
+  "categories": [
+   "entertainment"
+  ]
+ },
+ {
+  "id": "KTV.in",
+  "name": "KTV",
+  "alt_names": [],
+  "country": "IN",
+  "categories": [
+   "movies"
+  ]
+ },
+ {
+  "id": "Tipik.be",
+  "name": "Tipik",
+  "alt_names": [],
+  "country": "BE",
+  "categories": [
+   "general"
+  ]
+ },
+ {
+  "id": "ClubRTL.be",
+  "name": "Club RTL",
+  "alt_names": [],
+  "country": "BE",
+  "categories": [
+   "entertainment"
+  ]
+ },
+ {
+  "id": "RTS1.ch",
+  "name": "RTS 1",
+  "alt_names": [
+   "RTS Un"
+  ],
+  "country": "CH",
+  "categories": [
+   "general"
+  ]
+ },
+ {
+  "id": "TVA.ca",
+  "name": "TVA",
+  "alt_names": [],
+  "country": "CA",
+  "categories": [
+   "general"
+  ]
+ },
+ {
+  "id": "Spacetoon.ae",
+  "name": "Spacetoon",
+  "alt_names": [],
+  "country": "AE",
+  "categories": [
+   "kids"
+  ]
+ },
+ {
+  "id": "Antena3.es",
+  "name": "Antena 3",
+  "alt_names": [],
+  "country": "ES",
+  "categories": [
+   "general"
+  ]
+ }
+]

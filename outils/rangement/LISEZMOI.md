@@ -30,6 +30,37 @@ python -I outils/rangement/rangement.py donnees-locales/xc donnees-locales/iptv-
   - les matchs lus ;
   - les chaînes du dictionnaire introuvables dans la liste.
 
+## Vérification du portage en Dart
+
+Le rangement de l'appli (`packages/sorting`) est le portage de ce prototype. Il est comparé au prototype de deux façons :
+- sur une liste inventée (`packages/sorting/test/fixtures/sorting`), dans la compilation automatique ;
+- sur la vraie liste, en local seulement.
+
+Python 3.12, comme la compilation automatique.
+
+```sh
+# Ce que le prototype fait de la vraie liste
+python -I packages/sorting/tool/prototype_dump.py donnees-locales/xc donnees-locales/sorting/prototype.json \
+    donnees-locales/iptv-org/channels.json
+# Comparaison avec le portage
+cd packages/sorting
+SORTING_LIST=../../donnees-locales/xc SORTING_REFERENCES=../../donnees-locales/iptv-org/channels.json \
+    SORTING_PROTOTYPE=../../donnees-locales/sorting/prototype.json dart test test/prototype_test.dart
+```
+
+Après une modification du prototype ou de la liste inventée, il faut refaire le résultat attendu. La compilation automatique vérifie qu'il est à jour.
+
+```sh
+python -I packages/sorting/tool/prototype_dump.py packages/sorting/test/fixtures/sorting \
+    packages/sorting/test/fixtures/sorting/prototype.json
+```
+
+Écarts voulus du portage :
+- **Heure d'été américaine** : le portage lit les dates américaines (« Dec 7 7:00 PM ») à l'heure d'été quand elle s'applique. Le prototype les lit toujours à l'heure d'hiver.
+- **Année des dates américaines** : le portage prend l'année la plus récente qui ne place pas le match à plus de deux mois. Le prototype prend toujours l'année en cours.
+- **Accents** : le portage ne rend leurs accents aux mots français (Télé, Cinéma…) que dans les pays francophones.
+- **Heure des matchs** : le portage la donne en UTC, d'après le décalage de l'horloge du serveur. Le prototype la donne en minutes depuis minuit, heure de Paris.
+
 ## Limites connues
 
 - C'est un prototype : constantes en dur dans `rangement.py`.

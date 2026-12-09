@@ -1,2 +1,9 @@
 /// Channel sorting, clean titles and badges of Screen One.
 library;
+
+export 'src/categories.dart' show Continent, Regions, continents;
+export 'src/channel_sorting.dart'
+    show SortingResult, SortingSummary, sortChannels;
+export 'src/data/house_channels.dart' show HouseChannel;
+export 'src/matches.dart' show MatchClocks;
+export 'src/references.dart' show ReferenceChannel, ReferenceChannels;
