@@ -122,7 +122,7 @@ void main() {
 
     expect(
       received.entry,
-      isA<PhoneCredentials>()
+      isA<EnteredCredentials>()
           .having((it) => it.server, 'server', 'http://tv.example.net:8080')
           .having((it) => it.username, 'username', 'alice')
           .having((it) => it.password, 'password', 's3cret'),
@@ -144,7 +144,7 @@ void main() {
 
     final now = container.read(pairing).value!;
     expect(now.progress, PhoneProgress.received);
-    expect(now.entry, isA<PhoneLink>());
+    expect(now.entry, isA<EnteredLink>());
   });
 
   test('shows the new code drawn after too many wrong ones', () async {

@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/first_launch/data/subscription_entry.dart';
 import 'package:screen_one/first_launch/state/start_screen.dart';
 import 'package:screen_one/first_launch/ui/add_subscription_page.dart';
+import 'package:screen_one/first_launch/ui/check_page.dart';
 import 'package:screen_one/first_launch/ui/welcome_page.dart';
 import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/go_back.dart';
@@ -36,6 +38,16 @@ GoRouter createRouter() => GoRouter(
     GoRoute(
       path: addSubscriptionPath,
       builder: (context, state) => const GoesBack(child: AddSubscriptionPage()),
+    ),
+    GoRoute(
+      path: checkPath,
+      // Nothing to check: back to the entry.
+      redirect: (context, state) =>
+          state.extra is SubscriptionEntry ? null : addSubscriptionPath,
+      builder: (context, state) => GoesBack(
+        to: addSubscriptionPath,
+        child: CheckPage(entry: state.extra! as SubscriptionEntry),
+      ),
     ),
     StatefulShellRoute(
       builder: (context, state, shell) => MenuShell(shell: shell),

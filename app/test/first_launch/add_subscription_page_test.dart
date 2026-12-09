@@ -5,11 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:screen_one/first_launch/data/phone_form.dart';
 import 'package:screen_one/first_launch/state/phone_pairing.dart';
 import 'package:screen_one/first_launch/ui/add_subscription_page.dart';
 import 'package:screen_one/first_launch/ui/welcome_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import '../support/kept.dart';
@@ -22,6 +24,9 @@ void main() {
     link: Uri.parse('http://192.168.1.23:8642/?code=4821'),
     code: '4821',
   );
+
+  /// What « Vérification » was given, in place of the screen.
+  Object? checked;
 
   /// Shows the screen, on the board, with the pairing [shown].
   Future<void> showPage(
@@ -46,19 +51,35 @@ void main() {
             },
           ),
         ],
-        child: WidgetsApp(
+        child: WidgetsApp.router(
           color: ScreenOneColors.background,
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           textStyle: ScreenOneText.body,
-          builder: (context, _) => const AddSubscriptionPage(),
+          routerConfig: GoRouter(
+            initialLocation: addSubscriptionPath,
+            routes: [
+              GoRoute(
+                path: addSubscriptionPath,
+                builder: (context, state) => const AddSubscriptionPage(),
+              ),
+              GoRoute(
+                path: checkPath,
+                builder: (context, state) {
+                  checked = state.extra;
+                  return const SizedBox.expand();
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
     // What was received rises into its line; the dot keeps breathing.
+    checked = null;
     await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(ScreenOneMotion.received);
   }
 
   String status(WidgetTester tester) =>
@@ -115,7 +136,7 @@ void main() {
       AsyncData(
         waiting.copyWith(
           progress: PhoneProgress.received,
-          entry: const PhoneCredentials(
+          entry: const EnteredCredentials(
             server: 'http://tv.example.net:8080',
             username: 'alice',
             password: 's3cret',
@@ -132,13 +153,36 @@ void main() {
     expect(find.text('—'), findsNothing);
   });
 
+  testWidgets('checks what was received, once shown for a moment', (
+    tester,
+  ) async {
+    const entry = EnteredCredentials(
+      server: 'tv.example.net:8080',
+      username: 'alice',
+      password: 's3cret',
+    );
+    await showPage(
+      tester,
+      AsyncData(
+        waiting.copyWith(progress: PhoneProgress.received, entry: entry),
+      ),
+    );
+    expect(checked, isNull);
+
+    await tester.pump(ScreenOneMotion.receivedPause);
+    await tester.pump();
+
+    expect(checked, entry);
+    expect(find.byType(AddSubscriptionPage), findsNothing);
+  });
+
   testWidgets('shows a playlist link received, and its guide', (tester) async {
     await showPage(
       tester,
       AsyncData(
         waiting.copyWith(
           progress: PhoneProgress.received,
-          entry: const PhoneLink(playlist: 'http://tv.example.net/get.php'),
+          entry: const EnteredLink(playlist: 'http://tv.example.net/get.php'),
         ),
       ),
     );

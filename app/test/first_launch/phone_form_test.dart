@@ -103,8 +103,8 @@ void main() {
 
     expect(status, HttpStatus.noContent);
     final entry = (events.single as PhoneEntryReceived).entry;
-    expect(entry, isA<PhoneCredentials>());
-    entry as PhoneCredentials;
+    expect(entry, isA<EnteredCredentials>());
+    entry as EnteredCredentials;
     expect(entry.server, 'http://tv.example.net:8080');
     expect(entry.username, 'alice');
     expect(entry.password, 's3cret');
@@ -127,7 +127,7 @@ void main() {
 
     final links = [
       for (final event in events) (event as PhoneEntryReceived).entry,
-    ].cast<PhoneLink>();
+    ].cast<EnteredLink>();
     expect(links.first.guide, 'http://tv.example.net/xmltv.php');
     expect(links.last.playlist, 'http://tv.example.net/get.php');
     expect(links.last.guide, isNull);
