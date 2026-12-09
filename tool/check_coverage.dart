@@ -40,7 +40,13 @@ void main(List<String> args) {
       hit += int.parse(line.substring(3));
     }
   }
-  final percent = found == 0 ? 100.0 : hit * 100 / found;
+  if (found == 0) {
+    // A report that counts nothing proves nothing: the path is likely wrong.
+    stderr.writeln('No line of $lib in ${report.path}.');
+    exitCode = 1;
+    return;
+  }
+  final percent = hit * 100 / found;
   stdout.writeln(
     'Line coverage: ${percent.toStringAsFixed(1)} % '
     '($hit of $found lines), minimum ${minimum.toStringAsFixed(0)} %',
@@ -48,6 +54,12 @@ void main(List<String> args) {
   if (percent < minimum) exitCode = 1;
 }
 
-/// Windows paths ignore case.
-String _comparable(String path) =>
-    Platform.isWindows ? path.toLowerCase() : path;
+/// One separator between folders, as `packages/core/` + `/coverage` gives
+/// two; and on Windows, case and the kind of separator do not matter.
+String _comparable(String path) {
+  final single = path.replaceAll(
+    RegExp(Platform.isWindows ? r'[\\/]+' : '/+'),
+    '/',
+  );
+  return Platform.isWindows ? single.toLowerCase() : single;
+}
