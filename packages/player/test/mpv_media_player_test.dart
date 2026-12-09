@@ -54,6 +54,14 @@ final class _FakeMpv implements MpvEngine {
     await pumpEventQueue();
   }
 
+  /// mpv let the stream go, and said nothing more.
+  Future<void> goIdle() async {
+    await tell('idle-active', 'yes');
+    await Future<void>.delayed(
+      MpvMediaPlayer.lastWordsWait + const Duration(milliseconds: 50),
+    );
+  }
+
   Future<void> write(String text, {String level = 'warn'}) async {
     _messages.add((prefix: 'ffmpeg', level: level, text: text));
     await pumpEventQueue();
@@ -310,7 +318,9 @@ void main() {
 
     test('read the cause told just after mpv went idle', () async {
       await open();
-      mpv.listeners['idle-active']!('yes');
+      await mpv.tell('idle-active', 'yes');
+      expect(player.state.phase, PlaybackPhase.opening);
+
       await mpv.write(
         'tcp: Connection to tcp://tv.example.net:80 failed: Error',
         level: 'error',
@@ -319,9 +329,19 @@ void main() {
       expect(player.state.failure, const PlaybackFailure.unreachable());
     });
 
-    test('tell a stream mpv gave up without a word', () async {
+    test('forget the wait for a cause when another stream opens', () async {
       await open();
       await mpv.tell('idle-active', 'yes');
+      await open();
+      await mpv.tell('time-pos', '1');
+      await Future<void>.delayed(MpvMediaPlayer.lastWordsWait * 2);
+
+      expect(player.state.phase, isNot(PlaybackPhase.failed));
+    });
+
+    test('tell a stream mpv gave up without a word', () async {
+      await open();
+      await mpv.goIdle();
 
       expect(
         player.state.failure,
@@ -331,7 +351,7 @@ void main() {
 
     test('tell a stream cut while it played', () async {
       await play();
-      await mpv.tell('idle-active', 'yes');
+      await mpv.goIdle();
 
       expect(player.state.failure, const PlaybackFailure.interrupted());
     });
@@ -341,7 +361,7 @@ void main() {
       await mpv.tell('paused-for-cache', 'yes');
       await mpv.write('http: HTTP error 503 Service Unavailable');
       await mpv.tell('paused-for-cache', 'no');
-      await mpv.tell('idle-active', 'yes');
+      await mpv.goIdle();
 
       expect(player.state.failure, const PlaybackFailure.interrupted());
     });

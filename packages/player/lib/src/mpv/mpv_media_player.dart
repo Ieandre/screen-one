@@ -39,6 +39,10 @@ final class MpvMediaPlayer implements MediaPlayer {
     'audio-fallback-to-null': 'yes',
   };
 
+  /// Longest wait for the message that tells why a stream stopped.
+  @visibleForTesting
+  static const lastWordsWait = Duration(milliseconds: 500);
+
   /// Longest wait for mpv to let a stream go, before opening the next.
   static const _unloadChecks = 150;
   static const _unloadCheckEvery = Duration(milliseconds: 20);
@@ -66,6 +70,9 @@ final class MpvMediaPlayer implements MediaPlayer {
 
   /// mpv has taken the current stream: from now on, going idle ends it.
   var _requested = false;
+
+  /// Running while mpv, idle, may still tell why the stream stopped.
+  Timer? _lastWords;
   var _loaded = false;
   var _waitingForData = false;
   var _seeking = false;
@@ -95,7 +102,7 @@ final class MpvMediaPlayer implements MediaPlayer {
   Future<void> open(MediaRequest request) async {
     _checkAlive();
     final session = ++_session;
-    _current = false;
+    _letGo();
     _live = request.live;
     _clearSubtitles();
     _setState(
@@ -149,7 +156,7 @@ final class MpvMediaPlayer implements MediaPlayer {
   Future<void> stop() async {
     _checkAlive();
     _session++;
-    _current = false;
+    _letGo();
     _clearSubtitles();
     _setState(const PlaybackState());
     await _setUp;
@@ -161,7 +168,7 @@ final class MpvMediaPlayer implements MediaPlayer {
     if (_disposed) return;
     _disposed = true;
     _session++;
-    _current = false;
+    _letGo();
     await _messages.cancel();
     await _states.close();
     await _subtitles.close();
@@ -248,28 +255,42 @@ final class MpvMediaPlayer implements MediaPlayer {
 
   /// mpv went idle, or left it: idle after it took the stream, the stream
   /// is over, cut or unplayable.
+  /// The current stream is no longer followed: what mpv says is ignored.
+  void _letGo() {
+    _current = false;
+    _lastWords?.cancel();
+    _lastWords = null;
+  }
+
+  /// mpv let the stream go. It sends its messages after its other news, so
+  /// the one that tells why may still come: the player waits for it a little.
   void _onIdle(String value) {
-    if (!_current || !_requested || value != 'yes') return;
-    final session = _session;
-    // mpv's last messages, which tell why, may come just after.
-    Timer.run(() {
-      if (session != _session || !_current) return;
-      _current = false;
-      if (_state.phase == PlaybackPhase.ended) return;
-      _fail(
-        _failure ??
-            (_loaded
-                ? const PlaybackFailure.interrupted()
-                : const PlaybackFailure.other('mpv went idle')),
-      );
-    });
+    if (!_current || !_requested || value != 'yes' || _lastWords != null) {
+      return;
+    }
+    if (_state.phase == PlaybackPhase.ended || _failure != null) {
+      return _stopped();
+    }
+    _lastWords = Timer(lastWordsWait, _stopped);
+  }
+
+  void _stopped() {
+    final ended = _state.phase == PlaybackPhase.ended;
+    _letGo();
+    if (ended) return;
+    _fail(
+      _failure ??
+          (_loaded
+              ? const PlaybackFailure.interrupted()
+              : const PlaybackFailure.other('mpv went idle')),
+    );
   }
 
   void _onEnd(String value) => _onStream(() {
     _atEnd = value == 'yes' && _loaded;
     // A live channel has no end: ending means the server cut it.
     if (_atEnd && _live) {
-      _current = false;
+      _letGo();
       return _failed(
         const PlaybackFailure.interrupted(detail: 'live stream ended'),
       );
@@ -297,6 +318,7 @@ final class MpvMediaPlayer implements MediaPlayer {
   void _onMessage(MpvMessage message) {
     if (!_current) return;
     _failure ??= failureOfMessage(message);
+    if (_failure != null && _lastWords != null) _stopped();
   }
 
   /// Applies what mpv says of the current stream, then its phase. A
