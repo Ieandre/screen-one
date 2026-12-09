@@ -692,6 +692,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
   - Tant qu'il est privé, avec l'offre gratuite de GitHub : la compilation automatique est limitée à environ 2 000 minutes par mois (une minute sous Windows compte double ; elle est illimitée pour un dépôt public), et GitHub n'y protège pas la branche `main`. La règle « une branche et une pull request » est donc tenue par discipline, et la protection s'active au passage en public.
 - ✅ (2026-12-09) Nom technique de l'appli (identifiant Android, définitif une fois sur les stores) : `org.screenone.app`.
 - Modules : sources (Xtream, M3U, XMLTV), base locale, métadonnées, lecteur, rangement ; navigation à la télécommande ; français et anglais ; composants du design.
+  - ✅ (2026-12-09, accord du porteur du projet) Le module des métadonnées (TMDB) est reporté à l'étape 3, la première à s'en servir (films et séries) : il est construit avec les écrans qui l'utilisent. L'étape 1 se termine sans lui.
 - Identifiant stable et date de modification sur chaque donnée personnelle (précaution du point 7).
 - Portage du rangement en Dart, vérifié contre le prototype Python : sur un jeu d'essai inventé dans la compilation automatique, sur la vraie liste en local uniquement (elle ne quitte pas `donnees-locales/`).
   - ✅ (2026-12-09) Fait (`packages/sorting`). Sur la vraie liste, le portage donne le même résultat que le prototype : 23 996 chaînes (23 823 hors adultes), regroupées de la même façon. Le rangement prend environ 1,3 s sur le PC ; reste à le mesurer sur la box.
