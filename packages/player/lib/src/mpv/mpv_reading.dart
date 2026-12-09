@@ -230,7 +230,7 @@ final _httpStatus = RegExp(r'HTTP error (\d{3})\b');
 /// name themselves first.
 final _network = RegExp(
   '^(tcp|udp|tls|rtp): |Connection to [^ ]+ failed'
-  '|Failed to resolve hostname|Connection refused'
+  '|Error reading HTTP response|Failed to resolve hostname|Connection refused'
   '|Connection timed out|Network is unreachable|No route to host',
   caseSensitive: false,
 );

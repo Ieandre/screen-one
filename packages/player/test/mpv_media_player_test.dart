@@ -102,6 +102,7 @@ void main() {
       'demuxer-max-bytes': '67108864',
       'demuxer-max-back-bytes': '16777216',
       'network-timeout': '15',
+      'curl-enabled': 'no',
       'ytdl': 'no',
       'audio-fallback-to-null': 'yes',
     });

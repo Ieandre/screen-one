@@ -258,6 +258,10 @@ void main() {
         const PlaybackFailure.unreachable(),
       );
       expect(
+        failure('http: Error reading HTTP response: Error number -138'),
+        const PlaybackFailure.unreachable(),
+      );
+      expect(
         failure('Failed to resolve hostname example.test', level: 'error'),
         const PlaybackFailure.unreachable(),
       );

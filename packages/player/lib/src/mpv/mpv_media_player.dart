@@ -33,6 +33,9 @@ final class MpvMediaPlayer implements MediaPlayer {
     'demuxer-max-back-bytes': '16777216',
     // As long as ExoPlayer waits for the server, on Android.
     'network-timeout': '15',
+    // FFmpeg reads the network, not curl: mpv's curl reader ignores
+    // network-timeout, and would wait for ever for a server gone silent.
+    'curl-enabled': 'no',
     'ytdl': 'no',
     // Without a sound output, a computer whose speakers are unplugged, the
     // sound plays into nothing, and the picture keeps its pace.
