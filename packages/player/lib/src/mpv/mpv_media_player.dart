@@ -34,6 +34,9 @@ final class MpvMediaPlayer implements MediaPlayer {
     // As long as ExoPlayer waits for the server, on Android.
     'network-timeout': '15',
     'ytdl': 'no',
+    // Without a sound output, a computer whose speakers are unplugged, the
+    // sound plays into nothing, and the picture keeps its pace.
+    'audio-fallback-to-null': 'yes',
   };
 
   /// Longest wait for mpv to let a stream go, before opening the next.
@@ -247,14 +250,19 @@ final class MpvMediaPlayer implements MediaPlayer {
   /// is over, cut or unplayable.
   void _onIdle(String value) {
     if (!_current || !_requested || value != 'yes') return;
-    _current = false;
-    if (_state.phase == PlaybackPhase.ended) return;
-    _fail(
-      _failure ??
-          (_loaded
-              ? const PlaybackFailure.interrupted()
-              : const PlaybackFailure.other('mpv went idle')),
-    );
+    final session = _session;
+    // mpv's last messages, which tell why, may come just after.
+    Timer.run(() {
+      if (session != _session || !_current) return;
+      _current = false;
+      if (_state.phase == PlaybackPhase.ended) return;
+      _fail(
+        _failure ??
+            (_loaded
+                ? const PlaybackFailure.interrupted()
+                : const PlaybackFailure.other('mpv went idle')),
+      );
+    });
   }
 
   void _onEnd(String value) => _onStream(() {

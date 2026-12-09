@@ -252,6 +252,12 @@ void main() {
         const PlaybackFailure.unreachable(),
       );
       expect(
+        failure(
+          'Connection to tcp://example.test:80 failed: Error number -10061',
+        ),
+        const PlaybackFailure.unreachable(),
+      );
+      expect(
         failure('Failed to resolve hostname example.test', level: 'error'),
         const PlaybackFailure.unreachable(),
       );

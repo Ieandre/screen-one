@@ -124,11 +124,12 @@ void main() {
       ),
     );
     await playing();
-    final english = player.state.audioTracks.firstWhere(
-      (track) => track.isSelected,
+    final tracks = await until(
+      (state) => state.audioTracks.any((track) => track.isSelected),
     );
+    final english = tracks.audioTracks.firstWhere((track) => track.isSelected);
     expect(english.language, 'en');
-    final italian = player.state.audioTracks.firstWhere(
+    final italian = tracks.audioTracks.firstWhere(
       (track) => track.language == 'it',
     );
 

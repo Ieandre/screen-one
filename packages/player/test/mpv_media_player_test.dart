@@ -95,6 +95,7 @@ void main() {
       'demuxer-max-back-bytes': '16777216',
       'network-timeout': '15',
       'ytdl': 'no',
+      'audio-fallback-to-null': 'yes',
     });
     expect(
       mpv.listeners.keys,
@@ -305,6 +306,17 @@ void main() {
 
       expect(player.state.phase, PlaybackPhase.failed);
       expect(player.state.failure, const PlaybackFailure.notFound());
+    });
+
+    test('read the cause told just after mpv went idle', () async {
+      await open();
+      mpv.listeners['idle-active']!('yes');
+      await mpv.write(
+        'tcp: Connection to tcp://tv.example.net:80 failed: Error',
+        level: 'error',
+      );
+
+      expect(player.state.failure, const PlaybackFailure.unreachable());
     });
 
     test('tell a stream mpv gave up without a word', () async {

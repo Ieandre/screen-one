@@ -227,9 +227,10 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
     }
 
     private val listener = object : Player.Listener {
+        /** The position and the length first: the new phase comes with them already known. */
         override fun onPlaybackStateChanged(playbackState: Int) {
-            sendState()
             sendProgress()
+            sendState()
         }
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = sendState()

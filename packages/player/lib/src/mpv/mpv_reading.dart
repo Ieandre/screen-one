@@ -229,7 +229,8 @@ final _httpStatus = RegExp(r'HTTP error (\d{3})\b');
 /// The connection failed: FFmpeg's network layers, `tcp:` and the like,
 /// name themselves first.
 final _network = RegExp(
-  '^(tcp|udp|tls|rtp): |Failed to resolve hostname|Connection refused'
+  '^(tcp|udp|tls|rtp): |Connection to [^ ]+ failed'
+  '|Failed to resolve hostname|Connection refused'
   '|Connection timed out|Network is unreachable|No route to host',
   caseSensitive: false,
 );

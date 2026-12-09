@@ -49,15 +49,25 @@ internal class VideoLayer(private val activity: Activity) : VideoHost {
     private val root: FrameLayout = activity.findViewById(android.R.id.content)
     private val surface = SurfaceView(activity).apply { visibility = View.GONE }
     private var aspectRatio = DEFAULT_ASPECT_RATIO
+    private var removed = false
     private val onLayout = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> surface.post { fit() } }
 
     init {
-        root.addView(surface, 0, FrameLayout.LayoutParams(FULL, FULL, Gravity.CENTER))
         root.addOnLayoutChangeListener(onLayout)
+        // Flutter sets its own view once the plugins have started, which takes away what was put there before.
+        root.post { addSurface() }
+    }
+
+    /** Puts the surface under the app's view, unless it is there, or the layer was removed. */
+    private fun addSurface() {
+        if (removed || surface.parent != null) return
+        root.addView(surface, 0, FrameLayout.LayoutParams(FULL, FULL, Gravity.CENTER))
+        fit()
     }
 
     /** Takes the surface away from the screen, and gives the window back its settings. */
     fun remove() {
+        removed = true
         keepScreenOn(false)
         resetFrameRate()
         root.removeOnLayoutChangeListener(onLayout)
@@ -69,6 +79,7 @@ internal class VideoLayer(private val activity: Activity) : VideoHost {
     override fun detach(player: ExoPlayer) = player.clearVideoSurfaceView(surface)
 
     override fun show(visible: Boolean) {
+        if (visible) addSurface()
         surface.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
