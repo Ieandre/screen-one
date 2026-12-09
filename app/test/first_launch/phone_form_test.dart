@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one/first_launch/data/phone_form.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 
+import 'phone_client.dart';
+
 void main() {
   final french = lookupAppLocalizations(const Locale('fr'));
   final english = lookupAppLocalizations(const Locale('en'));
@@ -38,7 +40,7 @@ void main() {
   tearDown(() => form.close());
 
   test('serves the form to the phone that scanned the QR code', () async {
-    final page = await _get(form.link);
+    final page = await getPage(form.link);
 
     expect(page.status, HttpStatus.ok);
     expect(page.body, contains(french.phoneTitle));
@@ -49,7 +51,7 @@ void main() {
   });
 
   test('lets only its own style and script run, and keeps nothing', () async {
-    final page = await _get(form.link);
+    final page = await getPage(form.link);
     final policy = page.headers.value('content-security-policy')!;
     final nonce = RegExp("'nonce-([^']+)'").firstMatch(policy)!.group(1);
 
@@ -60,7 +62,7 @@ void main() {
   });
 
   test('asks for the code when opened without it', () async {
-    final page = await _get(form.address);
+    final page = await getPage(form.address);
 
     expect(page.status, HttpStatus.ok);
     expect(page.body, contains(french.phoneCodeTitle));
@@ -70,7 +72,7 @@ void main() {
   });
 
   test('says when the code typed is wrong', () async {
-    final page = await _get(form.address.replace(query: 'code=0000'));
+    final page = await getPage(form.address.replace(query: 'code=0000'));
 
     expect(page.body, contains(french.phoneCodeWrong));
     expect(events, isEmpty);
@@ -81,17 +83,17 @@ void main() {
     final wrong = first == '0000' ? '0001' : '0000';
 
     for (var i = 0; i < PhoneForm.wrongCodesAllowed; i++) {
-      await _get(form.address.replace(query: 'code=$wrong'));
+      await getPage(form.address.replace(query: 'code=$wrong'));
     }
 
     expect(form.code, isNot(first));
     expect(events, [isA<PhoneCodeChanged>()]);
     expect((events.single as PhoneCodeChanged).code, form.code);
-    expect((await _get(form.link)).body, contains(french.phoneTitle));
+    expect((await getPage(form.link)).body, contains(french.phoneTitle));
   });
 
   test('receives credentials, without the spaces around them', () async {
-    final status = await _post(form, {
+    final status = await sendToForm(form, {
       'code': form.code,
       'kind': 'credentials',
       'server': ' http://tv.example.net:8080 ',
@@ -110,13 +112,13 @@ void main() {
   });
 
   test('receives a playlist link, with or without its TV guide', () async {
-    await _post(form, {
+    await sendToForm(form, {
       'code': form.code,
       'kind': 'link',
       'playlist': 'http://tv.example.net/get.php',
       'guide': 'http://tv.example.net/xmltv.php',
     });
-    await _post(form, {
+    await sendToForm(form, {
       'code': form.code,
       'kind': 'link',
       'playlist': 'http://tv.example.net/get.php',
@@ -149,15 +151,19 @@ void main() {
       {'code': form.code, 'kind': 'link', 'playlist': ''},
       {'code': form.code, 'kind': 'other'},
     ]) {
-      expect(await _post(form, sent), HttpStatus.badRequest, reason: '$sent');
+      expect(
+        await sendToForm(form, sent),
+        HttpStatus.badRequest,
+        reason: '$sent',
+      );
     }
-    expect(await _postBytes(form, utf8.encode('{not json')), 400);
-    expect(await _postBytes(form, [0xC3, 0x28]), 400);
+    expect(await sendBytesToForm(form, utf8.encode('{not json')), 400);
+    expect(await sendBytesToForm(form, [0xC3, 0x28]), 400);
     expect(events, isEmpty);
   });
 
   test('refuses what comes without the code of the TV', () async {
-    final status = await _post(form, {
+    final status = await sendToForm(form, {
       'code': 'nope',
       'kind': 'link',
       'playlist': 'http://tv.example.net/get.php',
@@ -172,7 +178,7 @@ void main() {
     // phone sees the answer, or the cut, depending on the timing.
     int? status;
     try {
-      status = await _postBytes(form, List.filled(17 * 1024, 32));
+      status = await sendBytesToForm(form, List.filled(17 * 1024, 32));
     } on IOException {
       status = null;
     }
@@ -182,15 +188,15 @@ void main() {
   });
 
   test('refuses what is sent to another name than its address', () async {
-    final page = await _get(form.link, host: 'tv.example.net');
+    final page = await getPage(form.link, host: 'tv.example.net');
 
     expect(page.status, HttpStatus.forbidden);
     expect(events, isEmpty);
   });
 
   test('answers nothing else', () async {
-    expect((await _get(form.address.replace(path: '/other'))).status, 404);
-    expect((await _get(form.address.replace(path: '/send'))).status, 404);
+    expect((await getPage(form.address.replace(path: '/other'))).status, 404);
+    expect((await getPage(form.address.replace(path: '/send'))).status, 404);
   });
 
   test(
@@ -199,7 +205,7 @@ void main() {
       await form.close();
       form = await open(text: english, tvName: '<b>Den</b>');
 
-      final page = (await _get(form.link)).body;
+      final page = (await getPage(form.link)).body;
 
       expect(page, contains('<html lang="en">'));
       expect(page, contains(english.phoneSend));
@@ -212,7 +218,7 @@ void main() {
     await form.close();
     form = await open(tvName: null);
 
-    final page = (await _get(form.link)).body;
+    final page = (await getPage(form.link)).body;
 
     expect(page, contains(french.phoneNextOnTheTv));
     expect(page, isNot(contains('Pour la TV')));
@@ -241,7 +247,7 @@ void main() {
     final address = form.address;
     await form.close();
 
-    await expectLater(_get(address), throwsA(isA<SocketException>()));
+    await expectLater(getPage(address), throwsA(isA<SocketException>()));
   });
 
   group('the address of the TV', () {
@@ -275,39 +281,4 @@ void main() {
       expect(PhoneForm.pickLocalAddress([at('127.0.0.1'), at('::1')]), isNull);
     });
   });
-}
-
-typedef _Answer = ({int status, String body, HttpHeaders headers});
-
-Future<_Answer> _get(Uri uri, {String? host}) async {
-  final client = HttpClient();
-  try {
-    final request = await client.getUrl(uri);
-    if (host != null) request.headers.host = host;
-    final response = await request.close();
-    return (
-      status: response.statusCode,
-      body: await utf8.decodeStream(response),
-      headers: response.headers,
-    );
-  } finally {
-    client.close(force: true);
-  }
-}
-
-Future<int> _post(PhoneForm form, Object? sent) =>
-    _postBytes(form, utf8.encode(jsonEncode(sent)));
-
-Future<int> _postBytes(PhoneForm form, List<int> body) async {
-  final client = HttpClient();
-  try {
-    final request = await client.postUrl(form.address.replace(path: '/send'))
-      ..headers.contentType = ContentType.json
-      ..add(body);
-    final response = await request.close();
-    await response.drain<void>();
-    return response.statusCode;
-  } finally {
-    client.close(force: true);
-  }
 }

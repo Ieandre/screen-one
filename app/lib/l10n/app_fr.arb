@@ -35,5 +35,16 @@
   "phoneCode": "Code",
   "phoneCodeWrong": "Ce code ne correspond pas. Vérifiez celui de la TV.",
   "phoneContinue": "Continuer",
-  "phoneTvLost": "La TV ne répond plus. Vérifiez qu’elle affiche toujours le code."
+  "phoneTvLost": "La TV ne répond plus. Vérifiez qu’elle affiche toujours le code.",
+  "addTitle": "Ajoutez votre abonnement",
+  "addLead": "Scannez ce code avec votre téléphone.",
+  "addQrCode": "QR code du formulaire",
+  "addWaiting": "En attente du téléphone",
+  "addConnected": "Téléphone connecté",
+  "addReceived": "Reçu",
+  "addOpen": "Ou ouvrez",
+  "addTypeCode": "puis tapez le code",
+  "addReceivedTitle": "Reçu par la TV",
+  "addPrivacy": "Vos identifiants passent par votre Wi-Fi, jamais par un serveur.",
+  "addNoNetwork": "Reliez la TV à votre Wi-Fi pour ajouter l’abonnement avec votre téléphone."
 }

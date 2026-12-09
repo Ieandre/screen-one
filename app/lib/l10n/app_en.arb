@@ -155,5 +155,49 @@
   "phoneTvLost": "The TV no longer answers. Check that it still shows the code.",
   "@phoneTvLost": {
     "description": "Phone page: message when the TV did not receive what was sent."
+  },
+  "addTitle": "Add your subscription",
+  "@addTitle": {
+    "description": "Title of the screen that shows the QR code for the phone."
+  },
+  "addLead": "Scan this code with your phone.",
+  "@addLead": {
+    "description": "Under the title of the QR code screen."
+  },
+  "addQrCode": "QR code of the form",
+  "@addQrCode": {
+    "description": "What a screen reader says of the QR code."
+  },
+  "addWaiting": "Waiting for the phone",
+  "@addWaiting": {
+    "description": "QR code screen: no phone has opened the form yet."
+  },
+  "addConnected": "Phone connected",
+  "@addConnected": {
+    "description": "QR code screen: a phone opened the form."
+  },
+  "addReceived": "Received",
+  "@addReceived": {
+    "description": "QR code screen: the phone sent the subscription."
+  },
+  "addOpen": "Or open",
+  "@addOpen": {
+    "description": "QR code screen, before the address a phone without a camera opens."
+  },
+  "addTypeCode": "then type the code",
+  "@addTypeCode": {
+    "description": "QR code screen, before the code of the TV."
+  },
+  "addReceivedTitle": "Received by the TV",
+  "@addReceivedTitle": {
+    "description": "QR code screen: title of the column of what the phone sent."
+  },
+  "addPrivacy": "Your credentials go through your Wi-Fi, never through a server.",
+  "@addPrivacy": {
+    "description": "QR code screen, by a padlock."
+  },
+  "addNoNetwork": "Connect the TV to your Wi-Fi to add the subscription with your phone.",
+  "@addNoNetwork": {
+    "description": "QR code screen, when the TV is on no home network."
   }
 }
