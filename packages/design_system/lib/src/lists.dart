@@ -346,6 +346,7 @@ class SidePanel extends StatelessWidget {
                     child: Glass(
                       borderRadius: BorderRadius.zero,
                       tint: ScreenOneColors.panel,
+                      veil: ScreenOneColors.scrim,
                       child: Padding(
                         padding: const EdgeInsets.only(top: _top),
                         child: Column(

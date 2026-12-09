@@ -26,6 +26,7 @@ class Glass extends StatelessWidget {
     required this.borderRadius,
     this.tint = ScreenOneColors.glass,
     this.overVideo = false,
+    this.veil,
     this.child,
     super.key,
   });
@@ -38,6 +39,11 @@ class Glass extends StatelessWidget {
 
   /// Laid over the video: a tint, never a blur.
   final bool overVideo;
+
+  /// What lies over the whole screen, between the background and the glass:
+  /// the scrim under a side panel. The frost holds the background only; the
+  /// veil darkens it as it darkens the screen.
+  final Color? veil;
 
   /// What lies on the glass.
   final Widget? child;
@@ -55,10 +61,11 @@ class Glass extends StatelessWidget {
             : Color.alphaBlend(tint, ScreenOneColors.glassOpaque),
       );
     }
+    final veil = this.veil;
     return _FrostedGlass(
       frost: frost,
       borderRadius: borderRadius,
-      child: _tinted(tint),
+      child: _tinted(veil == null ? tint : Color.alphaBlend(tint, veil)),
     );
   }
 
@@ -73,8 +80,10 @@ class Glass extends StatelessWidget {
 /// quarter of its size, which the blur leaves unseen.
 ///
 /// The frost holds the background only: what lies between it and the glass
-/// (rows, text) stays out of it. Glass moved by a repaint boundary that does
-/// not repaint it (a scrolled list) would show the frost of its old place.
+/// (rows, text) stays out of it, but for a veil over the whole screen, which
+/// the glass is given ([Glass.veil]). Glass moved by a repaint boundary
+/// that does not repaint it (a scrolled list) would show the frost of its old
+/// place.
 class GlassBackdrop extends StatefulWidget {
   /// [child], over [background].
   const new({required this.background, required this.child, super.key});

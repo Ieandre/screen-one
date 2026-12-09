@@ -100,6 +100,48 @@ void main() {
     );
   });
 
+  testWidgets('darkens the frost with the veil under it', (tester) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: GlassBackdrop(
+            background: const ColoredBox(color: Color(0xFF808080)),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: ColoredBox(color: ScreenOneColors.scrim),
+                ),
+                Positioned(
+                  left: 100,
+                  top: 100,
+                  width: 80,
+                  height: 80,
+                  child: Glass(
+                    borderRadius: radius,
+                    tint: const Color(0x00000000),
+                    veil: ScreenOneColors.scrim,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final veiled = Color.alphaBlend(
+      ScreenOneColors.scrim,
+      const Color(0xFF808080),
+    );
+    // As dark as the screen around it.
+    expect(await pixelAt(tester, key, const Offset(140, 140)), near(veiled));
+    expect(await pixelAt(tester, key, const Offset(40, 40)), near(veiled));
+  });
+
   testWidgets('prepares the frost again when the background changes', (
     tester,
   ) async {
