@@ -41,6 +41,11 @@ Future<ScreenOneDatabase> localDatabase(Ref ref) async {
 Future<CatalogRepository> catalogRepository(Ref ref) async =>
     CatalogStore(await ref.watch(localDatabaseProvider.future));
 
+/// The live channels of the sources, once sorted.
+@Riverpod(keepAlive: true)
+Future<ChannelRepository> channelRepository(Ref ref) async =>
+    ChannelStore(await ref.watch(localDatabaseProvider.future));
+
 /// The pictures shown, logos and posters, kept in the cache folder of the
 /// app: the system may empty it when the device lacks room.
 @Riverpod(keepAlive: true)

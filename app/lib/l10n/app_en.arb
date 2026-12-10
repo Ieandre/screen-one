@@ -552,5 +552,383 @@
   "importContinues": "The import goes on in the background",
   "@importContinues": {
     "description": "Import screen: said when Back is pressed; the screen stays."
+  },
+  "lastStepTitle": "Last step",
+  "@lastStepTitle": {
+    "description": "Before the first sorting: its title."
+  },
+  "lastStepLead": "Your countries and your channels.",
+  "@lastStepLead": {
+    "description": "Before the first sorting: what comes."
+  },
+  "lastStepContinue": "Continue",
+  "@lastStepContinue": {
+    "description": "Before the first sorting: the button that goes on."
+  },
+  "sortedTitle": "Your list is sorted",
+  "@sortedTitle": {
+    "description": "First sorting, first step: its title."
+  },
+  "sortedLead": "Nothing is deleted: the original list remains available.",
+  "@sortedLead": {
+    "description": "First sorting, first step: under the title."
+  },
+  "sortedChannels": "{count, plural, =1{channel, instead of {entries} entries} other{channels, instead of {entries} entries}}",
+  "@sortedChannels": {
+    "description": "First sorting: under the number of channels.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "entries": {
+        "type": "String",
+        "example": "28 942"
+      }
+    }
+  },
+  "sortedGenres": "{count, plural, =1{genre, instead of {categories} categories} other{genres, instead of {categories} categories}}",
+  "@sortedGenres": {
+    "description": "First sorting: under the number of genres.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "categories": {
+        "type": "String",
+        "example": "449"
+      }
+    }
+  },
+  "sortedCountries": "{count, plural, =1{country or region, yours first} other{countries and regions, yours first}}",
+  "@sortedCountries": {
+    "description": "First sorting: under the number of countries.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ledgerSeparators": "{count, plural, =1{separator or decorative title removed} other{separators and decorative titles removed}}",
+  "@ledgerSeparators": {
+    "description": "First sorting: after the number of entries left out.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ledgerVersions": "{count, plural, =1{duplicate gathered in versions: 4K, FHD, HD, SD, HEVC, backup} other{duplicates gathered in versions: 4K, FHD, HD, SD, HEVC, backup}}",
+  "@ledgerVersions": {
+    "description": "First sorting: after the number of entries gathered in versions.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ledgerEvents": "{count, plural, =1{event channel recognized, {matches}} other{event channels recognized, {matches}}}",
+  "@ledgerEvents": {
+    "description": "First sorting: after the number of event channels; matches is ledgerMatches.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "matches": {
+        "type": "String",
+        "example": "394 matchs annoncés ce soir"
+      }
+    }
+  },
+  "ledgerMatches": "{count, plural, =0{no match announced tonight} =1{one match announced tonight} other{{number} matches announced tonight}}",
+  "@ledgerMatches": {
+    "description": "First sorting: the matches announced until tomorrow morning.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String",
+        "example": "394"
+      }
+    }
+  },
+  "ledgerGenres": "of channels sorted by genre, the rest in “Others”",
+  "@ledgerGenres": {
+    "description": "First sorting: after the share of channels with a genre."
+  },
+  "ledgerAdult": "{count, plural, =1{adult channel hidden, visible with the parental code} other{adult channels hidden, visible with the parental code}}",
+  "@ledgerAdult": {
+    "description": "First sorting: after the number of adult channels.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "beforeAfter": "Before, after",
+  "@beforeAfter": {
+    "description": "First sorting: title of the examples."
+  },
+  "exampleVersions": "Versions",
+  "@exampleVersions": {
+    "description": "First sorting: tab of the example of versions."
+  },
+  "exampleBackups": "Backups",
+  "@exampleBackups": {
+    "description": "First sorting: tab of the example of backups."
+  },
+  "exampleMatches": "Matches",
+  "@exampleMatches": {
+    "description": "First sorting: tab of the example of matches."
+  },
+  "exampleDecorations": "Decorations",
+  "@exampleDecorations": {
+    "description": "First sorting: tab of the example of decorations."
+  },
+  "exampleVersionsTitle": "{count, plural, =1{One channel, one entry} other{One channel, {count} entries}}",
+  "@exampleVersionsTitle": {
+    "description": "First sorting: title of the example of versions.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exampleBackupsTitle": "Backups recognized",
+  "@exampleBackupsTitle": {
+    "description": "First sorting: title of the example of backups."
+  },
+  "exampleMatchesTitle": "The match read in the name",
+  "@exampleMatchesTitle": {
+    "description": "First sorting: title of the example of matches."
+  },
+  "exampleDecorationsTitle": "Decorations removed",
+  "@exampleDecorationsTitle": {
+    "description": "First sorting: title of the example of decorations."
+  },
+  "exampleBefore": "In the provider’s list",
+  "@exampleBefore": {
+    "description": "First sorting: above the entries of the provider."
+  },
+  "exampleAfter": "In Screen One",
+  "@exampleAfter": {
+    "description": "First sorting: above the channels they became."
+  },
+  "exampleDropped": "removed",
+  "@exampleDropped": {
+    "description": "First sorting: after an entry left out."
+  },
+  "exampleEvent": "{competition} · {match} · {time}",
+  "@exampleEvent": {
+    "description": "First sorting: the match a channel announces.",
+    "placeholders": {
+      "competition": {
+        "type": "String",
+        "example": "Ligue 1"
+      },
+      "match": {
+        "type": "String",
+        "example": "Lens – Lille"
+      },
+      "time": {
+        "type": "String",
+        "example": "21:00"
+      }
+    }
+  },
+  "exampleEventNoCompetition": "{match} · {time}",
+  "@exampleEventNoCompetition": {
+    "description": "First sorting: the match a channel announces, without competition.",
+    "placeholders": {
+      "match": {
+        "type": "String",
+        "example": "Lens – Lille"
+      },
+      "time": {
+        "type": "String",
+        "example": "21:00"
+      }
+    }
+  },
+  "channelNumber": "No. {number}",
+  "@channelNumber": {
+    "description": "The number of a channel in My channels.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sortingSettings": "Sorting settings",
+  "@sortingSettings": {
+    "description": "First sorting: the button for the settings of the sorting."
+  },
+  "sortingSettingsLater": "Sorting settings: Settings › Channels",
+  "@sortingSettingsLater": {
+    "description": "First sorting: where the settings of the sorting are."
+  },
+  "sortingResumeLater": "The setup resumes in Settings › Channels",
+  "@sortingResumeLater": {
+    "description": "First sorting: Back on its first step."
+  },
+  "sortedContinue": "Continue",
+  "@sortedContinue": {
+    "description": "First sorting: the button that goes to the next step."
+  },
+  "qualityUhd": "4K",
+  "@qualityUhd": {
+    "description": "Quality of a version of a channel."
+  },
+  "qualityFullHd": "FHD",
+  "@qualityFullHd": {
+    "description": "Quality of a version of a channel."
+  },
+  "qualityHd": "HD",
+  "@qualityHd": {
+    "description": "Quality of a version of a channel."
+  },
+  "qualityHevc": "HEVC",
+  "@qualityHevc": {
+    "description": "Quality of a version of a channel."
+  },
+  "qualitySd": "SD",
+  "@qualitySd": {
+    "description": "Quality of a version of a channel."
+  },
+  "qualityUnknown": "Standard",
+  "@qualityUnknown": {
+    "description": "Quality of a version of a channel, not said."
+  },
+  "qualityBackup": "Backup",
+  "@qualityBackup": {
+    "description": "A backup version of a channel."
+  },
+  "genreGeneral": "General",
+  "@genreGeneral": {
+    "description": "Genre of channels."
+  },
+  "genreNews": "News",
+  "@genreNews": {
+    "description": "Genre of channels."
+  },
+  "genreSports": "Sports",
+  "@genreSports": {
+    "description": "Genre of channels."
+  },
+  "genreMovies": "Movies",
+  "@genreMovies": {
+    "description": "Genre of channels."
+  },
+  "genreSeries": "Series",
+  "@genreSeries": {
+    "description": "Genre of channels."
+  },
+  "genreKids": "Kids",
+  "@genreKids": {
+    "description": "Genre of channels."
+  },
+  "genreDocumentaries": "Documentaries",
+  "@genreDocumentaries": {
+    "description": "Genre of channels."
+  },
+  "genreMusic": "Music",
+  "@genreMusic": {
+    "description": "Genre of channels."
+  },
+  "genreEntertainment": "Entertainment",
+  "@genreEntertainment": {
+    "description": "Genre of channels."
+  },
+  "genreRegional": "Regions",
+  "@genreRegional": {
+    "description": "Genre of channels."
+  },
+  "genreEvents": "Events",
+  "@genreEvents": {
+    "description": "Genre of channels."
+  },
+  "genreNonStop": "24/7",
+  "@genreNonStop": {
+    "description": "Genre of channels that show one show without end."
+  },
+  "genreOther": "Others",
+  "@genreOther": {
+    "description": "Genre of channels."
+  },
+  "genreAdult": "Adults",
+  "@genreAdult": {
+    "description": "Genre of channels."
+  },
+  "subgroupFootball": "Football",
+  "@subgroupFootball": {
+    "description": "Subgroup of channels."
+  },
+  "subgroupLatinSports": "Latin sports",
+  "@subgroupLatinSports": {
+    "description": "Subgroup of channels."
+  },
+  "subgroupAsianSports": "Asian sports",
+  "@subgroupAsianSports": {
+    "description": "Subgroup of channels."
+  },
+  "subgroupMultisport": "Multisport",
+  "@subgroupMultisport": {
+    "description": "Subgroup of channels."
+  },
+  "subgroupOlympics": "Olympic Games",
+  "@subgroupOlympics": {
+    "description": "Subgroup of channels."
+  },
+  "subgroupFormula1AndMotoGp": "F1 and MotoGP",
+  "@subgroupFormula1AndMotoGp": {
+    "description": "Subgroup of channels."
+  },
+  "subgroupChristmas": "Christmas",
+  "@subgroupChristmas": {
+    "description": "Subgroup of channels."
+  },
+  "subgroupReligious": "Religious",
+  "@subgroupReligious": {
+    "description": "Subgroup of channels."
+  },
+  "subgroupOverseas": "Overseas",
+  "@subgroupOverseas": {
+    "description": "Subgroup of channels: the French overseas territories."
+  },
+  "subgroupLocal": "Local",
+  "@subgroupLocal": {
+    "description": "Subgroup of channels."
+  },
+  "subgroupSeries": "Series",
+  "@subgroupSeries": {
+    "description": "Subgroup of channels."
+  },
+  "genrePath": "{genre} › {subgroup}",
+  "@genrePath": {
+    "description": "Where a channel is: its genre, then its subgroup.",
+    "placeholders": {
+      "genre": {
+        "type": "String",
+        "example": "Sport"
+      },
+      "subgroup": {
+        "type": "String",
+        "example": "Canal+ Sport"
+      }
+    }
+  },
+  "exampleEventNoTime": "{competition} · {match}",
+  "@exampleEventNoTime": {
+    "description": "First sorting: the match a channel announces, without time.",
+    "placeholders": {
+      "competition": {
+        "type": "String",
+        "example": "Ligue 1"
+      },
+      "match": {
+        "type": "String",
+        "example": "Lens – Lille"
+      }
+    }
   }
 }

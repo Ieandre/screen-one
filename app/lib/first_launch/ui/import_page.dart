@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
-import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -42,8 +42,9 @@ class _ImportPageState extends ConsumerState<ImportPage> {
     });
   }
 
-  // The profiles come next, then the first sorting: Home until then.
-  void _goOn() => context.go(MenuPage.home.path);
+  // The profiles come next, then the first sorting: the first sorting
+  // until then.
+  void _goOn() => context.go(lastStepPath);
 
   @override
   Widget build(BuildContext context) {
