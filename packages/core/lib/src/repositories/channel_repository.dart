@@ -53,4 +53,16 @@ abstract interface class ChannelRepository {
     required DateTime from,
     required DateTime to,
   });
+
+  /// The channels of [source] with a number on French digital terrestrial
+  /// television, by that number.
+  Future<List<SortedChannel>> tntChannels(SourceId source);
+
+  /// The channels of [source] in [country] named as in [names], in the
+  /// order of [names]; a name the source lacks is left out.
+  Future<List<SortedChannel>> channelsNamed(
+    SourceId source, {
+    required String country,
+    required List<String> names,
+  });
 }

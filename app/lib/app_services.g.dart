@@ -331,6 +331,53 @@ final class CountryChoiceRepositoryProvider
 String _$countryChoiceRepositoryHash() =>
     r'c00f31220ad19473a99c3990d9e10fc1c7327aa3';
 
+/// « Mes chaînes » of each source.
+
+@ProviderFor(myChannelsRepository)
+final myChannelsRepositoryProvider = MyChannelsRepositoryProvider._();
+
+/// « Mes chaînes » of each source.
+
+final class MyChannelsRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<MyChannelsRepository>,
+          MyChannelsRepository,
+          FutureOr<MyChannelsRepository>
+        >
+    with
+        $FutureModifier<MyChannelsRepository>,
+        $FutureProvider<MyChannelsRepository> {
+  /// « Mes chaînes » of each source.
+  MyChannelsRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'myChannelsRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$myChannelsRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<MyChannelsRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<MyChannelsRepository> create(Ref ref) {
+    return myChannelsRepository(ref);
+  }
+}
+
+String _$myChannelsRepositoryHash() =>
+    r'b49cc397fee8661216aa0526fafe7cdec6a6bbfb';
+
 /// The pictures shown, logos and posters, kept in the cache folder of the
 /// app: the system may empty it when the device lacks room.
 

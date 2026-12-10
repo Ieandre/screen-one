@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/pictures/data/picture_cache.dart';
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_sorting/screen_one_sorting.dart';
 
 /// TF1, as the sorting makes it out of three entries.
 const tf1 = SortedChannel(
@@ -31,6 +32,21 @@ final SortedChannel uefa = SortedChannel(
     start: DateTime(2026, 12, 10, 21),
   ),
 );
+
+/// A French channel named [name], with one version.
+SortedChannel frenchChannel(String name, {int? tnt}) => SortedChannel(
+  name: name,
+  country: 'FR',
+  genre: ChannelGenre.general,
+  tntNumber: tnt,
+  versions: const [ChannelVersion(streamId: 1, quality: ChannelQuality.hd)],
+);
+
+/// The channels of the TNT that a list has: all but Novo19, n° 19.
+List<SortedChannel> tntWithout19() => [
+  for (final channel in frenchTnt)
+    if (channel.tnt != 19) frenchChannel(channel.name, tnt: channel.tnt),
+];
 
 /// Examples of a sorting: versions, then matches.
 final List<SortingExample> examples = [
@@ -61,6 +77,7 @@ final class SortedSource implements ChannelRepository {
     this.countryCounts = const {},
     this.sortingExamples = const [],
     this.matches = 0,
+    this.sortedChannels = const [],
   });
 
   /// What the last sorting found, if there was one.
@@ -78,6 +95,9 @@ final class SortedSource implements ChannelRepository {
   /// The matches that [countMatches] finds.
   final int matches;
 
+  /// The channels, as sorted.
+  final List<SortedChannel> sortedChannels;
+
   /// The times [countMatches] was asked about.
   final List<(DateTime, DateTime)> matchWindows = [];
 
@@ -90,6 +110,24 @@ final class SortedSource implements ChannelRepository {
 
   @override
   Future<Map<String, int>> countries(SourceId source) async => countryCounts;
+
+  @override
+  Future<List<SortedChannel>> tntChannels(SourceId source) async => [
+    for (final channel in sortedChannels)
+      if (channel.tntNumber != null) channel,
+  ]..sort((a, b) => a.tntNumber!.compareTo(b.tntNumber!));
+
+  @override
+  Future<List<SortedChannel>> channelsNamed(
+    SourceId source, {
+    required String country,
+    required List<String> names,
+  }) async => [
+    for (final name in names)
+      ?sortedChannels
+          .where((c) => c.country == country && c.name == name)
+          .firstOrNull,
+  ];
 
   @override
   Future<Map<ChannelGenre, int>> genres(SourceId source) async => genreCounts;

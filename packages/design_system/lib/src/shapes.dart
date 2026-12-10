@@ -142,6 +142,9 @@ abstract final class ScreenOneMotion {
 
   /// Between two lines of what the sorting cleaned, as they appear.
   static const ledgerStep = Duration(milliseconds: 380);
+
+  /// A place of « Mes chaînes » dims, or lights up again.
+  static const channelTileFade = Duration(milliseconds: 260);
 }
 
 /// How much the selection steps forward: ×1.05 to ×1.10 on the board.
@@ -166,6 +169,9 @@ abstract final class ScreenOneScale {
 
   /// An avatar, selected.
   static const avatar = 1.06;
+
+  /// A place of « Mes chaînes », selected.
+  static const channelTile = 1.08;
 }
 
 /// Shadows of the component board, converted from their CSS values.
@@ -238,6 +244,11 @@ abstract final class ScreenOneShadows {
   /// Under another country, selected.
   static final List<BoxShadow> countryChipSelected = [
     css(const Color(0x8C000000), y: 18, blur: 40),
+  ];
+
+  /// Under a place of « Mes chaînes », selected, beyond its white ring.
+  static final List<BoxShadow> channelTileSelected = [
+    css(const Color(0x8C000000), y: 20, blur: 44),
   ];
 
   /// On the left of a side panel.

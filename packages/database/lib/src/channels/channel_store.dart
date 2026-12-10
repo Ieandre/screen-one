@@ -181,6 +181,56 @@ final class ChannelStore implements ChannelRepository {
   }
 
   @override
+  Future<List<SortedChannel>> tntChannels(SourceId source) async {
+    final key = await _database.sourceKey(source);
+    if (key == null) return const [];
+    final rows =
+        await (_database.select(_channels)
+              ..where(
+                (c) =>
+                    c.source.equals(key) &
+                    c.tntNumber.isNotNull() &
+                    c.caribbeanFeed.equals(false),
+              )
+              ..orderBy([
+                (c) => OrderingTerm.asc(c.tntNumber),
+                (c) => OrderingTerm.asc(c.position),
+              ]))
+            .get();
+    final numbered = <int, SortedChannel>{};
+    for (final row in rows) {
+      numbered.putIfAbsent(row.tntNumber!, () => _channel(row));
+    }
+    return [...numbered.values];
+  }
+
+  @override
+  Future<List<SortedChannel>> channelsNamed(
+    SourceId source, {
+    required String country,
+    required List<String> names,
+  }) async {
+    final key = await _database.sourceKey(source);
+    if (key == null || names.isEmpty) return const [];
+    final rows =
+        await (_database.select(_channels)
+              ..where(
+                (c) =>
+                    c.source.equals(key) &
+                    c.country.equals(country) &
+                    c.name.isIn(names) &
+                    c.caribbeanFeed.equals(false),
+              )
+              ..orderBy([(c) => OrderingTerm.asc(c.position)]))
+            .get();
+    final named = <String, SortedChannel>{};
+    for (final row in rows) {
+      named.putIfAbsent(row.name, () => _channel(row));
+    }
+    return [for (final name in names) ?named[name]];
+  }
+
+  @override
   Future<Map<String, int>> countries(SourceId source) async {
     final key = await _database.sourceKey(source);
     if (key == null) return const {};

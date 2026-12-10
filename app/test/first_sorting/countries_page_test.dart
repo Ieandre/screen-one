@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_sorting/ui/countries_page.dart';
+import 'package:screen_one/first_sorting/ui/my_channels_page.dart';
 import 'package:screen_one/first_sorting/ui/sorted_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/empty_page.dart';
@@ -153,7 +154,7 @@ void main() {
     expect(choices.kept[aSubscription.id], {'FR', 'INT', 'BE'});
     expect(choices.times, [now]);
     expect(find.byType(CountriesPage), findsNothing);
-    expect(find.byType(EmptyPage), findsOneWidget);
+    expect(find.byType(MyChannelsPage), findsOneWidget);
   });
 
   testWidgets('ticks what was chosen before', (tester) async {

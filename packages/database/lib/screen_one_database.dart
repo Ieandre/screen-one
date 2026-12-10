@@ -9,4 +9,5 @@ export 'src/database.dart';
 export 'src/engine.dart' show UnsupportedEngineException, minimumSqliteVersion;
 export 'src/guide/guide_import.dart';
 export 'src/guide/guide_store.dart';
+export 'src/my_channels/my_channels_store.dart';
 export 'src/pictures/picture_index.dart';

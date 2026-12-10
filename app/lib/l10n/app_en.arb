@@ -1021,5 +1021,116 @@
         "example": "FR"
       }
     }
+  },
+  "myChannelsTitle": "My channels, numbered as on TV",
+  "@myChannelsTitle": {
+    "description": "My channels step of the first sorting: its title."
+  },
+  "myChannelsLead": "TNT channels keep their numbers. Your additions follow, from 26.",
+  "@myChannelsLead": {
+    "description": "My channels step: under the title. TNT is French digital terrestrial television."
+  },
+  "myChannelsTnt": "TNT · {found} of {total}",
+  "@myChannelsTnt": {
+    "description": "My channels step: above the TNT channels, how many the list has.",
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "myChannelsSuggestions": "The most watched in your list",
+  "@myChannelsSuggestions": {
+    "description": "My channels step: above the channels suggested."
+  },
+  "myChannelsMissing": "missing",
+  "@myChannelsMissing": {
+    "description": "My channels step: on a TNT channel that the list lacks."
+  },
+  "myChannelsCount": "{count, plural, =0{My channels: no channel} =1{My channels: one channel} other{My channels: {number} channels}}",
+  "@myChannelsCount": {
+    "description": "My channels step: after the buttons, how many channels My channels holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String",
+        "example": "26"
+      }
+    }
+  },
+  "myChannelsCountAdded": "{added, plural, =1{{count}, one of them added} other{{count}, {added} of them added}}",
+  "@myChannelsCountAdded": {
+    "description": "My channels step: myChannelsCount, with the channels added.",
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "count": {
+        "type": "String",
+        "example": "Mes chaînes : 26 chaînes"
+      }
+    }
+  },
+  "myChannelsRemoved": "Removed · {name}",
+  "@myChannelsRemoved": {
+    "description": "My channels step: a channel taken out.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "TF1"
+      }
+    }
+  },
+  "myChannelsRestored": "Back · No. {number} · {name}",
+  "@myChannelsRestored": {
+    "description": "My channels step: a TNT channel put back.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String",
+        "example": "TF1"
+      }
+    }
+  },
+  "myChannelsAdded": "Added · No. {number} · {name}",
+  "@myChannelsAdded": {
+    "description": "My channels step: a channel added.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String",
+        "example": "Canal+"
+      }
+    }
+  },
+  "myChannelsAbsent": "{name} is not in your list: No. {number} stays free",
+  "@myChannelsAbsent": {
+    "description": "My channels step: a TNT channel that the list lacks.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Novo19"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "myChannelsDone": "Finish",
+  "@myChannelsDone": {
+    "description": "My channels step: the button that ends the first sorting."
+  },
+  "myChannelsBack": "Back",
+  "@myChannelsBack": {
+    "description": "My channels step: the button that goes back to the countries."
   }
 }

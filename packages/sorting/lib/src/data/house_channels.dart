@@ -407,3 +407,28 @@ const houseChannels = <HouseChannel>[
   HouseChannel('QC', ChannelGenre.kids, 'Télétoon'),
   HouseChannel('QC', ChannelGenre.kids, 'Yoopa'),
 ];
+
+/// The channels of French digital terrestrial television (TNT), by their
+/// number, 1 to 25: « Mes chaînes » begins with them.
+final List<HouseChannel> frenchTnt = [
+  for (final channel in houseChannels)
+    if (channel.country == 'FR' && channel.tnt != null) channel,
+]..sort((a, b) => a.tnt!.compareTo(b.tnt!));
+
+/// French pay channels among the most watched, suggested for « Mes
+/// chaînes » after the TNT, in this order: the screens show those that
+/// the provider has, nine at most.
+const myChannelsSuggestions = [
+  'Canal+',
+  'beIN SPORTS 1',
+  'Ciné+ Premier',
+  'TCM Cinéma',
+  'Série Club',
+  'Planète+',
+  'Paris Première',
+  'RMC Sport 1',
+  'Eurosport 1',
+  'Canal+ Sport',
+  'OCS Max',
+  'Eurosport 2',
+];

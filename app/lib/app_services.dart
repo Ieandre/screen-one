@@ -51,6 +51,11 @@ Future<ChannelRepository> channelRepository(Ref ref) async =>
 Future<CountryChoiceRepository> countryChoiceRepository(Ref ref) async =>
     CountryChoiceStore(await ref.watch(localDatabaseProvider.future));
 
+/// « Mes chaînes » of each source.
+@Riverpod(keepAlive: true)
+Future<MyChannelsRepository> myChannelsRepository(Ref ref) async =>
+    MyChannelsStore(await ref.watch(localDatabaseProvider.future));
+
 /// The pictures shown, logos and posters, kept in the cache folder of the
 /// app: the system may empty it when the device lacks room.
 @Riverpod(keepAlive: true)

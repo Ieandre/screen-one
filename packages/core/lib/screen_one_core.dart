@@ -16,6 +16,7 @@ export 'src/repositories/catalog_repository.dart';
 export 'src/repositories/channel_repository.dart';
 export 'src/repositories/country_choice_repository.dart';
 export 'src/repositories/guide_repository.dart';
+export 'src/repositories/my_channels_repository.dart';
 export 'src/repositories/subscription_vault.dart';
 export 'src/sources/account.dart';
 export 'src/sources/playlist_source.dart';

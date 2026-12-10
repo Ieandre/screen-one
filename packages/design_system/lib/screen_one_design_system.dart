@@ -27,6 +27,7 @@ export 'src/licenses.dart';
 export 'src/lists.dart';
 export 'src/menu_layout.dart';
 export 'src/messages.dart';
+export 'src/my_channels.dart';
 export 'src/pairing.dart';
 export 'src/phone_page.dart';
 export 'src/pictures.dart' show ChannelLogo, EpisodeThumbnail, Poster;

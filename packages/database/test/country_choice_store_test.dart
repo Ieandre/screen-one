@@ -87,6 +87,7 @@ void main() {
     // A database of the version before: without the countries shown.
     final before = ScreenOneDatabase.openHere(file);
     await before.customStatement('DROP TABLE shown_countries');
+    await before.customStatement('DROP TABLE my_channels');
     await before.customStatement('PRAGMA user_version = 5');
     await before.close();
 

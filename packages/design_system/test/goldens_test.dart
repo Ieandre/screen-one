@@ -1112,6 +1112,65 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'my channels',
+    fileName: 'my_channels',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'places',
+          child: const Row(
+            spacing: 19,
+            children: [
+              ChannelTile(
+                'TF1',
+                number: '1',
+                state: ChannelTileState.numbered,
+                logo: _logo,
+                onPressed: _none,
+              ),
+              SelectedPreview(
+                selected: true,
+                child: ChannelTile(
+                  'LCI',
+                  number: '15',
+                  state: ChannelTileState.numbered,
+                  onPressed: _none,
+                ),
+              ),
+              ChannelTile(
+                'TF1 Séries Films',
+                number: '20',
+                state: ChannelTileState.removed,
+                onPressed: _none,
+              ),
+              ChannelTile(
+                'Novo19',
+                number: '19',
+                state: ChannelTileState.missing,
+                missingLabel: 'absente',
+                onPressed: _none,
+              ),
+              ChannelTile(
+                'Série Club',
+                number: '+',
+                state: ChannelTileState.suggested,
+                onPressed: _none,
+              ),
+              ChannelTile(
+                'Canal+',
+                number: '26',
+                state: ChannelTileState.numbered,
+                onPressed: _none,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

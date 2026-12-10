@@ -68,8 +68,7 @@ class _CountriesPageState extends ConsumerState<CountriesPage> {
     if (mounted) context.go(path);
   }
 
-  // « Mes chaînes » comes next: Home until then.
-  void _goOn() => unawaited(_leave(MenuPage.home.path));
+  void _goOn() => unawaited(_leave(myChannelsPath));
 
   void _back() => unawaited(_leave(sortedPath));
 

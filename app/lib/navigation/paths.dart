@@ -34,6 +34,9 @@ const sortedPath = '/first-sorting';
 /// The first sorting: the countries to show.
 const countriesPath = '/first-sorting/countries';
 
+/// The first sorting: « Mes chaînes ».
+const myChannelsPath = '/first-sorting/channels';
+
 /// The parameter of [checkPath] that says where the entry comes from.
 const checkFrom = 'from';
 

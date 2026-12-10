@@ -179,6 +179,22 @@ void main() {
       expect(tf1.caribbeanFeed, isFalse);
     });
 
+    test('is named by its country and clean name, from one import to the '
+        'next', () {
+      final tf1 = channel(const [
+        ChannelVersion(streamId: 1, quality: ChannelQuality.hd),
+      ]);
+
+      expect(tf1.key, 'FR/TF1');
+      // Other streams: the same channel.
+      expect(
+        channel(const [ChannelVersion(streamId: 9, quality: ChannelQuality.sd)])
+            .key,
+        tf1.key,
+      );
+      expect(tf1.copyWith(caribbeanFeed: true).key, 'FR/TF1/caribbean');
+    });
+
     test('a subgroup is a brand or a named group', () {
       expect(
         const ChannelSubgroup.brand('Ciné+'),

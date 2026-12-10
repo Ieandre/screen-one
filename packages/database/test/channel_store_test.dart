@@ -196,6 +196,7 @@ void main() {
         'ALTER TABLE channel_sortings DROP COLUMN examples',
       );
       await before.customStatement('DROP TABLE shown_countries');
+      await before.customStatement('DROP TABLE my_channels');
       await before.customStatement('PRAGMA user_version = 4');
       await before.close();
 
@@ -213,6 +214,74 @@ void main() {
       );
 
       expect(await upgraded.examples(_source), examples);
+    });
+  });
+
+  group('finds', () {
+    /// France 2 on the TNT, its feed for the West Indies, and TF1 twice.
+    final numbered = [
+      ..._channels,
+      const SortedChannel(
+        name: 'France 2',
+        country: 'FR',
+        genre: ChannelGenre.general,
+        versions: [ChannelVersion(streamId: 61, quality: ChannelQuality.hd)],
+        tntNumber: 2,
+      ),
+      const SortedChannel(
+        name: 'France 2',
+        country: 'FR',
+        genre: ChannelGenre.general,
+        versions: [ChannelVersion(streamId: 62, quality: ChannelQuality.hd)],
+        tntNumber: 2,
+        caribbeanFeed: true,
+      ),
+      const SortedChannel(
+        name: 'TF1 bis',
+        country: 'FR',
+        genre: ChannelGenre.general,
+        versions: [ChannelVersion(streamId: 71, quality: ChannelQuality.hd)],
+        tntNumber: 1,
+      ),
+    ];
+
+    test('the channels of the TNT, by number, once each', () async {
+      await store.replace(_source, numbered, figures: _figures, at: _sortedAt);
+
+      final tnt = await store.tntChannels(_source);
+
+      expect(
+        [for (final c in tnt) (c.tntNumber, c.name)],
+        [(1, 'TF1'), (2, 'France 2')],
+      );
+      expect(tnt.last.caribbeanFeed, isFalse);
+      expect(await store.tntChannels(const SourceId('unknown')), isEmpty);
+    });
+
+    test('channels by name, in the order asked', () async {
+      await store.replace(_source, numbered, figures: _figures, at: _sortedAt);
+
+      final named = await store.channelsNamed(
+        _source,
+        country: 'FR',
+        names: ['beIN SPORTS 1', 'Absent', 'France 2', 'Ligue 1 1'],
+      );
+
+      expect([for (final c in named) c.name], ['beIN SPORTS 1', 'France 2']);
+      // Not the feed for the West Indies.
+      expect(named.last.tntNumber, 2);
+      expect(
+        await store.channelsNamed(_source, country: 'FR', names: []),
+        isEmpty,
+      );
+      expect(
+        await store.channelsNamed(
+          const SourceId('unknown'),
+          country: 'FR',
+          names: ['TF1'],
+        ),
+        isEmpty,
+      );
     });
   });
 
@@ -256,6 +325,7 @@ void main() {
     await before.customStatement('DROP TABLE channel_sortings');
     await before.customStatement('DROP TABLE picture_files');
     await before.customStatement('DROP TABLE shown_countries');
+    await before.customStatement('DROP TABLE my_channels');
     await before.customStatement('PRAGMA user_version = 2');
     await before.close();
 

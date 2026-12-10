@@ -397,3 +397,26 @@ class ShownCountries extends Table {
   @override
   Set<Column<Object>> get primaryKey => {sourceId, country};
 }
+
+/// « Mes chaînes », for each source: the number of each channel.
+///
+/// Personal data: it is kept under the identifier of the source, which
+/// outlives its catalog, and each channel keeps when it was last numbered
+/// or removed (DECISIONS.md, point 7).
+@DataClassName('MyChannelRow')
+class MyChannels extends Table {
+  /// The identifier of the source.
+  TextColumn get sourceId => text()();
+
+  /// The key of the channel: its country and its clean name.
+  TextColumn get channel => text()();
+
+  /// Its number; null once removed, to keep when.
+  IntColumn get number => integer().nullable()();
+
+  /// When it was last numbered or removed, in seconds since 1970, UTC.
+  IntColumn get modifiedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sourceId, channel};
+}
