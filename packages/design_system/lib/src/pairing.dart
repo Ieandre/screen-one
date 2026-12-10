@@ -608,6 +608,30 @@ abstract final class ScreenOneFirstLaunchText {
     leadingDistribution: TextLeadingDistribution.even,
   );
 
+  /// A part of the catalog, on a line of the import: « Chaînes ».
+  static const importLine = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 26,
+    height: 32 / 26,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Where a part of the catalog stands, on the right of its line:
+  /// « En cours ».
+  static const importStatus = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 19,
+    height: 24 / 19,
+    color: ScreenOneColors.text,
+    fontFeatures: [FontFeature.tabularFigures()],
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
   /// What a line of « Vérification » checks.
   static const checkTitle = TextStyle(
     package: _package,
