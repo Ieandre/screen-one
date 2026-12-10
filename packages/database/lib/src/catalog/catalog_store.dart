@@ -137,6 +137,16 @@ final class CatalogStore implements CatalogRepository {
   }
 
   @override
+  Future<Map<CatalogKind, DateTime>> importedAt(SourceId source) async {
+    final key = await _database.sourceKey(source);
+    if (key == null) return {};
+    final rows = await (_database.select(
+      _database.catalogImports,
+    )..where((i) => i.source.equals(key))).get();
+    return {for (final row in rows) row.kind: fromSeconds(row.importedAt)!};
+  }
+
+  @override
   Future<List<CatalogEntry>> search(
     SourceId source,
     String text, {

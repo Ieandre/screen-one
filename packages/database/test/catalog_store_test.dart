@@ -35,6 +35,31 @@ void main() {
     });
   });
 
+  group('imports', () {
+    test('say when each part was imported, even empty', () async {
+      final later = now.add(const Duration(hours: 1));
+      final refresh = await beginImport(database, time: later);
+      await refresh.addSeries(const Stream.empty());
+      await refresh.commit();
+
+      expect(await store.importedAt(source), {
+        CatalogKind.live: now,
+        CatalogKind.movie: now,
+        CatalogKind.series: later,
+      });
+    });
+
+    test('miss the parts never imported', () async {
+      const other = SourceId('other');
+      final first = await beginImport(database, of: other);
+      await first.addLiveChannels(Stream.fromIterable(channels));
+      await first.commit();
+
+      expect(await store.importedAt(other), {CatalogKind.live: now});
+      expect(await store.importedAt(unknown), isEmpty);
+    });
+  });
+
   group('live channels', () {
     test("come in the provider's order, page by page", () async {
       expect(await store.liveChannels(source), channels);

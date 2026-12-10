@@ -44,6 +44,10 @@ abstract interface class CatalogRepository {
   /// catalog still holds it.
   Future<CatalogEntry?> entry(SourceId source, CatalogKind kind, int id);
 
+  /// When each part of the catalog of [source] was last imported, even
+  /// empty. A part never imported is missing.
+  Future<Map<CatalogKind, DateTime>> importedAt(SourceId source);
+
   /// The entries of [kind] whose name holds every word of [text], as typed:
   /// accents and case are ignored, and the last word may be incomplete. The
   /// best matches come first.
