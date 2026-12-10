@@ -136,6 +136,12 @@ abstract final class ScreenOneMotion {
 
   /// A sweep of the light under the part of the catalog being imported.
   static const importSweep = Duration(milliseconds: 1600);
+
+  /// A line of what the sorting cleaned, as it fades in.
+  static const ledgerLine = Duration(milliseconds: 600);
+
+  /// Between two lines of what the sorting cleaned, as they appear.
+  static const ledgerStep = Duration(milliseconds: 380);
 }
 
 /// How much the selection steps forward: ×1.05 to ×1.10 on the board.

@@ -954,6 +954,92 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'the first sorting',
+    fileName: 'sorting',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'figures and ledger',
+          child: const SizedBox(
+            width: 800,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 60,
+              children: [
+                FigureRow([
+                  (
+                    value: '23 823',
+                    label: 'chaînes, au lieu de 28 942 entrées',
+                  ),
+                  (value: '13', label: 'genres, au lieu de 449 catégories'),
+                  (
+                    value: '113',
+                    label: 'pays et régions, les vôtres en premier',
+                  ),
+                ]),
+                Ledger([
+                  LedgerLine('808', 'séparateurs et titres décoratifs retirés'),
+                  LedgerLine(
+                    '4 138',
+                    'doublons regroupés en versions : 4K, FHD, HD, SD, HEVC, '
+                        'secours',
+                  ),
+                  LedgerLine('89 %', 'des chaînes classées par genre'),
+                  // Not shown yet: it fades in.
+                  LedgerLine('173', 'chaînes pour adultes', shown: false),
+                ]),
+              ],
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'before, after',
+          child: const BeforeAfter(
+            heading: 'Avant, après',
+            tabs: [
+              ExampleTab('Versions', shown: true, onPressed: _none),
+              SelectedPreview(
+                selected: true,
+                child: ExampleTab('Secours', shown: false, onPressed: _none),
+              ),
+              ExampleTab('Matchs', shown: false, onPressed: _none),
+              ExampleTab('Décorations', shown: false, onPressed: _none),
+            ],
+            title: 'Une chaîne, six entrées',
+            beforeLabel: 'Dans la liste du fournisseur',
+            before: [
+              RawEntryLine('EU | FRANCE GENERALE', 'FR| TF1 UHD'),
+              RawEntryLine('EU | FRANCE GENERALE', 'FR| TF1 FHD'),
+              RawEntryLine(
+                'EU | FRANCE GENERALE',
+                '✦●✦| GENERAL FHD |✦●✦',
+                dropped: true,
+                droppedLabel: 'retiré',
+              ),
+            ],
+            afterLabel: 'Dans Screen One',
+            after: [
+              CleanChannelLine(
+                'TF1',
+                path: 'Généralistes',
+                logo: _logo,
+                number: 'n° 1',
+                versions: '4K  ·  FHD  ·  HD  ·  HEVC  ·  SD',
+              ),
+              CleanChannelLine(
+                'UEFA 01',
+                path: 'Événements › UEFA',
+                event: 'UEFA · Lens – Lille · 21:00',
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

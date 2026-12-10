@@ -1,0 +1,140 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:screen_one/app_services.dart';
+import 'package:screen_one/pictures/data/picture_cache.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+
+/// TF1, as the sorting makes it out of three entries.
+const tf1 = SortedChannel(
+  name: 'TF1',
+  country: 'FR',
+  genre: ChannelGenre.general,
+  tntNumber: 1,
+  versions: [
+    ChannelVersion(streamId: 1, quality: ChannelQuality.fullHd),
+    ChannelVersion(streamId: 3, quality: ChannelQuality.hd),
+    ChannelVersion(streamId: 4, quality: ChannelQuality.hd, backup: true),
+  ],
+);
+
+/// A channel of events, that announces a match.
+final SortedChannel uefa = SortedChannel(
+  name: 'UEFA 01',
+  country: 'INT',
+  genre: ChannelGenre.events,
+  subgroup: const ChannelSubgroup.named(SubgroupName.football),
+  versions: const [ChannelVersion(streamId: 9, quality: ChannelQuality.hd)],
+  event: ChannelEvent(
+    title: 'Lens – Lille',
+    competition: 'Ligue 1',
+    start: DateTime(2026, 12, 10, 21),
+  ),
+);
+
+/// Examples of a sorting: versions, then matches.
+final List<SortingExample> examples = [
+  const SortingExample(
+    kind: SortingExampleKind.versions,
+    entries: [
+      (category: 'EU | FRANCE GENERALE', name: 'FR| TF1 FHD', dropped: false),
+      (category: 'EU | FRANCE GENERALE', name: 'FR| TF1 HD', dropped: false),
+      (category: 'EU | FRANCE GENERALE', name: '✦ GENERAL ✦', dropped: true),
+    ],
+    channels: [tf1],
+  ),
+  SortingExample(
+    kind: SortingExampleKind.matches,
+    entries: const [
+      (category: 'EU | UEFA', name: 'UEFA 01 | Lens – Lille', dropped: false),
+    ],
+    channels: [uefa],
+  ),
+];
+
+/// The channels of a source, as a sorting left them.
+final class SortedSource implements ChannelRepository {
+  /// Channels with the [figures] of their last sorting, or not sorted yet.
+  new({
+    this.figures,
+    this.genreCounts = const {},
+    this.countryCounts = const {},
+    this.sortingExamples = const [],
+    this.matches = 0,
+  });
+
+  /// What the last sorting found, if there was one.
+  final SortingFigures? figures;
+
+  /// The channels of each genre.
+  final Map<ChannelGenre, int> genreCounts;
+
+  /// The channels of each country.
+  final Map<String, int> countryCounts;
+
+  /// The examples of the last sorting.
+  final List<SortingExample> sortingExamples;
+
+  /// The matches that [countMatches] finds.
+  final int matches;
+
+  /// The times [countMatches] was asked about.
+  final List<(DateTime, DateTime)> matchWindows = [];
+
+  @override
+  Future<List<SortedChannel>> channels(
+    SourceId source, {
+    int offset = 0,
+    int limit = 100,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<Map<String, int>> countries(SourceId source) async => countryCounts;
+
+  @override
+  Future<Map<ChannelGenre, int>> genres(SourceId source) async => genreCounts;
+
+  @override
+  Future<({DateTime sortedAt, SortingFigures figures})?> lastSorting(
+    SourceId source,
+  ) async => switch (figures) {
+    null => null,
+    final figures => (sortedAt: DateTime.utc(2026, 12, 10), figures: figures),
+  };
+
+  @override
+  Future<List<SortingExample>> examples(SourceId source) async =>
+      sortingExamples;
+
+  @override
+  Future<int> countMatches(
+    SourceId source, {
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    matchWindows.add((from, to));
+    return matches;
+  }
+}
+
+/// A sorting of 12 entries in 3 categories: 2 left out, 3 gathered, and
+/// 7 channels, one of them for adults.
+SortedSource aSorting({int matches = 394}) => SortedSource(
+  figures: (entries: 12, categories: 3, separators: 1, junk: 1, typos: 0),
+  genreCounts: {
+    ChannelGenre.general: 3,
+    ChannelGenre.events: 2,
+    ChannelGenre.other: 1,
+    ChannelGenre.adult: 1,
+  },
+  countryCounts: {'FR': 4, 'INT': 2},
+  sortingExamples: examples,
+  matches: matches,
+);
+
+/// The channels of [source] in place of the database, with no picture
+/// arriving: logos show their channel's name.
+List<Override> sorted(ChannelRepository source) => [
+  channelRepositoryProvider.overrideWith((ref) => source),
+  pictureCacheProvider.overrideWith((ref) => Completer<PictureCache>().future),
+];

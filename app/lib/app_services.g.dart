@@ -238,6 +238,52 @@ final class CatalogRepositoryProvider
 
 String _$catalogRepositoryHash() => r'531b72d8aaf768f99796acaf4e2c0dea192b94ae';
 
+/// The live channels of the sources, once sorted.
+
+@ProviderFor(channelRepository)
+final channelRepositoryProvider = ChannelRepositoryProvider._();
+
+/// The live channels of the sources, once sorted.
+
+final class ChannelRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ChannelRepository>,
+          ChannelRepository,
+          FutureOr<ChannelRepository>
+        >
+    with
+        $FutureModifier<ChannelRepository>,
+        $FutureProvider<ChannelRepository> {
+  /// The live channels of the sources, once sorted.
+  ChannelRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'channelRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$channelRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<ChannelRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ChannelRepository> create(Ref ref) {
+    return channelRepository(ref);
+  }
+}
+
+String _$channelRepositoryHash() => r'2f9bf25f4bf2bd188a6e28b3bc2403eaa96a3172';
+
 /// The pictures shown, logos and posters, kept in the cache folder of the
 /// app: the system may empty it when the device lacks room.
 

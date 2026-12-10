@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/first_launch/ui/import_page.dart';
 import 'package:screen_one/first_launch/ui/welcome_page.dart';
+import 'package:screen_one/first_sorting/ui/last_step_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/paths.dart';
@@ -146,7 +147,8 @@ void main() {
       await tester.tap(find.text(button.label(text)));
       await settle(tester);
 
-      expect(find.byType(EmptyPage), findsOneWidget);
+      // « Dernière étape », before the first sorting.
+      expect(find.byType(LastStepPage), findsOneWidget);
       expect(importer.runs, hasLength(1));
     });
   }
