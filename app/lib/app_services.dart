@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:screen_one/pictures/data/picture_cache.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 
@@ -39,3 +40,17 @@ Future<ScreenOneDatabase> localDatabase(Ref ref) async {
 @Riverpod(keepAlive: true)
 Future<CatalogRepository> catalogRepository(Ref ref) async =>
     CatalogStore(await ref.watch(localDatabaseProvider.future));
+
+/// The pictures shown, logos and posters, kept in the cache folder of the
+/// app: the system may empty it when the device lacks room.
+@Riverpod(keepAlive: true)
+Future<PictureCache> pictureCache(Ref ref) async {
+  final folder = await getApplicationCacheDirectory();
+  final cache = PictureCache(
+    folder: Directory('${folder.path}${Platform.pathSeparator}pictures'),
+    index: PictureIndex(await ref.watch(localDatabaseProvider.future)),
+    clock: ref.watch(clockProvider),
+  );
+  ref.onDispose(cache.close);
+  return cache;
+}
