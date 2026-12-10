@@ -205,3 +205,25 @@ List<Override> sorted(
   ),
   pictureCacheProvider.overrideWith((ref) => Completer<PictureCache>().future),
 ];
+
+/// « Mes chaînes », kept in memory.
+final class MemoryMyChannels implements MyChannelsRepository {
+  /// The numbers of each source, by its identifier.
+  final Map<SourceId, Map<String, int>> kept = {};
+
+  /// When each list was kept.
+  final List<DateTime> times = [];
+
+  @override
+  Future<Map<String, int>?> numbers(SourceId source) async => kept[source];
+
+  @override
+  Future<void> keep(
+    SourceId source,
+    Map<String, int> numbers, {
+    required DateTime at,
+  }) async {
+    kept[source] = {...numbers};
+    times.add(at);
+  }
+}

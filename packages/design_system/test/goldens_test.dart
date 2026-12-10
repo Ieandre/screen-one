@@ -1171,6 +1171,46 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'good show',
+    fileName: 'good_show',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'tips',
+          child: const IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                GoodShowTip(
+                  '↑ ↓',
+                  title: 'Zapper',
+                  text: '← pour la chaîne précédente.',
+                  first: true,
+                ),
+                GoodShowTip(
+                  '1 2 3',
+                  title: 'Aller à un numéro',
+                  text: '13 pour BFMTV, 21 pour L’Équipe.',
+                ),
+                GoodShowTip(
+                  'Recherche',
+                  title: 'Tout le reste',
+                  text: 'Quelques lettres suffisent.',
+                ),
+              ],
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'title',
+          child: const Text('Bonne séance', style: ScreenOneGoodShowText.title),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

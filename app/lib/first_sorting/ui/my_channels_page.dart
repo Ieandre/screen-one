@@ -74,8 +74,7 @@ class _MyChannelsPageState extends ConsumerState<MyChannelsPage> {
     if (mounted) context.go(path);
   }
 
-  // « Bonne séance » comes next: Home until then.
-  void _finish() => unawaited(_leave(MenuPage.home.path));
+  void _finish() => unawaited(_leave(goodShowPath));
 
   void _back() => unawaited(_leave(countriesPath));
 

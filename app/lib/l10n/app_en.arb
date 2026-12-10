@@ -1132,5 +1132,86 @@
   "myChannelsBack": "Back",
   "@myChannelsBack": {
     "description": "My channels step: the button that goes back to the countries."
+  },
+  "goodShowTitle": "Enjoy the show",
+  "@goodShowTitle": {
+    "description": "Good show screen, at the end of the first sorting: its title."
+  },
+  "goodShowZapKeys": "↑ ↓",
+  "@goodShowZapKeys": {
+    "description": "Good show screen: the keys of the tip on changing channels."
+  },
+  "goodShowZapTitle": "Change channels",
+  "@goodShowZapTitle": {
+    "description": "Good show screen: the title of the tip on changing channels."
+  },
+  "goodShowZapText": "← for the previous channel.",
+  "@goodShowZapText": {
+    "description": "Good show screen: the line of the tip on changing channels."
+  },
+  "goodShowNumberKeys": "1 2 3",
+  "@goodShowNumberKeys": {
+    "description": "Good show screen: the keys of the tip on typing a channel number."
+  },
+  "goodShowNumberTitle": "Go to a number",
+  "@goodShowNumberTitle": {
+    "description": "Good show screen: the title of the tip on typing a channel number."
+  },
+  "goodShowNumberTwo": "{first} for {firstName}, {second} for {secondName}.",
+  "@goodShowNumberTwo": {
+    "description": "Good show screen: two channels of My channels, as examples of numbers to type.",
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "firstName": {
+        "type": "String",
+        "example": "BFMTV"
+      },
+      "second": {
+        "type": "int"
+      },
+      "secondName": {
+        "type": "String",
+        "example": "L’Équipe"
+      }
+    }
+  },
+  "goodShowNumberOne": "{first} for {firstName}.",
+  "@goodShowNumberOne": {
+    "description": "Good show screen: the one channel of My channels, as an example of a number to type.",
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "firstName": {
+        "type": "String",
+        "example": "BFMTV"
+      }
+    }
+  },
+  "goodShowNumberNone": "As in My channels.",
+  "@goodShowNumberNone": {
+    "description": "Good show screen: the line of the tip on numbers, when My channels holds no TNT channel."
+  },
+  "goodShowSearchKeys": "Search",
+  "@goodShowSearchKeys": {
+    "description": "Good show screen: the key of the tip on searching."
+  },
+  "goodShowSearchTitle": "Everything else",
+  "@goodShowSearchTitle": {
+    "description": "Good show screen: the title of the tip on searching."
+  },
+  "goodShowSearchText": "A few letters will do.",
+  "@goodShowSearchText": {
+    "description": "Good show screen: the line of the tip on searching."
+  },
+  "goodShowGuide": "Open the TV guide",
+  "@goodShowGuide": {
+    "description": "Good show screen: the button that opens the TV guide."
+  },
+  "goodShowReview": "Review the steps",
+  "@goodShowReview": {
+    "description": "Good show screen: the button that goes back to the first step of the sorting."
   }
 }

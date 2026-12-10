@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_sorting/ui/countries_page.dart';
+import 'package:screen_one/first_sorting/ui/good_show_page.dart';
 import 'package:screen_one/first_sorting/ui/my_channels_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/empty_page.dart';
@@ -14,28 +15,6 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import '../support/kept.dart';
 import '../support/sorting.dart';
-
-/// « Mes chaînes », kept in memory.
-final class MemoryMyChannels implements MyChannelsRepository {
-  /// The numbers of each source, by its identifier.
-  final Map<SourceId, Map<String, int>> kept = {};
-
-  /// When each list was kept.
-  final List<DateTime> times = [];
-
-  @override
-  Future<Map<String, int>?> numbers(SourceId source) async => kept[source];
-
-  @override
-  Future<void> keep(
-    SourceId source,
-    Map<String, int> numbers, {
-    required DateTime at,
-  }) async {
-    kept[source] = {...numbers};
-    times.add(at);
-  }
-}
 
 void main() {
   // The language of the tests: English.
@@ -175,7 +154,7 @@ void main() {
     expect(kept.containsKey('FR/M6'), isFalse);
     expect(kept['FR/TF1'], 1);
     expect(mine.times, [now]);
-    expect(find.byType(EmptyPage), findsOneWidget);
+    expect(find.byType(GoodShowPage), findsOneWidget);
   });
 
   testWidgets('goes back to the countries, « Mes chaînes » kept', (
