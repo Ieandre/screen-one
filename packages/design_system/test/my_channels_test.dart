@@ -64,6 +64,18 @@ void main() {
       expect(find.text('TF1'), findsOneWidget);
     });
 
+    test('gives every logo the same area, within its place', () {
+      Size rounded(Size size) =>
+          Size(size.width.roundToDouble(), size.height.roundToDouble());
+
+      // TF1, wide: as on the board.
+      expect(rounded(ChannelTile.logoSize(314 / 114)), const Size(102, 37));
+      // Very wide: as wide as the place allows.
+      expect(rounded(ChannelTile.logoSize(380 / 50)), const Size(140, 18));
+      // Square: as high as the place allows.
+      expect(ChannelTile.logoSize(1), const Size(52, 52));
+    });
+
     testWidgets('dims a channel taken out, its number struck out', (
       tester,
     ) async {

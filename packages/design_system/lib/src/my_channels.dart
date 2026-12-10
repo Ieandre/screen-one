@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/countries.dart';
@@ -67,6 +69,9 @@ class ChannelTile extends StatelessWidget {
   static const _missingCorner = Offset(12, 10);
   static const _contentTop = 10.0;
   static const _logo = Size(140, 52);
+
+  /// The area of every logo, so that none looks bigger than another.
+  static const _logoArea = 3780.0;
   static const _namePadding = 10.0;
   static const _longName = 14;
   static const _ring = 3.0;
@@ -210,14 +215,28 @@ class ChannelTile extends StatelessWidget {
       builder: (context, picture, {required failed}) {
         if (failed) return nameText;
         if (picture == null) return const SizedBox.shrink();
+        final shown = logoSize(picture.image.width / picture.image.height);
         return RawImage(
           image: picture.image,
           scale: picture.scale,
-          width: _logo.width,
-          height: _logo.height,
+          width: shown.width,
+          height: shown.height,
+          fit: BoxFit.contain,
         );
       },
     );
+  }
+
+  /// The size of a logo [ratio] times as wide as it is high: the same area
+  /// for every logo, within 140 × 52.
+  static Size logoSize(double ratio) {
+    var width = math.min(math.sqrt(_logoArea * ratio), _logo.width);
+    var height = width / ratio;
+    if (height > _logo.height) {
+      height = _logo.height;
+      width = height * ratio;
+    }
+    return Size(width, height);
   }
 }
 
