@@ -102,6 +102,7 @@ void main() {
         ScreenOneIcons.search,
         ScreenOneIcons.settings,
         ScreenOneIcons.globe,
+        ScreenOneIcons.cross,
       ]) {
         final bounds = icon.path.getBounds();
         expect(bounds.isEmpty, isFalse);

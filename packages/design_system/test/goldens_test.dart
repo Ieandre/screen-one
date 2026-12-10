@@ -777,6 +777,59 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'the check',
+    fileName: 'check',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'lines',
+          // Still, for the picture: the dot breathes in the app.
+          child: const TickerMode(
+            enabled: false,
+            child: SizedBox(
+              width: 1100,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CheckLine(
+                    'Le serveur répond',
+                    state: CheckLineState.done,
+                    detail: 'tv.example.net:8080',
+                  ),
+                  CheckLine(
+                    'Identifiants refusés',
+                    state: CheckLineState.failed,
+                    detail: 'vérifiez le nom d’utilisateur et le mot de passe',
+                  ),
+                  CheckLine('Date d’expiration', state: CheckLineState.running),
+                  CheckLine('Écrans simultanés', state: CheckLineState.waiting),
+                ],
+              ),
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'a button not ready yet',
+          child: const ButtonRow(
+            children: [
+              NotReady(
+                ready: false,
+                child: PrimaryButton(
+                  label: 'Importer le catalogue',
+                  icon: null,
+                  onPressed: _none,
+                ),
+              ),
+              GlassButton(label: 'Modifier', onPressed: _none),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

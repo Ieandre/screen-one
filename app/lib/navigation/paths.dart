@@ -9,3 +9,7 @@ const welcomePath = '/welcome';
 
 /// « Ajoutez votre abonnement », where the phone sends a subscription.
 const addSubscriptionPath = '/add-subscription';
+
+/// « Vérification », where what was typed is checked with the provider. It
+/// is given the entry to check, as the `extra` of the route.
+const checkPath = '/check';

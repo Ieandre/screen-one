@@ -211,5 +211,262 @@
   "languageName": "English",
   "@languageName": {
     "description": "The name of this language, in itself: the button that changes the language of the app shows it."
+  },
+  "checkTitle": "Checking",
+  "@checkTitle": {
+    "description": "Check screen: the title while the subscription is checked."
+  },
+  "checkRecognized": "Subscription recognized",
+  "@checkRecognized": {
+    "description": "Check screen: the title once every line is checked."
+  },
+  "checkNotRecognized": "Subscription not recognized",
+  "@checkNotRecognized": {
+    "description": "Check screen: the title when a line failed; the line says why."
+  },
+  "checkImport": "Import the catalog",
+  "@checkImport": {
+    "description": "Check screen: the main button, once the subscription is recognized."
+  },
+  "checkEdit": "Edit",
+  "@checkEdit": {
+    "description": "Check screen: back to the entry of the subscription."
+  },
+  "checkRetry": "Try again",
+  "@checkRetry": {
+    "description": "Check screen: checks the subscription again, after a failure."
+  },
+  "checkWait": "One moment: the check is finishing",
+  "@checkWait": {
+    "description": "Check screen: notification when the main button is pressed before the end of the check."
+  },
+  "checkAddedScheme": "“http://” added at the start of the address",
+  "@checkAddedScheme": {
+    "description": "Check screen: notification when the address had no http://."
+  },
+  "checkFromLink": "Credentials found in the link: movies, series and TV guide included",
+  "@checkFromLink": {
+    "description": "Check screen: notification when the playlist link holds the credentials."
+  },
+  "checkNotKept": "The subscription could not be saved: try again",
+  "@checkNotKept": {
+    "description": "Check screen: notification when the encrypted storage of the device fails."
+  },
+  "checkServer": "Server",
+  "@checkServer": {
+    "description": "Check line, before it is checked: the server."
+  },
+  "checkServerDone": "The server answers",
+  "@checkServerDone": {
+    "description": "Check line: the server answered."
+  },
+  "checkServerFailed": "The server does not answer",
+  "@checkServerFailed": {
+    "description": "Check line: no answer from the server."
+  },
+  "checkServerFailedDetail": "check the address, or try again later",
+  "@checkServerFailedDetail": {
+    "description": "Check line, on the right: what to do when the server does not answer."
+  },
+  "checkServerWrong": "Not a subscription server",
+  "@checkServerWrong": {
+    "description": "Check line: the server answered something else than a subscription."
+  },
+  "checkServerWrongDetail": "check the address",
+  "@checkServerWrongDetail": {
+    "description": "Check line, on the right: what to do when the address is not a subscription server."
+  },
+  "checkCredentials": "Credentials",
+  "@checkCredentials": {
+    "description": "Check line, before it is checked: the user name and the password."
+  },
+  "checkCredentialsDone": "Credentials accepted",
+  "@checkCredentialsDone": {
+    "description": "Check line: the provider accepted the credentials."
+  },
+  "checkCredentialsFailed": "Credentials refused",
+  "@checkCredentialsFailed": {
+    "description": "Check line: the provider refused the credentials."
+  },
+  "checkCredentialsFailedDetail": "check the user name and the password",
+  "@checkCredentialsFailedDetail": {
+    "description": "Check line, on the right: what to do when the credentials are refused."
+  },
+  "checkExpiry": "Expiry date",
+  "@checkExpiry": {
+    "description": "Check line, before it is checked: the end of the subscription."
+  },
+  "checkActiveUntil": "Active until {date}",
+  "@checkActiveUntil": {
+    "description": "Check line: the end of the subscription.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd",
+        "example": "2027-03-14"
+      }
+    }
+  },
+  "checkDaysLeft": "{count, plural, =0{ends today} =1{1 day left} other{{count} days left}}",
+  "@checkDaysLeft": {
+    "description": "Check line, on the right: the days until the end of the subscription.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkNoEnd": "No end date",
+  "@checkNoEnd": {
+    "description": "Check line: the subscription has no end."
+  },
+  "checkEnded": "Ended on {date}",
+  "@checkEnded": {
+    "description": "Check line: the subscription has ended.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd",
+        "example": "2026-11-30"
+      }
+    }
+  },
+  "checkExpired": "Subscription ended",
+  "@checkExpired": {
+    "description": "Check line: the subscription has ended, on a day the provider does not give."
+  },
+  "checkExpiredDetail": "renew it with your provider",
+  "@checkExpiredDetail": {
+    "description": "Check line, on the right: what to do when the subscription has ended."
+  },
+  "checkSuspended": "Suspended by the provider",
+  "@checkSuspended": {
+    "description": "Check line: the provider suspended the subscription."
+  },
+  "checkSuspendedDetail": "contact your provider",
+  "@checkSuspendedDetail": {
+    "description": "Check line, on the right: what to do when the subscription is suspended."
+  },
+  "checkScreens": "Screens at the same time",
+  "@checkScreens": {
+    "description": "Check line, before it is checked, or when the provider does not say: how many screens may play at once."
+  },
+  "checkScreensUnknown": "not given by the provider",
+  "@checkScreensUnknown": {
+    "description": "Check line, on the right: the provider does not say how many screens may play at once."
+  },
+  "checkOneScreen": "One screen at a time",
+  "@checkOneScreen": {
+    "description": "Check line: one screen may play at once."
+  },
+  "checkOneScreenDetail": "a second device cuts off the first",
+  "@checkOneScreenDetail": {
+    "description": "Check line, on the right: what one screen at a time means."
+  },
+  "checkManyScreens": "{count} screens at a time",
+  "@checkManyScreens": {
+    "description": "Check line: how many screens may play at once, two or more.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkContent": "Content",
+  "@checkContent": {
+    "description": "Check line, before it is checked: channels, movies, series."
+  },
+  "checkContentFound": "{kinds, select, live{Channels} movies{Movies} series{Series} live_movies{Channels and movies} live_series{Channels and series} movies_series{Movies and series} live_movies_series{Channels, movies and series} other{No content for now}}",
+  "@checkContentFound": {
+    "description": "Check line: what the subscription holds.",
+    "placeholders": {
+      "kinds": {
+        "type": "String"
+      }
+    }
+  },
+  "checkGuideIncluded": "TV guide included",
+  "@checkGuideIncluded": {
+    "description": "Check line, on the right of the content: the TV guide comes with the credentials."
+  },
+  "checkContentFailedDetail": "the server stopped answering: try again",
+  "@checkContentFailedDetail": {
+    "description": "Check line, on the right: the server stopped answering while the content was read."
+  },
+  "checkLink": "Link of the list",
+  "@checkLink": {
+    "description": "Check line, before it is checked: the link of the playlist."
+  },
+  "checkLinkDone": "The link answers",
+  "@checkLinkDone": {
+    "description": "Check line: the link of the playlist answered."
+  },
+  "checkLinkFailed": "The link does not answer",
+  "@checkLinkFailed": {
+    "description": "Check line: no answer from the link of the playlist."
+  },
+  "checkLinkFailedDetail": "check the link, or try again later",
+  "@checkLinkFailedDetail": {
+    "description": "Check line, on the right: what to do when the link does not answer."
+  },
+  "checkList": "List",
+  "@checkList": {
+    "description": "Check line, before it is checked: the playlist."
+  },
+  "checkListDone": "List read",
+  "@checkListDone": {
+    "description": "Check line: the playlist was read."
+  },
+  "checkListFailed": "This link does not lead to a list of channels",
+  "@checkListFailed": {
+    "description": "Check line: the link leads to something else than a playlist."
+  },
+  "checkListFailedDetail": "check the link",
+  "@checkListFailedDetail": {
+    "description": "Check line, on the right: what to do when the link is not a playlist."
+  },
+  "checkGuide": "TV guide",
+  "@checkGuide": {
+    "description": "Check line: the TV guide of a playlist."
+  },
+  "checkGuideAdded": "link added",
+  "@checkGuideAdded": {
+    "description": "Check line, on the right: a link of TV guide was given."
+  },
+  "checkGuideMissing": "if the list has none: add it in Settings",
+  "@checkGuideMissing": {
+    "description": "Check line, on the right: no link of TV guide was given."
+  },
+  "checkLimits": "Expiry and screens at the same time",
+  "@checkLimits": {
+    "description": "Check line: what a playlist does not say."
+  },
+  "checkLimitsDetail": "not given by the link",
+  "@checkLimitsDetail": {
+    "description": "Check line, on the right: a playlist does not say its expiry nor its screens."
+  },
+  "entryMissingServer": "The server address is missing",
+  "@entryMissingServer": {
+    "description": "Entry of a subscription: the server field is empty."
+  },
+  "entryMissingUsername": "The user name is missing",
+  "@entryMissingUsername": {
+    "description": "Entry of a subscription: the user name field is empty."
+  },
+  "entryMissingPassword": "The password is missing",
+  "@entryMissingPassword": {
+    "description": "Entry of a subscription: the password field is empty."
+  },
+  "entryMissingPlaylist": "The link of the list is missing",
+  "@entryMissingPlaylist": {
+    "description": "Entry of a subscription: the playlist field is empty."
+  },
+  "entryNotAnAddress": "This address does not look like a server’s: check it",
+  "@entryNotAnAddress": {
+    "description": "Entry of a subscription: the server or the playlist is not an address."
+  },
+  "entryGuideNotAnAddress": "The link of the TV guide does not look like an address: check it",
+  "@entryGuideNotAnAddress": {
+    "description": "Entry of a subscription: the TV guide link is not an address."
   }
 }

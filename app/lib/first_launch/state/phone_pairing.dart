@@ -54,14 +54,14 @@ final class Pairing {
   final PhoneProgress progress;
 
   /// What the phone sent, once [progress] is [PhoneProgress.received].
-  final PhoneEntry? entry;
+  final SubscriptionEntry? entry;
 
   /// The same, with what changed.
   Pairing copyWith({
     Uri? link,
     String? code,
     PhoneProgress? progress,
-    PhoneEntry? entry,
+    SubscriptionEntry? entry,
   }) => Pairing(
     address: address,
     link: link ?? this.link,

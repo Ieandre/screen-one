@@ -24,29 +24,47 @@ const goBackKeys = <ShortcutActivator, Intent>{
 /// [child], a screen outside the menu, where Escape and Backspace do what
 /// the remote's Back key does: back to the screen before, or out of the
 /// app from the first one.
+///
+/// With [to], both go to that screen instead, in place of [child].
 class GoesBack extends StatelessWidget {
-  /// [child], that goes back.
-  const new({required this.child, super.key});
+  /// [child], that goes back, or [to] a screen.
+  const new({required this.child, this.to, super.key});
 
   /// The screen.
   final Widget child;
 
-  @override
-  Widget build(BuildContext context) => Shortcuts(
-    shortcuts: goBackKeys,
-    child: Actions(
-      actions: {
-        GoBackIntent: CallbackAction<GoBackIntent>(
-          onInvoke: (_) => _back(context),
-        ),
-      },
-      child: child,
-    ),
-  );
+  /// The path of the screen to go back to, when it is not the one before.
+  final String? to;
 
-  static void _back(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
+    final screen = Shortcuts(
+      shortcuts: goBackKeys,
+      child: Actions(
+        actions: {
+          GoBackIntent: CallbackAction<GoBackIntent>(
+            onInvoke: (_) => _back(context),
+          ),
+        },
+        child: child,
+      ),
+    );
+    if (to == null) return screen;
+    // The remote's Back key.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back(context);
+      },
+      child: screen,
+    );
+  }
+
+  void _back(BuildContext context) {
     final router = GoRouter.of(context);
-    if (router.canPop()) {
+    if (to case final to?) {
+      unawaited(router.pushReplacement<void>(to));
+    } else if (router.canPop()) {
       router.pop();
     } else {
       unawaited(SystemNavigator.pop());

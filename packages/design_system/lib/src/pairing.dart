@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:qr/qr.dart';
+import 'package:screen_one_design_system/src/breathing.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
@@ -120,7 +121,10 @@ class PhoneStatus extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (breathes) _Breathing(child: dot) else dot,
+          if (breathes)
+            Breathing(breath: ScreenOneMotion.breathe, child: dot)
+          else
+            dot,
           const SizedBox(width: _gap),
           // A long label goes on to the next line, rather than out.
           Flexible(
@@ -138,43 +142,6 @@ class PhoneStatus extends StatelessWidget {
 
   static const _waitingDot = Color(0x8CF5F5F7);
   static const _waitingText = Color(0xB8F5F5F7);
-}
-
-/// [child], fading in and out, slowly.
-class _Breathing extends StatefulWidget {
-  const new({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_Breathing> createState() => _BreathingState();
-}
-
-class _BreathingState extends State<_Breathing>
-    with SingleTickerProviderStateMixin {
-  late final _breath = AnimationController(
-    vsync: this,
-    duration: ScreenOneMotion.breathe ~/ 2,
-  )..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _breath.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => FadeTransition(
-    opacity: _breath.drive(
-      Tween<double>(
-        begin: 1,
-        end: _faintest,
-      ).chain(CurveTween(curve: Curves.easeInOut)),
-    ),
-    child: RepaintBoundary(child: widget.child),
-  );
-
-  static const _faintest = 0.3;
 }
 
 /// A line of « Reçu par la TV »: what the phone sent in a field, or a dash
@@ -592,6 +559,29 @@ abstract final class ScreenOneFirstLaunchText {
     fontSize: 18,
     height: 28 / 18,
     color: ScreenOneColors.textHint,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// What a line of « Vérification » checks.
+  static const checkTitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 26,
+    height: 32 / 26,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// What a line of « Vérification » found, on its right.
+  static const checkDetail = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 21,
+    height: 28 / 21,
+    color: Color(0x8CF5F5F7),
+    fontFeatures: [FontFeature.tabularFigures()],
     leadingDistribution: TextLeadingDistribution.even,
   );
 

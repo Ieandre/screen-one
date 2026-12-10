@@ -5,47 +5,12 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:screen_one/first_launch/data/phone_pages.dart';
+import 'package:screen_one/first_launch/data/subscription_entry.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 
-/// What the phone sent, as it was typed.
-///
-/// `toString` shows none of it: it holds credentials.
-sealed class PhoneEntry {
-  const new();
-}
-
-/// A server address, a user name and a password.
-final class PhoneCredentials extends PhoneEntry {
-  /// What was typed in each field.
-  const new({
-    required this.server,
-    required this.username,
-    required this.password,
-  });
-
-  /// The address of the provider's server.
-  final String server;
-
-  /// The user name of the subscription.
-  final String username;
-
-  /// Its password.
-  final String password;
-}
-
-/// The link of a playlist, and of its TV guide when one was given.
-final class PhoneLink extends PhoneEntry {
-  /// What was typed in each field.
-  const new({required this.playlist, this.guide});
-
-  /// The link of the playlist.
-  final String playlist;
-
-  /// The link of the TV guide, if any.
-  final String? guide;
-}
+export 'package:screen_one/first_launch/data/subscription_entry.dart';
 
 /// What happens on the phone side.
 sealed class PhoneFormEvent {
@@ -65,7 +30,7 @@ final class PhoneEntryReceived extends PhoneFormEvent {
   const new(this.entry);
 
   /// What was typed.
-  final PhoneEntry entry;
+  final SubscriptionEntry entry;
 }
 
 /// Too many wrong codes were typed: the code is now [code]. The TV shows it,
@@ -267,7 +232,7 @@ final class PhoneForm {
   }
 
   /// What the phone typed, or null when a required field is missing.
-  static PhoneEntry? _entry(Map<Object?, Object?> sent) {
+  static SubscriptionEntry? _entry(Map<Object?, Object?> sent) {
     String? filled(Object? value) => switch (value) {
       final String text when text.trim().isNotEmpty => text.trim(),
       _ => null,
@@ -279,7 +244,7 @@ final class PhoneForm {
         filled(sent['password']),
       )) {
         (final String server, final String username, final String password) =>
-          PhoneCredentials(
+          EnteredCredentials(
             server: server,
             username: username,
             password: password,
@@ -287,7 +252,7 @@ final class PhoneForm {
         _ => null,
       },
       'link' => switch (filled(sent['playlist'])) {
-        final String playlist => PhoneLink(
+        final String playlist => EnteredLink(
           playlist: playlist,
           guide: filled(sent['guide']),
         ),

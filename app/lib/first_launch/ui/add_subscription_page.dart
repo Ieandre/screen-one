@@ -1,23 +1,55 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:screen_one/first_launch/data/phone_form.dart';
 import 'package:screen_one/first_launch/state/phone_pairing.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// « Ajoutez votre abonnement » (`PremierLancement.dc.html`): the QR code
 /// the phone scans, the address and the code for a phone without a camera,
 /// and what the TV received.
-class AddSubscriptionPage extends ConsumerWidget {
+///
+/// Once the subscription is received, and shown for a moment, it is
+/// checked: « Vérification » takes the place of this screen.
+class AddSubscriptionPage extends ConsumerStatefulWidget {
   /// The screen, with the form open for the phone while it shows.
   const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AddSubscriptionPage> createState() =>
+      _AddSubscriptionPageState();
+}
+
+class _AddSubscriptionPageState extends ConsumerState<AddSubscriptionPage> {
+  /// Towards « Vérification », once the subscription is received.
+  Timer? _toCheck;
+
+  @override
+  void dispose() {
+    _toCheck?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    final pairing = ref.watch(
-      phonePairingProvider(Localizations.localeOf(context)),
-    );
+    final provider = phonePairingProvider(Localizations.localeOf(context));
+    ref.listen(provider, (previous, next) {
+      if (_toCheck != null) return;
+      if (next.value case Pairing(
+        progress: PhoneProgress.received,
+        :final entry?,
+      )) {
+        _toCheck = Timer(ScreenOneMotion.receivedPause, () {
+          if (mounted) context.pushReplacement(checkPath, extra: entry);
+        });
+      }
+    });
+    final pairing = ref.watch(provider);
     final open = pairing.value;
     return FirstLaunchFrame(
       logo: ScreenOneLogo.small(text.appTitle),
@@ -60,11 +92,11 @@ class AddSubscriptionPage extends ConsumerWidget {
     received: ReceivedColumn(
       title: text.addReceivedTitle,
       lines: switch (pairing.entry) {
-        PhoneLink(:final playlist, :final guide) => [
+        EnteredLink(:final playlist, :final guide) => [
           ReceivedLine(text.phonePlaylist, value: playlist),
           ReceivedLine(text.phoneGuide, value: guide),
         ],
-        PhoneCredentials(:final server, :final username, :final password) => [
+        EnteredCredentials(:final server, :final username, :final password) => [
           ReceivedLine(text.phoneServer, value: server),
           ReceivedLine(text.phoneUsername, value: username),
           ReceivedLine(text.phonePassword, value: password, secret: true),
