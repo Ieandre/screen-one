@@ -231,6 +231,57 @@ final class ChannelStore implements ChannelRepository {
   }
 
   @override
+  Future<Map<String, SortedChannel>> channelsWithKeys(
+    SourceId source,
+    Iterable<String> keys,
+  ) async {
+    final wanted = keys.toSet();
+    final key = await _database.sourceKey(source);
+    if (key == null || wanted.isEmpty) return const {};
+    // A key is the country, then the name, then `caribbean` for a feed of
+    // the West Indies: the rows are found by country and name, then kept
+    // by their whole key.
+    final countries = <String>{};
+    final names = <String>{};
+    for (final channel in wanted) {
+      final slash = channel.indexOf('/');
+      if (slash < 0) continue;
+      countries.add(channel.substring(0, slash));
+      final name = channel.substring(slash + 1);
+      names.add(name);
+      if (name.endsWith(_caribbeanSuffix)) {
+        names.add(name.substring(0, name.length - _caribbeanSuffix.length));
+      }
+    }
+    final found = <String, SortedChannel>{};
+    final nameList = names.toList();
+    for (var start = 0; start < nameList.length; start += _namesAtOnce) {
+      final rows =
+          await (_database.select(_channels)
+                ..where(
+                  (c) =>
+                      c.source.equals(key) &
+                      c.country.isIn(countries) &
+                      c.name.isIn(nameList.skip(start).take(_namesAtOnce)),
+                )
+                ..orderBy([(c) => OrderingTerm.asc(c.position)]))
+              .get();
+      for (final row in rows) {
+        final channel = _channel(row);
+        if (wanted.contains(channel.key)) {
+          found.putIfAbsent(channel.key, () => channel);
+        }
+      }
+    }
+    return found;
+  }
+
+  static const _caribbeanSuffix = '/caribbean';
+
+  /// Names asked for in one query, well under the limit of SQLite.
+  static const _namesAtOnce = 500;
+
+  @override
   Future<Map<String, int>> countries(SourceId source) async {
     final key = await _database.sourceKey(source);
     if (key == null) return const {};

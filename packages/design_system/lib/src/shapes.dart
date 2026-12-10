@@ -146,6 +146,30 @@ abstract final class ScreenOneMotion {
   /// « Bonne séance », as it fades in: the show starts.
   static const showStart = Duration(milliseconds: 1400);
 
+  /// The banner of a live channel, as it fades in or out.
+  static const liveBanner = Duration(milliseconds: 420);
+
+  /// The banner of a live channel, as it rises or sinks.
+  static const liveBannerSlide = Duration(milliseconds: 520);
+
+  /// How long the banner of a live channel stays after the last press.
+  static const liveBannerShown = Duration(seconds: 5);
+
+  /// The card of a number being typed, as it fades in or out.
+  static const numberEntry = Duration(milliseconds: 220);
+
+  /// The card of a number being typed, as it drops in.
+  static const numberEntrySlide = Duration(milliseconds: 320);
+
+  /// The dot of « En direct », from bright to faint and back.
+  static const liveDot = Duration(seconds: 2);
+
+  /// How long a number being typed waits for its next figure.
+  static const numberWait = Duration(milliseconds: 1500);
+
+  /// How long a number of three figures waits before it is gone to.
+  static const numberLastWait = Duration(milliseconds: 500);
+
   /// A place of « Mes chaînes » dims, or lights up again.
   static const channelTileFade = Duration(milliseconds: 260);
 }

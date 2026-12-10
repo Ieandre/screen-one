@@ -1213,5 +1213,203 @@
   "goodShowReview": "Review the steps",
   "@goodShowReview": {
     "description": "Good show screen: the button that goes back to the first step of the sorting."
+  },
+  "liveOnAir": "Live",
+  "@liveOnAir": {
+    "description": "Live channel banner: what the red dot says."
+  },
+  "liveTimes": "{start} – {end}",
+  "@liveTimes": {
+    "description": "Live channel banner: when the programme on air starts and ends.",
+    "placeholders": {
+      "start": {
+        "type": "String",
+        "example": "21:10"
+      },
+      "end": {
+        "type": "String",
+        "example": "22:45"
+      }
+    }
+  },
+  "liveAllDay": "Around the clock",
+  "@liveAllDay": {
+    "description": "Live channel banner: a programme that lasts all day."
+  },
+  "liveRemaining": "{duration} left",
+  "@liveRemaining": {
+    "description": "Live channel banner: what is left of the programme on air.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "42 min"
+      }
+    }
+  },
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "description": "A duration under an hour.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours} h {minutes}",
+  "@durationHours": {
+    "description": "A duration of an hour or more; minutes always have two figures.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String",
+        "example": "05"
+      }
+    }
+  },
+  "liveNoGuide": "Programme not listed",
+  "@liveNoGuide": {
+    "description": "Live channel banner: the TV guide does not have this channel."
+  },
+  "liveNoGuideLine": "No TV guide for this channel",
+  "@liveNoGuideLine": {
+    "description": "Live channel banner: under the title, when the TV guide does not have this channel."
+  },
+  "liveNoEvent": "No event on now",
+  "@liveNoEvent": {
+    "description": "Live channel banner: an event channel with no match announced."
+  },
+  "liveEventChannel": "Event channel",
+  "@liveEventChannel": {
+    "description": "Live channel banner: under the title of an event channel."
+  },
+  "liveEventSoon": "At {time} · {title}",
+  "@liveEventSoon": {
+    "description": "Live channel banner: the match an event channel announces.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "21:00"
+      },
+      "title": {
+        "type": "String",
+        "example": "Lens – Lille"
+      }
+    }
+  },
+  "liveEventNotStarted": "{competition} · not started yet",
+  "@liveEventNotStarted": {
+    "description": "Live channel banner: the competition of a match to come.",
+    "placeholders": {
+      "competition": {
+        "type": "String",
+        "example": "Ligue 1"
+      }
+    }
+  },
+  "liveNotStarted": "Not started yet",
+  "@liveNotStarted": {
+    "description": "Live channel banner: a match to come, without a competition."
+  },
+  "liveNext": "Up next",
+  "@liveNext": {
+    "description": "Live channel banner: over the programmes to come."
+  },
+  "liveNew": "New",
+  "@liveNew": {
+    "description": "Live channel banner: a badge for a first broadcast."
+  },
+  "livePosition": "Channel {position} of {count}",
+  "@livePosition": {
+    "description": "Live channel: where the channel is in the list zapped through.",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveOutside": "Not in this list · ↑ ↓ go back to it",
+  "@liveOutside": {
+    "description": "Live channel: the channel was reached by its number or by going back, outside the list zapped through."
+  },
+  "liveListMine": "My channels",
+  "@liveListMine": {
+    "description": "Live channel: the list « My channels »."
+  },
+  "liveListRecent": "Recent",
+  "@liveListRecent": {
+    "description": "Live channel: the list of the channels watched lately."
+  },
+  "liveNumber": "No. {number}",
+  "@liveNumber": {
+    "description": "Live channel banner: the number of the channel in My channels.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "liveWithCountry": "{label} · {country}",
+  "@liveWithCountry": {
+    "description": "Live channel banner: the place of a foreign channel, then its country code.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Sport"
+      },
+      "country": {
+        "type": "String",
+        "example": "BR"
+      }
+    }
+  },
+  "liveNumberCard": "My channels · No.",
+  "@liveNumberCard": {
+    "description": "Live channel: over a number being typed."
+  },
+  "liveNumberNone": "No channel at this number",
+  "@liveNumberNone": {
+    "description": "Live channel: the number being typed reaches no channel."
+  },
+  "liveNumberMissing": "No channel No. {number} in My channels",
+  "@liveNumberMissing": {
+    "description": "Live channel: notification, the number typed reaches no channel.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "liveVersionSwitched": "{from} version unavailable · switching to {to}",
+  "@liveVersionSwitched": {
+    "description": "Live channel: notification, a version did not answer and the next one plays.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "FHD"
+      },
+      "to": {
+        "type": "String",
+        "example": "HD"
+      }
+    }
+  },
+  "liveChannelDown": "{name} is not responding right now",
+  "@liveChannelDown": {
+    "description": "Live channel: notification, no version of the channel answered.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "France 2"
+      }
+    }
+  },
+  "liveConnecting": "Connecting",
+  "@liveConnecting": {
+    "description": "Live channel: what screen readers say of the ring while the stream connects."
   }
 }

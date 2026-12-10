@@ -6099,6 +6099,330 @@ class MyChannelsCompanion extends UpdateCompanion<MyChannelRow> {
   }
 }
 
+class $RecentChannelsTable extends RecentChannels
+    with TableInfo<$RecentChannelsTable, RecentChannelRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecentChannelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _channelMeta = const VerificationMeta(
+    'channel',
+  );
+  @override
+  late final GeneratedColumn<String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _listMeta = const VerificationMeta('list');
+  @override
+  late final GeneratedColumn<String> list = GeneratedColumn<String>(
+    'list',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _modifiedAtMeta = const VerificationMeta(
+    'modifiedAt',
+  );
+  @override
+  late final GeneratedColumn<int> modifiedAt = GeneratedColumn<int>(
+    'modified_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [sourceId, channel, list, modifiedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'recent_channels';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecentChannelRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('channel')) {
+      context.handle(
+        _channelMeta,
+        channel.isAcceptableOrUnknown(data['channel']!, _channelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_channelMeta);
+    }
+    if (data.containsKey('list')) {
+      context.handle(
+        _listMeta,
+        list.isAcceptableOrUnknown(data['list']!, _listMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_listMeta);
+    }
+    if (data.containsKey('modified_at')) {
+      context.handle(
+        _modifiedAtMeta,
+        modifiedAt.isAcceptableOrUnknown(data['modified_at']!, _modifiedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modifiedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sourceId, channel};
+  @override
+  RecentChannelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecentChannelRow(
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      channel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}channel'],
+      )!,
+      list: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}list'],
+      )!,
+      modifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}modified_at'],
+      )!,
+    );
+  }
+
+  @override
+  $RecentChannelsTable createAlias(String alias) {
+    return $RecentChannelsTable(attachedDatabase, alias);
+  }
+}
+
+class RecentChannelRow extends DataClass
+    implements Insertable<RecentChannelRow> {
+  /// The identifier of the source.
+  final String sourceId;
+
+  /// The key of the channel: its country and its clean name.
+  final String channel;
+
+  /// The list it was played from, as the screens name it.
+  final String list;
+
+  /// When it was last watched, in seconds since 1970, UTC: when the row
+  /// was last modified.
+  final int modifiedAt;
+  const RecentChannelRow({
+    required this.sourceId,
+    required this.channel,
+    required this.list,
+    required this.modifiedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source_id'] = Variable<String>(sourceId);
+    map['channel'] = Variable<String>(channel);
+    map['list'] = Variable<String>(list);
+    map['modified_at'] = Variable<int>(modifiedAt);
+    return map;
+  }
+
+  RecentChannelsCompanion toCompanion(bool nullToAbsent) {
+    return RecentChannelsCompanion(
+      sourceId: Value(sourceId),
+      channel: Value(channel),
+      list: Value(list),
+      modifiedAt: Value(modifiedAt),
+    );
+  }
+
+  factory RecentChannelRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecentChannelRow(
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      channel: serializer.fromJson<String>(json['channel']),
+      list: serializer.fromJson<String>(json['list']),
+      modifiedAt: serializer.fromJson<int>(json['modifiedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sourceId': serializer.toJson<String>(sourceId),
+      'channel': serializer.toJson<String>(channel),
+      'list': serializer.toJson<String>(list),
+      'modifiedAt': serializer.toJson<int>(modifiedAt),
+    };
+  }
+
+  RecentChannelRow copyWith({
+    String? sourceId,
+    String? channel,
+    String? list,
+    int? modifiedAt,
+  }) => RecentChannelRow(
+    sourceId: sourceId ?? this.sourceId,
+    channel: channel ?? this.channel,
+    list: list ?? this.list,
+    modifiedAt: modifiedAt ?? this.modifiedAt,
+  );
+  RecentChannelRow copyWithCompanion(RecentChannelsCompanion data) {
+    return RecentChannelRow(
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      list: data.list.present ? data.list.value : this.list,
+      modifiedAt: data.modifiedAt.present
+          ? data.modifiedAt.value
+          : this.modifiedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecentChannelRow(')
+          ..write('sourceId: $sourceId, ')
+          ..write('channel: $channel, ')
+          ..write('list: $list, ')
+          ..write('modifiedAt: $modifiedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(sourceId, channel, list, modifiedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecentChannelRow &&
+          other.sourceId == this.sourceId &&
+          other.channel == this.channel &&
+          other.list == this.list &&
+          other.modifiedAt == this.modifiedAt);
+}
+
+class RecentChannelsCompanion extends UpdateCompanion<RecentChannelRow> {
+  final Value<String> sourceId;
+  final Value<String> channel;
+  final Value<String> list;
+  final Value<int> modifiedAt;
+  final Value<int> rowid;
+  const RecentChannelsCompanion({
+    this.sourceId = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.list = const Value.absent(),
+    this.modifiedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecentChannelsCompanion.insert({
+    required String sourceId,
+    required String channel,
+    required String list,
+    required int modifiedAt,
+    this.rowid = const Value.absent(),
+  }) : sourceId = Value(sourceId),
+       channel = Value(channel),
+       list = Value(list),
+       modifiedAt = Value(modifiedAt);
+  static Insertable<RecentChannelRow> custom({
+    Expression<String>? sourceId,
+    Expression<String>? channel,
+    Expression<String>? list,
+    Expression<int>? modifiedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sourceId != null) 'source_id': sourceId,
+      if (channel != null) 'channel': channel,
+      if (list != null) 'list': list,
+      if (modifiedAt != null) 'modified_at': modifiedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecentChannelsCompanion copyWith({
+    Value<String>? sourceId,
+    Value<String>? channel,
+    Value<String>? list,
+    Value<int>? modifiedAt,
+    Value<int>? rowid,
+  }) {
+    return RecentChannelsCompanion(
+      sourceId: sourceId ?? this.sourceId,
+      channel: channel ?? this.channel,
+      list: list ?? this.list,
+      modifiedAt: modifiedAt ?? this.modifiedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>(channel.value);
+    }
+    if (list.present) {
+      map['list'] = Variable<String>(list.value);
+    }
+    if (modifiedAt.present) {
+      map['modified_at'] = Variable<int>(modifiedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecentChannelsCompanion(')
+          ..write('sourceId: $sourceId, ')
+          ..write('channel: $channel, ')
+          ..write('list: $list, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   _$ScreenOneDatabase(QueryExecutor e) : super(e);
   $ScreenOneDatabaseManager get managers => $ScreenOneDatabaseManager(this);
@@ -6116,6 +6440,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   late final $PictureFilesTable pictureFiles = $PictureFilesTable(this);
   late final $ShownCountriesTable shownCountries = $ShownCountriesTable(this);
   late final $MyChannelsTable myChannels = $MyChannelsTable(this);
+  late final $RecentChannelsTable recentChannels = $RecentChannelsTable(this);
   late final Index catalogItemsKey = Index(
     'catalog_items_key',
     'CREATE UNIQUE INDEX catalog_items_key ON catalog_items (source, kind, item_id)',
@@ -6153,6 +6478,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     pictureFiles,
     shownCountries,
     myChannels,
+    recentChannels,
     catalogItemsKey,
     catalogItemsCategory,
     catalogItemsAdded,
@@ -9362,6 +9688,208 @@ typedef $$MyChannelsTableProcessedTableManager =
       MyChannelRow,
       PrefetchHooks Function()
     >;
+typedef $$RecentChannelsTableCreateCompanionBuilder =
+    RecentChannelsCompanion Function({
+      required String sourceId,
+      required String channel,
+      required String list,
+      required int modifiedAt,
+      Value<int> rowid,
+    });
+typedef $$RecentChannelsTableUpdateCompanionBuilder =
+    RecentChannelsCompanion Function({
+      Value<String> sourceId,
+      Value<String> channel,
+      Value<String> list,
+      Value<int> modifiedAt,
+      Value<int> rowid,
+    });
+
+class $$RecentChannelsTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $RecentChannelsTable> {
+  $$RecentChannelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get list => $composableBuilder(
+    column: $table.list,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RecentChannelsTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $RecentChannelsTable> {
+  $$RecentChannelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get list => $composableBuilder(
+    column: $table.list,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RecentChannelsTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $RecentChannelsTable> {
+  $$RecentChannelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumn<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<String> get list =>
+      $composableBuilder(column: $table.list, builder: (column) => column);
+
+  GeneratedColumn<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$RecentChannelsTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $RecentChannelsTable,
+          RecentChannelRow,
+          $$RecentChannelsTableFilterComposer,
+          $$RecentChannelsTableOrderingComposer,
+          $$RecentChannelsTableAnnotationComposer,
+          $$RecentChannelsTableCreateCompanionBuilder,
+          $$RecentChannelsTableUpdateCompanionBuilder,
+          (
+            RecentChannelRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $RecentChannelsTable,
+              RecentChannelRow
+            >,
+          ),
+          RecentChannelRow,
+          PrefetchHooks Function()
+        > {
+  $$RecentChannelsTableTableManager(
+    _$ScreenOneDatabase db,
+    $RecentChannelsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecentChannelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecentChannelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RecentChannelsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sourceId = const Value.absent(),
+                Value<String> channel = const Value.absent(),
+                Value<String> list = const Value.absent(),
+                Value<int> modifiedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecentChannelsCompanion(
+                sourceId: sourceId,
+                channel: channel,
+                list: list,
+                modifiedAt: modifiedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sourceId,
+                required String channel,
+                required String list,
+                required int modifiedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => RecentChannelsCompanion.insert(
+                sourceId: sourceId,
+                channel: channel,
+                list: list,
+                modifiedAt: modifiedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RecentChannelsTable, RecentChannelRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $RecentChannelsTable,
+                    RecentChannelRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RecentChannelsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $RecentChannelsTable,
+      RecentChannelRow,
+      $$RecentChannelsTableFilterComposer,
+      $$RecentChannelsTableOrderingComposer,
+      $$RecentChannelsTableAnnotationComposer,
+      $$RecentChannelsTableCreateCompanionBuilder,
+      $$RecentChannelsTableUpdateCompanionBuilder,
+      (
+        RecentChannelRow,
+        BaseReferences<
+          _$ScreenOneDatabase,
+          $RecentChannelsTable,
+          RecentChannelRow
+        >,
+      ),
+      RecentChannelRow,
+      PrefetchHooks Function()
+    >;
 
 class $ScreenOneDatabaseManager {
   final _$ScreenOneDatabase _db;
@@ -9390,4 +9918,6 @@ class $ScreenOneDatabaseManager {
       $$ShownCountriesTableTableManager(_db, _db.shownCountries);
   $$MyChannelsTableTableManager get myChannels =>
       $$MyChannelsTableTableManager(_db, _db.myChannels);
+  $$RecentChannelsTableTableManager get recentChannels =>
+      $$RecentChannelsTableTableManager(_db, _db.recentChannels);
 }

@@ -27,7 +27,7 @@ final class XtreamClient {
     required XtreamSource source,
     required Redactor redactor,
     required this._clock,
-    String userAgent = 'ScreenOne',
+    String userAgent = defaultUserAgent,
     Dio? dio,
     Duration connectTimeout = const Duration(seconds: 10),
     Duration receiveTimeout = const Duration(seconds: 60),
@@ -49,6 +49,9 @@ final class XtreamClient {
       headers: {'User-Agent': source.userAgent ?? userAgent},
     );
   }
+
+  /// The User-Agent sent when the source does not require its own.
+  static const defaultUserAgent = 'ScreenOne';
 
   final XtreamSource _source;
   final Redactor _redactor;

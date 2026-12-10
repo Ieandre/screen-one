@@ -378,6 +378,146 @@ final class MyChannelsRepositoryProvider
 String _$myChannelsRepositoryHash() =>
     r'b49cc397fee8661216aa0526fafe7cdec6a6bbfb';
 
+/// « Récentes » of each source.
+
+@ProviderFor(recentChannelsRepository)
+final recentChannelsRepositoryProvider = RecentChannelsRepositoryProvider._();
+
+/// « Récentes » of each source.
+
+final class RecentChannelsRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<RecentChannelsRepository>,
+          RecentChannelsRepository,
+          FutureOr<RecentChannelsRepository>
+        >
+    with
+        $FutureModifier<RecentChannelsRepository>,
+        $FutureProvider<RecentChannelsRepository> {
+  /// « Récentes » of each source.
+  RecentChannelsRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'recentChannelsRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$recentChannelsRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<RecentChannelsRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<RecentChannelsRepository> create(Ref ref) {
+    return recentChannelsRepository(ref);
+  }
+}
+
+String _$recentChannelsRepositoryHash() =>
+    r'eb3d61fd9bbcc84133d53f55136815218ac3b2e5';
+
+/// The TV guide of each source.
+
+@ProviderFor(guideRepository)
+final guideRepositoryProvider = GuideRepositoryProvider._();
+
+/// The TV guide of each source.
+
+final class GuideRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<GuideRepository>,
+          GuideRepository,
+          FutureOr<GuideRepository>
+        >
+    with $FutureModifier<GuideRepository>, $FutureProvider<GuideRepository> {
+  /// The TV guide of each source.
+  GuideRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'guideRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$guideRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<GuideRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<GuideRepository> create(Ref ref) {
+    return guideRepository(ref);
+  }
+}
+
+String _$guideRepositoryHash() => r'f207f0f04bfb1f1fd1229ac34c1b8733e9928cbb';
+
+/// The video player: one for the whole app, as the device has one surface
+/// for the picture (DECISIONS.md, point 9).
+
+@ProviderFor(mediaPlayer)
+final mediaPlayerProvider = MediaPlayerProvider._();
+
+/// The video player: one for the whole app, as the device has one surface
+/// for the picture (DECISIONS.md, point 9).
+
+final class MediaPlayerProvider
+    extends $FunctionalProvider<MediaPlayer, MediaPlayer, MediaPlayer>
+    with $Provider<MediaPlayer> {
+  /// The video player: one for the whole app, as the device has one surface
+  /// for the picture (DECISIONS.md, point 9).
+  MediaPlayerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'mediaPlayerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$mediaPlayerHash();
+
+  @$internal
+  @override
+  $ProviderElement<MediaPlayer> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  MediaPlayer create(Ref ref) {
+    return mediaPlayer(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MediaPlayer value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MediaPlayer>(value),
+    );
+  }
+}
+
+String _$mediaPlayerHash() => r'6a5077ecc11b71c5a9399bd2d297276f11dd1467';
+
 /// The pictures shown, logos and posters, kept in the cache folder of the
 /// app: the system may empty it when the device lacks room.
 

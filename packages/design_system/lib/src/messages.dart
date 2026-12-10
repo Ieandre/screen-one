@@ -13,13 +13,21 @@ import 'package:screen_one_design_system/src/text.dart';
 /// ([ScreenOneSpace.notificationBottom]) or at the top.
 class NotificationToast extends StatelessWidget {
   /// The notification [message].
-  const new(this.message, {required this.visible, super.key});
+  const new(
+    this.message, {
+    required this.visible,
+    this.overVideo = false,
+    super.key,
+  });
 
   /// What it says.
   final String message;
 
   /// In sight.
   final bool visible;
+
+  /// Laid over the video: tinted glass, never blurred.
+  final bool overVideo;
 
   static const _rise = 14.0;
   static const _radius = 40.0;
@@ -41,6 +49,7 @@ class NotificationToast extends StatelessWidget {
         child: Glass(
           borderRadius: BorderRadius.circular(_radius),
           tint: ScreenOneColors.notification,
+          overVideo: overVideo,
           child: Padding(
             padding: _padding,
             child: Text(

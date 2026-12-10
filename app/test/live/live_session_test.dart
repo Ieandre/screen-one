@@ -1,0 +1,307 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:screen_one/app_services.dart';
+import 'package:screen_one/live/state/live_channels.dart';
+import 'package:screen_one/live/state/live_list.dart';
+import 'package:screen_one/live/state/live_session.dart';
+import 'package:screen_one/subscriptions/state/subscription_vault.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_player/screen_one_player.dart';
+
+import '../support/kept.dart';
+import '../support/live.dart';
+import '../support/sorting.dart';
+
+/// A French channel named [name], whose streams are [streams], the best
+/// first.
+SortedChannel channel(String name, List<int> streams) => SortedChannel(
+  name: name,
+  country: 'FR',
+  genre: ChannelGenre.general,
+  versions: [
+    for (final (index, stream) in streams.indexed)
+      ChannelVersion(
+        streamId: stream,
+        quality: index == 0 ? ChannelQuality.fullHd : ChannelQuality.hd,
+      ),
+  ],
+);
+
+final SourceId _source = aSubscription.id;
+final _at = DateTime.utc(2026, 12, 10, 20, 30);
+
+void main() {
+  final tf1 = channel('TF1', [11, 12, 13]);
+  final france2 = channel('France 2', [21]);
+  final m6 = channel('M6', [61, 62]);
+  final arte = channel('Arte', [71]);
+  late FakePlayer player;
+  late MemoryMyChannels mine;
+  late MemoryRecentChannels recent;
+  late ProviderContainer container;
+
+  setUp(() {
+    player = FakePlayer();
+    mine = MemoryMyChannels();
+    recent = MemoryRecentChannels();
+    mine.kept[_source] = {
+      tf1.key: 1,
+      france2.key: 2,
+      m6.key: 6,
+      // Gone from the source since.
+      'FR/Gulli': 18,
+    };
+    container = ProviderContainer(
+      overrides: [
+        subscriptionVaultProvider.overrideWithValue(
+          MemoryVault([aSubscription]),
+        ),
+        ...sorted(SortedSource(sortedChannels: [tf1, france2, m6, arte])),
+        myChannelsRepositoryProvider.overrideWith((ref) => mine),
+        recentChannelsRepositoryProvider.overrideWith((ref) => recent),
+        mediaPlayerProvider.overrideWithValue(player),
+        clockProvider.overrideWithValue(ManualClock(_at)),
+      ],
+    );
+    addTearDown(container.dispose);
+  });
+
+  Future<void> watch(LiveList list, {String? channel}) async {
+    final start = (list: list, channel: channel);
+    container.listen(liveSessionProvider(start), (_, _) {});
+    await container.read(liveSessionProvider(start).future);
+  }
+
+  LiveSession sessionOf(LiveList list, {String? channel}) => container.read(
+    liveSessionProvider((list: list, channel: channel)).notifier,
+  );
+
+  LiveTuning tuning(LiveList list, {String? channel}) => container
+      .read(liveSessionProvider((list: list, channel: channel)))
+      .requireValue!;
+
+  Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+  group('the lists', () {
+    test('« Mes chaînes » goes by number, without the channels gone', () async {
+      final channels = await container.read(
+        liveChannelsProvider(const MineList()).future,
+      );
+
+      expect(
+        [for (final c in channels) (c.channel.name, c.number)],
+        [('TF1', 1), ('France 2', 2), ('M6', 6)],
+      );
+    });
+
+    test('« Récentes » goes from the last watched', () async {
+      recent.kept[_source] = [
+        (channel: arte.key, list: 'mine', watchedAt: _at),
+        (channel: tf1.key, list: 'mine', watchedAt: _at),
+      ];
+
+      final channels = await container.read(
+        liveChannelsProvider(const RecentList()).future,
+      );
+
+      expect(
+        [for (final c in channels) (c.channel.name, c.number)],
+        [('Arte', null), ('TF1', 1)],
+      );
+    });
+
+    test('are empty without a subscription', () async {
+      container.updateOverrides([
+        subscriptionVaultProvider.overrideWithValue(MemoryVault()),
+        ...sorted(SortedSource()),
+        myChannelsRepositoryProvider.overrideWith((ref) => mine),
+        recentChannelsRepositoryProvider.overrideWith((ref) => recent),
+        mediaPlayerProvider.overrideWithValue(player),
+        clockProvider.overrideWithValue(ManualClock(_at)),
+      ]);
+
+      expect(
+        await container.read(liveChannelsProvider(const MineList()).future),
+        isEmpty,
+      );
+      expect(
+        await container.read(
+          liveSessionProvider((list: const MineList(), channel: null)).future,
+        ),
+        isNull,
+      );
+    });
+
+    test('are named for the recent channels, « Mes chaînes » else', () {
+      expect(LiveList.parse('recent'), const RecentList());
+      expect(LiveList.parse('mine'), const MineList());
+      expect(LiveList.parse(null), const MineList());
+      expect(const MineList().hashCode, const MineList().hashCode);
+    });
+
+    test('show the countries chosen, or those by default', () async {
+      expect(await container.read(liveCountriesProvider.future), {'FR', 'INT'});
+    });
+  });
+
+  group('watching', () {
+    test(
+      'plays the channel asked for, and keeps it among « Récentes »',
+      () async {
+        await watch(const MineList(), channel: france2.key);
+        await settle();
+
+        expect(player.streamId, 21);
+        expect(player.opened.single.live, isTrue);
+        expect(tuning(const MineList(), channel: france2.key).position, 1);
+        expect(recent.kept[_source], [
+          (channel: france2.key, list: 'mine', watchedAt: _at),
+        ]);
+      },
+    );
+
+    test('starts on the channel last watched, or the first', () async {
+      await watch(const MineList());
+      expect(player.streamId, 11);
+      await settle();
+
+      recent.kept[_source] = [(channel: m6.key, list: 'mine', watchedAt: _at)];
+      container.invalidate(liveSessionProvider);
+      await watch(const MineList());
+      expect(player.streamId, 61);
+    });
+
+    test('has nothing to watch in an empty list', () async {
+      mine.kept.clear();
+
+      expect(
+        await container.read(
+          liveSessionProvider((list: const MineList(), channel: null)).future,
+        ),
+        isNull,
+      );
+      expect(player.opened, isEmpty);
+    });
+
+    test('zaps round the list, and back to the channel before', () async {
+      await watch(const MineList());
+      final session = sessionOf(const MineList())..zap(1);
+      expect(player.streamId, 21);
+      session
+        ..zap(-1)
+        ..zap(-1);
+      expect(player.streamId, 61);
+      session.zap(1);
+      expect(player.streamId, 11);
+      expect(tuning(const MineList()).previous?.channel, m6);
+
+      session.back();
+      expect(player.streamId, 61);
+      expect(tuning(const MineList()).previous?.channel, tf1);
+    });
+
+    test('goes to a number of « Mes chaînes », or says none has it', () async {
+      recent.kept[_source] = [
+        (channel: arte.key, list: 'mine', watchedAt: _at),
+      ];
+      await watch(const RecentList());
+      final session = sessionOf(const RecentList());
+      expect(player.streamId, 71);
+
+      await session.tuneNumber(4);
+      expect(player.opened, hasLength(1));
+      expect(tuning(const RecentList()).notice, isA<NumberMissing>());
+
+      await session.tuneNumber(6);
+      expect(player.streamId, 61);
+      final now = tuning(const RecentList());
+      expect(now.list, const MineList());
+      expect(now.position, 2);
+      expect(now.notice, isNull);
+
+      // Arte is not in « Mes chaînes »: ↑ goes back to its first channel.
+      session.back();
+      expect(tuning(const RecentList()).position, isNull);
+      session.zap(1);
+      expect(player.streamId, 11);
+    });
+
+    test('stays on a channel asked for again', () async {
+      await watch(const MineList());
+      final session = sessionOf(const MineList());
+
+      await session.tuneNumber(1);
+
+      expect(player.opened, hasLength(1));
+      expect(tuning(const MineList()).previous, isNull);
+    });
+
+    test('switches to the next version of a channel that fails', () async {
+      await watch(const MineList());
+      final session = sessionOf(const MineList());
+
+      player.fails();
+      await settle();
+      expect(player.streamId, 12);
+      final switched = tuning(const MineList()).notice! as VersionSwitched;
+      expect(switched.from.streamId, 11);
+      expect(switched.to.streamId, 12);
+
+      player.fails();
+      await settle();
+      player.fails();
+      await settle();
+      final down = tuning(const MineList());
+      expect(down.failed, isTrue);
+      expect((down.notice! as ChannelDown).name, 'TF1');
+      expect(player.opened, hasLength(3));
+
+      // Nothing more until it is asked again.
+      player.fails();
+      await settle();
+      expect(player.opened, hasLength(3));
+      await session.tuneNumber(1);
+      expect(player.streamId, 11);
+      expect(tuning(const MineList()).failed, isFalse);
+    });
+
+    test('lets go of the stream out of sight, and plays it again', () async {
+      await watch(const MineList());
+      final session = sessionOf(const MineList());
+      player.fails();
+      await settle();
+
+      await session.suspend();
+      expect(player.stops, 1);
+      session.resume();
+
+      expect(player.streamId, 11);
+      expect(recent.kept[_source], hasLength(1));
+    });
+
+    test('stops the stream when watching ends', () async {
+      const start = (list: MineList(), channel: null);
+      final subscription = container.listen(
+        liveSessionProvider(start),
+        (_, _) {},
+      );
+      await container.read(liveSessionProvider(start).future);
+
+      subscription.close();
+      await settle();
+
+      expect(player.stops, 1);
+    });
+
+    test('follows the player', () async {
+      final states = container.listen(livePlaybackProvider, (_, _) {});
+      await settle();
+      expect(states.read().value?.phase, PlaybackPhase.idle);
+
+      player.plays();
+      await settle();
+
+      expect(states.read().value?.hasPicture, isTrue);
+    });
+  });
+}

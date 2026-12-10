@@ -65,4 +65,11 @@ abstract interface class ChannelRepository {
     required String country,
     required List<String> names,
   });
+
+  /// The channels of [source] whose key (`ChannelKey`) is in [keys], by
+  /// their key; a key the source lacks is left out.
+  Future<Map<String, SortedChannel>> channelsWithKeys(
+    SourceId source,
+    Iterable<String> keys,
+  );
 }
