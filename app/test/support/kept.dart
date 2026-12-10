@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one/app.dart';
+import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
@@ -66,7 +68,8 @@ final class MemoryVault implements SubscriptionVault {
 
 /// Opens the app, with [vault] in place of the encrypted one, imports
 /// through [importer] from [catalog], and [overrides]. With [aSubscription]
-/// kept, it opens on Home.
+/// kept, it opens on [opening]: Home unless told, an empty page from which
+/// the tests go where they want.
 ///
 /// The catalog has every part imported, unless told otherwise.
 Future<void> openApp(
@@ -75,10 +78,12 @@ Future<void> openApp(
   List<Override> overrides = const [],
   FakeImporter? importer,
   CatalogRepository? catalog,
+  MenuPage opening = MenuPage.home,
 }) => tester.pumpWidget(
   ProviderScope(
     overrides: [
       subscriptionVaultProvider.overrideWithValue(vault),
+      openingPageProvider.overrideWithValue(opening),
       ...importing(importer ?? FakeImporter(), catalog: catalog),
       ...overrides,
     ],

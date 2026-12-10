@@ -192,6 +192,80 @@ final class LocalDatabaseProvider
 
 String _$localDatabaseHash() => r'06d3b2cbdba976b1079694169f2df2b6b4747393';
 
+/// How many times the catalogs were imported again while the app runs.
+///
+/// The catalogs, their channels and their guide are read anew when it
+/// changes: what reads them reads them again, keeping what it showed until
+/// then.
+
+@ProviderFor(CatalogRevision)
+final catalogRevisionProvider = CatalogRevisionProvider._();
+
+/// How many times the catalogs were imported again while the app runs.
+///
+/// The catalogs, their channels and their guide are read anew when it
+/// changes: what reads them reads them again, keeping what it showed until
+/// then.
+final class CatalogRevisionProvider
+    extends $NotifierProvider<CatalogRevision, int> {
+  /// How many times the catalogs were imported again while the app runs.
+  ///
+  /// The catalogs, their channels and their guide are read anew when it
+  /// changes: what reads them reads them again, keeping what it showed until
+  /// then.
+  CatalogRevisionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'catalogRevisionProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$catalogRevisionHash();
+
+  @$internal
+  @override
+  CatalogRevision create() => CatalogRevision();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$catalogRevisionHash() => r'5b8a28520908afdca713712e12cd39f709025a44';
+
+/// How many times the catalogs were imported again while the app runs.
+///
+/// The catalogs, their channels and their guide are read anew when it
+/// changes: what reads them reads them again, keeping what it showed until
+/// then.
+
+abstract class _$CatalogRevision extends $Notifier<int> {
+  int build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The catalogs stored on the device.
 
 @ProviderFor(catalogRepository)
@@ -236,7 +310,7 @@ final class CatalogRepositoryProvider
   }
 }
 
-String _$catalogRepositoryHash() => r'531b72d8aaf768f99796acaf4e2c0dea192b94ae';
+String _$catalogRepositoryHash() => r'0f6a5de6eed2f1a86fc5cbdda832ed21ed58aafd';
 
 /// The live channels of the sources, once sorted.
 
@@ -282,7 +356,7 @@ final class ChannelRepositoryProvider
   }
 }
 
-String _$channelRepositoryHash() => r'2f9bf25f4bf2bd188a6e28b3bc2403eaa96a3172';
+String _$channelRepositoryHash() => r'06ed53e6589c0a181c6ce552f6b6f095b80512a7';
 
 /// The countries and regions shown for each source.
 
@@ -467,7 +541,7 @@ final class GuideRepositoryProvider
   }
 }
 
-String _$guideRepositoryHash() => r'f207f0f04bfb1f1fd1229ac34c1b8733e9928cbb';
+String _$guideRepositoryHash() => r'bababb0535a807e7e956c0eb7b6d9e185f7c713f';
 
 /// The video player: one for the whole app, as the device has one surface
 /// for the picture (DECISIONS.md, point 9).

@@ -9,7 +9,7 @@ enum StartScreen {
   /// « Bienvenue »: no subscription is kept yet.
   welcome,
 
-  /// Home: a subscription is kept.
+  /// The page of the menu the app opens on: a subscription is kept.
   home,
 }
 

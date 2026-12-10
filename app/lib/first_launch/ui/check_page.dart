@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:screen_one/first_launch/data/subscription_entry.dart';
 import 'package:screen_one/first_launch/state/subscription_check.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
-import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -90,7 +90,7 @@ class _CheckPageState extends ConsumerState<CheckPage> {
           context.go(importPath);
         case PlaylistSubscription():
           // A playlist is not imported yet.
-          context.go(MenuPage.home.path);
+          context.go(ref.read(openingPageProvider).path);
       }
     } on VaultFailure {
       // The encrypted storage of the device failed: kept nothing.

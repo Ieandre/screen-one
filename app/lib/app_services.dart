@@ -38,15 +38,33 @@ Future<ScreenOneDatabase> localDatabase(Ref ref) async {
   return database;
 }
 
+/// How many times the catalogs were imported again while the app runs.
+///
+/// The catalogs, their channels and their guide are read anew when it
+/// changes: what reads them reads them again, keeping what it showed until
+/// then.
+@Riverpod(keepAlive: true)
+class CatalogRevision extends _$CatalogRevision {
+  @override
+  int build() => 0;
+
+  /// The catalogs changed.
+  void changed() => state++;
+}
+
 /// The catalogs stored on the device.
 @Riverpod(keepAlive: true)
-Future<CatalogRepository> catalogRepository(Ref ref) async =>
-    CatalogStore(await ref.watch(localDatabaseProvider.future));
+Future<CatalogRepository> catalogRepository(Ref ref) async {
+  ref.watch(catalogRevisionProvider);
+  return CatalogStore(await ref.watch(localDatabaseProvider.future));
+}
 
 /// The live channels of the sources, once sorted.
 @Riverpod(keepAlive: true)
-Future<ChannelRepository> channelRepository(Ref ref) async =>
-    ChannelStore(await ref.watch(localDatabaseProvider.future));
+Future<ChannelRepository> channelRepository(Ref ref) async {
+  ref.watch(catalogRevisionProvider);
+  return ChannelStore(await ref.watch(localDatabaseProvider.future));
+}
 
 /// The countries and regions shown for each source.
 @Riverpod(keepAlive: true)
@@ -65,8 +83,10 @@ Future<RecentChannelsRepository> recentChannelsRepository(Ref ref) async =>
 
 /// The TV guide of each source.
 @Riverpod(keepAlive: true)
-Future<GuideRepository> guideRepository(Ref ref) async =>
-    GuideStore(await ref.watch(localDatabaseProvider.future));
+Future<GuideRepository> guideRepository(Ref ref) async {
+  ref.watch(catalogRevisionProvider);
+  return GuideStore(await ref.watch(localDatabaseProvider.future));
+}
 
 /// The video player: one for the whole app, as the device has one surface
 /// for the picture (DECISIONS.md, point 9).

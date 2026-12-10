@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// The main screens: a page of the menu, with the menu at the top.
@@ -15,9 +17,9 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 ///   which shows;
 /// - in the menu, left and right move, down goes back to the page, and OK
 ///   opens the page selected;
-/// - Back goes from the page to the menu, then from the menu to Home, then
-///   from Home out of the app.
-class MenuShell extends StatefulWidget {
+/// - Back goes from the page to the menu, then from the menu to the page the
+///   app opens on, then from there out of the app.
+class MenuShell extends ConsumerStatefulWidget {
   /// The main screens, showing the page of [shell].
   const new({required this.shell, super.key});
 
@@ -25,10 +27,10 @@ class MenuShell extends StatefulWidget {
   final StatefulNavigationShell shell;
 
   @override
-  State<MenuShell> createState() => _MenuShellState();
+  ConsumerState<MenuShell> createState() => _MenuShellState();
 }
 
-class _MenuShellState extends State<MenuShell> {
+class _MenuShellState extends ConsumerState<MenuShell> {
   final _menu = FocusScopeNode(debugLabel: 'Menu');
   final _page = FocusScopeNode(debugLabel: 'Page');
   final List<FocusNode> _items = [
@@ -79,9 +81,10 @@ class _MenuShellState extends State<MenuShell> {
   void _back() {
     if (!_menu.hasFocus) {
       _toMenu();
-    } else if (_current != MenuPage.home.index) {
-      _items[MenuPage.home.index].requestFocus();
-      widget.shell.goBranch(MenuPage.home.index);
+    } else if (ref.read(openingPageProvider).index case final opening
+        when _current != opening) {
+      _items[opening].requestFocus();
+      widget.shell.goBranch(opening);
     } else {
       unawaited(SystemNavigator.pop());
     }

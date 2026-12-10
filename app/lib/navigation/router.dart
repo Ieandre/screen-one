@@ -23,10 +23,11 @@ import 'package:screen_one/navigation/paths.dart';
 
 export 'package:screen_one/navigation/paths.dart';
 
-/// Where the app goes once it knows its [start] screen.
-String startPath(StartScreen start) => switch (start) {
+/// Where the app goes once it knows its [start] screen: « Bienvenue », or
+/// the [opening] page of the menu.
+String startPath(StartScreen start, MenuPage opening) => switch (start) {
   StartScreen.welcome => welcomePath,
-  StartScreen.home => MenuPage.home.path,
+  StartScreen.home => opening.path,
 };
 
 /// The screens of the app, and the way between them.

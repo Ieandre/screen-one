@@ -1,8 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import 'support/kept.dart';
@@ -11,7 +13,10 @@ void main() {
   /// How many times the app asked to be closed.
   var exits = 0;
 
-  Future<void> start(WidgetTester tester) async {
+  Future<void> start(
+    WidgetTester tester, {
+    MenuPage opening = MenuPage.home,
+  }) async {
     exits = 0;
     final messenger = tester.binding.defaultBinaryMessenger
       ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -21,7 +26,7 @@ void main() {
     addTearDown(
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
-    await openApp(tester, MemoryVault([aSubscription]));
+    await openApp(tester, MemoryVault([aSubscription]), opening: opening);
     await tester.pumpAndSettle();
   }
 
@@ -63,9 +68,32 @@ void main() {
     return inPage;
   }
 
-  testWidgets('opens on Home, the page selected and the menu hidden', (
+  test('opens on Live TV, while Home has nothing to show', () {
+    expect(ProviderContainer.test().read(openingPageProvider), MenuPage.live);
+  });
+
+  testWidgets('Back ends on the page the app opens on, then leaves', (
     tester,
   ) async {
+    await start(tester, opening: MenuPage.films);
+    expect(current(tester), MenuPage.films);
+
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    await press(tester, LogicalKeyboardKey.select);
+    expect(current(tester), MenuPage.series);
+
+    await systemBack(tester);
+    await systemBack(tester);
+    expect(current(tester), MenuPage.films);
+    expect(selectedItem(), MenuPage.films);
+    expect(exits, 0);
+
+    await systemBack(tester);
+    expect(exits, 1);
+  });
+
+  testWidgets('opens on its page, selected, the menu hidden', (tester) async {
     await start(tester);
 
     expect(current(tester), MenuPage.home);

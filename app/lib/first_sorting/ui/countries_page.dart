@@ -7,7 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:screen_one/first_sorting/state/country_picker.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
-import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -30,10 +30,10 @@ class _CountriesPageState extends ConsumerState<CountriesPage> {
   void initState() {
     super.initState();
     ref.listenManual(countryPickerProvider, (_, picking) {
-      // Nothing to choose from: Home.
+      // Nothing to choose from: the page the app opens on.
       if (picking case AsyncData(value: null) || AsyncError()) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) context.go(MenuPage.home.path);
+          if (mounted) context.go(ref.read(openingPageProvider).path);
         });
       }
     }, fireImmediately: true);
