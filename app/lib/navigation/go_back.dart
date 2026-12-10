@@ -25,16 +25,20 @@ const goBackKeys = <ShortcutActivator, Intent>{
 /// the remote's Back key does: back to the screen before, or out of the
 /// app from the first one.
 ///
-/// With [to], both go to that screen instead, in place of [child].
+/// With [to], both go to that screen instead, in place of [child], given
+/// [extra].
 class GoesBack extends StatelessWidget {
   /// [child], that goes back, or [to] a screen.
-  const new({required this.child, this.to, super.key});
+  const new({required this.child, this.to, this.extra, super.key});
 
   /// The screen.
   final Widget child;
 
   /// The path of the screen to go back to, when it is not the one before.
   final String? to;
+
+  /// What the screen of [to] is given.
+  final Object? extra;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +67,7 @@ class GoesBack extends StatelessWidget {
   void _back(BuildContext context) {
     final router = GoRouter.of(context);
     if (to case final to?) {
-      unawaited(router.pushReplacement<void>(to));
+      unawaited(router.pushReplacement<void>(to, extra: extra));
     } else if (router.canPop()) {
       router.pop();
     } else {

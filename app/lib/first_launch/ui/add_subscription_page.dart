@@ -51,26 +51,35 @@ class _AddSubscriptionPageState extends ConsumerState<AddSubscriptionPage> {
     });
     final pairing = ref.watch(provider);
     final open = pairing.value;
+    // Without a phone, or without a home network.
+    final remote = GlassButton(
+      label: text.addRemote,
+      autofocus: true,
+      onPressed: () => context.pushReplacement(remoteEntryPath),
+    );
     return FirstLaunchFrame(
       logo: ScreenOneLogo.small(text.appTitle),
-      child: Focus(
-        autofocus: true,
-        child: open != null
-            ? _open(text, open)
-            : PairingLayout(
-                title: text.addTitle,
-                // No home network, or it could not be read (it is read again
-                // a few times, a little later each time): the phone cannot
-                // reach the TV.
-                lead: pairing.isLoading && !pairing.hasError
-                    ? text.addLead
-                    : text.addNoNetwork,
-              ),
-      ),
+      child: open != null
+          ? _open(text, open, remote)
+          : PairingLayout(
+              title: text.addTitle,
+              // No home network, or it could not be read (it is read again a
+              // few times, a little later each time): the phone cannot reach
+              // the TV.
+              lead: pairing.isLoading && !pairing.hasError
+                  ? text.addLead
+                  : text.addNoNetwork,
+              actions: remote,
+            ),
     );
   }
 
-  Widget _open(AppLocalizations text, Pairing pairing) => PairingLayout(
+  Widget _open(
+    AppLocalizations text,
+    Pairing pairing,
+    Widget remote,
+  ) => PairingLayout(
+    actions: remote,
     title: text.addTitle,
     lead: text.addLead,
     qrCode: QrPlate(pairing.link.toString(), semanticLabel: text.addQrCode),

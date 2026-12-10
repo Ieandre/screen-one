@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
+import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
@@ -52,6 +53,101 @@ class OnScreenKey extends StatelessWidget {
     onPressed: onPressed,
     focusNode: focusNode,
     child: Text(_character ? label.toUpperCase() : label),
+  );
+}
+
+/// A key of the keyboard of addresses (`PremierLancement.dc.html`): smaller
+/// than [OnScreenKey], to fit eleven in a row beside the fields, and showing
+/// its [label] as it is, since capitals matter in a password.
+class TypingKey extends StatelessWidget {
+  /// The key of [label]: a character, or a few (« .com »).
+  const new(
+    this.label, {
+    required this.onPressed,
+    this.width = _width,
+    this.focusNode,
+    super.key,
+  }) : icon = null,
+       on = false;
+
+  /// A key that draws [icon], and says [label] to a screen reader; [on]
+  /// while what it does holds (capitals).
+  const new icon(
+    IconShape this.icon, {
+    required this.label,
+    required this.onPressed,
+    this.on = false,
+    this.focusNode,
+    super.key,
+  }) : width = _width;
+
+  /// What it types, or what it does.
+  final String label;
+
+  /// What it draws, in place of [label].
+  final IconShape? icon;
+
+  /// Whether what it does holds: champagne.
+  final bool on;
+
+  /// Its width: wider for a few characters.
+  final double width;
+
+  /// What pressing it does.
+  final VoidCallback? onPressed;
+
+  /// Its focus.
+  final FocusNode? focusNode;
+
+  static const _width = 64.0;
+  static const _height = 66.0;
+  static const _icon = 28.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = this.icon;
+    return _Key(
+      width: width,
+      height: _height,
+      radius: ScreenOneRadius.thumbnail,
+      style: label.characters.length > 1 && icon == null
+          ? ScreenOneText.buttonSmall
+          : ScreenOneText.typingKey,
+      on: on,
+      semanticLabel: label,
+      onPressed: onPressed,
+      focusNode: focusNode,
+      child: icon == null ? Text(label) : ScreenOneIcon(icon, size: _icon),
+    );
+  }
+}
+
+/// The rows of the keyboard of addresses, [TypingKey]s set as the mock-up
+/// sets them.
+class TypingKeyboard extends StatelessWidget {
+  /// The keyboard of [rows] of keys.
+  const new({required this.rows, super.key});
+
+  /// Each row, from the top.
+  final List<List<Widget>> rows;
+
+  /// The width of the keyboard: eleven keys in a row.
+  static const width = 800.0;
+
+  /// The width of a key of [count] keys that fill a row.
+  static double keyWidth(int count) => (width - _gap * (count - 1)) / count;
+
+  static const _gap = 9.6;
+  static const _rowGap = 10.0;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: _rowGap,
+      children: [for (final row in rows) Row(spacing: _gap, children: row)],
+    ),
   );
 }
 
@@ -137,8 +233,12 @@ class _Key extends StatelessWidget {
     required this.onPressed,
     required this.focusNode,
     required this.child,
+    this.on = false,
+    this.semanticLabel,
   });
 
+  final bool on;
+  final String? semanticLabel;
   final double width;
   final double height;
   final double radius;
@@ -151,6 +251,7 @@ class _Key extends StatelessWidget {
   Widget build(BuildContext context) => Selectable(
     onPressed: onPressed,
     focusNode: focusNode,
+    label: semanticLabel,
     builder: (context, selected) => Grows(
       selected: selected,
       scale: ScreenOneScale.mainButton,
@@ -162,7 +263,7 @@ class _Key extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: Color.lerp(
-              ScreenOneColors.keyRest,
+              on ? ScreenOneColors.champagne : ScreenOneColors.keyRest,
               ScreenOneColors.selection,
               t,
             ),
@@ -171,7 +272,7 @@ class _Key extends StatelessWidget {
           child: DefaultTextStyle.merge(
             style: style.copyWith(
               color: Color.lerp(
-                ScreenOneColors.text,
+                on ? ScreenOneColors.onSelection : ScreenOneColors.text,
                 ScreenOneColors.onSelection,
                 t,
               ),

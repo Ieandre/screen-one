@@ -830,6 +830,85 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'the entry with the remote',
+    fileName: 'entry',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'fields',
+          // Still, for the picture: the caret blinks in the app.
+          child: const TickerMode(
+            enabled: false,
+            child: SizedBox(
+              width: 816,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [
+                  TypedField(
+                    label: 'Adresse du serveur',
+                    value: 'http://tv.example.net:8080',
+                    active: true,
+                    onPressed: _none,
+                  ),
+                  SelectedPreview(
+                    selected: true,
+                    child: TypedField(
+                      label: 'Nom d’utilisateur',
+                      value: 'alice',
+                      onPressed: _none,
+                    ),
+                  ),
+                  TypedField(
+                    label: 'Lien du guide TV',
+                    value: '',
+                    placeholder: 'Facultatif',
+                    onPressed: _none,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'keys',
+          child: TypingKeyboard(
+            rows: [
+              [
+                for (final key in 'uvwxyz.-_@'.split(''))
+                  TypingKey(key, onPressed: _none),
+                const TypingKey.icon(
+                  ScreenOneIcons.shift,
+                  label: 'Majuscules',
+                  on: true,
+                  onPressed: _none,
+                ),
+              ],
+              [
+                for (final key in ['http://', '.com', '.net'])
+                  TypingKey(
+                    key,
+                    width: TypingKeyboard.keyWidth(4),
+                    onPressed: _none,
+                  ),
+                const SelectedPreview(
+                  selected: true,
+                  child: TypingKey.icon(
+                    ScreenOneIcons.backspace,
+                    label: 'Effacer',
+                    onPressed: _none,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

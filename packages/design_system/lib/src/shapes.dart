@@ -125,6 +125,9 @@ abstract final class ScreenOneMotion {
   /// A line of « Vérification » coming out of the dark.
   static const checkLine = Duration(milliseconds: 500);
 
+  /// A blink of the caret, seen then gone.
+  static const caret = Duration(seconds: 1);
+
   /// A breath of the dot of the line being checked.
   static const checkBreathe = Duration(milliseconds: 1100);
 }

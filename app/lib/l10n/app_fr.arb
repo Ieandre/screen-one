@@ -106,5 +106,12 @@
   "entryMissingPassword": "Il manque le mot de passe",
   "entryMissingPlaylist": "Il manque le lien de la liste",
   "entryNotAnAddress": "Cette adresse ne ressemble pas à celle d’un serveur : vérifiez-la",
-  "entryGuideNotAnAddress": "Le lien du guide TV ne ressemble pas à une adresse : vérifiez-le"
+  "entryGuideNotAnAddress": "Le lien du guide TV ne ressemble pas à une adresse : vérifiez-le",
+  "addRemote": "Saisir à la télécommande",
+  "entryTitle": "Saisir à la télécommande",
+  "entryVerify": "Vérifier",
+  "entryBackToQr": "Revenir au QR code",
+  "entryClearAll": "Tout effacer",
+  "entryErase": "Effacer",
+  "entryCapitals": "Majuscules"
 }

@@ -468,5 +468,33 @@
   "entryGuideNotAnAddress": "The link of the TV guide does not look like an address: check it",
   "@entryGuideNotAnAddress": {
     "description": "Entry of a subscription: the TV guide link is not an address."
+  },
+  "addRemote": "Type with the remote",
+  "@addRemote": {
+    "description": "QR code screen: the button towards typing the subscription with the remote."
+  },
+  "entryTitle": "Type with the remote",
+  "@entryTitle": {
+    "description": "Typing screen: the title."
+  },
+  "entryVerify": "Check",
+  "@entryVerify": {
+    "description": "Typing screen: the main button, towards the check of what was typed."
+  },
+  "entryBackToQr": "Back to the QR code",
+  "@entryBackToQr": {
+    "description": "Typing screen: back to the QR code screen."
+  },
+  "entryClearAll": "Clear all",
+  "@entryClearAll": {
+    "description": "Typing screen, keyboard: empties the field."
+  },
+  "entryErase": "Erase",
+  "@entryErase": {
+    "description": "Typing screen, keyboard: erases the last character (read by a screen reader)."
+  },
+  "entryCapitals": "Capitals",
+  "@entryCapitals": {
+    "description": "Typing screen, keyboard: types capitals (read by a screen reader)."
   }
 }

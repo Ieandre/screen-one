@@ -71,7 +71,8 @@ class _CheckPageState extends ConsumerState<CheckPage> {
     });
   }
 
-  void _edit() => context.pushReplacement(addSubscriptionPath);
+  /// « Modifier »: what was received, to edit with the remote.
+  void _edit() => context.pushReplacement(remoteEntryPath, extra: widget.entry);
 
   Future<void> _keep(AppLocalizations text) async {
     if (_keeping) return;

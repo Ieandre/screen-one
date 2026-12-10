@@ -161,6 +161,16 @@ abstract final class ScreenOneText {
     leadingDistribution: TextLeadingDistribution.even,
   );
 
+  /// A key of the keyboard of addresses: a character, lower or upper case.
+  static const typingKey = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 26,
+    height: 32 / 26,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
   /// A digit of the parental code.
   static const digit = TextStyle(
     package: _package,

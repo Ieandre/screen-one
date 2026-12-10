@@ -10,6 +10,20 @@ const welcomePath = '/welcome';
 /// « Ajoutez votre abonnement », where the phone sends a subscription.
 const addSubscriptionPath = '/add-subscription';
 
-/// « Vérification », where what was typed is checked with the provider. It
-/// is given the entry to check, as the `extra` of the route.
+/// « Saisir à la télécommande ». It may be given an entry to edit, as the
+/// `extra` of the route.
+const remoteEntryPath = '/type-subscription';
+
+/// « Vérification », where what was received is checked with the provider.
+/// It is given the entry to check, as the `extra` of the route.
 const checkPath = '/check';
+
+/// « Vérification » of what was typed with the remote: Back goes back to
+/// it.
+const typedCheckPath = '$checkPath?$checkFrom=$checkFromRemote';
+
+/// The parameter of [checkPath] that says where the entry comes from.
+const checkFrom = 'from';
+
+/// [checkFrom] for an entry typed with the remote.
+const checkFromRemote = 'remote';
