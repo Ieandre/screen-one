@@ -18,6 +18,39 @@ typedef TroubleText = ({
 
 /// What the screens « Quand ça ne va pas » of a live channel say.
 extension TroubleWording on AppLocalizations {
+  /// What the screen of a subscription stopped says
+  /// (`ErreurExpire.dc.html`), at the opening or while watching.
+  TroubleText accountTextOf(AccountTrouble trouble) {
+    final AccountTrouble(:problem, :endedAt, :at) = trouble;
+    return (
+      title: switch (problem) {
+        AccountProblem.expired => troubleExpiredTitle,
+        AccountProblem.suspended => troubleSuspendedTitle,
+        AccountProblem.refused => troubleRefusedTitle,
+      },
+      text: switch (problem) {
+        AccountProblem.expired when endedAt != null =>
+          '${troubleExpiredOn(_dayOf(endedAt, at))} $troubleExpiredRenew',
+        AccountProblem.expired => troubleExpiredRenew,
+        AccountProblem.suspended => troubleSuspendedText,
+        AccountProblem.refused => troubleRefusedText,
+      },
+      note: troubleAccountNote,
+      details: [
+        if (endedAt != null)
+          (
+            label: troubleDetailEnd,
+            value: DateFormat.yMMMMEEEEd(localeName).format(endedAt.toLocal()),
+          ),
+        (
+          label: troubleDetailAnswer,
+          value: troubleDetailAnswerOf(problem.name),
+        ),
+        (label: troubleDetailTime, value: clockOf(at)),
+      ],
+    );
+  }
+
   /// What the screen of [trouble] says, while watching [channel].
   TroubleText troubleOf(LiveTrouble trouble, SortedChannel channel) =>
       switch (trouble) {
@@ -55,34 +88,7 @@ extension TroubleWording on AppLocalizations {
             (label: troubleDetailTime, value: clockOf(at)),
           ],
         ),
-        AccountTrouble(:final problem, :final endedAt, :final at) => (
-          title: switch (problem) {
-            AccountProblem.expired => troubleExpiredTitle,
-            AccountProblem.suspended => troubleSuspendedTitle,
-            AccountProblem.refused => troubleRefusedTitle,
-          },
-          text: switch (problem) {
-            AccountProblem.expired when endedAt != null =>
-              '${troubleExpiredOn(_dayOf(endedAt, at))} $troubleExpiredRenew',
-            AccountProblem.expired => troubleExpiredRenew,
-            AccountProblem.suspended => troubleSuspendedText,
-            AccountProblem.refused => troubleRefusedText,
-          },
-          note: troubleAccountNote,
-          details: [
-            if (endedAt != null)
-              (
-                label: troubleDetailEnd,
-                value: DateFormat.yMMMMEEEEd(localeName)
-                    .format(endedAt.toLocal()),
-              ),
-            (
-              label: troubleDetailAnswer,
-              value: troubleDetailAnswerOf(problem.name),
-            ),
-            (label: troubleDetailTime, value: clockOf(at)),
-          ],
-        ),
+        AccountTrouble() => accountTextOf(trouble),
         ScreensTrouble(:final allowed, :final used, :final cut, :final at) => (
           title: troubleScreensTitle,
           text: cut

@@ -43,6 +43,9 @@ const goodShowPath = '/first-sorting/good-show';
 /// A live channel, on the whole screen.
 const watchPath = '/watch';
 
+/// The subscription stopped, at the opening (`ErreurExpire.dc.html`).
+const accountPath = '/subscription-stopped';
+
 /// The parameter of [watchPath] that names the list zapped through.
 const watchList = 'list';
 

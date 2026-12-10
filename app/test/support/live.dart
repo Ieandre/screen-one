@@ -56,8 +56,30 @@ final class FakeAccount {
 /// a stream fails.
 List<Override> troubleOverrides(FakeNetwork network, FakeAccount account) => [
   networkStatusProvider.overrideWithValue(network),
-  liveAccountProvider.overrideWith((ref, source) => account._ask()),
+  accountOverride(account),
 ];
+
+/// The [account] the provider tells: at the opening, and when a stream
+/// fails.
+Override accountOverride(FakeAccount account) =>
+    liveAccountProvider.overrideWith((ref, source) => account._ask());
+
+/// The notices given, kept in memory.
+final class MemoryNotices implements NoticeRepository {
+  /// When each was given, by source and name.
+  final Map<(SourceId, String), DateTime> times = {};
+
+  @override
+  Future<DateTime?> givenAt(SourceId source, String notice) async =>
+      times[(source, notice)];
+
+  @override
+  Future<void> given(
+    SourceId source,
+    String notice, {
+    required DateTime at,
+  }) async => times[(source, notice)] = at;
+}
 
 /// A player that plays nothing: it keeps what it is asked, and says what
 /// the test tells it.

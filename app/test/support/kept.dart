@@ -2,12 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one/app.dart';
+import 'package:screen_one/app_services.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 import 'importing.dart';
+import 'live.dart';
 
 /// A subscription, invented for the tests.
 final Subscription aSubscription = Subscription.xtream(
@@ -71,7 +73,9 @@ final class MemoryVault implements SubscriptionVault {
 /// kept, it opens on [opening]: Home unless told, an empty page from which
 /// the tests go where they want.
 ///
-/// The catalog has every part imported, unless told otherwise.
+/// The catalog has every part imported, unless told otherwise. The
+/// provider says what [account] tells of the subscription: that it works,
+/// unless told; the notices given are kept in [notices].
 Future<void> openApp(
   WidgetTester tester,
   SubscriptionVault vault, {
@@ -79,11 +83,17 @@ Future<void> openApp(
   FakeImporter? importer,
   CatalogRepository? catalog,
   MenuPage opening = MenuPage.home,
+  FakeAccount? account,
+  NoticeRepository? notices,
 }) => tester.pumpWidget(
   ProviderScope(
     overrides: [
       subscriptionVaultProvider.overrideWithValue(vault),
       openingPageProvider.overrideWithValue(opening),
+      accountOverride(account ?? FakeAccount()),
+      noticeRepositoryProvider.overrideWith(
+        (ref) => notices ?? MemoryNotices(),
+      ),
       ...importing(importer ?? FakeImporter(), catalog: catalog),
       ...overrides,
     ],

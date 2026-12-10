@@ -160,16 +160,15 @@ Future<LiveTrouble?> diagnose({
   } on Exception catch (error) {
     // The device cannot tell: the account tells instead.
     _log.warning('The device did not tell its connection', error);
-    return await _fromAccount(failure, account, clock, at, internet: null);
+    return await _fromAccount(failure, account, at, internet: null);
   }
   if (internet == false) return ConnectionTrouble(at: at);
-  return await _fromAccount(failure, account, clock, at, internet: internet);
+  return await _fromAccount(failure, account, at, internet: internet);
 }
 
 Future<LiveTrouble?> _fromAccount(
   PlaybackFailure failure,
   Future<AccountInfo> Function() account,
-  Clock clock,
   DateTime at, {
   required bool? internet,
 }) async {
@@ -182,34 +181,10 @@ Future<LiveTrouble?> _fromAccount(
       // connection more likely than not.
       ServerUnreachable() || UnexpectedResponse() =>
         internet ?? false ? ServerTrouble(at: at) : ConnectionTrouble(at: at),
-      InvalidCredentials() => AccountTrouble(
-        problem: AccountProblem.refused,
-        at: at,
-      ),
-      SubscriptionExpired(:final endedAt) => AccountTrouble(
-        problem: AccountProblem.expired,
-        endedAt: endedAt,
-        at: at,
-      ),
-      SubscriptionSuspended() => AccountTrouble(
-        problem: AccountProblem.suspended,
-        at: at,
-      ),
-      SourceRequestCancelled() => null,
+      _ => accountFailureOf(error, at: at),
     };
   }
-  final expiresAt = info.expiresAt;
-  if (info.status == AccountStatus.expired ||
-      (expiresAt != null && !expiresAt.isAfter(clock.now()))) {
-    return AccountTrouble(
-      problem: AccountProblem.expired,
-      endedAt: expiresAt,
-      at: at,
-    );
-  }
-  if (info.status == AccountStatus.suspended) {
-    return AccountTrouble(problem: AccountProblem.suspended, at: at);
-  }
+  if (accountTroubleOf(info, at: at) case final trouble?) return trouble;
   final allowed = info.maxConnections;
   final used = info.activeConnections;
   if (allowed != null && allowed > 0 && used != null && used >= allowed) {
@@ -219,6 +194,48 @@ Future<LiveTrouble?> _fromAccount(
       cut: failure is StreamInterrupted,
       at: at,
     );
+  }
+  return null;
+}
+
+/// The trouble that stops the subscription, as the provider's [failure]
+/// says at [at]; null when it says nothing of the subscription.
+AccountTrouble? accountFailureOf(
+  SourceFailure failure, {
+  required DateTime at,
+}) => switch (failure) {
+  InvalidCredentials() => AccountTrouble(
+    problem: AccountProblem.refused,
+    at: at,
+  ),
+  SubscriptionExpired(:final endedAt) => AccountTrouble(
+    problem: AccountProblem.expired,
+    endedAt: endedAt,
+    at: at,
+  ),
+  SubscriptionSuspended() => AccountTrouble(
+    problem: AccountProblem.suspended,
+    at: at,
+  ),
+  ServerUnreachable() ||
+  UnexpectedResponse() ||
+  SourceRequestCancelled() => null,
+};
+
+/// The trouble that stops the subscription, as its [info] says at [at]:
+/// ended, or suspended; null when it can be used.
+AccountTrouble? accountTroubleOf(AccountInfo info, {required DateTime at}) {
+  final expiresAt = info.expiresAt;
+  if (info.status == AccountStatus.expired ||
+      (expiresAt != null && !expiresAt.isAfter(at))) {
+    return AccountTrouble(
+      problem: AccountProblem.expired,
+      endedAt: expiresAt,
+      at: at,
+    );
+  }
+  if (info.status == AccountStatus.suspended) {
+    return AccountTrouble(problem: AccountProblem.suspended, at: at);
   }
   return null;
 }

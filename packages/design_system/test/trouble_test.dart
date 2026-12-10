@@ -321,4 +321,56 @@ void main() {
       expect(find.text('Connexion perdue'), findsNothing);
     });
   });
+
+  testWidgets('a trouble page lies over the background, its details and '
+      'its notification over it', (tester) async {
+    await onScreen(
+      tester,
+      const TroublePage(
+        trouble: TroubleScreen(
+          watched: TroubleWatched(title: 'Votre abonnement'),
+          title: 'Votre abonnement a expiré',
+          text: 'Renouvelez-le auprès de votre fournisseur.',
+          buttons: [],
+        ),
+        details: SlidingPanel(),
+        notification: NotificationToast(
+          'L’abonnement est toujours expiré',
+          visible: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Votre abonnement'), findsOneWidget);
+    expect(find.text('Votre abonnement a expiré'), findsOneWidget);
+    expect(find.byType(SlidingPanel), findsOneWidget);
+    final toast = tester.getRect(find.byType(NotificationToast));
+    expect(toast.top, 60);
+    expect(toast.center.dx, 960);
+    final background = tester.widget<ColoredBox>(
+      find
+          .descendant(
+            of: find.byType(TroublePage),
+            matching: find.byType(ColoredBox),
+          )
+          .first,
+    );
+    expect(background.color, ScreenOneColors.background);
+  });
+
+  testWidgets('a trouble page goes without details nor notification', (
+    tester,
+  ) async {
+    await onScreen(
+      tester,
+      const TroublePage(
+        trouble: TroubleScreen(title: 'Expiré', text: '', buttons: []),
+      ),
+    );
+
+    expect(find.byType(SlidingPanel), findsNothing);
+    expect(find.byType(NotificationToast), findsNothing);
+    expect(find.text('Expiré'), findsOneWidget);
+  });
 }

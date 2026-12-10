@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/first_launch/state/start_screen.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/live/state/account_check.dart';
 import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/router.dart';
 import 'package:screen_one/settings/state/app_language.dart';
@@ -44,8 +45,19 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
               .read(catalogImportProvider.notifier)
               .keepUpToDate(resuming: start == StartScreen.home),
         );
+        if (start == StartScreen.home) unawaited(_checkAccount());
       }
     }, fireImmediately: true);
+  }
+
+  /// Checks the subscription at the opening: stopped, its screen shows,
+  /// unless a channel was opened meanwhile, that says it too.
+  Future<void> _checkAccount() async {
+    final trouble = await ref.read(accountCheckProvider.notifier).check();
+    if (trouble == null || !mounted) return;
+    if (_router.routerDelegate.currentConfiguration.uri.path != watchPath) {
+      _router.go(accountPath);
+    }
   }
 
   /// The router tells while it builds the screens: the background changes

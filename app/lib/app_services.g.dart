@@ -499,6 +499,50 @@ final class RecentChannelsRepositoryProvider
 String _$recentChannelsRepositoryHash() =>
     r'eb3d61fd9bbcc84133d53f55136815218ac3b2e5';
 
+/// The notices given now and then, for each source.
+
+@ProviderFor(noticeRepository)
+final noticeRepositoryProvider = NoticeRepositoryProvider._();
+
+/// The notices given now and then, for each source.
+
+final class NoticeRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<NoticeRepository>,
+          NoticeRepository,
+          FutureOr<NoticeRepository>
+        >
+    with $FutureModifier<NoticeRepository>, $FutureProvider<NoticeRepository> {
+  /// The notices given now and then, for each source.
+  NoticeRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'noticeRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$noticeRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<NoticeRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<NoticeRepository> create(Ref ref) {
+    return noticeRepository(ref);
+  }
+}
+
+String _$noticeRepositoryHash() => r'494e25dca7218ccd8679292fc0ad95fde6465770';
+
 /// The TV guide of each source.
 
 @ProviderFor(guideRepository)

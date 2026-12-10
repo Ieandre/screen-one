@@ -97,8 +97,9 @@ void main() {
         guideRepositoryProvider.overrideWith((ref) => guide),
         mediaPlayerProvider.overrideWithValue(player),
         clockProvider.overrideWithValue(ManualClock(at)),
-        ...troubleOverrides(network, account),
+        networkStatusProvider.overrideWithValue(network),
       ],
+      account: account,
     );
     await tester.pumpAndSettle();
     final router = GoRouter.of(tester.element(find.byType(EmptyPage)))
