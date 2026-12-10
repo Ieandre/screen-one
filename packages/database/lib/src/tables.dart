@@ -420,3 +420,27 @@ class MyChannels extends Table {
   @override
   Set<Column<Object>> get primaryKey => {sourceId, channel};
 }
+
+/// The channels watched lately, for each source: « Récentes ».
+///
+/// Personal data: it is kept under the identifier of the source, which
+/// outlives its catalog, and each channel keeps when it was last watched
+/// (DECISIONS.md, point 7).
+@DataClassName('RecentChannelRow')
+class RecentChannels extends Table {
+  /// The identifier of the source.
+  TextColumn get sourceId => text()();
+
+  /// The key of the channel: its country and its clean name.
+  TextColumn get channel => text()();
+
+  /// The list it was played from, as the screens name it.
+  TextColumn get list => text()();
+
+  /// When it was last watched, in seconds since 1970, UTC: when the row
+  /// was last modified.
+  IntColumn get modifiedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sourceId, channel};
+}

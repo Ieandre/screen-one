@@ -8,6 +8,10 @@ abstract final class ScreenOneColors {
   /// which is shown before Flutter starts.
   static const background = Color(0xFF050507);
 
+  /// Under a live channel: nothing, for the video lies under the screens
+  /// on Android, and shows through.
+  static const clear = Color(0x00000000);
+
   /// In place of a picture that is missing or not loaded yet.
   static const missingImage = Color(0xFF141418);
 

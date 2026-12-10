@@ -1211,6 +1211,73 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'live',
+    fileName: 'live',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'banner',
+          // Still, for the picture: the dot breathes in the app.
+          child: const TickerMode(
+            enabled: false,
+            child: LiveBanner(
+              logo: ChannelLogo(name: 'France 2', logo: _logo),
+              numberLabel: 'n° 2',
+              liveLabel: 'En direct',
+              time: '21:10 – 22:45',
+              title: 'Rugby : Toulouse – La Rochelle',
+              meta: 'Top 14 · 12e journée',
+              badges: ['Inédit'],
+              progress: 0.4,
+              remaining: 'Il reste 58 min',
+              nextLabel: 'À suivre',
+              next: [
+                (time: '22:45', title: 'Le journal de la nuit'),
+                (time: '23:10', title: 'Grand format'),
+              ],
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'banner without a guide',
+          child: const TickerMode(
+            enabled: false,
+            child: LiveBanner(
+              logo: ChannelLogo(name: 'Novo19'),
+              numberLabel: 'Généralistes · BE',
+              liveLabel: 'En direct',
+              time: 'Guide des programmes absent',
+              title: 'Programme non communiqué',
+              titleMuted: true,
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'number',
+          child: const Row(
+            spacing: 40,
+            children: [
+              LiveNumberCard(
+                label: 'Mes chaînes · n°',
+                number: '1 3 _',
+                name: 'BFMTV',
+                found: true,
+              ),
+              LiveNumberCard(
+                label: 'Mes chaînes · n°',
+                number: '9 9 _',
+                name: 'Aucune chaîne à ce numéro',
+                found: false,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/pictures/data/picture_cache.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
+import 'package:screen_one_player/screen_one_player.dart';
 
 part 'app_services.g.dart';
 
@@ -55,6 +56,25 @@ Future<CountryChoiceRepository> countryChoiceRepository(Ref ref) async =>
 @Riverpod(keepAlive: true)
 Future<MyChannelsRepository> myChannelsRepository(Ref ref) async =>
     MyChannelsStore(await ref.watch(localDatabaseProvider.future));
+
+/// « Récentes » of each source.
+@Riverpod(keepAlive: true)
+Future<RecentChannelsRepository> recentChannelsRepository(Ref ref) async =>
+    RecentChannelsStore(await ref.watch(localDatabaseProvider.future));
+
+/// The TV guide of each source.
+@Riverpod(keepAlive: true)
+Future<GuideRepository> guideRepository(Ref ref) async =>
+    GuideStore(await ref.watch(localDatabaseProvider.future));
+
+/// The video player: one for the whole app, as the device has one surface
+/// for the picture (DECISIONS.md, point 9).
+@Riverpod(keepAlive: true)
+MediaPlayer mediaPlayer(Ref ref) {
+  final player = platformMediaPlayer();
+  ref.onDispose(player.dispose);
+  return player;
+}
 
 /// The pictures shown, logos and posters, kept in the cache folder of the
 /// app: the system may empty it when the device lacks room.

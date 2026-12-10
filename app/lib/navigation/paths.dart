@@ -40,6 +40,22 @@ const myChannelsPath = '/first-sorting/channels';
 /// The end of the first sorting: « Bonne séance ».
 const goodShowPath = '/first-sorting/good-show';
 
+/// A live channel, on the whole screen.
+const watchPath = '/watch';
+
+/// The parameter of [watchPath] that names the list zapped through.
+const watchList = 'list';
+
+/// The parameter of [watchPath] that names the channel to watch.
+const watchChannel = 'channel';
+
+/// Where to watch the channel whose key is [channel] of the list [list];
+/// without [channel], the one last watched.
+String watchLocation({required String list, String? channel}) => Uri(
+  path: watchPath,
+  queryParameters: {watchList: list, watchChannel: ?channel},
+).toString();
+
 /// The parameter of [checkPath] that says where the entry comes from.
 const checkFrom = 'from';
 

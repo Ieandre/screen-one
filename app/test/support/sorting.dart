@@ -130,6 +130,18 @@ final class SortedSource implements ChannelRepository {
   ];
 
   @override
+  Future<Map<String, SortedChannel>> channelsWithKeys(
+    SourceId source,
+    Iterable<String> keys,
+  ) async {
+    final wanted = keys.toSet();
+    return {
+      for (final channel in sortedChannels.reversed)
+        if (wanted.contains(channel.key)) channel.key: channel,
+    };
+  }
+
+  @override
   Future<Map<ChannelGenre, int>> genres(SourceId source) async => genreCounts;
 
   @override

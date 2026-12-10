@@ -82,6 +82,7 @@ void main() {
     // A database of the version before: without « Mes chaînes ».
     final before = ScreenOneDatabase.openHere(file);
     await before.customStatement('DROP TABLE my_channels');
+    await before.customStatement('DROP TABLE recent_channels');
     await before.customStatement('PRAGMA user_version = 6');
     await before.close();
 

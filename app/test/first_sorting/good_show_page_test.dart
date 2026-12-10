@@ -8,6 +8,7 @@ import 'package:screen_one/first_sorting/ui/good_show_page.dart';
 import 'package:screen_one/first_sorting/ui/my_channels_page.dart';
 import 'package:screen_one/first_sorting/ui/sorted_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/live/ui/live_page.dart';
 import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/paths.dart';
@@ -15,14 +16,19 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import '../support/kept.dart';
+import '../support/live.dart';
 import '../support/sorting.dart';
 
 void main() {
   // The language of the tests: English.
   final text = lookupAppLocalizations(const Locale('en'));
   late MemoryMyChannels mine;
+  late FakePlayer player;
 
-  setUp(() => mine = MemoryMyChannels());
+  setUp(() {
+    mine = MemoryMyChannels();
+    player = FakePlayer();
+  });
 
   /// A list with the TNT but Novo19.
   SortedSource aList() => SortedSource(
@@ -38,6 +44,10 @@ void main() {
       overrides: <Override>[
         ...sorted(aList()),
         myChannelsRepositoryProvider.overrideWith((ref) => mine),
+        recentChannelsRepositoryProvider.overrideWith(
+          (ref) => MemoryRecentChannels(),
+        ),
+        mediaPlayerProvider.overrideWithValue(player),
       ],
     );
     await tester.pumpAndSettle();
@@ -87,11 +97,28 @@ void main() {
     expect(GoodShowPage.numberText(text, const []), text.goodShowNumberNone);
   });
 
-  testWidgets('opens the TV guide, selected first', (tester) async {
+  testWidgets('opens « Mes chaînes », selected first, until the TV guide '
+      'comes', (tester) async {
+    mine.kept[aSubscription.id] = {'FR/TF1': 1};
     final router = await openOn(tester, goodShowPath);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump();
+    }
+
+    expect(router.routerDelegate.currentConfiguration.uri.path, watchPath);
+    expect(find.byType(LivePage), findsOneWidget);
+    expect(FakePlayer.streamOf(player.opened.single), 1);
+  });
+
+  testWidgets('opens the TV guide without « Mes chaînes »', (tester) async {
+    final router = await openOn(tester, goodShowPath);
+
+    await tester.tap(find.text(text.goodShowGuide));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump();
+    }
 
     expect(
       router.routerDelegate.currentConfiguration.uri.path,

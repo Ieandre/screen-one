@@ -197,6 +197,7 @@ void main() {
       );
       await before.customStatement('DROP TABLE shown_countries');
       await before.customStatement('DROP TABLE my_channels');
+      await before.customStatement('DROP TABLE recent_channels');
       await before.customStatement('PRAGMA user_version = 4');
       await before.close();
 
@@ -283,6 +284,55 @@ void main() {
         isEmpty,
       );
     });
+
+    test('channels by key, the feed of the West Indies apart', () async {
+      await store.replace(_source, numbered, figures: _figures, at: _sortedAt);
+
+      final found = await store.channelsWithKeys(_source, [
+        'FR/France 2/caribbean',
+        'FR/TF1 bis',
+        'FR/Absent',
+        'BE/France 2',
+        'no slash',
+      ]);
+
+      expect(
+        found.keys,
+        unorderedEquals(['FR/France 2/caribbean', 'FR/TF1 bis']),
+      );
+      // The first in the provider's order.
+      expect(found['FR/France 2/caribbean']!.versions.single.streamId, 41);
+      expect(
+        (await store.channelsWithKeys(_source, [
+          'FR/France 2',
+        ])).values.single.versions.single.streamId,
+        61,
+      );
+      expect(await store.channelsWithKeys(_source, []), isEmpty);
+      expect(
+        await store.channelsWithKeys(const SourceId('unknown'), ['FR/TF1']),
+        isEmpty,
+      );
+    });
+
+    test('channels by key, many at once', () async {
+      final many = [
+        for (var n = 0; n < 1200; n++)
+          SortedChannel(
+            name: 'Channel $n',
+            country: 'FR',
+            genre: ChannelGenre.general,
+            versions: [ChannelVersion(streamId: n, quality: ChannelQuality.hd)],
+          ),
+      ];
+      await store.replace(_source, many, figures: _figures, at: _sortedAt);
+
+      final found = await store.channelsWithKeys(_source, [
+        for (final channel in many) channel.key,
+      ]);
+
+      expect(found, hasLength(1200));
+    });
   });
 
   test('counts the matches that start between two times', () async {
@@ -326,6 +376,7 @@ void main() {
     await before.customStatement('DROP TABLE picture_files');
     await before.customStatement('DROP TABLE shown_countries');
     await before.customStatement('DROP TABLE my_channels');
+    await before.customStatement('DROP TABLE recent_channels');
     await before.customStatement('PRAGMA user_version = 2');
     await before.close();
 

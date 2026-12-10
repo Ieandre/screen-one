@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,9 +23,14 @@ class ScreenOneApp extends ConsumerStatefulWidget {
 class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
   final GoRouter _router = createRouter();
 
+  /// Whether a live channel is shown: the background is then clear, for
+  /// the video lies under the app on Android.
+  var _video = false;
+
   @override
   void initState() {
     super.initState();
+    _router.routerDelegate.addListener(_routeChanged);
     // Its first screen, once the app knows it; once only.
     ref.listenManual(startScreenProvider, (previous, next) {
       if (previous?.value != null) return;
@@ -39,8 +45,22 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
     }, fireImmediately: true);
   }
 
+  /// The router tells while it builds the screens: the background changes
+  /// at the next frame.
+  void _routeChanged() {
+    final video =
+        _router.routerDelegate.currentConfiguration.uri.path == watchPath;
+    if (video == _video) return;
+    SchedulerBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted) setState(() => _video = video);
+      })
+      ..ensureVisualUpdate();
+  }
+
   @override
   void dispose() {
+    _router.routerDelegate.removeListener(_routeChanged);
     _router.dispose();
     super.dispose();
   }
@@ -56,10 +76,12 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
       supportedLocales: AppLocalizations.supportedLocales,
       textStyle: ScreenOneText.body,
       // Every screen is laid out on the board, 1920 units wide, over the
-      // background the glass is frosted with.
+      // background the glass is frosted with; clear under a live channel.
       builder: (context, screens) => DesignCanvas(
         child: GlassBackdrop(
-          background: const ColoredBox(color: ScreenOneColors.background),
+          background: ColoredBox(
+            color: _video ? ScreenOneColors.clear : ScreenOneColors.background,
+          ),
           child: screens ?? const SizedBox.shrink(),
         ),
       ),

@@ -12,6 +12,8 @@ import 'package:screen_one/first_sorting/ui/good_show_page.dart';
 import 'package:screen_one/first_sorting/ui/last_step_page.dart';
 import 'package:screen_one/first_sorting/ui/my_channels_page.dart';
 import 'package:screen_one/first_sorting/ui/sorted_page.dart';
+import 'package:screen_one/live/state/live_list.dart';
+import 'package:screen_one/live/ui/live_page.dart';
 import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/menu_page.dart';
@@ -87,6 +89,18 @@ GoRouter createRouter() => GoRouter(
     GoRoute(
       path: goodShowPath,
       builder: (context, state) => const GoodShowPage(),
+    ),
+    GoRoute(
+      path: watchPath,
+      builder: (context, state) {
+        final parameters = state.uri.queryParameters;
+        return LivePage(
+          start: (
+            list: LiveList.parse(parameters[watchList]),
+            channel: parameters[watchChannel],
+          ),
+        );
+      },
     ),
     StatefulShellRoute(
       builder: (context, state, shell) => MenuShell(shell: shell),
