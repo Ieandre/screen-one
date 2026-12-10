@@ -297,6 +297,87 @@ final class ChannelStore implements ChannelRepository {
     return [for (final row in rows) _channel(row)];
   }
 
+  @override
+  Future<List<ProviderCategory>> providerCategories(
+    SourceId source, {
+    required Set<String> countries,
+  }) async {
+    final key = await _database.sourceKey(source);
+    if (key == null || countries.isEmpty) return const [];
+    final held =
+        await (_database.selectOnly(_channels)
+              ..addColumns([_channels.categoryIds])
+              ..where(_shownIn(key, countries)))
+            .get();
+    final channels = <String, int>{};
+    for (final row in held) {
+      for (final id in _lines(row.read(_channels.categoryIds)!)) {
+        channels.update(id, (count) => count + 1, ifAbsent: () => 1);
+      }
+    }
+    if (channels.isEmpty) return const [];
+    final table = _database.categories;
+    final categories =
+        await (_database.select(table)
+              ..where((c) => c.source.equals(key))
+              ..where((c) => c.kind.equalsValue(CatalogKind.live))
+              ..orderBy([(c) => OrderingTerm.asc(c.position)]))
+            .get();
+    return [
+      for (final category in categories)
+        if (channels[category.categoryId] case final count?)
+          (
+            id: category.categoryId,
+            name: category.name,
+            channels: count,
+            entries: category.itemCount,
+          ),
+    ];
+  }
+
+  @override
+  Future<List<SortedChannel>> channelsOfCategory(
+    SourceId source,
+    String categoryId, {
+    required Set<String> countries,
+  }) async {
+    final key = await _database.sourceKey(source);
+    if (key == null || countries.isEmpty) return const [];
+    // The categories of a channel are held one per line: the category is
+    // a whole line of them.
+    final lines =
+        const Constant(_newLine) +
+        _channels.categoryIds +
+        const Constant(_newLine);
+    final escaped = categoryId.replaceAllMapped(
+      _likeSpecial,
+      (match) => '$_likeEscape${match[0]}',
+    );
+    final rows =
+        await (_database.select(_channels)
+              ..where((c) => _shownIn(key, countries))
+              ..where(
+                (c) => lines.like(
+                  '%$_newLine$escaped$_newLine%',
+                  escapeChar: _likeEscape,
+                ),
+              )
+              ..orderBy([(c) => OrderingTerm.asc(c.position)]))
+            .get();
+    return [for (final row in rows) _channel(row)];
+  }
+
+  /// The channels of [countries] of the source whose key is [key], adult
+  /// channels left out.
+  Expression<bool> _shownIn(int key, Set<String> countries) =>
+      _channels.source.equals(key) &
+      _channels.country.isIn(countries) &
+      _channels.genre.equals(ChannelGenre.adult.name).not();
+
+  static const _newLine = '\n';
+  static const _likeEscape = '!';
+  static final _likeSpecial = RegExp('[%_!]');
+
   static const _caribbeanSuffix = '/caribbean';
 
   /// Names asked for in one query, well under the limit of SQLite.

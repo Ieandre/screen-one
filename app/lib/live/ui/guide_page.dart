@@ -11,6 +11,7 @@ import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/guide_focus.dart';
 import 'package:screen_one/live/state/guide_grid.dart';
 import 'package:screen_one/live/state/guide_lists.dart';
+import 'package:screen_one/live/state/guide_panels.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/state/live_programs.dart';
@@ -53,7 +54,11 @@ final Set<LogicalKeyboardKey> _okKeys = {
 /// - OK on a programme watches its channel; on a channel, adds it to « Mes
 ///   chaînes » or takes it out;
 /// - figures go to a number of « Mes chaînes »;
-/// - Back goes back to now, then to the menu.
+/// - OK on « Pays et régions » or « Listes du fournisseur » opens its
+///   panel: ↑ and ↓ move from row to row, ← and → from action to action,
+///   ← past the first one closes it, OK does the action lit, and a letter
+///   goes to the next country whose name starts with it;
+/// - Back closes the panel, goes back to now, then to the menu.
 class GuidePage extends ConsumerStatefulWidget {
   /// The guide.
   const new({super.key});
@@ -77,6 +82,16 @@ class _GuidePageState extends ConsumerState<GuidePage> {
   Timer? _backdropWait;
 
   late _GuideView _view;
+
+  /// The panel open, if any; the country or the list the remote is on in
+  /// it, and the action lit.
+  GuidePanel? _panel;
+  String? _panelKey;
+  var _panelAction = 0;
+
+  /// The rows of the panel open, as last built.
+  List<CountryRow> _countryRows = const [];
+  List<ProviderCategory> _categories = const [];
 
   GuideNavigator get _navigator => ref.read(guideNavigatorProvider.notifier);
 
@@ -145,9 +160,13 @@ class _GuidePageState extends ConsumerState<GuidePage> {
     );
   }
 
-  /// Back: forgets the number typed, else goes out of a genre or back to
-  /// now. False when the menu is to answer.
+  /// Back: closes the panel, forgets the number typed, else goes out of a
+  /// genre or back to now. False when the menu is to answer.
   bool _back() {
+    if (_panel != null) {
+      _closePanel();
+      return true;
+    }
     if (_number.forget()) return true;
     final (:focus, :now, :rows, :shelf, :slots, row: _) = _view;
     return switch (focus.zone) {
@@ -160,6 +179,12 @@ class _GuidePageState extends ConsumerState<GuidePage> {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     final key = event.logicalKey;
     final pressed = event is KeyDownEvent;
+    if (_panel != null) {
+      final action = _onPanel(key, event.character);
+      if (action == null) return KeyEventResult.ignored;
+      if (pressed || !_okKeys.contains(key)) action();
+      return KeyEventResult.handled;
+    }
     if (numberFigures[key] case final figure?) {
       if (pressed) _number.type(figure);
       return KeyEventResult.handled;
@@ -187,10 +212,222 @@ class _GuidePageState extends ConsumerState<GuidePage> {
       LogicalKeyboardKey.arrowDown => () => _navigator.toGrid(
         rows: _view.rows.length,
       ),
-      _ when _okKeys.contains(key) => () => _navigator.pillPress(shelf),
+      _ when _okKeys.contains(key) => _pressPill,
       // Up: to the menu.
       _ => null,
     };
+  }
+
+  /// OK on the pill selected: the visit ends, a panel opens, or the
+  /// navigator answers.
+  void _pressPill() {
+    final (:focus, :shelf, now: _, rows: _, row: _, slots: _) = _view;
+    final pills = guidePillsOf(shelf, opened: focus.opened);
+    switch (pills.elementAtOrNull(focus.pill)) {
+      case VisitPill():
+        unawaited(_endVisit());
+      case CountriesPill():
+        _openPanel(GuidePanel.countries);
+      case CategoriesPill():
+        _openPanel(GuidePanel.categories);
+      case _:
+        _navigator.pillPress(shelf);
+    }
+  }
+
+  // ---------- The panels
+
+  void _openPanel(GuidePanel panel) {
+    final list = _view.focus.list;
+    setState(() {
+      _panel = panel;
+      _panelAction = 0;
+      _panelKey = switch (panel) {
+        GuidePanel.countries => ref.read(countryVisitProvider),
+        GuidePanel.categories => list is ProviderList ? list.categoryId : null,
+      };
+    });
+  }
+
+  void _closePanel() => setState(() => _panel = null);
+
+  /// The row the remote is on, in the panel open.
+  int get _panelRow => max(0, switch (_panel) {
+    GuidePanel.countries => _countryRows.indexWhere(
+      (row) => row.code == _panelKey,
+    ),
+    GuidePanel.categories => _categories.indexWhere(
+      (category) => category.id == _panelKey,
+    ),
+    null => 0,
+  });
+
+  int get _panelCount => switch (_panel) {
+    GuidePanel.countries => _countryRows.length,
+    GuidePanel.categories => _categories.length,
+    null => 0,
+  };
+
+  String _panelKeyAt(int index) => switch (_panel) {
+    GuidePanel.countries => _countryRows[index].code,
+    _ => _categories[index].id,
+  };
+
+  /// The actions of the row the remote is on.
+  List<CountryAction> get _panelActions => switch (_panel) {
+    GuidePanel.countries when _countryRows.isNotEmpty => actionsOf(
+      _countryRows[_panelRow],
+    ),
+    _ => const [],
+  };
+
+  void _panelTo(int index) => setState(() {
+    _panelKey = _panelKeyAt(index);
+    _panelAction = 0;
+  });
+
+  VoidCallback? _onPanel(LogicalKeyboardKey key, String? character) {
+    final count = _panelCount;
+    final row = _panelRow;
+    final actions = _panelActions.length;
+    return switch (key) {
+      LogicalKeyboardKey.arrowUp => () {
+        if (row > 0) _panelTo(row - 1);
+      },
+      LogicalKeyboardKey.arrowDown => () {
+        if (row < count - 1) _panelTo(row + 1);
+      },
+      LogicalKeyboardKey.arrowRight => () {
+        if (_panelAction < actions - 1) setState(() => _panelAction++);
+      },
+      LogicalKeyboardKey.arrowLeft when _panelAction > 0 => () => setState(
+        () => _panelAction--,
+      ),
+      LogicalKeyboardKey.arrowLeft => _closePanel,
+      _ when _okKeys.contains(key) => _runPanel,
+      _ when _panel == GuidePanel.countries && _isLetter(character) => () {
+        final text = AppLocalizations.of(context);
+        final index = countryStartingWith(
+          _countryRows,
+          character!,
+          from: row,
+          nameOf: text.countryName,
+        );
+        if (index != null) _panelTo(index);
+      },
+      // Back closes the panel, through the navigation.
+      _ => null,
+    };
+  }
+
+  static final _letter = RegExp(r'^[\p{L}\p{N}]$', unicode: true);
+
+  static bool _isLetter(String? character) =>
+      character != null && _letter.hasMatch(character);
+
+  void _tapPanelRow(int index) {
+    if (index == _panelRow) {
+      _runPanel();
+    } else {
+      _panelTo(index);
+    }
+  }
+
+  void _tapPanelAction(int action) {
+    if (action == _panelAction) {
+      _runPanel();
+    } else {
+      setState(() => _panelAction = action);
+    }
+  }
+
+  /// OK in the panel: the action lit on a country, or the list shown.
+  void _runPanel() {
+    switch (_panel) {
+      case GuidePanel.countries when _countryRows.isNotEmpty:
+        final row = _countryRows[_panelRow];
+        final actions = actionsOf(row);
+        unawaited(
+          _runCountry(row, actions[min(_panelAction, actions.length - 1)]),
+        );
+      case GuidePanel.categories when _categories.isNotEmpty:
+        final category = _categories[_panelRow];
+        _closePanel();
+        _navigator.showCategory(category, _view.shelf);
+        _say(AppLocalizations.of(context).guideCategoryShown(category.name));
+      case _:
+        return;
+    }
+  }
+
+  Future<void> _runCountry(CountryRow row, CountryAction action) async {
+    final text = AppLocalizations.of(context);
+    final name = text.countryName(row.code);
+    switch (action) {
+      case CountryAction.browse:
+        _closePanel();
+        await _navigator.visit(row.code);
+        if (mounted) _say(text.guideVisitStarted(name));
+      case CountryAction.endVisit:
+        _closePanel();
+        await _endVisit();
+      case CountryAction.show:
+        final shown = await _navigator.showCountry(row.code);
+        if (!mounted || !shown) return;
+        setState(() => _panelAction = 0);
+        _say(text.guideCountryAdded(name));
+      case CountryAction.hide:
+        final hidden = await _navigator.hideCountry(row.code);
+        if (!mounted) return;
+        setState(() => _panelAction = 0);
+        _say(hidden ? text.guideCountryRemoved(name) : text.guideLastCountry);
+    }
+  }
+
+  Future<void> _endVisit() async {
+    final text = AppLocalizations.of(context);
+    await _navigator.endVisit();
+    if (!mounted) return;
+    final shown = await ref.read(shownCountriesProvider.future);
+    if (mounted) _say(text.guideVisitEnded(text.countryNamesOf(shown)));
+  }
+
+  Widget? _pickPanel(AppLocalizations text, LiveList shown, String? visit) {
+    switch (_panel) {
+      case null:
+        return null;
+      case GuidePanel.countries:
+        return PickPanel(
+          title: text.guideCountries,
+          rows: [for (final row in _countryRows) text.countryRowOf(row)],
+          selected: _panelRow,
+          action: _panelAction,
+          footer: text.guideCountriesCount(_countryRows.length),
+          onRowTap: _tapPanelRow,
+          onActionTap: _tapPanelAction,
+        );
+      case GuidePanel.categories:
+        final countries = visit == null
+            ? ref.watch(shownCountriesProvider).value ?? const <String>[]
+            : [visit];
+        return PickPanel(
+          title: text.guideCategories,
+          rows: [
+            for (final category in _categories)
+              text.categoryRowOf(
+                category,
+                current:
+                    shown is ProviderList && shown.categoryId == category.id,
+              ),
+          ],
+          selected: _panelRow,
+          footer: text.guideCategoriesCount(
+            _categories.length,
+            text.countryNamesOf(countries),
+          ),
+          onRowTap: _tapPanelRow,
+        );
+    }
   }
 
   VoidCallback? _onEmptyGrid(LogicalKeyboardKey key) => switch (key) {
@@ -240,6 +477,22 @@ class _GuidePageState extends ConsumerState<GuidePage> {
         const <LiveChannel>[];
     final shelf = ref.watch(guideShelfProvider);
     final home = ref.watch(liveCountriesProvider).value?.firstOrNull ?? '';
+    final visit = ref.watch(countryVisitProvider);
+    switch (_panel) {
+      case GuidePanel.countries:
+        _countryRows = countryRowsOf(
+          ref.watch(liveCountryCountsProvider).value ?? const {},
+          shown: ref.watch(shownCountriesProvider).value ?? const [],
+          visit: visit,
+          nameOf: text.countryName,
+        );
+      case GuidePanel.categories:
+        _categories =
+            ref.watch(providerCategoriesProvider).value ??
+            const <ProviderCategory>[];
+      case null:
+        break;
+    }
     final row = rows.isEmpty ? -1 : min(focus.row, rows.length - 1);
     final selected = row < 0 ? null : rows[row];
     final programs = selected == null
@@ -333,6 +586,11 @@ class _GuidePageState extends ConsumerState<GuidePage> {
             ),
           ),
           numberEntry: _number.isEmpty ? null : _number.card(text, mine),
+          panel: SlidingPanel(
+            panelWidth: PickPanel.width,
+            onDismiss: _closePanel,
+            child: _pickPanel(text, focus.list, visit),
+          ),
           notification: NotificationToast(_message, visible: _messageShown),
         ),
       ),
@@ -389,7 +647,7 @@ class _GuidePageState extends ConsumerState<GuidePage> {
   }
 
   Widget _pills(AppLocalizations text, GuideFocus focus, GuideShelf shelf) {
-    final pills = pillsOf(shelf, opened: focus.opened);
+    final pills = guidePillsOf(shelf, opened: focus.opened);
     final inPills = focus.zone == GuideZone.pills;
     final selected = inPills ? focus.pill : chosenPill(pills, focus.list);
     return GuidePillRow(
@@ -411,6 +669,32 @@ class _GuidePageState extends ConsumerState<GuidePage> {
               selected: inPills && index == focus.pill,
               drill: pill.opens && focus.opened == null,
             ),
+            VisitPill(:final country) => GuidePill(
+              text.countryName(country),
+              value: text.guideVisit,
+              look: GuidePillLook.chosen,
+              selected: inPills && index == focus.pill,
+              close: true,
+              semanticsLabel: text.guideEndVisitOf(text.countryName(country)),
+            ),
+            CountriesPill(:final countries) => GuidePill(
+              text.guideCountries,
+              value: text.countriesValueOf(countries),
+              selected: inPills && index == focus.pill,
+            ),
+            CategoriesPill(:final count) => switch (focus.list) {
+              ProviderList(:final name) => GuidePill(
+                text.guideCategory,
+                value: name,
+                look: GuidePillLook.chosen,
+                selected: inPills && index == focus.pill,
+              ),
+              _ => GuidePill(
+                text.guideCategories,
+                count: '$count',
+                selected: inPills && index == focus.pill,
+              ),
+            },
           },
       ],
     );

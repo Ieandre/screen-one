@@ -9,3 +9,4 @@ export 'src/data/house_channels.dart'
 export 'src/examples.dart' show maxExampleEntries, pickExamples;
 export 'src/matches.dart' show MatchClocks;
 export 'src/references.dart' show ReferenceChannel, ReferenceChannels;
+export 'src/text.dart' show simplify;

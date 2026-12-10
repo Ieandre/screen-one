@@ -99,6 +99,266 @@ final class LiveCountriesProvider
 
 String _$liveCountriesHash() => r'76e5a84777db7a533e739afabeb402998db1bc15';
 
+/// The channels of each country and region of the subscription, adult
+/// channels left out.
+
+@ProviderFor(liveCountryCounts)
+final liveCountryCountsProvider = LiveCountryCountsProvider._();
+
+/// The channels of each country and region of the subscription, adult
+/// channels left out.
+
+final class LiveCountryCountsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, int>>,
+          Map<String, int>,
+          FutureOr<Map<String, int>>
+        >
+    with $FutureModifier<Map<String, int>>, $FutureProvider<Map<String, int>> {
+  /// The channels of each country and region of the subscription, adult
+  /// channels left out.
+  LiveCountryCountsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'liveCountryCountsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$liveCountryCountsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Map<String, int>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Map<String, int>> create(Ref ref) {
+    return liveCountryCounts(ref);
+  }
+}
+
+String _$liveCountryCountsHash() => r'e60ab25574aea01be60222ee716b69f88e7d1f36';
+
+/// The countries the viewer shows that the subscription has, in the order
+/// of the first sorting: the suggested ones first, then those with the
+/// most channels.
+
+@ProviderFor(shownCountries)
+final shownCountriesProvider = ShownCountriesProvider._();
+
+/// The countries the viewer shows that the subscription has, in the order
+/// of the first sorting: the suggested ones first, then those with the
+/// most channels.
+
+final class ShownCountriesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<String>>,
+          List<String>,
+          FutureOr<List<String>>
+        >
+    with $FutureModifier<List<String>>, $FutureProvider<List<String>> {
+  /// The countries the viewer shows that the subscription has, in the order
+  /// of the first sorting: the suggested ones first, then those with the
+  /// most channels.
+  ShownCountriesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'shownCountriesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$shownCountriesHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<String>> create(Ref ref) {
+    return shownCountries(ref);
+  }
+}
+
+String _$shownCountriesHash() => r'68c36ecdd881dcf892246c231d1864e851623aa9';
+
+/// The country the guide visits, if any (`GuideTV.dc.html`): the genres
+/// and the provider's lists show only its channels until the visit ends.
+/// Nothing is kept: the countries shown stay as they are.
+
+@ProviderFor(CountryVisit)
+final countryVisitProvider = CountryVisitProvider._();
+
+/// The country the guide visits, if any (`GuideTV.dc.html`): the genres
+/// and the provider's lists show only its channels until the visit ends.
+/// Nothing is kept: the countries shown stay as they are.
+final class CountryVisitProvider
+    extends $NotifierProvider<CountryVisit, String?> {
+  /// The country the guide visits, if any (`GuideTV.dc.html`): the genres
+  /// and the provider's lists show only its channels until the visit ends.
+  /// Nothing is kept: the countries shown stay as they are.
+  CountryVisitProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'countryVisitProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$countryVisitHash();
+
+  @$internal
+  @override
+  CountryVisit create() => CountryVisit();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String?>(value),
+    );
+  }
+}
+
+String _$countryVisitHash() => r'2fc0db20ff4699a69f6269d03a2fd651879e06ef';
+
+/// The country the guide visits, if any (`GuideTV.dc.html`): the genres
+/// and the provider's lists show only its channels until the visit ends.
+/// Nothing is kept: the countries shown stay as they are.
+
+abstract class _$CountryVisit extends $Notifier<String?> {
+  String? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<String?, String?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String?, String?>,
+              String?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// The countries whose channels the genres and the provider's lists hold:
+/// the country visited, or those the viewer shows.
+
+@ProviderFor(browsedCountries)
+final browsedCountriesProvider = BrowsedCountriesProvider._();
+
+/// The countries whose channels the genres and the provider's lists hold:
+/// the country visited, or those the viewer shows.
+
+final class BrowsedCountriesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Set<String>>,
+          Set<String>,
+          FutureOr<Set<String>>
+        >
+    with $FutureModifier<Set<String>>, $FutureProvider<Set<String>> {
+  /// The countries whose channels the genres and the provider's lists hold:
+  /// the country visited, or those the viewer shows.
+  BrowsedCountriesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'browsedCountriesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$browsedCountriesHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Set<String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Set<String>> create(Ref ref) {
+    return browsedCountries(ref);
+  }
+}
+
+String _$browsedCountriesHash() => r'5c8c3370126affa991fb29c5a17c263908ed579a';
+
+/// The provider's lists that hold channels of the countries browsed, in
+/// the provider's order.
+
+@ProviderFor(providerCategories)
+final providerCategoriesProvider = ProviderCategoriesProvider._();
+
+/// The provider's lists that hold channels of the countries browsed, in
+/// the provider's order.
+
+final class ProviderCategoriesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ProviderCategory>>,
+          List<ProviderCategory>,
+          FutureOr<List<ProviderCategory>>
+        >
+    with
+        $FutureModifier<List<ProviderCategory>>,
+        $FutureProvider<List<ProviderCategory>> {
+  /// The provider's lists that hold channels of the countries browsed, in
+  /// the provider's order.
+  ProviderCategoriesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'providerCategoriesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$providerCategoriesHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<ProviderCategory>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<ProviderCategory>> create(Ref ref) {
+    return providerCategories(ref);
+  }
+}
+
+String _$providerCategoriesHash() =>
+    r'f0da38d2015fdd5a7d1739a970cd1e1cf90eca34';
+
 /// The number of each channel of « Mes chaînes », by the key of the
 /// channel.
 
@@ -146,13 +406,13 @@ final class MyNumbersProvider
 
 String _$myNumbersHash() => r'e1ea05e66bc515ec7a675c033a875b1d1110f631';
 
-/// The channels of [genre] in the countries shown, in the provider's
+/// The channels of [genre] in the countries browsed, in the provider's
 /// order.
 
 @ProviderFor(genreChannels)
 final genreChannelsProvider = GenreChannelsFamily._();
 
-/// The channels of [genre] in the countries shown, in the provider's
+/// The channels of [genre] in the countries browsed, in the provider's
 /// order.
 
 final class GenreChannelsProvider
@@ -165,7 +425,7 @@ final class GenreChannelsProvider
     with
         $FutureModifier<List<SortedChannel>>,
         $FutureProvider<List<SortedChannel>> {
-  /// The channels of [genre] in the countries shown, in the provider's
+  /// The channels of [genre] in the countries browsed, in the provider's
   /// order.
   GenreChannelsProvider._({
     required GenreChannelsFamily super.from,
@@ -211,9 +471,9 @@ final class GenreChannelsProvider
   }
 }
 
-String _$genreChannelsHash() => r'fd29541e048f57615dfdcfb8d9d867bad8a5c5b2';
+String _$genreChannelsHash() => r'0079cf6f78f690955a22505f4411c989e2b818cb';
 
-/// The channels of [genre] in the countries shown, in the provider's
+/// The channels of [genre] in the countries browsed, in the provider's
 /// order.
 
 final class GenreChannelsFamily extends $Family
@@ -228,7 +488,7 @@ final class GenreChannelsFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The channels of [genre] in the countries shown, in the provider's
+  /// The channels of [genre] in the countries browsed, in the provider's
   /// order.
 
   GenreChannelsProvider call(ChannelGenre genre) =>
@@ -240,16 +500,16 @@ final class GenreChannelsFamily extends $Family
 
 /// The channels of [list], in its order: by number for « Mes chaînes »,
 /// the last watched first for « Récentes », the provider's order for a
-/// genre. A channel the list keeps that the source no longer has is left
-/// out.
+/// genre and a list of the provider. A channel the list keeps that the
+/// source no longer has is left out.
 
 @ProviderFor(liveChannels)
 final liveChannelsProvider = LiveChannelsFamily._();
 
 /// The channels of [list], in its order: by number for « Mes chaînes »,
 /// the last watched first for « Récentes », the provider's order for a
-/// genre. A channel the list keeps that the source no longer has is left
-/// out.
+/// genre and a list of the provider. A channel the list keeps that the
+/// source no longer has is left out.
 
 final class LiveChannelsProvider
     extends
@@ -263,8 +523,8 @@ final class LiveChannelsProvider
         $FutureProvider<List<LiveChannel>> {
   /// The channels of [list], in its order: by number for « Mes chaînes »,
   /// the last watched first for « Récentes », the provider's order for a
-  /// genre. A channel the list keeps that the source no longer has is left
-  /// out.
+  /// genre and a list of the provider. A channel the list keeps that the
+  /// source no longer has is left out.
   LiveChannelsProvider._({
     required LiveChannelsFamily super.from,
     required LiveList super.argument,
@@ -309,12 +569,12 @@ final class LiveChannelsProvider
   }
 }
 
-String _$liveChannelsHash() => r'6d09bda112e66ac39c7bd12bb1dd27fb9c82485d';
+String _$liveChannelsHash() => r'766bc6cb4cdc267611f183fae8aaaaead0884669';
 
 /// The channels of [list], in its order: by number for « Mes chaînes »,
 /// the last watched first for « Récentes », the provider's order for a
-/// genre. A channel the list keeps that the source no longer has is left
-/// out.
+/// genre and a list of the provider. A channel the list keeps that the
+/// source no longer has is left out.
 
 final class LiveChannelsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<LiveChannel>>, LiveList> {
@@ -329,8 +589,8 @@ final class LiveChannelsFamily extends $Family
 
   /// The channels of [list], in its order: by number for « Mes chaînes »,
   /// the last watched first for « Récentes », the provider's order for a
-  /// genre. A channel the list keeps that the source no longer has is left
-  /// out.
+  /// genre and a list of the provider. A channel the list keeps that the
+  /// source no longer has is left out.
 
   LiveChannelsProvider call(LiveList list) =>
       LiveChannelsProvider._(argument: list, from: this);

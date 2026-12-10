@@ -47,7 +47,7 @@ final class GuideNavigatorProvider
   }
 }
 
-String _$guideNavigatorHash() => r'716663d4ad22d1b1ba129a11859767f7dabe8794';
+String _$guideNavigatorHash() => r'31225478bb4d908eae42d4fe6f6ec9fa5db608ed';
 
 /// What the remote does in the TV guide: it stays where it was left while
 /// the app runs.

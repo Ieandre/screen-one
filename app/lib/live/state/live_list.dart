@@ -1,8 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 /// A list of channels to zap through (DECISIONS.md, point 6): « Mes
-/// chaînes », « Récentes ».
+/// chaînes », « Récentes », a genre, a list of the provider.
 @immutable
 sealed class LiveList {
   const new();
@@ -12,6 +14,8 @@ sealed class LiveList {
     RecentList.key => const RecentList(),
     final id? when id.startsWith('${GenreList.key}:') =>
       GenreList._parse(id) ?? const MineList(),
+    final id? when id.startsWith('${ProviderList.key}:') =>
+      ProviderList._parse(id) ?? const MineList(),
     _ => const MineList(),
   };
 
@@ -154,6 +158,40 @@ final class GenreList extends LiveList {
 
   static bool _notOver(ChannelEvent event, DateTime now) =>
       event.end?.isAfter(now) ?? true;
+}
+
+/// A category of the provider (« Listes du fournisseur »), as the provider
+/// names it: its channels in the countries shown, in the provider's order.
+final class ProviderList extends LiveList {
+  /// The category [categoryId] of the provider, named [name].
+  const new(this.categoryId, this.name);
+
+  /// The provider's identifier of the category.
+  final String categoryId;
+
+  /// The provider's name of the category: « EU | FRANCE GENERALE ».
+  final String name;
+
+  /// What starts its [id].
+  static const key = 'provider';
+
+  @override
+  String get id => '$key:${jsonEncode([categoryId, name])}';
+
+  static ProviderList? _parse(String id) {
+    try {
+      return switch (jsonDecode(id.substring(key.length + 1))) {
+        [final String categoryId, final String name] => ProviderList(
+          categoryId,
+          name,
+        ),
+        _ => null,
+      };
+    } on FormatException {
+      // Not written by [id]: not a list of the provider.
+      return null;
+    }
+  }
 }
 
 /// A channel of a list, with its number in « Mes chaînes », if any.

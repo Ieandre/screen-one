@@ -403,6 +403,8 @@ class GuidePill extends StatelessWidget {
     this.look = GuidePillLook.rest,
     this.selected = false,
     this.drill = false,
+    this.close = false,
+    this.semanticsLabel,
     super.key,
   });
 
@@ -424,12 +426,19 @@ class GuidePill extends StatelessWidget {
   /// It opens subgroups: a chevron after it.
   final bool drill;
 
+  /// It ends something, the visit of a country: a cross after it.
+  final bool close;
+
+  /// What it is read out as, when its text does not say what it does.
+  final String? semanticsLabel;
+
   static const _height = 50.0;
   static const _padding = EdgeInsets.symmetric(horizontal: 22);
   static const _gap = 10.0;
   static const _backIcon = 20.0;
   static const _drillIcon = 16.0;
   static const _drillOpacity = 0.7;
+  static const _closeIcon = 16.0;
   static const _chosen = Color(0x24E3C07E);
   static const _back = Color(0x14E3C07E);
   static const _rest = Color(0x0FFFFFFF);
@@ -455,7 +464,7 @@ class GuidePill extends StatelessWidget {
             GuidePillLook.rest => (_rest, _restText, _restSub),
           };
     final count = this.count;
-    return AnimatedScale(
+    final pill = AnimatedScale(
       scale: selected ? ScreenOneScale.pill : 1,
       duration: ScreenOneMotion.bar,
       curve: ScreenOneMotion.curve,
@@ -498,10 +507,25 @@ class GuidePill extends StatelessWidget {
                   color: color,
                 ),
               ),
+            if (close)
+              ScreenOneIcon(
+                ScreenOneIcons.close,
+                size: _closeIcon,
+                color: color,
+              ),
           ],
         ),
       ),
     );
+    return switch (semanticsLabel) {
+      null => pill,
+      final label => Semantics(
+        label: label,
+        button: true,
+        excludeSemantics: true,
+        child: pill,
+      ),
+    };
   }
 }
 
@@ -1336,8 +1360,8 @@ class GuideGrid extends StatelessWidget {
 /// The TV guide (`GuideTV.dc.html`), laid out on the board: what lies
 /// behind, the [logo] of the app and the [clock], the [hero] of the
 /// programme selected, the [pills] of the lists, the [counter] and the
-/// [ruler], then the [grid]; the [numberEntry] while a number is typed,
-/// and a [notification].
+/// [ruler], then the [grid]; the [numberEntry] while a number is typed, a
+/// [panel], and a [notification].
 class GuideLayout extends StatelessWidget {
   /// The guide.
   const new({
@@ -1351,6 +1375,7 @@ class GuideLayout extends StatelessWidget {
     required this.ruler,
     required this.grid,
     this.numberEntry,
+    this.panel,
     this.notification,
     super.key,
   });
@@ -1385,6 +1410,9 @@ class GuideLayout extends StatelessWidget {
   /// A `LiveNumberCard`, while a number is typed.
   final Widget? numberEntry;
 
+  /// A `SlidingPanel`, of a `PickPanel`.
+  final Widget? panel;
+
   /// A `NotificationToast`.
   final Widget? notification;
 
@@ -1406,6 +1434,7 @@ class GuideLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final numberEntry = this.numberEntry;
+    final panel = this.panel;
     final notification = this.notification;
     return Stack(
       children: [
@@ -1465,6 +1494,7 @@ class GuideLayout extends StatelessWidget {
             ),
           ),
         ),
+        if (panel != null) Positioned.fill(child: panel),
         if (notification != null)
           Positioned(
             left: 0,

@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
+import 'package:screen_one/live/state/read_once.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 part 'guide_lists.g.dart';
@@ -15,8 +16,16 @@ typedef GenreListCount = ({GenreList list, int count});
 typedef GuideGenre = ({ChannelGenre genre, List<GenreListCount> lists});
 
 /// What the row of pills is made of: the channels of « Mes chaînes » and of
-/// « Récentes », and the genres.
-typedef GuideShelf = ({int mine, int recent, List<GuideGenre> genres});
+/// « Récentes », the genres; the country visited, the countries shown, and
+/// the provider's lists.
+typedef GuideShelf = ({
+  int mine,
+  int recent,
+  List<GuideGenre> genres,
+  String? visit,
+  List<String> countries,
+  int categories,
+});
 
 /// The lists of [genre], whose [channels] are those given, at [now]: the
 /// whole genre, then its subgroups in the provider's order, then
@@ -45,13 +54,13 @@ List<GenreListCount> listsOf(
   ];
 }
 
-/// The genres that have channels in the countries shown, in the order of
+/// The genres that have channels in the countries browsed, in the order of
 /// the screens; adult channels stay hidden.
 @riverpod
 Future<List<GuideGenre>> guideGenres(Ref ref) async {
   final source = await ref.watch(liveSourceProvider.future);
   if (source == null) return const [];
-  final countries = await ref.watch(liveCountriesProvider.future);
+  final countries = await ref.watch(browsedCountriesProvider.future);
   final repository = await ref.watch(channelRepositoryProvider.future);
   final counts = await repository.genres(source.id, countries: countries);
   final genres = [
@@ -76,6 +85,21 @@ GuideShelf guideShelf(Ref ref) => (
   recent:
       ref.watch(liveChannelsProvider(const RecentList())).value?.length ?? 0,
   genres: ref.watch(guideGenresProvider).value ?? const <GuideGenre>[],
+  visit: ref.watch(countryVisitProvider),
+  countries: ref.watch(shownCountriesProvider).value ?? const <String>[],
+  categories: ref.watch(providerCategoriesProvider).value?.length ?? 0,
+);
+
+/// What the row of pills is made of, once read: to place the remote on it
+/// at once after a change.
+Future<GuideShelf> readShelf(Ref ref) async => (
+  mine: (await ref.once(liveChannelsProvider(const MineList()).future)).length,
+  recent: (await ref.once(liveChannelsProvider(const RecentList()).future))
+      .length,
+  genres: await ref.once(guideGenresProvider.future),
+  visit: ref.read(countryVisitProvider),
+  countries: await ref.once(shownCountriesProvider.future),
+  categories: (await ref.once(providerCategoriesProvider.future)).length,
 );
 
 /// A pill of the row above the guide (`GuideTV.dc.html`).
@@ -84,8 +108,14 @@ sealed class PillTarget {
   const new();
 }
 
+/// A pill of a list, or back to the genres: the pills that the guide and
+/// the mini-guide share.
+sealed class ShelfPill extends PillTarget {
+  const new();
+}
+
 /// A list of channels: OK shows it, or opens its subgroups.
-final class ListPill extends PillTarget {
+final class ListPill extends ShelfPill {
   /// The pill of [list], holding [count] channels.
   const new(this.list, this.count, {this.genre});
 
@@ -119,7 +149,7 @@ final class ListPill extends PillTarget {
 }
 
 /// Back from the subgroups of [genre] to the genres.
-final class BackPill extends PillTarget {
+final class BackPill extends ShelfPill {
   /// Back from [genre].
   const new(this.genre);
 
@@ -133,9 +163,61 @@ final class BackPill extends PillTarget {
   int get hashCode => genre.hashCode;
 }
 
-/// The pills of [shelf]: « Mes chaînes », « Récentes », then the genres;
-/// within the genre [opened], back, then its lists.
-List<PillTarget> pillsOf(GuideShelf shelf, {ChannelGenre? opened}) {
+/// The visit of [country]: OK ends it.
+final class VisitPill extends PillTarget {
+  /// The visit of [country].
+  const new(this.country);
+
+  /// The country visited.
+  final String country;
+
+  @override
+  bool operator ==(Object other) =>
+      other is VisitPill && other.country == country;
+
+  @override
+  int get hashCode => country.hashCode;
+}
+
+/// « Pays et régions », showing the [countries] shown: OK opens its panel.
+final class CountriesPill extends PillTarget {
+  /// The pill, showing [countries].
+  const new(this.countries);
+
+  /// The countries shown, in their order.
+  final List<String> countries;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CountriesPill && listEquals(other.countries, countries);
+
+  @override
+  int get hashCode => Object.hashAll(countries);
+}
+
+/// « Listes du fournisseur », holding [count] lists: OK opens its panel.
+final class CategoriesPill extends PillTarget {
+  /// The pill of [count] lists.
+  const new(this.count);
+
+  /// The provider's lists with channels in the countries browsed.
+  final int count;
+
+  /// Whether [shown] is one of its lists.
+  bool holds(LiveList shown) => shown is ProviderList;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CategoriesPill && other.count == count;
+
+  @override
+  int get hashCode => count.hashCode;
+}
+
+/// The pills of [shelf] that the guide and the mini-guide share: « Mes
+/// chaînes », « Récentes », then the genres; within the genre [opened],
+/// back, then its lists.
+List<ShelfPill> pillsOf(GuideShelf shelf, {ChannelGenre? opened}) {
   if (opened != null) {
     final genre = shelf.genres.where((g) => g.genre == opened).firstOrNull;
     if (genre != null) {
@@ -153,10 +235,30 @@ List<PillTarget> pillsOf(GuideShelf shelf, {ChannelGenre? opened}) {
   ];
 }
 
-/// The pill of [pills] that holds [shown]; the first one if none does.
+/// The pills of the guide (`GuideTV.dc.html`): the visit, if any, the
+/// pills of [pillsOf], then « Pays et régions » and « Listes du
+/// fournisseur »; within the genre [opened], back, then its lists.
+List<PillTarget> guidePillsOf(GuideShelf shelf, {ChannelGenre? opened}) {
+  final shared = pillsOf(shelf, opened: opened);
+  if (shared.firstOrNull is BackPill) return shared;
+  return [
+    if (shelf.visit case final visit?) VisitPill(visit),
+    ...shared,
+    CountriesPill(shelf.countries),
+    CategoriesPill(shelf.categories),
+  ];
+}
+
+/// The pill of [pills] that holds [shown]; the first list if none does.
 int chosenPill(List<PillTarget> pills, LiveList shown) {
   final index = pills.indexWhere(
-    (pill) => pill is ListPill && pill.holds(shown),
+    (pill) => switch (pill) {
+      ListPill() => pill.holds(shown),
+      CategoriesPill() => pill.holds(shown),
+      _ => false,
+    },
   );
-  return index < 0 ? 0 : index;
+  if (index >= 0) return index;
+  final first = pills.indexWhere((pill) => pill is ListPill);
+  return first < 0 ? 0 : first;
 }

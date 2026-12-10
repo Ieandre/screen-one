@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/ui/guide_page.dart';
 import 'package:screen_one/live/ui/live_page.dart';
 import 'package:screen_one/navigation/empty_page.dart';
@@ -39,14 +40,46 @@ const _rtl = SortedChannel(
   versions: [ChannelVersion(streamId: 71, quality: ChannelQuality.hd)],
 );
 
+const _lci = SortedChannel(
+  name: 'LCI',
+  country: 'FR',
+  genre: ChannelGenre.news,
+  versions: [ChannelVersion(streamId: 81, quality: ChannelQuality.hd)],
+  categoryIds: ['10'],
+);
+
+const _laUne = SortedChannel(
+  name: 'La Une',
+  country: 'BE',
+  genre: ChannelGenre.general,
+  versions: [ChannelVersion(streamId: 91, quality: ChannelQuality.hd)],
+);
+
+const _globo = SortedChannel(
+  name: 'Globo',
+  country: 'BR',
+  genre: ChannelGenre.general,
+  versions: [ChannelVersion(streamId: 101, quality: ChannelQuality.hd)],
+  categoryIds: ['30'],
+);
+
+/// Channels of four countries, and lists of the provider.
+SortedSource _world() => SortedSource(
+  sortedChannels: [tf1, _france2, _m6, _rtl, _lci, _laUne, _globo],
+  countryCounts: {'FR': 4, 'INT': 1, 'BE': 1, 'BR': 1},
+  categoryNames: {'10': 'EU | FRANCE', '30': 'AM | BRAZIL'},
+);
+
 void main() {
   // The language of the tests: English.
   final text = lookupAppLocalizations(const Locale('en'));
   final at = DateTime(2026, 12, 10, 21, 47);
   late MemoryMyChannels mine;
   late MemoryGuide guide;
+  late MemoryCountryChoices countries;
 
   setUp(() {
+    countries = MemoryCountryChoices();
     mine = MemoryMyChannels();
     guide = MemoryGuide();
     mine.kept[aSubscription.id] = {tf1.key: 1, _france2.key: 2, _m6.key: 6};
@@ -74,13 +107,21 @@ void main() {
     }
   }
 
-  /// Opens the app, then the guide unless [onHome].
-  Future<GoRouter> open(WidgetTester tester, {bool onHome = false}) async {
+  /// Opens the app, then the guide unless [onHome], with the channels of
+  /// [source].
+  Future<GoRouter> open(
+    WidgetTester tester, {
+    bool onHome = false,
+    SortedSource? source,
+  }) async {
     await openApp(
       tester,
       MemoryVault([aSubscription]),
       overrides: <Override>[
-        ...sorted(SortedSource(sortedChannels: [tf1, _france2, _m6, _rtl])),
+        ...sorted(
+          source ?? SortedSource(sortedChannels: [tf1, _france2, _m6, _rtl]),
+          countries: countries,
+        ),
         myChannelsRepositoryProvider.overrideWith((ref) => mine),
         recentChannelsRepositoryProvider.overrideWith(
           (ref) => MemoryRecentChannels(),
@@ -272,5 +313,229 @@ void main() {
     await press(tester, LogicalKeyboardKey.enter);
     expect(message(tester), text.liveNumberMissing(9));
     expect(layout(tester).counter, text.livePosition(3, 3));
+  });
+
+  group('the countries and the provider’s lists', () {
+    PickPanel panel(WidgetTester tester) =>
+        tester.widget<PickPanel>(find.byType(PickPanel));
+
+    bool panelOpen(WidgetTester tester) =>
+        tester.widget<SlidingPanel>(find.byType(SlidingPanel)).child != null;
+
+    List<String> labels(WidgetTester tester) => [
+      for (final row in panel(tester).rows) row.label,
+    ];
+
+    List<GuidePill> pills(WidgetTester tester) =>
+        tester.widgetList<GuidePill>(find.byType(GuidePill)).toList();
+
+    Future<void> type(WidgetTester tester, String letter) async {
+      final key = LogicalKeyboardKey(letter.codeUnitAt(0));
+      await tester.sendKeyDownEvent(key, character: letter);
+      await tester.sendKeyUpEvent(key);
+      await answer(tester);
+    }
+
+    /// Opens the guide, then the pill [index] of the top row.
+    Future<GoRouter> openOn(WidgetTester tester, int index) async {
+      final router = await open(tester, source: _world());
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      for (var i = 0; i < index; i++) {
+        await press(tester, LogicalKeyboardKey.arrowRight);
+      }
+      return router;
+    }
+
+    // The pills: « Mes chaînes », « Récentes », Généralistes, Info, then
+    // the countries and the provider's lists.
+    const countriesPill = 4;
+    const categoriesPill = 5;
+
+    testWidgets('OK on « Pays et régions » opens its panel; a country is '
+        'visited, until its pill ends the visit', (tester) async {
+      await openOn(tester, countriesPill);
+      expect(pills(tester)[countriesPill].name, text.guideCountries);
+      expect(
+        pills(tester)[countriesPill].value,
+        text.guideCountriesTwo('France', 'International'),
+      );
+
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(panelOpen(tester), isTrue);
+      expect(panel(tester).title, text.guideCountries);
+      expect(labels(tester), ['France', 'International', 'Belgium', 'Brazil']);
+      expect(panel(tester).rows.first.sub, text.guideCountryShown);
+      expect(panel(tester).footer, text.guideCountriesCount(4));
+      expect(panel(tester).selected, 0);
+
+      await type(tester, 'b');
+      expect(panel(tester).selected, 2);
+      await type(tester, 'b');
+      expect(panel(tester).selected, 3);
+      expect(panel(tester).rows[3].actions, [
+        text.guideBrowse,
+        text.guideAlwaysShow,
+      ]);
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(panel(tester).selected, 2);
+      await press(tester, LogicalKeyboardKey.arrowDown);
+
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(panelOpen(tester), isFalse);
+      expect(message(tester), text.guideVisitStarted('Brazil'));
+      expect(pills(tester).first.name, 'Brazil');
+      expect(pills(tester).first.value, text.guideVisit);
+      expect(pills(tester).first.close, isTrue);
+      expect(layout(tester).counter, text.guideChannels(1));
+      expect(find.text('Globo'), findsWidgets);
+
+      // The pill of the visit, before « Mes chaînes » and « Récentes ».
+      for (var i = 0; i < 3; i++) {
+        await press(tester, LogicalKeyboardKey.arrowLeft);
+      }
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(message(tester), text.guideVisitEnded('France, International'));
+      expect(pills(tester).first.name, text.liveListMine);
+      expect(countries.kept, isEmpty);
+    });
+
+    testWidgets('a country is shown for good, or no longer; the last one '
+        'stays', (tester) async {
+      await openOn(tester, countriesPill);
+      await press(tester, LogicalKeyboardKey.enter);
+
+      await type(tester, 'b');
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(message(tester), text.guideCountryAdded('Belgium'));
+      expect(countries.kept[aSubscription.id], {'FR', 'INT', 'BE'});
+      expect(panelOpen(tester), isTrue);
+      expect(labels(tester).take(3), ['France', 'International', 'Belgium']);
+      expect(panel(tester).selected, 2);
+      expect(panel(tester).action, 0);
+      expect(panel(tester).rows[2].actions, [text.guideStopShowing]);
+
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(message(tester), text.guideCountryRemoved('Belgium'));
+      expect(countries.kept[aSubscription.id], {'FR', 'INT'});
+
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(message(tester), text.guideCountryRemoved('France'));
+      expect(countries.kept[aSubscription.id], {'INT'});
+      expect(labels(tester).first, 'International');
+
+      for (var i = 0; i < 3; i++) {
+        await press(tester, LogicalKeyboardKey.arrowUp);
+      }
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(message(tester), text.guideLastCountry);
+      expect(countries.kept[aSubscription.id], {'INT'});
+
+      // ← on the first action closes the panel.
+      await press(tester, LogicalKeyboardKey.arrowLeft);
+      expect(panelOpen(tester), isFalse);
+      expect(menuShown(tester), isFalse);
+    });
+
+    testWidgets('a tap selects a row or an action, a second one does it; a '
+        'tap aside, or Back, closes the panel', (tester) async {
+      // The board, at its size: taps land where the rows are.
+      tester.view
+        ..physicalSize = const Size(1920, 1080)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await openOn(tester, countriesPill);
+      await press(tester, LogicalKeyboardKey.enter);
+      await tester.pump(ScreenOneMotion.livePanelSlide);
+
+      await tester.tap(find.text('Belgium'));
+      await answer(tester);
+      expect(panel(tester).selected, 2);
+      await tester.tap(find.text(text.guideAlwaysShow));
+      await answer(tester);
+      expect(panel(tester).action, 1);
+      await tester.tap(find.text(text.guideAlwaysShow));
+      await answer(tester);
+      expect(message(tester), text.guideCountryAdded('Belgium'));
+
+      await tester.tap(find.text('Brazil'));
+      await answer(tester);
+      await tester.tap(find.text('Brazil'));
+      await answer(tester);
+      expect(message(tester), text.guideVisitStarted('Brazil'));
+
+      // From the genre of the visit to « Pays et régions ».
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(panelOpen(tester), isTrue);
+      // The country visited, selected.
+      expect(labels(tester)[panel(tester).selected], 'Brazil');
+      expect(panel(tester).rows[panel(tester).selected].actions, [
+        text.guideEndVisit,
+        text.guideAlwaysShow,
+      ]);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(
+        message(tester),
+        text.guideVisitEnded('France, International, Belgium'),
+      );
+
+      // From Généralistes to « Pays et régions ».
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(panelOpen(tester), isTrue);
+      await tester.tapAt(const Offset(200, 540));
+      await answer(tester);
+      expect(panelOpen(tester), isFalse);
+
+      await press(tester, LogicalKeyboardKey.enter);
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(panelOpen(tester), isFalse);
+      expect(menuShown(tester), isFalse);
+    });
+
+    testWidgets('« Listes du fournisseur » shows one of the provider’s lists', (
+      tester,
+    ) async {
+      final router = await openOn(tester, categoriesPill);
+      expect(pills(tester)[categoriesPill].name, text.guideCategories);
+      expect(pills(tester)[categoriesPill].count, '1');
+
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(panel(tester).title, text.guideCategories);
+      expect(labels(tester), ['EU | FRANCE']);
+      expect(
+        panel(tester).rows.single.sub,
+        text.guideCategoryInfo(
+          text.guideCountryChannels(1),
+          text.guideCategoryEntries(2),
+        ),
+      );
+      expect(
+        panel(tester).footer,
+        text.guideCategoriesCount(1, 'France, International'),
+      );
+      // Letters jump among the countries only.
+      await type(tester, 'e');
+      expect(panel(tester).selected, 0);
+
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(panelOpen(tester), isFalse);
+      expect(message(tester), text.guideCategoryShown('EU | FRANCE'));
+      expect(layout(tester).counter, text.livePosition(1, 1));
+      expect(find.text('LCI'), findsWidgets);
+      expect(pills(tester)[categoriesPill].name, text.guideCategory);
+      expect(pills(tester)[categoriesPill].value, 'EU | FRANCE');
+
+      await press(tester, LogicalKeyboardKey.enter);
+      final uri = router.routerDelegate.currentConfiguration.uri;
+      expect(
+        uri.queryParameters[watchList],
+        const ProviderList('10', 'EU | FRANCE').id,
+      );
+    });
   });
 }

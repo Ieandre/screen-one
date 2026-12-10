@@ -143,7 +143,14 @@ void main() {
   });
 
   test('↑ and ↓ go from row to row, the rows in sight following', () {
-    const shelf = (mine: 8, recent: 0, genres: <GuideGenre>[]);
+    const shelf = (
+      mine: 8,
+      recent: 0,
+      genres: <GuideGenre>[],
+      visit: null,
+      countries: <String>[],
+      categories: 0,
+    );
     for (var i = 0; i < 6; i++) {
       navigator().rowStep(1, rows: 8, shelf: shelf);
     }
@@ -180,7 +187,14 @@ void main() {
       genre: ChannelGenre.news,
       lists: [(list: const GenreList(ChannelGenre.news), count: 4)],
     );
-    final shelf = (mine: 3, recent: 0, genres: [news, sports]);
+    final shelf = (
+      mine: 3,
+      recent: 0,
+      genres: [news, sports],
+      visit: null,
+      countries: <String>[],
+      categories: 0,
+    );
 
     navigator()
       ..toPills(shelf)
@@ -230,7 +244,14 @@ void main() {
         (list: const GenreList.subgroup(ChannelGenre.sports, bein), count: 2),
       ],
     );
-    final shelf = (mine: 3, recent: 0, genres: [sports]);
+    final shelf = (
+      mine: 3,
+      recent: 0,
+      genres: [sports],
+      visit: null,
+      countries: <String>[],
+      categories: 0,
+    );
     navigator()
       ..show(const GenreList.subgroup(ChannelGenre.sports, bein))
       ..toPills(shelf)

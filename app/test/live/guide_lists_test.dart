@@ -67,7 +67,14 @@ void main() {
       genre: ChannelGenre.news,
       lists: [(list: const GenreList(ChannelGenre.news), count: 4)],
     );
-    final shelf = (mine: 5, recent: 2, genres: [news, sports]);
+    final shelf = (
+      mine: 5,
+      recent: 2,
+      genres: [news, sports],
+      visit: null,
+      countries: <String>[],
+      categories: 0,
+    );
 
     test('are the lists, then the genres', () {
       final pills = pillsOf(shelf);
@@ -105,6 +112,46 @@ void main() {
       final inner = pillsOf(shelf, opened: ChannelGenre.sports);
       expect(chosenPill(inner, const GenreList.others(ChannelGenre.sports)), 3);
       expect(chosenPill(inner, const GenreList(ChannelGenre.sports)), 1);
+    });
+
+    test('of the guide add the visit, the countries and the provider’s '
+        'lists', () {
+      final visiting = (
+        mine: 5,
+        recent: 2,
+        genres: [news],
+        visit: 'BR',
+        countries: ['FR', 'INT'],
+        categories: 33,
+      );
+
+      final pills = guidePillsOf(visiting);
+      expect(pills, [
+        const VisitPill('BR'),
+        const ListPill(MineList(), 5),
+        const ListPill(RecentList(), 2),
+        ListPill(const GenreList(ChannelGenre.news), 4, genre: news),
+        const CountriesPill(['FR', 'INT']),
+        const CategoriesPill(33),
+      ]);
+      expect(pills.toSet(), hasLength(pills.length));
+      expect(pills.last, isNot(const CategoriesPill(32)));
+      expect(pills[4], isNot(const CountriesPill(['FR'])));
+      expect(pills.first, isNot(const VisitPill('BE')));
+      expect(guidePillsOf(shelf), [
+        ...pillsOf(shelf),
+        const CountriesPill([]),
+        const CategoriesPill(0),
+      ]);
+      expect(
+        guidePillsOf(shelf, opened: ChannelGenre.sports),
+        pillsOf(shelf, opened: ChannelGenre.sports),
+      );
+
+      // A list of the provider: its pill. Else the first list.
+      expect(chosenPill(pills, const ProviderList('1', 'EU | FRANCE')), 5);
+      expect(chosenPill(pills, const GenreList(ChannelGenre.kids)), 1);
+      expect(chosenPill(const [CountriesPill([])], const MineList()), 0);
     });
   });
 

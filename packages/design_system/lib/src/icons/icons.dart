@@ -107,6 +107,16 @@ abstract final class ScreenOneIcons {
     roundJoins: true,
   );
 
+  /// A tick: a country shown, the list shown, in a panel of the guide.
+  static const tick = IconShape.stroked(
+    'M5 12.5l4.5 4.5L19 7.5',
+    stroke: 3,
+    roundJoins: true,
+  );
+
+  /// Ends what is going on: the visit of a country, in the guide.
+  static const close = IconShape.stroked('M6 6l12 12M18 6L6 18', stroke: 2.8);
+
   /// A cross: what failed, in « Vérification ».
   static const cross = IconShape.stroked(
     'M6.5 6.5l11 11M17.5 6.5l-11 11',

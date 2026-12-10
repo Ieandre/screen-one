@@ -46,6 +46,9 @@ final GuideShelf _shelf = (
       ],
     ),
   ],
+  visit: null,
+  countries: const [],
+  categories: 0,
 );
 
 void main() {

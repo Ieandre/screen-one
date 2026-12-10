@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 import 'package:test/test.dart';
@@ -175,6 +176,116 @@ void main() {
     expect(await store.countries(unknown), isEmpty);
     expect(await store.genres(unknown), isEmpty);
     expect(await store.lastSorting(unknown), isNull);
+  });
+
+  group("the provider's lists", () {
+    SortedChannel listed(
+      String name,
+      String country,
+      List<String> categoryIds, {
+      ChannelGenre genre = ChannelGenre.general,
+    }) => SortedChannel(
+      name: name,
+      country: country,
+      genre: genre,
+      versions: const [ChannelVersion(streamId: 1, quality: ChannelQuality.hd)],
+      categoryIds: categoryIds,
+    );
+
+    setUp(() async {
+      await store.replace(
+        _source,
+        [
+          listed('TF1', 'FR', ['1', '4']),
+          listed('RTL TVI', 'BE', ['2']),
+          listed('M6', 'FR', ['1']),
+          listed('Hidden', 'FR', ['1'], genre: ChannelGenre.adult),
+          listed('Odd', 'FR', ['5_%']),
+          listed('Odder', 'FR', ['5x%', '5_']),
+        ],
+        figures: _figures,
+        at: _sortedAt,
+      );
+      final key = (await database.sourceKey(_source))!;
+      final categories = [
+        ('1', 'FR | GENERALE', 105),
+        ('2', 'BE | BELGIQUE', 12),
+        ('3', 'FR | EMPTY', 4),
+        ('4', 'FR | HD', 9),
+        ('5_%', 'FR | ODD', 1),
+        ('5x%', 'FR | ODDER', 2),
+      ];
+      await database.batch((batch) {
+        batch.insertAll(database.categories, [
+          for (final (position, (id, name, entries)) in categories.indexed)
+            CategoriesCompanion.insert(
+              source: key,
+              kind: CatalogKind.live,
+              categoryId: id,
+              name: name,
+              position: position,
+              itemCount: Value(entries),
+            ),
+        ]);
+      });
+    });
+
+    test('lists those with channels of the countries, in order', () async {
+      expect(await store.providerCategories(_source, countries: {'FR'}), [
+        (id: '1', name: 'FR | GENERALE', channels: 2, entries: 105),
+        (id: '4', name: 'FR | HD', channels: 1, entries: 9),
+        (id: '5_%', name: 'FR | ODD', channels: 1, entries: 1),
+        (id: '5x%', name: 'FR | ODDER', channels: 1, entries: 2),
+      ]);
+      expect(await store.providerCategories(_source, countries: {'BE'}), [
+        (id: '2', name: 'BE | BELGIQUE', channels: 1, entries: 12),
+      ]);
+    });
+
+    test('lists none without countries, or channels', () async {
+      expect(
+        await store.providerCategories(_source, countries: const {}),
+        isEmpty,
+      );
+      expect(
+        await store.providerCategories(_source, countries: {'XX'}),
+        isEmpty,
+      );
+      expect(
+        await store.providerCategories(
+          const SourceId('unknown'),
+          countries: {'FR'},
+        ),
+        isEmpty,
+      );
+    });
+
+    test('gives the channels of a list in the countries, in order', () async {
+      Future<List<String>> names(String id, Set<String> countries) async => [
+        for (final channel in await store.channelsOfCategory(
+          _source,
+          id,
+          countries: countries,
+        ))
+          channel.name,
+      ];
+
+      expect(await names('1', {'FR', 'BE'}), ['TF1', 'M6']);
+      expect(await names('4', {'FR'}), ['TF1']);
+      expect(await names('1', {'BE'}), isEmpty);
+      expect(await names('5_%', {'FR'}), ['Odd']);
+      expect(await names('5_', {'FR'}), ['Odder']);
+      expect(await names('9', {'FR'}), isEmpty);
+      expect(await names('1', const {}), isEmpty);
+      expect(
+        await store.channelsOfCategory(
+          const SourceId('unknown'),
+          '1',
+          countries: {'FR'},
+        ),
+        isEmpty,
+      );
+    });
   });
 
   group('examples', () {

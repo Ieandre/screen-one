@@ -20,6 +20,16 @@ typedef SortingFigures = ({
   int typos,
 });
 
+/// A category of the provider's live channels (« Listes du fournisseur »):
+/// its `id` and `name` as the provider gives them, the `channels` it holds
+/// once sorted, and its `entries` in the provider's list.
+typedef ProviderCategory = ({
+  String id,
+  String name,
+  int channels,
+  int entries,
+});
+
 /// The live channels of the sources, once sorted, as stored on the device.
 abstract interface class ChannelRepository {
   /// A page of the channels of [source], in the provider's order.
@@ -84,4 +94,20 @@ abstract interface class ChannelRepository {
     SourceId source,
     Iterable<String> keys,
   );
+
+  /// The provider's categories of live channels of [source] that hold
+  /// channels of [countries], in the provider's order, with the channels
+  /// of [countries] they hold; adult channels left out.
+  Future<List<ProviderCategory>> providerCategories(
+    SourceId source, {
+    required Set<String> countries,
+  });
+
+  /// The channels of [countries] in the provider's category [categoryId] of
+  /// [source], in the provider's order; adult channels left out.
+  Future<List<SortedChannel>> channelsOfCategory(
+    SourceId source,
+    String categoryId, {
+    required Set<String> countries,
+  });
 }
