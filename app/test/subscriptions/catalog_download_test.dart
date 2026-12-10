@@ -1,0 +1,131 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:screen_one/subscriptions/data/catalog_download.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_database/screen_one_database.dart';
+import 'package:screen_one_sources/screen_one_sources.dart';
+
+import '../support/provider.dart';
+
+/// What [news] tells, in words.
+String _said(ImportNews news) => switch (news) {
+  PartBegun(:final part) => '${part.name} begun',
+  PartReady(:final part, :final count) => '${part.name} $count',
+  PartFailed(:final part, :final failure) =>
+    '${part.name} failed: ${failure.runtimeType}',
+};
+
+void main() {
+  late FakeProvider provider;
+  late ScreenOneDatabase database;
+
+  setUp(() async {
+    provider = await FakeProvider.start();
+    database = ScreenOneDatabase.inMemory();
+    addTearDown(database.close);
+  });
+
+  /// Imports [parts] from the provider; gives what was told.
+  Future<List<String>> download({
+    Set<ImportPart> parts = const {...ImportPart.values},
+  }) async {
+    final clock = ManualClock(providerNow);
+    final redactor = Redactor();
+    final client = XtreamClient(
+      source: provider.source,
+      redactor: redactor,
+      clock: clock,
+    );
+    final guides = XmltvClient(redactor: redactor, clock: clock);
+    addTearDown(client.close);
+    addTearDown(guides.close);
+    final told = <String>[];
+    await downloadCatalog(
+      database,
+      source: provider.source.id,
+      client: client,
+      guides: guides,
+      clock: clock,
+      tell: (news) => told.add(_said(news)),
+      parts: parts,
+    );
+    return told;
+  }
+
+  const source = SourceId('provider');
+
+  test(
+    'imports the channels, the movies, the series, then the guide',
+    () async {
+      expect(await download(), [
+        'channels begun',
+        'channels 2',
+        'movies begun',
+        'movies 1',
+        'series begun',
+        'series 1',
+        'guide begun',
+        'guide 2',
+      ]);
+
+      final catalog = CatalogStore(database);
+      expect(
+        (await catalog.importedAt(source)).keys,
+        CatalogKind.values.toSet(),
+      );
+      expect(
+        [
+          for (final channel in await catalog.liveChannels(source))
+            channel.name,
+        ],
+        ['FR| TF1', 'FR| France 2'],
+      );
+      expect((await catalog.movies(source)).single.name, 'Dune');
+      expect((await catalog.series(source)).single.name, 'Dark');
+      // Only the programs of the channels received.
+      expect((await GuideStore(database).coverage(source))!.programs, 2);
+    },
+  );
+
+  test('goes on when the provider does not give a part', () async {
+    await download();
+    provider.failing.add('get_vod_streams');
+
+    expect(await download(), [
+      'channels begun',
+      'channels 2',
+      'movies begun',
+      'movies failed: ServerUnreachable',
+      'series begun',
+      'series 1',
+      'guide begun',
+      'guide 2',
+    ]);
+    // The movies received before stay.
+    expect((await CatalogStore(database).movies(source)).single.name, 'Dune');
+  });
+
+  test('goes on without a guide', () async {
+    provider.failing.add('xmltv.php');
+
+    expect((await download()).last, 'guide failed: ServerUnreachable');
+    expect(await GuideStore(database).coverage(source), isNull);
+  });
+
+  test('imports only the parts asked', () async {
+    expect(await download(parts: {ImportPart.series}), [
+      'series begun',
+      'series 1',
+    ]);
+    expect(provider.asked, ['get_series_categories', 'get_series']);
+  });
+
+  test(
+    'keeps the whole guide when the channels are not received now',
+    () async {
+      expect(await download(parts: {ImportPart.guide}), [
+        'guide begun',
+        'guide 3',
+      ]);
+    },
+  );
+}

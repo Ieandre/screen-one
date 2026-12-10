@@ -17,8 +17,11 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   go_router: ^18.2.0
   intl: any
+  logging: ^1.3.0
+  path_provider: ^2.1.6
   riverpod_annotation: ^4.0.8
   screen_one_core: any
+  screen_one_database: any
   screen_one_design_system: any
   screen_one_player: any
   screen_one_sources: any

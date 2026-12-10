@@ -22,6 +22,9 @@ const checkPath = '/check';
 /// it.
 const typedCheckPath = '$checkPath?$checkFrom=$checkFromRemote';
 
+/// The import of the catalog of the subscription just kept.
+const importPath = '/import';
+
 /// The parameter of [checkPath] that says where the entry comes from.
 const checkFrom = 'from';
 

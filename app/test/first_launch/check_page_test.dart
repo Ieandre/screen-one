@@ -8,6 +8,7 @@ import 'package:screen_one/first_launch/data/subscription_entry.dart';
 import 'package:screen_one/first_launch/state/phone_pairing.dart';
 import 'package:screen_one/first_launch/ui/add_subscription_page.dart';
 import 'package:screen_one/first_launch/ui/check_page.dart';
+import 'package:screen_one/first_launch/ui/import_page.dart';
 import 'package:screen_one/first_launch/ui/remote_entry_page.dart';
 import 'package:screen_one/first_launch/ui/welcome_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
@@ -17,6 +18,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import '../support/checking.dart';
+import '../support/importing.dart';
 import '../support/kept.dart';
 
 const _credentials = EnteredCredentials(
@@ -30,10 +32,12 @@ void main() {
   final text = lookupAppLocalizations(const Locale('en'));
   late FakeChecker checker;
   late MemoryVault vault;
+  late FakeImporter importer;
 
   setUp(() {
     checker = FakeChecker();
     vault = MemoryVault();
+    importer = FakeImporter();
   });
 
   /// Opens the app on « Vérification » of [entry], each line ticking after
@@ -46,6 +50,7 @@ void main() {
     await openApp(
       tester,
       vault,
+      importer: importer,
       overrides: [
         ...checking(checker, pace: pace),
         phoneFormOpenerProvider.overrideWithValue((_) async => null),
@@ -190,7 +195,9 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('keeps the subscription, and goes Home', (tester) async {
+  testWidgets('keeps the subscription, and imports its catalog', (
+    tester,
+  ) async {
     await openCheck(tester, _credentials);
     await tester.pumpAndSettle();
 
@@ -198,7 +205,24 @@ void main() {
 
     final kept = vault.kept.single as XtreamSubscription;
     expect(kept.source.username, 'alice');
+    expect(importer.runs.single.$1, kept);
     expect(find.byType(CheckPage), findsNothing);
+    expect(find.byType(ImportPage), findsOneWidget);
+  });
+
+  testWidgets('keeps a playlist, and goes Home: not imported yet', (
+    tester,
+  ) async {
+    await openCheck(
+      tester,
+      const EnteredLink(playlist: 'https://lists.example.org/fr.m3u'),
+    );
+    await tester.pumpAndSettle();
+
+    await press(tester, LogicalKeyboardKey.enter);
+
+    expect(vault.kept.single, isA<PlaylistSubscription>());
+    expect(importer.runs, isEmpty);
     expect(find.byType(EmptyPage), findsOneWidget);
   });
 

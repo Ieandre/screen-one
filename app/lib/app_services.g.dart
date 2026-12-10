@@ -101,3 +101,139 @@ final class RedactorProvider
 }
 
 String _$redactorHash() => r'4c1ffe46d11b6ebe71c93de191f9654ee1c29a84';
+
+/// The file of the database of the device: the catalogs and their guide, in
+/// the private folder of the app.
+
+@ProviderFor(databaseFile)
+final databaseFileProvider = DatabaseFileProvider._();
+
+/// The file of the database of the device: the catalogs and their guide, in
+/// the private folder of the app.
+
+final class DatabaseFileProvider
+    extends $FunctionalProvider<AsyncValue<File>, File, FutureOr<File>>
+    with $FutureModifier<File>, $FutureProvider<File> {
+  /// The file of the database of the device: the catalogs and their guide, in
+  /// the private folder of the app.
+  DatabaseFileProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'databaseFileProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$databaseFileHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<File> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<File> create(Ref ref) {
+    return databaseFile(ref);
+  }
+}
+
+String _$databaseFileHash() => r'f333313a521e9f4ba569baefdd03a3aa26cce235';
+
+/// The database of the device, opened for the interface: its queries run
+/// on another isolate.
+
+@ProviderFor(localDatabase)
+final localDatabaseProvider = LocalDatabaseProvider._();
+
+/// The database of the device, opened for the interface: its queries run
+/// on another isolate.
+
+final class LocalDatabaseProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ScreenOneDatabase>,
+          ScreenOneDatabase,
+          FutureOr<ScreenOneDatabase>
+        >
+    with
+        $FutureModifier<ScreenOneDatabase>,
+        $FutureProvider<ScreenOneDatabase> {
+  /// The database of the device, opened for the interface: its queries run
+  /// on another isolate.
+  LocalDatabaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'localDatabaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$localDatabaseHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<ScreenOneDatabase> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ScreenOneDatabase> create(Ref ref) {
+    return localDatabase(ref);
+  }
+}
+
+String _$localDatabaseHash() => r'06d3b2cbdba976b1079694169f2df2b6b4747393';
+
+/// The catalogs stored on the device.
+
+@ProviderFor(catalogRepository)
+final catalogRepositoryProvider = CatalogRepositoryProvider._();
+
+/// The catalogs stored on the device.
+
+final class CatalogRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<CatalogRepository>,
+          CatalogRepository,
+          FutureOr<CatalogRepository>
+        >
+    with
+        $FutureModifier<CatalogRepository>,
+        $FutureProvider<CatalogRepository> {
+  /// The catalogs stored on the device.
+  CatalogRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'catalogRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$catalogRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<CatalogRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<CatalogRepository> create(Ref ref) {
+    return catalogRepository(ref);
+  }
+}
+
+String _$catalogRepositoryHash() => r'531b72d8aaf768f99796acaf4e2c0dea192b94ae';

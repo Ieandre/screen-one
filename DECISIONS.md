@@ -756,6 +756,7 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
 - **Guide TV : xml 7**, lu au fil de l'eau.
 - **Images : outils de Flutter** (décodage à la taille d'affichage) **et petit cache disque maison**, plafonné, indexé dans la base. `cached_network_image` est écarté : deux ans sans version jusqu'en 2026, et il embarque un second moteur SQLite.
 - **Serveur local du QR code : shelf** (équipe Dart). Le QR code est calculé par le paquet `qr` et dessiné dans `design_system` (`qr_flutter` est en sommeil depuis 2024).
+- ✅ (2026-12-10, validé par le porteur du projet) **Dossier de l'appli : path_provider** (équipe Flutter, licence BSD, 32 bits, sans services Google). Il donne le dossier privé de l'appli, où sont la base et, plus tard, le cache des images. Il était déjà présent par `flutter_secure_storage`.
 - **Traductions : gen-l10n**, l'outil officiel de Flutter (fichiers ARB). Une clé absente est une erreur de compilation ; une traduction manquante bloque la compilation automatique.
 - **Journal : logging** (équipe Dart). Tout message passe par le masquage de `core`.
 - **Rapports de plantage** (étape 5) : `sentry_flutter`, démarré seulement après consentement ; URL et identifiants retirés avant l'envoi. Serveur à choisir à l'étape 5 (GlitchTip, libre, est compatible).

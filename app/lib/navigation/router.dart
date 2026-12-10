@@ -4,6 +4,7 @@ import 'package:screen_one/first_launch/data/subscription_entry.dart';
 import 'package:screen_one/first_launch/state/start_screen.dart';
 import 'package:screen_one/first_launch/ui/add_subscription_page.dart';
 import 'package:screen_one/first_launch/ui/check_page.dart';
+import 'package:screen_one/first_launch/ui/import_page.dart';
 import 'package:screen_one/first_launch/ui/remote_entry_page.dart';
 import 'package:screen_one/first_launch/ui/welcome_page.dart';
 import 'package:screen_one/navigation/empty_page.dart';
@@ -64,6 +65,7 @@ GoRouter createRouter() => GoRouter(
         );
       },
     ),
+    GoRoute(path: importPath, builder: (context, state) => const ImportPage()),
     StatefulShellRoute(
       builder: (context, state, shell) => MenuShell(shell: shell),
       navigatorContainerBuilder: (context, shell, pages) =>

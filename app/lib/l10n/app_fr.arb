@@ -113,5 +113,19 @@
   "entryBackToQr": "Revenir au QR code",
   "entryClearAll": "Tout effacer",
   "entryErase": "Effacer",
-  "entryCapitals": "Majuscules"
+  "entryCapitals": "Majuscules",
+  "importTitle": "Votre catalogue arrive",
+  "importDoneTitle": "Votre catalogue est là",
+  "importNotReceivedTitle": "Le catalogue n’est pas arrivé",
+  "importChannels": "Chaînes",
+  "importMovies": "Films",
+  "importSeries": "Séries",
+  "importGuide": "Guide TV",
+  "importNext": "Ensuite",
+  "importRunning": "En cours",
+  "importReady": "Prêt",
+  "importNotReceived": "Non reçu",
+  "importCreateProfiles": "Créer les profils",
+  "importLater": "Plus tard",
+  "importContinues": "L’import continue en arrière-plan"
 }
