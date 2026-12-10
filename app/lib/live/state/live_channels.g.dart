@@ -238,7 +238,7 @@ final class CountryVisitProvider
   }
 }
 
-String _$countryVisitHash() => r'2fc0db20ff4699a69f6269d03a2fd651879e06ef';
+String _$countryVisitHash() => r'ea883db13054b4960d57fbf90b7234b46055bd0a';
 
 /// The country the guide visits, if any (`GuideTV.dc.html`): the genres
 /// and the provider's lists show only its channels until the visit ends.
