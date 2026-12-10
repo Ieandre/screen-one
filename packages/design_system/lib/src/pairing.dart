@@ -122,10 +122,13 @@ class PhoneStatus extends StatelessWidget {
         children: [
           if (breathes) _Breathing(child: dot) else dot,
           const SizedBox(width: _gap),
-          Text(
-            label,
-            style: ScreenOneFirstLaunchText.status.copyWith(
-              color: connected ? ScreenOneColors.text : _waitingText,
+          // A long label goes on to the next line, rather than out.
+          Flexible(
+            child: Text(
+              label,
+              style: ScreenOneFirstLaunchText.status.copyWith(
+                color: connected ? ScreenOneColors.text : _waitingText,
+              ),
             ),
           ),
         ],

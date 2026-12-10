@@ -1,6 +1,10 @@
 # Shared by every package of the workspace. The rule set is pinned by the very_good_analysis version.
 include: package:very_good_analysis/analysis_options.yaml
 
+# The lints of Riverpod (point 9), run by the analyzer itself.
+plugins:
+  riverpod_lint: 3.2.0
+
 analyzer:
   exclude:
     # Throwaway trial apps of step 0: separate projects, outside the workspace.
