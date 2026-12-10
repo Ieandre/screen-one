@@ -189,7 +189,7 @@ void main() {
 
     await press(tester, LogicalKeyboardKey.digit1);
     final card = tester.widget<LiveNumberCard>(find.byType(LiveNumberCard));
-    expect(card.number, '1__');
+    expect(card.number, '1 _ _');
     expect(card.name, 'TF1');
 
     await tester.pump(ScreenOneMotion.numberWait);

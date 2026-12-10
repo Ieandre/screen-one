@@ -1255,13 +1255,13 @@ Future<void> main() async {
             children: [
               LiveNumberCard(
                 label: 'Mes chaînes · n°',
-                number: '13_',
+                number: '1 3 _',
                 name: 'BFMTV',
                 found: true,
               ),
               LiveNumberCard(
                 label: 'Mes chaînes · n°',
-                number: '99_',
+                number: '9 9 _',
                 name: 'Aucune chaîne à ce numéro',
                 found: false,
               ),

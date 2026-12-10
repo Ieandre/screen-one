@@ -307,7 +307,7 @@ class LiveNumberCard extends StatelessWidget {
   /// « Mes chaînes · n° ».
   final String label;
 
-  /// « 13_ »: the figures typed, then room for the next.
+  /// « 1 3 _ »: the figures typed, then room for the next.
   final String number;
 
   /// « BFMTV », or « Aucune chaîne à ce numéro ».

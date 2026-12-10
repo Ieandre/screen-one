@@ -73,7 +73,7 @@ void main() {
       tester,
       const LiveNumberCard(
         label: 'Mes chaînes · n°',
-        number: '13_',
+        number: '1 3 _',
         name: 'BFMTV',
         found: true,
       ),
@@ -85,7 +85,7 @@ void main() {
       tester,
       const LiveNumberCard(
         label: 'Mes chaînes · n°',
-        number: '99_',
+        number: '9 9 _',
         name: 'Aucune chaîne à ce numéro',
         found: false,
       ),

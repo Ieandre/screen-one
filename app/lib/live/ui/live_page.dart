@@ -348,7 +348,8 @@ class _LivePageState extends ConsumerState<LivePage> {
     final found = mine.where((c) => c.number == number).firstOrNull;
     return LiveNumberCard(
       label: text.liveNumberCard,
-      number: _digits.padRight(_numberLength, '_'),
+      // « 1 _ _ »: the figures typed, then room for the others.
+      number: _digits.padRight(_numberLength, '_').split('').join(' '),
       name: found?.channel.name ?? text.liveNumberNone,
       found: found != null,
     );
