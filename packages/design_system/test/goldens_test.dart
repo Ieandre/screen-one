@@ -1731,6 +1731,142 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'a panel of the guide',
+    fileName: 'guide_panel',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'the pills of a visit, of the countries, of a list',
+          child: const Padding(
+            padding: EdgeInsets.all(12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 10,
+              children: [
+                GuidePill(
+                  'Brésil',
+                  value: 'visite',
+                  look: GuidePillLook.chosen,
+                  close: true,
+                ),
+                GuidePill(
+                  'Brésil',
+                  value: 'visite',
+                  look: GuidePillLook.chosen,
+                  close: true,
+                  selected: true,
+                ),
+                GuidePill('Pays et régions', value: 'France +2'),
+                GuidePill(
+                  'Liste',
+                  value: 'EU | FRANCE GENERALE',
+                  look: GuidePillLook.chosen,
+                ),
+              ],
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'the countries and regions',
+          child: const SizedBox(
+            width: PickPanel.width,
+            height: 1080,
+            child: PickPanel(
+              title: 'Pays et régions',
+              rows: [
+                (
+                  label: 'France',
+                  sub: 'Affiché',
+                  ticked: true,
+                  actions: ['Ne plus afficher'],
+                ),
+                (
+                  label: 'International',
+                  sub: 'Affiché',
+                  ticked: true,
+                  actions: ['Ne plus afficher'],
+                ),
+                (
+                  label: 'Afrique',
+                  sub: 'Afrique · 312 chaînes',
+                  ticked: false,
+                  actions: ['Parcourir', 'Toujours afficher'],
+                ),
+                (
+                  label: 'Brésil',
+                  sub: 'En visite',
+                  ticked: false,
+                  actions: ['Terminer la visite', 'Toujours afficher'],
+                ),
+                (
+                  label: 'États-Unis',
+                  sub: 'Amériques · 6 110 chaînes',
+                  ticked: false,
+                  actions: ['Parcourir', 'Toujours afficher'],
+                ),
+                (
+                  label: 'Monde arabe',
+                  sub: 'Monde arabe · 1 204 chaînes',
+                  ticked: false,
+                  actions: ['Parcourir', 'Toujours afficher'],
+                ),
+                (
+                  label: 'Québec',
+                  sub: 'Amériques · 1 chaîne',
+                  ticked: false,
+                  actions: ['Parcourir', 'Toujours afficher'],
+                ),
+                (
+                  label: 'Suisse',
+                  sub: 'Europe · 88 chaînes',
+                  ticked: false,
+                  actions: ['Parcourir', 'Toujours afficher'],
+                ),
+              ],
+              selected: 3,
+              action: 1,
+              footer: '112 pays et régions',
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'the provider’s lists',
+          child: const SizedBox(
+            width: PickPanel.width,
+            height: 1080,
+            child: PickPanel(
+              title: 'Listes du fournisseur',
+              rows: [
+                (
+                  label: 'EU | FRANCE GENERALE',
+                  sub: '46 chaînes · 105 entrées',
+                  ticked: true,
+                  actions: [],
+                ),
+                (
+                  label: 'EU | FRANCE SPORT',
+                  sub: '38 chaînes · 92 entrées',
+                  ticked: false,
+                  actions: [],
+                ),
+                (
+                  label: 'VIP | FIFA PLUS',
+                  sub: '22 chaînes · 32 entrées',
+                  ticked: false,
+                  actions: [],
+                ),
+              ],
+              selected: 0,
+              footer: '33 listes pour France, International',
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

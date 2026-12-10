@@ -7,6 +7,7 @@ import 'package:screen_one/live/state/guide_grid.dart';
 import 'package:screen_one/live/state/guide_lists.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
+import 'package:screen_one/live/state/read_once.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -247,14 +248,14 @@ class GuideNavigator extends _$GuideNavigator {
     state = state._with(
       zone: GuideZone.pills,
       opened: opened,
-      pill: chosenPill(pillsOf(shelf, opened: opened), list),
+      pill: chosenPill(guidePillsOf(shelf, opened: opened), list),
     );
   }
 
-  /// To the pill [step] away: its list shows at once.
+  /// To the pill [step] away: the list of a list pill shows at once.
   void pillStep(int step, GuideShelf shelf) {
     final focus = state;
-    final pills = pillsOf(shelf, opened: focus.opened);
+    final pills = guidePillsOf(shelf, opened: focus.opened);
     final index = (focus.pill + step).clamp(0, pills.length - 1);
     if (index == focus.pill) return;
     if (pills[index] case final ListPill pill when pill.list != focus.list) {
@@ -265,12 +266,14 @@ class GuideNavigator extends _$GuideNavigator {
   }
 
   /// OK on the pill selected: into a genre, back out of it, or down to the
-  /// channels of a list.
+  /// channels of a list. The visit and the panels are for the page.
   void pillPress(GuideShelf shelf) {
     final focus = state;
-    final pills = pillsOf(shelf, opened: focus.opened);
+    final pills = guidePillsOf(shelf, opened: focus.opened);
     if (focus.pill >= pills.length) return;
     switch (pills[focus.pill]) {
+      case VisitPill() || CountriesPill() || CategoriesPill():
+        return;
       case BackPill():
         _closeGenre(shelf);
       case final ListPill pill when pill.opens && focus.opened == null:
@@ -280,7 +283,7 @@ class GuideNavigator extends _$GuideNavigator {
         state = state._with(
           zone: GuideZone.pills,
           opened: genre,
-          pill: chosenPill(pillsOf(shelf, opened: genre), list),
+          pill: chosenPill(guidePillsOf(shelf, opened: genre), list),
         );
       case final ListPill pill:
         final zone = pill.count > 0 ? GuideZone.grid : GuideZone.pills;
@@ -312,8 +315,113 @@ class GuideNavigator extends _$GuideNavigator {
   void _closeGenre(GuideShelf shelf) => state = state._with(
     zone: GuideZone.pills,
     opened: null,
-    pill: chosenPill(pillsOf(shelf), state.list),
+    pill: chosenPill(guidePillsOf(shelf), state.list),
   );
+
+  // ---------- The countries and the provider's lists
+
+  /// Visits [country] (`GuideTV.dc.html`): the guide shows its first
+  /// genre, on the pills.
+  Future<void> visit(String country) async {
+    ref.read(countryVisitProvider.notifier).start(country);
+    final shelf = await readShelf(ref);
+    if (!ref.mounted) return;
+    final genre = shelf.genres.firstOrNull;
+    _land(
+      genre == null ? const MineList() : genre.lists.first.list,
+      shelf,
+      toPills: true,
+    );
+  }
+
+  /// Ends the visit, back to the countries shown, on the pills: the list
+  /// shown stays if they have its channels, the whole genre for a part of
+  /// one; else « Mes chaînes ».
+  Future<void> endVisit() async {
+    ref.read(countryVisitProvider.notifier).end();
+    await _settle(wholeGenre: true, toPills: true);
+  }
+
+  /// Shows [country] along with the others, from the panel of the
+  /// countries: a visit of it ends. False when nothing changed.
+  Future<bool> showCountry(String country) async {
+    if (!await chooseCountryOf(ref, country, shown: true)) return false;
+    if (!ref.mounted) return true;
+    final visited = ref.read(countryVisitProvider) == country;
+    if (visited) ref.read(countryVisitProvider.notifier).end();
+    await _settle(wholeGenre: visited, toPills: false);
+    return true;
+  }
+
+  /// Stops showing [country], from the panel of the countries: the list
+  /// shown goes to « Mes chaînes » if it has no channels left. False for
+  /// the last country shown.
+  Future<bool> hideCountry(String country) async {
+    if (!await chooseCountryOf(ref, country, shown: false)) return false;
+    if (ref.mounted) await _settle(wholeGenre: false, toPills: false);
+    return true;
+  }
+
+  /// Shows [category], a list of the provider, from its first channel, in
+  /// the grid; [shelf] is what the pills are made of.
+  void showCategory(ProviderCategory category, GuideShelf shelf) {
+    final list = ProviderList(category.id, category.name);
+    show(
+      list,
+      pill: chosenPill(guidePillsOf(shelf), list),
+      zone: category.channels > 0 ? GuideZone.grid : GuideZone.pills,
+    );
+  }
+
+  /// After the countries browsed changed: the list shown if it still has
+  /// channels, the whole genre for a part of one when [wholeGenre], else
+  /// « Mes chaînes »; on its pill when [toPills], else on « Pays et
+  /// régions », whose panel is open.
+  Future<void> _settle({
+    required bool wholeGenre,
+    required bool toPills,
+  }) async {
+    final shelf = await readShelf(ref);
+    final categories = await ref.once(providerCategoriesProvider.future);
+    if (!ref.mounted) return;
+    final list = switch (state.list) {
+      final GenreList list => switch (shelf.genres
+          .where((genre) => genre.genre == list.genre)
+          .firstOrNull) {
+        null => const MineList(),
+        _ when wholeGenre => GenreList(list.genre),
+        final GuideGenre genre
+            when genre.lists.any((part) => part.list == list) =>
+          list,
+        _ => GenreList(list.genre),
+      },
+      final ProviderList list
+          when !categories.any((category) => category.id == list.categoryId) =>
+        const MineList(),
+      final list => list,
+    };
+    _land(list, shelf, toPills: toPills);
+  }
+
+  /// Shows [list] of [shelf]; on its pill when [toPills], else on « Pays
+  /// et régions ».
+  void _land(LiveList list, GuideShelf shelf, {required bool toPills}) {
+    final focus = state;
+    final pills = guidePillsOf(shelf);
+    final same = list == focus.list;
+    state = focus._with(
+      list: list,
+      zone: GuideZone.pills,
+      opened: null,
+      pill: toPills
+          ? chosenPill(pills, list)
+          : pills.indexWhere((pill) => pill is CountriesPill),
+      row: same ? null : 0,
+      topRow: same ? null : 0,
+      at: same ? GuideFocus._keep : null,
+      onChannel: same ? null : false,
+    );
+  }
 
   // ---------- The grid
 

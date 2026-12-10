@@ -7,6 +7,8 @@ import 'package:screen_one/live/state/guide_lists.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/ui/guide_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_design_system/screen_one_design_system.dart';
+import 'package:screen_one_sorting/screen_one_sorting.dart';
 
 const _france2 = SortedChannel(
   name: 'France 2',
@@ -336,5 +338,101 @@ void main() {
     );
     expect(en.guideChannels(0), 'No channels');
     expect(fr.guideChannels(31), '31 chaînes');
+  });
+
+  test('says the countries shown, and the rows of the panels', () {
+    Map<String, Object> fields(PickRow row) => {
+      'label': row.label,
+      'sub': row.sub,
+      'ticked': row.ticked,
+      'actions': row.actions,
+    };
+
+    expect(fr.countriesValueOf([]), '');
+    expect(fr.countriesValueOf(['FR']), 'France');
+    expect(fr.countriesValueOf(['FR', 'INT']), 'France, International');
+    expect(fr.countriesValueOf(['FR', 'INT', 'BE']), 'France +2');
+    expect(fr.countryNamesOf(['FR', 'BR']), 'France, Brésil');
+
+    const country = (
+      code: 'US',
+      continent: Continent.americas,
+      channels: 6110,
+      shown: false,
+      visited: false,
+    );
+    expect(fields(fr.countryRowOf(country)), {
+      'label': 'États-Unis',
+      'sub': 'Amériques · ${fr.guideCountryChannels(6110)}',
+      'ticked': false,
+      'actions': ['Parcourir', 'Toujours afficher'],
+    });
+    expect(fr.guideCountryChannels(6110), matches(r'^6\D110 chaînes$'));
+    expect(en.countryRowOf(country).sub, 'Americas · 6,110 channels');
+    expect(
+      fields(
+        fr.countryRowOf((
+          code: 'ZZ',
+          continent: null,
+          channels: 1,
+          shown: false,
+          visited: true,
+        )),
+      ),
+      {
+        'label': 'ZZ',
+        'sub': 'En visite',
+        'ticked': false,
+        'actions': ['Terminer la visite', 'Toujours afficher'],
+      },
+    );
+    expect(
+      fields(
+        fr.countryRowOf((
+          code: 'FR',
+          continent: Continent.europe,
+          channels: 919,
+          shown: true,
+          visited: false,
+        )),
+      ),
+      {
+        'label': 'France',
+        'sub': 'Affiché',
+        'ticked': true,
+        'actions': ['Ne plus afficher'],
+      },
+    );
+    expect(
+      fields(
+        fr.categoryRowOf((
+          id: '1',
+          name: 'EU | FRANCE GENERALE',
+          channels: 46,
+          entries: 105,
+        ), current: true),
+      ),
+      {
+        'label': 'EU | FRANCE GENERALE',
+        'sub': '46 chaînes · 105 entrées',
+        'ticked': true,
+        'actions': <String>[],
+      },
+    );
+    expect(
+      en.categoryRowOf((
+        id: '1',
+        name: 'VIP',
+        channels: 1,
+        entries: 1,
+      ), current: false).sub,
+      '1 channel · 1 entry',
+    );
+    expect(fr.continentName('international'), 'International');
+    expect(fr.guideCountriesCount(112), '112 pays et régions');
+    expect(
+      fr.guideCategoriesCount(33, 'France, International'),
+      '33 listes pour France, International',
+    );
   });
 }

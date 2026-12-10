@@ -3,6 +3,7 @@ import 'package:screen_one/first_sorting/ui/channel_text.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/guide_grid.dart';
 import 'package:screen_one/live/state/guide_lists.dart';
+import 'package:screen_one/live/state/guide_panels.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/ui/live_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -56,12 +57,66 @@ extension GuideWording on AppLocalizations {
     };
   }
 
+  /// The names of [countries], in their order: « France, International ».
+  String countryNamesOf(List<String> countries) =>
+      [for (final code in countries) countryName(code)].join(', ');
+
+  /// What the pill « Pays et régions » says of the [countries] shown:
+  /// « France, International », « France +2 ».
+  String countriesValueOf(List<String> countries) => switch (countries) {
+    [] => '',
+    [final only] => countryName(only),
+    [final first, final second] => guideCountriesTwo(
+      countryName(first),
+      countryName(second),
+    ),
+    [final first, ...final more] => guideCountriesMore(
+      countryName(first),
+      more.length,
+    ),
+  };
+
+  /// [row] in the panel « Pays et régions ».
+  PickRow countryRowOf(CountryRow row) => (
+    label: countryName(row.code),
+    sub: row.shown
+        ? guideCountryShown
+        : row.visited
+        ? guideCountryVisited
+        : guideCountryInfo(
+            continentName(row.continent?.name ?? ''),
+            guideCountryChannels(row.channels),
+          ),
+    ticked: row.shown,
+    actions: [
+      for (final action in actionsOf(row))
+        switch (action) {
+          CountryAction.browse => guideBrowse,
+          CountryAction.endVisit => guideEndVisit,
+          CountryAction.show => guideAlwaysShow,
+          CountryAction.hide => guideStopShowing,
+        },
+    ],
+  );
+
+  /// [category] in the panel « Listes du fournisseur »: ticked when it is
+  /// the [current] list.
+  PickRow categoryRowOf(ProviderCategory category, {required bool current}) => (
+    label: category.name,
+    sub: guideCategoryInfo(
+      guideCountryChannels(category.channels),
+      guideCategoryEntries(category.entries),
+    ),
+    ticked: current,
+    actions: const [],
+  );
+
   /// What the guide says when [list] has no channel.
   String emptyOf(LiveList list) => switch (list) {
     MineList() => guideEmptyMine,
     RecentList() => guideEmptyRecent,
     GenreList(whole: true, genre: ChannelGenre.events) => guideEmptyEvents,
-    GenreList() => guideEmptyGenre,
+    GenreList() || ProviderList() => guideEmptyGenre,
   };
 
   /// The cell [slot] of [channel], in a grid from [gridStart], at [now].

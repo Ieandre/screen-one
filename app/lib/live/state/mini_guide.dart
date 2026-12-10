@@ -46,7 +46,7 @@ final class MiniGuideFocus {
   final int item;
 
   /// The lists of the left column, made of [shelf].
-  List<PillTarget> itemsOf(GuideShelf shelf) => pillsOf(shelf, opened: opened);
+  List<ShelfPill> itemsOf(GuideShelf shelf) => pillsOf(shelf, opened: opened);
 
   MiniGuideFocus _with({
     LiveList? list,

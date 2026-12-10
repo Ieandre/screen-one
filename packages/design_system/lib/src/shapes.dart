@@ -203,6 +203,15 @@ abstract final class ScreenOneMotion {
 
   /// A place of « Mes chaînes » dims, or lights up again.
   static const channelTileFade = Duration(milliseconds: 260);
+
+  /// The rows of a panel of the guide (`GuideTV.dc.html`) scrolling.
+  static const pickScroll = Duration(milliseconds: 420);
+
+  /// An action of a row of a panel of the guide stepping forward.
+  static const pickAction = Duration(milliseconds: 200);
+
+  /// An action of a row of a panel of the guide lighting up.
+  static const pickActionColor = Duration(milliseconds: 160);
 }
 
 /// How much the selection steps forward: ×1.05 to ×1.10 on the board.
@@ -218,6 +227,9 @@ abstract final class ScreenOneScale {
 
   /// A pill of the guide, or the card of a channel in its grid.
   static const pill = 1.05;
+
+  /// An action of a row of a panel of the guide, lit.
+  static const pickAction = 1.04;
 
   /// A round button of the player, which widens.
   static const playerButton = 1.08;

@@ -78,6 +78,7 @@ final class SortedSource implements ChannelRepository {
     this.sortingExamples = const [],
     this.matches = 0,
     this.sortedChannels = const [],
+    this.categoryNames = const {},
   });
 
   /// What the last sorting found, if there was one.
@@ -97,6 +98,10 @@ final class SortedSource implements ChannelRepository {
 
   /// The channels, as sorted.
   final List<SortedChannel> sortedChannels;
+
+  /// The names of the provider's lists, by their identifier, in the
+  /// provider's order.
+  final Map<String, String> categoryNames;
 
   /// The times [countMatches] was asked about.
   final List<(DateTime, DateTime)> matchWindows = [];
@@ -166,6 +171,40 @@ final class SortedSource implements ChannelRepository {
       if (channel.genre == genre && countries.contains(channel.country))
         channel,
   ];
+
+  @override
+  Future<List<ProviderCategory>> providerCategories(
+    SourceId source, {
+    required Set<String> countries,
+  }) async {
+    final counts = <String, int>{};
+    for (final channel in _shown(countries)) {
+      for (final id in channel.categoryIds) {
+        counts.update(id, (count) => count + 1, ifAbsent: () => 1);
+      }
+    }
+    return [
+      for (final MapEntry(key: id, value: name) in categoryNames.entries)
+        if (counts[id] case final count?)
+          (id: id, name: name, channels: count, entries: count * 2),
+    ];
+  }
+
+  @override
+  Future<List<SortedChannel>> channelsOfCategory(
+    SourceId source,
+    String categoryId, {
+    required Set<String> countries,
+  }) async => [
+    for (final channel in _shown(countries))
+      if (channel.categoryIds.contains(categoryId)) channel,
+  ];
+
+  Iterable<SortedChannel> _shown(Set<String> countries) => sortedChannels.where(
+    (channel) =>
+        countries.contains(channel.country) &&
+        channel.genre != ChannelGenre.adult,
+  );
 
   @override
   Future<({DateTime sortedAt, SortingFigures figures})?> lastSorting(

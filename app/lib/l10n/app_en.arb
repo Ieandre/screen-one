@@ -2218,5 +2218,217 @@
         "example": "21:10 – 22:05"
       }
     }
+  },
+  "guideCountries": "Countries and regions",
+  "@guideCountries": {
+    "description": "TV guide: the pill, and the title of its panel, of the countries and regions to show or visit."
+  },
+  "guideCountriesTwo": "{first}, {second}",
+  "@guideCountriesTwo": {
+    "description": "TV guide, pill « Countries and regions »: the two countries shown.",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "France"
+      },
+      "second": {
+        "type": "String",
+        "example": "International"
+      }
+    }
+  },
+  "guideCountriesMore": "{first} +{more}",
+  "@guideCountriesMore": {
+    "description": "TV guide, pill « Countries and regions »: the first country shown, and how many more.",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "France"
+      },
+      "more": {
+        "type": "int"
+      }
+    }
+  },
+  "guideCategories": "Provider's lists",
+  "@guideCategories": {
+    "description": "TV guide: the pill, and the title of its panel, of the provider's own categories of channels."
+  },
+  "guideCategory": "List",
+  "@guideCategory": {
+    "description": "TV guide: the pill of the provider's lists, when one of them is shown; its name follows."
+  },
+  "guideVisit": "visit",
+  "@guideVisit": {
+    "description": "TV guide: on the pill of the country visited, after its name: « Brazil visit »."
+  },
+  "guideEndVisitOf": "End the visit: {country}",
+  "@guideEndVisitOf": {
+    "description": "TV guide: what the pill of the country visited does, read out.",
+    "placeholders": {
+      "country": {
+        "type": "String",
+        "example": "Brazil"
+      }
+    }
+  },
+  "continentName": "{continent, select, europe{Europe} americas{Americas} arabWorld{Arab world} africa{Africa} asiaOceania{Asia and Oceania} international{International} other{World}}",
+  "@continentName": {
+    "description": "The part of the world of a country, in the panel of the countries.",
+    "placeholders": {
+      "continent": {
+        "type": "String"
+      }
+    }
+  },
+  "guideCountryShown": "Shown",
+  "@guideCountryShown": {
+    "description": "Panel of the countries: under a country the guide shows."
+  },
+  "guideCountryVisited": "Visiting",
+  "@guideCountryVisited": {
+    "description": "Panel of the countries: under the country visited."
+  },
+  "guideCountryInfo": "{continent} · {channels}",
+  "@guideCountryInfo": {
+    "description": "Panel of the countries: under a country, its part of the world and its channels.",
+    "placeholders": {
+      "continent": {
+        "type": "String",
+        "example": "Europe"
+      },
+      "channels": {
+        "type": "String",
+        "example": "244 channels"
+      }
+    }
+  },
+  "guideCountryChannels": "{count, plural, =1{1 channel} other{{count} channels}}",
+  "@guideCountryChannels": {
+    "description": "Panel of the countries, or of the provider's lists: the channels of a country or of a list.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "guideBrowse": "Browse",
+  "@guideBrowse": {
+    "description": "Panel of the countries: visits a country without showing it for good."
+  },
+  "guideEndVisit": "End the visit",
+  "@guideEndVisit": {
+    "description": "Panel of the countries: back to the countries shown."
+  },
+  "guideAlwaysShow": "Always show",
+  "@guideAlwaysShow": {
+    "description": "Panel of the countries: adds the country to those shown."
+  },
+  "guideStopShowing": "Stop showing",
+  "@guideStopShowing": {
+    "description": "Panel of the countries: takes the country out of those shown."
+  },
+  "guideCountriesCount": "{count, plural, =1{1 country or region} other{{count} countries and regions}}",
+  "@guideCountriesCount": {
+    "description": "Panel of the countries, at the bottom: how many the subscription has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "guideCategoryEntries": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@guideCategoryEntries": {
+    "description": "Panel of the provider's lists: the entries of a list in the provider's own list, versions of a channel included.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "guideCategoryInfo": "{channels} · {entries}",
+  "@guideCategoryInfo": {
+    "description": "Panel of the provider's lists: under a list, its channels and its entries.",
+    "placeholders": {
+      "channels": {
+        "type": "String",
+        "example": "46 channels"
+      },
+      "entries": {
+        "type": "String",
+        "example": "105 entries"
+      }
+    }
+  },
+  "guideCategoriesCount": "{count, plural, =0{No list for {countries}} =1{1 list for {countries}} other{{count} lists for {countries}}}",
+  "@guideCategoriesCount": {
+    "description": "Panel of the provider's lists, at the bottom: how many lists hold channels of the countries.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "countries": {
+        "type": "String",
+        "example": "France, International"
+      }
+    }
+  },
+  "guideCountryAdded": "Shown · {country}",
+  "@guideCountryAdded": {
+    "description": "TV guide, notification: the country is now shown.",
+    "placeholders": {
+      "country": {
+        "type": "String",
+        "example": "Brazil"
+      }
+    }
+  },
+  "guideCountryRemoved": "Hidden · {country}",
+  "@guideCountryRemoved": {
+    "description": "TV guide, notification: the country is no longer shown.",
+    "placeholders": {
+      "country": {
+        "type": "String",
+        "example": "Belgium"
+      }
+    }
+  },
+  "guideLastCountry": "At least one country must stay shown",
+  "@guideLastCountry": {
+    "description": "TV guide, notification: the last country shown cannot be taken out."
+  },
+  "guideVisitStarted": "Visit · {country}",
+  "@guideVisitStarted": {
+    "description": "TV guide, notification: the genres now show only this country.",
+    "placeholders": {
+      "country": {
+        "type": "String",
+        "example": "Brazil"
+      }
+    }
+  },
+  "guideVisitEnded": "End of the visit · back to {countries}",
+  "@guideVisitEnded": {
+    "description": "TV guide, notification: the genres show the countries shown again.",
+    "placeholders": {
+      "countries": {
+        "type": "String",
+        "example": "France, International"
+      }
+    }
+  },
+  "guideCategoryShown": "Provider's list · {name}",
+  "@guideCategoryShown": {
+    "description": "TV guide, notification: one of the provider's lists is shown.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "EU | FRANCE GENERALE"
+      }
+    }
   }
 }

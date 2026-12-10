@@ -37,6 +37,8 @@ void main() {
         ChannelGenre.sports,
         ChannelSubgroup.brand('A: B'),
       ),
+      const ProviderList('12', 'EU | FRANCE GENERALE'),
+      const ProviderList('a:"b"', 'VIP: « FIFA+ »'),
     ];
     for (final list in lists) {
       expect(LiveList.parse(list.id), list, reason: list.id);
@@ -58,6 +60,10 @@ void main() {
       'nothing',
       'genre:nothing',
       'genre:sports:named:nothing',
+      'provider:',
+      'provider:12',
+      'provider:["12"]',
+      'provider:{"12": "FR"}',
       'genre:sports:brand',
       'genre:sports:what:x',
     ]) {

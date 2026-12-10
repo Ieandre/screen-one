@@ -52,6 +52,7 @@ extension LiveWording on AppLocalizations {
       (null, true) => genrePath(genreName(genre), genreOther),
       (null, false) => genreName(genre),
     },
+    ProviderList(:final name) => name,
   };
 
   /// When [program] runs: « 21:10 – 22:45 ».
