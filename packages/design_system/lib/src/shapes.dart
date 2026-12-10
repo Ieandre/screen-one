@@ -232,6 +232,14 @@ abstract final class ScreenOneShadows {
     css(const Color(0x8C000000), y: 24, blur: 50),
   ];
 
+  /// Under a suggested country, selected: as under an avatar.
+  static final List<BoxShadow> countryCardSelected = avatarSelected;
+
+  /// Under another country, selected.
+  static final List<BoxShadow> countryChipSelected = [
+    css(const Color(0x8C000000), y: 18, blur: 40),
+  ];
+
   /// On the left of a side panel.
   static final List<BoxShadow> panel = [
     css(const Color(0x80000000), x: -30, blur: 80),
