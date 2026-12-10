@@ -38,11 +38,12 @@ final class FakeImporter implements CatalogImporter {
 /// A catalog that only says when its parts were [imported], for any
 /// source.
 final class ImportedCatalog implements CatalogRepository {
-  /// A catalog whose parts were [imported]: all of them, by default.
+  /// A catalog whose parts were [imported]: all of them, just now, by
+  /// default, so that none is due for its update.
   new([Map<CatalogKind, DateTime>? imported])
     : imported =
           imported ??
-          {for (final kind in CatalogKind.values) kind: DateTime.utc(2026)};
+          {for (final kind in CatalogKind.values) kind: DateTime.now()};
 
   /// When each part was imported.
   final Map<CatalogKind, DateTime> imported;

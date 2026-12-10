@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:screen_one/app_services.dart';
 import 'package:screen_one/subscriptions/data/catalog_importer.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one/subscriptions/state/subscription_vault.dart';
@@ -25,12 +28,26 @@ void main() {
   ProviderContainer containerWith({
     List<Subscription> kept = const [],
     CatalogRepository? catalog,
+    Clock clock = const SystemClock(),
   }) => ProviderContainer.test(
     overrides: [
       subscriptionVaultProvider.overrideWithValue(MemoryVault(kept)),
+      clockProvider.overrideWithValue(clock),
       ...importing(importer, catalog: catalog),
     ],
   );
+
+  /// Every part of a catalog, imported at [at].
+  ImportedCatalog importedAt(DateTime at) =>
+      ImportedCatalog({for (final kind in CatalogKind.values) kind: at});
+
+  /// Ends the import running, every part ready.
+  Future<void> endImport() async {
+    for (final part in ImportPart.values) {
+      importer.tell(PartReady(part, 1));
+    }
+    await importer.end();
+  }
 
   /// The state of each part, in order.
   List<PartState> partsOf(ImportProgress? progress) => [
@@ -150,6 +167,123 @@ void main() {
 
       expect(importer.runs, isEmpty);
       expect(container.read(catalogImportProvider), isNull);
+    });
+  });
+
+  test('a catalog is due once a night went by, at 4:00 on the device', () {
+    final evening = DateTime(2026, 12, 9, 22);
+    expect(updateDue(evening, DateTime(2026, 12, 10, 3, 59)), isFalse);
+    expect(updateDue(evening, DateTime(2026, 12, 10, 4)), isTrue);
+    expect(updateDue(evening, DateTime(2026, 12, 10, 21, 47)), isTrue);
+
+    final morning = DateTime(2026, 12, 10, 4, 30);
+    expect(updateDue(morning, DateTime(2026, 12, 10, 23)), isFalse);
+    expect(updateDue(morning, DateTime(2026, 12, 11, 3)), isFalse);
+    expect(updateDue(morning, DateTime(2026, 12, 11, 4)), isTrue);
+
+    // From one month, and one year, to the next.
+    expect(
+      updateDue(DateTime(2026, 12, 31, 5), DateTime(2027, 1, 1, 2)),
+      false,
+    );
+    expect(updateDue(DateTime(2026, 12, 31, 3), DateTime(2027, 1, 1, 2)), true);
+    expect(
+      updateDue(DateTime(2026, 11, 30, 5), DateTime(2026, 12, 1, 9)),
+      true,
+    );
+  });
+
+  group('updates every night', () {
+    final now = ManualClock(DateTime(2026, 12, 10, 21, 47));
+
+    test('the whole catalog, once due', () async {
+      final container = containerWith(
+        kept: [playlist, xtream],
+        catalog: importedAt(DateTime(2026, 12, 9, 22)),
+        clock: now,
+      );
+
+      final updated = container.read(catalogImportProvider.notifier).update();
+      await pumpEventQueue();
+      expect(importer.runs.single.$1, xtream);
+      expect(importer.runs.single.$2, ImportPart.values.toSet());
+      await endImport();
+      expect(await updated, isTrue);
+    });
+
+    test('nothing before the night, nor without channels', () async {
+      for (final catalog in [
+        importedAt(DateTime(2026, 12, 10, 4)),
+        ImportedCatalog({CatalogKind.movie: DateTime(2026, 12, 2)}),
+      ]) {
+        final container = containerWith(
+          kept: [xtream],
+          catalog: catalog,
+          clock: now,
+        );
+        expect(
+          await container.read(catalogImportProvider.notifier).update(),
+          isFalse,
+        );
+      }
+      expect(importer.runs, isEmpty);
+    });
+
+    test('not while an import runs', () async {
+      final container = containerWith(
+        kept: [xtream],
+        catalog: importedAt(DateTime(2026, 12, 9, 22)),
+        clock: now,
+      );
+      final notifier = container.read(catalogImportProvider.notifier);
+      final first = notifier.start(xtream, parts: {ImportPart.guide});
+      await pumpEventQueue();
+
+      expect(await notifier.update(), isFalse);
+      expect(importer.runs, hasLength(1));
+      await importer.end();
+      await first;
+    });
+
+    testWidgets('keeps them up to date while the app runs, read again after '
+        'each import', (tester) async {
+      final clock = ManualClock(DateTime(2026, 12, 10, 21, 47));
+      final catalog = ImportedCatalog({
+        CatalogKind.live: DateTime(2026, 12, 10, 5),
+      });
+      final container = containerWith(
+        kept: [xtream],
+        catalog: catalog,
+        clock: clock,
+      );
+      final notifier = container.read(catalogImportProvider.notifier);
+      int revision() => container.read(catalogRevisionProvider);
+
+      // What the first import missed.
+      unawaited(notifier.keepUpToDate(resuming: true));
+      await tester.pump();
+      expect(importer.runs.single.$2, {ImportPart.movies, ImportPart.series});
+      await endImport();
+      await tester.pump();
+      expect(revision(), 1);
+      // Asked again, it does not look twice as often.
+      await notifier.keepUpToDate(resuming: true);
+      expect(importer.runs, hasLength(1));
+
+      // An hour later, the night has not come.
+      clock.advance(updateCheckEvery);
+      await tester.pump(updateCheckEvery);
+      expect(importer.runs, hasLength(1));
+
+      // It came.
+      clock.time = DateTime(2026, 12, 11, 4, 10);
+      await tester.pump(updateCheckEvery);
+      expect(importer.runs.last.$2, ImportPart.values.toSet());
+      await endImport();
+      await tester.pump();
+      expect(revision(), 2);
+
+      container.dispose();
     });
   });
 

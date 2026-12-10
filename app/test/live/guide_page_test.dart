@@ -8,8 +8,8 @@ import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/ui/guide_page.dart';
 import 'package:screen_one/live/ui/live_page.dart';
-import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one/navigation/menu_shell.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -117,6 +117,8 @@ void main() {
     await openApp(
       tester,
       MemoryVault([aSubscription]),
+      // As the app does.
+      opening: onHome ? MenuPage.home : MenuPage.live,
       overrides: <Override>[
         ...sorted(
           source ?? SortedSource(sortedChannels: [tf1, _france2, _m6, _rtl]),
@@ -132,10 +134,8 @@ void main() {
       ],
     );
     await tester.pumpAndSettle();
-    final router = GoRouter.of(tester.element(find.byType(EmptyPage)));
-    if (!onHome) router.go(MenuPage.live.path);
     await answer(tester);
-    return router;
+    return GoRouter.of(tester.element(find.byType(MenuShell)));
   }
 
   Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {

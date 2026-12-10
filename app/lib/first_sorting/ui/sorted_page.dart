@@ -9,7 +9,7 @@ import 'package:screen_one/first_sorting/state/sorting_overview.dart';
 import 'package:screen_one/first_sorting/ui/channel_text.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
-import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
@@ -71,14 +71,15 @@ class _SortedPageState extends ConsumerState<SortedPage> {
     });
   }
 
-  /// Without channels sorted, nor sorting on the way: Home.
+  /// Without channels sorted, nor sorting on the way: the page the app opens
+  /// on.
   void _leaveIfNothingToSort() {
     final channels = ref
         .read(catalogImportProvider)
         ?.parts[ImportPart.channels];
     if (channels == PartState.next || channels == PartState.running) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.go(MenuPage.home.path);
+      if (mounted) context.go(ref.read(openingPageProvider).path);
     });
   }
 
