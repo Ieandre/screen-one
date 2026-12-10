@@ -70,7 +70,8 @@ final class PartFailed extends ImportNews {
 ///   be watched while the movies arrive.
 /// - The channels are sorted as soon as they are received, with the help
 ///   of [references]: one channel for all its versions, under a clean
-///   name, with its country and genre.
+///   name, with its country and genre. Examples of what the sorting did
+///   are kept for the first sorting.
 /// - A part that the provider does not give is told failed, and the next
 ///   one begins. Any other error stops the import, and is thrown.
 /// - The guide keeps the programs of the channels received, when they were
@@ -160,6 +161,12 @@ Future<void> downloadCatalog(
         typos: summary.typos,
       ),
       at: clock.now(),
+      examples: pickExamples(
+        categories: categories,
+        entries: entries,
+        result: sorted,
+        now: clock.now(),
+      ),
     );
     return sorted.channels
         .where((channel) => channel.genre != ChannelGenre.adult)

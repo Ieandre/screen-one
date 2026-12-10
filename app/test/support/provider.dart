@@ -10,8 +10,8 @@ import 'package:shelf/shelf_io.dart' as shelf_io;
 /// Tuesday 8 December at midnight to Sunday 13 December at midnight.
 final DateTime providerNow = DateTime(2026, 12, 9, 12);
 
-/// An invented provider, on this machine, with two channels, a movie, a
-/// series, and a guide of three channels.
+/// An invented provider, on this machine, with two channels (three
+/// entries), a movie, a series, and a guide of three channels.
 ///
 /// [failing] lists the actions it answers with a server error, such as
 /// `get_vod_streams`, and `xmltv.php` for the guide.
@@ -77,6 +77,13 @@ final class FakeProvider {
             'name': 'FR| France 2',
             'category_id': '1',
             'epg_channel_id': 'c2',
+          },
+          // A second version of TF1.
+          {
+            'stream_id': 3,
+            'name': 'FR| TF1 HD',
+            'category_id': '1',
+            'epg_channel_id': 'c1',
           },
         ],
         'get_vod_categories' => [

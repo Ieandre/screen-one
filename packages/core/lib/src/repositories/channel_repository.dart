@@ -1,4 +1,5 @@
 import 'package:screen_one_core/src/channels/sorted_channel.dart';
+import 'package:screen_one_core/src/channels/sorting_example.dart';
 import 'package:screen_one_core/src/sources/xtream_source.dart';
 
 /// What a sorting did with the provider's entries, in numbers.
@@ -40,4 +41,16 @@ abstract interface class ChannelRepository {
   Future<({DateTime sortedAt, SortingFigures figures})?> lastSorting(
     SourceId source,
   );
+
+  /// Examples of what the last sorting of [source] did, on entries of the
+  /// provider's list; none before the first one.
+  Future<List<SortingExample>> examples(SourceId source);
+
+  /// How many channels of [source] announce a match that starts from
+  /// [from] to [to], [to] left out.
+  Future<int> countMatches(
+    SourceId source, {
+    required DateTime from,
+    required DateTime to,
+  });
 }

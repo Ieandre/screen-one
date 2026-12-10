@@ -344,6 +344,11 @@ class ChannelSortings extends Table {
   /// Channels whose names differed by a typo, gathered.
   IntColumn get typos => integer()();
 
+  /// Examples of what it did, in JSON: for each, its kind, the entries of
+  /// the provider shown (category, name, left out) and the positions of
+  /// the channels they became. Null when sorted before version 5.
+  TextColumn get examples => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {source};
 }

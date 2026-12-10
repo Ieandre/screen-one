@@ -69,6 +69,9 @@ void main() {
     // A database of the version before: without the pictures.
     final before = ScreenOneDatabase.openHere(file);
     await before.customStatement('DROP TABLE picture_files');
+    await before.customStatement(
+      'ALTER TABLE channel_sortings DROP COLUMN examples',
+    );
     await before.customStatement('PRAGMA user_version = 3');
     await before.close();
 
