@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
@@ -17,7 +18,14 @@ final _log = Logger('CatalogImport');
 /// interface. Tests import nothing.
 @Riverpod(keepAlive: true)
 Future<CatalogImporter> catalogImporter(Ref ref) async =>
-    IsolateCatalogImporter(await ref.watch(databaseFileProvider.future));
+    IsolateCatalogImporter(
+      await ref.watch(databaseFileProvider.future),
+      references: () async =>
+          (await rootBundle.load(referencesAsset)).buffer.asUint8List(),
+    );
+
+/// The iptv-org database of channels, reduced, that the app carries.
+const referencesAsset = 'assets/references/channels.json.gz';
 
 /// Where a part of the catalog stands, while it is imported.
 enum PartState {

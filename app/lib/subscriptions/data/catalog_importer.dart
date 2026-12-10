@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:screen_one/subscriptions/data/catalog_download.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
+import 'package:screen_one_sorting/screen_one_sorting.dart';
 import 'package:screen_one_sources/screen_one_sources.dart';
 
 export 'package:screen_one/subscriptions/data/catalog_download.dart'
@@ -39,10 +42,14 @@ final class ImportStopped implements Exception {
 /// Imports into the database stored in [_file], on an isolate of its own:
 /// the interface never waits for the network or for SQLite.
 final class IsolateCatalogImporter implements CatalogImporter {
-  /// An importer into the database stored in [_file].
-  const new(this._file);
+  /// An importer into the database stored in [_file], that sorts the
+  /// channels with the help of the reference channels [_references] give:
+  /// the iptv-org database, reduced and compressed.
+  const new(this._file, {required this._references});
 
   final File _file;
+
+  final Future<Uint8List> Function() _references;
 
   @override
   Stream<ImportNews> run(
@@ -64,14 +71,25 @@ final class IsolateCatalogImporter implements CatalogImporter {
           unawaited(news.close());
       }
     });
-    unawaited(
-      Isolate.spawn(
+    Future<void> spawn() async {
+      await Isolate.spawn(
         _import,
-        (port.sendPort, subscription.source, _file.path, parts),
+        (
+          port.sendPort,
+          subscription.source,
+          _file.path,
+          parts,
+          // Read only when the channels are sorted now.
+          parts.contains(ImportPart.channels) ? await _references() : null,
+        ),
         onError: port.sendPort,
         onExit: port.sendPort,
         debugName: 'import',
-      ).then<void>(
+      );
+    }
+
+    unawaited(
+      spawn().then<void>(
         (_) {},
         onError: (Object error, StackTrace stack) {
           news.addError(error, stack);
@@ -86,9 +104,9 @@ final class IsolateCatalogImporter implements CatalogImporter {
 
 /// The import, in its own isolate: what it tells goes through the port.
 Future<void> _import(
-  (SendPort, XtreamSource, String, Set<ImportPart>) job,
+  (SendPort, XtreamSource, String, Set<ImportPart>, Uint8List?) job,
 ) async {
-  final (port, source, path, parts) = job;
+  final (port, source, path, parts, references) = job;
   const clock = SystemClock();
   // Logs of this isolate hide what the source registers in it.
   final redactor = Redactor();
@@ -107,6 +125,7 @@ Future<void> _import(
       guides: guides,
       clock: clock,
       tell: port.send,
+      references: references == null ? null : readReferences(references),
       parts: parts,
     );
   } finally {
@@ -115,4 +134,16 @@ Future<void> _import(
     await database.close();
   }
   Isolate.exit();
+}
+
+/// The reference channels of [compressed]: the iptv-org database, reduced
+/// by `tool/reduce_references.dart`. Nothing when it cannot be read: the
+/// sorting then relies on its dictionary and the provider's categories.
+ReferenceChannels readReferences(Uint8List compressed) {
+  if (compressed.isEmpty) return ReferenceChannels.none;
+  final json = jsonDecode(utf8.decode(gzip.decode(compressed)));
+  if (json is! List<Object?>) return ReferenceChannels.none;
+  return ReferenceChannels([
+    for (final channel in json) ?ReferenceChannel.fromJson(channel),
+  ]);
 }

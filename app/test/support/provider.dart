@@ -63,7 +63,7 @@ final class FakeProvider {
     return Response.ok(
       jsonEncode(switch (action) {
         'get_live_categories' => [
-          {'category_id': '1', 'category_name': 'FR| GÉNÉRALISTES'},
+          {'category_id': '1', 'category_name': 'EU | FRANCE GENERALE'},
         ],
         'get_live_streams' => [
           {

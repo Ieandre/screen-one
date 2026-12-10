@@ -83,6 +83,16 @@ void main() {
       expect((await catalog.series(source)).single.name, 'Dark');
       // Only the programs of the channels received.
       expect((await GuideStore(database).coverage(source))!.programs, 2);
+      // The channels, sorted: clean names and numbers of the TNT.
+      final sorted = await ChannelStore(database).channels(source);
+      expect(
+        [for (final channel in sorted) (channel.name, channel.tntNumber)],
+        [('TF1', 1), ('France 2', 2)],
+      );
+      expect(
+        (await ChannelStore(database).lastSorting(source))!.figures.entries,
+        2,
+      );
     },
   );
 

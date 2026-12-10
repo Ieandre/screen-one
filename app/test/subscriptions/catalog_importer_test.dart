@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one/subscriptions/data/catalog_importer.dart';
@@ -19,9 +20,10 @@ void main() {
     final provider = await FakeProvider.start();
     final file = File('${folder.path}${Platform.pathSeparator}catalog.db');
 
-    final told = await IsolateCatalogImporter(file)
-        .run(provider.subscription, parts: {ImportPart.channels})
-        .toList();
+    final told = await IsolateCatalogImporter(
+      file,
+      references: _references,
+    ).run(provider.subscription, parts: {ImportPart.channels}).toList();
 
     expect(told.first, isA<PartBegun>());
     expect(told.last, isA<PartReady>().having((it) => it.count, 'count', 2));
@@ -39,8 +41,15 @@ void main() {
     final file = File(folder.path);
 
     await expectLater(
-      IsolateCatalogImporter(file).run(provider.subscription),
+      IsolateCatalogImporter(
+        file,
+        references: _references,
+      ).run(provider.subscription),
       emitsThrough(emitsError(isA<ImportStopped>())),
     );
   });
 }
+
+/// The reference channels the app carries.
+Future<Uint8List> _references() =>
+    File('assets/references/channels.json.gz').readAsBytes();

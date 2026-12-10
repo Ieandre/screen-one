@@ -1,12 +1,16 @@
 import 'dart:async';
 
+import 'package:logging/logging.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
+import 'package:screen_one_sorting/screen_one_sorting.dart';
 import 'package:screen_one_sources/screen_one_sources.dart';
+
+final _log = Logger('CatalogDownload');
 
 /// The parts of a catalog, imported one after the other, in this order.
 enum ImportPart {
-  /// Live channels: first, the use of every day.
+  /// Live channels, then their sorting: first, the use of every day.
   channels,
 
   /// Movies.
@@ -33,8 +37,8 @@ final class PartBegun extends ImportNews {
   final ImportPart part;
 }
 
-/// [part] is in the database, with [count] entries: channels, movies,
-/// series, or programs of the guide.
+/// [part] is in the database, with [count] entries: channels once sorted
+/// (adult ones left out), movies, series, or programs of the guide.
 final class PartReady extends ImportNews {
   /// [part] is ready, with [count] entries.
   const new(this.part, this.count);
@@ -64,6 +68,9 @@ final class PartFailed extends ImportNews {
 ///
 /// - Each part is put in use as soon as it is received: the channels can
 ///   be watched while the movies arrive.
+/// - The channels are sorted as soon as they are received, with the help
+///   of [references]: one channel for all its versions, under a clean
+///   name, with its country and genre.
 /// - A part that the provider does not give is told failed, and the next
 ///   one begins. Any other error stops the import, and is thrown.
 /// - The guide keeps the programs of the channels received, when they were
@@ -77,6 +84,7 @@ Future<void> downloadCatalog(
   required XmltvClient guides,
   required Clock clock,
   required void Function(ImportNews news) tell,
+  ReferenceChannels? references,
   Set<ImportPart> parts = const {...ImportPart.values},
 }) async {
   Future<void> run(ImportPart part, Future<int> Function() import) async {
@@ -91,15 +99,19 @@ Future<void> downloadCatalog(
 
   Future<int> catalog(
     CatalogKind kind,
-    Future<int> Function(CatalogImport import) receive,
-  ) async {
+    Future<int> Function(CatalogImport import) receive, {
+    List<CatalogCategory>? categories,
+  }) async {
     final import = await CatalogImport.begin(
       database,
       source: source,
       clock: clock,
     );
     try {
-      import.addCategories(kind, await client.categories(kind).toList());
+      import.addCategories(
+        kind,
+        categories ?? await client.categories(kind).toList(),
+      );
       final count = await receive(import);
       await import.commit();
       return count;
@@ -113,17 +125,45 @@ Future<void> downloadCatalog(
   final guideIds = <String>{};
   Set<String>? channels;
   await run(ImportPart.channels, () async {
-    final count = await catalog(
+    final categories = await client.categories(CatalogKind.live).toList();
+    final entries = <LiveEntry>[];
+    await catalog(
       CatalogKind.live,
+      categories: categories,
       (import) => import.addLiveChannels(
         client.liveEntries().map((channel) {
+          entries.add(channel);
           if (channel.guideId case final id?) guideIds.add(id);
           return channel;
         }),
       ),
     );
     channels = guideIds;
-    return count;
+    final sorted = sortChannels(
+      categories: categories,
+      entries: entries,
+      clocks: MatchClocks(
+        now: clock.now(),
+        serverOffset: await _serverOffset(client),
+      ),
+      references: references,
+    );
+    final summary = sorted.summary;
+    await ChannelStore(database).replace(
+      source,
+      sorted.channels,
+      figures: (
+        entries: summary.entries,
+        categories: summary.categories,
+        separators: summary.separators,
+        junk: summary.junk,
+        typos: summary.typos,
+      ),
+      at: clock.now(),
+    );
+    return sorted.channels
+        .where((channel) => channel.genre != ChannelGenre.adult)
+        .length;
   });
   await run(
     ImportPart.movies,
@@ -156,4 +196,16 @@ Future<void> downloadCatalog(
       rethrow;
     }
   });
+}
+
+/// How far the clock of the provider's server is ahead of UTC: the times of
+/// the matches in the names of the channels are in its time.
+Future<Duration> _serverOffset(XtreamClient client) async {
+  try {
+    return (await client.account()).serverUtcOffset ?? Duration.zero;
+  } on SourceFailure catch (failure) {
+    // The times are then read as UTC: a match may be an hour off.
+    _log.info('The clock of the server is not known: $failure');
+    return Duration.zero;
+  }
 }
