@@ -68,6 +68,9 @@ abstract final class ScreenOneMotion {
   /// The curve of colors and fades: CSS `ease`.
   static const Curve ease = Curves.ease;
 
+  /// The CSS `ease-in-out`: slow at both ends.
+  static const Curve easeInOut = Curves.easeInOut;
+
   /// The menu at the top fading in or out, with [ease].
   static const menuFade = Duration(milliseconds: 320);
 
@@ -130,6 +133,9 @@ abstract final class ScreenOneMotion {
 
   /// A breath of the dot of the line being checked.
   static const checkBreathe = Duration(milliseconds: 1100);
+
+  /// A sweep of the light under the part of the catalog being imported.
+  static const importSweep = Duration(milliseconds: 1600);
 }
 
 /// How much the selection steps forward: ×1.05 to ×1.10 on the board.

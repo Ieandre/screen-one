@@ -20,6 +20,7 @@ export 'src/effects.dart';
 export 'src/entry.dart';
 export 'src/glass.dart';
 export 'src/icons/icons.dart';
+export 'src/import.dart';
 export 'src/keys.dart';
 export 'src/licenses.dart';
 export 'src/lists.dart';

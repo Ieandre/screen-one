@@ -1,0 +1,169 @@
+import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:screen_one/app_services.dart';
+import 'package:screen_one/subscriptions/data/catalog_importer.dart';
+import 'package:screen_one/subscriptions/state/subscription_vault.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+
+export 'package:screen_one/subscriptions/data/catalog_importer.dart'
+    show ImportPart;
+
+part 'catalog_import.g.dart';
+
+final _log = Logger('CatalogImport');
+
+/// Imports the catalogs into the database of the device, away from the
+/// interface. Tests import nothing.
+@Riverpod(keepAlive: true)
+Future<CatalogImporter> catalogImporter(Ref ref) async =>
+    IsolateCatalogImporter(await ref.watch(databaseFileProvider.future));
+
+/// Where a part of the catalog stands, while it is imported.
+enum PartState {
+  /// Not begun yet.
+  next,
+
+  /// Being imported.
+  running,
+
+  /// In the database.
+  ready,
+
+  /// Not received this time.
+  failed,
+}
+
+/// Where the import of a catalog stands.
+@immutable
+final class ImportProgress {
+  /// The import of [parts], each where it stands, with how many [channels]
+  /// arrived once they are ready.
+  const new(this.parts, {this.channels});
+
+  /// An import of [importing], about to begin: the other parts are already
+  /// in the database.
+  factory starting(Set<ImportPart> importing) => ImportProgress({
+    for (final part in ImportPart.values)
+      part: importing.contains(part) ? PartState.next : PartState.ready,
+  });
+
+  /// Where each part stands.
+  final Map<ImportPart, PartState> parts;
+
+  /// How many channels arrived, once they are ready.
+  final int? channels;
+
+  /// Whether every part is in the database, or failed.
+  bool get ended => parts.values.every(
+    (state) => state == PartState.ready || state == PartState.failed,
+  );
+
+  /// The progress once [news] is known.
+  ImportProgress told(ImportNews news) => switch (news) {
+    PartBegun(:final part) => _with(part, PartState.running),
+    PartReady(part: ImportPart.channels, :final count) => ImportProgress({
+      ...parts,
+      ImportPart.channels: PartState.ready,
+    }, channels: count),
+    PartReady(:final part) => _with(part, PartState.ready),
+    PartFailed(:final part) => _with(part, PartState.failed),
+  };
+
+  /// The progress once the import stopped: what was not ready failed.
+  ImportProgress stopped() => ImportProgress({
+    for (final MapEntry(key: part, value: state) in parts.entries)
+      part: state == PartState.ready ? state : PartState.failed,
+  }, channels: channels);
+
+  ImportProgress _with(ImportPart part, PartState state) =>
+      ImportProgress({...parts, part: state}, channels: channels);
+
+  @override
+  bool operator ==(Object other) =>
+      other is ImportProgress &&
+      other.channels == channels &&
+      mapEquals(other.parts, parts);
+
+  @override
+  int get hashCode => Object.hash(
+    channels,
+    Object.hashAll([for (final part in ImportPart.values) parts[part]]),
+  );
+}
+
+/// The parts of the catalog that are not all in the database: all of them,
+/// when the channels are not.
+Set<ImportPart> missingParts(Map<CatalogKind, DateTime> imported) {
+  if (!imported.containsKey(CatalogKind.live)) return {...ImportPart.values};
+  return {
+    if (!imported.containsKey(CatalogKind.movie)) ImportPart.movies,
+    if (!imported.containsKey(CatalogKind.series)) ImportPart.series,
+  };
+}
+
+/// The import of the catalog of a subscription, while it runs and once it
+/// ended; null before. One import at a time.
+@Riverpod(keepAlive: true)
+class CatalogImport extends _$CatalogImport {
+  @override
+  ImportProgress? build() => null;
+
+  /// Imports [parts] of the catalog of [subscription], unless an import
+  /// runs already. Ends with the import.
+  Future<void> start(
+    XtreamSubscription subscription, {
+    Set<ImportPart> parts = const {...ImportPart.values},
+  }) async {
+    if (state case final progress? when !progress.ended) return;
+    state = ImportProgress.starting(parts);
+    // Hidden from the logs of this isolate too.
+    final source = subscription.source;
+    final redactor = ref.read(redactorProvider)
+      ..addSecret(source.username)
+      ..addSecret(source.password);
+    for (final server in source.servers) {
+      redactor.addSecret(server.host);
+    }
+    try {
+      final importer = await ref.read(catalogImporterProvider.future);
+      await for (final news in importer.run(subscription, parts: parts)) {
+        state = state!.told(news);
+      }
+    } on Object catch (error, stack) {
+      // Not a part the provider did not give: the database, or the device.
+      _log.severe(redactor.redact('The import stopped: $error'), null, stack);
+      state = state!.stopped();
+    }
+  }
+
+  /// Imports what is missing of the catalog of the subscriptions kept: the
+  /// app was closed during their first import.
+  Future<void> resume() async {
+    try {
+      final kept = await ref.read(subscriptionVaultProvider).read();
+      final catalog = await ref.read(catalogRepositoryProvider.future);
+      for (final subscription in kept.whereType<XtreamSubscription>()) {
+        final missing = missingParts(await catalog.importedAt(subscription.id));
+        if (missing.isNotEmpty) {
+          // One import at a time: the next one at the next launch.
+          await start(subscription, parts: missing);
+          return;
+        }
+      }
+    } on VaultFailure catch (failure) {
+      // The opening of the app deals with it: « Bienvenue » again.
+      _log.warning('The subscriptions could not be read: $failure');
+    } on Exception catch (error, stack) {
+      // The database could not be opened: imported again at the next
+      // launch.
+      _log.severe(
+        ref
+            .read(redactorProvider)
+            .redact('The catalog could not be read: $error'),
+        null,
+        stack,
+      );
+    }
+  }
+}

@@ -163,7 +163,7 @@ final class SubscriptionCheckProvider
   }
 }
 
-String _$subscriptionCheckHash() => r'3a4fb645d560df39d1f93c864b500bbe690170cb';
+String _$subscriptionCheckHash() => r'ed4bc14f698aaac885bf156d9b4cf900440a6c5a';
 
 /// « Vérification » (DECISIONS.md, point 6): the entry received is checked
 /// with the provider, one line after the other, then kept when asked.

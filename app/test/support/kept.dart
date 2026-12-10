@@ -5,6 +5,8 @@ import 'package:screen_one/app.dart';
 import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
+import 'importing.dart';
+
 /// A subscription, invented for the tests.
 final Subscription aSubscription = Subscription.xtream(
   XtreamSource(
@@ -62,16 +64,22 @@ final class MemoryVault implements SubscriptionVault {
   }
 }
 
-/// Opens the app, with [vault] in place of the encrypted one, and
-/// [overrides]. With [aSubscription] kept, it opens on Home.
+/// Opens the app, with [vault] in place of the encrypted one, imports
+/// through [importer] from [catalog], and [overrides]. With [aSubscription]
+/// kept, it opens on Home.
+///
+/// The catalog has every part imported, unless told otherwise.
 Future<void> openApp(
   WidgetTester tester,
   SubscriptionVault vault, {
   List<Override> overrides = const [],
+  FakeImporter? importer,
+  CatalogRepository? catalog,
 }) => tester.pumpWidget(
   ProviderScope(
     overrides: [
       subscriptionVaultProvider.overrideWithValue(vault),
+      ...importing(importer ?? FakeImporter(), catalog: catalog),
       ...overrides,
     ],
     child: const ScreenOneApp(),

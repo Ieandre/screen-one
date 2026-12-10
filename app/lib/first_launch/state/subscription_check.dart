@@ -185,19 +185,21 @@ class SubscriptionCheck extends _$SubscriptionCheck {
     ..invalidate(subscriptionCheckerProvider)
     ..invalidateSelf();
 
-  /// Keeps the subscription checked, encrypted.
+  /// Keeps the subscription checked, encrypted, and gives it.
   ///
   /// Throws [VaultUnwritable] when the vault cannot be written.
-  Future<void> keep() async {
+  Future<Subscription> keep() async {
     final plan = state.reading;
     if (plan is! CheckPlan || !state.recognized) {
       throw StateError('Only a subscription recognized can be kept.');
     }
-    await ref
-        .read(subscriptionVaultProvider)
-        .keep(
-          subscriptionOf(plan, newSourceId(), ref.read(clockProvider).now()),
-        );
+    final subscription = subscriptionOf(
+      plan,
+      newSourceId(),
+      ref.read(clockProvider).now(),
+    );
+    await ref.read(subscriptionVaultProvider).keep(subscription);
+    return subscription;
   }
 
   Future<void> _xtream(XtreamPlan plan, SubscriptionChecker checker) async {

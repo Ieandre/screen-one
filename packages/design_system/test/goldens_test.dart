@@ -909,6 +909,51 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'the import',
+    fileName: 'import',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'lines',
+          // Still, for the picture: the light sweeps in the app.
+          child: const TickerMode(
+            enabled: false,
+            child: SizedBox(
+              width: 600,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ImportLine(
+                    'Chaînes',
+                    state: ImportLineState.ready,
+                    status: '23 823',
+                  ),
+                  ImportLine(
+                    'Films',
+                    state: ImportLineState.running,
+                    status: 'En cours',
+                  ),
+                  ImportLine(
+                    'Séries',
+                    state: ImportLineState.next,
+                    status: 'Ensuite',
+                  ),
+                  ImportLine(
+                    'Guide TV',
+                    state: ImportLineState.failed,
+                    status: 'Non reçu',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

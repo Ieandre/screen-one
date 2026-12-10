@@ -1,0 +1,132 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+import 'package:shelf/shelf.dart';
+import 'package:shelf/shelf_io.dart' as shelf_io;
+
+/// Noon on Wednesday 9 December 2026, local time: the guide keeps from
+/// Tuesday 8 December at midnight to Sunday 13 December at midnight.
+final DateTime providerNow = DateTime(2026, 12, 9, 12);
+
+/// An invented provider, on this machine, with two channels, a movie, a
+/// series, and a guide of three channels.
+///
+/// [failing] lists the actions it answers with a server error, such as
+/// `get_vod_streams`, and `xmltv.php` for the guide.
+final class FakeProvider {
+  new _(this._server);
+
+  /// Starts the provider; it stops at the end of the test.
+  static Future<FakeProvider> start() async {
+    late final FakeProvider provider;
+    final server = await shelf_io.serve(
+      (request) => provider._answer(request),
+      InternetAddress.loopbackIPv4,
+      0,
+    );
+    addTearDown(() => server.close(force: true));
+    return provider = FakeProvider._(server);
+  }
+
+  final HttpServer _server;
+
+  /// The actions answered with a server error.
+  final Set<String> failing = {};
+
+  /// The actions asked, in order.
+  final List<String> asked = [];
+
+  /// The source of this provider.
+  XtreamSource get source => XtreamSource(
+    id: const SourceId('provider'),
+    servers: [Uri.parse('http://localhost:${_server.port}')],
+    username: 'alice',
+    password: 's3cret',
+  );
+
+  /// The subscription to this provider.
+  XtreamSubscription get subscription =>
+      Subscription.xtream(source, modifiedAt: DateTime.utc(2026, 12, 9))
+          as XtreamSubscription;
+
+  Response _answer(Request request) {
+    final action = request.url.path == 'xmltv.php'
+        ? 'xmltv.php'
+        : request.url.queryParameters['action'] ?? 'account';
+    asked.add(action);
+    if (failing.contains(action)) return Response.internalServerError();
+    if (action == 'xmltv.php') {
+      return Response.ok(_guide, headers: {'content-type': 'text/xml'});
+    }
+    return Response.ok(
+      jsonEncode(switch (action) {
+        'get_live_categories' => [
+          {'category_id': '1', 'category_name': 'FR| GÉNÉRALISTES'},
+        ],
+        'get_live_streams' => [
+          {
+            'stream_id': 1,
+            'name': 'FR| TF1',
+            'category_id': '1',
+            'epg_channel_id': 'c1',
+          },
+          {
+            'stream_id': 2,
+            'name': 'FR| France 2',
+            'category_id': '1',
+            'epg_channel_id': 'c2',
+          },
+        ],
+        'get_vod_categories' => [
+          {'category_id': '5', 'category_name': 'FR| FILMS'},
+        ],
+        'get_vod_streams' => [
+          {
+            'stream_id': 10,
+            'name': 'Dune',
+            'category_id': '5',
+            'container_extension': 'mkv',
+          },
+        ],
+        'get_series_categories' => [
+          {'category_id': '7', 'category_name': 'FR| SÉRIES'},
+        ],
+        'get_series' => [
+          {'series_id': 20, 'name': 'Dark', 'category_id': '7'},
+        ],
+        _ => <Object>[],
+      }),
+      headers: {'content-type': 'application/json'},
+    );
+  }
+}
+
+/// A program of [channel] starting [start] hours after Tuesday midnight,
+/// local time.
+String _programme(String channel, String title, int start) {
+  String time(int hours) {
+    final utc = DateTime(2026, 12, 8, hours).toUtc();
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${utc.year}${two(utc.month)}${two(utc.day)}'
+        '${two(utc.hour)}${two(utc.minute)}00 +0000';
+  }
+
+  return '<programme channel="$channel" start="${time(start)}" '
+      'stop="${time(start + 1)}"><title>$title</title></programme>';
+}
+
+/// Programs for TF1 and for a channel the provider does not list.
+final _guide =
+    '''
+<?xml version="1.0" encoding="UTF-8"?>
+<tv>
+<channel id="c1"><display-name>TF1</display-name></channel>
+<channel id="c2"><display-name>France 2</display-name></channel>
+<channel id="c3"><display-name>Elsewhere</display-name></channel>
+${_programme('c1', 'Journal', 20)}
+${_programme('c1', 'Film', 21)}
+${_programme('c3', 'Not listed', 20)}
+</tv>
+''';

@@ -496,5 +496,61 @@
   "entryCapitals": "Capitals",
   "@entryCapitals": {
     "description": "Typing screen, keyboard: types capitals (read by a screen reader)."
+  },
+  "importTitle": "Your catalog is on its way",
+  "@importTitle": {
+    "description": "Import screen: the title while the catalog arrives."
+  },
+  "importDoneTitle": "Your catalog is here",
+  "@importDoneTitle": {
+    "description": "Import screen: the title once the catalog is in."
+  },
+  "importNotReceivedTitle": "The catalog did not arrive",
+  "@importNotReceivedTitle": {
+    "description": "Import screen: the title when the channels could not be received. It is imported again at the next launch."
+  },
+  "importChannels": "Channels",
+  "@importChannels": {
+    "description": "Import screen: the line of the live channels."
+  },
+  "importMovies": "Movies",
+  "@importMovies": {
+    "description": "Import screen: the line of the movies."
+  },
+  "importSeries": "Series",
+  "@importSeries": {
+    "description": "Import screen: the line of the series."
+  },
+  "importGuide": "TV guide",
+  "@importGuide": {
+    "description": "Import screen: the line of the TV guide."
+  },
+  "importNext": "Next",
+  "@importNext": {
+    "description": "Import screen: a part of the catalog not begun yet."
+  },
+  "importRunning": "In progress",
+  "@importRunning": {
+    "description": "Import screen: the part of the catalog being imported."
+  },
+  "importReady": "Ready",
+  "@importReady": {
+    "description": "Import screen: a part of the catalog imported."
+  },
+  "importNotReceived": "Not received",
+  "@importNotReceived": {
+    "description": "Import screen: a part of the catalog the provider did not give this time."
+  },
+  "importCreateProfiles": "Create profiles",
+  "@importCreateProfiles": {
+    "description": "Import screen: the main button, towards the profiles."
+  },
+  "importLater": "Later",
+  "@importLater": {
+    "description": "Import screen: goes on without creating profiles now."
+  },
+  "importContinues": "The import goes on in the background",
+  "@importContinues": {
+    "description": "Import screen: said when Back is pressed; the screen stays."
   }
 }
