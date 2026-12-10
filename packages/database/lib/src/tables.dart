@@ -444,3 +444,22 @@ class RecentChannels extends Table {
   @override
   Set<Column<Object>> get primaryKey => {sourceId, channel};
 }
+
+/// The notices given now and then, for each source: when each was last
+/// given (`NoticeRepository`).
+///
+/// Kept under the identifier of the source, which outlives its catalog.
+@DataClassName('GivenNoticeRow')
+class GivenNotices extends Table {
+  /// The identifier of the source.
+  TextColumn get sourceId => text()();
+
+  /// The name of the notice.
+  TextColumn get notice => text()();
+
+  /// When it was last given, in seconds since 1970, UTC.
+  IntColumn get givenAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sourceId, notice};
+}

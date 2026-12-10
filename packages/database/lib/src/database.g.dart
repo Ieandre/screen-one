@@ -6423,6 +6423,275 @@ class RecentChannelsCompanion extends UpdateCompanion<RecentChannelRow> {
   }
 }
 
+class $GivenNoticesTable extends GivenNotices
+    with TableInfo<$GivenNoticesTable, GivenNoticeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GivenNoticesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noticeMeta = const VerificationMeta('notice');
+  @override
+  late final GeneratedColumn<String> notice = GeneratedColumn<String>(
+    'notice',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _givenAtMeta = const VerificationMeta(
+    'givenAt',
+  );
+  @override
+  late final GeneratedColumn<int> givenAt = GeneratedColumn<int>(
+    'given_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [sourceId, notice, givenAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'given_notices';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GivenNoticeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('notice')) {
+      context.handle(
+        _noticeMeta,
+        notice.isAcceptableOrUnknown(data['notice']!, _noticeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_noticeMeta);
+    }
+    if (data.containsKey('given_at')) {
+      context.handle(
+        _givenAtMeta,
+        givenAt.isAcceptableOrUnknown(data['given_at']!, _givenAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_givenAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sourceId, notice};
+  @override
+  GivenNoticeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GivenNoticeRow(
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      notice: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notice'],
+      )!,
+      givenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}given_at'],
+      )!,
+    );
+  }
+
+  @override
+  $GivenNoticesTable createAlias(String alias) {
+    return $GivenNoticesTable(attachedDatabase, alias);
+  }
+}
+
+class GivenNoticeRow extends DataClass implements Insertable<GivenNoticeRow> {
+  /// The identifier of the source.
+  final String sourceId;
+
+  /// The name of the notice.
+  final String notice;
+
+  /// When it was last given, in seconds since 1970, UTC.
+  final int givenAt;
+  const GivenNoticeRow({
+    required this.sourceId,
+    required this.notice,
+    required this.givenAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source_id'] = Variable<String>(sourceId);
+    map['notice'] = Variable<String>(notice);
+    map['given_at'] = Variable<int>(givenAt);
+    return map;
+  }
+
+  GivenNoticesCompanion toCompanion(bool nullToAbsent) {
+    return GivenNoticesCompanion(
+      sourceId: Value(sourceId),
+      notice: Value(notice),
+      givenAt: Value(givenAt),
+    );
+  }
+
+  factory GivenNoticeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GivenNoticeRow(
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      notice: serializer.fromJson<String>(json['notice']),
+      givenAt: serializer.fromJson<int>(json['givenAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sourceId': serializer.toJson<String>(sourceId),
+      'notice': serializer.toJson<String>(notice),
+      'givenAt': serializer.toJson<int>(givenAt),
+    };
+  }
+
+  GivenNoticeRow copyWith({String? sourceId, String? notice, int? givenAt}) =>
+      GivenNoticeRow(
+        sourceId: sourceId ?? this.sourceId,
+        notice: notice ?? this.notice,
+        givenAt: givenAt ?? this.givenAt,
+      );
+  GivenNoticeRow copyWithCompanion(GivenNoticesCompanion data) {
+    return GivenNoticeRow(
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      notice: data.notice.present ? data.notice.value : this.notice,
+      givenAt: data.givenAt.present ? data.givenAt.value : this.givenAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GivenNoticeRow(')
+          ..write('sourceId: $sourceId, ')
+          ..write('notice: $notice, ')
+          ..write('givenAt: $givenAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(sourceId, notice, givenAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GivenNoticeRow &&
+          other.sourceId == this.sourceId &&
+          other.notice == this.notice &&
+          other.givenAt == this.givenAt);
+}
+
+class GivenNoticesCompanion extends UpdateCompanion<GivenNoticeRow> {
+  final Value<String> sourceId;
+  final Value<String> notice;
+  final Value<int> givenAt;
+  final Value<int> rowid;
+  const GivenNoticesCompanion({
+    this.sourceId = const Value.absent(),
+    this.notice = const Value.absent(),
+    this.givenAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GivenNoticesCompanion.insert({
+    required String sourceId,
+    required String notice,
+    required int givenAt,
+    this.rowid = const Value.absent(),
+  }) : sourceId = Value(sourceId),
+       notice = Value(notice),
+       givenAt = Value(givenAt);
+  static Insertable<GivenNoticeRow> custom({
+    Expression<String>? sourceId,
+    Expression<String>? notice,
+    Expression<int>? givenAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sourceId != null) 'source_id': sourceId,
+      if (notice != null) 'notice': notice,
+      if (givenAt != null) 'given_at': givenAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GivenNoticesCompanion copyWith({
+    Value<String>? sourceId,
+    Value<String>? notice,
+    Value<int>? givenAt,
+    Value<int>? rowid,
+  }) {
+    return GivenNoticesCompanion(
+      sourceId: sourceId ?? this.sourceId,
+      notice: notice ?? this.notice,
+      givenAt: givenAt ?? this.givenAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (notice.present) {
+      map['notice'] = Variable<String>(notice.value);
+    }
+    if (givenAt.present) {
+      map['given_at'] = Variable<int>(givenAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GivenNoticesCompanion(')
+          ..write('sourceId: $sourceId, ')
+          ..write('notice: $notice, ')
+          ..write('givenAt: $givenAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   _$ScreenOneDatabase(QueryExecutor e) : super(e);
   $ScreenOneDatabaseManager get managers => $ScreenOneDatabaseManager(this);
@@ -6441,6 +6710,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   late final $ShownCountriesTable shownCountries = $ShownCountriesTable(this);
   late final $MyChannelsTable myChannels = $MyChannelsTable(this);
   late final $RecentChannelsTable recentChannels = $RecentChannelsTable(this);
+  late final $GivenNoticesTable givenNotices = $GivenNoticesTable(this);
   late final Index catalogItemsKey = Index(
     'catalog_items_key',
     'CREATE UNIQUE INDEX catalog_items_key ON catalog_items (source, kind, item_id)',
@@ -6479,6 +6749,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     shownCountries,
     myChannels,
     recentChannels,
+    givenNotices,
     catalogItemsKey,
     catalogItemsCategory,
     catalogItemsAdded,
@@ -9890,6 +10161,183 @@ typedef $$RecentChannelsTableProcessedTableManager =
       RecentChannelRow,
       PrefetchHooks Function()
     >;
+typedef $$GivenNoticesTableCreateCompanionBuilder =
+    GivenNoticesCompanion Function({
+      required String sourceId,
+      required String notice,
+      required int givenAt,
+      Value<int> rowid,
+    });
+typedef $$GivenNoticesTableUpdateCompanionBuilder =
+    GivenNoticesCompanion Function({
+      Value<String> sourceId,
+      Value<String> notice,
+      Value<int> givenAt,
+      Value<int> rowid,
+    });
+
+class $$GivenNoticesTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $GivenNoticesTable> {
+  $$GivenNoticesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notice => $composableBuilder(
+    column: $table.notice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get givenAt => $composableBuilder(
+    column: $table.givenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GivenNoticesTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $GivenNoticesTable> {
+  $$GivenNoticesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notice => $composableBuilder(
+    column: $table.notice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get givenAt => $composableBuilder(
+    column: $table.givenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GivenNoticesTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $GivenNoticesTable> {
+  $$GivenNoticesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumn<String> get notice =>
+      $composableBuilder(column: $table.notice, builder: (column) => column);
+
+  GeneratedColumn<int> get givenAt =>
+      $composableBuilder(column: $table.givenAt, builder: (column) => column);
+}
+
+class $$GivenNoticesTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $GivenNoticesTable,
+          GivenNoticeRow,
+          $$GivenNoticesTableFilterComposer,
+          $$GivenNoticesTableOrderingComposer,
+          $$GivenNoticesTableAnnotationComposer,
+          $$GivenNoticesTableCreateCompanionBuilder,
+          $$GivenNoticesTableUpdateCompanionBuilder,
+          (
+            GivenNoticeRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $GivenNoticesTable,
+              GivenNoticeRow
+            >,
+          ),
+          GivenNoticeRow,
+          PrefetchHooks Function()
+        > {
+  $$GivenNoticesTableTableManager(
+    _$ScreenOneDatabase db,
+    $GivenNoticesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GivenNoticesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GivenNoticesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GivenNoticesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sourceId = const Value.absent(),
+                Value<String> notice = const Value.absent(),
+                Value<int> givenAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GivenNoticesCompanion(
+                sourceId: sourceId,
+                notice: notice,
+                givenAt: givenAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sourceId,
+                required String notice,
+                required int givenAt,
+                Value<int> rowid = const Value.absent(),
+              }) => GivenNoticesCompanion.insert(
+                sourceId: sourceId,
+                notice: notice,
+                givenAt: givenAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GivenNoticesTable, GivenNoticeRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $GivenNoticesTable,
+                    GivenNoticeRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GivenNoticesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $GivenNoticesTable,
+      GivenNoticeRow,
+      $$GivenNoticesTableFilterComposer,
+      $$GivenNoticesTableOrderingComposer,
+      $$GivenNoticesTableAnnotationComposer,
+      $$GivenNoticesTableCreateCompanionBuilder,
+      $$GivenNoticesTableUpdateCompanionBuilder,
+      (
+        GivenNoticeRow,
+        BaseReferences<_$ScreenOneDatabase, $GivenNoticesTable, GivenNoticeRow>,
+      ),
+      GivenNoticeRow,
+      PrefetchHooks Function()
+    >;
 
 class $ScreenOneDatabaseManager {
   final _$ScreenOneDatabase _db;
@@ -9920,4 +10368,6 @@ class $ScreenOneDatabaseManager {
       $$MyChannelsTableTableManager(_db, _db.myChannels);
   $$RecentChannelsTableTableManager get recentChannels =>
       $$RecentChannelsTableTableManager(_db, _db.recentChannels);
+  $$GivenNoticesTableTableManager get givenNotices =>
+      $$GivenNoticesTableTableManager(_db, _db.givenNotices);
 }

@@ -415,5 +415,7 @@
   "guideLastCountry": "Au moins un pays doit rester affiché",
   "guideVisitStarted": "Visite · {country}",
   "guideVisitEnded": "Fin de la visite · retour à {countries}",
-  "guideCategoryShown": "Liste du fournisseur · {name}"
+  "guideCategoryShown": "Liste du fournisseur · {name}",
+  "accountWatched": "Votre abonnement",
+  "accountEndsSoon": "{days, plural, =0{Votre abonnement expire aujourd’hui} =1{Votre abonnement expire demain} other{Votre abonnement expire dans {days} jours}}"
 }

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_sorting/ui/channel_text.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/live/state/account_check.dart';
 import 'package:screen_one/live/state/guide_focus.dart';
 import 'package:screen_one/live/state/guide_grid.dart';
 import 'package:screen_one/live/state/guide_lists.dart';
@@ -103,6 +104,16 @@ class _GuidePageState extends ConsumerState<GuidePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _navigator.follow(ref.read(clockProvider).now());
     });
+    // At the opening, once a day: « Votre abonnement expire dans 5 jours ».
+    ref.listenManual(accountCheckProvider.select((it) => it.endsIn), (_, days) {
+      if (days == null) return;
+      // Said once the page is built: it may not be yet.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _say(AppLocalizations.of(context).accountEndsSoon(days));
+        unawaited(ref.read(accountCheckProvider.notifier).endsSoonSaid());
+      });
+    }, fireImmediately: true);
   }
 
   @override

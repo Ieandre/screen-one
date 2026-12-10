@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/live/state/account_check.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/ui/guide_page.dart';
 import 'package:screen_one/live/ui/live_page.dart';
@@ -108,17 +109,21 @@ void main() {
   }
 
   /// Opens the app, then the guide unless [onHome], with the channels of
-  /// [source].
+  /// [source]; the provider says what [account] tells of the subscription.
   Future<GoRouter> open(
     WidgetTester tester, {
     bool onHome = false,
     SortedSource? source,
+    FakeAccount? account,
+    MemoryNotices? notices,
   }) async {
     await openApp(
       tester,
       MemoryVault([aSubscription]),
       // As the app does.
       opening: onHome ? MenuPage.home : MenuPage.live,
+      account: account,
+      notices: notices,
       overrides: <Override>[
         ...sorted(
           source ?? SortedSource(sortedChannels: [tf1, _france2, _m6, _rtl]),
@@ -279,6 +284,22 @@ void main() {
     expect(menuShown(tester), isFalse);
     await press(tester, LogicalKeyboardKey.arrowUp);
     expect(menuShown(tester), isTrue);
+  });
+
+  testWidgets('says at the opening that the subscription ends soon', (
+    tester,
+  ) async {
+    final notices = MemoryNotices();
+    final account = FakeAccount()
+      ..info = AccountInfo(
+        status: AccountStatus.active,
+        expiresAt: at.add(const Duration(days: 5)),
+      );
+
+    await open(tester, account: account, notices: notices);
+
+    expect(find.text(text.accountEndsSoon(5)), findsOneWidget);
+    expect(notices.times[(aSubscription.id, endsSoonNotice)], at);
   });
 
   testWidgets('opened from the menu, takes the remote', (tester) async {

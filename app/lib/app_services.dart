@@ -81,6 +81,11 @@ Future<MyChannelsRepository> myChannelsRepository(Ref ref) async =>
 Future<RecentChannelsRepository> recentChannelsRepository(Ref ref) async =>
     RecentChannelsStore(await ref.watch(localDatabaseProvider.future));
 
+/// The notices given now and then, for each source.
+@Riverpod(keepAlive: true)
+Future<NoticeRepository> noticeRepository(Ref ref) async =>
+    NoticeStore(await ref.watch(localDatabaseProvider.future));
+
 /// The TV guide of each source.
 @Riverpod(keepAlive: true)
 Future<GuideRepository> guideRepository(Ref ref) async {

@@ -2430,5 +2430,18 @@
         "example": "EU | FRANCE GENERALE"
       }
     }
+  },
+  "accountWatched": "Your subscription",
+  "@accountWatched": {
+    "description": "Top left of the screen of a subscription stopped at the opening, where a channel would be."
+  },
+  "accountEndsSoon": "{days, plural, =0{Your subscription ends today} =1{Your subscription ends tomorrow} other{Your subscription ends in {days} days}}",
+  "@accountEndsSoon": {
+    "description": "Notification at the opening, once a day, in the last days of the subscription.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -129,6 +129,52 @@ class TroubleScreen extends StatelessWidget {
   }
 }
 
+/// A [trouble] with nothing watched under it, as a subscription stopped at
+/// the opening (`ErreurExpire.dc.html`): over the background of the app,
+/// with its [details] (a `SlidingPanel` holding [TroubleDetails]) and a
+/// [notification] at the top.
+class TroublePage extends StatelessWidget {
+  /// The page of [trouble].
+  const new({
+    required this.trouble,
+    this.details,
+    this.notification,
+    super.key,
+  });
+
+  /// A [TroubleScreen].
+  final Widget trouble;
+
+  /// A `SlidingPanel`, with [TroubleDetails] when they are open.
+  final Widget? details;
+
+  /// A `NotificationToast`.
+  final Widget? notification;
+
+  static const _notificationTop = 60.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final details = this.details;
+    final notification = this.notification;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: ScreenOneColors.background),
+        trouble,
+        ?details,
+        if (notification != null)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: _notificationTop,
+            child: Center(child: notification),
+          ),
+      ],
+    );
+  }
+}
+
 /// What was being watched, top left of a [TroubleScreen]: the card of the
 /// channel ([logo]), then its [title], « 1 · TF1 », and what was on air
 /// ([subtitle]).

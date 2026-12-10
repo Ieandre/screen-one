@@ -13,6 +13,7 @@ import 'package:screen_one/first_sorting/ui/last_step_page.dart';
 import 'package:screen_one/first_sorting/ui/my_channels_page.dart';
 import 'package:screen_one/first_sorting/ui/sorted_page.dart';
 import 'package:screen_one/live/state/live_list.dart';
+import 'package:screen_one/live/ui/account_page.dart';
 import 'package:screen_one/live/ui/guide_page.dart';
 import 'package:screen_one/live/ui/live_page.dart';
 import 'package:screen_one/navigation/empty_page.dart';
@@ -103,6 +104,10 @@ GoRouter createRouter() => GoRouter(
           ),
         );
       },
+    ),
+    GoRoute(
+      path: accountPath,
+      builder: (context, state) => const AccountPage(),
     ),
     StatefulShellRoute(
       builder: (context, state, shell) => MenuShell(shell: shell),
