@@ -276,6 +276,27 @@ final class ChannelStore implements ChannelRepository {
     return found;
   }
 
+  @override
+  Future<List<SortedChannel>> channelsOfGenre(
+    SourceId source,
+    ChannelGenre genre, {
+    required Set<String> countries,
+  }) async {
+    final key = await _database.sourceKey(source);
+    if (key == null || countries.isEmpty) return const [];
+    final rows =
+        await (_database.select(_channels)
+              ..where(
+                (c) =>
+                    c.source.equals(key) &
+                    c.genre.equals(genre.name) &
+                    c.country.isIn(countries),
+              )
+              ..orderBy([(c) => OrderingTerm.asc(c.position)]))
+            .get();
+    return [for (final row in rows) _channel(row)];
+  }
+
   static const _caribbeanSuffix = '/caribbean';
 
   /// Names asked for in one query, well under the limit of SQLite.
@@ -299,16 +320,19 @@ final class ChannelStore implements ChannelRepository {
   }
 
   @override
-  Future<Map<ChannelGenre, int>> genres(SourceId source) async {
+  Future<Map<ChannelGenre, int>> genres(
+    SourceId source, {
+    Set<String>? countries,
+  }) async {
     final key = await _database.sourceKey(source);
     if (key == null) return const {};
     final count = _channels.position.count();
-    final rows =
-        await (_database.selectOnly(_channels)
-              ..addColumns([_channels.genre, count])
-              ..where(_channels.source.equals(key))
-              ..groupBy([_channels.genre]))
-            .get();
+    final query = _database.selectOnly(_channels)
+      ..addColumns([_channels.genre, count])
+      ..where(_channels.source.equals(key))
+      ..groupBy([_channels.genre]);
+    if (countries != null) query.where(_channels.country.isIn(countries));
+    final rows = await query.get();
     return {
       for (final row in rows)
         ?ChannelGenre.values.asNameMap()[row.read(_channels.genre)]: row.read(

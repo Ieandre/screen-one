@@ -65,6 +65,13 @@ abstract final class ScreenOneIcons {
     roundJoins: true,
   );
 
+  /// Back: out of the subgroups of a genre.
+  static const chevronBack = IconShape.stroked(
+    'M15 18l-6-6 6-6',
+    stroke: 2.4,
+    roundJoins: true,
+  );
+
   /// Above: what lies over the screen, the menu.
   static const chevronUp = IconShape.stroked(
     'M6 15l6-6 6 6',

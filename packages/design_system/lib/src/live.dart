@@ -225,20 +225,22 @@ class LiveBanner extends StatelessWidget {
 
 /// The red dot of « En direct », breathing; still with light effects.
 class LiveDot extends StatelessWidget {
-  /// The dot.
-  const new({super.key});
+  /// The dot, [size] wide.
+  const new({this.size = 10, super.key});
 
-  static const _size = 10.0;
+  /// Its width and height.
+  final double size;
+
   static const _red = Color(0xFFFF453A);
 
   @override
   Widget build(BuildContext context) {
-    const dot = DecoratedBox(
-      decoration: BoxDecoration(color: _red, shape: BoxShape.circle),
-      child: SizedBox.square(dimension: _size),
+    final dot = DecoratedBox(
+      decoration: const BoxDecoration(color: _red, shape: BoxShape.circle),
+      child: SizedBox.square(dimension: size),
     );
     return Effects.of(context) == EffectsLevel.full
-        ? const Breathing(breath: ScreenOneMotion.liveDot, child: dot)
+        ? Breathing(breath: ScreenOneMotion.liveDot, child: dot)
         : dot;
   }
 }

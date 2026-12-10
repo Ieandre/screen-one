@@ -170,6 +170,17 @@ abstract final class ScreenOneMotion {
   /// How long a number of three figures waits before it is gone to.
   static const numberLastWait = Duration(milliseconds: 500);
 
+  /// The row of pills of the guide, its ruler and its programmes, as they
+  /// slide.
+  static const pillRow = Duration(milliseconds: 450);
+
+  /// What lies behind the guide, from one channel to the next.
+  static const backdrop = Duration(milliseconds: 700);
+
+  /// How long the guide waits, while the remote moves fast, before what
+  /// lies behind it follows (CLAUDE.md, « Fond préparé »).
+  static const backdropWait = Duration(milliseconds: 300);
+
   /// A place of « Mes chaînes » dims, or lights up again.
   static const channelTileFade = Duration(milliseconds: 260);
 }
@@ -181,6 +192,9 @@ abstract final class ScreenOneScale {
 
   /// The main button, keys and digits.
   static const mainButton = 1.06;
+
+  /// A pill of the guide, or the card of a channel in its grid.
+  static const pill = 1.05;
 
   /// A round button of the player, which widens.
   static const playerButton = 1.08;

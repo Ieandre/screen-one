@@ -8,7 +8,7 @@ import 'package:screen_one/first_sorting/ui/good_show_page.dart';
 import 'package:screen_one/first_sorting/ui/my_channels_page.dart';
 import 'package:screen_one/first_sorting/ui/sorted_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
-import 'package:screen_one/live/ui/live_page.dart';
+import 'package:screen_one/live/ui/guide_page.dart';
 import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/paths.dart';
@@ -97,8 +97,7 @@ void main() {
     expect(GoodShowPage.numberText(text, const []), text.goodShowNumberNone);
   });
 
-  testWidgets('opens « Mes chaînes », selected first, until the TV guide '
-      'comes', (tester) async {
+  testWidgets('opens the TV guide, selected first', (tester) async {
     mine.kept[aSubscription.id] = {'FR/TF1': 1};
     final router = await openOn(tester, goodShowPath);
 
@@ -107,9 +106,12 @@ void main() {
       await tester.pump();
     }
 
-    expect(router.routerDelegate.currentConfiguration.uri.path, watchPath);
-    expect(find.byType(LivePage), findsOneWidget);
-    expect(FakePlayer.streamOf(player.opened.single), 1);
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      MenuPage.live.path,
+    );
+    expect(find.byType(GuidePage), findsOneWidget);
+    expect(player.opened, isEmpty);
   });
 
   testWidgets('opens the TV guide without « Mes chaînes »', (tester) async {

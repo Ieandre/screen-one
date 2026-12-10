@@ -120,6 +120,47 @@ void main() {
     });
   });
 
+  test('counts the channels of each genre in some countries', () async {
+    expect(await store.genres(_source, countries: {'INT'}), {
+      ChannelGenre.events: 1,
+    });
+    expect(await store.genres(_source, countries: const {}), isEmpty);
+  });
+
+  test('gives the channels of a genre in some countries, in order', () async {
+    final general = await store.channelsOfGenre(
+      _source,
+      ChannelGenre.general,
+      countries: {'FR', 'INT'},
+    );
+    expect([for (final c in general) c.name], ['TF1', 'France 2']);
+
+    expect(
+      await store.channelsOfGenre(
+        _source,
+        ChannelGenre.events,
+        countries: {'FR'},
+      ),
+      isEmpty,
+    );
+    expect(
+      await store.channelsOfGenre(
+        _source,
+        ChannelGenre.general,
+        countries: const {},
+      ),
+      isEmpty,
+    );
+    expect(
+      await store.channelsOfGenre(
+        const SourceId('unknown'),
+        ChannelGenre.general,
+        countries: {'FR'},
+      ),
+      isEmpty,
+    );
+  });
+
   test('says what the last sorting did, and when', () async {
     final last = (await store.lastSorting(_source))!;
 

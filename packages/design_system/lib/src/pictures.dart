@@ -366,6 +366,85 @@ class ChannelLogo extends StatelessWidget {
   }
 }
 
+/// The logo of a channel, given the same area as every other logo within
+/// [bounds], so that a wide logo and a square one weigh the same; without
+/// a logo, or if it cannot be loaded, [fallback].
+class EvenLogo extends StatelessWidget {
+  /// [logo], given [area] within [bounds].
+  const new({
+    required this.logo,
+    required this.bounds,
+    required this.area,
+    required this.fallback,
+    this.opacity = 1,
+    super.key,
+  });
+
+  /// The logo, as the provider gives it.
+  final ImageProvider? logo;
+
+  /// The most room it takes.
+  final Size bounds;
+
+  /// The room it takes, in square board units, unless [bounds] are
+  /// narrower.
+  final double area;
+
+  /// In place of the logo: the name of the channel.
+  final Widget fallback;
+
+  /// How much the logo shows, from 0 to 1.
+  final double opacity;
+
+  /// The size of a logo [ratio] times as wide as it is high: [area] within
+  /// [bounds].
+  static Size sizeOf(
+    double ratio, {
+    required Size bounds,
+    required double area,
+  }) {
+    var width = min(sqrt(area * ratio), bounds.width);
+    var height = width / ratio;
+    if (height > bounds.height) {
+      height = bounds.height;
+      width = height * ratio;
+    }
+    return Size(width, height);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final logo = this.logo;
+    if (logo == null) return fallback;
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    return LoadedPicture(
+      image: ResizeImage(
+        logo,
+        width: (bounds.width * ratio).ceil(),
+        height: (bounds.height * ratio).ceil(),
+        policy: ResizeImagePolicy.fit,
+      ),
+      builder: (context, picture, {required failed}) {
+        if (failed) return fallback;
+        if (picture == null) return const SizedBox.shrink();
+        final shown = sizeOf(
+          picture.image.width / picture.image.height,
+          bounds: bounds,
+          area: area,
+        );
+        final image = RawImage(
+          image: picture.image,
+          scale: picture.scale,
+          width: shown.width,
+          height: shown.height,
+          fit: BoxFit.contain,
+        );
+        return opacity == 1 ? image : Opacity(opacity: opacity, child: image);
+      },
+    );
+  }
+}
+
 /// How a picture looks: its brightness and saturation, as CSS filters
 /// them, and its edge.
 @immutable

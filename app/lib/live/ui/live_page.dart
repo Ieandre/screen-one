@@ -11,44 +11,12 @@ import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/state/live_programs.dart';
 import 'package:screen_one/live/state/live_session.dart';
 import 'package:screen_one/live/ui/live_text.dart';
+import 'package:screen_one/live/ui/number_typing.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 import 'package:screen_one_player/screen_one_player.dart';
-
-/// The figures a number is typed with, on a remote or a keyboard.
-final Map<LogicalKeyboardKey, int> _figures = {
-  for (final (figure, key) in const [
-    LogicalKeyboardKey.digit0,
-    LogicalKeyboardKey.digit1,
-    LogicalKeyboardKey.digit2,
-    LogicalKeyboardKey.digit3,
-    LogicalKeyboardKey.digit4,
-    LogicalKeyboardKey.digit5,
-    LogicalKeyboardKey.digit6,
-    LogicalKeyboardKey.digit7,
-    LogicalKeyboardKey.digit8,
-    LogicalKeyboardKey.digit9,
-  ].indexed)
-    key: figure,
-  for (final (figure, key) in const [
-    LogicalKeyboardKey.numpad0,
-    LogicalKeyboardKey.numpad1,
-    LogicalKeyboardKey.numpad2,
-    LogicalKeyboardKey.numpad3,
-    LogicalKeyboardKey.numpad4,
-    LogicalKeyboardKey.numpad5,
-    LogicalKeyboardKey.numpad6,
-    LogicalKeyboardKey.numpad7,
-    LogicalKeyboardKey.numpad8,
-    LogicalKeyboardKey.numpad9,
-  ].indexed)
-    key: figure,
-};
-
-/// The most figures a number of « Mes chaînes » has.
-const _numberLength = 3;
 
 /// A live channel on the whole screen (`Direct.dc.html`): ↑ and ↓ zap
 /// through the list, ← goes back to the channel watched before, and
@@ -68,8 +36,13 @@ class LivePage extends ConsumerStatefulWidget {
 class _LivePageState extends ConsumerState<LivePage> {
   var _bannerShown = true;
   Timer? _hideBanner;
-  var _digits = '';
-  Timer? _numberTyped;
+  late final _number = NumberTyping(
+    onChanged: () => setState(() {}),
+    onTyped: (number) {
+      unawaited(_session.tuneNumber(number));
+      _showBanner();
+    },
+  );
   var _message = '';
   var _messageShown = false;
   Timer? _hideMessage;
@@ -107,7 +80,7 @@ class _LivePageState extends ConsumerState<LivePage> {
   void dispose() {
     _lifecycle.dispose();
     _hideBanner?.cancel();
-    _numberTyped?.cancel();
+    _number.dispose();
     _hideMessage?.cancel();
     super.dispose();
   }
@@ -140,34 +113,11 @@ class _LivePageState extends ConsumerState<LivePage> {
     _showBanner();
   }
 
-  void _type(int figure) {
-    if (_digits.length >= _numberLength) return;
-    setState(() => _digits += '$figure');
-    _numberTyped?.cancel();
-    _numberTyped = Timer(
-      _digits.length < _numberLength
-          ? ScreenOneMotion.numberWait
-          : ScreenOneMotion.numberLastWait,
-      _goToNumber,
-    );
-  }
-
-  void _goToNumber() {
-    _numberTyped?.cancel();
-    final digits = _digits;
-    if (digits.isEmpty || !mounted) return;
-    setState(() => _digits = '');
-    unawaited(_session.tuneNumber(int.parse(digits)));
-    _showBanner();
-  }
-
   /// Back, Escape: forgets the number typed, else hides the banner, else
   /// leaves for the TV guide.
   void _goBack() {
-    if (_digits.isNotEmpty) {
-      _numberTyped?.cancel();
-      setState(() => _digits = '');
-    } else if (_bannerShown) {
+    if (_number.forget()) return;
+    if (_bannerShown) {
       _hideBanner?.cancel();
       setState(() => _bannerShown = false);
     } else {
@@ -178,9 +128,9 @@ class _LivePageState extends ConsumerState<LivePage> {
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     final key = event.logicalKey;
-    final figure = _figures[key];
+    final figure = numberFigures[key];
     final action = switch (key) {
-      _ when figure != null => () => _type(figure),
+      _ when figure != null => () => _number.type(figure),
       LogicalKeyboardKey.arrowUp ||
       LogicalKeyboardKey.pageUp ||
       LogicalKeyboardKey.channelUp => () => _zap(1),
@@ -195,10 +145,10 @@ class _LivePageState extends ConsumerState<LivePage> {
       LogicalKeyboardKey.numpadEnter ||
       LogicalKeyboardKey.select ||
       LogicalKeyboardKey.gameButtonA => () {
-        if (_digits.isEmpty) {
+        if (_number.isEmpty) {
           _showBanner();
         } else {
-          _goToNumber();
+          _number.finish();
         }
       },
       LogicalKeyboardKey.arrowRight => _showBanner,
@@ -278,7 +228,13 @@ class _LivePageState extends ConsumerState<LivePage> {
               logo: logo,
             ),
       loading: waiting ? LoadingRing(label: text.liveConnecting) : null,
-      numberEntry: _digits.isEmpty ? null : _numberCard(text),
+      numberEntry: _number.isEmpty
+          ? null
+          : _number.card(
+              text,
+              ref.watch(liveChannelsProvider(const MineList())).value ??
+                  const [],
+            ),
       notification: NotificationToast(
         _message,
         visible: _messageShown,
@@ -337,21 +293,6 @@ class _LivePageState extends ConsumerState<LivePage> {
             title: program.program.title,
           ),
       ],
-    );
-  }
-
-  Widget _numberCard(AppLocalizations text) {
-    final number = int.parse(_digits);
-    final mine =
-        ref.watch(liveChannelsProvider(const MineList())).value ??
-        const <LiveChannel>[];
-    final found = mine.where((c) => c.number == number).firstOrNull;
-    return LiveNumberCard(
-      label: text.liveNumberCard,
-      // « 1 _ _ »: the figures typed, then room for the others.
-      number: _digits.padRight(_numberLength, '_').split('').join(' '),
-      name: found?.channel.name ?? text.liveNumberNone,
-      found: found != null,
     );
   }
 }

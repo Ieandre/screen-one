@@ -97,7 +97,7 @@ final class LiveSessionProvider
   }
 }
 
-String _$liveSessionHash() => r'6eb3f63c0562dcd68cc07d563381cf78db8669a7';
+String _$liveSessionHash() => r'5ec1d835b07444d084165231f345d87ef0ed06f4';
 
 /// Watching live channels: one at a time, zapped through a list.
 

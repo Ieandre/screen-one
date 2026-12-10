@@ -38,6 +38,17 @@ extension LiveWording on AppLocalizations {
   String listName(LiveList list) => switch (list) {
     MineList() => liveListMine,
     RecentList() => liveListRecent,
+    GenreList(:final genre, :final subgroup, :final others) => switch ((
+      subgroup,
+      others,
+    )) {
+      (final subgroup?, _) => genrePath(
+        genreName(genre),
+        subgroupName(subgroup),
+      ),
+      (null, true) => genrePath(genreName(genre), genreOther),
+      (null, false) => genreName(genre),
+    },
   };
 
   /// When [program] runs: « 21:10 – 22:45 ».

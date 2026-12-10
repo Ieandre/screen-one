@@ -1278,6 +1278,210 @@ Future<void> main() async {
       ],
     ),
   );
+
+  GuideSlot slot(
+    double start,
+    double end,
+    String title, {
+    String time = '',
+    bool live = false,
+    bool past = false,
+    bool missing = false,
+    double progress = 0,
+  }) => (
+    start: start,
+    end: end,
+    title: title,
+    time: time,
+    missing: missing,
+    live: live,
+    past: past,
+    progress: progress,
+  );
+
+  await goldenTest(
+    'the TV guide',
+    fileName: 'guide',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'hero',
+          // Still, for the picture: the dot breathes in the app.
+          child: const TickerMode(
+            enabled: false,
+            child: GuideHero(
+              state: 'En direct',
+              live: true,
+              time: '21:10 – 22:45 · 1 h 35',
+              channel: 'France 2',
+              channelInfo: 'n° 2',
+              title: 'Rugby : Toulouse – La Rochelle',
+              meta: 'Top 14 · 12e journée',
+              badges: ['-10', 'Inédit'],
+              overview:
+                  'Choc au sommet entre le champion en titre et son dauphin, '
+                  'pour la 12e journée du championnat.',
+              progress: 0.39,
+              remaining: 'Il reste 58 min',
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'hero without a guide',
+          child: const GuideHero(
+            state: 'Pas de guide',
+            stateMuted: true,
+            channel: 'Novo19',
+            channelInfo: 'Belgique',
+            title: 'Novo19',
+            titleMuted: true,
+            meta: 'Généralistes · Belgique',
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'pills',
+          child: const GuidePillRow(
+            selected: 0,
+            pills: [
+              GuidePill('Mes chaînes', count: '12', selected: true),
+              GuidePill('Récentes', count: '4'),
+              GuidePill(
+                'Sport · beIN SPORTS',
+                count: '6',
+                look: GuidePillLook.chosen,
+                drill: true,
+              ),
+              GuidePill('Info', count: '31'),
+              GuidePill('Sport', look: GuidePillLook.back),
+            ],
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'ruler and grid',
+          child: SizedBox(
+            width: 1920,
+            height: GuideRuler.height + 6 + 3 * GuideMetrics.rowExtent,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(left: GuideMetrics.programsLeft),
+                  child: GuideRuler(
+                    ticks: ['20:00', '20:30', '21:00', '21:30', '22:00'],
+                    now: 107,
+                    clock: '21:47',
+                    window: 60,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                // Three rows of the grid, without the rest of its height.
+                Expanded(
+                  child: ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.topLeft,
+                      maxHeight: GuideGrid.size.height,
+                      child: GuideGrid(
+                        rowCount: 3,
+                        topRow: 0,
+                        now: 107,
+                        window: 60,
+                        row: (context, index) => [
+                          GuideRow(
+                            number: '2',
+                            card: const GuideChannelCard(
+                              name: 'France 2',
+                              logo: _logo,
+                              rowSelected: true,
+                            ),
+                            window: 60,
+                            rowSelected: true,
+                            selected: 1,
+                            slots: [
+                              slot(
+                                20,
+                                70,
+                                'Le journal',
+                                time: '20:20 – 21:10',
+                                past: true,
+                              ),
+                              slot(
+                                70,
+                                165,
+                                'Rugby',
+                                time: '21:10 – 22:45',
+                                live: true,
+                                progress: 0.39,
+                              ),
+                              slot(
+                                165,
+                                190,
+                                'Le journal de la nuit',
+                                time: '22:45 – 23:10',
+                              ),
+                            ],
+                          ),
+                          GuideRow(
+                            number: '13',
+                            card: const GuideChannelCard(name: 'BFMTV'),
+                            window: 60,
+                            slots: [
+                              slot(
+                                0,
+                                120,
+                                'Le fil de l’info',
+                                time: '20:00 – 22:00',
+                                live: true,
+                                progress: 0.9,
+                              ),
+                              slot(
+                                120,
+                                240,
+                                'Le grand débat',
+                                time: '22:00 – 24:00',
+                              ),
+                            ],
+                          ),
+                          GuideRow(
+                            number: '',
+                            card: const GuideChannelCard(
+                              name: 'Novo19',
+                              country: 'BE',
+                              selected: true,
+                            ),
+                            window: 60,
+                            slots: [
+                              slot(
+                                0,
+                                300,
+                                'Programme non communiqué',
+                                missing: true,
+                              ),
+                            ],
+                          ),
+                        ][index],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'behind the guide',
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 40,
+            children: [
+              GuideBackdrop(name: 'France 2', logo: _logo),
+              GuideBackdrop(name: 'Novo19'),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

@@ -142,7 +142,30 @@ final class SortedSource implements ChannelRepository {
   }
 
   @override
-  Future<Map<ChannelGenre, int>> genres(SourceId source) async => genreCounts;
+  Future<Map<ChannelGenre, int>> genres(
+    SourceId source, {
+    Set<String>? countries,
+  }) async {
+    if (countries == null) return genreCounts;
+    final counts = <ChannelGenre, int>{};
+    for (final channel in sortedChannels) {
+      if (countries.contains(channel.country)) {
+        counts.update(channel.genre, (count) => count + 1, ifAbsent: () => 1);
+      }
+    }
+    return counts;
+  }
+
+  @override
+  Future<List<SortedChannel>> channelsOfGenre(
+    SourceId source,
+    ChannelGenre genre, {
+    required Set<String> countries,
+  }) async => [
+    for (final channel in sortedChannels)
+      if (channel.genre == genre && countries.contains(channel.country))
+        channel,
+  ];
 
   @override
   Future<({DateTime sortedAt, SortingFigures figures})?> lastSorting(
