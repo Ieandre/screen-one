@@ -562,6 +562,52 @@ abstract final class ScreenOneFirstLaunchText {
     leadingDistribution: TextLeadingDistribution.even,
   );
 
+  /// The title of « Saisir à la télécommande », smaller than [title]: the
+  /// fields need the room.
+  static const entryTitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 60,
+    height: 68 / 60,
+    letterSpacing: 60 * -0.03,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The label of a field of « Saisir à la télécommande ».
+  static const fieldLabel = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 18,
+    height: 22 / 18,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// What was typed in a field: an address, in a font where each character
+  /// can be told apart.
+  static const fieldValue = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.code,
+    fontWeight: FontWeight.w400,
+    fontSize: 27,
+    height: 34 / 27,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Said in a field while nothing is typed: « Facultatif ».
+  static const fieldPlaceholder = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 22,
+    height: 28 / 22,
+    color: Color(0x57F5F5F7),
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
   /// What a line of « Vérification » checks.
   static const checkTitle = TextStyle(
     package: _package,

@@ -86,6 +86,20 @@ abstract final class ScreenOneIcons {
     roundJoins: true,
   );
 
+  /// Erases the last character, on the keyboard of addresses.
+  static const backspace = IconShape.stroked(
+    'M9 6h11v12H9l-6-6z M12.5 9.5l5 5M17.5 9.5l-5 5',
+    stroke: 1.8,
+    roundJoins: true,
+  );
+
+  /// Capitals, on the keyboard of addresses.
+  static const shift = IconShape.stroked(
+    'M12 4l7.5 8H15v7H9v-7H4.5z',
+    stroke: 1.8,
+    roundJoins: true,
+  );
+
   /// A cross: what failed, in « Vérification ».
   static const cross = IconShape.stroked(
     'M6.5 6.5l11 11M17.5 6.5l-11 11',

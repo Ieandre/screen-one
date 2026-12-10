@@ -17,6 +17,7 @@ export 'src/colors.dart';
 export 'src/controls.dart';
 export 'src/design_canvas.dart';
 export 'src/effects.dart';
+export 'src/entry.dart';
 export 'src/glass.dart';
 export 'src/icons/icons.dart';
 export 'src/keys.dart';
