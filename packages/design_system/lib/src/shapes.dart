@@ -181,12 +181,19 @@ abstract final class ScreenOneMotion {
   /// lies behind it follows (CLAUDE.md, « Fond préparé »).
   static const backdropWait = Duration(milliseconds: 300);
 
-  /// The mini-guide sliding in from the left, or out, with [curve]; its
-  /// left column, and its rows pushed aside.
-  static const miniGuideSlide = Duration(milliseconds: 560);
+  /// A panel over a live channel sliding in or out, with [curve]: the
+  /// mini-guide and its left column, its rows pushed aside, and the options.
+  static const livePanelSlide = Duration(milliseconds: 560);
 
-  /// The mini-guide fading in or out, with [ease].
-  static const miniGuideFade = Duration(milliseconds: 420);
+  /// A panel over a live channel, or the screen under it, fading in or out,
+  /// with [ease].
+  static const livePanelFade = Duration(milliseconds: 420);
+
+  /// The subtitles moving up over the controls, or back down, with [curve].
+  static const subtitlesMove = Duration(milliseconds: 420);
+
+  /// The technical information fading in or out, with [ease].
+  static const techFade = Duration(milliseconds: 320);
 
   /// A place of « Mes chaînes » dims, or lights up again.
   static const channelTileFade = Duration(milliseconds: 260);
@@ -196,6 +203,9 @@ abstract final class ScreenOneMotion {
 abstract final class ScreenOneScale {
   /// Buttons in glass and discreet buttons.
   static const button = 1.05;
+
+  /// An option of a live channel, selected.
+  static const option = 1.02;
 
   /// The main button, keys and digits.
   static const mainButton = 1.06;

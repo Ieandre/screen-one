@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:screen_one_player/src/media_player.dart';
 
 /// A message of mpv: `prefix` names the part that wrote it (`ffmpeg`,
 /// `cplayer`…), `level` its weight (`error`, `warn`…).
@@ -26,8 +27,8 @@ abstract interface class MpvEngine {
   /// Runs an mpv command, such as `stop`; done once mpv has taken it.
   Future<void> command(List<String> arguments);
 
-  /// The picture.
-  Widget view();
+  /// The picture, laid out as [fit] says.
+  Widget view(PictureFit fit);
 
   /// Frees mpv.
   Future<void> dispose();

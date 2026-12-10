@@ -112,6 +112,10 @@ final class ExoMediaPlayer implements MediaPlayer {
       _call('frameRateMatching', {'enabled': enabled});
 
   @override
+  Future<void> setPictureFit(PictureFit fit) =>
+      _call('pictureFit', {'fit': fit.name});
+
+  @override
   Future<void> stop() async {
     _checkAlive();
     _session++;

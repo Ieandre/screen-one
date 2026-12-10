@@ -32,14 +32,33 @@ sealed class LiveNotice {
 
 /// A version did not answer: the next one plays.
 final class VersionSwitched extends LiveNotice {
-  /// From [from] to [to].
-  const new({required this.from, required this.to});
+  /// From [from] to [to]; [manual] when [from] was chosen by the viewer.
+  const new({required this.from, required this.to, this.manual = false});
 
   /// The version that did not answer.
   final ChannelVersion from;
 
   /// The version that plays now.
   final ChannelVersion to;
+
+  /// [from] was chosen by the viewer: [to] is in its place.
+  final bool manual;
+}
+
+/// The viewer chose the [version] to play; the best one that answers when
+/// null.
+final class VersionChosen extends LiveNotice {
+  /// [version] chosen, or the automatic choice.
+  const new(this.version);
+
+  /// The version chosen; null for the automatic choice.
+  final ChannelVersion? version;
+}
+
+/// The channel has a single version: there is none to choose.
+final class SingleVersion extends LiveNotice {
+  /// The channel has one version.
+  const new();
 }
 
 /// No channel of « Mes chaînes » has the [number] typed.
@@ -71,6 +90,7 @@ final class LiveTuning {
     required this.channel,
     this.previous,
     this.version = 0,
+    this.manual = false,
     this.failed = false,
     this.notice,
   });
@@ -90,6 +110,10 @@ final class LiveTuning {
 
   /// Which of the versions of [channel] plays.
   final int version;
+
+  /// The viewer chose [version]: else, the first version that answers
+  /// plays.
+  final bool manual;
 
   /// No version of [channel] answered.
   final bool failed;
@@ -114,6 +138,7 @@ final class LiveTuning {
     LiveChannel? channel,
     LiveChannel? previous,
     int? version,
+    bool? manual,
     bool? failed,
     LiveNotice? notice,
   }) => LiveTuning(
@@ -122,6 +147,7 @@ final class LiveTuning {
     channel: channel ?? this.channel,
     previous: previous ?? this.previous,
     version: version ?? this.version,
+    manual: manual ?? this.manual,
     failed: failed ?? this.failed,
     notice: notice,
   );
@@ -237,6 +263,35 @@ class LiveSession extends _$LiveSession {
     required List<LiveChannel> channels,
   }) => _tune(channel, list: list, channels: channels);
 
+  /// Plays the next version of the channel, chosen by the viewer: from the
+  /// automatic choice, the first version, then each one in turn, then the
+  /// automatic choice again, which starts from the first version.
+  void chooseVersion() {
+    final tuning = state.value;
+    if (tuning == null) return;
+    final versions = tuning.channel.channel.versions;
+    if (versions.length < 2) {
+      state = AsyncData(tuning._with(notice: const SingleVersion()));
+      return;
+    }
+    final next = !tuning.manual ? 0 : tuning.version + 1;
+    final manual = next < versions.length;
+    final version = manual ? next : 0;
+    final chosen = LiveTuning(
+      list: tuning.list,
+      channels: tuning.channels,
+      channel: tuning.channel,
+      previous: tuning.previous,
+      version: version,
+      manual: manual,
+      notice: VersionChosen(manual ? versions[version] : null),
+    );
+    state = AsyncData(chosen);
+    if (version != tuning.version || tuning.failed) {
+      unawaited(_play(chosen, watched: false));
+    }
+  }
+
   void _tune(
     LiveChannel channel, {
     LiveList? list,
@@ -289,7 +344,11 @@ class LiveSession extends _$LiveSession {
     if (next < versions.length) {
       final switched = tuning._with(
         version: next,
-        notice: VersionSwitched(from: tuning.playing, to: versions[next]),
+        notice: VersionSwitched(
+          from: tuning.playing,
+          to: versions[next],
+          manual: tuning.manual,
+        ),
       );
       state = AsyncData(switched);
       unawaited(_play(switched, watched: false));

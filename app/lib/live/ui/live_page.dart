@@ -10,6 +10,7 @@ import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/guide_lists.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
+import 'package:screen_one/live/state/live_options.dart';
 import 'package:screen_one/live/state/live_programs.dart';
 import 'package:screen_one/live/state/live_session.dart';
 import 'package:screen_one/live/state/mini_guide.dart';
@@ -30,7 +31,8 @@ final Set<LogicalKeyboardKey> _okKeys = {
   LogicalKeyboardKey.gameButtonA,
 };
 
-/// The keys that move in the mini-guide: held down, they go on.
+/// The keys that move in the mini-guide and the options: held down, they
+/// go on.
 final Set<LogicalKeyboardKey> _moves = {
   LogicalKeyboardKey.arrowUp,
   LogicalKeyboardKey.arrowDown,
@@ -42,8 +44,11 @@ final Set<LogicalKeyboardKey> _moves = {
 
 /// A live channel on the whole screen (`Direct.dc.html`): ↑ and ↓ zap
 /// through the list, ← goes back to the channel watched before, OK opens
-/// the mini-guide, and figures go to a number of « Mes chaînes ». The
-/// banner says what is on air, and leaves after a while.
+/// the mini-guide, → the options, and figures go to a number of « Mes
+/// chaînes ». The banner says what is on air, and leaves after a while.
+///
+/// In the options, ↑ and ↓ move, OK changes the option selected, and ← or
+/// Back close them.
 ///
 /// In the mini-guide, ↑ and ↓ move through the channels of the list, OK
 /// watches the one selected and zaps through the list from it; → goes to
@@ -69,11 +74,13 @@ class _LivePageState extends ConsumerState<LivePage> {
       final mine = ref.read(liveChannelsProvider(const MineList())).value;
       if (mine?.any((live) => live.number == number) ?? false) {
         _miniGuide.close();
+        _options.close();
       }
       unawaited(_session.tuneNumber(number));
       _showBanner();
     },
   );
+  var _technical = false;
   var _message = '';
   var _messageShown = false;
   Timer? _hideMessage;
@@ -83,6 +90,8 @@ class _LivePageState extends ConsumerState<LivePage> {
       ref.read(liveSessionProvider(widget.start).notifier);
 
   MiniGuide get _miniGuide => ref.read(miniGuideProvider.notifier);
+
+  LiveOptionsFocus get _options => ref.read(liveOptionsFocusProvider.notifier);
 
   @override
   void initState() {
@@ -147,10 +156,14 @@ class _LivePageState extends ConsumerState<LivePage> {
   }
 
   /// Back, Escape: forgets the number typed; in the mini-guide, goes back
-  /// from its left column, or closes it; else hides the banner, else
-  /// leaves for the TV guide.
+  /// from its left column, or closes it; closes the options; else hides the
+  /// banner, else leaves for the TV guide.
   void _goBack() {
     if (_number.forget()) return;
+    if (ref.read(liveOptionsFocusProvider) != null) {
+      _closeOptions();
+      return;
+    }
     final focus = ref.read(miniGuideProvider);
     if (focus != null) {
       if (focus.listsOpen) {
@@ -232,15 +245,18 @@ class _LivePageState extends ConsumerState<LivePage> {
     if (rows.isEmpty) return;
     final live = rows[min(focus.row, rows.length - 1)];
     if (focus.onStar) {
-      unawaited(_toggleMine(live.channel));
+      unawaited(_toggleMine(live.channel, by: _miniGuide.toggleMine));
       return;
     }
     _session.watch(live, list: focus.list, channels: rows);
     _closeMiniGuide();
   }
 
-  Future<void> _toggleMine(SortedChannel channel) async {
-    final change = await _miniGuide.toggleMine(channel);
+  Future<void> _toggleMine(
+    SortedChannel channel, {
+    required Future<MineChange?> Function(SortedChannel) by,
+  }) async {
+    final change = await by(channel);
     if (change == null || !mounted) return;
     final text = AppLocalizations.of(context);
     _say(
@@ -250,15 +266,96 @@ class _LivePageState extends ConsumerState<LivePage> {
     );
   }
 
+  void _openOptions() {
+    if (ref.read(liveSessionProvider(widget.start)).value == null) return;
+    _hideBanner?.cancel();
+    _options.open();
+  }
+
+  void _closeOptions() {
+    _options.close();
+    _showBanner();
+  }
+
+  /// What [key] does in the options, where [selected] is selected.
+  VoidCallback? _inOptions(LiveOption selected, LogicalKeyboardKey key) =>
+      switch (key) {
+        LogicalKeyboardKey.arrowUp => () => _options.step(-1),
+        LogicalKeyboardKey.arrowDown => () => _options.step(1),
+        _ when _okKeys.contains(key) => () => _pressOption(selected),
+        LogicalKeyboardKey.arrowLeft ||
+        LogicalKeyboardKey.escape ||
+        LogicalKeyboardKey.backspace => _closeOptions,
+        _ => null,
+      };
+
+  /// Changes [option]: in « Mes chaînes » or not, the next version, audio
+  /// track, subtitles or picture format; the technical information shown
+  /// or hidden.
+  void _pressOption(LiveOption option) {
+    final tuning = ref.read(liveSessionProvider(widget.start)).value;
+    if (tuning == null) return;
+    switch (option) {
+      case LiveOption.mine:
+        unawaited(_toggleMine(tuning.channel.channel, by: _options.toggleMine));
+      case LiveOption.version:
+        _session.chooseVersion();
+      case LiveOption.audio:
+        unawaited(_nextAudio());
+      case LiveOption.subtitles:
+        unawaited(_nextSubtitles());
+      case LiveOption.picture:
+        ref.read(livePictureProvider.notifier).next();
+      case LiveOption.technical:
+        setState(() => _technical = !_technical);
+    }
+  }
+
+  /// The number of [track] among [tracks], from 1.
+  static int _numberOf(MediaTrack track, List<MediaTrack> tracks) =>
+      tracks.indexWhere((other) => other.id == track.id) + 1;
+
+  Future<void> _nextAudio() async {
+    final track = await _options.nextAudio();
+    if (!mounted) return;
+    final text = AppLocalizations.of(context);
+    if (track == null) {
+      _say(text.liveAudioSingle);
+      return;
+    }
+    final tracks = ref.read(mediaPlayerProvider).state.audioTracks;
+    _say(
+      text.liveAudioChosen(
+        text.trackName(track, number: _numberOf(track, tracks)),
+      ),
+    );
+  }
+
+  Future<void> _nextSubtitles() async {
+    final change = await _options.nextSubtitles();
+    if (!mounted) return;
+    final text = AppLocalizations.of(context);
+    final tracks = ref.read(mediaPlayerProvider).state.subtitleTracks;
+    _say(switch (change) {
+      null => text.liveSubtitlesNone,
+      (shown: null) => text.liveSubtitlesOff,
+      (shown: final track?) => text.liveSubtitlesChosen(
+        text.trackName(track, number: _numberOf(track, tracks)),
+      ),
+    });
+  }
+
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     final key = event.logicalKey;
     final figure = numberFigures[key];
     final focus = ref.read(miniGuideProvider);
+    final option = ref.read(liveOptionsFocusProvider);
     final action = switch (key) {
       _ when figure != null => () => _number.type(figure),
       _ when !_number.isEmpty && _okKeys.contains(key) => _number.finish,
       _ when focus != null => _inMiniGuide(focus, key),
+      _ when option != null => _inOptions(option, key),
       LogicalKeyboardKey.arrowUp ||
       LogicalKeyboardKey.pageUp ||
       LogicalKeyboardKey.channelUp => () => _zap(1),
@@ -270,14 +367,15 @@ class _LivePageState extends ConsumerState<LivePage> {
         _showBanner();
       },
       _ when _okKeys.contains(key) => _openMiniGuide,
-      LogicalKeyboardKey.arrowRight => _showBanner,
+      LogicalKeyboardKey.arrowRight => _openOptions,
       LogicalKeyboardKey.escape || LogicalKeyboardKey.backspace => _goBack,
       _ => null,
     };
     if (action == null) return KeyEventResult.ignored;
-    // A key held down does nothing more, but move in the mini-guide:
-    // zapping waits for each press.
-    if (event is KeyDownEvent || (focus != null && _moves.contains(key))) {
+    // A key held down does nothing more, but move in the mini-guide or the
+    // options: zapping waits for each press.
+    final panel = focus != null || option != null;
+    if (event is KeyDownEvent || (panel && _moves.contains(key))) {
       action();
     }
     return KeyEventResult.handled;
@@ -334,13 +432,15 @@ class _LivePageState extends ConsumerState<LivePage> {
     };
     final position = tuning.position;
     final miniGuide = ref.watch(miniGuideProvider);
+    final option = ref.watch(liveOptionsFocusProvider);
+    final fit = ref.watch(livePictureProvider);
     final waiting =
         !tuning.failed &&
         (playback.phase == PlaybackPhase.opening ||
             playback.phase == PlaybackPhase.buffering ||
             playback.phase == PlaybackPhase.idle);
     return LiveLayout(
-      bannerShown: _bannerShown && miniGuide == null,
+      bannerShown: _bannerShown && miniGuide == null && option == null,
       header: LiveHeader(
         list: text.listName(tuning.list),
         position: position == null
@@ -357,10 +457,23 @@ class _LivePageState extends ConsumerState<LivePage> {
               logo: logo,
             ),
       loading: waiting ? LoadingRing(label: text.liveConnecting) : null,
+      subtitles: ref.watch(liveSubtitlesProvider).value ?? const [],
+      technical: _technical
+          ? LiveTechCard(
+              title: text.liveTechTitle,
+              lines: text.techOf(tuning, playback),
+            )
+          : null,
       panel: MiniGuidePanel(
         child: miniGuide == null
             ? null
             : MiniGuideView(focus: miniGuide, watching: channel.key),
+      ),
+      options: LiveOptionsPanel(
+        onDismiss: _closeOptions,
+        child: option == null
+            ? null
+            : _optionsOf(text, tuning, playback, fit, selected: option),
       ),
       numberEntry: _number.isEmpty
           ? null
@@ -374,6 +487,80 @@ class _LivePageState extends ConsumerState<LivePage> {
         visible: _messageShown,
         overVideo: true,
       ),
+    );
+  }
+
+  /// The options of the channel of [tuning], [selected] among them.
+  Widget _optionsOf(
+    AppLocalizations text,
+    LiveTuning tuning,
+    PlaybackState playback,
+    PictureFit fit, {
+    required LiveOption selected,
+  }) {
+    final channel = tuning.channel.channel;
+    final number = ref.watch(myNumbersProvider).value?[channel.key];
+    final versions = text.versionNames(channel.versions);
+    final version = versions[tuning.version];
+    final subtitles = text.selectedTrackName(playback.subtitleTracks);
+    LiveOptionRow row(
+      LiveOption option,
+      String label, {
+      String? value,
+      String? sub,
+      bool on = false,
+    }) => LiveOptionRow(
+      label: label,
+      sub: sub,
+      value: value,
+      on: on,
+      selected: option == selected,
+      onPressed: () {
+        if (_options.tap(option)) _pressOption(option);
+      },
+    );
+    return LiveOptions(
+      title: text.liveOptionsTitle,
+      rows: [
+        row(
+          LiveOption.mine,
+          text.liveListMine,
+          value: number == null
+              ? text.liveOptionNo
+              : text.liveOptionMineYes(number),
+          on: number != null,
+        ),
+        row(
+          LiveOption.version,
+          text.liveOptionVersion,
+          sub: versions.length > 1 ? versions.join(' · ') : null,
+          value: tuning.manual ? version : text.liveOptionVersionAuto(version),
+          on: tuning.manual,
+        ),
+        row(
+          LiveOption.audio,
+          text.liveOptionAudio,
+          value: text.selectedTrackName(playback.audioTracks),
+        ),
+        row(
+          LiveOption.subtitles,
+          text.liveOptionSubtitles,
+          value: subtitles ?? text.liveOptionSubtitlesOff,
+          on: subtitles != null,
+        ),
+        row(
+          LiveOption.picture,
+          text.liveOptionPicture,
+          value: text.pictureFitName(fit),
+          on: fit != PictureFit.original,
+        ),
+        row(
+          LiveOption.technical,
+          text.liveTechTitle,
+          value: _technical ? text.liveOptionShown : text.liveOptionHidden,
+          on: _technical,
+        ),
+      ],
     );
   }
 

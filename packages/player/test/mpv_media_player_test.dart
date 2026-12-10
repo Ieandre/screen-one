@@ -16,6 +16,9 @@ final class _FakeMpv implements MpvEngine {
   final properties = <String, String>{};
   final commands = <List<String>>[];
 
+  /// How the last picture asked for was laid out.
+  PictureFit? fit;
+
   /// What `getProperty('idle-active')` answers, one by one; then `yes`.
   final idleAnswers = <String>[];
   bool disposed = false;
@@ -43,7 +46,10 @@ final class _FakeMpv implements MpvEngine {
   Future<void> command(List<String> arguments) async => commands.add(arguments);
 
   @override
-  Widget view() => const Placeholder();
+  Widget view(PictureFit fit) {
+    this.fit = fit;
+    return const Placeholder();
+  }
 
   @override
   Future<void> dispose() async => disposed = true;
@@ -513,8 +519,16 @@ void main() {
     expect(player.state, const PlaybackState());
   });
 
-  test('shows the picture of mpv', () {
-    expect(player.view(), isA<Placeholder>());
+  testWidgets('shows the picture of mpv, laid out as asked', (tester) async {
+    await tester.pumpWidget(player.view());
+
+    expect(find.byType(Placeholder), findsOneWidget);
+    expect(mpv.fit, PictureFit.original);
+
+    await tester.runAsync(() => player.setPictureFit(PictureFit.fill));
+    await tester.pump();
+
+    expect(mpv.fit, PictureFit.fill);
   });
 
   test('keeps the frame rate of the screen', () async {

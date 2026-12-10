@@ -51,7 +51,7 @@ class _MiniGuidePanelState extends State<MiniGuidePanel>
     with SingleTickerProviderStateMixin {
   late final _shown = AnimationController(
     vsync: this,
-    duration: ScreenOneMotion.miniGuideSlide,
+    duration: ScreenOneMotion.livePanelSlide,
     value: widget.child == null ? 0 : 1,
   );
   late Widget? _last = widget.child;
@@ -67,11 +67,11 @@ class _MiniGuidePanelState extends State<MiniGuidePanel>
     stops: [0, 0.5, 0.74, 1],
   );
 
-  /// The fade lasts [ScreenOneMotion.miniGuideFade] of the slide.
+  /// The fade lasts [ScreenOneMotion.livePanelFade] of the slide.
   static final _fade = Interval(
     0,
-    ScreenOneMotion.miniGuideFade.inMilliseconds /
-        ScreenOneMotion.miniGuideSlide.inMilliseconds,
+    ScreenOneMotion.livePanelFade.inMilliseconds /
+        ScreenOneMotion.livePanelSlide.inMilliseconds,
     curve: ScreenOneMotion.ease,
   );
 
@@ -231,7 +231,7 @@ class MiniGuideLayout extends StatelessWidget {
     final detail = this.detail;
     Widget pushed(Widget child) => TweenAnimationBuilder<double>(
       tween: Tween(end: shift),
-      duration: ScreenOneMotion.miniGuideSlide,
+      duration: ScreenOneMotion.livePanelSlide,
       curve: ScreenOneMotion.curve,
       builder: (context, shift, child) =>
           Transform.translate(offset: Offset(shift, 0), child: child),

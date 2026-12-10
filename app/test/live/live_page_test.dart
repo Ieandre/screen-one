@@ -13,6 +13,7 @@ import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
+import 'package:screen_one_player/screen_one_player.dart';
 
 import '../support/kept.dart';
 import '../support/live.dart';
@@ -135,9 +136,16 @@ void main() {
         find.byWidgetPredicate((w) => w is MiniGuideRow && w.name == name),
       );
 
+  LiveOptionRow option(WidgetTester tester, String label) =>
+      tester.widget<LiveOptionRow>(
+        find.byWidgetPredicate((w) => w is LiveOptionRow && w.label == label),
+      );
+
+  bool optionsOpen() => find.byType(LiveOptions).evaluate().isNotEmpty;
+
   /// The mini-guide gone out of sight: its slide over, and a frame more.
   Future<void> closed(WidgetTester tester) async {
-    await tester.pump(ScreenOneMotion.miniGuideSlide);
+    await tester.pump(ScreenOneMotion.livePanelSlide);
     await tester.pump(const Duration(milliseconds: 16));
   }
 
@@ -182,7 +190,8 @@ void main() {
     await tester.pump(ScreenOneMotion.liveBannerShown);
     expect(layout(tester).bannerShown, isFalse);
 
-    await press(tester, LogicalKeyboardKey.arrowRight);
+    await tester.tapAt(tester.getCenter(find.byType(LiveLayout)));
+    await answer(tester);
     expect(layout(tester).bannerShown, isTrue);
   });
 
@@ -426,6 +435,133 @@ void main() {
     expect(player.streamId, 61);
     await closed(tester);
     expect(miniGuide(tester), isNull);
+  });
+
+  testWidgets('→ opens the options; ↓ and OK change the version, the '
+      'picture and the technical information', (tester) async {
+    await watch(tester, channel: tf1.key);
+
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    expect(optionsOpen(), isTrue);
+    expect(layout(tester).bannerShown, isFalse);
+    final mine = option(tester, text.liveListMine);
+    expect(mine.selected, isTrue);
+    expect(mine.value, text.liveOptionMineYes(1));
+    expect(option(tester, text.liveOptionVersion).sub, 'FHD · HD · Backup');
+    expect(
+      option(tester, text.liveOptionVersion).value,
+      text.liveOptionVersionAuto('FHD'),
+    );
+
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(message(tester), text.liveVersionManual('FHD'));
+    expect(player.opened, hasLength(1));
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(player.streamId, 3);
+    final version = option(tester, text.liveOptionVersion);
+    expect(version.value, 'HD');
+    expect(version.on, isTrue);
+
+    for (var i = 0; i < 3; i++) {
+      await press(tester, LogicalKeyboardKey.arrowDown);
+    }
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(player.fit, PictureFit.fill);
+    expect(option(tester, text.liveOptionPicture).value, text.livePictureFill);
+
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    expect(option(tester, text.liveTechTitle).selected, isTrue);
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(find.byType(LiveTechCard), findsOneWidget);
+    expect(find.text('HD · 2 of 3 · manual choice'), findsOneWidget);
+
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    await closed(tester);
+    expect(optionsOpen(), isFalse);
+    expect(layout(tester).bannerShown, isTrue);
+    // The information stays, over the picture; ← goes back to zapping.
+    expect(find.byType(LiveTechCard), findsOneWidget);
+    expect(player.streamId, 3);
+  });
+
+  testWidgets('the options add the channel to « Mes chaînes », and change '
+      'the audio and the subtitles', (tester) async {
+    await watch(tester, channel: _france2.key);
+    const french = MediaTrack(id: 'a1', language: 'fr', isSelected: true);
+    const english = MediaTrack(id: 'a2', language: 'en');
+    const subtitles = MediaTrack(id: 's1', language: 'fr');
+    player.emit(
+      const PlaybackState(
+        phase: PlaybackPhase.ready,
+        playWhenReady: true,
+        hasPicture: true,
+        audioTracks: [french, english],
+        subtitleTracks: [subtitles],
+      ),
+    );
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    expect(option(tester, text.liveListMine).value, text.liveOptionMineYes(2));
+    expect(option(tester, text.liveOptionAudio).value, 'French');
+    expect(
+      option(tester, text.liveOptionSubtitles).value,
+      text.liveOptionSubtitlesOff,
+    );
+
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(message(tester), text.guideRemoved(2, 'France 2'));
+    expect(option(tester, text.liveListMine).value, text.liveOptionNo);
+    // Back, after the last number.
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(message(tester), text.guideAdded(7, 'France 2'));
+    expect(mine.kept[aSubscription.id]?[_france2.key], 7);
+    expect(option(tester, text.liveListMine).value, text.liveOptionMineYes(7));
+
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(player.audioChosen, ['a2']);
+    expect(message(tester), text.liveAudioChosen('English'));
+
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(player.subtitlesChosen, ['s1']);
+    expect(message(tester), text.liveSubtitlesChosen('French'));
+
+    player.says(['Good evening.']);
+    await answer(tester);
+    expect(layout(tester).subtitles, ['Good evening.']);
+    expect(find.text('Good evening.'), findsOneWidget);
+
+    await press(tester, LogicalKeyboardKey.escape);
+    await closed(tester);
+    expect(optionsOpen(), isFalse);
+  });
+
+  testWidgets('a tap selects an option, a second one changes it; a tap '
+      'beside closes them', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1920, 1080));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await watch(tester, channel: _france2.key);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    await tester.pump(ScreenOneMotion.livePanelSlide);
+
+    final picture = find.byWidgetPredicate(
+      (w) => w is LiveOptionRow && w.label == text.liveOptionPicture,
+    );
+    await tester.tap(picture);
+    await answer(tester);
+    expect(option(tester, text.liveOptionPicture).selected, isTrue);
+    expect(player.fit, PictureFit.original);
+    await tester.tap(picture);
+    await answer(tester);
+    expect(player.fit, PictureFit.fill);
+
+    await tester.tapAt(const Offset(200, 540));
+    await answer(tester);
+    await closed(tester);
+    expect(optionsOpen(), isFalse);
   });
 
   testWidgets('a tap closes the mini-guide', (tester) async {

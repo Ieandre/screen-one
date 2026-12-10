@@ -357,6 +357,7 @@ void main() {
       await player.selectAudio('2:0');
       await player.selectSubtitles('3:0');
       await player.setFrameRateMatching(enabled: false);
+      await player.setPictureFit(PictureFit.fill);
 
       expect(
         [
@@ -380,6 +381,10 @@ void main() {
           [
             'frameRateMatching',
             {'enabled': false},
+          ],
+          [
+            'pictureFit',
+            {'fit': 'fill'},
           ],
         ],
       );

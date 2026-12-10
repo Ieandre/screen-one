@@ -265,6 +265,91 @@ void main() {
       expect(tuning(const MineList()).failed, isFalse);
     });
 
+    test('lets the viewer choose the version, then the best again', () async {
+      await watch(const MineList());
+      final session = sessionOf(const MineList());
+      LiveTuning now() => tuning(const MineList());
+
+      // The first version, chosen: it plays already.
+      session.chooseVersion();
+      expect(now().manual, isTrue);
+      expect(now().version, 0);
+      expect((now().notice! as VersionChosen).version?.streamId, 11);
+      expect(player.opened, hasLength(1));
+
+      session.chooseVersion();
+      await settle();
+      expect(now().version, 1);
+      expect(player.streamId, 12);
+
+      session.chooseVersion();
+      await settle();
+      expect(player.streamId, 13);
+
+      // After the last one, the automatic choice, from the best.
+      session.chooseVersion();
+      await settle();
+      expect(now().manual, isFalse);
+      expect((now().notice! as VersionChosen).version, isNull);
+      expect(player.streamId, 11);
+      expect(player.opened, hasLength(4));
+    });
+
+    test(
+      'puts the next version in place of the one chosen, if it fails',
+      () async {
+        await watch(const MineList());
+        final session = sessionOf(const MineList())
+          ..chooseVersion()
+          ..chooseVersion();
+        await settle();
+
+        player.fails();
+        await settle();
+
+        final replaced = tuning(const MineList());
+        expect(replaced.manual, isTrue);
+        expect(replaced.version, 2);
+        final notice = replaced.notice! as VersionSwitched;
+        expect(notice.manual, isTrue);
+        expect(notice.from.streamId, 12);
+        expect(player.streamId, 13);
+
+        // Another channel: the automatic choice again.
+        session.zap(1);
+        await settle();
+        expect(tuning(const MineList()).manual, isFalse);
+      },
+    );
+
+    test('has no version to choose on a channel with one', () async {
+      await watch(const MineList(), channel: france2.key);
+
+      sessionOf(const MineList(), channel: france2.key).chooseVersion();
+
+      final single = tuning(const MineList(), channel: france2.key);
+      expect(single.notice, isA<SingleVersion>());
+      expect(single.manual, isFalse);
+      expect(player.opened, hasLength(1));
+    });
+
+    test('plays the version chosen of a channel down', () async {
+      await watch(const MineList(), channel: m6.key);
+      final session = sessionOf(const MineList(), channel: m6.key);
+      player.fails();
+      await settle();
+      player.fails();
+      await settle();
+      expect(tuning(const MineList(), channel: m6.key).failed, isTrue);
+
+      session.chooseVersion();
+      await settle();
+
+      expect(tuning(const MineList(), channel: m6.key).failed, isFalse);
+      expect(player.streamId, 61);
+      expect(player.opened, hasLength(3));
+    });
+
     test('lets go of the stream out of sight, and plays it again', () async {
       await watch(const MineList());
       final session = sessionOf(const MineList());

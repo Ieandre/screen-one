@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:screen_one_player/src/media_player.dart';
 import 'package:screen_one_player/src/mpv/mpv_engine.dart';
 
 /// mpv through media_kit.
@@ -60,8 +61,13 @@ final class MediaKitEngine implements MpvEngine {
   Future<void> command(List<String> arguments) => _mpv.command(arguments);
 
   @override
-  Widget view() => Video(
+  Widget view(PictureFit fit) => Video(
     controller: _video,
+    fit: switch (fit) {
+      PictureFit.original => BoxFit.contain,
+      PictureFit.fill => BoxFit.cover,
+      PictureFit.stretch => BoxFit.fill,
+    },
     // No controls of media_kit: the app draws its own.
     controls: null,
     // Around the picture, what lies under it: the app paints the
