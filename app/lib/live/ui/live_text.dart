@@ -4,6 +4,7 @@ import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/state/live_programs.dart';
 import 'package:screen_one/live/state/live_session.dart';
+import 'package:screen_one/live/ui/trouble_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 import 'package:screen_one_player/screen_one_player.dart';
@@ -151,8 +152,8 @@ extension LiveWording on AppLocalizations {
         : liveWithCountry(place, channel.country);
   }
 
-  /// What a [notice] tells.
-  String noticeOf(LiveNotice notice) => switch (notice) {
+  /// What a [notice] tells; null when it tells nothing.
+  String? noticeOf(LiveNotice notice) => switch (notice) {
     VersionSwitched(:final from, :final to, manual: false) =>
       liveVersionSwitched(versionName(from), versionName(to)),
     VersionSwitched(:final from, :final to, manual: true) =>
@@ -161,7 +162,7 @@ extension LiveWording on AppLocalizations {
     VersionChosen(:final version?) => liveVersionManual(versionName(version)),
     SingleVersion() => liveVersionSingle,
     NumberMissing(:final number) => liveNumberMissing(number),
-    ChannelDown(:final name) => liveChannelDown(name),
+    TroubleRemains() || TroubleEnded() => troubleNoticeOf(notice),
   };
 
   /// The name of [version]: « FHD », « Secours ».

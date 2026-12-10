@@ -1659,6 +1659,78 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'a trouble',
+    fileName: 'trouble',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'another device uses the subscription',
+          child: const SizedBox(
+            width: 1600,
+            height: 900,
+            child: DecoratedBox(
+              decoration: _picture,
+              child: TroubleScreen(
+                watched: TroubleWatched(
+                  logo: ChannelLogo(name: 'M6'),
+                  title: '6 · M6',
+                  subtitle: 'Kaamelott : Premier Volet · 21:10 – 23:15',
+                ),
+                title: 'Un autre appareil utilise votre abonnement',
+                text:
+                    'Votre abonnement permet un seul écran à la fois : la '
+                    'lecture s’est arrêtée ici quand un autre appareil a '
+                    'démarré.',
+                buttons: [
+                  GlassButton(
+                    label: 'Reprendre ici',
+                    selected: true,
+                    onPressed: _none,
+                  ),
+                  GlassButton(
+                    label: 'Retour au guide TV',
+                    selected: false,
+                    onPressed: _none,
+                  ),
+                  GlassButton.discreet(
+                    label: 'Détails',
+                    selected: false,
+                    onPressed: _none,
+                  ),
+                ],
+                footer: TroubleNote(
+                  'Reprendre ici arrêtera la lecture sur l’autre appareil.',
+                ),
+              ),
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'details',
+          child: const SizedBox(
+            width: SlidingPanel.width,
+            height: 900,
+            child: TroubleDetails(
+              title: 'Détails',
+              text: 'À transmettre à votre fournisseur si le problème dure.',
+              lines: [
+                (label: 'Chaîne', value: 'TF1 · 3 versions essayées'),
+                (label: 'FHD', value: 'Pas de réponse'),
+                (label: 'HD 1', value: 'Introuvable'),
+                (label: 'HD 2', value: 'Refusée par le serveur'),
+                (label: 'Serveur', value: 'Répond normalement'),
+                (label: 'Heure', value: '21:47'),
+              ],
+              hint: 'Retour pour fermer',
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

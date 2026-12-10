@@ -7,6 +7,7 @@ export 'src/catalog/playlist_entry.dart';
 export 'src/channels/sorted_channel.dart';
 export 'src/channels/sorting_example.dart';
 export 'src/clock.dart';
+export 'src/device/network_status.dart';
 export 'src/errors/playback_failure.dart';
 export 'src/errors/source_failure.dart';
 export 'src/errors/vault_failure.dart';

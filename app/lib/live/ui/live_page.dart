@@ -13,15 +13,20 @@ import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/state/live_options.dart';
 import 'package:screen_one/live/state/live_programs.dart';
 import 'package:screen_one/live/state/live_session.dart';
+import 'package:screen_one/live/state/live_trouble.dart';
 import 'package:screen_one/live/state/mini_guide.dart';
 import 'package:screen_one/live/ui/live_text.dart';
 import 'package:screen_one/live/ui/mini_guide_view.dart';
 import 'package:screen_one/live/ui/number_typing.dart';
+import 'package:screen_one/live/ui/trouble_text.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 import 'package:screen_one_player/screen_one_player.dart';
+
+/// A button of a trouble screen, and what it does.
+typedef _TroubleAction = ({String label, VoidCallback onPressed});
 
 /// The keys that press what is selected.
 final Set<LogicalKeyboardKey> _okKeys = {
@@ -81,6 +86,12 @@ class _LivePageState extends ConsumerState<LivePage> {
     },
   );
   var _technical = false;
+
+  /// The button selected on the trouble screen.
+  var _troubleButton = 0;
+
+  /// The details of the trouble are open.
+  var _details = false;
   var _message = '';
   var _messageShown = false;
   Timer? _hideMessage;
@@ -105,9 +116,17 @@ class _LivePageState extends ConsumerState<LivePage> {
         });
         return;
       }
+      final trouble = next.value?.trouble;
+      if (!identical(trouble, previous?.value?.trouble)) {
+        // A new trouble: its first button, its details closed.
+        _troubleButton = 0;
+        _details = false;
+        if (trouble != null) _options.close();
+      }
       final notice = next.value?.notice;
       if (notice != null && !identical(notice, previous?.value?.notice)) {
-        _say(AppLocalizations.of(context).noticeOf(notice));
+        final message = AppLocalizations.of(context).noticeOf(notice);
+        if (message != null) _say(message);
       }
     }, fireImmediately: true);
     // The stream stops while the app is out of sight: many subscriptions
@@ -164,6 +183,10 @@ class _LivePageState extends ConsumerState<LivePage> {
       _closeOptions();
       return;
     }
+    if (_details) {
+      _closeDetails();
+      return;
+    }
     final focus = ref.read(miniGuideProvider);
     if (focus != null) {
       if (focus.listsOpen) {
@@ -173,6 +196,11 @@ class _LivePageState extends ConsumerState<LivePage> {
       }
       return;
     }
+    if (ref.read(liveSessionProvider(widget.start)).value?.failed ?? false) {
+      // From a trouble, Back shows the other channels.
+      _openMiniGuide();
+      return;
+    }
     if (_bannerShown) {
       _hideBanner?.cancel();
       setState(() => _bannerShown = false);
@@ -180,6 +208,103 @@ class _LivePageState extends ConsumerState<LivePage> {
       context.go(MenuPage.live.path);
     }
   }
+
+  /// The buttons of the screen of [trouble], while watching [tuning]:
+  /// « Détails » last.
+  List<_TroubleAction> _troubleActions(
+    AppLocalizations text,
+    LiveTuning tuning,
+    LiveTrouble trouble,
+  ) {
+    final retry = (label: text.troubleRetry, onPressed: _session.retry);
+    final guide = (label: text.troubleGuide, onPressed: _toGuide);
+    final details = (label: text.troubleDetails, onPressed: _openDetails);
+    final previous = tuning.previous;
+    return switch (trouble) {
+      ChannelTrouble() => [
+        retry,
+        if (previous != null)
+          (
+            label: text.troubleBackTo(previous.channel.name),
+            onPressed: _session.back,
+          ),
+        guide,
+        details,
+      ],
+      ConnectionTrouble() => [
+        (label: text.troubleRetryNow, onPressed: _session.retry),
+        (
+          label: text.troubleNetworkSettings,
+          onPressed: () =>
+              unawaited(ref.read(networkStatusProvider).openSettings()),
+        ),
+        guide,
+        details,
+      ],
+      ServerTrouble() => [
+        retry,
+        (label: text.troubleBrowse, onPressed: _toGuide),
+        details,
+      ],
+      AccountTrouble() => [
+        (label: text.troubleCheckAgain, onPressed: _session.retry),
+        (
+          label: text.troubleChangeSubscription,
+          onPressed: () => context.go(MenuPage.settings.path),
+        ),
+        details,
+      ],
+      ScreensTrouble(:final cut) => [
+        if (cut)
+          (label: text.troubleResumeHere, onPressed: _session.retry)
+        else
+          retry,
+        (label: text.troubleBackToGuide, onPressed: _toGuide),
+        details,
+      ],
+    };
+  }
+
+  /// The buttons of the trouble of the channel watched; none without one.
+  List<_TroubleAction> get _troubleActionsNow {
+    final tuning = ref.read(liveSessionProvider(widget.start)).value;
+    final trouble = tuning?.trouble;
+    if (tuning == null || trouble == null) return const [];
+    return _troubleActions(AppLocalizations.of(context), tuning, trouble);
+  }
+
+  /// What [key] does on a trouble screen: ← and → move from button to
+  /// button, OK presses; the details open, most keys close them.
+  VoidCallback? _inTrouble(LogicalKeyboardKey key) {
+    final actions = _troubleActionsNow;
+    if (actions.isEmpty) return null;
+    if (_details) {
+      return key == LogicalKeyboardKey.arrowLeft ||
+              key == LogicalKeyboardKey.arrowRight ||
+              key == LogicalKeyboardKey.escape ||
+              key == LogicalKeyboardKey.backspace ||
+              _okKeys.contains(key)
+          ? _closeDetails
+          : null;
+    }
+    final selected = min(_troubleButton, actions.length - 1);
+    return switch (key) {
+      LogicalKeyboardKey.arrowLeft => () => setState(
+        () => _troubleButton = max(0, selected - 1),
+      ),
+      LogicalKeyboardKey.arrowRight => () => setState(
+        () => _troubleButton = min(actions.length - 1, selected + 1),
+      ),
+      _ when _okKeys.contains(key) => actions[selected].onPressed,
+      _ => null,
+    };
+  }
+
+  void _toGuide() => context.go(MenuPage.live.path);
+
+  void _openDetails() => setState(() => _details = true);
+
+  void _closeDetails() => setState(() => _details = false);
 
   /// The key of the channel being watched.
   String? get _watching =>
@@ -351,11 +476,16 @@ class _LivePageState extends ConsumerState<LivePage> {
     final figure = numberFigures[key];
     final focus = ref.read(miniGuideProvider);
     final option = ref.read(liveOptionsFocusProvider);
+    final failed =
+        ref.read(liveSessionProvider(widget.start)).value?.failed ?? false;
+    final trouble = failed ? _inTrouble(key) : null;
     final action = switch (key) {
+      _ when _details && focus == null => trouble,
       _ when figure != null => () => _number.type(figure),
       _ when !_number.isEmpty && _okKeys.contains(key) => _number.finish,
       _ when focus != null => _inMiniGuide(focus, key),
       _ when option != null => _inOptions(option, key),
+      _ when trouble != null => trouble,
       LogicalKeyboardKey.arrowUp ||
       LogicalKeyboardKey.pageUp ||
       LogicalKeyboardKey.channelUp => () => _zap(1),
@@ -434,13 +564,21 @@ class _LivePageState extends ConsumerState<LivePage> {
     final miniGuide = ref.watch(miniGuideProvider);
     final option = ref.watch(liveOptionsFocusProvider);
     final fit = ref.watch(livePictureProvider);
+    final trouble = tuning.trouble;
+    // A stream that failed is waited for too, while where from is found
+    // out.
     final waiting =
-        !tuning.failed &&
+        trouble == null &&
         (playback.phase == PlaybackPhase.opening ||
             playback.phase == PlaybackPhase.buffering ||
-            playback.phase == PlaybackPhase.idle);
+            playback.phase == PlaybackPhase.idle ||
+            playback.phase == PlaybackPhase.failed);
     return LiveLayout(
-      bannerShown: _bannerShown && miniGuide == null && option == null,
+      bannerShown:
+          _bannerShown &&
+          miniGuide == null &&
+          option == null &&
+          trouble == null,
       header: LiveHeader(
         list: text.listName(tuning.list),
         position: position == null
@@ -457,8 +595,10 @@ class _LivePageState extends ConsumerState<LivePage> {
               logo: logo,
             ),
       loading: waiting ? LoadingRing(label: text.liveConnecting) : null,
-      subtitles: ref.watch(liveSubtitlesProvider).value ?? const [],
-      technical: _technical
+      subtitles: trouble != null
+          ? const []
+          : ref.watch(liveSubtitlesProvider).value ?? const [],
+      technical: _technical && trouble == null
           ? LiveTechCard(
               title: text.liveTechTitle,
               lines: text.techOf(tuning, playback),
@@ -469,11 +609,26 @@ class _LivePageState extends ConsumerState<LivePage> {
             ? null
             : MiniGuideView(focus: miniGuide, watching: channel.key),
       ),
-      options: LiveOptionsPanel(
-        onDismiss: _closeOptions,
-        child: option == null
-            ? null
-            : _optionsOf(text, tuning, playback, fit, selected: option),
+      trouble: trouble == null || miniGuide != null
+          ? null
+          : _troubleOf(text, tuning, trouble, logo, programs),
+      options: SlidingPanel(
+        onDismiss: option == null ? _closeDetails : _closeOptions,
+        child: switch ((option, trouble)) {
+          (final option?, _) => _optionsOf(
+            text,
+            tuning,
+            playback,
+            fit,
+            selected: option,
+          ),
+          (null, final trouble?) when _details => _detailsOf(
+            text,
+            tuning,
+            trouble,
+          ),
+          _ => null,
+        },
       ),
       numberEntry: _number.isEmpty
           ? null
@@ -489,6 +644,84 @@ class _LivePageState extends ConsumerState<LivePage> {
       ),
     );
   }
+
+  /// The screen of [trouble], over the channel of [tuning], whose [logo]
+  /// and [programs] say what was watched.
+  Widget _troubleOf(
+    AppLocalizations text,
+    LiveTuning tuning,
+    LiveTrouble trouble,
+    ImageProvider? logo,
+    LivePrograms? programs,
+  ) {
+    final channel = tuning.channel.channel;
+    final says = text.troubleOf(trouble, channel);
+    final actions = _troubleActions(text, tuning, trouble);
+    final selected = min(_troubleButton, actions.length - 1);
+    final program = programs?.now;
+    final shown = text.programOf(channel, program);
+    final every = trouble.retryEvery;
+    final note = says.note;
+    return TroubleScreen(
+      key: ObjectKey(trouble),
+      watched: TroubleWatched(
+        logo: ChannelLogo(name: channel.name, logo: logo),
+        title: text.watchedOf(channel, tuning.channel.number),
+        subtitle: program == null
+            ? null
+            : text.troubleWatchedProgram(shown.title, shown.time),
+      ),
+      title: says.title,
+      text: says.text,
+      buttons: [
+        for (final (index, action) in actions.indexed)
+          if (index == actions.length - 1)
+            GlassButton.discreet(
+              label: action.label,
+              selected: index == selected,
+              onPressed: () => _tapTrouble(index, action),
+            )
+          else
+            GlassButton(
+              label: action.label,
+              selected: index == selected,
+              onPressed: () => _tapTrouble(index, action),
+            ),
+      ],
+      footer: every != null
+          ? TroubleRetry(
+              key: ObjectKey(trouble),
+              every: every,
+              label: text.troubleRetryIn,
+              onDone: () => _session.retry(byViewer: false),
+            )
+          : note == null
+          ? null
+          : TroubleNote(note),
+    );
+  }
+
+  /// A tap on the button [index]: it is selected, and pressed when it
+  /// already was.
+  void _tapTrouble(int index, _TroubleAction action) {
+    if (index == _troubleButton) {
+      action.onPressed();
+    } else {
+      setState(() => _troubleButton = index);
+    }
+  }
+
+  /// The details of [trouble], while watching [tuning].
+  Widget _detailsOf(
+    AppLocalizations text,
+    LiveTuning tuning,
+    LiveTrouble trouble,
+  ) => TroubleDetails(
+    title: text.troubleDetails,
+    text: text.troubleDetailsText,
+    lines: text.troubleOf(trouble, tuning.channel.channel).details,
+    hint: text.troubleDetailsHint,
+  );
 
   /// The options of the channel of [tuning], [selected] among them.
   Widget _optionsOf(

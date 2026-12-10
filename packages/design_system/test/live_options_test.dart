@@ -36,14 +36,14 @@ void main() {
     testWidgets('slides in from the right, and out, then is no longer built', (
       tester,
     ) async {
-      await onScreen(tester, const LiveOptionsPanel(child: options));
+      await onScreen(tester, const SlidingPanel(child: options));
       expect(find.text('Options de la chaîne'), findsOneWidget);
       expect(
         tester.getTopLeft(find.byType(LiveOptions)),
         const Offset(1920 - LiveOptions.width, 0),
       );
 
-      await onScreen(tester, const LiveOptionsPanel());
+      await onScreen(tester, const SlidingPanel());
       await tester.pump(ScreenOneMotion.livePanelSlide ~/ 2);
       // The rows it had stay while it slides out.
       expect(find.text('Version'), findsOneWidget);
@@ -55,7 +55,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
       expect(find.byType(LiveOptions), findsNothing);
 
-      await onScreen(tester, const LiveOptionsPanel(child: options));
+      await onScreen(tester, const SlidingPanel(child: options));
       await tester.pumpAndSettle();
       expect(
         tester.getTopLeft(find.byType(LiveOptions)).dx,
@@ -67,7 +67,7 @@ void main() {
       var dismissed = 0;
       await onScreen(
         tester,
-        LiveOptionsPanel(onDismiss: () => dismissed++, child: options),
+        SlidingPanel(onDismiss: () => dismissed++, child: options),
       );
 
       await tester.tapAt(const Offset(400, 540));
@@ -224,7 +224,7 @@ void main() {
         tester,
         live(
           technical: card,
-          options: const LiveOptionsPanel(child: options),
+          options: const SlidingPanel(child: options),
         ),
       );
       await tester.pumpAndSettle();

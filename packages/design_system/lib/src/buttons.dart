@@ -209,6 +209,7 @@ class GlassButton extends StatelessWidget {
     this.icon,
     this.focusNode,
     this.autofocus = false,
+    this.selected,
     super.key,
   }) : _discreet = false;
 
@@ -220,6 +221,7 @@ class GlassButton extends StatelessWidget {
     this.icon,
     this.focusNode,
     this.autofocus = false,
+    this.selected,
     super.key,
   }) : _discreet = true;
 
@@ -238,6 +240,10 @@ class GlassButton extends StatelessWidget {
   /// Selected as soon as it is shown.
   final bool autofocus;
 
+  /// Selected or not whatever the focus, when given: see
+  /// [Selectable.selected].
+  final bool? selected;
+
   final bool _discreet;
 
   static const _height = 68.0;
@@ -248,6 +254,7 @@ class GlassButton extends StatelessWidget {
     onPressed: onPressed,
     focusNode: focusNode,
     autofocus: autofocus,
+    selected: selected,
     builder: (context, selected) => Grows(
       selected: selected,
       scale: ScreenOneScale.button,

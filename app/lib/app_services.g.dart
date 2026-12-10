@@ -518,6 +518,52 @@ final class MediaPlayerProvider
 
 String _$mediaPlayerHash() => r'6a5077ecc11b71c5a9399bd2d297276f11dd1467';
 
+/// The network of the device, as its system tells it.
+
+@ProviderFor(networkStatus)
+final networkStatusProvider = NetworkStatusProvider._();
+
+/// The network of the device, as its system tells it.
+
+final class NetworkStatusProvider
+    extends $FunctionalProvider<NetworkStatus, NetworkStatus, NetworkStatus>
+    with $Provider<NetworkStatus> {
+  /// The network of the device, as its system tells it.
+  NetworkStatusProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'networkStatusProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$networkStatusHash();
+
+  @$internal
+  @override
+  $ProviderElement<NetworkStatus> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  NetworkStatus create(Ref ref) {
+    return networkStatus(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(NetworkStatus value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<NetworkStatus>(value),
+    );
+  }
+}
+
+String _$networkStatusHash() => r'945e21490bfa6ba7f4feea4b7e260d46184b92bd';
+
 /// The pictures shown, logos and posters, kept in the cache folder of the
 /// app: the system may empty it when the device lacks room.
 

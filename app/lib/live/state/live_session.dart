@@ -6,6 +6,7 @@ import 'package:screen_one/app_services.dart';
 import 'package:screen_one/live/data/live_streams.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
+import 'package:screen_one/live/state/live_trouble.dart';
 import 'package:screen_one/live/state/read_once.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_player/screen_one_player.dart';
@@ -70,13 +71,22 @@ final class NumberMissing extends LiveNotice {
   final int number;
 }
 
-/// No version of the channel [name] answered.
-final class ChannelDown extends LiveNotice {
-  /// The channel [name] is down.
-  const new(this.name);
+/// The viewer asked to try again, and the [trouble] remains.
+final class TroubleRemains extends LiveNotice {
+  /// [trouble] again.
+  const new(this.trouble);
 
-  /// The name of the channel.
-  final String name;
+  /// What still goes wrong.
+  final LiveTrouble trouble;
+}
+
+/// The channel plays again, after the [trouble].
+final class TroubleEnded extends LiveNotice {
+  /// [trouble] is over.
+  const new(this.trouble);
+
+  /// What went wrong.
+  final LiveTrouble trouble;
 }
 
 /// The channel being watched, and the list it is zapped through.
@@ -91,7 +101,8 @@ final class LiveTuning {
     this.previous,
     this.version = 0,
     this.manual = false,
-    this.failed = false,
+    this.tried = const [],
+    this.trouble,
     this.notice,
   });
 
@@ -115,8 +126,15 @@ final class LiveTuning {
   /// plays.
   final bool manual;
 
-  /// No version of [channel] answered.
-  final bool failed;
+  /// The versions of [channel] that did not play, since it was tuned.
+  final List<VersionTry> tried;
+
+  /// What went wrong, shown instead of the channel; the app tries again
+  /// after [LiveTrouble.retryEvery].
+  final LiveTrouble? trouble;
+
+  /// The channel does not play: [trouble] says why.
+  bool get failed => trouble != null;
 
   /// What to tell the viewer, if anything new.
   final LiveNotice? notice;
@@ -139,7 +157,8 @@ final class LiveTuning {
     LiveChannel? previous,
     int? version,
     bool? manual,
-    bool? failed,
+    List<VersionTry>? tried,
+    LiveTrouble? trouble,
     LiveNotice? notice,
   }) => LiveTuning(
     list: list ?? this.list,
@@ -148,7 +167,8 @@ final class LiveTuning {
     previous: previous ?? this.previous,
     version: version ?? this.version,
     manual: manual ?? this.manual,
-    failed: failed ?? this.failed,
+    tried: tried ?? this.tried,
+    trouble: trouble ?? this.trouble,
     notice: notice,
   );
 }
@@ -159,6 +179,21 @@ class LiveSession extends _$LiveSession {
   LiveStreams? _streams;
   XtreamSource? _source;
   StreamSubscription<PlaybackState>? _states;
+
+  /// A stream failed, and where from is being found out.
+  var _diagnosing = false;
+
+  /// The trouble the last try started after, until the channel plays.
+  LiveTrouble? _retried;
+
+  /// Whether that try was asked by the viewer.
+  var _retriedByViewer = false;
+
+  /// The unseen check of a subscription that no longer plays.
+  Timer? _check;
+
+  /// The app is out of sight: nothing plays, nothing is tried again.
+  var _suspended = false;
 
   MediaPlayer get _player => ref.read(mediaPlayerProvider);
 
@@ -176,7 +211,21 @@ class LiveSession extends _$LiveSession {
     );
     final player = _player;
     _states = player.states.listen(_onPlayback);
+    listenSelf((_, next) {
+      // A subscription that stopped is checked again each hour.
+      final trouble = next.value?.trouble;
+      if (trouble is AccountTrouble) {
+        _check ??= Timer(
+          AccountTrouble.checkEvery,
+          () => retry(byViewer: false),
+        );
+      } else {
+        _check?.cancel();
+        _check = null;
+      }
+    });
     ref.onDispose(() {
+      _check?.cancel();
       unawaited(_states?.cancel());
       // Leaving the channel closes its stream: many subscriptions allow a
       // single connection.
@@ -218,6 +267,7 @@ class LiveSession extends _$LiveSession {
   /// allow a single connection.
   Future<void> suspend() async {
     if (state.value == null) return;
+    _suspended = true;
     await _player.stop();
   }
 
@@ -225,6 +275,27 @@ class LiveSession extends _$LiveSession {
   void resume() {
     final tuning = state.value;
     if (tuning == null) return;
+    _suspended = false;
+    final again = LiveTuning(
+      list: tuning.list,
+      channels: tuning.channels,
+      channel: tuning.channel,
+      previous: tuning.previous,
+    );
+    state = AsyncData(again);
+    unawaited(_play(again, watched: false));
+  }
+
+  /// Tries the channel again, from its first version, after a trouble:
+  /// asked [byViewer], or by the app itself, when its time comes.
+  void retry({bool byViewer = true}) {
+    final tuning = state.value;
+    final trouble = tuning?.trouble;
+    if (tuning == null || trouble == null || _suspended) return;
+    _check?.cancel();
+    _check = null;
+    _retried = trouble;
+    _retriedByViewer = byViewer;
     final again = LiveTuning(
       list: tuning.list,
       channels: tuning.channels,
@@ -299,6 +370,7 @@ class LiveSession extends _$LiveSession {
   }) {
     final tuning = state.value;
     if (tuning == null) return;
+    _retried = null;
     final same = channel.channel.key == tuning.channel.channel.key;
     if (same && !tuning.failed) {
       // Already on air: only the list may change.
@@ -337,13 +409,60 @@ class LiveSession extends _$LiveSession {
 
   void _onPlayback(PlaybackState playback) {
     final tuning = state.value;
-    if (tuning == null || playback.phase != PlaybackPhase.failed) return;
-    if (tuning.failed) return;
+    if (tuning == null) return;
+    final retried = _retried;
+    if (playback.phase == PlaybackPhase.ready && retried != null) {
+      _retried = null;
+      state = AsyncData(tuning._with(notice: TroubleEnded(retried)));
+      return;
+    }
+    if (playback.phase != PlaybackPhase.failed) return;
+    if (tuning.failed || _diagnosing) return;
+    unawaited(
+      _onFailure(
+        tuning,
+        playback.failure ?? const PlaybackFailure.other('no reason given'),
+      ),
+    );
+  }
+
+  /// Finds out where [failure] comes from: the next version plays when it
+  /// is the version's, else the trouble shows.
+  Future<void> _onFailure(LiveTuning tuning, PlaybackFailure failure) async {
+    final source = _source;
+    if (source == null) return;
     final versions = tuning.channel.channel.versions;
     final next = tuning.version + 1;
-    if (next < versions.length) {
-      final switched = tuning._with(
+    final tried = [
+      ...tuning.tried,
+      (version: tuning.playing, failure: failure),
+    ];
+    _diagnosing = true;
+    final LiveTrouble? found;
+    try {
+      found = await diagnose(
+        failure: failure,
+        network: ref.read(networkStatusProvider),
+        account: () => ref.once(liveAccountProvider(source).future),
+        clock: ref.read(clockProvider),
+        lastVersion: next >= versions.length,
+      );
+    } finally {
+      _diagnosing = false;
+    }
+    if (!ref.mounted) return;
+    final current = state.value;
+    // Another channel, or another version, meanwhile: the failure is old.
+    if (current == null ||
+        current.failed ||
+        current.channel.channel.key != tuning.channel.channel.key ||
+        current.version != tuning.version) {
+      return;
+    }
+    if (found == null && next < versions.length) {
+      final switched = current._with(
         version: next,
+        tried: tried,
         notice: VersionSwitched(
           from: tuning.playing,
           to: versions[next],
@@ -352,13 +471,24 @@ class LiveSession extends _$LiveSession {
       );
       state = AsyncData(switched);
       unawaited(_play(switched, watched: false));
-    } else {
-      state = AsyncData(
-        tuning._with(
-          failed: true,
-          notice: ChannelDown(tuning.channel.channel.name),
-        ),
-      );
+      return;
     }
+    final trouble =
+        found ??
+        ChannelTrouble(tried: tried, at: ref.read(clockProvider).now());
+    final retried = _retried;
+    _retried = null;
+    state = AsyncData(
+      current._with(
+        tried: tried,
+        trouble: trouble,
+        notice:
+            _retriedByViewer &&
+                trouble is! ChannelTrouble &&
+                retried.runtimeType == trouble.runtimeType
+            ? TroubleRemains(trouble)
+            : null,
+      ),
+    );
   }
 }

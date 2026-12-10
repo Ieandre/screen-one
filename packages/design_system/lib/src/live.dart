@@ -454,6 +454,7 @@ class LiveLayout extends StatelessWidget {
     this.technical,
     this.panel,
     this.options,
+    this.trouble,
     this.numberEntry,
     this.notification,
     super.key,
@@ -483,8 +484,12 @@ class LiveLayout extends StatelessWidget {
   /// A `MiniGuidePanel`, over the channel and its banner.
   final Widget? panel;
 
-  /// A `LiveOptionsPanel`, over the channel and its banner.
+  /// A `SlidingPanel`, over the channel and its banner.
   final Widget? options;
+
+  /// A `TroubleScreen`, over the channel, under the panels: it fades in,
+  /// rising a little, and out.
+  final Widget? trouble;
 
   /// A [LiveNumberCard], while a number is typed.
   final Widget? numberEntry;
@@ -501,6 +506,7 @@ class LiveLayout extends StatelessWidget {
   /// Above the banner: subtitles are never hidden.
   static const _subtitlesOverBanner = 334.0;
   static const _numberRise = 12.0;
+  static const _troubleRise = 16.0;
   static const _notificationTop = 60.0;
   static const _topVeil = LinearGradient(
     begin: Alignment.topCenter,
@@ -607,7 +613,19 @@ class LiveLayout extends StatelessWidget {
         Positioned(
           left: ScreenOneSpace.playerMargin,
           top: _techTop,
-          child: IgnorePointer(child: _FadeAway(child: technical)),
+          child: IgnorePointer(
+            child: _FadeAway(
+              duration: ScreenOneMotion.techFade,
+              child: technical,
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: _FadeAway(
+            duration: ScreenOneMotion.troubleFade,
+            rise: _troubleRise,
+            child: trouble,
+          ),
         ),
         if (panel != null) Positioned.fill(child: panel),
         if (options != null) Positioned.fill(child: options),
@@ -645,9 +663,13 @@ class LiveLayout extends StatelessWidget {
 /// [child] fading in when it is given, and out when it is taken away, then
 /// no longer built.
 class _FadeAway extends StatefulWidget {
-  const new({required this.child});
+  const new({required this.child, required this.duration, this.rise = 0});
 
   final Widget? child;
+  final Duration duration;
+
+  /// How far below its place it fades in from, rising.
+  final double rise;
 
   @override
   State<_FadeAway> createState() => _FadeAwayState();
@@ -664,15 +686,31 @@ class _FadeAwayState extends State<_FadeAway> {
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedOpacity(
-    opacity: widget.child == null ? 0 : 1,
-    duration: ScreenOneMotion.techFade,
-    curve: ScreenOneMotion.ease,
-    onEnd: () {
-      if (widget.child == null) setState(() => _last = null);
-    },
-    child: _last ?? const SizedBox.shrink(),
-  );
+  Widget build(BuildContext context) {
+    final shown = widget.child != null;
+    final last = _last ?? const SizedBox.shrink();
+    return IgnorePointer(
+      ignoring: !shown,
+      child: AnimatedOpacity(
+        opacity: shown ? 1 : 0,
+        duration: widget.duration,
+        curve: ScreenOneMotion.ease,
+        onEnd: () {
+          if (widget.child == null) setState(() => _last = null);
+        },
+        child: widget.rise == 0
+            ? last
+            : TweenAnimationBuilder<double>(
+                tween: Tween(end: shown ? 0 : widget.rise),
+                duration: ScreenOneMotion.troubleRise,
+                curve: ScreenOneMotion.curve,
+                builder: (context, rise, child) =>
+                    Transform.translate(offset: Offset(0, rise), child: child),
+                child: last,
+              ),
+      ),
+    );
+  }
 }
 
 /// The type of a live channel.

@@ -195,6 +195,12 @@ abstract final class ScreenOneMotion {
   /// The technical information fading in or out, with [ease].
   static const techFade = Duration(milliseconds: 320);
 
+  /// A trouble (`ErreurChaine.dc.html`) fading in, or out.
+  static const troubleFade = Duration(milliseconds: 500);
+
+  /// A trouble rising into place as it fades in.
+  static const troubleRise = Duration(milliseconds: 600);
+
   /// A place of « Mes chaînes » dims, or lights up again.
   static const channelTileFade = Duration(milliseconds: 260);
 }
