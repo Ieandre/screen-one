@@ -144,6 +144,7 @@ void main() {
     final before = ScreenOneDatabase.openHere(file);
     await before.customStatement('DROP TABLE sorted_channels');
     await before.customStatement('DROP TABLE channel_sortings');
+    await before.customStatement('DROP TABLE picture_files');
     await before.customStatement('PRAGMA user_version = 2');
     await before.close();
 

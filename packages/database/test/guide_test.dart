@@ -399,6 +399,7 @@ void main() {
         // Nor the tables of the versions after.
         ..execute('DROP TABLE sorted_channels')
         ..execute('DROP TABLE channel_sortings')
+        ..execute('DROP TABLE picture_files')
         ..execute('PRAGMA user_version = 1')
         ..close();
 

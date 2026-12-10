@@ -237,3 +237,50 @@ final class CatalogRepositoryProvider
 }
 
 String _$catalogRepositoryHash() => r'531b72d8aaf768f99796acaf4e2c0dea192b94ae';
+
+/// The pictures shown, logos and posters, kept in the cache folder of the
+/// app: the system may empty it when the device lacks room.
+
+@ProviderFor(pictureCache)
+final pictureCacheProvider = PictureCacheProvider._();
+
+/// The pictures shown, logos and posters, kept in the cache folder of the
+/// app: the system may empty it when the device lacks room.
+
+final class PictureCacheProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<PictureCache>,
+          PictureCache,
+          FutureOr<PictureCache>
+        >
+    with $FutureModifier<PictureCache>, $FutureProvider<PictureCache> {
+  /// The pictures shown, logos and posters, kept in the cache folder of the
+  /// app: the system may empty it when the device lacks room.
+  PictureCacheProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pictureCacheProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pictureCacheHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<PictureCache> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<PictureCache> create(Ref ref) {
+    return pictureCache(ref);
+  }
+}
+
+String _$pictureCacheHash() => r'026661d7350b8f71f0dbaaf64c048d53d666e54e';

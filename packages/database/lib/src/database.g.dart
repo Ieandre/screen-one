@@ -5084,6 +5084,320 @@ class ChannelSortingsCompanion extends UpdateCompanion<ChannelSortingRow> {
   }
 }
 
+class $PictureFilesTable extends PictureFiles
+    with TableInfo<$PictureFilesTable, PictureFileRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PictureFilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _urlMeta = const VerificationMeta('url');
+  @override
+  late final GeneratedColumn<String> url = GeneratedColumn<String>(
+    'url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<int> bytes = GeneratedColumn<int>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _usedAtMeta = const VerificationMeta('usedAt');
+  @override
+  late final GeneratedColumn<int> usedAt = GeneratedColumn<int>(
+    'used_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, url, bytes, usedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'picture_files';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PictureFileRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('url')) {
+      context.handle(
+        _urlMeta,
+        url.isAcceptableOrUnknown(data['url']!, _urlMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_urlMeta);
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    if (data.containsKey('used_at')) {
+      context.handle(
+        _usedAtMeta,
+        usedAt.isAcceptableOrUnknown(data['used_at']!, _usedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  PictureFileRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PictureFileRow(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      url: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}url'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bytes'],
+      )!,
+      usedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}used_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PictureFilesTable createAlias(String alias) {
+    return $PictureFilesTable(attachedDatabase, alias);
+  }
+}
+
+class PictureFileRow extends DataClass implements Insertable<PictureFileRow> {
+  /// The name of its file: a hash of its address.
+  final String key;
+
+  /// Its address: two addresses may share a key.
+  final String url;
+
+  /// Its size, in bytes.
+  final int bytes;
+
+  /// When it was last shown, in seconds since 1970, UTC.
+  final int usedAt;
+  const PictureFileRow({
+    required this.key,
+    required this.url,
+    required this.bytes,
+    required this.usedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['url'] = Variable<String>(url);
+    map['bytes'] = Variable<int>(bytes);
+    map['used_at'] = Variable<int>(usedAt);
+    return map;
+  }
+
+  PictureFilesCompanion toCompanion(bool nullToAbsent) {
+    return PictureFilesCompanion(
+      key: Value(key),
+      url: Value(url),
+      bytes: Value(bytes),
+      usedAt: Value(usedAt),
+    );
+  }
+
+  factory PictureFileRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PictureFileRow(
+      key: serializer.fromJson<String>(json['key']),
+      url: serializer.fromJson<String>(json['url']),
+      bytes: serializer.fromJson<int>(json['bytes']),
+      usedAt: serializer.fromJson<int>(json['usedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'url': serializer.toJson<String>(url),
+      'bytes': serializer.toJson<int>(bytes),
+      'usedAt': serializer.toJson<int>(usedAt),
+    };
+  }
+
+  PictureFileRow copyWith({
+    String? key,
+    String? url,
+    int? bytes,
+    int? usedAt,
+  }) => PictureFileRow(
+    key: key ?? this.key,
+    url: url ?? this.url,
+    bytes: bytes ?? this.bytes,
+    usedAt: usedAt ?? this.usedAt,
+  );
+  PictureFileRow copyWithCompanion(PictureFilesCompanion data) {
+    return PictureFileRow(
+      key: data.key.present ? data.key.value : this.key,
+      url: data.url.present ? data.url.value : this.url,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      usedAt: data.usedAt.present ? data.usedAt.value : this.usedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PictureFileRow(')
+          ..write('key: $key, ')
+          ..write('url: $url, ')
+          ..write('bytes: $bytes, ')
+          ..write('usedAt: $usedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, url, bytes, usedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PictureFileRow &&
+          other.key == this.key &&
+          other.url == this.url &&
+          other.bytes == this.bytes &&
+          other.usedAt == this.usedAt);
+}
+
+class PictureFilesCompanion extends UpdateCompanion<PictureFileRow> {
+  final Value<String> key;
+  final Value<String> url;
+  final Value<int> bytes;
+  final Value<int> usedAt;
+  final Value<int> rowid;
+  const PictureFilesCompanion({
+    this.key = const Value.absent(),
+    this.url = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.usedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PictureFilesCompanion.insert({
+    required String key,
+    required String url,
+    required int bytes,
+    required int usedAt,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       url = Value(url),
+       bytes = Value(bytes),
+       usedAt = Value(usedAt);
+  static Insertable<PictureFileRow> custom({
+    Expression<String>? key,
+    Expression<String>? url,
+    Expression<int>? bytes,
+    Expression<int>? usedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (url != null) 'url': url,
+      if (bytes != null) 'bytes': bytes,
+      if (usedAt != null) 'used_at': usedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PictureFilesCompanion copyWith({
+    Value<String>? key,
+    Value<String>? url,
+    Value<int>? bytes,
+    Value<int>? usedAt,
+    Value<int>? rowid,
+  }) {
+    return PictureFilesCompanion(
+      key: key ?? this.key,
+      url: url ?? this.url,
+      bytes: bytes ?? this.bytes,
+      usedAt: usedAt ?? this.usedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (url.present) {
+      map['url'] = Variable<String>(url.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<int>(bytes.value);
+    }
+    if (usedAt.present) {
+      map['used_at'] = Variable<int>(usedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PictureFilesCompanion(')
+          ..write('key: $key, ')
+          ..write('url: $url, ')
+          ..write('bytes: $bytes, ')
+          ..write('usedAt: $usedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   _$ScreenOneDatabase(QueryExecutor e) : super(e);
   $ScreenOneDatabaseManager get managers => $ScreenOneDatabaseManager(this);
@@ -5098,6 +5412,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   late final $ChannelSortingsTable channelSortings = $ChannelSortingsTable(
     this,
   );
+  late final $PictureFilesTable pictureFiles = $PictureFilesTable(this);
   late final Index catalogItemsKey = Index(
     'catalog_items_key',
     'CREATE UNIQUE INDEX catalog_items_key ON catalog_items (source, kind, item_id)',
@@ -5114,6 +5429,10 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     'sorted_channels_by_country',
     'CREATE INDEX sorted_channels_by_country ON sorted_channels (source, country)',
   );
+  late final Index pictureFilesByUse = Index(
+    'picture_files_by_use',
+    'CREATE INDEX picture_files_by_use ON picture_files (used_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5128,10 +5447,12 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     guideImports,
     sortedChannels,
     channelSortings,
+    pictureFiles,
     catalogItemsKey,
     catalogItemsCategory,
     catalogItemsAdded,
     sortedChannelsByCountry,
+    pictureFilesByUse,
   ];
 }
 
@@ -7729,6 +8050,202 @@ typedef $$ChannelSortingsTableProcessedTableManager =
       ChannelSortingRow,
       PrefetchHooks Function()
     >;
+typedef $$PictureFilesTableCreateCompanionBuilder =
+    PictureFilesCompanion Function({
+      required String key,
+      required String url,
+      required int bytes,
+      required int usedAt,
+      Value<int> rowid,
+    });
+typedef $$PictureFilesTableUpdateCompanionBuilder =
+    PictureFilesCompanion Function({
+      Value<String> key,
+      Value<String> url,
+      Value<int> bytes,
+      Value<int> usedAt,
+      Value<int> rowid,
+    });
+
+class $$PictureFilesTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $PictureFilesTable> {
+  $$PictureFilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get url => $composableBuilder(
+    column: $table.url,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get usedAt => $composableBuilder(
+    column: $table.usedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PictureFilesTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $PictureFilesTable> {
+  $$PictureFilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get url => $composableBuilder(
+    column: $table.url,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get usedAt => $composableBuilder(
+    column: $table.usedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PictureFilesTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $PictureFilesTable> {
+  $$PictureFilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get url =>
+      $composableBuilder(column: $table.url, builder: (column) => column);
+
+  GeneratedColumn<int> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<int> get usedAt =>
+      $composableBuilder(column: $table.usedAt, builder: (column) => column);
+}
+
+class $$PictureFilesTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $PictureFilesTable,
+          PictureFileRow,
+          $$PictureFilesTableFilterComposer,
+          $$PictureFilesTableOrderingComposer,
+          $$PictureFilesTableAnnotationComposer,
+          $$PictureFilesTableCreateCompanionBuilder,
+          $$PictureFilesTableUpdateCompanionBuilder,
+          (
+            PictureFileRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $PictureFilesTable,
+              PictureFileRow
+            >,
+          ),
+          PictureFileRow,
+          PrefetchHooks Function()
+        > {
+  $$PictureFilesTableTableManager(
+    _$ScreenOneDatabase db,
+    $PictureFilesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PictureFilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PictureFilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PictureFilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> url = const Value.absent(),
+                Value<int> bytes = const Value.absent(),
+                Value<int> usedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PictureFilesCompanion(
+                key: key,
+                url: url,
+                bytes: bytes,
+                usedAt: usedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String key,
+                required String url,
+                required int bytes,
+                required int usedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PictureFilesCompanion.insert(
+                key: key,
+                url: url,
+                bytes: bytes,
+                usedAt: usedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PictureFilesTable, PictureFileRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $PictureFilesTable,
+                    PictureFileRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PictureFilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $PictureFilesTable,
+      PictureFileRow,
+      $$PictureFilesTableFilterComposer,
+      $$PictureFilesTableOrderingComposer,
+      $$PictureFilesTableAnnotationComposer,
+      $$PictureFilesTableCreateCompanionBuilder,
+      $$PictureFilesTableUpdateCompanionBuilder,
+      (
+        PictureFileRow,
+        BaseReferences<_$ScreenOneDatabase, $PictureFilesTable, PictureFileRow>,
+      ),
+      PictureFileRow,
+      PrefetchHooks Function()
+    >;
 
 class $ScreenOneDatabaseManager {
   final _$ScreenOneDatabase _db;
@@ -7751,4 +8268,6 @@ class $ScreenOneDatabaseManager {
       $$SortedChannelsTableTableManager(_db, _db.sortedChannels);
   $$ChannelSortingsTableTableManager get channelSortings =>
       $$ChannelSortingsTableTableManager(_db, _db.channelSortings);
+  $$PictureFilesTableTableManager get pictureFiles =>
+      $$PictureFilesTableTableManager(_db, _db.pictureFiles);
 }
