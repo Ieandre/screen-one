@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_launch/ui/import_page.dart';
+import 'package:screen_one/first_sorting/ui/countries_page.dart';
 import 'package:screen_one/first_sorting/ui/last_step_page.dart';
 import 'package:screen_one/first_sorting/ui/sorted_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
@@ -194,7 +195,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SortedPage), findsNothing);
-    expect(find.byType(EmptyPage), findsOneWidget);
+    expect(find.byType(CountriesPage), findsOneWidget);
   });
 
   testWidgets('goes Home without channels sorted', (tester) async {

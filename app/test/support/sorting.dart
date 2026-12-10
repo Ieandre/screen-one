@@ -132,9 +132,38 @@ SortedSource aSorting({int matches = 394}) => SortedSource(
   matches: matches,
 );
 
-/// The channels of [source] in place of the database, with no picture
-/// arriving: logos show their channel's name.
-List<Override> sorted(ChannelRepository source) => [
+/// The countries shown, kept in memory.
+final class MemoryCountryChoices implements CountryChoiceRepository {
+  /// The countries shown for each source, by its identifier.
+  final Map<SourceId, Set<String>> kept = {};
+
+  /// When each choice was made.
+  final List<DateTime> times = [];
+
+  @override
+  Future<Set<String>?> shown(SourceId source) async => kept[source];
+
+  @override
+  Future<void> choose(
+    SourceId source,
+    Set<String> countries, {
+    required DateTime at,
+  }) async {
+    kept[source] = {...countries};
+    times.add(at);
+  }
+}
+
+/// The channels of [source] in place of the database, and the countries
+/// shown in [countries], with no picture arriving: logos show their
+/// channel's name.
+List<Override> sorted(
+  ChannelRepository source, {
+  CountryChoiceRepository? countries,
+}) => [
   channelRepositoryProvider.overrideWith((ref) => source),
+  countryChoiceRepositoryProvider.overrideWith(
+    (ref) => countries ?? MemoryCountryChoices(),
+  ),
   pictureCacheProvider.overrideWith((ref) => Completer<PictureCache>().future),
 ];

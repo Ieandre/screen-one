@@ -1040,6 +1040,78 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'the countries',
+    fileName: 'countries',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'suggested',
+          child: const Row(
+            spacing: 25,
+            children: [
+              CountryCard(
+                'France',
+                code: 'FR',
+                channels: '919 chaînes',
+                checked: true,
+                onPressed: _none,
+              ),
+              SelectedPreview(
+                selected: true,
+                child: CountryCard(
+                  'International',
+                  code: 'INT',
+                  channels: '845 chaînes',
+                  checked: true,
+                  onPressed: _none,
+                ),
+              ),
+              CountryCard(
+                'Belgique',
+                code: 'BE',
+                channels: '244 chaînes',
+                checked: false,
+                onPressed: _none,
+              ),
+            ],
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'others',
+          child: const Row(
+            spacing: 21,
+            children: [
+              CountryChip(
+                'États-Unis',
+                channels: '6 110',
+                checked: true,
+                onPressed: _none,
+              ),
+              SelectedPreview(
+                selected: true,
+                child: CountryChip(
+                  'Suède',
+                  channels: '1 177',
+                  checked: false,
+                  onPressed: _none,
+                ),
+              ),
+              CountryChip(
+                'Monde arabe',
+                channels: '1 052',
+                checked: false,
+                onPressed: _none,
+              ),
+              CountryChip.more('90 autres pays et régions', onPressed: _none),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

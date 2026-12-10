@@ -31,6 +31,9 @@ const lastStepPath = '/last-step';
 /// The first sorting: what the sorting did.
 const sortedPath = '/first-sorting';
 
+/// The first sorting: the countries to show.
+const countriesPath = '/first-sorting/countries';
+
 /// The parameter of [checkPath] that says where the entry comes from.
 const checkFrom = 'from';
 

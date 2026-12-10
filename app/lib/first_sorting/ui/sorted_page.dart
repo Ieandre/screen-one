@@ -10,6 +10,7 @@ import 'package:screen_one/first_sorting/ui/channel_text.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -92,8 +93,7 @@ class _SortedPageState extends ConsumerState<SortedPage> {
     });
   }
 
-  // The countries come next: Home until then.
-  void _goOn() => context.go(MenuPage.home.path);
+  void _goOn() => context.go(countriesPath);
 
   @override
   Widget build(BuildContext context) {

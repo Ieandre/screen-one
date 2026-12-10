@@ -930,5 +930,96 @@
         "example": "Lens – Lille"
       }
     }
+  },
+  "countriesTitle": "Which countries do you watch?",
+  "@countriesTitle": {
+    "description": "Countries step of the first sorting: its title."
+  },
+  "countriesLead": "The others remain within reach through search and the guide.",
+  "@countriesLead": {
+    "description": "Countries step: under the title."
+  },
+  "countriesSuggested": "Suggested",
+  "@countriesSuggested": {
+    "description": "Countries step: above the countries suggested."
+  },
+  "countriesOthers": "Other countries and regions",
+  "@countriesOthers": {
+    "description": "Countries step: above the other countries."
+  },
+  "countriesUnlisted": "{count, plural, =1{One other country or region} other{{number} other countries and regions}}",
+  "@countriesUnlisted": {
+    "description": "Countries step: the countries not listed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String",
+        "example": "90"
+      }
+    }
+  },
+  "countriesUnlistedLater": "{count, plural, =1{The other one: in the guide, « Countries and regions » button} other{The {number} others: in the guide, « Countries and regions » button}}",
+  "@countriesUnlistedLater": {
+    "description": "Countries step: where the countries not listed are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String",
+        "example": "90"
+      }
+    }
+  },
+  "countriesAtLeastOne": "Choose at least one country",
+  "@countriesAtLeastOne": {
+    "description": "Countries step: when the last country shown is left."
+  },
+  "countriesShown": "Shown: {countries} · {channels}",
+  "@countriesShown": {
+    "description": "Countries step: after the buttons, the countries shown and their channels.",
+    "placeholders": {
+      "countries": {
+        "type": "String",
+        "example": "France, International"
+      },
+      "channels": {
+        "type": "String",
+        "example": "1 764 chaînes"
+      }
+    }
+  },
+  "countryChannels": "{count, plural, =0{no channel} =1{one channel} other{{number} channels}}",
+  "@countryChannels": {
+    "description": "The channels of a country.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String",
+        "example": "919"
+      }
+    }
+  },
+  "countriesContinue": "Continue",
+  "@countriesContinue": {
+    "description": "Countries step: the button that goes to the next step."
+  },
+  "countriesBack": "Back",
+  "@countriesBack": {
+    "description": "Countries step: the button that goes back to the first step."
+  },
+  "countryName": "{code, select, QC{Quebec} CA{English Canada} US{United States} FR{France} ES{Spain} DE{Germany} PT{Portugal} NL{Netherlands} IT{Italy} MT{Malta} UA{Ukraine} GB{United Kingdom} IE{Ireland} AT{Austria} BE{Belgium} SE{Sweden} DK{Denmark} FI{Finland} NO{Norway} PL{Poland} IS{Iceland} CH{Switzerland} RO{Romania} HU{Hungary} BG{Bulgaria} GR{Greece} CY{Cyprus} RU{Russia} CZ{Czechia} LT{Lithuania} LV{Latvia} SK{Slovakia} GE{Georgia} AL{Albania} YU{Former Yugoslavia} TR{Turkey} KU{Kurdistan} AZ{Azerbaijan} AM{Armenia} EE{Estonia} SC{Scandinavia} LA{Latin America} MX{Mexico} CB{Caribbean} SR{Suriname} PA{Panama} AR{Argentina} BO{Bolivia} BR{Brazil} CL{Chile} CO{Colombia} EC{Ecuador} SV{El Salvador} CR{Costa Rica} HN{Honduras} PY{Paraguay} PE{Peru} UY{Uruguay} VE{Venezuela} HT{Haiti} DO{Dominican Republic} IN{India} PK{Pakistan} IR{Iran} IL{Israel} AF{Afghanistan} KZ{Kazakhstan} AU{Australia} JP{Japan} ID{Indonesia} MY{Malaysia} BD{Bangladesh} PH{Philippines} LK{Sri Lanka} VN{Vietnam} SG{Singapore} KR{South Korea} TH{Thailand} CN{China} TW{Taiwan} KH{Cambodia} NZ{New Zealand} MA{Morocco} DZ{Algeria} TN{Tunisia} MR{Mauritania} LY{Libya} EG{Egypt} SD{Sudan} PS{Palestine} LB{Lebanon} SY{Syria} JO{Jordan} IQ{Iraq} SA{Saudi Arabia} KW{Kuwait} BH{Bahrain} OM{Oman} AE{United Arab Emirates} QA{Qatar} YE{Yemen} SN{Senegal} SO{Somalia} CM{Cameroon} GH{Ghana} ET{Ethiopia} KE{Kenya} CG{Congo} NG{Nigeria} UG{Uganda} INT{International} ARB{Arab world} AFR{Africa (others)} other{{code}}}",
+  "@countryName": {
+    "description": "The name of a country or region, from its code in the sorting.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "FR"
+      }
+    }
   }
 }

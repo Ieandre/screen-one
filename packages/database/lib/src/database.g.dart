@@ -5451,6 +5451,331 @@ class PictureFilesCompanion extends UpdateCompanion<PictureFileRow> {
   }
 }
 
+class $ShownCountriesTable extends ShownCountries
+    with TableInfo<$ShownCountriesTable, ShownCountryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ShownCountriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countryMeta = const VerificationMeta(
+    'country',
+  );
+  @override
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shownMeta = const VerificationMeta('shown');
+  @override
+  late final GeneratedColumn<bool> shown = GeneratedColumn<bool>(
+    'shown',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("shown" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _modifiedAtMeta = const VerificationMeta(
+    'modifiedAt',
+  );
+  @override
+  late final GeneratedColumn<int> modifiedAt = GeneratedColumn<int>(
+    'modified_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [sourceId, country, shown, modifiedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'shown_countries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ShownCountryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('country')) {
+      context.handle(
+        _countryMeta,
+        country.isAcceptableOrUnknown(data['country']!, _countryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countryMeta);
+    }
+    if (data.containsKey('shown')) {
+      context.handle(
+        _shownMeta,
+        shown.isAcceptableOrUnknown(data['shown']!, _shownMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_shownMeta);
+    }
+    if (data.containsKey('modified_at')) {
+      context.handle(
+        _modifiedAtMeta,
+        modifiedAt.isAcceptableOrUnknown(data['modified_at']!, _modifiedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modifiedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sourceId, country};
+  @override
+  ShownCountryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ShownCountryRow(
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      country: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}country'],
+      )!,
+      shown: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}shown'],
+      )!,
+      modifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}modified_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ShownCountriesTable createAlias(String alias) {
+    return $ShownCountriesTable(attachedDatabase, alias);
+  }
+}
+
+class ShownCountryRow extends DataClass implements Insertable<ShownCountryRow> {
+  /// The identifier of the source.
+  final String sourceId;
+
+  /// The code of the country or region, from the sorting.
+  final String country;
+
+  /// Whether it is shown: a country left stays, to keep when.
+  final bool shown;
+
+  /// When it was last shown or left, in seconds since 1970, UTC.
+  final int modifiedAt;
+  const ShownCountryRow({
+    required this.sourceId,
+    required this.country,
+    required this.shown,
+    required this.modifiedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source_id'] = Variable<String>(sourceId);
+    map['country'] = Variable<String>(country);
+    map['shown'] = Variable<bool>(shown);
+    map['modified_at'] = Variable<int>(modifiedAt);
+    return map;
+  }
+
+  ShownCountriesCompanion toCompanion(bool nullToAbsent) {
+    return ShownCountriesCompanion(
+      sourceId: Value(sourceId),
+      country: Value(country),
+      shown: Value(shown),
+      modifiedAt: Value(modifiedAt),
+    );
+  }
+
+  factory ShownCountryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ShownCountryRow(
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      country: serializer.fromJson<String>(json['country']),
+      shown: serializer.fromJson<bool>(json['shown']),
+      modifiedAt: serializer.fromJson<int>(json['modifiedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sourceId': serializer.toJson<String>(sourceId),
+      'country': serializer.toJson<String>(country),
+      'shown': serializer.toJson<bool>(shown),
+      'modifiedAt': serializer.toJson<int>(modifiedAt),
+    };
+  }
+
+  ShownCountryRow copyWith({
+    String? sourceId,
+    String? country,
+    bool? shown,
+    int? modifiedAt,
+  }) => ShownCountryRow(
+    sourceId: sourceId ?? this.sourceId,
+    country: country ?? this.country,
+    shown: shown ?? this.shown,
+    modifiedAt: modifiedAt ?? this.modifiedAt,
+  );
+  ShownCountryRow copyWithCompanion(ShownCountriesCompanion data) {
+    return ShownCountryRow(
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      country: data.country.present ? data.country.value : this.country,
+      shown: data.shown.present ? data.shown.value : this.shown,
+      modifiedAt: data.modifiedAt.present
+          ? data.modifiedAt.value
+          : this.modifiedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ShownCountryRow(')
+          ..write('sourceId: $sourceId, ')
+          ..write('country: $country, ')
+          ..write('shown: $shown, ')
+          ..write('modifiedAt: $modifiedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(sourceId, country, shown, modifiedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ShownCountryRow &&
+          other.sourceId == this.sourceId &&
+          other.country == this.country &&
+          other.shown == this.shown &&
+          other.modifiedAt == this.modifiedAt);
+}
+
+class ShownCountriesCompanion extends UpdateCompanion<ShownCountryRow> {
+  final Value<String> sourceId;
+  final Value<String> country;
+  final Value<bool> shown;
+  final Value<int> modifiedAt;
+  final Value<int> rowid;
+  const ShownCountriesCompanion({
+    this.sourceId = const Value.absent(),
+    this.country = const Value.absent(),
+    this.shown = const Value.absent(),
+    this.modifiedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ShownCountriesCompanion.insert({
+    required String sourceId,
+    required String country,
+    required bool shown,
+    required int modifiedAt,
+    this.rowid = const Value.absent(),
+  }) : sourceId = Value(sourceId),
+       country = Value(country),
+       shown = Value(shown),
+       modifiedAt = Value(modifiedAt);
+  static Insertable<ShownCountryRow> custom({
+    Expression<String>? sourceId,
+    Expression<String>? country,
+    Expression<bool>? shown,
+    Expression<int>? modifiedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sourceId != null) 'source_id': sourceId,
+      if (country != null) 'country': country,
+      if (shown != null) 'shown': shown,
+      if (modifiedAt != null) 'modified_at': modifiedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ShownCountriesCompanion copyWith({
+    Value<String>? sourceId,
+    Value<String>? country,
+    Value<bool>? shown,
+    Value<int>? modifiedAt,
+    Value<int>? rowid,
+  }) {
+    return ShownCountriesCompanion(
+      sourceId: sourceId ?? this.sourceId,
+      country: country ?? this.country,
+      shown: shown ?? this.shown,
+      modifiedAt: modifiedAt ?? this.modifiedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (shown.present) {
+      map['shown'] = Variable<bool>(shown.value);
+    }
+    if (modifiedAt.present) {
+      map['modified_at'] = Variable<int>(modifiedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ShownCountriesCompanion(')
+          ..write('sourceId: $sourceId, ')
+          ..write('country: $country, ')
+          ..write('shown: $shown, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   _$ScreenOneDatabase(QueryExecutor e) : super(e);
   $ScreenOneDatabaseManager get managers => $ScreenOneDatabaseManager(this);
@@ -5466,6 +5791,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     this,
   );
   late final $PictureFilesTable pictureFiles = $PictureFilesTable(this);
+  late final $ShownCountriesTable shownCountries = $ShownCountriesTable(this);
   late final Index catalogItemsKey = Index(
     'catalog_items_key',
     'CREATE UNIQUE INDEX catalog_items_key ON catalog_items (source, kind, item_id)',
@@ -5501,6 +5827,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     sortedChannels,
     channelSortings,
     pictureFiles,
+    shownCountries,
     catalogItemsKey,
     catalogItemsCategory,
     catalogItemsAdded,
@@ -8318,6 +8645,208 @@ typedef $$PictureFilesTableProcessedTableManager =
       PictureFileRow,
       PrefetchHooks Function()
     >;
+typedef $$ShownCountriesTableCreateCompanionBuilder =
+    ShownCountriesCompanion Function({
+      required String sourceId,
+      required String country,
+      required bool shown,
+      required int modifiedAt,
+      Value<int> rowid,
+    });
+typedef $$ShownCountriesTableUpdateCompanionBuilder =
+    ShownCountriesCompanion Function({
+      Value<String> sourceId,
+      Value<String> country,
+      Value<bool> shown,
+      Value<int> modifiedAt,
+      Value<int> rowid,
+    });
+
+class $$ShownCountriesTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $ShownCountriesTable> {
+  $$ShownCountriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get country => $composableBuilder(
+    column: $table.country,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get shown => $composableBuilder(
+    column: $table.shown,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ShownCountriesTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $ShownCountriesTable> {
+  $$ShownCountriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get country => $composableBuilder(
+    column: $table.country,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get shown => $composableBuilder(
+    column: $table.shown,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ShownCountriesTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $ShownCountriesTable> {
+  $$ShownCountriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumn<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumn<bool> get shown =>
+      $composableBuilder(column: $table.shown, builder: (column) => column);
+
+  GeneratedColumn<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$ShownCountriesTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $ShownCountriesTable,
+          ShownCountryRow,
+          $$ShownCountriesTableFilterComposer,
+          $$ShownCountriesTableOrderingComposer,
+          $$ShownCountriesTableAnnotationComposer,
+          $$ShownCountriesTableCreateCompanionBuilder,
+          $$ShownCountriesTableUpdateCompanionBuilder,
+          (
+            ShownCountryRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $ShownCountriesTable,
+              ShownCountryRow
+            >,
+          ),
+          ShownCountryRow,
+          PrefetchHooks Function()
+        > {
+  $$ShownCountriesTableTableManager(
+    _$ScreenOneDatabase db,
+    $ShownCountriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ShownCountriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ShownCountriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ShownCountriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sourceId = const Value.absent(),
+                Value<String> country = const Value.absent(),
+                Value<bool> shown = const Value.absent(),
+                Value<int> modifiedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ShownCountriesCompanion(
+                sourceId: sourceId,
+                country: country,
+                shown: shown,
+                modifiedAt: modifiedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sourceId,
+                required String country,
+                required bool shown,
+                required int modifiedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ShownCountriesCompanion.insert(
+                sourceId: sourceId,
+                country: country,
+                shown: shown,
+                modifiedAt: modifiedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ShownCountriesTable, ShownCountryRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $ShownCountriesTable,
+                    ShownCountryRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ShownCountriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $ShownCountriesTable,
+      ShownCountryRow,
+      $$ShownCountriesTableFilterComposer,
+      $$ShownCountriesTableOrderingComposer,
+      $$ShownCountriesTableAnnotationComposer,
+      $$ShownCountriesTableCreateCompanionBuilder,
+      $$ShownCountriesTableUpdateCompanionBuilder,
+      (
+        ShownCountryRow,
+        BaseReferences<
+          _$ScreenOneDatabase,
+          $ShownCountriesTable,
+          ShownCountryRow
+        >,
+      ),
+      ShownCountryRow,
+      PrefetchHooks Function()
+    >;
 
 class $ScreenOneDatabaseManager {
   final _$ScreenOneDatabase _db;
@@ -8342,4 +8871,6 @@ class $ScreenOneDatabaseManager {
       $$ChannelSortingsTableTableManager(_db, _db.channelSortings);
   $$PictureFilesTableTableManager get pictureFiles =>
       $$PictureFilesTableTableManager(_db, _db.pictureFiles);
+  $$ShownCountriesTableTableManager get shownCountries =>
+      $$ShownCountriesTableTableManager(_db, _db.shownCountries);
 }

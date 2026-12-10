@@ -194,5 +194,17 @@
   "subgroupLocal": "Locales",
   "subgroupSeries": "Séries",
   "genrePath": "{genre} › {subgroup}",
-  "exampleEventNoTime": "{competition} · {match}"
+  "exampleEventNoTime": "{competition} · {match}",
+  "countriesTitle": "Quels pays regardez-vous ?",
+  "countriesLead": "Les autres restent accessibles par la recherche et le guide.",
+  "countriesSuggested": "Suggérés",
+  "countriesOthers": "Autres pays et régions",
+  "countriesUnlisted": "{count, plural, =1{Un autre pays ou région} other{{number} autres pays et régions}}",
+  "countriesUnlistedLater": "{count, plural, =1{L’autre : dans le guide, bouton « Pays et régions »} other{Les {number} autres : dans le guide, bouton « Pays et régions »}}",
+  "countriesAtLeastOne": "Choisissez au moins un pays",
+  "countriesShown": "Affichés : {countries} · {channels}",
+  "countryChannels": "{count, plural, =0{aucune chaîne} =1{une chaîne} other{{number} chaînes}}",
+  "countriesContinue": "Continuer",
+  "countriesBack": "Retour",
+  "countryName": "{code, select, QC{Québec} CA{Canada anglais} US{États-Unis} FR{France} ES{Espagne} DE{Allemagne} PT{Portugal} NL{Pays-Bas} IT{Italie} MT{Malte} UA{Ukraine} GB{Royaume-Uni} IE{Irlande} AT{Autriche} BE{Belgique} SE{Suède} DK{Danemark} FI{Finlande} NO{Norvège} PL{Pologne} IS{Islande} CH{Suisse} RO{Roumanie} HU{Hongrie} BG{Bulgarie} GR{Grèce} CY{Chypre} RU{Russie} CZ{Tchéquie} LT{Lituanie} LV{Lettonie} SK{Slovaquie} GE{Géorgie} AL{Albanie} YU{Ex-Yougoslavie} TR{Turquie} KU{Kurdistan} AZ{Azerbaïdjan} AM{Arménie} EE{Estonie} SC{Scandinavie} LA{Amérique latine} MX{Mexique} CB{Caraïbes} SR{Suriname} PA{Panama} AR{Argentine} BO{Bolivie} BR{Brésil} CL{Chili} CO{Colombie} EC{Équateur} SV{Salvador} CR{Costa Rica} HN{Honduras} PY{Paraguay} PE{Pérou} UY{Uruguay} VE{Venezuela} HT{Haïti} DO{République dominicaine} IN{Inde} PK{Pakistan} IR{Iran} IL{Israël} AF{Afghanistan} KZ{Kazakhstan} AU{Australie} JP{Japon} ID{Indonésie} MY{Malaisie} BD{Bangladesh} PH{Philippines} LK{Sri Lanka} VN{Vietnam} SG{Singapour} KR{Corée du Sud} TH{Thaïlande} CN{Chine} TW{Taïwan} KH{Cambodge} NZ{Nouvelle-Zélande} MA{Maroc} DZ{Algérie} TN{Tunisie} MR{Mauritanie} LY{Libye} EG{Égypte} SD{Soudan} PS{Palestine} LB{Liban} SY{Syrie} JO{Jordanie} IQ{Irak} SA{Arabie saoudite} KW{Koweït} BH{Bahreïn} OM{Oman} AE{Émirats arabes unis} QA{Qatar} YE{Yémen} SN{Sénégal} SO{Somalie} CM{Cameroun} GH{Ghana} ET{Éthiopie} KE{Kenya} CG{Congo} NG{Nigeria} UG{Ouganda} INT{International} ARB{Monde arabe} AFR{Afrique (autres)} other{{code}}}"
 }

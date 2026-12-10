@@ -4,6 +4,7 @@ library;
 export 'src/catalog/catalog_import.dart';
 export 'src/catalog/catalog_store.dart';
 export 'src/channels/channel_store.dart';
+export 'src/countries/country_choice_store.dart';
 export 'src/database.dart';
 export 'src/engine.dart' show UnsupportedEngineException, minimumSqliteVersion;
 export 'src/guide/guide_import.dart';

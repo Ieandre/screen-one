@@ -15,6 +15,7 @@ export 'src/buttons.dart';
 export 'src/check.dart';
 export 'src/colors.dart';
 export 'src/controls.dart';
+export 'src/countries.dart';
 export 'src/design_canvas.dart';
 export 'src/effects.dart';
 export 'src/entry.dart';

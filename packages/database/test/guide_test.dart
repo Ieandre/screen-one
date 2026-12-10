@@ -400,6 +400,7 @@ void main() {
         ..execute('DROP TABLE sorted_channels')
         ..execute('DROP TABLE channel_sortings')
         ..execute('DROP TABLE picture_files')
+        ..execute('DROP TABLE shown_countries')
         ..execute('PRAGMA user_version = 1')
         ..close();
 
