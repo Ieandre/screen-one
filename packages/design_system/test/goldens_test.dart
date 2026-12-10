@@ -1375,89 +1375,92 @@ Future<void> main() async {
                   ),
                 ),
                 const SizedBox(height: 6),
+                // Three rows of the grid, without the rest of its height.
                 Expanded(
-                  child: OverflowBox(
-                    alignment: Alignment.topLeft,
-                    maxHeight: GuideGrid.size.height,
-                    child: GuideGrid(
-                      rowCount: 3,
-                      topRow: 0,
-                      now: 107,
-                      window: 60,
-                      row: (context, index) => [
-                        GuideRow(
-                          number: '2',
-                          card: const GuideChannelCard(
-                            name: 'France 2',
-                            logo: _logo,
+                  child: ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.topLeft,
+                      maxHeight: GuideGrid.size.height,
+                      child: GuideGrid(
+                        rowCount: 3,
+                        topRow: 0,
+                        now: 107,
+                        window: 60,
+                        row: (context, index) => [
+                          GuideRow(
+                            number: '2',
+                            card: const GuideChannelCard(
+                              name: 'France 2',
+                              logo: _logo,
+                              rowSelected: true,
+                            ),
+                            window: 60,
                             rowSelected: true,
+                            selected: 1,
+                            slots: [
+                              slot(
+                                20,
+                                70,
+                                'Le journal',
+                                time: '20:20 – 21:10',
+                                past: true,
+                              ),
+                              slot(
+                                70,
+                                165,
+                                'Rugby',
+                                time: '21:10 – 22:45',
+                                live: true,
+                                progress: 0.39,
+                              ),
+                              slot(
+                                165,
+                                190,
+                                'Le journal de la nuit',
+                                time: '22:45 – 23:10',
+                              ),
+                            ],
                           ),
-                          window: 60,
-                          rowSelected: true,
-                          selected: 1,
-                          slots: [
-                            slot(
-                              20,
-                              70,
-                              'Le journal',
-                              time: '20:20 – 21:10',
-                              past: true,
-                            ),
-                            slot(
-                              70,
-                              165,
-                              'Rugby',
-                              time: '21:10 – 22:45',
-                              live: true,
-                              progress: 0.39,
-                            ),
-                            slot(
-                              165,
-                              190,
-                              'Le journal de la nuit',
-                              time: '22:45 – 23:10',
-                            ),
-                          ],
-                        ),
-                        GuideRow(
-                          number: '13',
-                          card: const GuideChannelCard(name: 'BFMTV'),
-                          window: 60,
-                          slots: [
-                            slot(
-                              0,
-                              120,
-                              'Le fil de l’info',
-                              time: '20:00 – 22:00',
-                              live: true,
-                              progress: 0.9,
-                            ),
-                            slot(
-                              120,
-                              240,
-                              'Le grand débat',
-                              time: '22:00 – 24:00',
-                            ),
-                          ],
-                        ),
-                        GuideRow(
-                          number: '',
-                          card: const GuideChannelCard(
-                            name: 'Novo19',
-                            country: 'BE',
-                            selected: true,
+                          GuideRow(
+                            number: '13',
+                            card: const GuideChannelCard(name: 'BFMTV'),
+                            window: 60,
+                            slots: [
+                              slot(
+                                0,
+                                120,
+                                'Le fil de l’info',
+                                time: '20:00 – 22:00',
+                                live: true,
+                                progress: 0.9,
+                              ),
+                              slot(
+                                120,
+                                240,
+                                'Le grand débat',
+                                time: '22:00 – 24:00',
+                              ),
+                            ],
                           ),
-                          window: 60,
-                          slots: [
-                            slot(
-                              0,
-                              300,
-                              'Programme non communiqué',
-                              missing: true,
+                          GuideRow(
+                            number: '',
+                            card: const GuideChannelCard(
+                              name: 'Novo19',
+                              country: 'BE',
+                              selected: true,
                             ),
-                          ],
-                        ),
-                      ][index],
+                            window: 60,
+                            slots: [
+                              slot(
+                                0,
+                                300,
+                                'Programme non communiqué',
+                                missing: true,
+                              ),
+                            ],
+                          ),
+                        ][index],
+                      ),
                     ),
                   ),
                 ),
