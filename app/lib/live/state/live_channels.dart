@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_sorting/state/country_picker.dart';
 import 'package:screen_one/live/state/live_list.dart';
+import 'package:screen_one/live/state/read_once.dart';
 import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
@@ -32,6 +35,26 @@ Future<Map<String, int>> myNumbers(Ref ref) async {
   if (source == null) return const {};
   final mine = await ref.watch(myChannelsRepositoryProvider.future);
   return await mine.numbers(source.id) ?? const {};
+}
+
+/// A channel added to « Mes chaînes », or taken out, and its number there.
+typedef MineChange = ({bool added, int number});
+
+/// Adds [channel] to « Mes chaînes » after the last number, or takes it
+/// out; null without a subscription, or once [ref] is gone.
+Future<MineChange?> toggleMineOf(Ref ref, SortedChannel channel) async {
+  final source = await ref.once(liveSourceProvider.future);
+  if (source == null) return null;
+  final repository = await ref.once(myChannelsRepositoryProvider.future);
+  final numbers = {...?(await repository.numbers(source.id))};
+  final key = channel.key;
+  final removed = numbers.remove(key);
+  final number = removed ?? numbers.values.fold(0, max) + 1;
+  if (removed == null) numbers[key] = number;
+  await repository.keep(source.id, numbers, at: ref.read(clockProvider).now());
+  if (!ref.mounted) return null;
+  ref.invalidate(myNumbersProvider);
+  return (added: removed == null, number: number);
 }
 
 /// The channels of [genre] in the countries shown, in the provider's

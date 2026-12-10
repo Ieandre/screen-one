@@ -181,6 +181,13 @@ abstract final class ScreenOneMotion {
   /// lies behind it follows (CLAUDE.md, « Fond préparé »).
   static const backdropWait = Duration(milliseconds: 300);
 
+  /// The mini-guide sliding in from the left, or out, with [curve]; its
+  /// left column, and its rows pushed aside.
+  static const miniGuideSlide = Duration(milliseconds: 560);
+
+  /// The mini-guide fading in or out, with [ease].
+  static const miniGuideFade = Duration(milliseconds: 420);
+
   /// A place of « Mes chaînes » dims, or lights up again.
   static const channelTileFade = Duration(milliseconds: 260);
 }

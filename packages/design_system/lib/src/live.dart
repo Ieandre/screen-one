@@ -437,8 +437,8 @@ class LiveFallback extends StatelessWidget {
 /// A live channel, laid out on the board over its picture: the [header]
 /// and the [banner] while [bannerShown], over veils that keep them
 /// readable; the [fallback] until the picture comes, the [loading] ring
-/// while the stream connects, the [numberEntry] while a number is typed,
-/// and a [notification] at the top.
+/// while the stream connects, the [panel] over them all, the
+/// [numberEntry] while a number is typed, and a [notification] at the top.
 class LiveLayout extends StatelessWidget {
   /// A live channel.
   const new({
@@ -447,6 +447,7 @@ class LiveLayout extends StatelessWidget {
     required this.banner,
     this.fallback,
     this.loading,
+    this.panel,
     this.numberEntry,
     this.notification,
     super.key,
@@ -466,6 +467,9 @@ class LiveLayout extends StatelessWidget {
 
   /// A `LoadingRing`, while the stream connects.
   final Widget? loading;
+
+  /// A `MiniGuidePanel`, over the channel and its banner.
+  final Widget? panel;
 
   /// A [LiveNumberCard], while a number is typed.
   final Widget? numberEntry;
@@ -500,6 +504,7 @@ class LiveLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final fallback = this.fallback;
     final loading = this.loading;
+    final panel = this.panel;
     final numberEntry = this.numberEntry;
     final notification = this.notification;
     Widget fading(
@@ -564,6 +569,7 @@ class LiveLayout extends StatelessWidget {
             ),
           ),
         ),
+        if (panel != null) Positioned.fill(child: panel),
         Positioned(
           right: ScreenOneSpace.playerMargin,
           top: _numberTop,

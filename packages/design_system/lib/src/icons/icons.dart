@@ -113,6 +113,20 @@ abstract final class ScreenOneIcons {
     stroke: 2.6,
   );
 
+  /// A channel of « Mes chaînes ».
+  static const mine = IconShape.filled(
+    'M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 '
+    '6.1-.8z',
+  );
+
+  /// A channel out of « Mes chaînes »: OK adds it.
+  static const notMine = IconShape.stroked(
+    'M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 '
+    '6.1-.8z',
+    stroke: 1.8,
+    roundJoins: true,
+  );
+
   /// The star of a rating.
   static const star = IconShape.filled(
     'M12 2.6l2.83 5.94 6.52.78-4.81 4.47 1.25 6.45L12 17.07l-5.79 3.17 '

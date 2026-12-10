@@ -238,13 +238,7 @@ class _GuidePageState extends ConsumerState<GuidePage> {
     final mine =
         ref.watch(liveChannelsProvider(const MineList())).value ??
         const <LiveChannel>[];
-    final shelf = (
-      mine: mine.length,
-      recent:
-          ref.watch(liveChannelsProvider(const RecentList())).value?.length ??
-          0,
-      genres: ref.watch(guideGenresProvider).value ?? const <GuideGenre>[],
-    );
+    final shelf = ref.watch(guideShelfProvider);
     final home = ref.watch(liveCountriesProvider).value?.firstOrNull ?? '';
     final row = rows.isEmpty ? -1 : min(focus.row, rows.length - 1);
     final selected = row < 0 ? null : rows[row];

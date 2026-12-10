@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/first_sorting/ui/channel_text.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/ui/live_page.dart';
@@ -30,6 +31,14 @@ const _m6 = SortedChannel(
   country: 'FR',
   genre: ChannelGenre.general,
   versions: [ChannelVersion(streamId: 61, quality: ChannelQuality.hd)],
+);
+
+/// A channel out of « Mes chaînes ».
+const _arte = SortedChannel(
+  name: 'Arte',
+  country: 'FR',
+  genre: ChannelGenre.general,
+  versions: [ChannelVersion(streamId: 71, quality: ChannelQuality.hd)],
 );
 
 void main() {
@@ -76,7 +85,7 @@ void main() {
       tester,
       MemoryVault([aSubscription]),
       overrides: <Override>[
-        ...sorted(SortedSource(sortedChannels: [tf1, _france2, _m6])),
+        ...sorted(SortedSource(sortedChannels: [tf1, _france2, _m6, _arte])),
         myChannelsRepositoryProvider.overrideWith((ref) => mine),
         recentChannelsRepositoryProvider.overrideWith((ref) => recent),
         guideRepositoryProvider.overrideWith((ref) => guide),
@@ -112,6 +121,24 @@ void main() {
   Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
     await tester.sendKeyEvent(key);
     await answer(tester);
+  }
+
+  MiniGuideLayout? miniGuide(WidgetTester tester) {
+    final found = find.byType(MiniGuideLayout);
+    return found.evaluate().isEmpty
+        ? null
+        : tester.widget<MiniGuideLayout>(found);
+  }
+
+  MiniGuideRow row(WidgetTester tester, String name) =>
+      tester.widget<MiniGuideRow>(
+        find.byWidgetPredicate((w) => w is MiniGuideRow && w.name == name),
+      );
+
+  /// The mini-guide gone out of sight: its slide over, and a frame more.
+  Future<void> closed(WidgetTester tester) async {
+    await tester.pump(ScreenOneMotion.miniGuideSlide);
+    await tester.pump(const Duration(milliseconds: 16));
   }
 
   testWidgets('plays the channel, over a clear background, and says what is '
@@ -273,5 +300,141 @@ void main() {
 
     expect(path(router), MenuPage.live.path);
     expect(player.opened, isEmpty);
+  });
+
+  testWidgets('OK opens the mini-guide on the channel watched, and watches '
+      'the one chosen', (tester) async {
+    await watch(tester, channel: _france2.key);
+
+    await press(tester, LogicalKeyboardKey.enter);
+    final opened = miniGuide(tester)!;
+    expect(opened.title, text.liveListMine);
+    expect(opened.count, text.miniGuidePosition(text.guideChannels(3), 2, 3));
+    expect(opened.hint, text.miniGuideGenres);
+    expect(layout(tester).bannerShown, isFalse);
+    final france2 = row(tester, 'France 2');
+    expect(france2.selected, isTrue);
+    expect(france2.current, text.miniGuideWatching);
+    expect(france2.number, '2');
+    expect(france2.title, 'Rugby');
+    expect(france2.progress, closeTo(20 / 95, 0.01));
+    expect(row(tester, 'M6').current, '');
+    final detail = tester.widget<MiniGuideDetail>(find.byType(MiniGuideDetail));
+    expect(detail.title, 'Rugby');
+    expect(detail.time, '21:10 – 22:45 · ${text.liveRemaining('1 h 15')}');
+    expect(detail.meta, 'Toulouse – La Rochelle');
+    expect(detail.next, [(time: '22:45', title: 'Le journal de la nuit')]);
+
+    // Held down, ↓ goes on, and stops at the end.
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowDown);
+    await answer(tester);
+    expect(row(tester, 'M6').selected, isTrue);
+    // A channel without a guide.
+    expect(row(tester, 'M6').title, text.liveNoGuide);
+    expect(row(tester, 'M6').titleMuted, isTrue);
+
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(player.streamId, 61);
+    await closed(tester);
+    expect(miniGuide(tester), isNull);
+    expect(layout(tester).bannerShown, isTrue);
+    expect(find.text(text.livePosition(3, 3)), findsOneWidget);
+  });
+
+  testWidgets('the mini-guide shows a genre, and its star adds a channel to '
+      '« Mes chaînes »', (tester) async {
+    await watch(tester, channel: tf1.key);
+    await press(tester, LogicalKeyboardKey.enter);
+
+    // ← opens the genres, on « Mes chaînes ».
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    expect(miniGuide(tester)!.listsOpen, isTrue);
+    expect(miniGuide(tester)!.item, 0);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    expect(miniGuide(tester)!.item, 2);
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(miniGuide(tester)!.listsOpen, isFalse);
+    expect(miniGuide(tester)!.title, text.genreName(ChannelGenre.general));
+    expect(row(tester, 'TF1').selected, isTrue);
+
+    for (var i = 0; i < 3; i++) {
+      await press(tester, LogicalKeyboardKey.arrowDown);
+    }
+    expect(row(tester, 'Arte').selected, isTrue);
+    expect(row(tester, 'Arte').mine, isFalse);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    expect(row(tester, 'Arte').onStar, isTrue);
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(message(tester), text.guideAdded(7, 'Arte'));
+    expect(mine.kept[aSubscription.id]?[_arte.key], 7);
+    expect(row(tester, 'Arte').mine, isTrue);
+    expect(row(tester, 'Arte').number, '7');
+
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(message(tester), text.guideRemoved(7, 'Arte'));
+    expect(mine.kept[aSubscription.id]?.containsKey(_arte.key), isFalse);
+
+    // ← leaves the star; OK then watches Arte, and zaps through the genre.
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(player.streamId, 71);
+    await closed(tester);
+    expect(
+      tester.widget<LiveHeader>(find.byType(LiveHeader)).list,
+      text.genreName(ChannelGenre.general),
+    );
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    expect(player.streamId, tf1.versions.first.streamId);
+  });
+
+  testWidgets('Back closes the left column of the mini-guide, then the '
+      'mini-guide', (tester) async {
+    final router = await watch(tester, channel: _france2.key);
+    await press(tester, LogicalKeyboardKey.enter);
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    expect(miniGuide(tester)!.listsOpen, isTrue);
+
+    await press(tester, LogicalKeyboardKey.escape);
+    expect(miniGuide(tester)!.listsOpen, isFalse);
+
+    await tester.binding.handlePopRoute();
+    await answer(tester);
+    await closed(tester);
+    expect(miniGuide(tester), isNull);
+    expect(path(router), watchPath);
+    expect(layout(tester).bannerShown, isTrue);
+    expect(player.streamId, 21);
+  });
+
+  testWidgets('a number typed in the mini-guide watches its channel', (
+    tester,
+  ) async {
+    await watch(tester, channel: _france2.key);
+    await press(tester, LogicalKeyboardKey.enter);
+
+    await press(tester, LogicalKeyboardKey.digit4);
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(message(tester), text.liveNumberMissing(4));
+    expect(miniGuide(tester), isNotNull);
+
+    await press(tester, LogicalKeyboardKey.digit6);
+    await tester.pump(ScreenOneMotion.numberWait);
+    await answer(tester);
+    expect(player.streamId, 61);
+    await closed(tester);
+    expect(miniGuide(tester), isNull);
+  });
+
+  testWidgets('a tap closes the mini-guide', (tester) async {
+    await watch(tester, channel: _france2.key);
+    await press(tester, LogicalKeyboardKey.enter);
+
+    await tester.tapAt(tester.getCenter(find.byType(LiveLayout)));
+    await answer(tester);
+    await closed(tester);
+    expect(miniGuide(tester), isNull);
   });
 }

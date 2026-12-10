@@ -30,6 +30,7 @@ export 'src/lists.dart';
 export 'src/live.dart';
 export 'src/menu_layout.dart';
 export 'src/messages.dart';
+export 'src/mini_guide.dart';
 export 'src/my_channels.dart';
 export 'src/pairing.dart';
 export 'src/phone_page.dart';

@@ -7,7 +7,6 @@ import 'package:screen_one/live/state/guide_grid.dart';
 import 'package:screen_one/live/state/guide_lists.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
-import 'package:screen_one/live/state/read_once.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -397,24 +396,8 @@ class GuideNavigator extends _$GuideNavigator {
   /// Adds [channel] to « Mes chaînes », after the last number, or takes it
   /// out: whether it was added, and its number. Null without a
   /// subscription.
-  Future<({bool added, int number})?> toggleMine(SortedChannel channel) async {
-    final source = await ref.once(liveSourceProvider.future);
-    if (source == null) return null;
-    final repository = await ref.once(myChannelsRepositoryProvider.future);
-    final numbers = {...?(await repository.numbers(source.id))};
-    final key = channel.key;
-    final removed = numbers.remove(key);
-    final number = removed ?? numbers.values.fold(0, max) + 1;
-    if (removed == null) numbers[key] = number;
-    await repository.keep(
-      source.id,
-      numbers,
-      at: ref.read(clockProvider).now(),
-    );
-    if (!ref.mounted) return null;
-    ref.invalidate(myNumbersProvider);
-    return (added: removed == null, number: number);
-  }
+  Future<MineChange?> toggleMine(SortedChannel channel) =>
+      toggleMineOf(ref, channel);
 
   static DateTime _latest(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
 }
