@@ -42,8 +42,8 @@ class PrimaryButton extends StatelessWidget {
   /// What pressing it does.
   final VoidCallback? onPressed;
 
-  /// Before the label.
-  final IconShape icon;
+  /// Before the label, if any: « Commencer » has none.
+  final IconShape? icon;
 
   /// What was seen, from 0 to 1, for « Reprendre ».
   final double? progress;
@@ -123,7 +123,10 @@ class PrimaryButton extends StatelessWidget {
   Widget _content() => SizedBox(
     height: _height,
     child: Padding(
-      padding: const EdgeInsetsDirectional.only(start: 38, end: 46),
+      padding: EdgeInsetsDirectional.only(
+        start: 38,
+        end: icon == null ? 38 : 46,
+      ),
       child: DefaultTextStyle(
         style: ScreenOneText.buttonLarge.copyWith(color: _ink),
         maxLines: 1,
@@ -131,8 +134,10 @@ class PrimaryButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ScreenOneIcon(icon),
-            const SizedBox(width: 16),
+            if (icon case final icon?) ...[
+              ScreenOneIcon(icon),
+              const SizedBox(width: 16),
+            ],
             if (progress case final progress?)
               Column(
                 mainAxisSize: MainAxisSize.min,

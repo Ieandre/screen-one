@@ -1,10 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:screen_one/app.dart';
 import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
+
+import 'support/kept.dart';
 
 void main() {
   /// How many times the app asked to be closed.
@@ -20,7 +21,7 @@ void main() {
     addTearDown(
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
-    await tester.pumpWidget(const ScreenOneApp());
+    await openApp(tester, MemoryVault([aSubscription]));
     await tester.pumpAndSettle();
   }
 

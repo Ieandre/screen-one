@@ -1,0 +1,36 @@
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:screen_one/subscriptions/state/subscription_vault.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+
+part 'start_screen.g.dart';
+
+/// The screen the app opens on.
+enum StartScreen {
+  /// « Bienvenue »: no subscription is kept yet.
+  welcome,
+
+  /// Home: a subscription is kept.
+  home,
+}
+
+/// The screen the app opens on, once the kept subscriptions are read.
+@riverpod
+Future<StartScreen> startScreen(Ref ref) async {
+  final vault = ref.watch(subscriptionVaultProvider);
+  try {
+    final kept = await vault.read();
+    return kept.isEmpty ? StartScreen.welcome : StartScreen.home;
+  } on VaultUnreadable {
+    // The keys of the device are lost, as happens with the Keystore of some
+    // boxes: what can no longer be read is forgotten, and the subscription
+    // is added again, rather than the app failing.
+    try {
+      await vault.clear();
+    } on VaultUnwritable {
+      // Not even emptied: keeping the new subscription will fail too, and
+      // the check of the subscription says so.
+      return StartScreen.welcome;
+    }
+    return StartScreen.welcome;
+  }
+}

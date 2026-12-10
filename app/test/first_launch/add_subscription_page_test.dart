@@ -1,18 +1,18 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
-import 'package:screen_one/app.dart';
 import 'package:screen_one/first_launch/data/phone_form.dart';
 import 'package:screen_one/first_launch/state/phone_pairing.dart';
 import 'package:screen_one/first_launch/ui/add_subscription_page.dart';
+import 'package:screen_one/first_launch/ui/welcome_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
-import 'package:screen_one/navigation/empty_page.dart';
-import 'package:screen_one/navigation/router.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
+
+import '../support/kept.dart';
 
 void main() {
   final french = lookupAppLocalizations(const Locale('fr'));
@@ -214,23 +214,23 @@ void main() {
     );
   });
 
-  testWidgets('opens at its address', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          phoneFormOpenerProvider.overrideWithValue((_) async => null),
-        ],
-        child: const ScreenOneApp(),
-      ),
+  testWidgets('opens from « Bienvenue », and goes back to it', (tester) async {
+    await openApp(
+      tester,
+      MemoryVault(),
+      overrides: [phoneFormOpenerProvider.overrideWithValue((_) async => null)],
     );
     await tester.pumpAndSettle();
 
-    GoRouter.of(tester.element(find.byType(EmptyPage).first))
-        .go(addSubscriptionPath);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
     // The language of the tests: English.
     expect(find.byType(AddSubscriptionPage), findsOneWidget);
     expect(find.text(english.addNoNetwork), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(WelcomePage), findsOneWidget);
   });
 }

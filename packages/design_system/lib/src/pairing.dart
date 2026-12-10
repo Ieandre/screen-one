@@ -559,6 +559,42 @@ abstract final class ScreenOneFirstLaunchText {
     leadingDistribution: TextLeadingDistribution.even,
   );
 
+  /// The name, in the large mark of « Bienvenue ».
+  static const logoLarge = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 108,
+    height: 112 / 108,
+    letterSpacing: 108 * -0.035,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The name, in the small mark at the top of the next screens.
+  static const logoSmall = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 26,
+    height: 32 / 26,
+    letterSpacing: 26 * -0.02,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The line at the bottom of « Bienvenue »: « Lecteur gratuit et open
+  /// source. »
+  static const legal = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 18,
+    height: 28 / 18,
+    color: ScreenOneColors.textHint,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
   /// The color of [note], and of its padlock.
   static const noteColor = Color(0x94F5F5F7);
 

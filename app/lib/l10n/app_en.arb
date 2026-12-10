@@ -199,5 +199,17 @@
   "addNoNetwork": "Connect the TV to your Wi-Fi to add the subscription with your phone.",
   "@addNoNetwork": {
     "description": "QR code screen, when the TV is on no home network."
+  },
+  "welcomeStart": "Get started",
+  "@welcomeStart": {
+    "description": "Welcome screen: the main button, towards adding the subscription."
+  },
+  "welcomeLegal": "Free and open-source player. Screen One provides no channels and no content.",
+  "@welcomeLegal": {
+    "description": "Welcome screen: the only line at the bottom, required by the stores."
+  },
+  "languageName": "English",
+  "@languageName": {
+    "description": "The name of this language, in itself: the button that changes the language of the app shows it."
   }
 }

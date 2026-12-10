@@ -46,5 +46,8 @@
   "addTypeCode": "puis tapez le code",
   "addReceivedTitle": "Reçu par la TV",
   "addPrivacy": "Vos identifiants passent par votre Wi-Fi, jamais par un serveur.",
-  "addNoNetwork": "Reliez la TV à votre Wi-Fi pour ajouter l’abonnement avec votre téléphone."
+  "addNoNetwork": "Reliez la TV à votre Wi-Fi pour ajouter l’abonnement avec votre téléphone.",
+  "welcomeStart": "Commencer",
+  "welcomeLegal": "Lecteur gratuit et open source. Screen One ne fournit aucune chaîne ni aucun contenu.",
+  "languageName": "Français"
 }
