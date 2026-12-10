@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/src/catalog/rows.dart';
@@ -16,7 +18,8 @@ final class ChannelStore implements ChannelRepository {
   $SortedChannelsTable get _channels => _database.sortedChannels;
 
   /// Replaces the sorted channels of [source] with [channels], sorted at
-  /// [at], and keeps what the sorting did: [figures].
+  /// [at], and keeps what the sorting did: [figures], and [examples] whose
+  /// channels are among [channels].
   ///
   /// In one transaction: until it ends, the app reads the channels sorted
   /// before. Heavy for a large list: run it away from the interface.
@@ -25,6 +28,7 @@ final class ChannelStore implements ChannelRepository {
     List<SortedChannel> channels, {
     required SortingFigures figures,
     required DateTime at,
+    List<SortingExample> examples = const [],
   }) async {
     await _database.customStatement(
       'INSERT OR IGNORE INTO sources (source_id) VALUES (?)',
@@ -55,9 +59,108 @@ final class ChannelStore implements ChannelRepository {
               separators: figures.separators,
               junk: figures.junk,
               typos: figures.typos,
+              examples: Value(_examplesJson(channels, examples)),
             ),
           );
     });
+  }
+
+  @override
+  Future<List<SortingExample>> examples(SourceId source) async {
+    final key = await _database.sourceKey(source);
+    if (key == null) return const [];
+    final row = await (_database.select(
+      _database.channelSortings,
+    )..where((s) => s.source.equals(key))).getSingleOrNull();
+    final json = row?.examples;
+    if (json == null) return const [];
+    final examples = [
+      for (final example in jsonDecode(json) as List<Object?>)
+        if (example case {
+          'kind': final String kind,
+          'entries': final List<Object?> entries,
+          'channels': final List<Object?> positions,
+        })
+          if (SortingExampleKind.values.asNameMap()[kind] case final kind?)
+            (
+              kind: kind,
+              entries: <ExampleEntry>[
+                for (final entry in entries)
+                  if (entry case [
+                    final String category,
+                    final String name,
+                    final bool dropped,
+                  ])
+                    (category: category, name: name, dropped: dropped),
+              ],
+              positions: positions.whereType<int>().toList(),
+            ),
+    ];
+    final wanted = {for (final example in examples) ...example.positions};
+    final rows = wanted.isEmpty
+        ? const <SortedChannelRow>[]
+        : await (_database.select(_channels)
+                ..where((c) => c.source.equals(key) & c.position.isIn(wanted)))
+              .get();
+    final channels = {for (final row in rows) row.position: _channel(row)};
+    return [
+      for (final example in examples)
+        SortingExample(
+          kind: example.kind,
+          entries: example.entries,
+          channels: [
+            for (final position in example.positions) ?channels[position],
+          ],
+        ),
+    ];
+  }
+
+  @override
+  Future<int> countMatches(
+    SourceId source, {
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    final key = await _database.sourceKey(source);
+    if (key == null) return 0;
+    final count = _channels.position.count();
+    final row =
+        await (_database.selectOnly(_channels)
+              ..addColumns([count])
+              ..where(
+                _channels.source.equals(key) &
+                    _channels.eventStart.isBiggerOrEqualValue(
+                      toSeconds(from)!,
+                    ) &
+                    _channels.eventStart.isSmallerThanValue(toSeconds(to)!),
+              ))
+            .getSingle();
+    // Typed: else `read` would take the type of the future returned.
+    return row.read<int>(count)!;
+  }
+
+  /// [examples] in JSON, their channels by their position in [channels].
+  static String _examplesJson(
+    List<SortedChannel> channels,
+    List<SortingExample> examples,
+  ) {
+    final positions = Map<SortedChannel, int>.identity();
+    for (final (position, channel) in channels.indexed) {
+      positions[channel] = position;
+    }
+    return jsonEncode([
+      for (final example in examples)
+        {
+          'kind': example.kind.name,
+          'entries': [
+            for (final entry in example.entries)
+              [entry.category, entry.name, entry.dropped],
+          ],
+          'channels': [
+            for (final channel in example.channels) ?positions[channel],
+          ],
+        },
+    ]);
   }
 
   @override

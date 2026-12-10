@@ -136,6 +136,115 @@ void main() {
     expect(await store.lastSorting(unknown), isNull);
   });
 
+  group('examples', () {
+    final examples = [
+      SortingExample(
+        kind: SortingExampleKind.versions,
+        entries: const [
+          (
+            category: 'EU | FRANCE GENERALE',
+            name: 'FR| TF1 FHD',
+            dropped: false,
+          ),
+          (
+            category: 'EU | FRANCE GENERALE',
+            name: 'FR| TF1 SD',
+            dropped: false,
+          ),
+        ],
+        channels: [_channels[0]],
+      ),
+      const SortingExample(
+        kind: SortingExampleKind.decorations,
+        entries: [(category: '', name: '✦ GENERAL ✦', dropped: true)],
+        channels: [],
+      ),
+      SortingExample(
+        kind: SortingExampleKind.matches,
+        entries: const [
+          (category: 'VIP | UEFA PPV', name: 'PPV| LIGUE 1 01', dropped: false),
+        ],
+        channels: [_channels[2], _channels[1]],
+      ),
+    ];
+
+    test('gives back the examples of the last sorting', () async {
+      await store.replace(
+        _source,
+        _channels,
+        figures: _figures,
+        at: _sortedAt,
+        examples: examples,
+      );
+
+      expect(await store.examples(_source), examples);
+    });
+
+    test('has none without a sorting, or before they were kept', () async {
+      expect(await store.examples(_source), isEmpty);
+      expect(await store.examples(const SourceId('unknown')), isEmpty);
+    });
+
+    test('are added to a database made before them', () async {
+      final folder = await Directory.systemTemp.createTemp('examples');
+      addTearDown(() => folder.delete(recursive: true));
+      final file = File('${folder.path}${Platform.pathSeparator}screen_one.db');
+      final before = ScreenOneDatabase.openHere(file);
+      await ChannelStore(before)
+          .replace(_source, _channels, figures: _figures, at: _sortedAt);
+      await before.customStatement(
+        'ALTER TABLE channel_sortings DROP COLUMN examples',
+      );
+      await before.customStatement('PRAGMA user_version = 4');
+      await before.close();
+
+      final after = ScreenOneDatabase.openHere(file);
+      addTearDown(after.close);
+      final upgraded = ChannelStore(after);
+      // Sorted before: no examples.
+      expect(await upgraded.examples(_source), isEmpty);
+      await upgraded.replace(
+        _source,
+        _channels,
+        figures: _figures,
+        at: _sortedAt,
+        examples: examples,
+      );
+
+      expect(await upgraded.examples(_source), examples);
+    });
+  });
+
+  test('counts the matches that start between two times', () async {
+    final saturday = DateTime.utc(2026, 12, 12);
+
+    expect(
+      await store.countMatches(
+        _source,
+        from: saturday.add(const Duration(hours: 18)),
+        to: saturday.add(const Duration(days: 1)),
+      ),
+      1,
+    );
+    // The match starts at 20:00: the end is left out.
+    expect(
+      await store.countMatches(
+        _source,
+        from: saturday,
+        to: saturday.add(const Duration(hours: 20)),
+      ),
+      0,
+    );
+    expect(
+      await store.countMatches(
+        const SourceId('unknown'),
+        from: saturday,
+        to: saturday.add(const Duration(days: 1)),
+      ),
+      0,
+    );
+  });
+
   test('is added to a database made before it', () async {
     final folder = await Directory.systemTemp.createTemp('channels');
     addTearDown(() => folder.delete(recursive: true));

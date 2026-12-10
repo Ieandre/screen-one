@@ -77,7 +77,7 @@ void main() {
           for (final channel in await catalog.liveChannels(source))
             channel.name,
         ],
-        ['FR| TF1', 'FR| France 2'],
+        ['FR| TF1', 'FR| France 2', 'FR| TF1 HD'],
       );
       expect((await catalog.movies(source)).single.name, 'Dune');
       expect((await catalog.series(source)).single.name, 'Dark');
@@ -91,8 +91,12 @@ void main() {
       );
       expect(
         (await ChannelStore(database).lastSorting(source))!.figures.entries,
-        2,
+        3,
       );
+      // TF1 shows its versions.
+      final [example] = await ChannelStore(database).examples(source);
+      expect(example.kind, SortingExampleKind.versions);
+      expect(example.channels.single.name, 'TF1');
     },
   );
 

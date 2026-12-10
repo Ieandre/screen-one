@@ -31,7 +31,7 @@ void main() {
     addTearDown(database.close);
     expect(
       await CatalogStore(database).liveChannels(const SourceId('provider')),
-      hasLength(2),
+      hasLength(3),
     );
   });
 

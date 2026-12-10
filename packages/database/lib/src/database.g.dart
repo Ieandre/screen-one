@@ -4694,6 +4694,17 @@ class $ChannelSortingsTable extends ChannelSortings
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _examplesMeta = const VerificationMeta(
+    'examples',
+  );
+  @override
+  late final GeneratedColumn<String> examples = GeneratedColumn<String>(
+    'examples',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     source,
@@ -4703,6 +4714,7 @@ class $ChannelSortingsTable extends ChannelSortings
     separators,
     junk,
     typos,
+    examples,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4770,6 +4782,12 @@ class $ChannelSortingsTable extends ChannelSortings
     } else if (isInserting) {
       context.missing(_typosMeta);
     }
+    if (data.containsKey('examples')) {
+      context.handle(
+        _examplesMeta,
+        examples.isAcceptableOrUnknown(data['examples']!, _examplesMeta),
+      );
+    }
     return context;
   }
 
@@ -4807,6 +4825,10 @@ class $ChannelSortingsTable extends ChannelSortings
         DriftSqlType.int,
         data['${effectivePrefix}typos'],
       )!,
+      examples: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}examples'],
+      ),
     );
   }
 
@@ -4838,6 +4860,11 @@ class ChannelSortingRow extends DataClass
 
   /// Channels whose names differed by a typo, gathered.
   final int typos;
+
+  /// Examples of what it did, in JSON: for each, its kind, the entries of
+  /// the provider shown (category, name, left out) and the positions of
+  /// the channels they became. Null when sorted before version 5.
+  final String? examples;
   const ChannelSortingRow({
     required this.source,
     required this.sortedAt,
@@ -4846,6 +4873,7 @@ class ChannelSortingRow extends DataClass
     required this.separators,
     required this.junk,
     required this.typos,
+    this.examples,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4857,6 +4885,9 @@ class ChannelSortingRow extends DataClass
     map['separators'] = Variable<int>(separators);
     map['junk'] = Variable<int>(junk);
     map['typos'] = Variable<int>(typos);
+    if (!nullToAbsent || examples != null) {
+      map['examples'] = Variable<String>(examples);
+    }
     return map;
   }
 
@@ -4869,6 +4900,9 @@ class ChannelSortingRow extends DataClass
       separators: Value(separators),
       junk: Value(junk),
       typos: Value(typos),
+      examples: examples == null && nullToAbsent
+          ? const Value.absent()
+          : Value(examples),
     );
   }
 
@@ -4885,6 +4919,7 @@ class ChannelSortingRow extends DataClass
       separators: serializer.fromJson<int>(json['separators']),
       junk: serializer.fromJson<int>(json['junk']),
       typos: serializer.fromJson<int>(json['typos']),
+      examples: serializer.fromJson<String?>(json['examples']),
     );
   }
   @override
@@ -4898,6 +4933,7 @@ class ChannelSortingRow extends DataClass
       'separators': serializer.toJson<int>(separators),
       'junk': serializer.toJson<int>(junk),
       'typos': serializer.toJson<int>(typos),
+      'examples': serializer.toJson<String?>(examples),
     };
   }
 
@@ -4909,6 +4945,7 @@ class ChannelSortingRow extends DataClass
     int? separators,
     int? junk,
     int? typos,
+    Value<String?> examples = const Value.absent(),
   }) => ChannelSortingRow(
     source: source ?? this.source,
     sortedAt: sortedAt ?? this.sortedAt,
@@ -4917,6 +4954,7 @@ class ChannelSortingRow extends DataClass
     separators: separators ?? this.separators,
     junk: junk ?? this.junk,
     typos: typos ?? this.typos,
+    examples: examples.present ? examples.value : this.examples,
   );
   ChannelSortingRow copyWithCompanion(ChannelSortingsCompanion data) {
     return ChannelSortingRow(
@@ -4931,6 +4969,7 @@ class ChannelSortingRow extends DataClass
           : this.separators,
       junk: data.junk.present ? data.junk.value : this.junk,
       typos: data.typos.present ? data.typos.value : this.typos,
+      examples: data.examples.present ? data.examples.value : this.examples,
     );
   }
 
@@ -4943,7 +4982,8 @@ class ChannelSortingRow extends DataClass
           ..write('categories: $categories, ')
           ..write('separators: $separators, ')
           ..write('junk: $junk, ')
-          ..write('typos: $typos')
+          ..write('typos: $typos, ')
+          ..write('examples: $examples')
           ..write(')'))
         .toString();
   }
@@ -4957,6 +4997,7 @@ class ChannelSortingRow extends DataClass
     separators,
     junk,
     typos,
+    examples,
   );
   @override
   bool operator ==(Object other) =>
@@ -4968,7 +5009,8 @@ class ChannelSortingRow extends DataClass
           other.categories == this.categories &&
           other.separators == this.separators &&
           other.junk == this.junk &&
-          other.typos == this.typos);
+          other.typos == this.typos &&
+          other.examples == this.examples);
 }
 
 class ChannelSortingsCompanion extends UpdateCompanion<ChannelSortingRow> {
@@ -4979,6 +5021,7 @@ class ChannelSortingsCompanion extends UpdateCompanion<ChannelSortingRow> {
   final Value<int> separators;
   final Value<int> junk;
   final Value<int> typos;
+  final Value<String?> examples;
   const ChannelSortingsCompanion({
     this.source = const Value.absent(),
     this.sortedAt = const Value.absent(),
@@ -4987,6 +5030,7 @@ class ChannelSortingsCompanion extends UpdateCompanion<ChannelSortingRow> {
     this.separators = const Value.absent(),
     this.junk = const Value.absent(),
     this.typos = const Value.absent(),
+    this.examples = const Value.absent(),
   });
   ChannelSortingsCompanion.insert({
     this.source = const Value.absent(),
@@ -4996,6 +5040,7 @@ class ChannelSortingsCompanion extends UpdateCompanion<ChannelSortingRow> {
     required int separators,
     required int junk,
     required int typos,
+    this.examples = const Value.absent(),
   }) : sortedAt = Value(sortedAt),
        entries = Value(entries),
        categories = Value(categories),
@@ -5010,6 +5055,7 @@ class ChannelSortingsCompanion extends UpdateCompanion<ChannelSortingRow> {
     Expression<int>? separators,
     Expression<int>? junk,
     Expression<int>? typos,
+    Expression<String>? examples,
   }) {
     return RawValuesInsertable({
       if (source != null) 'source': source,
@@ -5019,6 +5065,7 @@ class ChannelSortingsCompanion extends UpdateCompanion<ChannelSortingRow> {
       if (separators != null) 'separators': separators,
       if (junk != null) 'junk': junk,
       if (typos != null) 'typos': typos,
+      if (examples != null) 'examples': examples,
     });
   }
 
@@ -5030,6 +5077,7 @@ class ChannelSortingsCompanion extends UpdateCompanion<ChannelSortingRow> {
     Value<int>? separators,
     Value<int>? junk,
     Value<int>? typos,
+    Value<String?>? examples,
   }) {
     return ChannelSortingsCompanion(
       source: source ?? this.source,
@@ -5039,6 +5087,7 @@ class ChannelSortingsCompanion extends UpdateCompanion<ChannelSortingRow> {
       separators: separators ?? this.separators,
       junk: junk ?? this.junk,
       typos: typos ?? this.typos,
+      examples: examples ?? this.examples,
     );
   }
 
@@ -5066,6 +5115,9 @@ class ChannelSortingsCompanion extends UpdateCompanion<ChannelSortingRow> {
     if (typos.present) {
       map['typos'] = Variable<int>(typos.value);
     }
+    if (examples.present) {
+      map['examples'] = Variable<String>(examples.value);
+    }
     return map;
   }
 
@@ -5078,7 +5130,8 @@ class ChannelSortingsCompanion extends UpdateCompanion<ChannelSortingRow> {
           ..write('categories: $categories, ')
           ..write('separators: $separators, ')
           ..write('junk: $junk, ')
-          ..write('typos: $typos')
+          ..write('typos: $typos, ')
+          ..write('examples: $examples')
           ..write(')'))
         .toString();
   }
@@ -7804,6 +7857,7 @@ typedef $$ChannelSortingsTableCreateCompanionBuilder =
       required int separators,
       required int junk,
       required int typos,
+      Value<String?> examples,
     });
 typedef $$ChannelSortingsTableUpdateCompanionBuilder =
     ChannelSortingsCompanion Function({
@@ -7814,6 +7868,7 @@ typedef $$ChannelSortingsTableUpdateCompanionBuilder =
       Value<int> separators,
       Value<int> junk,
       Value<int> typos,
+      Value<String?> examples,
     });
 
 class $$ChannelSortingsTableFilterComposer
@@ -7857,6 +7912,11 @@ class $$ChannelSortingsTableFilterComposer
 
   ColumnFilters<int> get typos => $composableBuilder(
     column: $table.typos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get examples => $composableBuilder(
+    column: $table.examples,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7904,6 +7964,11 @@ class $$ChannelSortingsTableOrderingComposer
     column: $table.typos,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get examples => $composableBuilder(
+    column: $table.examples,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ChannelSortingsTableAnnotationComposer
@@ -7939,6 +8004,9 @@ class $$ChannelSortingsTableAnnotationComposer
 
   GeneratedColumn<int> get typos =>
       $composableBuilder(column: $table.typos, builder: (column) => column);
+
+  GeneratedColumn<String> get examples =>
+      $composableBuilder(column: $table.examples, builder: (column) => column);
 }
 
 class $$ChannelSortingsTableTableManager
@@ -7985,6 +8053,7 @@ class $$ChannelSortingsTableTableManager
                 Value<int> separators = const Value.absent(),
                 Value<int> junk = const Value.absent(),
                 Value<int> typos = const Value.absent(),
+                Value<String?> examples = const Value.absent(),
               }) => ChannelSortingsCompanion(
                 source: source,
                 sortedAt: sortedAt,
@@ -7993,6 +8062,7 @@ class $$ChannelSortingsTableTableManager
                 separators: separators,
                 junk: junk,
                 typos: typos,
+                examples: examples,
               ),
           createCompanionCallback:
               ({
@@ -8003,6 +8073,7 @@ class $$ChannelSortingsTableTableManager
                 required int separators,
                 required int junk,
                 required int typos,
+                Value<String?> examples = const Value.absent(),
               }) => ChannelSortingsCompanion.insert(
                 source: source,
                 sortedAt: sortedAt,
@@ -8011,6 +8082,7 @@ class $$ChannelSortingsTableTableManager
                 separators: separators,
                 junk: junk,
                 typos: typos,
+                examples: examples,
               ),
           withReferenceMapper: (p0) => p0
               .map(

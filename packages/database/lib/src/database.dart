@@ -67,9 +67,9 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
   final File? file;
 
   /// 1: the catalog. 2: the TV guide. 3: the channels, sorted. 4: the
-  /// pictures kept on the disk.
+  /// pictures kept on the disk. 5: examples of the sorting.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   /// The key of [source] in the catalog tables, or null when it has none
   /// yet.
@@ -100,6 +100,10 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
       if (from < 4) {
         await migrator.createTable(pictureFiles);
         await migrator.createIndex(pictureFilesByUse);
+      }
+      // Made with the column when made above.
+      if (from >= 3 && from < 5) {
+        await migrator.addColumn(channelSortings, channelSortings.examples);
       }
     },
   );
