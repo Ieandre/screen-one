@@ -279,5 +279,10 @@
   "guideRemoved": "Retirée de Mes chaînes · n° {number} · {name}",
   "guideEventLater": "Le canal s’allumera à {time} pour {event}.",
   "guideNothingTonight": "Rien d’annoncé ce soir.",
-  "guideTimeAndLength": "{times} · {length}"
+  "guideTimeAndLength": "{times} · {length}",
+  "miniGuidePosition": "{channels} · {position} / {count}",
+  "miniGuideGenres": "Catégories",
+  "miniGuideSubgroups": "Sous-groupes",
+  "miniGuideWatching": "En cours",
+  "miniGuideEmptyMine": "Mes chaînes est vide. Pour ajouter une chaîne : → puis OK sur l’étoile."
 }

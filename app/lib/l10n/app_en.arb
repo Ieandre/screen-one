@@ -1546,5 +1546,37 @@
         "example": "1 h 35"
       }
     }
+  },
+  "miniGuidePosition": "{channels} · {position} / {count}",
+  "@miniGuidePosition": {
+    "description": "Mini-guide, after the name of the list: its channels, and the place of the one selected.",
+    "placeholders": {
+      "channels": {
+        "type": "String",
+        "example": "12 channels"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "miniGuideGenres": "Categories",
+  "@miniGuideGenres": {
+    "description": "Mini-guide, under the name of the list: what ← opens, the genres."
+  },
+  "miniGuideSubgroups": "Subgroups",
+  "@miniGuideSubgroups": {
+    "description": "Mini-guide, under the name of the list: what ← opens, the subgroups of its genre."
+  },
+  "miniGuideWatching": "Watching",
+  "@miniGuideWatching": {
+    "description": "Mini-guide, on the row of the channel being watched."
+  },
+  "miniGuideEmptyMine": "My channels is empty. To add a channel: → then OK on the star.",
+  "@miniGuideEmptyMine": {
+    "description": "Mini-guide, when « Mes chaînes » has no channel."
   }
 }

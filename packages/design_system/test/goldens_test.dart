@@ -1482,6 +1482,106 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'the mini-guide',
+    fileName: 'mini_guide',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'channels',
+          child: const Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              MiniGuideRow(
+                name: 'France 2',
+                logo: _logo,
+                number: '2',
+                title: 'Rugby : Toulouse – La Rochelle',
+                time: '21:10 – 22:45',
+                progress: 0.39,
+                current: 'En cours',
+                mine: true,
+                selected: true,
+              ),
+              MiniGuideRow(
+                name: 'BFMTV',
+                number: '13',
+                title: 'Le fil de l’info',
+                time: '20:00 – 22:00',
+                progress: 0.9,
+                mine: true,
+              ),
+              MiniGuideRow(
+                name: 'Arte',
+                title: 'Le dessous des cartes',
+                time: '21:40 – 21:55',
+                progress: 0.5,
+                selected: true,
+                onStar: true,
+              ),
+              MiniGuideRow(
+                name: 'Novo19 Télévision régionale',
+                country: 'BE',
+                title: 'Programme non communiqué',
+                titleMuted: true,
+                time: 'Guide des programmes absent',
+              ),
+            ],
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'lists',
+          child: const Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              MiniGuideItem('Sport', back: true),
+              MiniGuideItem('Tout', count: '40', current: true),
+              MiniGuideItem('beIN SPORTS', count: '6', selected: true),
+              MiniGuideItem('Cinéma', count: '18', drill: true),
+            ],
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'detail',
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 40,
+            children: [
+              MiniGuideDetail(
+                name: 'France 2',
+                logo: _logo,
+                liveLabel: 'En direct',
+                time: '21:10 – 22:45 · Il reste 58 min',
+                title: 'Rugby : Toulouse – La Rochelle',
+                meta: 'Top 14 · -10',
+                overview:
+                    'Choc au sommet entre le champion en titre et son '
+                    'dauphin, pour la 12e journée du championnat.',
+                nextLabel: 'À suivre',
+                next: [
+                  (time: '22:45', title: 'Le journal de la nuit'),
+                  (time: '23:10', title: 'Grand format · Les volcans'),
+                  (time: '00:30', title: 'Météo'),
+                ],
+              ),
+              MiniGuideDetail(
+                name: 'Novo19',
+                liveLabel: 'En direct',
+                time: 'Guide des programmes absent',
+                title: 'Novo19',
+                meta: 'Généralistes',
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

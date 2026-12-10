@@ -68,6 +68,16 @@ Future<List<GuideGenre>> guideGenres(Ref ref) async {
   ];
 }
 
+/// What the lists of the guide and of the mini-guide are made of, as far
+/// as it is read.
+@riverpod
+GuideShelf guideShelf(Ref ref) => (
+  mine: ref.watch(liveChannelsProvider(const MineList())).value?.length ?? 0,
+  recent:
+      ref.watch(liveChannelsProvider(const RecentList())).value?.length ?? 0,
+  genres: ref.watch(guideGenresProvider).value ?? const <GuideGenre>[],
+);
+
 /// A pill of the row above the guide (`GuideTV.dc.html`).
 @immutable
 sealed class PillTarget {

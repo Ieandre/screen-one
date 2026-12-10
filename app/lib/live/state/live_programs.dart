@@ -66,8 +66,12 @@ List<GuideProgram> firstGuideOf(
     const [];
 
 /// What a channel shows: the programme on air, if the guide knows it, and
-/// the ones after it.
+/// the [nextShown] ones after it.
 typedef LivePrograms = ({TimedProgram? now, List<TimedProgram> next});
+
+/// The programmes after the one on air that the screens show: three in
+/// the mini-guide.
+const nextShown = 3;
 
 /// What [channel] shows now, and next, as the minutes go by.
 @riverpod
@@ -77,7 +81,12 @@ Future<LivePrograms> livePrograms(Ref ref, SortedChannel channel) async {
   final source = await ref.watch(liveSourceProvider.future);
   if (source == null || channel.guideIds.isEmpty) return none;
   final guide = await ref.watch(guideRepositoryProvider.future);
-  final found = await guide.onNow(source.id, channel.guideIds, at: now);
+  final found = await guide.onNow(
+    source.id,
+    channel.guideIds,
+    at: now,
+    next: nextShown,
+  );
   // The guide of the first identifier that has one.
   final first = firstGuideOf(channel.guideIds, found);
   if (first.isEmpty) return none;

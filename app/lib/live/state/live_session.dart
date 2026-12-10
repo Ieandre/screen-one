@@ -229,6 +229,14 @@ class LiveSession extends _$LiveSession {
     _tune(channel, list: const MineList(), channels: mine);
   }
 
+  /// Watches [channel], and zaps through [list], whose channels are
+  /// [channels], from it.
+  void watch(
+    LiveChannel channel, {
+    required LiveList list,
+    required List<LiveChannel> channels,
+  }) => _tune(channel, list: list, channels: channels);
+
   void _tune(
     LiveChannel channel, {
     LiveList? list,

@@ -60,6 +60,31 @@ extension LiveWording on AppLocalizations {
     return liveTimes(clockOf(start), clockOf(end));
   }
 
+  /// How far [program] is at [now], from 0 to 1; null when it has no end,
+  /// or runs around the clock.
+  double? progressOf(TimedProgram? program, DateTime now) {
+    final end = program?.end;
+    if (program == null || end == null) return null;
+    final start = program.program.start;
+    final length = end.difference(start);
+    if (length > allDay || length <= Duration.zero) return null;
+    return (now.difference(start).inSeconds / length.inSeconds).clamp(0, 1);
+  }
+
+  /// What is left of [program] at [now]: « Il reste 58 min »; nothing when
+  /// it has no [progressOf].
+  String remainingOf(TimedProgram? program, DateTime now) {
+    final end = program?.end;
+    if (program == null || end == null) return '';
+    if (progressOf(program, now) == null) return '';
+    final length = end.difference(program.program.start);
+    final minutes = (end.difference(now).inSeconds / Duration.secondsPerMinute)
+        .ceil();
+    return liveRemaining(
+      durationOf(Duration(minutes: minutes.clamp(0, length.inMinutes))),
+    );
+  }
+
   /// What the banner says of [channel], showing [program], or what it
   /// announces without one.
   LiveProgramText programOf(SortedChannel channel, TimedProgram? program) {
