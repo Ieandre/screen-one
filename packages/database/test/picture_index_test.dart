@@ -72,6 +72,8 @@ void main() {
     await before.customStatement(
       'ALTER TABLE channel_sortings DROP COLUMN examples',
     );
+    await before.customStatement('DROP TABLE shown_countries');
+    await before.customStatement('DROP TABLE my_channels');
     await before.customStatement('PRAGMA user_version = 3');
     await before.close();
 

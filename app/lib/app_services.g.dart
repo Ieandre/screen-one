@@ -238,6 +238,146 @@ final class CatalogRepositoryProvider
 
 String _$catalogRepositoryHash() => r'531b72d8aaf768f99796acaf4e2c0dea192b94ae';
 
+/// The live channels of the sources, once sorted.
+
+@ProviderFor(channelRepository)
+final channelRepositoryProvider = ChannelRepositoryProvider._();
+
+/// The live channels of the sources, once sorted.
+
+final class ChannelRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ChannelRepository>,
+          ChannelRepository,
+          FutureOr<ChannelRepository>
+        >
+    with
+        $FutureModifier<ChannelRepository>,
+        $FutureProvider<ChannelRepository> {
+  /// The live channels of the sources, once sorted.
+  ChannelRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'channelRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$channelRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<ChannelRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ChannelRepository> create(Ref ref) {
+    return channelRepository(ref);
+  }
+}
+
+String _$channelRepositoryHash() => r'2f9bf25f4bf2bd188a6e28b3bc2403eaa96a3172';
+
+/// The countries and regions shown for each source.
+
+@ProviderFor(countryChoiceRepository)
+final countryChoiceRepositoryProvider = CountryChoiceRepositoryProvider._();
+
+/// The countries and regions shown for each source.
+
+final class CountryChoiceRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<CountryChoiceRepository>,
+          CountryChoiceRepository,
+          FutureOr<CountryChoiceRepository>
+        >
+    with
+        $FutureModifier<CountryChoiceRepository>,
+        $FutureProvider<CountryChoiceRepository> {
+  /// The countries and regions shown for each source.
+  CountryChoiceRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'countryChoiceRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$countryChoiceRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<CountryChoiceRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<CountryChoiceRepository> create(Ref ref) {
+    return countryChoiceRepository(ref);
+  }
+}
+
+String _$countryChoiceRepositoryHash() =>
+    r'c00f31220ad19473a99c3990d9e10fc1c7327aa3';
+
+/// « Mes chaînes » of each source.
+
+@ProviderFor(myChannelsRepository)
+final myChannelsRepositoryProvider = MyChannelsRepositoryProvider._();
+
+/// « Mes chaînes » of each source.
+
+final class MyChannelsRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<MyChannelsRepository>,
+          MyChannelsRepository,
+          FutureOr<MyChannelsRepository>
+        >
+    with
+        $FutureModifier<MyChannelsRepository>,
+        $FutureProvider<MyChannelsRepository> {
+  /// « Mes chaînes » of each source.
+  MyChannelsRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'myChannelsRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$myChannelsRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<MyChannelsRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<MyChannelsRepository> create(Ref ref) {
+    return myChannelsRepository(ref);
+  }
+}
+
+String _$myChannelsRepositoryHash() =>
+    r'b49cc397fee8661216aa0526fafe7cdec6a6bbfb';
+
 /// The pictures shown, logos and posters, kept in the cache folder of the
 /// app: the system may empty it when the device lacks room.
 

@@ -25,6 +25,18 @@ const typedCheckPath = '$checkPath?$checkFrom=$checkFromRemote';
 /// The import of the catalog of the subscription just kept.
 const importPath = '/import';
 
+/// « Dernière étape », before the first sorting.
+const lastStepPath = '/last-step';
+
+/// The first sorting: what the sorting did.
+const sortedPath = '/first-sorting';
+
+/// The first sorting: the countries to show.
+const countriesPath = '/first-sorting/countries';
+
+/// The first sorting: « Mes chaînes ».
+const myChannelsPath = '/first-sorting/channels';
+
 /// The parameter of [checkPath] that says where the entry comes from.
 const checkFrom = 'from';
 

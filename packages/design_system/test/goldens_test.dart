@@ -954,6 +954,223 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'the first sorting',
+    fileName: 'sorting',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'figures and ledger',
+          child: const SizedBox(
+            width: 800,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 60,
+              children: [
+                FigureRow([
+                  (
+                    value: '23 823',
+                    label: 'chaînes, au lieu de 28 942 entrées',
+                  ),
+                  (value: '13', label: 'genres, au lieu de 449 catégories'),
+                  (
+                    value: '113',
+                    label: 'pays et régions, les vôtres en premier',
+                  ),
+                ]),
+                Ledger([
+                  LedgerLine('808', 'séparateurs et titres décoratifs retirés'),
+                  LedgerLine(
+                    '4 138',
+                    'doublons regroupés en versions : 4K, FHD, HD, SD, HEVC, '
+                        'secours',
+                  ),
+                  LedgerLine('89 %', 'des chaînes classées par genre'),
+                  // Not shown yet: it fades in.
+                  LedgerLine('173', 'chaînes pour adultes', shown: false),
+                ]),
+              ],
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'before, after',
+          child: const BeforeAfter(
+            heading: 'Avant, après',
+            tabs: [
+              ExampleTab('Versions', shown: true, onPressed: _none),
+              SelectedPreview(
+                selected: true,
+                child: ExampleTab('Secours', shown: false, onPressed: _none),
+              ),
+              ExampleTab('Matchs', shown: false, onPressed: _none),
+              ExampleTab('Décorations', shown: false, onPressed: _none),
+            ],
+            title: 'Une chaîne, six entrées',
+            beforeLabel: 'Dans la liste du fournisseur',
+            before: [
+              RawEntryLine('EU | FRANCE GENERALE', 'FR| TF1 UHD'),
+              RawEntryLine('EU | FRANCE GENERALE', 'FR| TF1 FHD'),
+              RawEntryLine(
+                'EU | FRANCE GENERALE',
+                '✦●✦| GENERAL FHD |✦●✦',
+                dropped: true,
+                droppedLabel: 'retiré',
+              ),
+            ],
+            afterLabel: 'Dans Screen One',
+            after: [
+              CleanChannelLine(
+                'TF1',
+                path: 'Généralistes',
+                logo: _logo,
+                number: 'n° 1',
+                versions: '4K  ·  FHD  ·  HD  ·  HEVC  ·  SD',
+              ),
+              CleanChannelLine(
+                'UEFA 01',
+                path: 'Événements › UEFA',
+                event: 'UEFA · Lens – Lille · 21:00',
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  await goldenTest(
+    'the countries',
+    fileName: 'countries',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'suggested',
+          child: const Row(
+            spacing: 25,
+            children: [
+              CountryCard(
+                'France',
+                code: 'FR',
+                channels: '919 chaînes',
+                checked: true,
+                onPressed: _none,
+              ),
+              SelectedPreview(
+                selected: true,
+                child: CountryCard(
+                  'International',
+                  code: 'INT',
+                  channels: '845 chaînes',
+                  checked: true,
+                  onPressed: _none,
+                ),
+              ),
+              CountryCard(
+                'Belgique',
+                code: 'BE',
+                channels: '244 chaînes',
+                checked: false,
+                onPressed: _none,
+              ),
+            ],
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'others',
+          child: const Row(
+            spacing: 21,
+            children: [
+              CountryChip(
+                'États-Unis',
+                channels: '6 110',
+                checked: true,
+                onPressed: _none,
+              ),
+              SelectedPreview(
+                selected: true,
+                child: CountryChip(
+                  'Suède',
+                  channels: '1 177',
+                  checked: false,
+                  onPressed: _none,
+                ),
+              ),
+              CountryChip(
+                'Monde arabe',
+                channels: '1 052',
+                checked: false,
+                onPressed: _none,
+              ),
+              CountryChip.more('90 autres pays et régions', onPressed: _none),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  await goldenTest(
+    'my channels',
+    fileName: 'my_channels',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'places',
+          child: const Row(
+            spacing: 19,
+            children: [
+              ChannelTile(
+                'TF1',
+                number: '1',
+                state: ChannelTileState.numbered,
+                logo: _logo,
+                onPressed: _none,
+              ),
+              SelectedPreview(
+                selected: true,
+                child: ChannelTile(
+                  'LCI',
+                  number: '15',
+                  state: ChannelTileState.numbered,
+                  onPressed: _none,
+                ),
+              ),
+              ChannelTile(
+                'TF1 Séries Films',
+                number: '20',
+                state: ChannelTileState.removed,
+                onPressed: _none,
+              ),
+              ChannelTile(
+                'Novo19',
+                number: '19',
+                state: ChannelTileState.missing,
+                missingLabel: 'absente',
+                onPressed: _none,
+              ),
+              ChannelTile(
+                'Série Club',
+                number: '+',
+                state: ChannelTileState.suggested,
+                onPressed: _none,
+              ),
+              ChannelTile(
+                'Canal+',
+                number: '26',
+                state: ChannelTileState.numbered,
+                onPressed: _none,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

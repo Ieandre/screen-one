@@ -7,6 +7,10 @@ import 'package:screen_one/first_launch/ui/check_page.dart';
 import 'package:screen_one/first_launch/ui/import_page.dart';
 import 'package:screen_one/first_launch/ui/remote_entry_page.dart';
 import 'package:screen_one/first_launch/ui/welcome_page.dart';
+import 'package:screen_one/first_sorting/ui/countries_page.dart';
+import 'package:screen_one/first_sorting/ui/last_step_page.dart';
+import 'package:screen_one/first_sorting/ui/my_channels_page.dart';
+import 'package:screen_one/first_sorting/ui/sorted_page.dart';
 import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/menu_page.dart';
@@ -66,6 +70,19 @@ GoRouter createRouter() => GoRouter(
       },
     ),
     GoRoute(path: importPath, builder: (context, state) => const ImportPage()),
+    GoRoute(
+      path: lastStepPath,
+      builder: (context, state) => const LastStepPage(),
+    ),
+    GoRoute(path: sortedPath, builder: (context, state) => const SortedPage()),
+    GoRoute(
+      path: countriesPath,
+      builder: (context, state) => const CountriesPage(),
+    ),
+    GoRoute(
+      path: myChannelsPath,
+      builder: (context, state) => const MyChannelsPage(),
+    ),
     StatefulShellRoute(
       builder: (context, state, shell) => MenuShell(shell: shell),
       navigatorContainerBuilder: (context, shell, pages) =>

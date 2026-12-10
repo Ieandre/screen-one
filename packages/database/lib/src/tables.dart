@@ -374,3 +374,49 @@ class PictureFiles extends Table {
   @override
   Set<Column<Object>> get primaryKey => {key};
 }
+
+/// The countries and regions that the user shows, for each source.
+///
+/// Personal data: it is kept under the identifier of the source, which
+/// outlives its catalog, and each country keeps when it was last shown or
+/// left (DECISIONS.md, point 7).
+@DataClassName('ShownCountryRow')
+class ShownCountries extends Table {
+  /// The identifier of the source.
+  TextColumn get sourceId => text()();
+
+  /// The code of the country or region, from the sorting.
+  TextColumn get country => text()();
+
+  /// Whether it is shown: a country left stays, to keep when.
+  BoolColumn get shown => boolean()();
+
+  /// When it was last shown or left, in seconds since 1970, UTC.
+  IntColumn get modifiedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sourceId, country};
+}
+
+/// « Mes chaînes », for each source: the number of each channel.
+///
+/// Personal data: it is kept under the identifier of the source, which
+/// outlives its catalog, and each channel keeps when it was last numbered
+/// or removed (DECISIONS.md, point 7).
+@DataClassName('MyChannelRow')
+class MyChannels extends Table {
+  /// The identifier of the source.
+  TextColumn get sourceId => text()();
+
+  /// The key of the channel: its country and its clean name.
+  TextColumn get channel => text()();
+
+  /// Its number; null once removed, to keep when.
+  IntColumn get number => integer().nullable()();
+
+  /// When it was last numbered or removed, in seconds since 1970, UTC.
+  IntColumn get modifiedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sourceId, channel};
+}

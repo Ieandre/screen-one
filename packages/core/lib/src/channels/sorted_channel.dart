@@ -194,6 +194,14 @@ abstract class SortedChannel with _$SortedChannel {
   }) = _SortedChannel;
 }
 
+/// What names a channel from one import to the next.
+extension ChannelKey on SortedChannel {
+  /// Its country and its clean name, which the sorting gives once to a
+  /// channel: they outlive the provider's streams, which may change. The
+  /// feed for the French West Indies is a channel of its own.
+  String get key => [country, name, if (caribbeanFeed) 'caribbean'].join('/');
+}
+
 /// The qualities that a channel offers, as the screens show them.
 extension ChannelQualities on SortedChannel {
   /// The qualities of the versions, best first. An unknown quality is left
