@@ -110,7 +110,7 @@ final class LiveProgramsProvider
   }
 }
 
-String _$liveProgramsHash() => r'a3e9384b152dada477bd155440d945d3ae6a1944';
+String _$liveProgramsHash() => r'c2d0d1bce88d2babab8e13e334507ba5bbe96d32';
 
 /// What [channel] shows now, and next, as the minutes go by.
 

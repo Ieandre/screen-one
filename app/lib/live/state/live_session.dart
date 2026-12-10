@@ -6,6 +6,7 @@ import 'package:screen_one/app_services.dart';
 import 'package:screen_one/live/data/live_streams.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
+import 'package:screen_one/live/state/read_once.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_player/screen_one_player.dart';
 
@@ -135,22 +136,11 @@ class LiveSession extends _$LiveSession {
 
   MediaPlayer get _player => ref.read(mediaPlayerProvider);
 
-  /// The value of [provider], kept alive until it comes: watching it would
-  /// start the channel again at each change.
-  Future<T> _once<T>(ProviderListenable<Future<T>> provider) async {
-    final subscription = ref.listen(provider, (_, _) {});
-    try {
-      return await subscription.read();
-    } finally {
-      subscription.close();
-    }
-  }
-
   @override
   Future<LiveTuning?> build(LiveStart start) async {
-    final source = await _once(liveSourceProvider.future);
+    final source = await ref.once(liveSourceProvider.future);
     if (source == null) return null;
-    final channels = await _once(liveChannelsProvider(start.list).future);
+    final channels = await ref.once(liveChannelsProvider(start.list).future);
     if (channels.isEmpty) return null;
     _source = source;
     final streams = _streams = LiveStreams(
@@ -230,7 +220,7 @@ class LiveSession extends _$LiveSession {
   Future<void> tuneNumber(int number) async {
     final tuning = state.value;
     if (tuning == null) return;
-    final mine = await _once(liveChannelsProvider(const MineList()).future);
+    final mine = await ref.once(liveChannelsProvider(const MineList()).future);
     final channel = mine.where((c) => c.number == number).firstOrNull;
     if (channel == null) {
       state = AsyncData(tuning._with(notice: NumberMissing(number)));

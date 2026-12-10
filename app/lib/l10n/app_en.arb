@@ -1411,5 +1411,140 @@
   "liveConnecting": "Connecting",
   "@liveConnecting": {
     "description": "Live channel: what screen readers say of the ring while the stream connects."
+  },
+  "guideStateNoGuide": "No guide",
+  "@guideStateNoGuide": {
+    "description": "TV guide, above the title: the guide says nothing of this time."
+  },
+  "guideStateNoEvent": "No event",
+  "@guideStateNoEvent": {
+    "description": "TV guide, above the title: an event channel shows nothing."
+  },
+  "guideStateOver": "Over",
+  "@guideStateOver": {
+    "description": "TV guide, above the title: the programme selected is over."
+  },
+  "guideStateAt": "At {time}",
+  "@guideStateAt": {
+    "description": "TV guide, above the title: when the programme selected starts, today.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "22:45"
+      }
+    }
+  },
+  "guideStateNight": "After midnight",
+  "@guideStateNight": {
+    "description": "TV guide, above the title: the programme selected starts after midnight."
+  },
+  "guideStateTomorrow": "Tomorrow",
+  "@guideStateTomorrow": {
+    "description": "TV guide, above the title: the programme selected starts tomorrow, in the day."
+  },
+  "guideChannels": "{count, plural, =0{No channels} =1{1 channel} other{{count} channels}}",
+  "@guideChannels": {
+    "description": "TV guide, above the channels: how many the list holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guideWholeGenre": "All",
+  "@guideWholeGenre": {
+    "description": "TV guide, pill among the subgroups of a genre: all its channels."
+  },
+  "guideTonight": "Tonight",
+  "@guideTonight": {
+    "description": "TV guide, pill among the subgroups of the events: the matches still to come or on."
+  },
+  "guideGenrePart": "{genre} · {part}",
+  "@guideGenrePart": {
+    "description": "TV guide, pill of a genre showing one of its subgroups.",
+    "placeholders": {
+      "genre": {
+        "type": "String",
+        "example": "Sport"
+      },
+      "part": {
+        "type": "String",
+        "example": "beIN SPORTS"
+      }
+    }
+  },
+  "guideEmptyMine": "My channels is empty. To add a channel: OK on its logo, in a genre.",
+  "@guideEmptyMine": {
+    "description": "TV guide, in place of the channels: My channels has none."
+  },
+  "guideEmptyRecent": "No channel watched lately.",
+  "@guideEmptyRecent": {
+    "description": "TV guide, in place of the channels: none watched lately."
+  },
+  "guideEmptyGenre": "No channel here for the countries chosen.",
+  "@guideEmptyGenre": {
+    "description": "TV guide, in place of the channels: the genre has none in the countries shown."
+  },
+  "guideEmptyEvents": "No event announced tonight.",
+  "@guideEmptyEvents": {
+    "description": "TV guide, in place of the channels: no match tonight."
+  },
+  "guideAdded": "Added to My channels · No. {number} · {name}",
+  "@guideAdded": {
+    "description": "TV guide, notification: a channel was added to My channels.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String",
+        "example": "France 2"
+      }
+    }
+  },
+  "guideRemoved": "Removed from My channels · No. {number} · {name}",
+  "@guideRemoved": {
+    "description": "TV guide, notification: a channel was taken out of My channels.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String",
+        "example": "France 2"
+      }
+    }
+  },
+  "guideEventLater": "The channel comes on at {time} for {event}.",
+  "@guideEventLater": {
+    "description": "TV guide, under the title: an event channel before its match.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "21:00"
+      },
+      "event": {
+        "type": "String",
+        "example": "Ligue 1 : Lens – Lille"
+      }
+    }
+  },
+  "guideNothingTonight": "Nothing announced tonight.",
+  "@guideNothingTonight": {
+    "description": "TV guide, under the title: an event channel announces nothing."
+  },
+  "guideTimeAndLength": "{times} · {length}",
+  "@guideTimeAndLength": {
+    "description": "TV guide, above the title: when the programme selected runs, and how long.",
+    "placeholders": {
+      "times": {
+        "type": "String",
+        "example": "21:10 – 22:45"
+      },
+      "length": {
+        "type": "String",
+        "example": "1 h 35"
+      }
+    }
   }
 }

@@ -41,6 +41,30 @@ Stream<DateTime> minute(Ref ref) {
 /// the guide does not give it.
 typedef TimedProgram = ({GuideProgram program, DateTime? end});
 
+/// [programs] in order, each with its end: the start of the next one when
+/// the guide does not give it.
+List<TimedProgram> timedOf(List<GuideProgram> programs) => [
+  for (final (index, program) in programs.indexed)
+    (
+      program: program,
+      end:
+          program.end ??
+          (index + 1 < programs.length ? programs[index + 1].start : null),
+    ),
+];
+
+/// The programmes of the first of [ids] that the guide gives some to, in
+/// [found].
+List<GuideProgram> firstGuideOf(
+  List<String> ids,
+  Map<String, List<GuideProgram>> found,
+) =>
+    ids
+        .map((id) => found[id] ?? const <GuideProgram>[])
+        .where((list) => list.isNotEmpty)
+        .firstOrNull ??
+    const [];
+
 /// What a channel shows: the programme on air, if the guide knows it, and
 /// the ones after it.
 typedef LivePrograms = ({TimedProgram? now, List<TimedProgram> next});
@@ -55,20 +79,9 @@ Future<LivePrograms> livePrograms(Ref ref, SortedChannel channel) async {
   final guide = await ref.watch(guideRepositoryProvider.future);
   final found = await guide.onNow(source.id, channel.guideIds, at: now);
   // The guide of the first identifier that has one.
-  final first = channel.guideIds
-      .map((id) => found[id] ?? const <GuideProgram>[])
-      .where((list) => list.isNotEmpty)
-      .firstOrNull;
-  if (first == null) return none;
-  final timed = [
-    for (final (index, program) in first.indexed)
-      (
-        program: program,
-        end:
-            program.end ??
-            (index + 1 < first.length ? first[index + 1].start : null),
-      ),
-  ];
+  final first = firstGuideOf(channel.guideIds, found);
+  if (first.isEmpty) return none;
+  final timed = timedOf(first);
   final current = timed.first;
   final onAir =
       !current.program.start.isAfter(now) &&

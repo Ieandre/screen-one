@@ -33,8 +33,20 @@ abstract interface class ChannelRepository {
   /// channels left out.
   Future<Map<String, int>> countries(SourceId source);
 
-  /// How many channels each genre of [source] has.
-  Future<Map<ChannelGenre, int>> genres(SourceId source);
+  /// How many channels each genre of [source] has; only those of
+  /// [countries], when given.
+  Future<Map<ChannelGenre, int>> genres(
+    SourceId source, {
+    Set<String>? countries,
+  });
+
+  /// The channels of [genre] in [countries] of [source], in the provider's
+  /// order.
+  Future<List<SortedChannel>> channelsOfGenre(
+    SourceId source,
+    ChannelGenre genre, {
+    required Set<String> countries,
+  });
 
   /// What the last sorting of [source] did, and when; null before the
   /// first one.

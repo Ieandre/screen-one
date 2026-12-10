@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/first_sorting/state/number_examples.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
-import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/navigation/go_back.dart';
+import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -73,10 +73,7 @@ class GoodShowPage extends ConsumerWidget {
                     label: text.goodShowGuide,
                     icon: null,
                     autofocus: true,
-                    // Until the TV guide comes: « Mes chaînes », on the
-                    // channel last watched.
-                    onPressed: () =>
-                        context.go(watchLocation(list: MineList.key)),
+                    onPressed: () => context.go(MenuPage.live.path),
                   ),
                   GlassButton(
                     label: text.goodShowReview,

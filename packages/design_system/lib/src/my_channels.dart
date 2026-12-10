@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/countries.dart';
@@ -229,15 +227,8 @@ class ChannelTile extends StatelessWidget {
 
   /// The size of a logo [ratio] times as wide as it is high: the same area
   /// for every logo, within 140 × 52.
-  static Size logoSize(double ratio) {
-    var width = math.min(math.sqrt(_logoArea * ratio), _logo.width);
-    var height = width / ratio;
-    if (height > _logo.height) {
-      height = _logo.height;
-      width = height * ratio;
-    }
-    return Size(width, height);
-  }
+  static Size logoSize(double ratio) =>
+      EvenLogo.sizeOf(ratio, bounds: _logo, area: _logoArea);
 }
 
 /// A rounded edge of dashes: the place of a channel that the provider

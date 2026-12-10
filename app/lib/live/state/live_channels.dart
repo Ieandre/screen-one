@@ -24,16 +24,44 @@ Future<Set<String>> liveCountries(Ref ref) async {
   return await choices.shown(source.id) ?? defaultCountries;
 }
 
+/// The number of each channel of « Mes chaînes », by the key of the
+/// channel.
+@riverpod
+Future<Map<String, int>> myNumbers(Ref ref) async {
+  final source = await ref.watch(liveSourceProvider.future);
+  if (source == null) return const {};
+  final mine = await ref.watch(myChannelsRepositoryProvider.future);
+  return await mine.numbers(source.id) ?? const {};
+}
+
+/// The channels of [genre] in the countries shown, in the provider's
+/// order.
+@riverpod
+Future<List<SortedChannel>> genreChannels(Ref ref, ChannelGenre genre) async {
+  final source = await ref.watch(liveSourceProvider.future);
+  if (source == null) return const [];
+  final countries = await ref.watch(liveCountriesProvider.future);
+  final channels = await ref.watch(channelRepositoryProvider.future);
+  return await channels.channelsOfGenre(source.id, genre, countries: countries);
+}
+
 /// The channels of [list], in its order: by number for « Mes chaînes »,
-/// the last watched first for « Récentes ». A channel the list keeps that
-/// the source no longer has is left out.
+/// the last watched first for « Récentes », the provider's order for a
+/// genre. A channel the list keeps that the source no longer has is left
+/// out.
 @riverpod
 Future<List<LiveChannel>> liveChannels(Ref ref, LiveList list) async {
   final source = await ref.watch(liveSourceProvider.future);
   if (source == null) return const [];
+  final numbers = await ref.watch(myNumbersProvider.future);
+  if (list case final GenreList list) {
+    final all = await ref.watch(genreChannelsProvider(list.genre).future);
+    return [
+      for (final channel in list.pick(all, ref.read(clockProvider).now()))
+        (channel: channel, number: numbers[channel.key]),
+    ];
+  }
   final channels = await ref.watch(channelRepositoryProvider.future);
-  final mine = await ref.watch(myChannelsRepositoryProvider.future);
-  final numbers = await mine.numbers(source.id) ?? const <String, int>{};
   final keys = switch (list) {
     MineList() => [
       for (final MapEntry(:key)
@@ -47,6 +75,7 @@ Future<List<LiveChannel>> liveChannels(Ref ref, LiveList list) async {
       )).recent(source.id))
         recent.channel,
     ],
+    GenreList() => const <String>[],
   };
   final found = await channels.channelsWithKeys(source.id, keys);
   return [

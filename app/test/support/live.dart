@@ -151,13 +151,27 @@ final class MemoryGuide implements GuideRepository {
     };
   }
 
+  /// The periods [programs] was asked about.
+  final List<(DateTime, DateTime)> periods = [];
+
   @override
   Future<Map<String, List<GuideProgram>>> programs(
     SourceId source,
     Iterable<String> channelIds, {
     required DateTime from,
     required DateTime until,
-  }) => throw UnimplementedError();
+  }) async {
+    periods.add((from, until));
+    return {
+      for (final id in channelIds)
+        id: [
+          for (final program in kept[id] ?? const <GuideProgram>[])
+            if ((program.end?.isAfter(from) ?? true) &&
+                program.start.isBefore(until))
+              program,
+        ],
+    };
+  }
 
   @override
   Future<GuideCoverage?> coverage(SourceId source) async => null;
