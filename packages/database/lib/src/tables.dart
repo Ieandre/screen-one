@@ -347,3 +347,25 @@ class ChannelSortings extends Table {
   @override
   Set<Column<Object>> get primaryKey => {source};
 }
+
+/// The pictures kept on the disk of the device (posters, logos): one file
+/// each, named after its key. The oldest used go first when they take too
+/// much room.
+@DataClassName('PictureFileRow')
+@TableIndex(name: 'picture_files_by_use', columns: {#usedAt})
+class PictureFiles extends Table {
+  /// The name of its file: a hash of its address.
+  TextColumn get key => text()();
+
+  /// Its address: two addresses may share a key.
+  TextColumn get url => text()();
+
+  /// Its size, in bytes.
+  IntColumn get bytes => integer()();
+
+  /// When it was last shown, in seconds since 1970, UTC.
+  IntColumn get usedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}

@@ -41,6 +41,7 @@ CREATE VIRTUAL TABLE catalog_search USING fts5(
     GuideImports,
     SortedChannels,
     ChannelSortings,
+    PictureFiles,
   ],
 )
 final class ScreenOneDatabase extends _$ScreenOneDatabase {
@@ -65,9 +66,10 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
   /// Where the database is stored; null when it is in memory.
   final File? file;
 
-  /// 1: the catalog. 2: the TV guide. 3: the channels, sorted.
+  /// 1: the catalog. 2: the TV guide. 3: the channels, sorted. 4: the
+  /// pictures kept on the disk.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   /// The key of [source] in the catalog tables, or null when it has none
   /// yet.
@@ -94,6 +96,10 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
         await migrator.createTable(sortedChannels);
         await migrator.createIndex(sortedChannelsByCountry);
         await migrator.createTable(channelSortings);
+      }
+      if (from < 4) {
+        await migrator.createTable(pictureFiles);
+        await migrator.createIndex(pictureFilesByUse);
       }
     },
   );
