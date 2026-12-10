@@ -143,6 +143,9 @@ abstract final class ScreenOneMotion {
   /// Between two lines of what the sorting cleaned, as they appear.
   static const ledgerStep = Duration(milliseconds: 380);
 
+  /// « Bonne séance », as it fades in: the show starts.
+  static const showStart = Duration(milliseconds: 1400);
+
   /// A place of « Mes chaînes » dims, or lights up again.
   static const channelTileFade = Duration(milliseconds: 260);
 }

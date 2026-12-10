@@ -219,5 +219,19 @@
   "myChannelsAdded": "Ajoutée · n° {number} · {name}",
   "myChannelsAbsent": "{name} n’est pas dans votre liste : le n° {number} reste libre",
   "myChannelsDone": "Terminer",
-  "myChannelsBack": "Retour"
+  "myChannelsBack": "Retour",
+  "goodShowTitle": "Bonne séance",
+  "goodShowZapKeys": "↑ ↓",
+  "goodShowZapTitle": "Zapper",
+  "goodShowZapText": "← pour la chaîne précédente.",
+  "goodShowNumberKeys": "1 2 3",
+  "goodShowNumberTitle": "Aller à un numéro",
+  "goodShowNumberTwo": "{first} pour {firstName}, {second} pour {secondName}.",
+  "goodShowNumberOne": "{first} pour {firstName}.",
+  "goodShowNumberNone": "Comme dans Mes chaînes.",
+  "goodShowSearchKeys": "Recherche",
+  "goodShowSearchTitle": "Tout le reste",
+  "goodShowSearchText": "Quelques lettres suffisent.",
+  "goodShowGuide": "Ouvrir le guide TV",
+  "goodShowReview": "Revoir les étapes"
 }
