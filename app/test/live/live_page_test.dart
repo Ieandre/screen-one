@@ -8,6 +8,7 @@ import 'package:screen_one/first_sorting/ui/channel_text.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/ui/live_page.dart';
+import 'package:screen_one/live/ui/trouble_text.dart';
 import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/paths.dart';
@@ -47,12 +48,16 @@ void main() {
   final text = lookupAppLocalizations(const Locale('en'));
   final at = DateTime(2026, 12, 10, 21, 30);
   late FakePlayer player;
+  late FakeNetwork network;
+  late FakeAccount account;
   late MemoryMyChannels mine;
   late MemoryRecentChannels recent;
   late MemoryGuide guide;
 
   setUp(() {
     player = FakePlayer();
+    network = FakeNetwork();
+    account = FakeAccount();
     mine = MemoryMyChannels();
     recent = MemoryRecentChannels();
     guide = MemoryGuide();
@@ -76,7 +81,7 @@ void main() {
 
   /// Lets the session and the player answer.
   Future<void> answer(WidgetTester tester) async {
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < 10; i++) {
       await tester.pump();
     }
   }
@@ -92,6 +97,7 @@ void main() {
         guideRepositoryProvider.overrideWith((ref) => guide),
         mediaPlayerProvider.overrideWithValue(player),
         clockProvider.overrideWithValue(ManualClock(at)),
+        ...troubleOverrides(network, account),
       ],
     );
     await tester.pumpAndSettle();
@@ -572,5 +578,202 @@ void main() {
     await answer(tester);
     await closed(tester);
     expect(miniGuide(tester), isNull);
+  });
+
+  GlassButton button(WidgetTester tester, String label) =>
+      tester.widget<GlassButton>(find.widgetWithText(GlassButton, label));
+
+  bool troubleShown(WidgetTester tester) => layout(tester).trouble != null;
+
+  /// Every version of TF1 fails.
+  Future<void> down(WidgetTester tester) async {
+    for (final _ in tf1.versions) {
+      player.fails();
+      await answer(tester);
+    }
+  }
+
+  testWidgets('a channel down says so, and tries again by itself', (
+    tester,
+  ) async {
+    await watch(tester, channel: tf1.key);
+
+    await down(tester);
+
+    expect(troubleShown(tester), isTrue);
+    expect(find.text(text.troubleChannelTitle('TF1')), findsOneWidget);
+    expect(find.text(text.watchedOf(tf1, 1)), findsOneWidget);
+    expect(find.byType(LoadingRing), findsNothing);
+    expect(layout(tester).bannerShown, isFalse);
+    // No channel watched before: no way back to it.
+    expect(
+      [
+        for (final b in tester.widgetList<GlassButton>(
+          find.byType(GlassButton),
+        ))
+          b.label,
+      ],
+      [text.troubleRetry, text.troubleGuide, text.troubleDetails],
+    );
+    expect(button(tester, text.troubleRetry).selected, isTrue);
+    expect(find.text(text.troubleRetryIn(30)), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(text.troubleRetryIn(29)), findsOneWidget);
+
+    final opened = player.opened.length;
+    await tester.pump(const Duration(seconds: 29));
+    await answer(tester);
+    expect(player.opened, hasLength(opened + 1));
+    expect(troubleShown(tester), isFalse);
+    expect(find.byType(LoadingRing), findsOneWidget);
+  });
+
+  testWidgets('a channel down offers the channel watched before', (
+    tester,
+  ) async {
+    await watch(tester, channel: _france2.key);
+    player.plays();
+    await answer(tester);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    expect(player.streamId, tf1.versions.first.streamId);
+
+    await down(tester);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    expect(button(tester, text.troubleBackTo('France 2')).selected, isTrue);
+    await press(tester, LogicalKeyboardKey.enter);
+
+    expect(player.streamId, 21);
+    expect(troubleShown(tester), isFalse);
+  });
+
+  testWidgets('← and → move through the buttons, OK presses them; the '
+      'details open and close', (tester) async {
+    await watch(tester);
+    network.internet = false;
+
+    player.fails();
+    await answer(tester);
+    expect(find.text(text.troubleConnectionTitle), findsOneWidget);
+    expect(find.text(text.troubleRetryIn(6)), findsOneWidget);
+
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    expect(button(tester, text.troubleRetryNow).selected, isTrue);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    expect(button(tester, text.troubleNetworkSettings).selected, isTrue);
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(network.settingsOpened, 1);
+
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    expect(button(tester, text.troubleDetails).selected, isTrue);
+    await press(tester, LogicalKeyboardKey.enter);
+    await tester.pump(ScreenOneMotion.livePanelSlide);
+    expect(find.byType(TroubleDetails), findsOneWidget);
+    expect(find.text(text.troubleDetailInternetLost), findsOneWidget);
+
+    // Open, the details keep the keys: ↑ zaps no more.
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    expect(player.opened, hasLength(1));
+    await press(tester, LogicalKeyboardKey.escape);
+    await closed(tester);
+    expect(find.byType(TroubleDetails), findsNothing);
+    expect(troubleShown(tester), isTrue);
+
+    await press(tester, LogicalKeyboardKey.enter);
+    await tester.pump(ScreenOneMotion.livePanelSlide);
+    await press(tester, LogicalKeyboardKey.enter);
+    await closed(tester);
+    expect(find.byType(TroubleDetails), findsNothing);
+
+    // Still without internet: said when asked.
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(player.opened, hasLength(2));
+    player.fails();
+    await answer(tester);
+    expect(message(tester), text.troubleStillConnection);
+  });
+
+  testWidgets('Back on a trouble shows the other channels; ↑ zaps to one', (
+    tester,
+  ) async {
+    await watch(tester);
+    account.failure = const SourceFailure.serverUnreachable();
+    player.fails();
+    await answer(tester);
+    expect(find.text(text.troubleServerTitle), findsOneWidget);
+
+    await press(tester, LogicalKeyboardKey.escape);
+    expect(miniGuide(tester), isNotNull);
+    expect(troubleShown(tester), isFalse);
+    await press(tester, LogicalKeyboardKey.escape);
+    await closed(tester);
+    expect(troubleShown(tester), isTrue);
+
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    expect(player.streamId, 21);
+    expect(troubleShown(tester), isFalse);
+  });
+
+  testWidgets('another device took the screen: watching here again says so', (
+    tester,
+  ) async {
+    await watch(tester);
+    account.info = const AccountInfo(
+      status: AccountStatus.active,
+      maxConnections: 1,
+      activeConnections: 1,
+    );
+    player
+      ..plays()
+      ..fails(const PlaybackFailure.interrupted());
+    await answer(tester);
+
+    expect(find.text(text.troubleScreensTitle), findsOneWidget);
+    expect(find.text(text.troubleScreensCutNote), findsOneWidget);
+    await press(tester, LogicalKeyboardKey.enter);
+    player.plays();
+    await answer(tester);
+
+    expect(troubleShown(tester), isFalse);
+    expect(message(tester), text.troubleResumedHere);
+  });
+
+  testWidgets('a subscription stopped leads to the settings', (tester) async {
+    final router = await watch(tester);
+    account.info = AccountInfo(
+      status: AccountStatus.expired,
+      expiresAt: DateTime(2026, 12, 6),
+    );
+    player.fails(const PlaybackFailure.refused(status: 403));
+    await answer(tester);
+
+    expect(find.text(text.troubleExpiredTitle), findsOneWidget);
+    expect(find.text(text.troubleAccountNote), findsOneWidget);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    await press(tester, LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    expect(path(router), MenuPage.settings.path);
+  });
+
+  testWidgets('a tap selects a button, a second one presses it', (
+    tester,
+  ) async {
+    final router = await watch(tester);
+    await down(tester);
+
+    await tester.tap(find.widgetWithText(GlassButton, text.troubleGuide));
+    await answer(tester);
+    expect(button(tester, text.troubleGuide).selected, isTrue);
+    expect(path(router), watchPath);
+
+    await tester.tap(find.widgetWithText(GlassButton, text.troubleGuide));
+    await tester.pumpAndSettle();
+    expect(path(router), MenuPage.live.path);
   });
 }

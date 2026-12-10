@@ -1,8 +1,63 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:screen_one/app_services.dart';
+import 'package:screen_one/live/state/live_trouble.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_player/screen_one_player.dart';
+
+/// The network of a device, for tests: it reaches internet unless told.
+final class FakeNetwork implements NetworkStatus {
+  /// What it says of internet.
+  bool? internet = true;
+
+  /// How many times its settings were opened.
+  int settingsOpened = 0;
+
+  /// What it waits for before it answers, if anything.
+  Completer<void>? wait;
+
+  @override
+  Future<bool?> hasInternet() async {
+    await wait?.future;
+    return internet;
+  }
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
+}
+
+/// What the provider says of the subscription, for tests: it works, with
+/// a screen free, unless told.
+final class FakeAccount {
+  /// What it says.
+  AccountInfo info = const AccountInfo(
+    status: AccountStatus.active,
+    maxConnections: 1,
+    activeConnections: 0,
+  );
+
+  /// What it throws instead, if anything.
+  SourceFailure? failure;
+
+  /// How many times it was asked.
+  int asked = 0;
+
+  Future<AccountInfo> _ask() async {
+    asked++;
+    final failure = this.failure;
+    if (failure != null) throw failure;
+    return info;
+  }
+}
+
+/// The [network] of the device, and the [account] the provider tells, when
+/// a stream fails.
+List<Override> troubleOverrides(FakeNetwork network, FakeAccount account) => [
+  networkStatusProvider.overrideWithValue(network),
+  liveAccountProvider.overrideWith((ref, source) => account._ask()),
+];
 
 /// A player that plays nothing: it keeps what it is asked, and says what
 /// the test tells it.
@@ -51,13 +106,9 @@ final class FakePlayer implements MediaPlayer {
     ),
   );
 
-  /// The stream cannot be reached.
-  void fails() => emit(
-    const PlaybackState(
-      phase: PlaybackPhase.failed,
-      failure: PlaybackFailure.unreachable(),
-    ),
-  );
+  /// The stream stops: by default, it cannot be reached.
+  void fails([PlaybackFailure failure = const PlaybackFailure.unreachable()]) =>
+      emit(PlaybackState(phase: PlaybackPhase.failed, failure: failure));
 
   @override
   PlaybackState get state => _state;

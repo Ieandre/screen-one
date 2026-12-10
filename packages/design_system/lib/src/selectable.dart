@@ -15,6 +15,7 @@ class Selectable extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.label,
+    this.selected,
     super.key,
   });
 
@@ -32,6 +33,11 @@ class Selectable extends StatefulWidget {
 
   /// What a screen reader says, if what is shown has no text.
   final String? label;
+
+  /// Selected or not whatever the focus, when given: on a screen that moves
+  /// the selection itself, with the keys it reads. It then never takes the
+  /// focus, and only a tap presses it.
+  final bool? selected;
 
   @override
   State<Selectable> createState() => _SelectableState();
@@ -55,6 +61,13 @@ class _SelectableState extends State<Selectable> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
+    final chosen = widget.selected;
+    if (chosen != null) {
+      return MouseRegion(
+        cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+        child: _tapped(context, selected: chosen, enabled: enabled),
+      );
+    }
     final selected = _focused || (SelectedPreview.maybeOf(context) ?? false);
     return FocusableActionDetector(
       focusNode: widget.focusNode,
@@ -63,19 +76,25 @@ class _SelectableState extends State<Selectable> {
       actions: _actions,
       mouseCursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
       onFocusChange: (focused) => setState(() => _focused = focused),
-      child: Semantics(
-        button: true,
-        enabled: enabled,
-        selected: selected,
-        label: widget.label,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onPressed,
-          child: widget.builder(context, selected),
-        ),
-      ),
+      child: _tapped(context, selected: selected, enabled: enabled),
     );
   }
+
+  Widget _tapped(
+    BuildContext context, {
+    required bool selected,
+    required bool enabled,
+  }) => Semantics(
+    button: true,
+    enabled: enabled,
+    selected: selected,
+    label: widget.label,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: widget.onPressed,
+      child: widget.builder(context, selected),
+    ),
+  );
 }
 
 /// Shows everything under it as selected, or not, whatever the focus: to

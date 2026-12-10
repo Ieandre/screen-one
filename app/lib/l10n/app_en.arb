@@ -1398,16 +1398,6 @@
       }
     }
   },
-  "liveChannelDown": "{name} is not responding right now",
-  "@liveChannelDown": {
-    "description": "Live channel: notification, no version of the channel answered.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "France 2"
-      }
-    }
-  },
   "liveConnecting": "Connecting",
   "@liveConnecting": {
     "description": "Live channel: what screen readers say of the ring while the stream connects."
@@ -1902,5 +1892,331 @@
   "liveTechXtream": "Xtream Codes",
   "@liveTechXtream": {
     "description": "Technical information: a source reached through the Xtream Codes API."
+  },
+  "troubleRetryIn": "Trying again by itself in {seconds} s",
+  "@troubleRetryIn": {
+    "description": "Trouble screen: the app tries again by itself in this many seconds.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "troubleDetails": "Details",
+  "@troubleDetails": {
+    "description": "Trouble screen: the last button, and the title of the panel it opens, with the technical information."
+  },
+  "troubleDetailsText": "To pass on to your provider if the problem lasts.",
+  "@troubleDetailsText": {
+    "description": "Trouble screen, details panel: what the details are for."
+  },
+  "troubleDetailsHint": "Back to close",
+  "@troubleDetailsHint": {
+    "description": "Trouble screen, details panel: how to close it."
+  },
+  "troubleRetry": "Try again",
+  "@troubleRetry": {
+    "description": "Trouble screen, button: try again now."
+  },
+  "troubleRetryNow": "Try again now",
+  "@troubleRetryNow": {
+    "description": "Trouble screen, button: try again now, without waiting for the next automatic try."
+  },
+  "troubleBackTo": "Back to {channel}",
+  "@troubleBackTo": {
+    "description": "Trouble screen of a live channel, button: watch again the channel watched before.",
+    "placeholders": {
+      "channel": {
+        "type": "String",
+        "example": "France 2"
+      }
+    }
+  },
+  "troubleGuide": "TV guide",
+  "@troubleGuide": {
+    "description": "Trouble screen of a live channel, button: go to the TV guide."
+  },
+  "troubleBackToGuide": "Back to the TV guide",
+  "@troubleBackToGuide": {
+    "description": "Trouble screen, another device uses the subscription, button: go to the TV guide."
+  },
+  "troubleNetworkSettings": "Network settings",
+  "@troubleNetworkSettings": {
+    "description": "Trouble screen, connection lost, button: open the network settings of the device."
+  },
+  "troubleBrowse": "Browse meanwhile",
+  "@troubleBrowse": {
+    "description": "Trouble screen, server unreachable, button: browse what the app keeps (the TV guide) until the server answers."
+  },
+  "troubleCheckAgain": "Check again",
+  "@troubleCheckAgain": {
+    "description": "Trouble screen, subscription stopped, button: ask the provider again."
+  },
+  "troubleChangeSubscription": "Change subscription",
+  "@troubleChangeSubscription": {
+    "description": "Trouble screen, subscription stopped, button: go to the subscriptions, in the settings."
+  },
+  "troubleResumeHere": "Watch here",
+  "@troubleResumeHere": {
+    "description": "Trouble screen, another device took the only screen of the subscription, button: watch here again, which stops the other device."
+  },
+  "troubleChannelTitle": "{channel} is not responding",
+  "@troubleChannelTitle": {
+    "description": "Trouble screen, title: no version of this live channel plays.",
+    "placeholders": {
+      "channel": {
+        "type": "String",
+        "example": "TF1"
+      }
+    }
+  },
+  "troubleChannelText": "{count, plural, =1{Its only version was tried. The channel is probably down at your provider; the other channels work.} other{Its {count} versions were tried. The channel is probably down at your provider; the other channels work.}}",
+  "@troubleChannelText": {
+    "description": "Trouble screen, a live channel is down: why, after this many versions were tried.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "troubleConnectionTitle": "Connection lost",
+  "@troubleConnectionTitle": {
+    "description": "Trouble screen, title: the device no longer reaches the internet."
+  },
+  "troubleConnectionText": "This device is no longer connected to the internet. Playback will start again by itself as soon as the connection is back.",
+  "@troubleConnectionText": {
+    "description": "Trouble screen, connection lost: why, and what happens next."
+  },
+  "troubleServerTitle": "The server of your subscription is not responding",
+  "@troubleServerTitle": {
+    "description": "Trouble screen, title: internet works, but the server of the provider does not answer."
+  },
+  "troubleServerText": "The internet works: the problem comes from your provider, often for a few minutes. The TV guide can still be browsed meanwhile.",
+  "@troubleServerText": {
+    "description": "Trouble screen, server unreachable: why, and what can be done meanwhile."
+  },
+  "troubleExpiredTitle": "Your subscription has expired",
+  "@troubleExpiredTitle": {
+    "description": "Trouble screen, title: the subscription has ended."
+  },
+  "troubleExpiredOn": "It ended on {date}.",
+  "@troubleExpiredOn": {
+    "description": "Trouble screen, subscription expired: when it ended. The next sentence follows.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "6 December"
+      }
+    }
+  },
+  "troubleExpiredRenew": "Renew it with your provider, with the same credentials: Screen One will notice by itself. Your channels and your settings are kept.",
+  "@troubleExpiredRenew": {
+    "description": "Trouble screen, subscription expired: what to do."
+  },
+  "troubleSuspendedTitle": "Your subscription is suspended",
+  "@troubleSuspendedTitle": {
+    "description": "Trouble screen, title: the provider has suspended the subscription."
+  },
+  "troubleSuspendedText": "Your provider has suspended it. Contact them: as soon as it is restored, Screen One will notice by itself.",
+  "@troubleSuspendedText": {
+    "description": "Trouble screen, subscription suspended: what to do."
+  },
+  "troubleRefusedTitle": "Your credentials are refused",
+  "@troubleRefusedTitle": {
+    "description": "Trouble screen, title: the provider no longer accepts the credentials of the subscription."
+  },
+  "troubleRefusedText": "Your provider no longer recognises them. If they have changed, change the subscription to type them again.",
+  "@troubleRefusedText": {
+    "description": "Trouble screen, credentials refused: what to do."
+  },
+  "troubleAccountNote": "Checked at each opening, then every hour.",
+  "@troubleAccountNote": {
+    "description": "Trouble screen, subscription stopped: when the app checks it again by itself."
+  },
+  "troubleScreensTitle": "Another device is using your subscription",
+  "@troubleScreensTitle": {
+    "description": "Trouble screen, title: the screens the subscription allows are all in use elsewhere."
+  },
+  "troubleScreensCutText": "{count, plural, =1{Your subscription allows one screen at a time: playback stopped here when another device started.} other{Your subscription allows {count} screens at a time: playback stopped here when another device started.}}",
+  "@troubleScreensCutText": {
+    "description": "Trouble screen, another device cut the stream that played here: why.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "troubleScreensFullText": "{count, plural, =1{Your subscription allows one screen at a time, and another device is already using it.} other{Your subscription allows {count} screens at a time, and other devices are already using them.}}",
+  "@troubleScreensFullText": {
+    "description": "Trouble screen, the provider refused the stream while other devices play: why.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "troubleScreensCutNote": "Watch here will stop playback on the other device.",
+  "@troubleScreensCutNote": {
+    "description": "Trouble screen, another device took the only screen: what the first button does."
+  },
+  "troubleScreensFullNote": "Stop playback on the other device, then try again.",
+  "@troubleScreensFullNote": {
+    "description": "Trouble screen, the provider refuses a second stream: what to do."
+  },
+  "troubleConnectionBack": "Connection restored",
+  "@troubleConnectionBack": {
+    "description": "Live channel, notification: the connection is back, the channel plays again."
+  },
+  "troubleResumedHere": "Playback resumed here",
+  "@troubleResumedHere": {
+    "description": "Live channel, notification: the channel plays here again, after another device had taken the subscription."
+  },
+  "troubleServerBack": "The server is responding again",
+  "@troubleServerBack": {
+    "description": "Live channel, notification: the server of the provider answers again, the channel plays."
+  },
+  "troubleStillConnection": "Still no connection",
+  "@troubleStillConnection": {
+    "description": "Live channel, notification: tried again, the device still does not reach the internet."
+  },
+  "troubleStillServer": "The server is still not responding",
+  "@troubleStillServer": {
+    "description": "Live channel, notification: tried again, the server still does not answer."
+  },
+  "troubleStillAccount": "{problem, select, expired{The subscription has still expired} suspended{The subscription is still suspended} other{The credentials are still refused}}",
+  "@troubleStillAccount": {
+    "description": "Live channel, notification: checked again, the subscription still cannot play.",
+    "placeholders": {
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "troubleStillScreens": "Another device is still using your subscription",
+  "@troubleStillScreens": {
+    "description": "Live channel, notification: tried again, the screens are still all in use."
+  },
+  "troubleDetailChannel": "Channel",
+  "@troubleDetailChannel": {
+    "description": "Trouble screen, details: the channel that does not play."
+  },
+  "troubleDetailTried": "{count, plural, =1{{channel} · 1 version tried} other{{channel} · {count} versions tried}}",
+  "@troubleDetailTried": {
+    "description": "Trouble screen, details: the channel, and how many of its versions were tried.",
+    "placeholders": {
+      "channel": {
+        "type": "String",
+        "example": "TF1"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "troubleDetailServer": "Server",
+  "@troubleDetailServer": {
+    "description": "Trouble screen, details: the server of the provider (never its address)."
+  },
+  "troubleDetailServerAnswers": "Responding normally",
+  "@troubleDetailServerAnswers": {
+    "description": "Trouble screen, details: the server of the provider answers."
+  },
+  "troubleDetailServerSilent": "No response",
+  "@troubleDetailServerSilent": {
+    "description": "Trouble screen, details: the server of the provider does not answer."
+  },
+  "troubleDetailServerOffline": "Unreachable while the internet is missing",
+  "@troubleDetailServerOffline": {
+    "description": "Trouble screen, details: the server cannot be reached without internet."
+  },
+  "troubleDetailInternet": "Internet",
+  "@troubleDetailInternet": {
+    "description": "Trouble screen, details: whether the device reaches the internet."
+  },
+  "troubleDetailInternetWorks": "Working",
+  "@troubleDetailInternetWorks": {
+    "description": "Trouble screen, details: the device reaches the internet."
+  },
+  "troubleDetailInternetLost": "No access",
+  "@troubleDetailInternetLost": {
+    "description": "Trouble screen, details: the device does not reach the internet."
+  },
+  "troubleDetailTime": "Time",
+  "@troubleDetailTime": {
+    "description": "Trouble screen, details: when it went wrong."
+  },
+  "troubleDetailStop": "Stopped at",
+  "@troubleDetailStop": {
+    "description": "Trouble screen, details: when playback stopped."
+  },
+  "troubleDetailEnd": "End",
+  "@troubleDetailEnd": {
+    "description": "Trouble screen, details: when the subscription ended."
+  },
+  "troubleDetailAnswer": "Server response",
+  "@troubleDetailAnswer": {
+    "description": "Trouble screen, details: what the server of the provider answered."
+  },
+  "troubleDetailAnswerOf": "{problem, select, expired{Account expired} suspended{Account suspended} refused{Credentials refused} other{Number of screens reached}}",
+  "@troubleDetailAnswerOf": {
+    "description": "Trouble screen, details: what the server of the provider answered, in words.",
+    "placeholders": {
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "troubleDetailAllowed": "Screens allowed by the subscription",
+  "@troubleDetailAllowed": {
+    "description": "Trouble screen, details: how many screens the subscription allows at once."
+  },
+  "troubleDetailUsed": "Screens in use",
+  "@troubleDetailUsed": {
+    "description": "Trouble screen, details: how many screens are in use."
+  },
+  "troubleDetailUsedBy": "{count, plural, =1{1, by another device} other{{count}, by other devices}}",
+  "@troubleDetailUsedBy": {
+    "description": "Trouble screen, details: the screens in use, by other devices.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "troubleVersionFailure": "{reason, select, silent{No response} missing{Not found} refused{Refused by the server} unplayable{Cannot be played on this device} stopped{Cut while playing} other{Playback error}}",
+  "@troubleVersionFailure": {
+    "description": "Trouble screen, details: why a version of the channel did not play.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "troubleWatched": "{number} · {channel}",
+  "@troubleWatched": {
+    "description": "Trouble screen, top left: the number of the channel in My channels, and its name.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "channel": {
+        "type": "String",
+        "example": "TF1"
+      }
+    }
+  },
+  "troubleWatchedProgram": "{title} · {time}",
+  "@troubleWatchedProgram": {
+    "description": "Trouble screen, top left: the programme that was on air, and its time.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "HPI"
+      },
+      "time": {
+        "type": "String",
+        "example": "21:10 – 22:05"
+      }
+    }
   }
 }

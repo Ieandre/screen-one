@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/state/live_session.dart';
+import 'package:screen_one/live/state/live_trouble.dart';
 import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_player/screen_one_player.dart';
@@ -36,12 +39,16 @@ void main() {
   final m6 = channel('M6', [61, 62]);
   final arte = channel('Arte', [71]);
   late FakePlayer player;
+  late FakeNetwork network;
+  late FakeAccount account;
   late MemoryMyChannels mine;
   late MemoryRecentChannels recent;
   late ProviderContainer container;
 
   setUp(() {
     player = FakePlayer();
+    network = FakeNetwork();
+    account = FakeAccount();
     mine = MemoryMyChannels();
     recent = MemoryRecentChannels();
     mine.kept[_source] = {
@@ -61,6 +68,7 @@ void main() {
         recentChannelsRepositoryProvider.overrideWith((ref) => recent),
         mediaPlayerProvider.overrideWithValue(player),
         clockProvider.overrideWithValue(ManualClock(_at)),
+        ...troubleOverrides(network, account),
       ],
     );
     addTearDown(container.dispose);
@@ -80,7 +88,11 @@ void main() {
       .read(liveSessionProvider((list: list, channel: channel)))
       .requireValue!;
 
-  Future<void> settle() => Future<void>.delayed(Duration.zero);
+  Future<void> settle() async {
+    for (var i = 0; i < 10; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
 
   group('the lists', () {
     test('« Mes chaînes » goes by number, without the channels gone', () async {
@@ -118,6 +130,7 @@ void main() {
         recentChannelsRepositoryProvider.overrideWith((ref) => recent),
         mediaPlayerProvider.overrideWithValue(player),
         clockProvider.overrideWithValue(ManualClock(_at)),
+        ...troubleOverrides(network, account),
       ]);
 
       expect(
@@ -253,7 +266,10 @@ void main() {
       await settle();
       final down = tuning(const MineList());
       expect(down.failed, isTrue);
-      expect((down.notice! as ChannelDown).name, 'TF1');
+      final trouble = down.trouble! as ChannelTrouble;
+      expect([for (final t in trouble.tried) t.version.streamId], [11, 12, 13]);
+      expect(trouble.at, _at);
+      expect(trouble.retryEvery, const Duration(seconds: 30));
       expect(player.opened, hasLength(3));
 
       // Nothing more until it is asked again.
@@ -387,6 +403,197 @@ void main() {
       await settle();
 
       expect(states.read().value?.hasPicture, isTrue);
+    });
+  });
+
+  group('the troubles', () {
+    LiveTuning now() => tuning(const MineList());
+
+    test('a version not found gives way to the next, unasked', () async {
+      await watch(const MineList());
+
+      player.fails(const PlaybackFailure.notFound());
+      await settle();
+
+      expect(player.streamId, 12);
+      expect(account.asked, 0);
+      expect(now().tried.single.failure, const PlaybackFailure.notFound());
+    });
+
+    test('without internet, the connection is lost at once', () async {
+      await watch(const MineList());
+      network.internet = false;
+
+      player.fails();
+      await settle();
+
+      expect(now().trouble, isA<ConnectionTrouble>());
+      expect(now().trouble!.retryEvery, const Duration(seconds: 6));
+      expect(player.opened, hasLength(1));
+      expect(account.asked, 0);
+    });
+
+    test('a silent server is the server, or the connection when the device '
+        'cannot tell', () async {
+      await watch(const MineList());
+      account.failure = const SourceFailure.serverUnreachable();
+
+      player.fails();
+      await settle();
+      expect(now().trouble, isA<ServerTrouble>());
+
+      sessionOf(const MineList()).retry();
+      expect(now().failed, isFalse);
+      network.internet = null;
+      player.fails();
+      await settle();
+      expect(now().trouble, isA<ConnectionTrouble>());
+    });
+
+    test('a subscription stopped says why', () async {
+      await watch(const MineList());
+      final end = DateTime.utc(2026, 12, 6);
+      account.info = AccountInfo(status: AccountStatus.expired, expiresAt: end);
+
+      player.fails(const PlaybackFailure.refused(status: 403));
+      await settle();
+      final expired = now().trouble! as AccountTrouble;
+      expect(expired.problem, AccountProblem.expired);
+      expect(expired.endedAt, end);
+      expect(expired.retryEvery, isNull);
+
+      sessionOf(const MineList()).retry();
+      account.failure = const SourceFailure.invalidCredentials();
+      player.fails(const PlaybackFailure.refused(status: 401));
+      await settle();
+      expect(
+        (now().trouble! as AccountTrouble).problem,
+        AccountProblem.refused,
+      );
+    });
+
+    test('a suspended subscription, or one past its end, is stopped', () async {
+      await watch(const MineList());
+      account.info = const AccountInfo(status: AccountStatus.suspended);
+
+      player.fails(const PlaybackFailure.refused(status: 403));
+      await settle();
+      expect(
+        (now().trouble! as AccountTrouble).problem,
+        AccountProblem.suspended,
+      );
+
+      sessionOf(const MineList()).retry();
+      account.info = AccountInfo(
+        status: AccountStatus.active,
+        expiresAt: _at.subtract(const Duration(days: 1)),
+      );
+      player.fails(const PlaybackFailure.refused(status: 403));
+      await settle();
+      expect(
+        (now().trouble! as AccountTrouble).problem,
+        AccountProblem.expired,
+      );
+    });
+
+    test(
+      'another device takes the screens: cut while playing, or refused',
+      () async {
+        await watch(const MineList());
+        account.info = const AccountInfo(
+          status: AccountStatus.active,
+          maxConnections: 1,
+          activeConnections: 1,
+        );
+
+        player
+          ..plays()
+          ..fails(const PlaybackFailure.interrupted());
+        await settle();
+        final cut = now().trouble! as ScreensTrouble;
+        expect((cut.allowed, cut.used, cut.cut), (1, 1, true));
+
+        sessionOf(const MineList()).retry();
+        player.fails(const PlaybackFailure.refused(status: 403));
+        await settle();
+        expect((now().trouble! as ScreensTrouble).cut, isFalse);
+      },
+    );
+
+    test(
+      'trying again tells when the trouble remains, then when it ends',
+      () async {
+        await watch(const MineList());
+        final session = sessionOf(const MineList());
+        network.internet = false;
+        player.fails();
+        await settle();
+        expect(now().notice, isNull);
+
+        session.retry();
+        expect(now().failed, isFalse);
+        expect(player.opened, hasLength(2));
+        player.fails();
+        await settle();
+        expect(
+          (now().notice! as TroubleRemains).trouble,
+          isA<ConnectionTrouble>(),
+        );
+
+        // Tried again by the app itself: nothing said, until it plays.
+        session.retry(byViewer: false);
+        player.fails();
+        await settle();
+        expect(now().notice, isNull);
+        network.internet = true;
+        session.retry(byViewer: false);
+        player.plays();
+        await settle();
+        expect(
+          (now().notice! as TroubleEnded).trouble,
+          isA<ConnectionTrouble>(),
+        );
+      },
+    );
+
+    test('a failure seen after zapping is forgotten', () async {
+      await watch(const MineList());
+      account.failure = const SourceFailure.serverUnreachable();
+      final wait = network.wait = Completer<void>();
+
+      player.fails();
+      await settle();
+      sessionOf(const MineList()).zap(1);
+      wait.complete();
+      await settle();
+
+      expect(now().channel.channel.name, 'France 2');
+      expect(now().failed, isFalse);
+    });
+
+    test('nothing is tried again while the app is out of sight', () async {
+      await watch(const MineList());
+      final session = sessionOf(const MineList());
+      network.internet = false;
+      player.fails();
+      await settle();
+
+      await session.suspend();
+      session.retry();
+      expect(player.opened, hasLength(1));
+      expect(now().failed, isTrue);
+
+      session.resume();
+      expect(player.opened, hasLength(2));
+      expect(now().failed, isFalse);
+    });
+
+    test('retrying without a trouble does nothing', () async {
+      await watch(const MineList());
+
+      sessionOf(const MineList()).retry();
+
+      expect(player.opened, hasLength(1));
     });
   });
 }

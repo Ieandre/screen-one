@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:screen_one/device/data/device_network.dart';
 import 'package:screen_one/pictures/data/picture_cache.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
@@ -75,6 +76,10 @@ MediaPlayer mediaPlayer(Ref ref) {
   ref.onDispose(player.dispose);
   return player;
 }
+
+/// The network of the device, as its system tells it.
+@Riverpod(keepAlive: true)
+NetworkStatus networkStatus(Ref ref) => const DeviceNetwork();
 
 /// The pictures shown, logos and posters, kept in the cache folder of the
 /// app: the system may empty it when the device lacks room.

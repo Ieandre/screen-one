@@ -21,6 +21,10 @@ final class LiveStreams {
     userAgent: _source.userAgent ?? XtreamClient.defaultUserAgent,
   );
 
+  /// What the provider says about the subscription: see
+  /// [XtreamClient.account].
+  Future<AccountInfo> account() => _client.account();
+
   /// Closes the connections of the source.
   void close() => _client.close();
 }
