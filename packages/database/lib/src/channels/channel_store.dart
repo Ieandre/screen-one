@@ -1,0 +1,222 @@
+import 'package:drift/drift.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_database/src/catalog/rows.dart';
+import 'package:screen_one_database/src/database.dart';
+
+/// Rows written at once, in one batch.
+const _chunkSize = 2000;
+
+/// The sorted channels stored in a [ScreenOneDatabase].
+final class ChannelStore implements ChannelRepository {
+  /// Creates the store of the sorted channels held in a database.
+  const new(this._database);
+
+  final ScreenOneDatabase _database;
+
+  $SortedChannelsTable get _channels => _database.sortedChannels;
+
+  /// Replaces the sorted channels of [source] with [channels], sorted at
+  /// [at], and keeps what the sorting did: [figures].
+  ///
+  /// In one transaction: until it ends, the app reads the channels sorted
+  /// before. Heavy for a large list: run it away from the interface.
+  Future<void> replace(
+    SourceId source,
+    List<SortedChannel> channels, {
+    required SortingFigures figures,
+    required DateTime at,
+  }) async {
+    await _database.customStatement(
+      'INSERT OR IGNORE INTO sources (source_id) VALUES (?)',
+      [source.value],
+    );
+    final key = (await _database.sourceKey(source))!;
+    await _database.transaction(() async {
+      await (_database.delete(
+        _channels,
+      )..where((c) => c.source.equals(key))).go();
+      for (var start = 0; start < channels.length; start += _chunkSize) {
+        final chunk = channels.skip(start).take(_chunkSize).toList();
+        await _database.batch((batch) {
+          batch.insertAll(_channels, [
+            for (final (index, channel) in chunk.indexed)
+              _row(key, start + index, channel),
+          ]);
+        });
+      }
+      await _database
+          .into(_database.channelSortings)
+          .insertOnConflictUpdate(
+            ChannelSortingsCompanion.insert(
+              source: Value(key),
+              sortedAt: toSeconds(at)!,
+              entries: figures.entries,
+              categories: figures.categories,
+              separators: figures.separators,
+              junk: figures.junk,
+              typos: figures.typos,
+            ),
+          );
+    });
+  }
+
+  @override
+  Future<List<SortedChannel>> channels(
+    SourceId source, {
+    int offset = 0,
+    int limit = 100,
+  }) async {
+    final key = await _database.sourceKey(source);
+    if (key == null) return const [];
+    final rows =
+        await (_database.select(_channels)
+              ..where((c) => c.source.equals(key))
+              ..orderBy([(c) => OrderingTerm.asc(c.position)])
+              ..limit(limit, offset: offset))
+            .get();
+    return [for (final row in rows) _channel(row)];
+  }
+
+  @override
+  Future<Map<String, int>> countries(SourceId source) async {
+    final key = await _database.sourceKey(source);
+    if (key == null) return const {};
+    final count = _channels.position.count();
+    final rows =
+        await (_database.selectOnly(_channels)
+              ..addColumns([_channels.country, count])
+              ..where(_channels.source.equals(key))
+              ..where(_channels.genre.equals(ChannelGenre.adult.name).not())
+              ..groupBy([_channels.country]))
+            .get();
+    return {
+      for (final row in rows) row.read(_channels.country)!: row.read(count)!,
+    };
+  }
+
+  @override
+  Future<Map<ChannelGenre, int>> genres(SourceId source) async {
+    final key = await _database.sourceKey(source);
+    if (key == null) return const {};
+    final count = _channels.position.count();
+    final rows =
+        await (_database.selectOnly(_channels)
+              ..addColumns([_channels.genre, count])
+              ..where(_channels.source.equals(key))
+              ..groupBy([_channels.genre]))
+            .get();
+    return {
+      for (final row in rows)
+        ?ChannelGenre.values.asNameMap()[row.read(_channels.genre)]: row.read(
+          count,
+        )!,
+    };
+  }
+
+  @override
+  Future<({DateTime sortedAt, SortingFigures figures})?> lastSorting(
+    SourceId source,
+  ) async {
+    final key = await _database.sourceKey(source);
+    if (key == null) return null;
+    final row = await (_database.select(
+      _database.channelSortings,
+    )..where((s) => s.source.equals(key))).getSingleOrNull();
+    if (row == null) return null;
+    return (
+      sortedAt: fromSeconds(row.sortedAt)!,
+      figures: (
+        entries: row.entries,
+        categories: row.categories,
+        separators: row.separators,
+        junk: row.junk,
+        typos: row.typos,
+      ),
+    );
+  }
+
+  static SortedChannelsCompanion _row(
+    int source,
+    int position,
+    SortedChannel channel,
+  ) => SortedChannelsCompanion.insert(
+    source: source,
+    position: position,
+    name: channel.name,
+    country: channel.country,
+    genre: channel.genre.name,
+    brand: Value(switch (channel.subgroup) {
+      BrandSubgroup(:final name) => name,
+      _ => null,
+    }),
+    subgroup: Value(switch (channel.subgroup) {
+      NamedSubgroup(:final name) => name.name,
+      _ => null,
+    }),
+    versions: [
+      for (final version in channel.versions)
+        [
+          version.streamId,
+          version.quality.name,
+          if (version.backup) _backup,
+        ].join(' '),
+    ].join('\n'),
+    categoryIds: channel.categoryIds.join('\n'),
+    guideIds: channel.guideIds.join('\n'),
+    tntNumber: Value(channel.tntNumber),
+    providerNumber: Value(channel.providerNumber),
+    logo: Value(channel.logo?.toString()),
+    eventTitle: Value(channel.event?.title),
+    eventCompetition: Value(channel.event?.competition),
+    eventStart: Value(toSeconds(channel.event?.start)),
+    eventEnd: Value(toSeconds(channel.event?.end)),
+    caribbeanFeed: channel.caribbeanFeed,
+  );
+
+  static SortedChannel _channel(SortedChannelRow row) {
+    final brand = row.brand;
+    final subgroup = SubgroupName.values.asNameMap()[row.subgroup];
+    final eventTitle = row.eventTitle;
+    return SortedChannel(
+      name: row.name,
+      country: row.country,
+      genre: ChannelGenre.values.asNameMap()[row.genre] ?? ChannelGenre.other,
+      versions: [
+        for (final line in _lines(row.versions))
+          if (line.split(' ') case [final id, final quality, ...final rest]
+              when int.tryParse(id) != null)
+            ChannelVersion(
+              streamId: int.parse(id),
+              quality:
+                  ChannelQuality.values.asNameMap()[quality] ??
+                  ChannelQuality.unknown,
+              backup: rest.contains(_backup),
+            ),
+      ],
+      subgroup: brand != null
+          ? ChannelSubgroup.brand(brand)
+          : subgroup != null
+          ? ChannelSubgroup.named(subgroup)
+          : null,
+      categoryIds: _lines(row.categoryIds),
+      guideIds: _lines(row.guideIds),
+      tntNumber: row.tntNumber,
+      providerNumber: row.providerNumber,
+      logo: row.logo == null ? null : Uri.tryParse(row.logo!),
+      event: eventTitle == null
+          ? null
+          : ChannelEvent(
+              title: eventTitle,
+              competition: row.eventCompetition,
+              start: fromSeconds(row.eventStart),
+              end: fromSeconds(row.eventEnd),
+            ),
+      caribbeanFeed: row.caribbeanFeed,
+    );
+  }
+
+  static List<String> _lines(String text) =>
+      text.isEmpty ? const [] : text.split('\n');
+
+  static const _backup = 'backup';
+}

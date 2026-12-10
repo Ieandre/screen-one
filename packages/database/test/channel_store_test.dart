@@ -1,0 +1,162 @@
+import 'dart:io';
+
+import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_database/screen_one_database.dart';
+import 'package:test/test.dart';
+
+const _source = SourceId('source');
+
+final _sortedAt = DateTime.utc(2026, 12, 10, 9);
+
+const SortingFigures _figures = (
+  entries: 7,
+  categories: 3,
+  separators: 1,
+  junk: 1,
+  typos: 1,
+);
+
+/// Channels with every field the sorting can give.
+final _channels = [
+  SortedChannel(
+    name: 'TF1',
+    country: 'FR',
+    genre: ChannelGenre.general,
+    versions: const [
+      ChannelVersion(streamId: 11, quality: ChannelQuality.fullHd),
+      ChannelVersion(streamId: 12, quality: ChannelQuality.sd, backup: true),
+    ],
+    categoryIds: const ['1', '4'],
+    guideIds: const ['TF1.fr', 'tf1'],
+    tntNumber: 1,
+    providerNumber: 101,
+    logo: Uri.parse('http://logos.example.org/tf1.png'),
+  ),
+  const SortedChannel(
+    name: 'beIN SPORTS 1',
+    country: 'FR',
+    genre: ChannelGenre.sports,
+    versions: [ChannelVersion(streamId: 21, quality: ChannelQuality.hd)],
+    subgroup: ChannelSubgroup.brand('beIN SPORTS'),
+  ),
+  SortedChannel(
+    name: 'Ligue 1 1',
+    country: 'INT',
+    genre: ChannelGenre.events,
+    versions: const [
+      ChannelVersion(streamId: 31, quality: ChannelQuality.unknown),
+    ],
+    subgroup: const ChannelSubgroup.named(SubgroupName.football),
+    event: ChannelEvent(
+      title: 'Lens – Lille',
+      competition: 'Ligue 1',
+      start: DateTime.utc(2026, 12, 12, 20),
+      end: DateTime.utc(2026, 12, 12, 22),
+    ),
+  ),
+  const SortedChannel(
+    name: 'France 2',
+    country: 'FR',
+    genre: ChannelGenre.general,
+    versions: [ChannelVersion(streamId: 41, quality: ChannelQuality.hd)],
+    caribbeanFeed: true,
+  ),
+  const SortedChannel(
+    name: 'Hidden',
+    country: 'FR',
+    genre: ChannelGenre.adult,
+    versions: [ChannelVersion(streamId: 51, quality: ChannelQuality.sd)],
+  ),
+];
+
+void main() {
+  late ScreenOneDatabase database;
+  late ChannelStore store;
+
+  setUp(() async {
+    database = ScreenOneDatabase.inMemory();
+    store = ChannelStore(database);
+    await store.replace(_source, _channels, figures: _figures, at: _sortedAt);
+  });
+  tearDown(() => database.close());
+
+  test("gives back the channels as sorted, in the provider's order", () async {
+    expect(await store.channels(_source), _channels);
+    expect([
+      for (final c in await store.channels(_source, offset: 1, limit: 2)) c,
+    ], _channels.sublist(1, 3));
+  });
+
+  test('replaces the channels of a source, and only them', () async {
+    const other = SourceId('other');
+    await store.replace(
+      other,
+      _channels.take(1).toList(),
+      figures: _figures,
+      at: _sortedAt,
+    );
+
+    await store.replace(
+      _source,
+      _channels.skip(3).toList(),
+      figures: _figures,
+      at: _sortedAt,
+    );
+
+    expect(await store.channels(_source), _channels.skip(3));
+    expect(await store.channels(other), _channels.take(1));
+  });
+
+  test('counts the channels of each country, adult ones left out', () async {
+    expect(await store.countries(_source), {'FR': 3, 'INT': 1});
+  });
+
+  test('counts the channels of each genre', () async {
+    expect(await store.genres(_source), {
+      ChannelGenre.general: 2,
+      ChannelGenre.sports: 1,
+      ChannelGenre.events: 1,
+      ChannelGenre.adult: 1,
+    });
+  });
+
+  test('says what the last sorting did, and when', () async {
+    final last = (await store.lastSorting(_source))!;
+
+    expect(last.sortedAt, _sortedAt);
+    expect(last.figures, _figures);
+  });
+
+  test('knows nothing of an unknown source', () async {
+    const unknown = SourceId('unknown');
+
+    expect(await store.channels(unknown), isEmpty);
+    expect(await store.countries(unknown), isEmpty);
+    expect(await store.genres(unknown), isEmpty);
+    expect(await store.lastSorting(unknown), isNull);
+  });
+
+  test('is added to a database made before it', () async {
+    final folder = await Directory.systemTemp.createTemp('channels');
+    addTearDown(() => folder.delete(recursive: true));
+    final file = File('${folder.path}${Platform.pathSeparator}screen_one.db');
+    // A database of the version before: without the sorted channels.
+    final before = ScreenOneDatabase.openHere(file);
+    await before.customStatement('DROP TABLE sorted_channels');
+    await before.customStatement('DROP TABLE channel_sortings');
+    await before.customStatement('PRAGMA user_version = 2');
+    await before.close();
+
+    final after = ScreenOneDatabase.openHere(file);
+    addTearDown(after.close);
+    final upgraded = ChannelStore(after);
+    await upgraded.replace(
+      _source,
+      _channels,
+      figures: _figures,
+      at: _sortedAt,
+    );
+
+    expect(await upgraded.countries(_source), {'FR': 3, 'INT': 1});
+  });
+}

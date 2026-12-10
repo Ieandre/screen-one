@@ -396,6 +396,9 @@ void main() {
         ..execute('DROP TABLE guide_programs')
         ..execute('DROP TABLE guide_channels')
         ..execute('DROP TABLE guide_imports')
+        // Nor the tables of the versions after.
+        ..execute('DROP TABLE sorted_channels')
+        ..execute('DROP TABLE channel_sortings')
         ..execute('PRAGMA user_version = 1')
         ..close();
 

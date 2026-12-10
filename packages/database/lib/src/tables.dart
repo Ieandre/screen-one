@@ -252,3 +252,98 @@ class GuideImports extends Table {
   @override
   Set<Column<Object>> get primaryKey => {source};
 }
+
+/// The live channels of each source, once sorted: the provider's entries
+/// of one channel gathered under a clean name, with a country and a genre.
+///
+/// Enumerations are stored by name: their values can be reordered.
+@DataClassName('SortedChannelRow')
+@TableIndex(name: 'sorted_channels_by_country', columns: {#source, #country})
+class SortedChannels extends Table {
+  /// The source the channel belongs to: its key in [Sources].
+  IntColumn get source => integer()();
+
+  /// Its rank in the provider's order.
+  IntColumn get position => integer()();
+
+  /// The clean name.
+  TextColumn get name => text()();
+
+  /// The country or region.
+  TextColumn get country => text()();
+
+  /// Its `ChannelGenre`, by name.
+  TextColumn get genre => text()();
+
+  /// A subgroup that is a brand, as it is written.
+  TextColumn get brand => text().nullable()();
+
+  /// A subgroup that the screens name: its `SubgroupName`, by name.
+  TextColumn get subgroup => text().nullable()();
+
+  /// The versions, the one to play first at the head, one per line: the
+  /// provider's stream, its `ChannelQuality` by name, and `backup` for a
+  /// backup, separated by spaces.
+  TextColumn get versions => text()();
+
+  /// The provider's categories where the channel appears, one per line.
+  TextColumn get categoryIds => text()();
+
+  /// The identifiers of the channel in the TV guide, one per line.
+  TextColumn get guideIds => text()();
+
+  /// Number on French digital terrestrial television (TNT).
+  IntColumn get tntNumber => integer().nullable()();
+
+  /// The provider's channel number.
+  IntColumn get providerNumber => integer().nullable()();
+
+  /// The logo.
+  TextColumn get logo => text().nullable()();
+
+  /// The title of the match or show that the channel announces.
+  TextColumn get eventTitle => text().nullable()();
+
+  /// Its competition.
+  TextColumn get eventCompetition => text().nullable()();
+
+  /// When it starts, in seconds since 1970, UTC.
+  IntColumn get eventStart => integer().nullable()();
+
+  /// When it is expected to end, in seconds since 1970, UTC.
+  IntColumn get eventEnd => integer().nullable()();
+
+  /// Whether it is the feed of a French channel for the French West Indies.
+  BoolColumn get caribbeanFeed => boolean()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {source, position};
+}
+
+/// What the last sorting of each source did.
+@DataClassName('ChannelSortingRow')
+class ChannelSortings extends Table {
+  /// The source sorted: its key in [Sources].
+  IntColumn get source => integer()();
+
+  /// When, in seconds since 1970, UTC.
+  IntColumn get sortedAt => integer()();
+
+  /// The provider's entries.
+  IntColumn get entries => integer()();
+
+  /// The provider's categories that hold entries.
+  IntColumn get categories => integer()();
+
+  /// Decorations listed as channels, left out.
+  IntColumn get separators => integer()();
+
+  /// Entries that are not channels, left out.
+  IntColumn get junk => integer()();
+
+  /// Channels whose names differed by a typo, gathered.
+  IntColumn get typos => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {source};
+}

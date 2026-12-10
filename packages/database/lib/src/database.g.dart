@@ -3554,6 +3554,1536 @@ class GuideImportsCompanion extends UpdateCompanion<GuideImportRow> {
   }
 }
 
+class $SortedChannelsTable extends SortedChannels
+    with TableInfo<$SortedChannelsTable, SortedChannelRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SortedChannelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<int> source = GeneratedColumn<int>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countryMeta = const VerificationMeta(
+    'country',
+  );
+  @override
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _genreMeta = const VerificationMeta('genre');
+  @override
+  late final GeneratedColumn<String> genre = GeneratedColumn<String>(
+    'genre',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _brandMeta = const VerificationMeta('brand');
+  @override
+  late final GeneratedColumn<String> brand = GeneratedColumn<String>(
+    'brand',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _subgroupMeta = const VerificationMeta(
+    'subgroup',
+  );
+  @override
+  late final GeneratedColumn<String> subgroup = GeneratedColumn<String>(
+    'subgroup',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionsMeta = const VerificationMeta(
+    'versions',
+  );
+  @override
+  late final GeneratedColumn<String> versions = GeneratedColumn<String>(
+    'versions',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryIdsMeta = const VerificationMeta(
+    'categoryIds',
+  );
+  @override
+  late final GeneratedColumn<String> categoryIds = GeneratedColumn<String>(
+    'category_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _guideIdsMeta = const VerificationMeta(
+    'guideIds',
+  );
+  @override
+  late final GeneratedColumn<String> guideIds = GeneratedColumn<String>(
+    'guide_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tntNumberMeta = const VerificationMeta(
+    'tntNumber',
+  );
+  @override
+  late final GeneratedColumn<int> tntNumber = GeneratedColumn<int>(
+    'tnt_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _providerNumberMeta = const VerificationMeta(
+    'providerNumber',
+  );
+  @override
+  late final GeneratedColumn<int> providerNumber = GeneratedColumn<int>(
+    'provider_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _logoMeta = const VerificationMeta('logo');
+  @override
+  late final GeneratedColumn<String> logo = GeneratedColumn<String>(
+    'logo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _eventTitleMeta = const VerificationMeta(
+    'eventTitle',
+  );
+  @override
+  late final GeneratedColumn<String> eventTitle = GeneratedColumn<String>(
+    'event_title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _eventCompetitionMeta = const VerificationMeta(
+    'eventCompetition',
+  );
+  @override
+  late final GeneratedColumn<String> eventCompetition = GeneratedColumn<String>(
+    'event_competition',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _eventStartMeta = const VerificationMeta(
+    'eventStart',
+  );
+  @override
+  late final GeneratedColumn<int> eventStart = GeneratedColumn<int>(
+    'event_start',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _eventEndMeta = const VerificationMeta(
+    'eventEnd',
+  );
+  @override
+  late final GeneratedColumn<int> eventEnd = GeneratedColumn<int>(
+    'event_end',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _caribbeanFeedMeta = const VerificationMeta(
+    'caribbeanFeed',
+  );
+  @override
+  late final GeneratedColumn<bool> caribbeanFeed = GeneratedColumn<bool>(
+    'caribbean_feed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("caribbean_feed" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    source,
+    position,
+    name,
+    country,
+    genre,
+    brand,
+    subgroup,
+    versions,
+    categoryIds,
+    guideIds,
+    tntNumber,
+    providerNumber,
+    logo,
+    eventTitle,
+    eventCompetition,
+    eventStart,
+    eventEnd,
+    caribbeanFeed,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sorted_channels';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SortedChannelRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('country')) {
+      context.handle(
+        _countryMeta,
+        country.isAcceptableOrUnknown(data['country']!, _countryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countryMeta);
+    }
+    if (data.containsKey('genre')) {
+      context.handle(
+        _genreMeta,
+        genre.isAcceptableOrUnknown(data['genre']!, _genreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_genreMeta);
+    }
+    if (data.containsKey('brand')) {
+      context.handle(
+        _brandMeta,
+        brand.isAcceptableOrUnknown(data['brand']!, _brandMeta),
+      );
+    }
+    if (data.containsKey('subgroup')) {
+      context.handle(
+        _subgroupMeta,
+        subgroup.isAcceptableOrUnknown(data['subgroup']!, _subgroupMeta),
+      );
+    }
+    if (data.containsKey('versions')) {
+      context.handle(
+        _versionsMeta,
+        versions.isAcceptableOrUnknown(data['versions']!, _versionsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionsMeta);
+    }
+    if (data.containsKey('category_ids')) {
+      context.handle(
+        _categoryIdsMeta,
+        categoryIds.isAcceptableOrUnknown(
+          data['category_ids']!,
+          _categoryIdsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryIdsMeta);
+    }
+    if (data.containsKey('guide_ids')) {
+      context.handle(
+        _guideIdsMeta,
+        guideIds.isAcceptableOrUnknown(data['guide_ids']!, _guideIdsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_guideIdsMeta);
+    }
+    if (data.containsKey('tnt_number')) {
+      context.handle(
+        _tntNumberMeta,
+        tntNumber.isAcceptableOrUnknown(data['tnt_number']!, _tntNumberMeta),
+      );
+    }
+    if (data.containsKey('provider_number')) {
+      context.handle(
+        _providerNumberMeta,
+        providerNumber.isAcceptableOrUnknown(
+          data['provider_number']!,
+          _providerNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('logo')) {
+      context.handle(
+        _logoMeta,
+        logo.isAcceptableOrUnknown(data['logo']!, _logoMeta),
+      );
+    }
+    if (data.containsKey('event_title')) {
+      context.handle(
+        _eventTitleMeta,
+        eventTitle.isAcceptableOrUnknown(data['event_title']!, _eventTitleMeta),
+      );
+    }
+    if (data.containsKey('event_competition')) {
+      context.handle(
+        _eventCompetitionMeta,
+        eventCompetition.isAcceptableOrUnknown(
+          data['event_competition']!,
+          _eventCompetitionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('event_start')) {
+      context.handle(
+        _eventStartMeta,
+        eventStart.isAcceptableOrUnknown(data['event_start']!, _eventStartMeta),
+      );
+    }
+    if (data.containsKey('event_end')) {
+      context.handle(
+        _eventEndMeta,
+        eventEnd.isAcceptableOrUnknown(data['event_end']!, _eventEndMeta),
+      );
+    }
+    if (data.containsKey('caribbean_feed')) {
+      context.handle(
+        _caribbeanFeedMeta,
+        caribbeanFeed.isAcceptableOrUnknown(
+          data['caribbean_feed']!,
+          _caribbeanFeedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_caribbeanFeedMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {source, position};
+  @override
+  SortedChannelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SortedChannelRow(
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      country: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}country'],
+      )!,
+      genre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}genre'],
+      )!,
+      brand: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}brand'],
+      ),
+      subgroup: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subgroup'],
+      ),
+      versions: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}versions'],
+      )!,
+      categoryIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_ids'],
+      )!,
+      guideIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}guide_ids'],
+      )!,
+      tntNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tnt_number'],
+      ),
+      providerNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}provider_number'],
+      ),
+      logo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}logo'],
+      ),
+      eventTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_title'],
+      ),
+      eventCompetition: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_competition'],
+      ),
+      eventStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}event_start'],
+      ),
+      eventEnd: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}event_end'],
+      ),
+      caribbeanFeed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}caribbean_feed'],
+      )!,
+    );
+  }
+
+  @override
+  $SortedChannelsTable createAlias(String alias) {
+    return $SortedChannelsTable(attachedDatabase, alias);
+  }
+}
+
+class SortedChannelRow extends DataClass
+    implements Insertable<SortedChannelRow> {
+  /// The source the channel belongs to: its key in [Sources].
+  final int source;
+
+  /// Its rank in the provider's order.
+  final int position;
+
+  /// The clean name.
+  final String name;
+
+  /// The country or region.
+  final String country;
+
+  /// Its `ChannelGenre`, by name.
+  final String genre;
+
+  /// A subgroup that is a brand, as it is written.
+  final String? brand;
+
+  /// A subgroup that the screens name: its `SubgroupName`, by name.
+  final String? subgroup;
+
+  /// The versions, the one to play first at the head, one per line: the
+  /// provider's stream, its `ChannelQuality` by name, and `backup` for a
+  /// backup, separated by spaces.
+  final String versions;
+
+  /// The provider's categories where the channel appears, one per line.
+  final String categoryIds;
+
+  /// The identifiers of the channel in the TV guide, one per line.
+  final String guideIds;
+
+  /// Number on French digital terrestrial television (TNT).
+  final int? tntNumber;
+
+  /// The provider's channel number.
+  final int? providerNumber;
+
+  /// The logo.
+  final String? logo;
+
+  /// The title of the match or show that the channel announces.
+  final String? eventTitle;
+
+  /// Its competition.
+  final String? eventCompetition;
+
+  /// When it starts, in seconds since 1970, UTC.
+  final int? eventStart;
+
+  /// When it is expected to end, in seconds since 1970, UTC.
+  final int? eventEnd;
+
+  /// Whether it is the feed of a French channel for the French West Indies.
+  final bool caribbeanFeed;
+  const SortedChannelRow({
+    required this.source,
+    required this.position,
+    required this.name,
+    required this.country,
+    required this.genre,
+    this.brand,
+    this.subgroup,
+    required this.versions,
+    required this.categoryIds,
+    required this.guideIds,
+    this.tntNumber,
+    this.providerNumber,
+    this.logo,
+    this.eventTitle,
+    this.eventCompetition,
+    this.eventStart,
+    this.eventEnd,
+    required this.caribbeanFeed,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source'] = Variable<int>(source);
+    map['position'] = Variable<int>(position);
+    map['name'] = Variable<String>(name);
+    map['country'] = Variable<String>(country);
+    map['genre'] = Variable<String>(genre);
+    if (!nullToAbsent || brand != null) {
+      map['brand'] = Variable<String>(brand);
+    }
+    if (!nullToAbsent || subgroup != null) {
+      map['subgroup'] = Variable<String>(subgroup);
+    }
+    map['versions'] = Variable<String>(versions);
+    map['category_ids'] = Variable<String>(categoryIds);
+    map['guide_ids'] = Variable<String>(guideIds);
+    if (!nullToAbsent || tntNumber != null) {
+      map['tnt_number'] = Variable<int>(tntNumber);
+    }
+    if (!nullToAbsent || providerNumber != null) {
+      map['provider_number'] = Variable<int>(providerNumber);
+    }
+    if (!nullToAbsent || logo != null) {
+      map['logo'] = Variable<String>(logo);
+    }
+    if (!nullToAbsent || eventTitle != null) {
+      map['event_title'] = Variable<String>(eventTitle);
+    }
+    if (!nullToAbsent || eventCompetition != null) {
+      map['event_competition'] = Variable<String>(eventCompetition);
+    }
+    if (!nullToAbsent || eventStart != null) {
+      map['event_start'] = Variable<int>(eventStart);
+    }
+    if (!nullToAbsent || eventEnd != null) {
+      map['event_end'] = Variable<int>(eventEnd);
+    }
+    map['caribbean_feed'] = Variable<bool>(caribbeanFeed);
+    return map;
+  }
+
+  SortedChannelsCompanion toCompanion(bool nullToAbsent) {
+    return SortedChannelsCompanion(
+      source: Value(source),
+      position: Value(position),
+      name: Value(name),
+      country: Value(country),
+      genre: Value(genre),
+      brand: brand == null && nullToAbsent
+          ? const Value.absent()
+          : Value(brand),
+      subgroup: subgroup == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subgroup),
+      versions: Value(versions),
+      categoryIds: Value(categoryIds),
+      guideIds: Value(guideIds),
+      tntNumber: tntNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tntNumber),
+      providerNumber: providerNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(providerNumber),
+      logo: logo == null && nullToAbsent ? const Value.absent() : Value(logo),
+      eventTitle: eventTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(eventTitle),
+      eventCompetition: eventCompetition == null && nullToAbsent
+          ? const Value.absent()
+          : Value(eventCompetition),
+      eventStart: eventStart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(eventStart),
+      eventEnd: eventEnd == null && nullToAbsent
+          ? const Value.absent()
+          : Value(eventEnd),
+      caribbeanFeed: Value(caribbeanFeed),
+    );
+  }
+
+  factory SortedChannelRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SortedChannelRow(
+      source: serializer.fromJson<int>(json['source']),
+      position: serializer.fromJson<int>(json['position']),
+      name: serializer.fromJson<String>(json['name']),
+      country: serializer.fromJson<String>(json['country']),
+      genre: serializer.fromJson<String>(json['genre']),
+      brand: serializer.fromJson<String?>(json['brand']),
+      subgroup: serializer.fromJson<String?>(json['subgroup']),
+      versions: serializer.fromJson<String>(json['versions']),
+      categoryIds: serializer.fromJson<String>(json['categoryIds']),
+      guideIds: serializer.fromJson<String>(json['guideIds']),
+      tntNumber: serializer.fromJson<int?>(json['tntNumber']),
+      providerNumber: serializer.fromJson<int?>(json['providerNumber']),
+      logo: serializer.fromJson<String?>(json['logo']),
+      eventTitle: serializer.fromJson<String?>(json['eventTitle']),
+      eventCompetition: serializer.fromJson<String?>(json['eventCompetition']),
+      eventStart: serializer.fromJson<int?>(json['eventStart']),
+      eventEnd: serializer.fromJson<int?>(json['eventEnd']),
+      caribbeanFeed: serializer.fromJson<bool>(json['caribbeanFeed']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'source': serializer.toJson<int>(source),
+      'position': serializer.toJson<int>(position),
+      'name': serializer.toJson<String>(name),
+      'country': serializer.toJson<String>(country),
+      'genre': serializer.toJson<String>(genre),
+      'brand': serializer.toJson<String?>(brand),
+      'subgroup': serializer.toJson<String?>(subgroup),
+      'versions': serializer.toJson<String>(versions),
+      'categoryIds': serializer.toJson<String>(categoryIds),
+      'guideIds': serializer.toJson<String>(guideIds),
+      'tntNumber': serializer.toJson<int?>(tntNumber),
+      'providerNumber': serializer.toJson<int?>(providerNumber),
+      'logo': serializer.toJson<String?>(logo),
+      'eventTitle': serializer.toJson<String?>(eventTitle),
+      'eventCompetition': serializer.toJson<String?>(eventCompetition),
+      'eventStart': serializer.toJson<int?>(eventStart),
+      'eventEnd': serializer.toJson<int?>(eventEnd),
+      'caribbeanFeed': serializer.toJson<bool>(caribbeanFeed),
+    };
+  }
+
+  SortedChannelRow copyWith({
+    int? source,
+    int? position,
+    String? name,
+    String? country,
+    String? genre,
+    Value<String?> brand = const Value.absent(),
+    Value<String?> subgroup = const Value.absent(),
+    String? versions,
+    String? categoryIds,
+    String? guideIds,
+    Value<int?> tntNumber = const Value.absent(),
+    Value<int?> providerNumber = const Value.absent(),
+    Value<String?> logo = const Value.absent(),
+    Value<String?> eventTitle = const Value.absent(),
+    Value<String?> eventCompetition = const Value.absent(),
+    Value<int?> eventStart = const Value.absent(),
+    Value<int?> eventEnd = const Value.absent(),
+    bool? caribbeanFeed,
+  }) => SortedChannelRow(
+    source: source ?? this.source,
+    position: position ?? this.position,
+    name: name ?? this.name,
+    country: country ?? this.country,
+    genre: genre ?? this.genre,
+    brand: brand.present ? brand.value : this.brand,
+    subgroup: subgroup.present ? subgroup.value : this.subgroup,
+    versions: versions ?? this.versions,
+    categoryIds: categoryIds ?? this.categoryIds,
+    guideIds: guideIds ?? this.guideIds,
+    tntNumber: tntNumber.present ? tntNumber.value : this.tntNumber,
+    providerNumber: providerNumber.present
+        ? providerNumber.value
+        : this.providerNumber,
+    logo: logo.present ? logo.value : this.logo,
+    eventTitle: eventTitle.present ? eventTitle.value : this.eventTitle,
+    eventCompetition: eventCompetition.present
+        ? eventCompetition.value
+        : this.eventCompetition,
+    eventStart: eventStart.present ? eventStart.value : this.eventStart,
+    eventEnd: eventEnd.present ? eventEnd.value : this.eventEnd,
+    caribbeanFeed: caribbeanFeed ?? this.caribbeanFeed,
+  );
+  SortedChannelRow copyWithCompanion(SortedChannelsCompanion data) {
+    return SortedChannelRow(
+      source: data.source.present ? data.source.value : this.source,
+      position: data.position.present ? data.position.value : this.position,
+      name: data.name.present ? data.name.value : this.name,
+      country: data.country.present ? data.country.value : this.country,
+      genre: data.genre.present ? data.genre.value : this.genre,
+      brand: data.brand.present ? data.brand.value : this.brand,
+      subgroup: data.subgroup.present ? data.subgroup.value : this.subgroup,
+      versions: data.versions.present ? data.versions.value : this.versions,
+      categoryIds: data.categoryIds.present
+          ? data.categoryIds.value
+          : this.categoryIds,
+      guideIds: data.guideIds.present ? data.guideIds.value : this.guideIds,
+      tntNumber: data.tntNumber.present ? data.tntNumber.value : this.tntNumber,
+      providerNumber: data.providerNumber.present
+          ? data.providerNumber.value
+          : this.providerNumber,
+      logo: data.logo.present ? data.logo.value : this.logo,
+      eventTitle: data.eventTitle.present
+          ? data.eventTitle.value
+          : this.eventTitle,
+      eventCompetition: data.eventCompetition.present
+          ? data.eventCompetition.value
+          : this.eventCompetition,
+      eventStart: data.eventStart.present
+          ? data.eventStart.value
+          : this.eventStart,
+      eventEnd: data.eventEnd.present ? data.eventEnd.value : this.eventEnd,
+      caribbeanFeed: data.caribbeanFeed.present
+          ? data.caribbeanFeed.value
+          : this.caribbeanFeed,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SortedChannelRow(')
+          ..write('source: $source, ')
+          ..write('position: $position, ')
+          ..write('name: $name, ')
+          ..write('country: $country, ')
+          ..write('genre: $genre, ')
+          ..write('brand: $brand, ')
+          ..write('subgroup: $subgroup, ')
+          ..write('versions: $versions, ')
+          ..write('categoryIds: $categoryIds, ')
+          ..write('guideIds: $guideIds, ')
+          ..write('tntNumber: $tntNumber, ')
+          ..write('providerNumber: $providerNumber, ')
+          ..write('logo: $logo, ')
+          ..write('eventTitle: $eventTitle, ')
+          ..write('eventCompetition: $eventCompetition, ')
+          ..write('eventStart: $eventStart, ')
+          ..write('eventEnd: $eventEnd, ')
+          ..write('caribbeanFeed: $caribbeanFeed')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    source,
+    position,
+    name,
+    country,
+    genre,
+    brand,
+    subgroup,
+    versions,
+    categoryIds,
+    guideIds,
+    tntNumber,
+    providerNumber,
+    logo,
+    eventTitle,
+    eventCompetition,
+    eventStart,
+    eventEnd,
+    caribbeanFeed,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SortedChannelRow &&
+          other.source == this.source &&
+          other.position == this.position &&
+          other.name == this.name &&
+          other.country == this.country &&
+          other.genre == this.genre &&
+          other.brand == this.brand &&
+          other.subgroup == this.subgroup &&
+          other.versions == this.versions &&
+          other.categoryIds == this.categoryIds &&
+          other.guideIds == this.guideIds &&
+          other.tntNumber == this.tntNumber &&
+          other.providerNumber == this.providerNumber &&
+          other.logo == this.logo &&
+          other.eventTitle == this.eventTitle &&
+          other.eventCompetition == this.eventCompetition &&
+          other.eventStart == this.eventStart &&
+          other.eventEnd == this.eventEnd &&
+          other.caribbeanFeed == this.caribbeanFeed);
+}
+
+class SortedChannelsCompanion extends UpdateCompanion<SortedChannelRow> {
+  final Value<int> source;
+  final Value<int> position;
+  final Value<String> name;
+  final Value<String> country;
+  final Value<String> genre;
+  final Value<String?> brand;
+  final Value<String?> subgroup;
+  final Value<String> versions;
+  final Value<String> categoryIds;
+  final Value<String> guideIds;
+  final Value<int?> tntNumber;
+  final Value<int?> providerNumber;
+  final Value<String?> logo;
+  final Value<String?> eventTitle;
+  final Value<String?> eventCompetition;
+  final Value<int?> eventStart;
+  final Value<int?> eventEnd;
+  final Value<bool> caribbeanFeed;
+  final Value<int> rowid;
+  const SortedChannelsCompanion({
+    this.source = const Value.absent(),
+    this.position = const Value.absent(),
+    this.name = const Value.absent(),
+    this.country = const Value.absent(),
+    this.genre = const Value.absent(),
+    this.brand = const Value.absent(),
+    this.subgroup = const Value.absent(),
+    this.versions = const Value.absent(),
+    this.categoryIds = const Value.absent(),
+    this.guideIds = const Value.absent(),
+    this.tntNumber = const Value.absent(),
+    this.providerNumber = const Value.absent(),
+    this.logo = const Value.absent(),
+    this.eventTitle = const Value.absent(),
+    this.eventCompetition = const Value.absent(),
+    this.eventStart = const Value.absent(),
+    this.eventEnd = const Value.absent(),
+    this.caribbeanFeed = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SortedChannelsCompanion.insert({
+    required int source,
+    required int position,
+    required String name,
+    required String country,
+    required String genre,
+    this.brand = const Value.absent(),
+    this.subgroup = const Value.absent(),
+    required String versions,
+    required String categoryIds,
+    required String guideIds,
+    this.tntNumber = const Value.absent(),
+    this.providerNumber = const Value.absent(),
+    this.logo = const Value.absent(),
+    this.eventTitle = const Value.absent(),
+    this.eventCompetition = const Value.absent(),
+    this.eventStart = const Value.absent(),
+    this.eventEnd = const Value.absent(),
+    required bool caribbeanFeed,
+    this.rowid = const Value.absent(),
+  }) : source = Value(source),
+       position = Value(position),
+       name = Value(name),
+       country = Value(country),
+       genre = Value(genre),
+       versions = Value(versions),
+       categoryIds = Value(categoryIds),
+       guideIds = Value(guideIds),
+       caribbeanFeed = Value(caribbeanFeed);
+  static Insertable<SortedChannelRow> custom({
+    Expression<int>? source,
+    Expression<int>? position,
+    Expression<String>? name,
+    Expression<String>? country,
+    Expression<String>? genre,
+    Expression<String>? brand,
+    Expression<String>? subgroup,
+    Expression<String>? versions,
+    Expression<String>? categoryIds,
+    Expression<String>? guideIds,
+    Expression<int>? tntNumber,
+    Expression<int>? providerNumber,
+    Expression<String>? logo,
+    Expression<String>? eventTitle,
+    Expression<String>? eventCompetition,
+    Expression<int>? eventStart,
+    Expression<int>? eventEnd,
+    Expression<bool>? caribbeanFeed,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (source != null) 'source': source,
+      if (position != null) 'position': position,
+      if (name != null) 'name': name,
+      if (country != null) 'country': country,
+      if (genre != null) 'genre': genre,
+      if (brand != null) 'brand': brand,
+      if (subgroup != null) 'subgroup': subgroup,
+      if (versions != null) 'versions': versions,
+      if (categoryIds != null) 'category_ids': categoryIds,
+      if (guideIds != null) 'guide_ids': guideIds,
+      if (tntNumber != null) 'tnt_number': tntNumber,
+      if (providerNumber != null) 'provider_number': providerNumber,
+      if (logo != null) 'logo': logo,
+      if (eventTitle != null) 'event_title': eventTitle,
+      if (eventCompetition != null) 'event_competition': eventCompetition,
+      if (eventStart != null) 'event_start': eventStart,
+      if (eventEnd != null) 'event_end': eventEnd,
+      if (caribbeanFeed != null) 'caribbean_feed': caribbeanFeed,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SortedChannelsCompanion copyWith({
+    Value<int>? source,
+    Value<int>? position,
+    Value<String>? name,
+    Value<String>? country,
+    Value<String>? genre,
+    Value<String?>? brand,
+    Value<String?>? subgroup,
+    Value<String>? versions,
+    Value<String>? categoryIds,
+    Value<String>? guideIds,
+    Value<int?>? tntNumber,
+    Value<int?>? providerNumber,
+    Value<String?>? logo,
+    Value<String?>? eventTitle,
+    Value<String?>? eventCompetition,
+    Value<int?>? eventStart,
+    Value<int?>? eventEnd,
+    Value<bool>? caribbeanFeed,
+    Value<int>? rowid,
+  }) {
+    return SortedChannelsCompanion(
+      source: source ?? this.source,
+      position: position ?? this.position,
+      name: name ?? this.name,
+      country: country ?? this.country,
+      genre: genre ?? this.genre,
+      brand: brand ?? this.brand,
+      subgroup: subgroup ?? this.subgroup,
+      versions: versions ?? this.versions,
+      categoryIds: categoryIds ?? this.categoryIds,
+      guideIds: guideIds ?? this.guideIds,
+      tntNumber: tntNumber ?? this.tntNumber,
+      providerNumber: providerNumber ?? this.providerNumber,
+      logo: logo ?? this.logo,
+      eventTitle: eventTitle ?? this.eventTitle,
+      eventCompetition: eventCompetition ?? this.eventCompetition,
+      eventStart: eventStart ?? this.eventStart,
+      eventEnd: eventEnd ?? this.eventEnd,
+      caribbeanFeed: caribbeanFeed ?? this.caribbeanFeed,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (source.present) {
+      map['source'] = Variable<int>(source.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (genre.present) {
+      map['genre'] = Variable<String>(genre.value);
+    }
+    if (brand.present) {
+      map['brand'] = Variable<String>(brand.value);
+    }
+    if (subgroup.present) {
+      map['subgroup'] = Variable<String>(subgroup.value);
+    }
+    if (versions.present) {
+      map['versions'] = Variable<String>(versions.value);
+    }
+    if (categoryIds.present) {
+      map['category_ids'] = Variable<String>(categoryIds.value);
+    }
+    if (guideIds.present) {
+      map['guide_ids'] = Variable<String>(guideIds.value);
+    }
+    if (tntNumber.present) {
+      map['tnt_number'] = Variable<int>(tntNumber.value);
+    }
+    if (providerNumber.present) {
+      map['provider_number'] = Variable<int>(providerNumber.value);
+    }
+    if (logo.present) {
+      map['logo'] = Variable<String>(logo.value);
+    }
+    if (eventTitle.present) {
+      map['event_title'] = Variable<String>(eventTitle.value);
+    }
+    if (eventCompetition.present) {
+      map['event_competition'] = Variable<String>(eventCompetition.value);
+    }
+    if (eventStart.present) {
+      map['event_start'] = Variable<int>(eventStart.value);
+    }
+    if (eventEnd.present) {
+      map['event_end'] = Variable<int>(eventEnd.value);
+    }
+    if (caribbeanFeed.present) {
+      map['caribbean_feed'] = Variable<bool>(caribbeanFeed.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SortedChannelsCompanion(')
+          ..write('source: $source, ')
+          ..write('position: $position, ')
+          ..write('name: $name, ')
+          ..write('country: $country, ')
+          ..write('genre: $genre, ')
+          ..write('brand: $brand, ')
+          ..write('subgroup: $subgroup, ')
+          ..write('versions: $versions, ')
+          ..write('categoryIds: $categoryIds, ')
+          ..write('guideIds: $guideIds, ')
+          ..write('tntNumber: $tntNumber, ')
+          ..write('providerNumber: $providerNumber, ')
+          ..write('logo: $logo, ')
+          ..write('eventTitle: $eventTitle, ')
+          ..write('eventCompetition: $eventCompetition, ')
+          ..write('eventStart: $eventStart, ')
+          ..write('eventEnd: $eventEnd, ')
+          ..write('caribbeanFeed: $caribbeanFeed, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ChannelSortingsTable extends ChannelSortings
+    with TableInfo<$ChannelSortingsTable, ChannelSortingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChannelSortingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<int> source = GeneratedColumn<int>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sortedAtMeta = const VerificationMeta(
+    'sortedAt',
+  );
+  @override
+  late final GeneratedColumn<int> sortedAt = GeneratedColumn<int>(
+    'sorted_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entriesMeta = const VerificationMeta(
+    'entries',
+  );
+  @override
+  late final GeneratedColumn<int> entries = GeneratedColumn<int>(
+    'entries',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoriesMeta = const VerificationMeta(
+    'categories',
+  );
+  @override
+  late final GeneratedColumn<int> categories = GeneratedColumn<int>(
+    'categories',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _separatorsMeta = const VerificationMeta(
+    'separators',
+  );
+  @override
+  late final GeneratedColumn<int> separators = GeneratedColumn<int>(
+    'separators',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _junkMeta = const VerificationMeta('junk');
+  @override
+  late final GeneratedColumn<int> junk = GeneratedColumn<int>(
+    'junk',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _typosMeta = const VerificationMeta('typos');
+  @override
+  late final GeneratedColumn<int> typos = GeneratedColumn<int>(
+    'typos',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    source,
+    sortedAt,
+    entries,
+    categories,
+    separators,
+    junk,
+    typos,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'channel_sortings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChannelSortingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('sorted_at')) {
+      context.handle(
+        _sortedAtMeta,
+        sortedAt.isAcceptableOrUnknown(data['sorted_at']!, _sortedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sortedAtMeta);
+    }
+    if (data.containsKey('entries')) {
+      context.handle(
+        _entriesMeta,
+        entries.isAcceptableOrUnknown(data['entries']!, _entriesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entriesMeta);
+    }
+    if (data.containsKey('categories')) {
+      context.handle(
+        _categoriesMeta,
+        categories.isAcceptableOrUnknown(data['categories']!, _categoriesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoriesMeta);
+    }
+    if (data.containsKey('separators')) {
+      context.handle(
+        _separatorsMeta,
+        separators.isAcceptableOrUnknown(data['separators']!, _separatorsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_separatorsMeta);
+    }
+    if (data.containsKey('junk')) {
+      context.handle(
+        _junkMeta,
+        junk.isAcceptableOrUnknown(data['junk']!, _junkMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_junkMeta);
+    }
+    if (data.containsKey('typos')) {
+      context.handle(
+        _typosMeta,
+        typos.isAcceptableOrUnknown(data['typos']!, _typosMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typosMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {source};
+  @override
+  ChannelSortingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChannelSortingRow(
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source'],
+      )!,
+      sortedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sorted_at'],
+      )!,
+      entries: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}entries'],
+      )!,
+      categories: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}categories'],
+      )!,
+      separators: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}separators'],
+      )!,
+      junk: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}junk'],
+      )!,
+      typos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}typos'],
+      )!,
+    );
+  }
+
+  @override
+  $ChannelSortingsTable createAlias(String alias) {
+    return $ChannelSortingsTable(attachedDatabase, alias);
+  }
+}
+
+class ChannelSortingRow extends DataClass
+    implements Insertable<ChannelSortingRow> {
+  /// The source sorted: its key in [Sources].
+  final int source;
+
+  /// When, in seconds since 1970, UTC.
+  final int sortedAt;
+
+  /// The provider's entries.
+  final int entries;
+
+  /// The provider's categories that hold entries.
+  final int categories;
+
+  /// Decorations listed as channels, left out.
+  final int separators;
+
+  /// Entries that are not channels, left out.
+  final int junk;
+
+  /// Channels whose names differed by a typo, gathered.
+  final int typos;
+  const ChannelSortingRow({
+    required this.source,
+    required this.sortedAt,
+    required this.entries,
+    required this.categories,
+    required this.separators,
+    required this.junk,
+    required this.typos,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source'] = Variable<int>(source);
+    map['sorted_at'] = Variable<int>(sortedAt);
+    map['entries'] = Variable<int>(entries);
+    map['categories'] = Variable<int>(categories);
+    map['separators'] = Variable<int>(separators);
+    map['junk'] = Variable<int>(junk);
+    map['typos'] = Variable<int>(typos);
+    return map;
+  }
+
+  ChannelSortingsCompanion toCompanion(bool nullToAbsent) {
+    return ChannelSortingsCompanion(
+      source: Value(source),
+      sortedAt: Value(sortedAt),
+      entries: Value(entries),
+      categories: Value(categories),
+      separators: Value(separators),
+      junk: Value(junk),
+      typos: Value(typos),
+    );
+  }
+
+  factory ChannelSortingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChannelSortingRow(
+      source: serializer.fromJson<int>(json['source']),
+      sortedAt: serializer.fromJson<int>(json['sortedAt']),
+      entries: serializer.fromJson<int>(json['entries']),
+      categories: serializer.fromJson<int>(json['categories']),
+      separators: serializer.fromJson<int>(json['separators']),
+      junk: serializer.fromJson<int>(json['junk']),
+      typos: serializer.fromJson<int>(json['typos']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'source': serializer.toJson<int>(source),
+      'sortedAt': serializer.toJson<int>(sortedAt),
+      'entries': serializer.toJson<int>(entries),
+      'categories': serializer.toJson<int>(categories),
+      'separators': serializer.toJson<int>(separators),
+      'junk': serializer.toJson<int>(junk),
+      'typos': serializer.toJson<int>(typos),
+    };
+  }
+
+  ChannelSortingRow copyWith({
+    int? source,
+    int? sortedAt,
+    int? entries,
+    int? categories,
+    int? separators,
+    int? junk,
+    int? typos,
+  }) => ChannelSortingRow(
+    source: source ?? this.source,
+    sortedAt: sortedAt ?? this.sortedAt,
+    entries: entries ?? this.entries,
+    categories: categories ?? this.categories,
+    separators: separators ?? this.separators,
+    junk: junk ?? this.junk,
+    typos: typos ?? this.typos,
+  );
+  ChannelSortingRow copyWithCompanion(ChannelSortingsCompanion data) {
+    return ChannelSortingRow(
+      source: data.source.present ? data.source.value : this.source,
+      sortedAt: data.sortedAt.present ? data.sortedAt.value : this.sortedAt,
+      entries: data.entries.present ? data.entries.value : this.entries,
+      categories: data.categories.present
+          ? data.categories.value
+          : this.categories,
+      separators: data.separators.present
+          ? data.separators.value
+          : this.separators,
+      junk: data.junk.present ? data.junk.value : this.junk,
+      typos: data.typos.present ? data.typos.value : this.typos,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChannelSortingRow(')
+          ..write('source: $source, ')
+          ..write('sortedAt: $sortedAt, ')
+          ..write('entries: $entries, ')
+          ..write('categories: $categories, ')
+          ..write('separators: $separators, ')
+          ..write('junk: $junk, ')
+          ..write('typos: $typos')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    source,
+    sortedAt,
+    entries,
+    categories,
+    separators,
+    junk,
+    typos,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChannelSortingRow &&
+          other.source == this.source &&
+          other.sortedAt == this.sortedAt &&
+          other.entries == this.entries &&
+          other.categories == this.categories &&
+          other.separators == this.separators &&
+          other.junk == this.junk &&
+          other.typos == this.typos);
+}
+
+class ChannelSortingsCompanion extends UpdateCompanion<ChannelSortingRow> {
+  final Value<int> source;
+  final Value<int> sortedAt;
+  final Value<int> entries;
+  final Value<int> categories;
+  final Value<int> separators;
+  final Value<int> junk;
+  final Value<int> typos;
+  const ChannelSortingsCompanion({
+    this.source = const Value.absent(),
+    this.sortedAt = const Value.absent(),
+    this.entries = const Value.absent(),
+    this.categories = const Value.absent(),
+    this.separators = const Value.absent(),
+    this.junk = const Value.absent(),
+    this.typos = const Value.absent(),
+  });
+  ChannelSortingsCompanion.insert({
+    this.source = const Value.absent(),
+    required int sortedAt,
+    required int entries,
+    required int categories,
+    required int separators,
+    required int junk,
+    required int typos,
+  }) : sortedAt = Value(sortedAt),
+       entries = Value(entries),
+       categories = Value(categories),
+       separators = Value(separators),
+       junk = Value(junk),
+       typos = Value(typos);
+  static Insertable<ChannelSortingRow> custom({
+    Expression<int>? source,
+    Expression<int>? sortedAt,
+    Expression<int>? entries,
+    Expression<int>? categories,
+    Expression<int>? separators,
+    Expression<int>? junk,
+    Expression<int>? typos,
+  }) {
+    return RawValuesInsertable({
+      if (source != null) 'source': source,
+      if (sortedAt != null) 'sorted_at': sortedAt,
+      if (entries != null) 'entries': entries,
+      if (categories != null) 'categories': categories,
+      if (separators != null) 'separators': separators,
+      if (junk != null) 'junk': junk,
+      if (typos != null) 'typos': typos,
+    });
+  }
+
+  ChannelSortingsCompanion copyWith({
+    Value<int>? source,
+    Value<int>? sortedAt,
+    Value<int>? entries,
+    Value<int>? categories,
+    Value<int>? separators,
+    Value<int>? junk,
+    Value<int>? typos,
+  }) {
+    return ChannelSortingsCompanion(
+      source: source ?? this.source,
+      sortedAt: sortedAt ?? this.sortedAt,
+      entries: entries ?? this.entries,
+      categories: categories ?? this.categories,
+      separators: separators ?? this.separators,
+      junk: junk ?? this.junk,
+      typos: typos ?? this.typos,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (source.present) {
+      map['source'] = Variable<int>(source.value);
+    }
+    if (sortedAt.present) {
+      map['sorted_at'] = Variable<int>(sortedAt.value);
+    }
+    if (entries.present) {
+      map['entries'] = Variable<int>(entries.value);
+    }
+    if (categories.present) {
+      map['categories'] = Variable<int>(categories.value);
+    }
+    if (separators.present) {
+      map['separators'] = Variable<int>(separators.value);
+    }
+    if (junk.present) {
+      map['junk'] = Variable<int>(junk.value);
+    }
+    if (typos.present) {
+      map['typos'] = Variable<int>(typos.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChannelSortingsCompanion(')
+          ..write('source: $source, ')
+          ..write('sortedAt: $sortedAt, ')
+          ..write('entries: $entries, ')
+          ..write('categories: $categories, ')
+          ..write('separators: $separators, ')
+          ..write('junk: $junk, ')
+          ..write('typos: $typos')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   _$ScreenOneDatabase(QueryExecutor e) : super(e);
   $ScreenOneDatabaseManager get managers => $ScreenOneDatabaseManager(this);
@@ -3564,6 +5094,10 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   late final $GuideChannelsTable guideChannels = $GuideChannelsTable(this);
   late final $GuideProgramsTable guidePrograms = $GuideProgramsTable(this);
   late final $GuideImportsTable guideImports = $GuideImportsTable(this);
+  late final $SortedChannelsTable sortedChannels = $SortedChannelsTable(this);
+  late final $ChannelSortingsTable channelSortings = $ChannelSortingsTable(
+    this,
+  );
   late final Index catalogItemsKey = Index(
     'catalog_items_key',
     'CREATE UNIQUE INDEX catalog_items_key ON catalog_items (source, kind, item_id)',
@@ -3575,6 +5109,10 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   late final Index catalogItemsAdded = Index(
     'catalog_items_added',
     'CREATE INDEX catalog_items_added ON catalog_items (source, kind, added_at)',
+  );
+  late final Index sortedChannelsByCountry = Index(
+    'sorted_channels_by_country',
+    'CREATE INDEX sorted_channels_by_country ON sorted_channels (source, country)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -3588,9 +5126,12 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     guideChannels,
     guidePrograms,
     guideImports,
+    sortedChannels,
+    channelSortings,
     catalogItemsKey,
     catalogItemsCategory,
     catalogItemsAdded,
+    sortedChannelsByCountry,
   ];
 }
 
@@ -5455,6 +6996,739 @@ typedef $$GuideImportsTableProcessedTableManager =
       GuideImportRow,
       PrefetchHooks Function()
     >;
+typedef $$SortedChannelsTableCreateCompanionBuilder =
+    SortedChannelsCompanion Function({
+      required int source,
+      required int position,
+      required String name,
+      required String country,
+      required String genre,
+      Value<String?> brand,
+      Value<String?> subgroup,
+      required String versions,
+      required String categoryIds,
+      required String guideIds,
+      Value<int?> tntNumber,
+      Value<int?> providerNumber,
+      Value<String?> logo,
+      Value<String?> eventTitle,
+      Value<String?> eventCompetition,
+      Value<int?> eventStart,
+      Value<int?> eventEnd,
+      required bool caribbeanFeed,
+      Value<int> rowid,
+    });
+typedef $$SortedChannelsTableUpdateCompanionBuilder =
+    SortedChannelsCompanion Function({
+      Value<int> source,
+      Value<int> position,
+      Value<String> name,
+      Value<String> country,
+      Value<String> genre,
+      Value<String?> brand,
+      Value<String?> subgroup,
+      Value<String> versions,
+      Value<String> categoryIds,
+      Value<String> guideIds,
+      Value<int?> tntNumber,
+      Value<int?> providerNumber,
+      Value<String?> logo,
+      Value<String?> eventTitle,
+      Value<String?> eventCompetition,
+      Value<int?> eventStart,
+      Value<int?> eventEnd,
+      Value<bool> caribbeanFeed,
+      Value<int> rowid,
+    });
+
+class $$SortedChannelsTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $SortedChannelsTable> {
+  $$SortedChannelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get country => $composableBuilder(
+    column: $table.country,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get genre => $composableBuilder(
+    column: $table.genre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get brand => $composableBuilder(
+    column: $table.brand,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subgroup => $composableBuilder(
+    column: $table.subgroup,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get versions => $composableBuilder(
+    column: $table.versions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryIds => $composableBuilder(
+    column: $table.categoryIds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get guideIds => $composableBuilder(
+    column: $table.guideIds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get tntNumber => $composableBuilder(
+    column: $table.tntNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get providerNumber => $composableBuilder(
+    column: $table.providerNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get logo => $composableBuilder(
+    column: $table.logo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eventTitle => $composableBuilder(
+    column: $table.eventTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eventCompetition => $composableBuilder(
+    column: $table.eventCompetition,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get eventStart => $composableBuilder(
+    column: $table.eventStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get eventEnd => $composableBuilder(
+    column: $table.eventEnd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get caribbeanFeed => $composableBuilder(
+    column: $table.caribbeanFeed,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SortedChannelsTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $SortedChannelsTable> {
+  $$SortedChannelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get country => $composableBuilder(
+    column: $table.country,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get genre => $composableBuilder(
+    column: $table.genre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get brand => $composableBuilder(
+    column: $table.brand,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subgroup => $composableBuilder(
+    column: $table.subgroup,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get versions => $composableBuilder(
+    column: $table.versions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryIds => $composableBuilder(
+    column: $table.categoryIds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get guideIds => $composableBuilder(
+    column: $table.guideIds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get tntNumber => $composableBuilder(
+    column: $table.tntNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get providerNumber => $composableBuilder(
+    column: $table.providerNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get logo => $composableBuilder(
+    column: $table.logo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eventTitle => $composableBuilder(
+    column: $table.eventTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eventCompetition => $composableBuilder(
+    column: $table.eventCompetition,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get eventStart => $composableBuilder(
+    column: $table.eventStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get eventEnd => $composableBuilder(
+    column: $table.eventEnd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get caribbeanFeed => $composableBuilder(
+    column: $table.caribbeanFeed,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SortedChannelsTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $SortedChannelsTable> {
+  $$SortedChannelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumn<String> get genre =>
+      $composableBuilder(column: $table.genre, builder: (column) => column);
+
+  GeneratedColumn<String> get brand =>
+      $composableBuilder(column: $table.brand, builder: (column) => column);
+
+  GeneratedColumn<String> get subgroup =>
+      $composableBuilder(column: $table.subgroup, builder: (column) => column);
+
+  GeneratedColumn<String> get versions =>
+      $composableBuilder(column: $table.versions, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryIds => $composableBuilder(
+    column: $table.categoryIds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get guideIds =>
+      $composableBuilder(column: $table.guideIds, builder: (column) => column);
+
+  GeneratedColumn<int> get tntNumber =>
+      $composableBuilder(column: $table.tntNumber, builder: (column) => column);
+
+  GeneratedColumn<int> get providerNumber => $composableBuilder(
+    column: $table.providerNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get logo =>
+      $composableBuilder(column: $table.logo, builder: (column) => column);
+
+  GeneratedColumn<String> get eventTitle => $composableBuilder(
+    column: $table.eventTitle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get eventCompetition => $composableBuilder(
+    column: $table.eventCompetition,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get eventStart => $composableBuilder(
+    column: $table.eventStart,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get eventEnd =>
+      $composableBuilder(column: $table.eventEnd, builder: (column) => column);
+
+  GeneratedColumn<bool> get caribbeanFeed => $composableBuilder(
+    column: $table.caribbeanFeed,
+    builder: (column) => column,
+  );
+}
+
+class $$SortedChannelsTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $SortedChannelsTable,
+          SortedChannelRow,
+          $$SortedChannelsTableFilterComposer,
+          $$SortedChannelsTableOrderingComposer,
+          $$SortedChannelsTableAnnotationComposer,
+          $$SortedChannelsTableCreateCompanionBuilder,
+          $$SortedChannelsTableUpdateCompanionBuilder,
+          (
+            SortedChannelRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $SortedChannelsTable,
+              SortedChannelRow
+            >,
+          ),
+          SortedChannelRow,
+          PrefetchHooks Function()
+        > {
+  $$SortedChannelsTableTableManager(
+    _$ScreenOneDatabase db,
+    $SortedChannelsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SortedChannelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SortedChannelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SortedChannelsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> source = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> country = const Value.absent(),
+                Value<String> genre = const Value.absent(),
+                Value<String?> brand = const Value.absent(),
+                Value<String?> subgroup = const Value.absent(),
+                Value<String> versions = const Value.absent(),
+                Value<String> categoryIds = const Value.absent(),
+                Value<String> guideIds = const Value.absent(),
+                Value<int?> tntNumber = const Value.absent(),
+                Value<int?> providerNumber = const Value.absent(),
+                Value<String?> logo = const Value.absent(),
+                Value<String?> eventTitle = const Value.absent(),
+                Value<String?> eventCompetition = const Value.absent(),
+                Value<int?> eventStart = const Value.absent(),
+                Value<int?> eventEnd = const Value.absent(),
+                Value<bool> caribbeanFeed = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SortedChannelsCompanion(
+                source: source,
+                position: position,
+                name: name,
+                country: country,
+                genre: genre,
+                brand: brand,
+                subgroup: subgroup,
+                versions: versions,
+                categoryIds: categoryIds,
+                guideIds: guideIds,
+                tntNumber: tntNumber,
+                providerNumber: providerNumber,
+                logo: logo,
+                eventTitle: eventTitle,
+                eventCompetition: eventCompetition,
+                eventStart: eventStart,
+                eventEnd: eventEnd,
+                caribbeanFeed: caribbeanFeed,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int source,
+                required int position,
+                required String name,
+                required String country,
+                required String genre,
+                Value<String?> brand = const Value.absent(),
+                Value<String?> subgroup = const Value.absent(),
+                required String versions,
+                required String categoryIds,
+                required String guideIds,
+                Value<int?> tntNumber = const Value.absent(),
+                Value<int?> providerNumber = const Value.absent(),
+                Value<String?> logo = const Value.absent(),
+                Value<String?> eventTitle = const Value.absent(),
+                Value<String?> eventCompetition = const Value.absent(),
+                Value<int?> eventStart = const Value.absent(),
+                Value<int?> eventEnd = const Value.absent(),
+                required bool caribbeanFeed,
+                Value<int> rowid = const Value.absent(),
+              }) => SortedChannelsCompanion.insert(
+                source: source,
+                position: position,
+                name: name,
+                country: country,
+                genre: genre,
+                brand: brand,
+                subgroup: subgroup,
+                versions: versions,
+                categoryIds: categoryIds,
+                guideIds: guideIds,
+                tntNumber: tntNumber,
+                providerNumber: providerNumber,
+                logo: logo,
+                eventTitle: eventTitle,
+                eventCompetition: eventCompetition,
+                eventStart: eventStart,
+                eventEnd: eventEnd,
+                caribbeanFeed: caribbeanFeed,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SortedChannelsTable, SortedChannelRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $SortedChannelsTable,
+                    SortedChannelRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SortedChannelsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $SortedChannelsTable,
+      SortedChannelRow,
+      $$SortedChannelsTableFilterComposer,
+      $$SortedChannelsTableOrderingComposer,
+      $$SortedChannelsTableAnnotationComposer,
+      $$SortedChannelsTableCreateCompanionBuilder,
+      $$SortedChannelsTableUpdateCompanionBuilder,
+      (
+        SortedChannelRow,
+        BaseReferences<
+          _$ScreenOneDatabase,
+          $SortedChannelsTable,
+          SortedChannelRow
+        >,
+      ),
+      SortedChannelRow,
+      PrefetchHooks Function()
+    >;
+typedef $$ChannelSortingsTableCreateCompanionBuilder =
+    ChannelSortingsCompanion Function({
+      Value<int> source,
+      required int sortedAt,
+      required int entries,
+      required int categories,
+      required int separators,
+      required int junk,
+      required int typos,
+    });
+typedef $$ChannelSortingsTableUpdateCompanionBuilder =
+    ChannelSortingsCompanion Function({
+      Value<int> source,
+      Value<int> sortedAt,
+      Value<int> entries,
+      Value<int> categories,
+      Value<int> separators,
+      Value<int> junk,
+      Value<int> typos,
+    });
+
+class $$ChannelSortingsTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $ChannelSortingsTable> {
+  $$ChannelSortingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortedAt => $composableBuilder(
+    column: $table.sortedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get entries => $composableBuilder(
+    column: $table.entries,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get categories => $composableBuilder(
+    column: $table.categories,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get separators => $composableBuilder(
+    column: $table.separators,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get junk => $composableBuilder(
+    column: $table.junk,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get typos => $composableBuilder(
+    column: $table.typos,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ChannelSortingsTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $ChannelSortingsTable> {
+  $$ChannelSortingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortedAt => $composableBuilder(
+    column: $table.sortedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get entries => $composableBuilder(
+    column: $table.entries,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get categories => $composableBuilder(
+    column: $table.categories,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get separators => $composableBuilder(
+    column: $table.separators,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get junk => $composableBuilder(
+    column: $table.junk,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get typos => $composableBuilder(
+    column: $table.typos,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ChannelSortingsTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $ChannelSortingsTable> {
+  $$ChannelSortingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<int> get sortedAt =>
+      $composableBuilder(column: $table.sortedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get entries =>
+      $composableBuilder(column: $table.entries, builder: (column) => column);
+
+  GeneratedColumn<int> get categories => $composableBuilder(
+    column: $table.categories,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get separators => $composableBuilder(
+    column: $table.separators,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get junk =>
+      $composableBuilder(column: $table.junk, builder: (column) => column);
+
+  GeneratedColumn<int> get typos =>
+      $composableBuilder(column: $table.typos, builder: (column) => column);
+}
+
+class $$ChannelSortingsTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $ChannelSortingsTable,
+          ChannelSortingRow,
+          $$ChannelSortingsTableFilterComposer,
+          $$ChannelSortingsTableOrderingComposer,
+          $$ChannelSortingsTableAnnotationComposer,
+          $$ChannelSortingsTableCreateCompanionBuilder,
+          $$ChannelSortingsTableUpdateCompanionBuilder,
+          (
+            ChannelSortingRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $ChannelSortingsTable,
+              ChannelSortingRow
+            >,
+          ),
+          ChannelSortingRow,
+          PrefetchHooks Function()
+        > {
+  $$ChannelSortingsTableTableManager(
+    _$ScreenOneDatabase db,
+    $ChannelSortingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChannelSortingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChannelSortingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChannelSortingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> source = const Value.absent(),
+                Value<int> sortedAt = const Value.absent(),
+                Value<int> entries = const Value.absent(),
+                Value<int> categories = const Value.absent(),
+                Value<int> separators = const Value.absent(),
+                Value<int> junk = const Value.absent(),
+                Value<int> typos = const Value.absent(),
+              }) => ChannelSortingsCompanion(
+                source: source,
+                sortedAt: sortedAt,
+                entries: entries,
+                categories: categories,
+                separators: separators,
+                junk: junk,
+                typos: typos,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> source = const Value.absent(),
+                required int sortedAt,
+                required int entries,
+                required int categories,
+                required int separators,
+                required int junk,
+                required int typos,
+              }) => ChannelSortingsCompanion.insert(
+                source: source,
+                sortedAt: sortedAt,
+                entries: entries,
+                categories: categories,
+                separators: separators,
+                junk: junk,
+                typos: typos,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ChannelSortingsTable, ChannelSortingRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $ChannelSortingsTable,
+                    ChannelSortingRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ChannelSortingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $ChannelSortingsTable,
+      ChannelSortingRow,
+      $$ChannelSortingsTableFilterComposer,
+      $$ChannelSortingsTableOrderingComposer,
+      $$ChannelSortingsTableAnnotationComposer,
+      $$ChannelSortingsTableCreateCompanionBuilder,
+      $$ChannelSortingsTableUpdateCompanionBuilder,
+      (
+        ChannelSortingRow,
+        BaseReferences<
+          _$ScreenOneDatabase,
+          $ChannelSortingsTable,
+          ChannelSortingRow
+        >,
+      ),
+      ChannelSortingRow,
+      PrefetchHooks Function()
+    >;
 
 class $ScreenOneDatabaseManager {
   final _$ScreenOneDatabase _db;
@@ -5473,4 +7747,8 @@ class $ScreenOneDatabaseManager {
       $$GuideProgramsTableTableManager(_db, _db.guidePrograms);
   $$GuideImportsTableTableManager get guideImports =>
       $$GuideImportsTableTableManager(_db, _db.guideImports);
+  $$SortedChannelsTableTableManager get sortedChannels =>
+      $$SortedChannelsTableTableManager(_db, _db.sortedChannels);
+  $$ChannelSortingsTableTableManager get channelSortings =>
+      $$ChannelSortingsTableTableManager(_db, _db.channelSortings);
 }
