@@ -24,6 +24,7 @@ dependencies:
   screen_one_database: any
   screen_one_design_system: any
   screen_one_player: any
+  screen_one_sorting: any
   screen_one_sources: any
   shelf: ^1.4.2
 
@@ -37,3 +38,7 @@ dev_dependencies:
 
 flutter:
   generate: true
+  assets:
+    # The iptv-org database of channels (public domain), reduced to what
+    # the sorting reads: tool/reduce_references.dart.
+    - assets/references/channels.json.gz

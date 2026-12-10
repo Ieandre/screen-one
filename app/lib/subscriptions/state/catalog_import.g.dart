@@ -53,7 +53,7 @@ final class CatalogImporterProvider
   }
 }
 
-String _$catalogImporterHash() => r'097bffbffa9bbbb0f1222a43381d58c30832140a';
+String _$catalogImporterHash() => r'c2e1145a4d53beb26abed201c167d920098c1d63';
 
 /// The import of the catalog of a subscription, while it runs and once it
 /// ended; null before. One import at a time.
