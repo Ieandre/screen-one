@@ -4,6 +4,7 @@ import 'package:screen_one/first_launch/data/subscription_entry.dart';
 import 'package:screen_one/first_launch/state/start_screen.dart';
 import 'package:screen_one/first_launch/ui/add_subscription_page.dart';
 import 'package:screen_one/first_launch/ui/check_page.dart';
+import 'package:screen_one/first_launch/ui/remote_entry_page.dart';
 import 'package:screen_one/first_launch/ui/welcome_page.dart';
 import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/go_back.dart';
@@ -40,14 +41,28 @@ GoRouter createRouter() => GoRouter(
       builder: (context, state) => const GoesBack(child: AddSubscriptionPage()),
     ),
     GoRoute(
+      path: remoteEntryPath,
+      builder: (context, state) => GoesBack(
+        to: addSubscriptionPath,
+        child: RemoteEntryPage(start: state.extra as SubscriptionEntry?),
+      ),
+    ),
+    GoRoute(
       path: checkPath,
       // Nothing to check: back to the entry.
       redirect: (context, state) =>
           state.extra is SubscriptionEntry ? null : addSubscriptionPath,
-      builder: (context, state) => GoesBack(
-        to: addSubscriptionPath,
-        child: CheckPage(entry: state.extra! as SubscriptionEntry),
-      ),
+      builder: (context, state) {
+        final entry = state.extra! as SubscriptionEntry;
+        final typed = state.uri.queryParameters[checkFrom] == checkFromRemote;
+        // Back where the entry comes from: the QR code, or the keyboard
+        // with what was typed.
+        return GoesBack(
+          to: typed ? remoteEntryPath : addSubscriptionPath,
+          extra: typed ? entry : null,
+          child: CheckPage(entry: entry),
+        );
+      },
     ),
     StatefulShellRoute(
       builder: (context, state, shell) => MenuShell(shell: shell),

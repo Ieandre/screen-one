@@ -8,6 +8,7 @@ import 'package:screen_one/first_launch/data/subscription_entry.dart';
 import 'package:screen_one/first_launch/state/phone_pairing.dart';
 import 'package:screen_one/first_launch/ui/add_subscription_page.dart';
 import 'package:screen_one/first_launch/ui/check_page.dart';
+import 'package:screen_one/first_launch/ui/remote_entry_page.dart';
 import 'package:screen_one/first_launch/ui/welcome_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/empty_page.dart';
@@ -259,15 +260,21 @@ void main() {
     ));
   });
 
-  testWidgets('« Modifier » goes back to the QR code', (tester) async {
+  testWidgets('« Modifier » gives what was received to edit', (tester) async {
     await openCheck(tester, _credentials);
     await tester.pumpAndSettle();
 
     await press(tester, LogicalKeyboardKey.arrowRight);
     expect(selected(tester, text.checkEdit), isTrue);
-    await press(tester, LogicalKeyboardKey.enter);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.pump(ScreenOneMotion.menuSlide);
 
-    expect(find.byType(AddSubscriptionPage), findsOneWidget);
+    expect(
+      tester.widget<RemoteEntryPage>(find.byType(RemoteEntryPage)).start,
+      _credentials,
+    );
+    expect(find.text('tv.example.net:8080'), findsOneWidget);
     expect(find.byType(CheckPage), findsNothing);
   });
 
@@ -307,7 +314,9 @@ void main() {
     expect(checker.asked, isEmpty);
     expect(selected(tester, text.checkEdit), isTrue);
 
-    await press(tester, LogicalKeyboardKey.enter);
-    expect(find.byType(AddSubscriptionPage), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.pump(ScreenOneMotion.menuSlide);
+    expect(find.byType(RemoteEntryPage), findsOneWidget);
   });
 }

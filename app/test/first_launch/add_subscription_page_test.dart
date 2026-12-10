@@ -65,6 +65,11 @@ void main() {
                 builder: (context, state) => const AddSubscriptionPage(),
               ),
               GoRoute(
+                path: remoteEntryPath,
+                builder: (context, state) =>
+                    const SizedBox.expand(key: Key('remote')),
+              ),
+              GoRoute(
                 path: checkPath,
                 builder: (context, state) {
                   checked = state.extra;
@@ -247,15 +252,26 @@ void main() {
     expect(find.text(english.phoneServer), findsOneWidget);
   });
 
-  testWidgets('can be selected, for the remote', (tester) async {
+  testWidgets('offers to type with the remote, selected', (tester) async {
     await showPage(tester, AsyncData(waiting));
 
-    final page = find.byType(AddSubscriptionPage);
     expect(
-      Focus.of(tester.element(find.byType(PairingLayout))).hasFocus,
+      Focus.of(tester.element(find.text(french.addRemote))).hasFocus,
       isTrue,
-      reason: '$page',
     );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.pump(ScreenOneMotion.menuSlide);
+    expect(find.byKey(const Key('remote')), findsOneWidget);
+  });
+
+  testWidgets('offers to type with the remote without a network', (
+    tester,
+  ) async {
+    await showPage(tester, const AsyncData(null));
+
+    expect(find.text(french.addRemote), findsOneWidget);
   });
 
   testWidgets('opens from « Bienvenue », and goes back to it', (tester) async {
