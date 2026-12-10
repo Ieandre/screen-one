@@ -10,6 +10,19 @@ enum StreamFormat {
   hls,
 }
 
+/// How the picture fills the screen, when their shapes differ.
+enum PictureFit {
+  /// Whole, with its own shape: black bands on the sides, or above and
+  /// below.
+  original,
+
+  /// The whole screen, with its own shape: what goes past the edges is cut.
+  fill,
+
+  /// The whole screen, the picture stretched to its shape.
+  stretch,
+}
+
 /// What to play, and how.
 final class MediaRequest {
   /// Asks for the stream at [address].
@@ -101,6 +114,10 @@ abstract interface class MediaPlayer {
   /// a film at 24 frames per second: on unless the user turns it off
   /// (DECISIONS.md, point 8).
   Future<void> setFrameRateMatching({required bool enabled});
+
+  /// How the picture fills the screen: [PictureFit.original] until told
+  /// otherwise. It holds from one stream to the next.
+  Future<void> setPictureFit(PictureFit fit);
 
   /// Stops playing and closes the stream: the player goes back to
   /// [PlaybackPhase.idle], and the screen to its own frame rate.

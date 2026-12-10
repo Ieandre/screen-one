@@ -66,6 +66,7 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
     private var gateSession = 0L
     private var playing = false
     private var frameRateMatching = true
+    private var pictureFit = PictureFit.ORIGINAL
     private var frameRate = 0f
 
     /** Draws the picture on [host], or nowhere when null. */
@@ -73,6 +74,7 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
         val player = player
         if (player != null) this.host?.detach(player)
         this.host = host
+        host?.setPictureFit(pictureFit)
         if (host != null && player != null) {
             host.attach(player)
             host.show(playing)
@@ -152,6 +154,12 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
         } else if (frameRate > 0f && playing) {
             host?.matchFrameRate(frameRate)
         }
+    }
+
+    /** How the picture fills the screen, from now on, whatever the stream. */
+    fun setPictureFit(fit: PictureFit) {
+        pictureFit = fit
+        host?.setPictureFit(fit)
     }
 
     /** Closes the stream; the screen goes back to its own refresh rate. */

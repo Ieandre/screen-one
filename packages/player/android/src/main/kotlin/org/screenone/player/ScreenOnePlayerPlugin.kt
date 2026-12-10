@@ -69,6 +69,7 @@ class ScreenOnePlayerPlugin : FlutterPlugin, ActivityAware, MethodChannel.Method
             "seek" -> playback.seek(call.argument<Number>("ms")!!.toLong())
             "selectTrack" -> playback.selectTrack(call.argument<String>("type")!!, call.argument<String>("id"))
             "frameRateMatching" -> playback.setFrameRateMatching(call.argument<Boolean>("enabled")!!)
+            "pictureFit" -> playback.setPictureFit(PictureFit.named(call.argument<String>("fit")!!))
             "stop" -> playback.stop()
             "release" -> playback.release()
             else -> return result.notImplemented()

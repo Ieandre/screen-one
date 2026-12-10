@@ -1582,6 +1582,83 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'the options of a live channel',
+    fileName: 'live_options',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'options',
+          child: const SizedBox(
+            width: LiveOptions.width,
+            height: 820,
+            child: LiveOptions(
+              title: 'Options de la chaîne',
+              rows: [
+                LiveOptionRow(
+                  label: 'Mes chaînes',
+                  value: 'Oui · n° 2',
+                  on: true,
+                ),
+                LiveOptionRow(
+                  label: 'Version',
+                  sub: 'FHD · HD · Secours',
+                  value: 'Auto · FHD',
+                  selected: true,
+                ),
+                LiveOptionRow(label: 'Audio', value: 'Français'),
+                LiveOptionRow(
+                  label: 'Sous-titres',
+                  value: 'Français (forcés)',
+                  on: true,
+                ),
+                LiveOptionRow(label: 'Format d’image', value: 'Original'),
+                LiveOptionRow(
+                  label: 'Informations techniques',
+                  value: 'Masquées',
+                ),
+              ],
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'technical information and subtitles',
+          child: const DecoratedBox(
+            decoration: _picture,
+            child: Padding(
+              padding: EdgeInsets.all(40),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 60,
+                children: [
+                  LiveTechCard(
+                    title: 'Informations techniques',
+                    lines: [
+                      (
+                        label: 'Version',
+                        value: 'FHD · 1 sur 3 · choix automatique',
+                      ),
+                      (label: 'Vidéo', value: 'H.264 · 1920×1080 · 50 i/s'),
+                      (label: 'Audio', value: 'AAC 2.0 · Français'),
+                      (label: 'Mémoire tampon', value: '3,4 s'),
+                      (label: 'Source', value: 'Xtream Codes'),
+                    ],
+                  ),
+                  SubtitleLines([
+                    'Ce soir, la Rochelle peut prendre la tête',
+                    'du championnat.',
+                  ]),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

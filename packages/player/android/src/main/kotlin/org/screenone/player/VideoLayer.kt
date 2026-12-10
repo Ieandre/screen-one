@@ -11,7 +11,9 @@ import android.widget.FrameLayout
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** What the player needs from the screen: a surface for the picture, and the window. */
 internal interface VideoHost {
@@ -26,6 +28,9 @@ internal interface VideoHost {
 
     /** Gives the surface the shape of the picture: width over height, pixel shape included. */
     fun setAspectRatio(ratio: Float)
+
+    /** How the picture fills the screen. */
+    fun setPictureFit(fit: PictureFit)
 
     /** Keeps the screen saver away while a stream plays. */
     fun keepScreenOn(on: Boolean)
@@ -49,8 +54,9 @@ internal class VideoLayer(private val activity: Activity) : VideoHost {
     private val root: FrameLayout = activity.findViewById(android.R.id.content)
     private val surface = SurfaceView(activity).apply { visibility = View.GONE }
     private var aspectRatio = DEFAULT_ASPECT_RATIO
+    private var pictureFit = PictureFit.ORIGINAL
     private var removed = false
-    private val onLayout = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> surface.post { fit() } }
+    private val onLayout = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> surface.post { layOut() } }
 
     init {
         root.addOnLayoutChangeListener(onLayout)
@@ -62,7 +68,7 @@ internal class VideoLayer(private val activity: Activity) : VideoHost {
     private fun addSurface() {
         if (removed || surface.parent != null) return
         root.addView(surface, 0, FrameLayout.LayoutParams(FULL, FULL, Gravity.CENTER))
-        fit()
+        layOut()
     }
 
     /** Takes the surface away from the screen, and gives the window back its settings. */
@@ -86,17 +92,21 @@ internal class VideoLayer(private val activity: Activity) : VideoHost {
     override fun setAspectRatio(ratio: Float) {
         if (ratio <= 0f || ratio == aspectRatio) return
         aspectRatio = ratio
-        fit()
+        layOut()
     }
 
-    /** The picture keeps its shape: the surface is centred, as large as the screen allows. */
-    private fun fit() {
+    override fun setPictureFit(fit: PictureFit) {
+        if (fit == pictureFit) return
+        pictureFit = fit
+        layOut()
+    }
+
+    /** The surface is centred, at the size of the [pictureFit]: past the edges of the screen, the picture is cut. */
+    private fun layOut() {
         val width = root.width
         val height = root.height
         if (width == 0 || height == 0) return
-        val (fitWidth, fitHeight) =
-            if (width.toFloat() / height > aspectRatio) (height * aspectRatio).toInt() to height
-            else width to (width / aspectRatio).toInt()
+        val (fitWidth, fitHeight) = pictureFit.size(width, height, aspectRatio)
         val params = surface.layoutParams as FrameLayout.LayoutParams
         if (params.width == fitWidth && params.height == fitHeight) return
         params.width = fitWidth
@@ -144,6 +154,36 @@ internal class VideoLayer(private val activity: Activity) : VideoHost {
     private companion object {
         const val FULL = FrameLayout.LayoutParams.MATCH_PARENT
         const val DEFAULT_ASPECT_RATIO = 16f / 9f
+    }
+}
+
+/** How the picture fills the screen, when their shapes differ; named as on the Dart side. */
+internal enum class PictureFit {
+    /** Whole, with its own shape: black bands on the sides, or above and below. */
+    ORIGINAL,
+
+    /** The whole screen, with its own shape: what goes past the edges is cut. */
+    FILL,
+
+    /** The whole screen, the picture stretched to its shape. */
+    STRETCH,
+    ;
+
+    /** The size of a picture of [aspectRatio] on a screen [width] by [height], in pixels: tested on the computer. */
+    fun size(width: Int, height: Int, aspectRatio: Float): Pair<Int, Int> {
+        val wider = width.toFloat() / height > aspectRatio
+        val toHeight = (height * aspectRatio).roundToInt() to height
+        val toWidth = width to (width / aspectRatio).roundToInt()
+        return when (this) {
+            ORIGINAL -> if (wider) toHeight else toWidth
+            FILL -> if (wider) toWidth else toHeight
+            STRETCH -> width to height
+        }
+    }
+
+    companion object {
+        /** The fit named [name] on the Dart side: `original`, `fill` or `stretch`. */
+        fun named(name: String): PictureFit = valueOf(name.uppercase(Locale.ROOT))
     }
 }
 

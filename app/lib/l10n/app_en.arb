@@ -1578,5 +1578,329 @@
   "miniGuideEmptyMine": "My channels is empty. To add a channel: → then OK on the star.",
   "@miniGuideEmptyMine": {
     "description": "Mini-guide, when « Mes chaînes » has no channel."
+  },
+  "liveOptionsTitle": "Channel options",
+  "@liveOptionsTitle": {
+    "description": "Live channel, options panel: its title."
+  },
+  "liveOptionMineYes": "Yes · No. {number}",
+  "@liveOptionMineYes": {
+    "description": "Live channel, options panel: the channel is in My channels, at this number.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "liveOptionNo": "No",
+  "@liveOptionNo": {
+    "description": "Live channel, options panel: the channel is not in My channels."
+  },
+  "liveOptionVersion": "Version",
+  "@liveOptionVersion": {
+    "description": "Live channel, options panel: the version played (4K, FHD, HD…)."
+  },
+  "liveOptionVersionAuto": "Auto · {version}",
+  "@liveOptionVersionAuto": {
+    "description": "Live channel, options panel: the version is chosen automatically, and plays this one.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "FHD"
+      }
+    }
+  },
+  "liveOptionAudio": "Audio",
+  "@liveOptionAudio": {
+    "description": "Live channel, options panel: the audio track."
+  },
+  "liveOptionSubtitles": "Subtitles",
+  "@liveOptionSubtitles": {
+    "description": "Live channel, options panel: the subtitles."
+  },
+  "liveOptionSubtitlesOff": "Off",
+  "@liveOptionSubtitlesOff": {
+    "description": "Live channel, options panel: no subtitles are shown."
+  },
+  "liveOptionPicture": "Picture format",
+  "@liveOptionPicture": {
+    "description": "Live channel, options panel: how the picture fills the screen."
+  },
+  "livePictureOriginal": "Original",
+  "@livePictureOriginal": {
+    "description": "Picture format: the whole picture, with its own shape."
+  },
+  "livePictureFill": "Fill the screen",
+  "@livePictureFill": {
+    "description": "Picture format: the whole screen, the picture cut at its edges."
+  },
+  "livePictureStretch": "Stretch",
+  "@livePictureStretch": {
+    "description": "Picture format: the picture stretched to the screen."
+  },
+  "liveOptionShown": "Shown",
+  "@liveOptionShown": {
+    "description": "Live channel, options panel: the technical information is shown."
+  },
+  "liveOptionHidden": "Hidden",
+  "@liveOptionHidden": {
+    "description": "Live channel, options panel: the technical information is hidden."
+  },
+  "liveVersionAuto": "Automatic version",
+  "@liveVersionAuto": {
+    "description": "Live channel, notification: the version is chosen automatically again."
+  },
+  "liveVersionManual": "Version {version} · manual choice",
+  "@liveVersionManual": {
+    "description": "Live channel, notification: the viewer chose this version.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "FHD"
+      }
+    }
+  },
+  "liveVersionSingle": "This channel has a single version",
+  "@liveVersionSingle": {
+    "description": "Live channel, notification: there is no other version to choose."
+  },
+  "liveVersionReplaced": "Version {from} unavailable · {to} instead",
+  "@liveVersionReplaced": {
+    "description": "Live channel, notification: the version chosen by the viewer does not answer; another one plays.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "4K"
+      },
+      "to": {
+        "type": "String",
+        "example": "FHD"
+      }
+    }
+  },
+  "liveVersionNumbered": "{version} {number}",
+  "@liveVersionNumbered": {
+    "description": "Live channel: a version among several of the same quality, numbered.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "HD"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "liveAudioChosen": "Audio · {track}",
+  "@liveAudioChosen": {
+    "description": "Live channel, notification: the audio track now played.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "French"
+      }
+    }
+  },
+  "liveAudioSingle": "This channel has a single audio track",
+  "@liveAudioSingle": {
+    "description": "Live channel, notification: there is no other audio track."
+  },
+  "liveSubtitlesChosen": "Subtitles · {track}",
+  "@liveSubtitlesChosen": {
+    "description": "Live channel, notification: the subtitles now shown.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "French"
+      }
+    }
+  },
+  "liveSubtitlesOff": "Subtitles off",
+  "@liveSubtitlesOff": {
+    "description": "Live channel, notification: subtitles are no longer shown."
+  },
+  "liveSubtitlesNone": "No subtitles on this channel",
+  "@liveSubtitlesNone": {
+    "description": "Live channel, notification: the stream has no subtitles."
+  },
+  "trackNumbered": "Track {number}",
+  "@trackNumbered": {
+    "description": "An audio or subtitle track whose language is unknown.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "trackVariant": "{name} ({variant})",
+  "@trackVariant": {
+    "description": "An audio or subtitle track of a kind: « French (audio description) ».",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "French"
+      },
+      "variant": {
+        "type": "String",
+        "example": "audio description"
+      }
+    }
+  },
+  "trackAudioDescription": "audio description",
+  "@trackAudioDescription": {
+    "description": "A sound track that describes the picture, for the blind."
+  },
+  "trackForced": "forced",
+  "@trackForced": {
+    "description": "Subtitles of the foreign dialogue of a dubbed film."
+  },
+  "trackLanguage": "{code, select, fr{French} en{English} de{German} es{Spanish} it{Italian} pt{Portuguese} nl{Dutch} lb{Luxembourgish} ar{Arabic} tr{Turkish} pl{Polish} ru{Russian} ro{Romanian} el{Greek} sv{Swedish} da{Danish} no{Norwegian} fi{Finnish} ja{Japanese} zh{Chinese} ko{Korean} hi{Hindi} he{Hebrew} hu{Hungarian} cs{Czech} uk{Ukrainian} fa{Persian} sq{Albanian} hr{Croatian} sr{Serbian} bg{Bulgarian} ca{Catalan} other{}}",
+  "@trackLanguage": {
+    "description": "The name of a language, from its ISO 639-1 code; empty when it is not known.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "videoCodecName": "{codec, select, avc{H.264} hevc{HEVC} av1{AV1} vp9{VP9} mpeg2{MPEG-2} mpeg4{MPEG-4} dolbyVision{Dolby Vision} other{}}",
+  "@videoCodecName": {
+    "description": "The name of a video codec; empty when it is not known.",
+    "placeholders": {
+      "codec": {
+        "type": "String"
+      }
+    }
+  },
+  "audioCodecName": "{codec, select, aac{AAC} ac3{AC-3} eac3{E-AC-3} ac4{AC-4} mp3{MP3} mp2{MP2} opus{Opus} dts{DTS} truehd{TrueHD} flac{FLAC} other{}}",
+  "@audioCodecName": {
+    "description": "The name of an audio codec; empty when it is not known.",
+    "placeholders": {
+      "codec": {
+        "type": "String"
+      }
+    }
+  },
+  "hdrName": "{format, select, hdr10{HDR10} hlg{HLG} dolbyVision{Dolby Vision} other{}}",
+  "@hdrName": {
+    "description": "The high dynamic range format of a picture; empty for standard pictures.",
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "audioLayout": "{layout, select, mono{1.0} stereo{2.0} surround{5.1} wide{7.1} other{}}",
+  "audioChannels": "{count, plural, =1{1 channel} other{{count} channels}}",
+  "@audioLayout": {
+    "description": "The sound channels of an audio track, from their layout: 2.0 for stereo, 5.1 for home cinema.",
+    "placeholders": {
+      "layout": {
+        "type": "String"
+      }
+    }
+  },
+  "@audioChannels": {
+    "description": "The number of sound channels of an audio track of another layout.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveTechTitle": "Technical information",
+  "@liveTechTitle": {
+    "description": "Live channel: the technical information of the stream, over the picture; also an option."
+  },
+  "liveTechVersion": "Version",
+  "@liveTechVersion": {
+    "description": "Technical information: the version played."
+  },
+  "liveTechVersionAuto": "{version} · {position} of {count} · automatic choice",
+  "@liveTechVersionAuto": {
+    "description": "Technical information: the version played, chosen automatically.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "FHD"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveTechVersionManual": "{version} · {position} of {count} · manual choice",
+  "@liveTechVersionManual": {
+    "description": "Technical information: the version played, chosen by the viewer.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "FHD"
+      },
+      "position": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveTechVideo": "Video",
+  "@liveTechVideo": {
+    "description": "Technical information: the picture of the stream."
+  },
+  "liveTechSize": "{width}×{height}",
+  "@liveTechSize": {
+    "description": "Technical information: the definition of the picture, in pixels.",
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "liveTechFrameRate": "{rate} fps",
+  "@liveTechFrameRate": {
+    "description": "Technical information: frames per second.",
+    "placeholders": {
+      "rate": {
+        "type": "double",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "liveTechAudio": "Audio",
+  "@liveTechAudio": {
+    "description": "Technical information: the audio track played."
+  },
+  "liveTechBuffer": "Buffer",
+  "@liveTechBuffer": {
+    "description": "Technical information: how much of the stream is received ahead."
+  },
+  "liveTechSeconds": "{seconds} s",
+  "@liveTechSeconds": {
+    "description": "Technical information: a length in seconds.",
+    "placeholders": {
+      "seconds": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "liveTechSource": "Source",
+  "@liveTechSource": {
+    "description": "Technical information: the kind of source of the channel."
+  },
+  "liveTechXtream": "Xtream Codes",
+  "@liveTechXtream": {
+    "description": "Technical information: a source reached through the Xtream Codes API."
   }
 }

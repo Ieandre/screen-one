@@ -28,6 +28,7 @@ export 'src/keys.dart';
 export 'src/licenses.dart';
 export 'src/lists.dart';
 export 'src/live.dart';
+export 'src/live_options.dart';
 export 'src/menu_layout.dart';
 export 'src/messages.dart';
 export 'src/mini_guide.dart';

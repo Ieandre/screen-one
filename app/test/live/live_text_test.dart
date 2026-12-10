@@ -7,6 +7,7 @@ import 'package:screen_one/live/state/live_programs.dart';
 import 'package:screen_one/live/state/live_session.dart';
 import 'package:screen_one/live/ui/live_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_player/screen_one_player.dart';
 
 import '../support/sorting.dart';
 
@@ -140,5 +141,189 @@ void main() {
       fr.noticeOf(const ChannelDown('TF1')),
       'TF1 ne répond pas pour le moment',
     );
+    expect(
+      fr.noticeOf(
+        const VersionSwitched(from: fullHd, to: backup, manual: true),
+      ),
+      'Version FHD indisponible · Secours à la place',
+    );
+    expect(fr.noticeOf(const VersionChosen(null)), 'Version automatique');
+    expect(
+      fr.noticeOf(const VersionChosen(fullHd)),
+      'Version FHD · choix manuel',
+    );
+    expect(
+      fr.noticeOf(const SingleVersion()),
+      'Une seule version pour cette chaîne',
+    );
+  });
+
+  test('numbers the versions of the same quality', () {
+    const versions = [
+      ChannelVersion(streamId: 1, quality: ChannelQuality.fullHd),
+      ChannelVersion(streamId: 2, quality: ChannelQuality.hd),
+      ChannelVersion(streamId: 3, quality: ChannelQuality.hd),
+      ChannelVersion(streamId: 4, quality: ChannelQuality.sd, backup: true),
+    ];
+
+    expect(fr.versionNames(versions), ['FHD', 'HD 1', 'HD 2', 'Secours']);
+  });
+
+  test('names the picture formats', () {
+    expect(
+      [for (final fit in PictureFit.values) fr.pictureFitName(fit)],
+      ['Original', 'Remplir l’écran', 'Étirer'],
+    );
+  });
+
+  group('a track', () {
+    test('is named by its language, in the language of the app', () {
+      expect(fr.languageOf('fr'), 'Français');
+      expect(fr.languageOf('fre'), 'Français');
+      expect(fr.languageOf('en-GB'), 'Anglais');
+      expect(en.languageOf('ger'), 'German');
+      expect(fr.languageOf('nob'), 'Norvégien');
+      expect(fr.languageOf('xx'), isNull);
+      expect(fr.languageOf(null), isNull);
+    });
+
+    test('else by the name the stream gives it, else by its number', () {
+      expect(
+        fr.trackName(
+          const MediaTrack(id: '1', language: 'qaa', label: ' VO '),
+          number: 1,
+        ),
+        'VO',
+      );
+      expect(fr.trackName(const MediaTrack(id: '2'), number: 2), 'Piste 2');
+      expect(
+        fr.trackName(const MediaTrack(id: '3', label: ''), number: 3),
+        'Piste 3',
+      );
+    });
+
+    test('says what it is when it is special', () {
+      expect(
+        fr.trackName(
+          const MediaTrack(id: '1', language: 'fr', isAudioDescription: true),
+          number: 1,
+        ),
+        'Français (audiodescription)',
+      );
+      expect(
+        en.trackName(
+          const MediaTrack(id: '2', language: 'fr', isForced: true),
+          number: 2,
+        ),
+        'French (forced)',
+      );
+    });
+
+    test('selected is named, when there is one', () {
+      const tracks = [
+        MediaTrack(id: '1', language: 'fr'),
+        MediaTrack(id: '2', isSelected: true),
+      ];
+
+      expect(fr.selectedTrackName(tracks), 'Piste 2');
+      expect(fr.selectedTrackName(const []), isNull);
+    });
+  });
+
+  group('the technical information', () {
+    const tf1 = SortedChannel(
+      name: 'TF1',
+      country: 'FR',
+      genre: ChannelGenre.general,
+      versions: [
+        ChannelVersion(streamId: 11, quality: ChannelQuality.fullHd),
+        ChannelVersion(streamId: 12, quality: ChannelQuality.hd),
+      ],
+    );
+    LiveTuning tuning({int version = 0, bool manual = false}) => LiveTuning(
+      list: const MineList(),
+      channels: const [],
+      channel: (channel: tf1, number: 1),
+      version: version,
+      manual: manual,
+    );
+
+    test('tells the version, the picture, the sound and the buffer', () {
+      const playback = PlaybackState(
+        buffered: Duration(milliseconds: 3460),
+        video: VideoFormat(
+          width: 1920,
+          height: 1080,
+          frameRate: 50,
+          codec: 'video/avc',
+        ),
+        audioTracks: [
+          MediaTrack(
+            id: '1',
+            language: 'fra',
+            codec: 'audio/mp4a-latm',
+            channels: 2,
+            isSelected: true,
+          ),
+        ],
+      );
+
+      expect(fr.techOf(tuning(), playback), [
+        (label: 'Version', value: 'FHD · 1 sur 2 · choix automatique'),
+        (label: 'Vidéo', value: 'H.264 · 1920×1080 · 50 i/s'),
+        (label: 'Audio', value: 'AAC 2.0 · Français'),
+        (label: 'Mémoire tampon', value: '3,5 s'),
+        (label: 'Source', value: 'Xtream Codes'),
+      ]);
+    });
+
+    test('tells only what is known', () {
+      expect(
+        fr.techOf(tuning(version: 1, manual: true), const PlaybackState()),
+        [
+          (label: 'Version', value: 'HD · 2 sur 2 · choix manuel'),
+          (label: 'Mémoire tampon', value: '0,0 s'),
+          (label: 'Source', value: 'Xtream Codes'),
+        ],
+      );
+    });
+
+    test('names the formats it knows', () {
+      expect(
+        en.videoText(
+          const VideoFormat(
+            width: 3840,
+            height: 2160,
+            frameRate: 23.976,
+            hdr: HdrFormat.hdr10,
+            codec: 'video/hevc',
+          ),
+        ),
+        'HEVC · 3840×2160 · 23.976 fps · HDR10',
+      );
+      expect(
+        fr.videoText(const VideoFormat(width: 720, height: 576)),
+        '720×576',
+      );
+      expect(
+        fr.audioText(
+          const MediaTrack(
+            id: '1',
+            language: 'en',
+            codec: 'audio/eac3',
+            channels: 6,
+          ),
+          number: 1,
+        ),
+        'E-AC-3 5.1 · Anglais',
+      );
+      expect(
+        fr.audioText(
+          const MediaTrack(id: '2', codec: 'audio/x-unknown', channels: 4),
+          number: 2,
+        ),
+        '4 canaux · Piste 2',
+      );
+    });
   });
 }

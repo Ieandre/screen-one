@@ -3,6 +3,7 @@ import 'package:screen_one_design_system/src/badges.dart';
 import 'package:screen_one_design_system/src/breathing.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
+import 'package:screen_one_design_system/src/live_options.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
 import 'package:screen_one_design_system/src/progress.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
@@ -437,8 +438,10 @@ class LiveFallback extends StatelessWidget {
 /// A live channel, laid out on the board over its picture: the [header]
 /// and the [banner] while [bannerShown], over veils that keep them
 /// readable; the [fallback] until the picture comes, the [loading] ring
-/// while the stream connects, the [panel] over them all, the
-/// [numberEntry] while a number is typed, and a [notification] at the top.
+/// while the stream connects, the [subtitles] at the bottom, above the
+/// banner while it is shown, the [technical] information, the [panel] and
+/// the [options] over them all, the [numberEntry] while a number is typed,
+/// and a [notification] at the top.
 class LiveLayout extends StatelessWidget {
   /// A live channel.
   const new({
@@ -447,7 +450,10 @@ class LiveLayout extends StatelessWidget {
     required this.banner,
     this.fallback,
     this.loading,
+    this.subtitles = const [],
+    this.technical,
     this.panel,
+    this.options,
     this.numberEntry,
     this.notification,
     super.key,
@@ -468,8 +474,17 @@ class LiveLayout extends StatelessWidget {
   /// A `LoadingRing`, while the stream connects.
   final Widget? loading;
 
+  /// The lines of the subtitles on screen; none when nothing is said.
+  final List<String> subtitles;
+
+  /// A `LiveTechCard`, while it is asked for.
+  final Widget? technical;
+
   /// A `MiniGuidePanel`, over the channel and its banner.
   final Widget? panel;
+
+  /// A `LiveOptionsPanel`, over the channel and its banner.
+  final Widget? options;
 
   /// A [LiveNumberCard], while a number is typed.
   final Widget? numberEntry;
@@ -480,6 +495,11 @@ class LiveLayout extends StatelessWidget {
   static const _bannerTop = 770.0;
   static const _bannerSink = 24.0;
   static const _numberTop = 124.0;
+  static const _techTop = 196.0;
+  static const _subtitlesBottom = 96.0;
+
+  /// Above the banner: subtitles are never hidden.
+  static const _subtitlesOverBanner = 334.0;
   static const _numberRise = 12.0;
   static const _notificationTop = 60.0;
   static const _topVeil = LinearGradient(
@@ -505,6 +525,7 @@ class LiveLayout extends StatelessWidget {
     final fallback = this.fallback;
     final loading = this.loading;
     final panel = this.panel;
+    final options = this.options;
     final numberEntry = this.numberEntry;
     final notification = this.notification;
     Widget fading(
@@ -569,7 +590,27 @@ class LiveLayout extends StatelessWidget {
             ),
           ),
         ),
+        AnimatedPositioned(
+          left: 0,
+          right: 0,
+          bottom: bannerShown ? _subtitlesOverBanner : _subtitlesBottom,
+          duration: ScreenOneMotion.subtitlesMove,
+          curve: ScreenOneMotion.curve,
+          child: IgnorePointer(
+            child: Center(
+              child: subtitles.isEmpty
+                  ? const SizedBox.shrink()
+                  : SubtitleLines(subtitles),
+            ),
+          ),
+        ),
+        Positioned(
+          left: ScreenOneSpace.playerMargin,
+          top: _techTop,
+          child: IgnorePointer(child: _FadeAway(child: technical)),
+        ),
         if (panel != null) Positioned.fill(child: panel),
+        if (options != null) Positioned.fill(child: options),
         Positioned(
           right: ScreenOneSpace.playerMargin,
           top: _numberTop,
@@ -599,6 +640,39 @@ class LiveLayout extends StatelessWidget {
       ],
     );
   }
+}
+
+/// [child] fading in when it is given, and out when it is taken away, then
+/// no longer built.
+class _FadeAway extends StatefulWidget {
+  const new({required this.child});
+
+  final Widget? child;
+
+  @override
+  State<_FadeAway> createState() => _FadeAwayState();
+}
+
+class _FadeAwayState extends State<_FadeAway> {
+  late Widget? _last = widget.child;
+
+  @override
+  void didUpdateWidget(_FadeAway oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final child = widget.child;
+    if (child != null) _last = child;
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+    opacity: widget.child == null ? 0 : 1,
+    duration: ScreenOneMotion.techFade,
+    curve: ScreenOneMotion.ease,
+    onEnd: () {
+      if (widget.child == null) setState(() => _last = null);
+    },
+    child: _last ?? const SizedBox.shrink(),
+  );
 }
 
 /// The type of a live channel.

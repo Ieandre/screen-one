@@ -100,6 +100,7 @@ final class MpvMediaPlayer implements MediaPlayer {
   String? _videoParams;
   double? _frameRate;
   Duration? _bufferedUntil;
+  final ValueNotifier<PictureFit> _fit = ValueNotifier(PictureFit.original);
 
   /// What mpv's messages told went wrong, since the stream last played.
   PlaybackFailure? _failure;
@@ -114,7 +115,10 @@ final class MpvMediaPlayer implements MediaPlayer {
   Stream<Subtitles> get subtitles => _subtitles.stream;
 
   @override
-  Widget view() => _mpv.view();
+  Widget view() => ValueListenableBuilder(
+    valueListenable: _fit,
+    builder: (context, fit, _) => _mpv.view(fit),
+  );
 
   @override
   Future<void> open(MediaRequest request) async {
@@ -173,6 +177,12 @@ final class MpvMediaPlayer implements MediaPlayer {
   }
 
   @override
+  Future<void> setPictureFit(PictureFit fit) async {
+    _checkAlive();
+    _fit.value = fit;
+  }
+
+  @override
   Future<void> stop() async {
     _checkAlive();
     _session++;
@@ -192,6 +202,7 @@ final class MpvMediaPlayer implements MediaPlayer {
     await _messages.cancel();
     await _states.close();
     await _subtitles.close();
+    _fit.dispose();
     try {
       await _setUp;
     } finally {

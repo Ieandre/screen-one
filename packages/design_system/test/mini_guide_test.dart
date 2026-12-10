@@ -264,7 +264,7 @@ void main() {
 
       await onScreen(tester, MiniGuidePanel(child: layout()));
       await tester.pump();
-      await tester.pump(ScreenOneMotion.miniGuideFade ~/ 2);
+      await tester.pump(ScreenOneMotion.livePanelFade ~/ 2);
       final opacity = tester
           .widget<Opacity>(
             find

@@ -16,7 +16,17 @@ final class FakePlayer implements MediaPlayer {
   /// Whether it was let go.
   bool disposed = false;
 
+  /// How the picture fills the screen.
+  PictureFit fit = PictureFit.original;
+
+  /// The audio tracks chosen, in order.
+  final List<String> audioChosen = [];
+
+  /// The subtitles chosen, in order; null for none.
+  final List<String?> subtitlesChosen = [];
+
   final _states = StreamController<PlaybackState>.broadcast();
+  final _subtitles = StreamController<Subtitles>.broadcast();
   PlaybackState _state = const PlaybackState();
 
   /// The stream of the last request: its number in the source.
@@ -55,8 +65,11 @@ final class FakePlayer implements MediaPlayer {
   @override
   Stream<PlaybackState> get states => _states.stream;
 
+  /// Says the subtitles [lines].
+  void says(List<String> lines) => _subtitles.add(Subtitles(lines));
+
   @override
-  Stream<Subtitles> get subtitles => const Stream.empty();
+  Stream<Subtitles> get subtitles => _subtitles.stream;
 
   @override
   Widget view() => const SizedBox.expand(key: Key('video'));
@@ -79,10 +92,14 @@ final class FakePlayer implements MediaPlayer {
   Future<void> seekTo(Duration position) async {}
 
   @override
-  Future<void> selectAudio(String trackId) async {}
+  Future<void> selectAudio(String trackId) async => audioChosen.add(trackId);
 
   @override
-  Future<void> selectSubtitles(String? trackId) async {}
+  Future<void> selectSubtitles(String? trackId) async =>
+      subtitlesChosen.add(trackId);
+
+  @override
+  Future<void> setPictureFit(PictureFit fit) async => this.fit = fit;
 
   @override
   Future<void> setFrameRateMatching({required bool enabled}) async {}
@@ -97,6 +114,7 @@ final class FakePlayer implements MediaPlayer {
   Future<void> dispose() async {
     disposed = true;
     await _states.close();
+    await _subtitles.close();
   }
 }
 
