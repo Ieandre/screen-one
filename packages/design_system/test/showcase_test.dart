@@ -32,9 +32,10 @@ void main() {
   );
 
   group('the backdrop of a title', () {
-    testWidgets('is plain without a picture', (tester) async {
+    testWidgets('is plain without a picture, and still', (tester) async {
       await onScreen(tester, const TitleBackdrop(image: null));
-      await tester.pump(ScreenOneMotion.titleBackdrop);
+      // Nothing to zoom: it settles, once faded in.
+      await tester.pumpAndSettle();
       expect(find.byType(RawImage), findsNothing);
     });
 
@@ -259,5 +260,104 @@ void main() {
       expect(find.text('Dune'), findsNothing);
       expect(find.byType(RawImage), findsOneWidget);
     });
+  });
+
+  group('the card « Tout voir »', () {
+    testWidgets('fans out three posters, and says what it does', (
+      tester,
+    ) async {
+      await onScreen(
+        tester,
+        const Center(
+          child: SeeAllCard(
+            label: 'Tout voir',
+            posters: [backdrop, backdrop],
+            state: ShowcaseCardState.inRow,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Tout voir'), findsOneWidget);
+      // Three places, the last one dark without its poster.
+      expect(find.byType(PictureCard), findsNWidgets(3));
+      expect(tester.getSize(find.byType(SeeAllCard)), ShowcaseMetrics.card);
+      expect(
+        tester.getSemantics(find.byType(SeeAllCard)),
+        isSemantics(label: 'Tout voir', isButton: true),
+      );
+    });
+
+    testWidgets('turns white when selected, and dims in the next row', (
+      tester,
+    ) async {
+      Color fill() =>
+          (tester
+                      .widget<DecoratedBox>(
+                        find
+                            .descendant(
+                              of: find.byType(SeeAllCard),
+                              matching: find.byType(DecoratedBox),
+                            )
+                            .first,
+                      )
+                      .decoration
+                  as BoxDecoration)
+              .color!;
+      double shown() => tester
+          .widget<Opacity>(
+            find
+                .descendant(
+                  of: find.byType(SeeAllCard),
+                  matching: find.byType(Opacity),
+                )
+                .first,
+          )
+          .opacity;
+      Future<void> show(ShowcaseCardState state) async {
+        await onScreen(
+          tester,
+          Center(
+            child: SeeAllCard(
+              label: 'Tout voir',
+              posters: const [],
+              state: state,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await show(ShowcaseCardState.selected);
+      expect(fill(), ScreenOneColors.selection);
+      await show(ShowcaseCardState.inRow);
+      expect(fill(), ScreenOneColors.seeAllRest);
+      expect(shown(), 1);
+      await show(ShowcaseCardState.next);
+      expect(shown(), ShowcaseMetrics.nextRowShown);
+    });
+  });
+
+  testWidgets('the showcase lays its banner over the backdrop, above the '
+      'rows', (tester) async {
+    await onScreen(
+      tester,
+      const ShowcaseLayout(
+        backdrop: SizedBox.expand(key: ValueKey('backdrop')),
+        hero: SizedBox(key: ValueKey('hero'), width: 10, height: 10),
+        rows: SizedBox.expand(key: ValueKey('rows')),
+      ),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('hero'))),
+      const Offset(ScreenOneSpace.screenMargin, ShowcaseMetrics.heroTop),
+    );
+    expect(
+      tester.getSize(find.byKey(const ValueKey('backdrop'))),
+      const Size(1920, 1080),
+    );
+    expect(
+      tester.getSize(find.byKey(const ValueKey('rows'))),
+      const Size(1920, 1080),
+    );
   });
 }

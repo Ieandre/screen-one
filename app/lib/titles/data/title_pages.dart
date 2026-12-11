@@ -46,13 +46,25 @@ final class TitlePages {
     int id,
     MetadataLanguage language,
   ) => _metadataText(
-    'tmdb|details|${kind.name}|$id|${_tag(language)}',
+    _detailsKey(kind, id, language),
     detailsAge,
     () async => jsonEncode(
       (await _metadata.details(kind, id, language: language)).toJson(),
     ),
     (text) => TitleDetails.fromJson(_object(text)),
   );
+
+  /// The details of the title [id] of [kind], in [language], if they were
+  /// kept, whatever their age: without asking the network, for the cards
+  /// of the rows.
+  Future<TitleDetails?> keptDetails(
+    CatalogKind kind,
+    int id,
+    MetadataLanguage language,
+  ) async {
+    final kept = await _cache.read(_detailsKey(kind, id, language));
+    return kept == null ? null : TitleDetails.fromJson(_object(kept.text));
+  }
 
   /// The episodes of the season [number] of the series [seriesId], in
   /// [language]. Null when the metadata source cannot give them and none
@@ -186,6 +198,9 @@ const int _readHereBelow = 64 * 1024;
 
 String _tag(MetadataLanguage language) =>
     '${language.language}-${language.country}';
+
+String _detailsKey(CatalogKind kind, int id, MetadataLanguage language) =>
+    'tmdb|details|${kind.name}|$id|${_tag(language)}';
 
 Map<String, Object?> _object(String text) =>
     jsonDecode(text) as Map<String, Object?>;

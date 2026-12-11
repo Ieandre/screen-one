@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one/navigation/menu_shell.dart';
 import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -59,7 +60,14 @@ void main() {
 
   /// The selection is in the page shown.
   bool pageSelected(WidgetTester tester) {
-    final shown = tester.element(find.byType(EmptyPage));
+    final shown = tester.element(
+      find
+          .descendant(
+            of: find.byType(MenuPages),
+            matching: find.byType(TickerMode),
+          )
+          .first,
+    );
     var inPage = false;
     primaryFocus?.context?.visitAncestorElements((ancestor) {
       inPage = ancestor == shown;
@@ -68,8 +76,8 @@ void main() {
     return inPage;
   }
 
-  test('opens on Live TV, while Home has nothing to show', () {
-    expect(ProviderContainer.test().read(openingPageProvider), MenuPage.live);
+  test('opens on Home', () {
+    expect(ProviderContainer.test().read(openingPageProvider), MenuPage.home);
   });
 
   testWidgets('Back ends on the page the app opens on, then leaves', (
@@ -218,11 +226,8 @@ void main() {
     await press(tester, LogicalKeyboardKey.escape);
     expect(current(tester), MenuPage.home);
 
-    final pages = find.byType(EmptyPage, skipOffstage: false);
-    expect(pages, findsNWidgets(2));
-    final films = tester
-        .elementList(pages)
-        .singleWhere((page) => page != tester.element(find.byType(EmptyPage)));
+    final films = tester.element(find.byType(EmptyPage, skipOffstage: false));
+    expect(find.byType(EmptyPage), findsNothing);
     late final Element inFilms;
     void visit(Element element) => element.widget is SizedBox
         ? inFilms = element

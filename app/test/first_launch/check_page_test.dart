@@ -11,8 +11,8 @@ import 'package:screen_one/first_launch/ui/check_page.dart';
 import 'package:screen_one/first_launch/ui/import_page.dart';
 import 'package:screen_one/first_launch/ui/remote_entry_page.dart';
 import 'package:screen_one/first_launch/ui/welcome_page.dart';
+import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
-import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -223,7 +223,7 @@ void main() {
 
     expect(vault.kept.single, isA<PlaylistSubscription>());
     expect(importer.runs, isEmpty);
-    expect(find.byType(EmptyPage), findsOneWidget);
+    expect(find.byType(HomePage), findsOneWidget);
   });
 
   testWidgets('says when the subscription could not be kept', (tester) async {

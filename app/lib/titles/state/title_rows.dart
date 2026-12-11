@@ -1,0 +1,79 @@
+import 'package:flutter/foundation.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:screen_one/titles/state/title_services.dart';
+import 'package:screen_one/titles/state/title_source.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+
+part 'title_rows.g.dart';
+
+/// A title in a row of the showcase: a work of the catalog, and how far it
+/// was watched when the row resumes it.
+@immutable
+final class RowTitle {
+  /// The work [title], resumed at [progress] when given.
+  const new(this.title, {this.progress});
+
+  /// The work, with what the metadata source says of it.
+  final CatalogTitle title;
+
+  /// Where it resumes: the movie, or the episode watched last.
+  final WatchProgress? progress;
+
+  /// The work.
+  Work get work => title.work;
+
+  /// Its name: the one of the metadata source, else the provider's.
+  String get name => title.metadata?.title ?? title.work.title;
+
+  /// Its backdrop: the one of the metadata source, else the provider's.
+  Uri? get backdrop => title.metadata?.backdrop ?? title.work.backdrop;
+
+  /// Its poster: the one of the metadata source, else the provider's.
+  Uri? get poster => title.metadata?.poster ?? title.work.poster;
+}
+
+/// The details of the title [id] of [kind] on the metadata source, through
+/// the cache, for the banner of the title selected: its logo, its genres,
+/// its length. Null when they cannot be had.
+@riverpod
+Future<TitleDetails?> showcaseDetails(Ref ref, CatalogKind kind, int id) async {
+  final language = ref.watch(metadataLanguageProvider);
+  final pages = await ref.watch(titlePagesProvider.future);
+  return await pages.details(kind, id, language);
+}
+
+/// The logo of the title [id] of [kind], when its details were kept: the
+/// cards of the rows show it without asking the network.
+@riverpod
+Future<Uri?> keptLogo(Ref ref, CatalogKind kind, int id) async {
+  final language = ref.watch(metadataLanguageProvider);
+  final pages = await ref.watch(titlePagesProvider.future);
+  return (await pages.keptDetails(kind, id, language))?.logo;
+}
+
+/// The titles of the works [keys] of [source], in their order: those that
+/// left the catalog are left out.
+Future<List<CatalogTitle>> titlesInOrder(
+  WorkRepository works,
+  SourceId source,
+  List<(CatalogKind, WorkKey)> keys, {
+  required MetadataLanguage metadata,
+}) async {
+  final found = <(CatalogKind, WorkKey), CatalogTitle>{};
+  for (final kind in CatalogKind.values) {
+    final ofKind = [
+      for (final (keyKind, key) in keys)
+        if (keyKind == kind) key,
+    ];
+    if (ofKind.isEmpty) continue;
+    for (final title in await works.titlesOf(
+      source,
+      kind,
+      ofKind,
+      metadata: metadata,
+    )) {
+      found[(kind, title.work.key)] = title;
+    }
+  }
+  return [for (final key in keys) ?found[key]];
+}

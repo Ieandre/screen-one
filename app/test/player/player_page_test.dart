@@ -6,11 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/live_trouble.dart';
 import 'package:screen_one/live/ui/live_text.dart';
 import 'package:screen_one/live/ui/trouble_text.dart';
-import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/player/state/playback_plan.dart';
 import 'package:screen_one/player/state/player_rules.dart';
@@ -213,7 +213,7 @@ void main() {
       account: account,
     );
     await tester.pumpAndSettle();
-    final page = tester.element(find.byType(EmptyPage));
+    final page = tester.element(find.byType(HomePage));
     if (plan != null) {
       ProviderScope.containerOf(page)
           .read(playerQueueProvider.notifier)

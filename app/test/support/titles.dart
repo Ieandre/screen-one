@@ -283,7 +283,45 @@ final class MemoryWorks implements WorkRepository {
     Genre? genre,
     int offset = 0,
     int limit = 40,
-  }) => throw UnimplementedError();
+  }) async {
+    final found = [
+      for (final work in works)
+        if (work.kind == kind &&
+            (languages.isEmpty || work.languages.any(languages.contains)))
+          _title(work, metadata),
+    ];
+    final shown = [
+      for (final title in found)
+        if (genre == null ||
+            title.work.genres.contains(genre) ||
+            (title.metadata?.genres.contains(genre) ?? false))
+          title,
+    ];
+    int compare(CatalogTitle a, CatalogTitle b) => switch (order) {
+      WorkOrder.added => (b.work.addedAt ?? DateTime(0)).compareTo(
+        a.work.addedAt ?? DateTime(0),
+      ),
+      WorkOrder.popular => (b.metadata?.popularity ?? -1).compareTo(
+        a.metadata?.popularity ?? -1,
+      ),
+      WorkOrder.released => (b.work.year ?? 0).compareTo(a.work.year ?? 0),
+      WorkOrder.rating => _rating(b).compareTo(_rating(a)),
+      WorkOrder.title => a.work.titleKey.compareTo(b.work.titleKey),
+    };
+    // Stable, as the database is: the order of the catalog breaks ties.
+    final ranked = shown.indexed.toList()
+      ..sort((a, b) {
+        final by = compare(a.$2, b.$2);
+        return by != 0 ? by : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, title) in ranked.skip(offset).take(limit)) title];
+  }
+
+  static double _rating(CatalogTitle title) {
+    final summary = title.metadata;
+    if (summary == null || summary.voteCount < 50) return -1;
+    return summary.voteAverage ?? -1;
+  }
 
   @override
   Future<List<Work>> unmatched(
@@ -391,13 +429,25 @@ final class MemoryWatch implements WatchRepository {
   ];
 
   @override
-  Future<List<WatchProgress>> latest(SourceId source, {int limit = 20}) =>
-      throw UnimplementedError();
+  Future<List<WatchProgress>> latest(SourceId source, {int limit = 20}) async {
+    final last = <(CatalogKind, WorkKey), WatchProgress>{};
+    for (final progress in kept.values) {
+      final work = (progress.key.kind, progress.key.work);
+      final before = last[work];
+      if (before == null || progress.modifiedAt.isAfter(before.modifiedAt)) {
+        last[work] = progress;
+      }
+    }
+    return (last.values.toList()
+          ..sort((a, b) => b.modifiedAt.compareTo(a.modifiedAt)))
+        .take(limit)
+        .toList();
+  }
 }
 
 /// « Ma liste », in memory.
 final class MemoryMyList implements MyListRepository {
-  /// The works in the list.
+  /// The works in the list, in the order they were added.
   final works = <(CatalogKind, WorkKey)>{};
 
   @override
@@ -424,8 +474,18 @@ final class MemoryMyList implements MyListRepository {
   ) async => works.contains((kind, work));
 
   @override
-  Future<List<MyListEntry>> entries(SourceId source, {CatalogKind? kind}) =>
-      throw UnimplementedError();
+  Future<List<MyListEntry>> entries(
+    SourceId source, {
+    CatalogKind? kind,
+  }) async => [
+    for (final (index, (workKind, work)) in works.indexed.toList().reversed)
+      if (kind == null || workKind == kind)
+        (
+          kind: workKind,
+          work: work,
+          addedAt: titleNow.add(Duration(minutes: index)),
+        ),
+  ];
 }
 
 /// The choices of versions, in memory.
@@ -474,6 +534,9 @@ final class FakeMetadata implements MetadataService {
   /// What every search finds.
   List<TitleSummary> found = const [];
 
+  /// The trends of the week, by kind.
+  final trends = <CatalogKind, List<TitleSummary>>{};
+
   /// The searches asked: the title and the year.
   final searches = <(String, int?)>[];
 
@@ -516,7 +579,7 @@ final class FakeMetadata implements MetadataService {
     CatalogKind kind, {
     required MetadataLanguage language,
     int page = 1,
-  }) async => const [];
+  }) async => page == 1 ? trends[kind] ?? const [] : const [];
 }
 
 /// A server that never answers.

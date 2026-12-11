@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:screen_one/first_launch/ui/import_page.dart';
 import 'package:screen_one/first_launch/ui/welcome_page.dart';
 import 'package:screen_one/first_sorting/ui/last_step_page.dart';
+import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
-import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/subscriptions/data/catalog_importer.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
@@ -163,7 +163,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Home, while the catalog arrives in the background.
-    expect(find.byType(EmptyPage), findsOneWidget);
+    expect(find.byType(HomePage), findsOneWidget);
     expect(importer.runs.single.$1, aSubscription);
     expect(importer.runs.single.$2, ImportPart.values.toSet());
   });

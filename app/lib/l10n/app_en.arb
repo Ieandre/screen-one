@@ -3256,5 +3256,43 @@
         "type": "int"
       }
     }
+  },
+  "homeTonight": "Featured tonight",
+  "@homeTonight": {
+    "description": "Home: the row of the trends of the week that the catalog holds."
+  },
+  "homeResume": "Continue watching",
+  "@homeResume": {
+    "description": "Home: the row of the movies and episodes started and not finished."
+  },
+  "homeNewMovies": "New movies",
+  "@homeNewMovies": {
+    "description": "Home: the row of the movies last added to the catalog."
+  },
+  "homeNewSeries": "New series",
+  "@homeNewSeries": {
+    "description": "Home: the row of the series last added to the catalog."
+  },
+  "homeMyList": "My List",
+  "@homeMyList": {
+    "description": "Home: the row of the movies and series added to the list."
+  },
+  "homeBinge": "Binge-worthy series",
+  "@homeBinge": {
+    "description": "Home: the row of the best rated series of the catalog."
+  },
+  "titleGenre": "{genre, select, action{Action} adventure{Adventure} animation{Animation} comedy{Comedy} crime{Crime} documentary{Documentary} drama{Drama} family{Family} fantasy{Fantasy} history{History} horror{Horror} kids{Kids} music{Music} mystery{Mystery} news{News} reality{Reality} romance{Romance} scienceFiction{Science fiction} soap{Soap} talk{Talk} thriller{Thriller} tvMovie{TV movie} war{War} western{Western} other{Other}}",
+  "@titleGenre": {
+    "description": "A genre of movies or series, from the name of its value in the app.",
+    "placeholders": {
+      "genre": {
+        "type": "String",
+        "example": "scienceFiction"
+      }
+    }
+  },
+  "catalogSeeAll": "See all",
+  "@catalogSeeAll": {
+    "description": "Rows of a genre: the card at the end of the row that opens every title of the genre."
   }
 }

@@ -169,4 +169,7 @@ abstract final class ScreenOneColors {
 
   /// The shade at the bottom of a card, under the logo of its title.
   static const cardShade = Color(0xBF000000);
+
+  /// The card « Tout voir » at the end of a row, at rest.
+  static const seeAllRest = Color(0x12FFFFFF);
 }

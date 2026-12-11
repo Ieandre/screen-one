@@ -136,6 +136,18 @@ extension TitleWording on AppLocalizations {
     if (seasons != null && seasons > 0) titleSeasonCount(seasons),
   ].join(' · ');
 
+  /// The name of [genre]: « Science-fiction ».
+  String genreOf(Genre genre) => titleGenre(genre.name);
+
+  /// Where [progress] resumes, after the progress bar of a banner:
+  /// « S2 · É4 · Il reste 23 min » for an episode, « Il reste 38 min » for
+  /// a movie.
+  String resumeLabel(WatchProgress progress) => [
+    if (progress.key.kind == CatalogKind.series)
+      titleEpisodeShort(progress.key.season, progress.key.episode),
+    remainingText(progress),
+  ].where((part) => part.isNotEmpty).join(' · ');
+
   /// What is left of [progress]: « Il reste 41 min »; nothing when its
   /// length is not known.
   String remainingText(WatchProgress progress) {

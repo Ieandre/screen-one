@@ -547,5 +547,13 @@
   "titleSeasonStarted": "{count} en cours",
   "titleEpisode": "Épisode {number}",
   "titleWatched": "Vu",
-  "titleVersionNumbered": "Version {number}"
+  "titleVersionNumbered": "Version {number}",
+  "homeTonight": "À la une ce soir",
+  "homeResume": "Reprendre la lecture",
+  "homeNewMovies": "Nouveautés films",
+  "homeNewSeries": "Nouveautés séries",
+  "homeMyList": "Ma liste",
+  "homeBinge": "Séries à dévorer",
+  "titleGenre": "{genre, select, action{Action} adventure{Aventure} animation{Animation} comedy{Comédie} crime{Crime} documentary{Documentaire} drama{Drame} family{Familial} fantasy{Fantastique} history{Histoire} horror{Horreur} kids{Enfants} music{Musique} mystery{Mystère} news{Actualités} reality{Téléréalité} romance{Romance} scienceFiction{Science-fiction} soap{Feuilleton} talk{Talk-show} thriller{Thriller} tvMovie{Téléfilm} war{Guerre} western{Western} other{Autre}}",
+  "catalogSeeAll": "Tout voir"
 }

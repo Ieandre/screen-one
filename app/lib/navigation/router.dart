@@ -12,6 +12,7 @@ import 'package:screen_one/first_sorting/ui/good_show_page.dart';
 import 'package:screen_one/first_sorting/ui/last_step_page.dart';
 import 'package:screen_one/first_sorting/ui/my_channels_page.dart';
 import 'package:screen_one/first_sorting/ui/sorted_page.dart';
+import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/ui/account_page.dart';
 import 'package:screen_one/live/ui/guide_page.dart';
@@ -129,6 +130,7 @@ GoRouter createRouter() => GoRouter(
               GoRoute(
                 path: page.path,
                 builder: (context, state) => switch (page) {
+                  MenuPage.home => const HomePage(),
                   MenuPage.live => const GuidePage(),
                   _ => const EmptyPage(),
                 },

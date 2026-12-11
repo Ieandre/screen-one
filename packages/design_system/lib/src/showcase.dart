@@ -5,7 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/badges.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
+import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
+import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
 
@@ -161,8 +163,11 @@ class _TitleBackdropState extends State<TitleBackdrop>
     super.dispose();
   }
 
+  /// Zooms while a picture is shown, with full effects only: without one,
+  /// nothing moves, and no frame is drawn for it.
   void _zoomFollowsEffects() {
-    if (Effects.of(context) == EffectsLevel.full) {
+    final pictured = _layers.any((layer) => layer.image != null);
+    if (pictured && Effects.of(context) == EffectsLevel.full) {
       if (!_zoom.isAnimating) _zoom.repeat(reverse: true);
     } else {
       _zoom
@@ -250,6 +255,7 @@ class _TitleBackdropState extends State<TitleBackdrop>
     );
     final layer = _BackdropLayer(image, fade);
     setState(() => _layers.add(layer));
+    _zoomFollowsEffects();
     fade.forward().whenCompleteOrCancel(() {
       if (!mounted || !_layers.contains(layer)) return;
       final covered = _layers.sublist(0, _layers.indexOf(layer));
@@ -258,6 +264,7 @@ class _TitleBackdropState extends State<TitleBackdrop>
       for (final old in covered) {
         old.dispose();
       }
+      _zoomFollowsEffects();
     });
   }
 
@@ -765,6 +772,42 @@ class _Row extends StatelessWidget {
   }
 }
 
+/// A screen of the showcase, on the whole screen: the [backdrop] of the
+/// title selected, its banner [hero] at the top left, and the [rows] of
+/// cards under it.
+class ShowcaseLayout extends StatelessWidget {
+  /// The showcase of [hero] over [backdrop], above [rows].
+  const new({
+    required this.backdrop,
+    required this.hero,
+    required this.rows,
+    super.key,
+  });
+
+  /// The backdrop: a [TitleBackdrop].
+  final Widget backdrop;
+
+  /// The banner of the title selected: a [ShowcaseHeroSwitch].
+  final Widget hero;
+
+  /// The rows: [ShowcaseRows].
+  final Widget rows;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      backdrop,
+      Positioned(
+        top: ShowcaseMetrics.heroTop,
+        left: ScreenOneSpace.screenMargin,
+        child: hero,
+      ),
+      Positioned.fill(child: rows),
+    ],
+  );
+}
+
 /// A card of the showcase: the backdrop of a title in 16:9, with its logo,
 /// or its name, at the bottom left, and how far it was watched.
 ///
@@ -861,6 +904,163 @@ class ShowcaseCard extends StatelessWidget {
             area: ShowcaseMetrics.cardLogoArea,
             opacity: shown,
             fallback: name,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The card at the end of a row of a genre, « Tout voir »: three of its
+/// posters fanned out, and what it says. It opens every title of the genre.
+///
+/// Selected, it steps forward and turns white, as the cards beside it do.
+class SeeAllCard extends StatelessWidget {
+  /// The card saying [label], fanning out [posters]: the one in front
+  /// first, then the ones at its left and at its right.
+  const new({
+    required this.label,
+    required this.posters,
+    required this.state,
+    super.key,
+  });
+
+  /// What it says: « Tout voir ».
+  final String label;
+
+  /// Up to three posters; without them, their places stay dark.
+  final List<ImageProvider?> posters;
+
+  /// How it is shown.
+  final ShowcaseCardState state;
+
+  /// A poster of the fan.
+  static const poster = Size(104, 156);
+
+  /// Where the poster in front lies, on the card.
+  static const front = Offset(278, 40);
+
+  /// Where the posters at its sides lie, on the card.
+  static const left = Offset(226, 52);
+
+  /// See [left].
+  static const right = Offset(330, 52);
+
+  /// How far the posters at the sides turn, in radians (8°).
+  static const double turn = 8 * pi / 180;
+
+  /// From the bottom left of the card to what it says.
+  static const labelInset = 30.0;
+
+  /// Between what it says and its arrow.
+  static const labelGap = 10.0;
+
+  /// The size of its arrow.
+  static const arrowSize = 26.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = state == ShowcaseCardState.selected;
+    final shown = switch (state) {
+      ShowcaseCardState.selected || ShowcaseCardState.inRow => 1.0,
+      ShowcaseCardState.underMenu => ShowcaseMetrics.rowUnderMenuShown,
+      ShowcaseCardState.next => ShowcaseMetrics.nextRowShown,
+    };
+    ImageProvider? at(int index) =>
+        index < posters.length ? posters[index] : null;
+    Widget fanned(int index, Offset place, {double angle = 0}) => Positioned(
+      left: place.dx,
+      top: place.dy,
+      width: poster.width,
+      height: poster.height,
+      child: Transform.rotate(
+        angle: angle,
+        child: PictureCard(
+          image: at(index),
+          size: poster,
+          radius: ScreenOneRadius.fanPoster,
+          selected: false,
+          look: PictureLook.poster,
+          lift: 0,
+          scale: 1,
+          shadows: index == 0
+              ? ScreenOneShadows.fanPosterFront
+              : ScreenOneShadows.fanPoster,
+          selectedShadows: const [],
+        ),
+      ),
+    );
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: AnimatedSlide(
+        offset: Offset(
+          0,
+          selected
+              ? -ShowcaseMetrics.cardLift / ShowcaseMetrics.card.height
+              : 0,
+        ),
+        duration: ScreenOneMotion.grow,
+        curve: ScreenOneMotion.curve,
+        child: Grows(
+          selected: selected,
+          scale: ScreenOneScale.card,
+          child: Opacity(
+            opacity: shown,
+            child: SelectionColors(
+              selected: selected,
+              builder: (context, t) => DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Color.lerp(
+                    ScreenOneColors.seeAllRest,
+                    ScreenOneColors.selection,
+                    t,
+                  ),
+                  borderRadius: BorderRadius.circular(ScreenOneRadius.card),
+                  boxShadow: selected
+                      ? ScreenOneShadows.posterSelected
+                      : ScreenOneShadows.picture,
+                ),
+                child: SizedBox.fromSize(
+                  size: ShowcaseMetrics.card,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      fanned(1, left, angle: -turn),
+                      fanned(2, right, angle: turn),
+                      fanned(0, front),
+                      Positioned(
+                        left: labelInset,
+                        bottom: labelInset,
+                        child: ExcludeSemantics(
+                          child: DefaultTextStyle(
+                            style: ScreenOneShowcaseText.cardTitle.copyWith(
+                              color: Color.lerp(
+                                ScreenOneColors.text,
+                                ScreenOneColors.onSelection,
+                                t,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(label, maxLines: 1),
+                                const SizedBox(width: labelGap),
+                                const ScreenOneIcon(
+                                  ScreenOneIcons.chevron,
+                                  size: arrowSize,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),

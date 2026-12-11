@@ -1914,6 +1914,20 @@ Future<void> main() async {
               ),
             ),
           ),
+        for (final (name, state) in [
+          ('« Tout voir », selected', ShowcaseCardState.selected),
+          ('« Tout voir », in the row', ShowcaseCardState.inRow),
+        ])
+          GoldenTestScenario(
+            name: name,
+            child: _Room(
+              SeeAllCard(
+                label: 'Tout voir',
+                posters: const [_poster, _poster, _poster],
+                state: state,
+              ),
+            ),
+          ),
       ],
     ),
   );

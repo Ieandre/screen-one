@@ -7,9 +7,9 @@ import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_sorting/ui/good_show_page.dart';
 import 'package:screen_one/first_sorting/ui/my_channels_page.dart';
 import 'package:screen_one/first_sorting/ui/sorted_page.dart';
+import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/ui/guide_page.dart';
-import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -51,8 +51,7 @@ void main() {
       ],
     );
     await tester.pumpAndSettle();
-    final router = GoRouter.of(tester.element(find.byType(EmptyPage)))
-      ..go(path);
+    final router = GoRouter.of(tester.element(find.byType(HomePage)))..go(path);
     await tester.pumpAndSettle();
     return router;
   }

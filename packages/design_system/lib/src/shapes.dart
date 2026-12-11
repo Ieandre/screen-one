@@ -55,6 +55,9 @@ abstract final class ScreenOneRadius {
   /// Posters.
   static const poster = 10.0;
 
+  /// The small posters fanned out on the card « Tout voir ».
+  static const fanPoster = 8.0;
+
   /// The card under a channel's logo.
   static const logoCard = 18.0;
 
@@ -329,6 +332,16 @@ abstract final class ScreenOneShadows {
   static final List<BoxShadow> posterSelected = [
     css(const Color(0x9E000000), y: 40, blur: 70),
     css(const Color(0x66000000), y: 12, blur: 24),
+  ];
+
+  /// Under the posters at the sides of the card « Tout voir ».
+  static final List<BoxShadow> fanPoster = [
+    css(const Color(0x80000000), y: 14, blur: 30),
+  ];
+
+  /// Under the poster in front, on the card « Tout voir ».
+  static final List<BoxShadow> fanPosterFront = [
+    css(const Color(0x8C000000), y: 18, blur: 36),
   ];
 
   /// Under a selected thumbnail.
