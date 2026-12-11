@@ -2443,5 +2443,912 @@
         "type": "int"
       }
     }
+  },
+  "playerPlay": "Play",
+  "@playerPlay": {
+    "description": "Player button: plays the video."
+  },
+  "playerPause": "Pause",
+  "@playerPause": {
+    "description": "Player button: pauses the video."
+  },
+  "playerBack": "Back 10 s",
+  "@playerBack": {
+    "description": "Player button: goes back 10 seconds."
+  },
+  "playerForward": "Forward 10 s",
+  "@playerForward": {
+    "description": "Player button: goes forward 10 seconds."
+  },
+  "playerEpisodes": "Episodes",
+  "@playerEpisodes": {
+    "description": "Player button: opens the drawer of the episodes of the season."
+  },
+  "playerTracks": "Audio and subtitles",
+  "@playerTracks": {
+    "description": "Player button and panel title: the audio tracks and the subtitles."
+  },
+  "playerNext": "Next episode",
+  "@playerNext": {
+    "description": "Player button, and heading of the card at the end of an episode."
+  },
+  "playerOptions": "Playback options",
+  "@playerOptions": {
+    "description": "Player button and panel title: picture format, speed, technical information."
+  },
+  "playerEpisodeLine": "S{season} · E{episode} · {title}",
+  "@playerEpisodeLine": {
+    "description": "Player, top left: the episode watched.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "episode": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "playerEpisodeShort": "S{season} · E{episode}",
+  "@playerEpisodeShort": {
+    "description": "Player: an episode without its title.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "episode": {
+        "type": "int"
+      }
+    }
+  },
+  "playerEndsAt": "Ends at {time}",
+  "@playerEndsAt": {
+    "description": "Player, top right: when the video ends, at the speed it plays.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "22:27"
+      }
+    }
+  },
+  "playerLeft": "−{time}",
+  "@playerLeft": {
+    "description": "Player: the time left, under the right end of the bar.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "40:48"
+      }
+    }
+  },
+  "playerJumpSeconds": "{sign}{seconds} s",
+  "@playerJumpSeconds": {
+    "description": "Player, bubble over the bar: the jump in seconds.",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "+"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "playerJumpMinutes": "{sign}{minutes} min",
+  "@playerJumpMinutes": {
+    "description": "Player, bubble over the bar: the jump in minutes.",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "−"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "playerResumed": "Resuming at {time}",
+  "@playerResumed": {
+    "description": "Player notification: the video resumes where it was left.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "28:12"
+      }
+    }
+  },
+  "playerAudioChosen": "Audio · {name}",
+  "@playerAudioChosen": {
+    "description": "Player notification: the audio track chosen.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Français"
+      }
+    }
+  },
+  "playerSubtitlesOff": "Subtitles off",
+  "@playerSubtitlesOff": {
+    "description": "Player notification: no subtitles."
+  },
+  "playerSubtitlesChosen": "Subtitles · {name}",
+  "@playerSubtitlesChosen": {
+    "description": "Player notification: the subtitles chosen.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Français (complets)"
+      }
+    }
+  },
+  "playerNextAutomatic": "Next episode · {episode}",
+  "@playerNextAutomatic": {
+    "description": "Player notification: the next episode starts by itself.",
+    "placeholders": {
+      "episode": {
+        "type": "String",
+        "example": "S3 · É3 · Le Pacte"
+      }
+    }
+  },
+  "playerNextChosen": "Playing · {episode}",
+  "@playerNextChosen": {
+    "description": "Player notification: the episode chosen starts.",
+    "placeholders": {
+      "episode": {
+        "type": "String",
+        "example": "S3 · É3 · Le Pacte"
+      }
+    }
+  },
+  "playerLastEpisode": "Last episode available this season",
+  "@playerLastEpisode": {
+    "description": "Player notification: there is no next episode."
+  },
+  "playerAudioColumn": "Audio",
+  "@playerAudioColumn": {
+    "description": "Panel « Audio et sous-titres »: heading of the audio tracks."
+  },
+  "playerSubtitlesColumn": "Subtitles",
+  "@playerSubtitlesColumn": {
+    "description": "Panel « Audio et sous-titres »: heading of the subtitles."
+  },
+  "playerSubtitlesNone": "Off",
+  "@playerSubtitlesNone": {
+    "description": "Panel « Audio et sous-titres »: no subtitles."
+  },
+  "playerSubtitlesFull": "Full",
+  "@playerSubtitlesFull": {
+    "description": "Panel « Audio et sous-titres »: subtitles of every line."
+  },
+  "playerSubtitlesForced": "Forced",
+  "@playerSubtitlesForced": {
+    "description": "Panel « Audio et sous-titres »: subtitles of the foreign lines only."
+  },
+  "playerSubtitlesNamed": "{name} ({variant})",
+  "@playerSubtitlesNamed": {
+    "description": "Player notification: subtitles and their variant, in lower case.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Français"
+      },
+      "variant": {
+        "type": "String",
+        "example": "complets"
+      }
+    }
+  },
+  "playerSubtitlesFullShort": "full",
+  "@playerSubtitlesFullShort": {
+    "description": "Player notification: the variant of the subtitles, in lower case."
+  },
+  "playerSubtitlesForcedShort": "forced",
+  "@playerSubtitlesForcedShort": {
+    "description": "Player notification: the variant of the subtitles, in lower case."
+  },
+  "playerSync": "Sync",
+  "@playerSync": {
+    "description": "Panel « Audio et sous-titres »: opens the bar that moves the subtitles in time."
+  },
+  "playerSyncNone": "In sync",
+  "@playerSyncNone": {
+    "description": "Subtitles moved by nothing."
+  },
+  "playerSyncLater": "Shown {seconds} s later",
+  "@playerSyncLater": {
+    "description": "Subtitles shown later than the stream says.",
+    "placeholders": {
+      "seconds": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "playerSyncEarlier": "Shown {seconds} s earlier",
+  "@playerSyncEarlier": {
+    "description": "Subtitles shown earlier than the stream says.",
+    "placeholders": {
+      "seconds": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "playerSyncTitle": "Sync the subtitles",
+  "@playerSyncTitle": {
+    "description": "Player, bar of the subtitles: its title."
+  },
+  "playerSyncHint": "Enter to keep · Back to cancel",
+  "@playerSyncHint": {
+    "description": "Player, bar of the subtitles: the keys."
+  },
+  "playerSyncEarlierSide": "The text comes\nafter the voice",
+  "@playerSyncEarlierSide": {
+    "description": "Player, bar of the subtitles, left side: what the viewer notices when the subtitles must come earlier."
+  },
+  "playerSyncLaterSide": "The text comes\nbefore the voice",
+  "@playerSyncLaterSide": {
+    "description": "Player, bar of the subtitles, right side: what the viewer notices when the subtitles must come later."
+  },
+  "playerSyncReplay": "Hear again",
+  "@playerSyncReplay": {
+    "description": "Player, bar of the subtitles: goes back 5 seconds."
+  },
+  "playerSyncZero": "Reset",
+  "@playerSyncZero": {
+    "description": "Player, bar of the subtitles: no delay."
+  },
+  "playerSyncKeptLater": "Subtitles shown {seconds} s later · kept for the {kind, select, movie{movie} other{series}}",
+  "@playerSyncKeptLater": {
+    "description": "Player notification: the delay of the subtitles, kept for the movie or the series.",
+    "placeholders": {
+      "seconds": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "playerSyncKeptEarlier": "Subtitles shown {seconds} s earlier · kept for the {kind, select, movie{movie} other{series}}",
+  "@playerSyncKeptEarlier": {
+    "description": "Player notification: the advance of the subtitles, kept for the movie or the series.",
+    "placeholders": {
+      "seconds": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "playerSyncKeptNone": "Subtitles in sync",
+  "@playerSyncKeptNone": {
+    "description": "Player notification: the subtitles are no longer moved in time."
+  },
+  "playerOptionFormat": "Picture format",
+  "@playerOptionFormat": {
+    "description": "Panel « Options de lecture »: how the picture fills the screen."
+  },
+  "playerOptionSpeed": "Playback speed",
+  "@playerOptionSpeed": {
+    "description": "Panel « Options de lecture »: how fast the video plays."
+  },
+  "playerSpeedValue": "{speed}×",
+  "@playerSpeedValue": {
+    "description": "Panel « Options de lecture »: a speed.",
+    "placeholders": {
+      "speed": {
+        "type": "double",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "playerSeason": "Season {season}",
+  "@playerSeason": {
+    "description": "Drawer of the episodes: the season.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      }
+    }
+  },
+  "playerEpisodeCount": "{count, plural, =1{1 episode} other{{count} episodes}}",
+  "@playerEpisodeCount": {
+    "description": "Drawer of the episodes: how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playerEpisodeLabel": "Episode {number} · {state}",
+  "@playerEpisodeLabel": {
+    "description": "Drawer of the episodes: above the title of an episode.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String",
+        "example": "Vu"
+      }
+    }
+  },
+  "playerEpisodeNumber": "Episode {number}",
+  "@playerEpisodeNumber": {
+    "description": "Drawer of the episodes: an episode whose length is not known.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "playerEpisodeWatched": "Watched",
+  "@playerEpisodeWatched": {
+    "description": "Drawer of the episodes: an episode watched to the end."
+  },
+  "playerEpisodeWatching": "Playing",
+  "@playerEpisodeWatching": {
+    "description": "Drawer of the episodes: the episode playing."
+  },
+  "playerPlayNow": "Play now",
+  "@playerPlayNow": {
+    "description": "End of an episode: plays the next one at once."
+  },
+  "playerCountdown": "{seconds} s",
+  "@playerCountdown": {
+    "description": "End of an episode: the seconds before the next one starts.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "playerWatchCredits": "Watch the credits",
+  "@playerWatchCredits": {
+    "description": "End of an episode: stays on it."
+  },
+  "playerEndCredits": "End credits",
+  "@playerEndCredits": {
+    "description": "End of an episode, bottom left."
+  },
+  "playerTroubleMovie": "This movie cannot be played",
+  "@playerTroubleMovie": {
+    "description": "Trouble screen, title: the movie does not play."
+  },
+  "playerTroubleEpisode": "This episode cannot be played",
+  "@playerTroubleEpisode": {
+    "description": "Trouble screen, title: the episode does not play."
+  },
+  "playerTroubleText": "Your provider’s server answers, but this video does not play. Try again in a moment, or choose another version on its page.",
+  "@playerTroubleText": {
+    "description": "Trouble screen: why the video does not play, and what to do."
+  },
+  "playerTroubleBack": "Back to the title",
+  "@playerTroubleBack": {
+    "description": "Trouble screen button: back to the page of the movie or the series."
+  },
+  "playerDetailMovie": "Movie",
+  "@playerDetailMovie": {
+    "description": "Trouble details: the movie that did not play."
+  },
+  "playerDetailEpisode": "Episode",
+  "@playerDetailEpisode": {
+    "description": "Trouble details: the episode that did not play."
+  },
+  "titlePlay": "Play",
+  "@titlePlay": {
+    "description": "Page of a title: the main button, when nothing was started."
+  },
+  "titleResume": "Resume",
+  "@titleResume": {
+    "description": "Page of a title: the main button, when the movie or the episode was started."
+  },
+  "titleEpisodeShort": "S{season} · E{episode}",
+  "@titleEpisodeShort": {
+    "description": "Page of a title: an episode, by its season and its number.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "episode": {
+        "type": "int"
+      }
+    }
+  },
+  "titleRemaining": "{duration} left",
+  "@titleRemaining": {
+    "description": "Page of a title: what is left to watch of a movie or an episode.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "41 min"
+      }
+    }
+  },
+  "titleVersionButton": "Version · {version}",
+  "@titleVersionButton": {
+    "description": "Page of a title: the label of the round button that opens the versions.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "4K HDR · VF"
+      }
+    }
+  },
+  "titleAddToList": "Add to My list",
+  "@titleAddToList": {
+    "description": "Page of a title: the label of the round button that adds it to My list."
+  },
+  "titleInList": "In My list",
+  "@titleInList": {
+    "description": "Page of a title: the label of the round button, when the title is in My list."
+  },
+  "titleMoreOptions": "More options",
+  "@titleMoreOptions": {
+    "description": "Page of a title: the label of the round button that opens the options."
+  },
+  "titleAddedToList": "Added to My list",
+  "@titleAddedToList": {
+    "description": "Page of a title: notification, the title was added to My list."
+  },
+  "titleRemovedFromList": "Removed from My list",
+  "@titleRemovedFromList": {
+    "description": "Page of a title: notification, the title was removed from My list."
+  },
+  "titleVersionChosen": "Version chosen · {version}",
+  "@titleVersionChosen": {
+    "description": "Page of a title: notification, a version was chosen.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "4K HDR · VF"
+      }
+    }
+  },
+  "titleSeasonCount": "{count, plural, =1{1 season} other{{count} seasons}}",
+  "@titleSeasonCount": {
+    "description": "Page of a series: how many seasons it has, in its line of details.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "titleCertificationAge": "{age}+",
+  "@titleCertificationAge": {
+    "description": "Page of a title: the certification chip, an age.",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "titleCast": "Cast",
+  "@titleCast": {
+    "description": "Page of a title: the title of the section of the actors."
+  },
+  "titleSimilar": "More like this",
+  "@titleSimilar": {
+    "description": "Page of a movie: the title of the section of the similar titles of the catalog."
+  },
+  "titleInformation": "Details",
+  "@titleInformation": {
+    "description": "Page of a title: the title of the section of its information."
+  },
+  "titleInfoGenres": "Genres",
+  "@titleInfoGenres": {
+    "description": "Page of a title, information: its genres."
+  },
+  "titleInfoDirectors": "Directed by",
+  "@titleInfoDirectors": {
+    "description": "Page of a movie, information: its directors."
+  },
+  "titleInfoCreators": "Created by",
+  "@titleInfoCreators": {
+    "description": "Page of a series, information: its creators."
+  },
+  "titleInfoCertification": "Age rating",
+  "@titleInfoCertification": {
+    "description": "Page of a title, information: its certification."
+  },
+  "titleInfoSource": "Source",
+  "@titleInfoSource": {
+    "description": "Page of a title, information: the kind of source of its videos."
+  },
+  "titleInfoVersion": "Version",
+  "@titleInfoVersion": {
+    "description": "Page of a title, information: the version chosen."
+  },
+  "titleInfoAudio": "Audio",
+  "@titleInfoAudio": {
+    "description": "Page of a title, information: the sound of the version chosen."
+  },
+  "titleInfoSubtitles": "Subtitles",
+  "@titleInfoSubtitles": {
+    "description": "Page of a title, information: the subtitles of the version chosen."
+  },
+  "titleInfoRating": "TMDB rating",
+  "@titleInfoRating": {
+    "description": "Page of a title, information: its rating on TMDB."
+  },
+  "titleRatingDetail": "{score} out of 10 · {votes} votes",
+  "@titleRatingDetail": {
+    "description": "Page of a title, information: its rating, and how many votes it has.",
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "8.0"
+      },
+      "votes": {
+        "type": "String",
+        "example": "5,903"
+      }
+    }
+  },
+  "titleNotEnoughVotes": "Not enough votes yet",
+  "@titleNotEnoughVotes": {
+    "description": "Page of a title, information: its rating has under 50 votes."
+  },
+  "titleCertificationMinimum": "Not suitable under {age}",
+  "@titleCertificationMinimum": {
+    "description": "Page of a title, information: the certification, an age.",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "titleCertificationEveryAge": "All ages",
+  "@titleCertificationEveryAge": {
+    "description": "Page of a title: the certification, for every age."
+  },
+  "titleSubtitlesNone": "None",
+  "@titleSubtitlesNone": {
+    "description": "Page of a title, information: the version chosen has no subtitles."
+  },
+  "titleSubtitlesBurnedIn": "{language} (burned in)",
+  "@titleSubtitlesBurnedIn": {
+    "description": "Page of a title: subtitles that are part of the picture.",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "French"
+      }
+    }
+  },
+  "titleAudioMulti": "Several languages",
+  "@titleAudioMulti": {
+    "description": "Page of a title: the sound of a version with several audio tracks."
+  },
+  "titleAudioOriginal": "Original version",
+  "@titleAudioOriginal": {
+    "description": "Page of a title: the sound of a version in its original language."
+  },
+  "titleVersions": "Versions",
+  "@titleVersions": {
+    "description": "Page of a title: the title of the panel of the versions."
+  },
+  "titleRecommended": "Recommended",
+  "@titleRecommended": {
+    "description": "Page of a title, panel of the versions: the chip of the version recommended."
+  },
+  "titleVersionAudio": "Audio: {audio}",
+  "@titleVersionAudio": {
+    "description": "Page of a title, panel of the versions: the sound of a version.",
+    "placeholders": {
+      "audio": {
+        "type": "String",
+        "example": "French"
+      }
+    }
+  },
+  "titleVersionSubtitles": "Subtitles: {subtitles}",
+  "@titleVersionSubtitles": {
+    "description": "Page of a title, panel of the versions: the subtitles of a version.",
+    "placeholders": {
+      "subtitles": {
+        "type": "String",
+        "example": "French"
+      }
+    }
+  },
+  "titleVersionRecorded": "Recorded in a theater",
+  "@titleVersionRecorded": {
+    "description": "Page of a title, panel of the versions: a copy filmed in a cinema, of low quality."
+  },
+  "titleBadgeUhd": "4K",
+  "@titleBadgeUhd": {
+    "description": "Badge of a version: in 4K."
+  },
+  "titleBadgeHdr": "HDR",
+  "@titleBadgeHdr": {
+    "description": "Badge of a version: in HDR."
+  },
+  "titleBadgeMulti": "MULTI",
+  "@titleBadgeMulti": {
+    "description": "Badge of a version: several audio tracks."
+  },
+  "titleBadgeOriginal": "VO",
+  "@titleBadgeOriginal": {
+    "description": "Badge of a version: in its original language."
+  },
+  "titleBadgeDubbed": "{language, select, FR{VF} other{{language}}}",
+  "@titleBadgeDubbed": {
+    "description": "Badge of a version: dubbed in a language, from its ISO 639-1 code in capitals.",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "FR"
+      }
+    }
+  },
+  "titleBadgeSubtitled": "VOST{language}",
+  "@titleBadgeSubtitled": {
+    "description": "Badge of a version: original sound, subtitled in a language (its ISO 639-1 code in capitals, or nothing).",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "FR"
+      }
+    }
+  },
+  "titleBadgeCamera": "CAM",
+  "@titleBadgeCamera": {
+    "description": "Badge of a version: filmed in a cinema with a camera."
+  },
+  "titleBadgeTelesync": "TS",
+  "@titleBadgeTelesync": {
+    "description": "Badge of a version: a telesync copy, recorded in a cinema."
+  },
+  "titleOptions": "Options",
+  "@titleOptions": {
+    "description": "Page of a title: the title of the panel of the options."
+  },
+  "titleMarkWatched": "Mark as watched",
+  "@titleMarkWatched": {
+    "description": "Page of a movie, options: marks it as watched."
+  },
+  "titleMarkedWatched": "Marked as watched",
+  "@titleMarkedWatched": {
+    "description": "Page of a movie: notification, it was marked as watched."
+  },
+  "titleRestartEpisode": "Watch the episode from the start",
+  "@titleRestartEpisode": {
+    "description": "Page of a series, options: plays the current episode from its start."
+  },
+  "titleMarkSeasonWatched": "Mark season {season} as watched",
+  "@titleMarkSeasonWatched": {
+    "description": "Page of a series, options: marks every episode of the season shown as watched.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      }
+    }
+  },
+  "titleSeasonMarkedWatched": "Season {season} marked as watched",
+  "@titleSeasonMarkedWatched": {
+    "description": "Page of a series: notification, a season was marked as watched.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      }
+    }
+  },
+  "titleCorrect": "Fix the details",
+  "@titleCorrect": {
+    "description": "Page of a title, options: opens the choice of the right title on TMDB."
+  },
+  "titleKeepProvider": "Keep the provider’s information",
+  "@titleKeepProvider": {
+    "description": "Page of a title, fixing the details: shows only what the provider says."
+  },
+  "titleCorrected": "Details fixed",
+  "@titleCorrected": {
+    "description": "Page of a title: notification, the right title was chosen."
+  },
+  "titleSearching": "Searching…",
+  "@titleSearching": {
+    "description": "Page of a title, fixing the details: the search of TMDB is going on."
+  },
+  "titleTechBitrate": "Bit rate",
+  "@titleTechBitrate": {
+    "description": "Page of a title, technical information: the bit rate of the file."
+  },
+  "titleTechBitrateValue": "{rate} Mb/s",
+  "@titleTechBitrateValue": {
+    "description": "Page of a title, technical information: a bit rate in megabits per second.",
+    "placeholders": {
+      "rate": {
+        "type": "double",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "titleTechFormat": "Format",
+  "@titleTechFormat": {
+    "description": "Page of a title, technical information: the kind of file (mkv, mp4)."
+  },
+  "titleTechNothing": "The provider gives no technical information about this version.",
+  "@titleTechNothing": {
+    "description": "Page of a title, technical information: there is none."
+  },
+  "titleSeason": "Season {number}",
+  "@titleSeason": {
+    "description": "Page of a series: the tab of a season.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "titleSpecials": "Specials",
+  "@titleSpecials": {
+    "description": "Page of a series: the tab of the specials (season 0)."
+  },
+  "titleEpisodeCount": "{count, plural, =1{1 episode} other{{count} episodes}}",
+  "@titleEpisodeCount": {
+    "description": "Page of a series: how many episodes the season shown has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "titleSeasonFinished": "season finished",
+  "@titleSeasonFinished": {
+    "description": "Page of a series: every episode of the season shown was watched."
+  },
+  "titleSeasonWatched": "{count} watched",
+  "@titleSeasonWatched": {
+    "description": "Page of a series: how many episodes of the season shown were watched.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "titleSeasonStarted": "{count} in progress",
+  "@titleSeasonStarted": {
+    "description": "Page of a series: how many episodes of the season shown were started.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "titleEpisode": "Episode {number}",
+  "@titleEpisode": {
+    "description": "Page of a series: an episode, by its number.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "titleWatched": "Watched",
+  "@titleWatched": {
+    "description": "Page of a series: the chip of an episode watched."
+  },
+  "titleVersionNumbered": "Version {number}",
+  "@titleVersionNumbered": {
+    "description": "Page of a title: the name of a version whose tags say nothing, by its place in the list.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTonight": "Featured tonight",
+  "@homeTonight": {
+    "description": "Home: the row of the trends of the week that the catalog holds."
+  },
+  "homeResume": "Continue watching",
+  "@homeResume": {
+    "description": "Home: the row of the movies and episodes started and not finished."
+  },
+  "homeNewMovies": "New movies",
+  "@homeNewMovies": {
+    "description": "Home: the row of the movies last added to the catalog."
+  },
+  "homeNewSeries": "New series",
+  "@homeNewSeries": {
+    "description": "Home: the row of the series last added to the catalog."
+  },
+  "homeMyList": "My List",
+  "@homeMyList": {
+    "description": "Home: the row of the movies and series added to the list."
+  },
+  "homeBinge": "Binge-worthy series",
+  "@homeBinge": {
+    "description": "Home: the row of the best rated series of the catalog."
+  },
+  "titleGenre": "{genre, select, action{Action} adventure{Adventure} animation{Animation} comedy{Comedy} crime{Crime} documentary{Documentary} drama{Drama} family{Family} fantasy{Fantasy} history{History} horror{Horror} kids{Kids} music{Music} mystery{Mystery} news{News} reality{Reality} romance{Romance} scienceFiction{Science fiction} soap{Soap} talk{Talk} thriller{Thriller} tvMovie{TV movie} war{War} western{Western} other{Other}}",
+  "@titleGenre": {
+    "description": "A genre of movies or series, from the name of its value in the app.",
+    "placeholders": {
+      "genre": {
+        "type": "String",
+        "example": "scienceFiction"
+      }
+    }
+  },
+  "catalogSeeAll": "See all",
+  "@catalogSeeAll": {
+    "description": "Rows of a genre: the card at the end of the row that opens every title of the genre."
+  },
+  "catalogTrends": "Trending this week",
+  "@catalogTrends": {
+    "description": "Row of the pages Films and Séries: the trends of the week of the metadata source that the catalog holds."
+  },
+  "catalogNew": "New",
+  "@catalogNew": {
+    "description": "Row of the pages Films and Séries: the titles last added to the catalog."
+  },
+  "catalogSciFiFantasy": "Sci-Fi & Fantasy",
+  "@catalogSciFiFantasy": {
+    "description": "Row and grid of the page Séries: the series of science fiction and of fantasy."
+  },
+  "catalogSortPopular": "Popular",
+  "@catalogSortPopular": {
+    "description": "Tab of the grid of a genre: the most popular first."
+  },
+  "catalogSortRecent": "Recent",
+  "@catalogSortRecent": {
+    "description": "Tab of the grid of a genre: the most recent first."
+  },
+  "catalogSortRating": "Top rated",
+  "@catalogSortRating": {
+    "description": "Tab of the grid of a genre: the best rated first."
+  },
+  "catalogSortTitle": "A to Z",
+  "@catalogSortTitle": {
+    "description": "Tab of the grid of a genre: from A to Z."
+  },
+  "myListAll": "All",
+  "@myListAll": {
+    "description": "Tab of « Ma liste »: the movies and the series."
+  },
+  "myListMovies": "Movies",
+  "@myListMovies": {
+    "description": "Tab of « Ma liste »: the movies only."
+  },
+  "myListSeries": "Series",
+  "@myListSeries": {
+    "description": "Tab of « Ma liste »: the series only."
+  },
+  "myListMovie": "Movie",
+  "@myListMovie": {
+    "description": "Under a poster of « Ma liste », after its year: it is a movie."
+  },
+  "myListOneSeries": "Series",
+  "@myListOneSeries": {
+    "description": "Under a poster of « Ma liste », after its year: it is a series."
+  },
+  "myListEmpty": "My List is empty",
+  "@myListEmpty": {
+    "description": "« Ma liste » with nothing in it."
+  },
+  "myListEmptyHint": "Add a movie or a series with + on its page.",
+  "@myListEmptyHint": {
+    "description": "Under « Ma liste est vide »: how to fill it."
   }
 }

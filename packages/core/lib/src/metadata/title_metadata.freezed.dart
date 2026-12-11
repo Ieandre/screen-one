@@ -700,8 +700,7 @@ mixin _$TitleDetails {
  Duration? get runtime;/// Its age rating in the country asked (« 12 », « TV-MA »).
  String? get certification;/// The logo of its title, in the language asked or in English, or
 /// without text.
- Uri? get logo;/// The names of its genres, in the language asked.
- List<String> get genreNames;/// The main cast, in the order of the credits.
+ Uri? get logo;/// The main cast, in the order of the credits.
  List<CastMember> get cast;/// Who directed a movie, or created a series.
  List<String> get directors;/// Titles the source recommends with it: the page keeps those of the
 /// catalog.
@@ -720,20 +719,20 @@ $TitleDetailsCopyWith<TitleDetails> get copyWith => _$TitleDetailsCopyWithImpl<T
 @override
 bool operator ==(Object other) {
   final _this = this as TitleDetails;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TitleDetails&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.tagline, _this.tagline) || other.tagline == _this.tagline)&&(identical(other.runtime, _this.runtime) || other.runtime == _this.runtime)&&(identical(other.certification, _this.certification) || other.certification == _this.certification)&&(identical(other.logo, _this.logo) || other.logo == _this.logo)&&const DeepCollectionEquality().equals(other.genreNames, _this.genreNames)&&const DeepCollectionEquality().equals(other.cast, _this.cast)&&const DeepCollectionEquality().equals(other.directors, _this.directors)&&const DeepCollectionEquality().equals(other.recommendations, _this.recommendations)&&const DeepCollectionEquality().equals(other.seasons, _this.seasons));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TitleDetails&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.tagline, _this.tagline) || other.tagline == _this.tagline)&&(identical(other.runtime, _this.runtime) || other.runtime == _this.runtime)&&(identical(other.certification, _this.certification) || other.certification == _this.certification)&&(identical(other.logo, _this.logo) || other.logo == _this.logo)&&const DeepCollectionEquality().equals(other.cast, _this.cast)&&const DeepCollectionEquality().equals(other.directors, _this.directors)&&const DeepCollectionEquality().equals(other.recommendations, _this.recommendations)&&const DeepCollectionEquality().equals(other.seasons, _this.seasons));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TitleDetails;
-  return Object.hash(runtimeType,_this.summary,_this.tagline,_this.runtime,_this.certification,_this.logo,const DeepCollectionEquality().hash(_this.genreNames),const DeepCollectionEquality().hash(_this.cast),const DeepCollectionEquality().hash(_this.directors),const DeepCollectionEquality().hash(_this.recommendations),const DeepCollectionEquality().hash(_this.seasons));
+  return Object.hash(runtimeType,_this.summary,_this.tagline,_this.runtime,_this.certification,_this.logo,const DeepCollectionEquality().hash(_this.cast),const DeepCollectionEquality().hash(_this.directors),const DeepCollectionEquality().hash(_this.recommendations),const DeepCollectionEquality().hash(_this.seasons));
 }
 
 @override
 String toString() {
   final _this = this as TitleDetails;
-  return 'TitleDetails(summary: ${_this.summary}, tagline: ${_this.tagline}, runtime: ${_this.runtime}, certification: ${_this.certification}, logo: ${_this.logo}, genreNames: ${_this.genreNames}, cast: ${_this.cast}, directors: ${_this.directors}, recommendations: ${_this.recommendations}, seasons: ${_this.seasons})';
+  return 'TitleDetails(summary: ${_this.summary}, tagline: ${_this.tagline}, runtime: ${_this.runtime}, certification: ${_this.certification}, logo: ${_this.logo}, cast: ${_this.cast}, directors: ${_this.directors}, recommendations: ${_this.recommendations}, seasons: ${_this.seasons})';
 }
 
 
@@ -744,7 +743,7 @@ abstract mixin class $TitleDetailsCopyWith<$Res>  {
   factory $TitleDetailsCopyWith(TitleDetails value, $Res Function(TitleDetails) _then) = _$TitleDetailsCopyWithImpl;
 @useResult
 $Res call({
- TitleSummary summary, String? tagline, Duration? runtime, String? certification, Uri? logo, List<String> genreNames, List<CastMember> cast, List<String> directors, List<TitleSummary> recommendations, List<SeasonSummary> seasons
+ TitleSummary summary, String? tagline, Duration? runtime, String? certification, Uri? logo, List<CastMember> cast, List<String> directors, List<TitleSummary> recommendations, List<SeasonSummary> seasons
 });
 
 
@@ -761,15 +760,14 @@ class _$TitleDetailsCopyWithImpl<$Res>
 
 /// Create a copy of TitleDetails
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? summary = null,Object? tagline = freezed,Object? runtime = freezed,Object? certification = freezed,Object? logo = freezed,Object? genreNames = null,Object? cast = null,Object? directors = null,Object? recommendations = null,Object? seasons = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? summary = null,Object? tagline = freezed,Object? runtime = freezed,Object? certification = freezed,Object? logo = freezed,Object? cast = null,Object? directors = null,Object? recommendations = null,Object? seasons = null,}) {
   return _then(TitleDetails(
 summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as TitleSummary,tagline: freezed == tagline ? _self.tagline : tagline // ignore: cast_nullable_to_non_nullable
 as String?,runtime: freezed == runtime ? _self.runtime : runtime // ignore: cast_nullable_to_non_nullable
 as Duration?,certification: freezed == certification ? _self.certification : certification // ignore: cast_nullable_to_non_nullable
 as String?,logo: freezed == logo ? _self.logo : logo // ignore: cast_nullable_to_non_nullable
-as Uri?,genreNames: null == genreNames ? _self.genreNames : genreNames // ignore: cast_nullable_to_non_nullable
-as List<String>,cast: null == cast ? _self.cast : cast // ignore: cast_nullable_to_non_nullable
+as Uri?,cast: null == cast ? _self.cast : cast // ignore: cast_nullable_to_non_nullable
 as List<CastMember>,directors: null == directors ? _self.directors : directors // ignore: cast_nullable_to_non_nullable
 as List<String>,recommendations: null == recommendations ? _self.recommendations : recommendations // ignore: cast_nullable_to_non_nullable
 as List<TitleSummary>,seasons: null == seasons ? _self.seasons : seasons // ignore: cast_nullable_to_non_nullable
@@ -794,7 +792,7 @@ $TitleSummaryCopyWith<$Res> get summary {
 @JsonSerializable()
 
 class _TitleDetails implements TitleDetails {
-  const _TitleDetails({required this.summary, this.tagline, this.runtime, this.certification, this.logo,  List<String> genreNames = const <String>[],  List<CastMember> cast = const <CastMember>[],  List<String> directors = const <String>[],  List<TitleSummary> recommendations = const <TitleSummary>[],  List<SeasonSummary> seasons = const <SeasonSummary>[]}): _genreNames = genreNames,_cast = cast,_directors = directors,_recommendations = recommendations,_seasons = seasons;
+  const _TitleDetails({required this.summary, this.tagline, this.runtime, this.certification, this.logo,  List<CastMember> cast = const <CastMember>[],  List<String> directors = const <String>[],  List<TitleSummary> recommendations = const <TitleSummary>[],  List<SeasonSummary> seasons = const <SeasonSummary>[]}): _cast = cast,_directors = directors,_recommendations = recommendations,_seasons = seasons;
   factory _TitleDetails.fromJson(Map<String, dynamic> json) => _$TitleDetailsFromJson(json);
 
 /// What a list says of it.
@@ -808,15 +806,6 @@ class _TitleDetails implements TitleDetails {
 /// The logo of its title, in the language asked or in English, or
 /// without text.
 @override final  Uri? logo;
-/// The names of its genres, in the language asked.
- final  List<String> _genreNames;
-/// The names of its genres, in the language asked.
-@override@JsonKey() List<String> get genreNames {
-  if (_genreNames is EqualUnmodifiableListView) return _genreNames;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_genreNames);
-}
-
 /// The main cast, in the order of the credits.
  final  List<CastMember> _cast;
 /// The main cast, in the order of the credits.
@@ -869,18 +858,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TitleDetails&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.tagline, tagline) || other.tagline == tagline)&&(identical(other.runtime, runtime) || other.runtime == runtime)&&(identical(other.certification, certification) || other.certification == certification)&&(identical(other.logo, logo) || other.logo == logo)&&const DeepCollectionEquality().equals(other.genreNames, _genreNames)&&const DeepCollectionEquality().equals(other.cast, _cast)&&const DeepCollectionEquality().equals(other.directors, _directors)&&const DeepCollectionEquality().equals(other.recommendations, _recommendations)&&const DeepCollectionEquality().equals(other.seasons, _seasons));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TitleDetails&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.tagline, tagline) || other.tagline == tagline)&&(identical(other.runtime, runtime) || other.runtime == runtime)&&(identical(other.certification, certification) || other.certification == certification)&&(identical(other.logo, logo) || other.logo == logo)&&const DeepCollectionEquality().equals(other.cast, _cast)&&const DeepCollectionEquality().equals(other.directors, _directors)&&const DeepCollectionEquality().equals(other.recommendations, _recommendations)&&const DeepCollectionEquality().equals(other.seasons, _seasons));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,summary,tagline,runtime,certification,logo,const DeepCollectionEquality().hash(_genreNames),const DeepCollectionEquality().hash(_cast),const DeepCollectionEquality().hash(_directors),const DeepCollectionEquality().hash(_recommendations),const DeepCollectionEquality().hash(_seasons));
+    return Object.hash(runtimeType,summary,tagline,runtime,certification,logo,const DeepCollectionEquality().hash(_cast),const DeepCollectionEquality().hash(_directors),const DeepCollectionEquality().hash(_recommendations),const DeepCollectionEquality().hash(_seasons));
 }
 
 @override
 String toString() {
-    return 'TitleDetails(summary: $summary, tagline: $tagline, runtime: $runtime, certification: $certification, logo: $logo, genreNames: $genreNames, cast: $cast, directors: $directors, recommendations: $recommendations, seasons: $seasons)';
+    return 'TitleDetails(summary: $summary, tagline: $tagline, runtime: $runtime, certification: $certification, logo: $logo, cast: $cast, directors: $directors, recommendations: $recommendations, seasons: $seasons)';
 }
 
 
@@ -891,7 +880,7 @@ abstract mixin class _$TitleDetailsCopyWith<$Res> implements $TitleDetailsCopyWi
   factory _$TitleDetailsCopyWith(_TitleDetails value, $Res Function(_TitleDetails) _then) = __$TitleDetailsCopyWithImpl;
 @override @useResult
 $Res call({
- TitleSummary summary, String? tagline, Duration? runtime, String? certification, Uri? logo, List<String> genreNames, List<CastMember> cast, List<String> directors, List<TitleSummary> recommendations, List<SeasonSummary> seasons
+ TitleSummary summary, String? tagline, Duration? runtime, String? certification, Uri? logo, List<CastMember> cast, List<String> directors, List<TitleSummary> recommendations, List<SeasonSummary> seasons
 });
 
 
@@ -908,15 +897,14 @@ class __$TitleDetailsCopyWithImpl<$Res>
 
 /// Create a copy of TitleDetails
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? summary = null,Object? tagline = freezed,Object? runtime = freezed,Object? certification = freezed,Object? logo = freezed,Object? genreNames = null,Object? cast = null,Object? directors = null,Object? recommendations = null,Object? seasons = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? summary = null,Object? tagline = freezed,Object? runtime = freezed,Object? certification = freezed,Object? logo = freezed,Object? cast = null,Object? directors = null,Object? recommendations = null,Object? seasons = null,}) {
   return _then(_TitleDetails(
 summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as TitleSummary,tagline: freezed == tagline ? _self.tagline : tagline // ignore: cast_nullable_to_non_nullable
 as String?,runtime: freezed == runtime ? _self.runtime : runtime // ignore: cast_nullable_to_non_nullable
 as Duration?,certification: freezed == certification ? _self.certification : certification // ignore: cast_nullable_to_non_nullable
 as String?,logo: freezed == logo ? _self.logo : logo // ignore: cast_nullable_to_non_nullable
-as Uri?,genreNames: null == genreNames ? _self._genreNames : genreNames // ignore: cast_nullable_to_non_nullable
-as List<String>,cast: null == cast ? _self._cast : cast // ignore: cast_nullable_to_non_nullable
+as Uri?,cast: null == cast ? _self._cast : cast // ignore: cast_nullable_to_non_nullable
 as List<CastMember>,directors: null == directors ? _self._directors : directors // ignore: cast_nullable_to_non_nullable
 as List<String>,recommendations: null == recommendations ? _self._recommendations : recommendations // ignore: cast_nullable_to_non_nullable
 as List<TitleSummary>,seasons: null == seasons ? _self._seasons : seasons // ignore: cast_nullable_to_non_nullable

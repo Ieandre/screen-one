@@ -6,6 +6,7 @@ import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/guide.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
+import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
 
@@ -810,7 +811,7 @@ class MiniGuideRow extends StatelessWidget {
               opacity: mine || selected ? 1 : 0,
               duration: ScreenOneMotion.color,
               curve: ScreenOneMotion.ease,
-              child: AnimatedScale(
+              child: SmoothScale(
                 scale: onStar ? _starScale : 1,
                 duration: ScreenOneMotion.bar,
                 curve: ScreenOneMotion.curve,

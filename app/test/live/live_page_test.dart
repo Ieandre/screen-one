@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_sorting/ui/channel_text.dart';
+import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/ui/live_page.dart';
 import 'package:screen_one/live/ui/trouble_text.dart';
-import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -102,7 +102,7 @@ void main() {
       account: account,
     );
     await tester.pumpAndSettle();
-    final router = GoRouter.of(tester.element(find.byType(EmptyPage)))
+    final router = GoRouter.of(tester.element(find.byType(HomePage)))
       ..go(watchLocation(list: MineList.key, channel: channel));
     await answer(tester);
     return router;

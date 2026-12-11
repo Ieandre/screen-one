@@ -2,9 +2,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:screen_one/navigation/empty_page.dart';
+import 'package:go_router/go_router.dart';
 import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one/navigation/menu_shell.dart';
 import 'package:screen_one/navigation/opening_page.dart';
+import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/titles/ui/catalog_page.dart';
+import 'package:screen_one/titles/ui/genre_grid_page.dart';
+import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import 'support/kept.dart';
@@ -59,7 +64,14 @@ void main() {
 
   /// The selection is in the page shown.
   bool pageSelected(WidgetTester tester) {
-    final shown = tester.element(find.byType(EmptyPage));
+    final shown = tester.element(
+      find
+          .descendant(
+            of: find.byType(MenuPages),
+            matching: find.byType(TickerMode),
+          )
+          .first,
+    );
     var inPage = false;
     primaryFocus?.context?.visitAncestorElements((ancestor) {
       inPage = ancestor == shown;
@@ -68,8 +80,8 @@ void main() {
     return inPage;
   }
 
-  test('opens on Live TV, while Home has nothing to show', () {
-    expect(ProviderContainer.test().read(openingPageProvider), MenuPage.live);
+  test('opens on Home', () {
+    expect(ProviderContainer.test().read(openingPageProvider), MenuPage.home);
   });
 
   testWidgets('Back ends on the page the app opens on, then leaves', (
@@ -207,6 +219,28 @@ void main() {
     });
   }
 
+  testWidgets('opens the grid of a genre under Films; Back goes back to '
+      'Films', (tester) async {
+    await start(tester, opening: MenuPage.films);
+    final router = GoRouter.of(tester.element(find.byType(CatalogPage)))
+      ..go(genreLocation(MenuPage.films.path, Genre.action));
+    await tester.pumpAndSettle();
+    expect(find.byType(GenreGridPage), findsOneWidget);
+    expect(current(tester), MenuPage.films);
+    expect(pageSelected(tester), isTrue);
+
+    await systemBack(tester);
+    expect(find.byType(GenreGridPage), findsNothing);
+    expect(find.byType(CatalogPage), findsOneWidget);
+    expect(pageSelected(tester), isTrue);
+
+    // An unknown genre: the page itself.
+    router.go('${MenuPage.films.path}/$genreSegment/nothing');
+    await tester.pumpAndSettle();
+    expect(find.byType(GenreGridPage), findsNothing);
+    expect(find.byType(CatalogPage), findsOneWidget);
+  });
+
   testWidgets('keeps the pages out of sight out of reach of the remote', (
     tester,
   ) async {
@@ -218,16 +252,14 @@ void main() {
     await press(tester, LogicalKeyboardKey.escape);
     expect(current(tester), MenuPage.home);
 
-    final pages = find.byType(EmptyPage, skipOffstage: false);
-    expect(pages, findsNWidgets(2));
-    final films = tester
-        .elementList(pages)
-        .singleWhere((page) => page != tester.element(find.byType(EmptyPage)));
-    late final Element inFilms;
-    void visit(Element element) => element.widget is SizedBox
-        ? inFilms = element
-        : element.visitChildElements(visit);
-    films.visitChildElements(visit);
+    expect(find.byType(CatalogPage), findsNothing);
+    final inFilms = tester.element(
+      find.descendant(
+        of: find.byType(CatalogPage, skipOffstage: false),
+        matching: find.byType(ShowcaseLayout, skipOffstage: false),
+        skipOffstage: false,
+      ),
+    );
     expect(Focus.of(inFilms).canRequestFocus, isFalse);
   });
 }

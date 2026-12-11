@@ -357,7 +357,9 @@ mixin _$PlaybackState {
 /// ring stays until then.
  bool get hasPicture; Duration get position;/// How far ahead of [position] the data is already received.
  Duration get buffered;/// Length of the stream; null for a live channel, or when unknown.
- Duration? get duration; List<MediaTrack> get audioTracks; List<MediaTrack> get subtitleTracks; VideoFormat? get video;/// Why playing stopped, when [phase] is [PlaybackPhase.failed].
+ Duration? get duration; List<MediaTrack> get audioTracks; List<MediaTrack> get subtitleTracks; VideoFormat? get video;/// How fast the stream plays, as the engine applies it: 1 unless told
+/// otherwise (`MediaPlayer.setSpeed`).
+ double get speed;/// Why playing stopped, when [phase] is [PlaybackPhase.failed].
  PlaybackFailure? get failure;
 /// Create a copy of PlaybackState
 /// with the given fields replaced by the non-null parameter values.
@@ -370,20 +372,20 @@ $PlaybackStateCopyWith<PlaybackState> get copyWith => _$PlaybackStateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as PlaybackState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.playWhenReady, _this.playWhenReady) || other.playWhenReady == _this.playWhenReady)&&(identical(other.hasPicture, _this.hasPicture) || other.hasPicture == _this.hasPicture)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.buffered, _this.buffered) || other.buffered == _this.buffered)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&const DeepCollectionEquality().equals(other.audioTracks, _this.audioTracks)&&const DeepCollectionEquality().equals(other.subtitleTracks, _this.subtitleTracks)&&(identical(other.video, _this.video) || other.video == _this.video)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.playWhenReady, _this.playWhenReady) || other.playWhenReady == _this.playWhenReady)&&(identical(other.hasPicture, _this.hasPicture) || other.hasPicture == _this.hasPicture)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.buffered, _this.buffered) || other.buffered == _this.buffered)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&const DeepCollectionEquality().equals(other.audioTracks, _this.audioTracks)&&const DeepCollectionEquality().equals(other.subtitleTracks, _this.subtitleTracks)&&(identical(other.video, _this.video) || other.video == _this.video)&&(identical(other.speed, _this.speed) || other.speed == _this.speed)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PlaybackState;
-  return Object.hash(runtimeType,_this.phase,_this.playWhenReady,_this.hasPicture,_this.position,_this.buffered,_this.duration,const DeepCollectionEquality().hash(_this.audioTracks),const DeepCollectionEquality().hash(_this.subtitleTracks),_this.video,_this.failure);
+  return Object.hash(runtimeType,_this.phase,_this.playWhenReady,_this.hasPicture,_this.position,_this.buffered,_this.duration,const DeepCollectionEquality().hash(_this.audioTracks),const DeepCollectionEquality().hash(_this.subtitleTracks),_this.video,_this.speed,_this.failure);
 }
 
 @override
 String toString() {
   final _this = this as PlaybackState;
-  return 'PlaybackState(phase: ${_this.phase}, playWhenReady: ${_this.playWhenReady}, hasPicture: ${_this.hasPicture}, position: ${_this.position}, buffered: ${_this.buffered}, duration: ${_this.duration}, audioTracks: ${_this.audioTracks}, subtitleTracks: ${_this.subtitleTracks}, video: ${_this.video}, failure: ${_this.failure})';
+  return 'PlaybackState(phase: ${_this.phase}, playWhenReady: ${_this.playWhenReady}, hasPicture: ${_this.hasPicture}, position: ${_this.position}, buffered: ${_this.buffered}, duration: ${_this.duration}, audioTracks: ${_this.audioTracks}, subtitleTracks: ${_this.subtitleTracks}, video: ${_this.video}, speed: ${_this.speed}, failure: ${_this.failure})';
 }
 
 
@@ -394,7 +396,7 @@ abstract mixin class $PlaybackStateCopyWith<$Res>  {
   factory $PlaybackStateCopyWith(PlaybackState value, $Res Function(PlaybackState) _then) = _$PlaybackStateCopyWithImpl;
 @useResult
 $Res call({
- PlaybackPhase phase, bool playWhenReady, bool hasPicture, Duration position, Duration buffered, Duration? duration, List<MediaTrack> audioTracks, List<MediaTrack> subtitleTracks, VideoFormat? video, PlaybackFailure? failure
+ PlaybackPhase phase, bool playWhenReady, bool hasPicture, Duration position, Duration buffered, Duration? duration, List<MediaTrack> audioTracks, List<MediaTrack> subtitleTracks, VideoFormat? video, double speed, PlaybackFailure? failure
 });
 
 
@@ -411,7 +413,7 @@ class _$PlaybackStateCopyWithImpl<$Res>
 
 /// Create a copy of PlaybackState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? playWhenReady = null,Object? hasPicture = null,Object? position = null,Object? buffered = null,Object? duration = freezed,Object? audioTracks = null,Object? subtitleTracks = null,Object? video = freezed,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? playWhenReady = null,Object? hasPicture = null,Object? position = null,Object? buffered = null,Object? duration = freezed,Object? audioTracks = null,Object? subtitleTracks = null,Object? video = freezed,Object? speed = null,Object? failure = freezed,}) {
   return _then(PlaybackState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as PlaybackPhase,playWhenReady: null == playWhenReady ? _self.playWhenReady : playWhenReady // ignore: cast_nullable_to_non_nullable
@@ -422,7 +424,8 @@ as Duration,duration: freezed == duration ? _self.duration : duration // ignore:
 as Duration?,audioTracks: null == audioTracks ? _self.audioTracks : audioTracks // ignore: cast_nullable_to_non_nullable
 as List<MediaTrack>,subtitleTracks: null == subtitleTracks ? _self.subtitleTracks : subtitleTracks // ignore: cast_nullable_to_non_nullable
 as List<MediaTrack>,video: freezed == video ? _self.video : video // ignore: cast_nullable_to_non_nullable
-as VideoFormat?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as VideoFormat?,speed: null == speed ? _self.speed : speed // ignore: cast_nullable_to_non_nullable
+as double,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as PlaybackFailure?,
   ));
 }
@@ -459,7 +462,7 @@ $PlaybackFailureCopyWith<$Res>? get failure {
 
 
 class _PlaybackState implements PlaybackState {
-  const _PlaybackState({this.phase = PlaybackPhase.idle, this.playWhenReady = false, this.hasPicture = false, this.position = Duration.zero, this.buffered = Duration.zero, this.duration,  List<MediaTrack> audioTracks = const <MediaTrack>[],  List<MediaTrack> subtitleTracks = const <MediaTrack>[], this.video, this.failure}): _audioTracks = audioTracks,_subtitleTracks = subtitleTracks;
+  const _PlaybackState({this.phase = PlaybackPhase.idle, this.playWhenReady = false, this.hasPicture = false, this.position = Duration.zero, this.buffered = Duration.zero, this.duration,  List<MediaTrack> audioTracks = const <MediaTrack>[],  List<MediaTrack> subtitleTracks = const <MediaTrack>[], this.video, this.speed = 1.0, this.failure}): _audioTracks = audioTracks,_subtitleTracks = subtitleTracks;
   
 
 @override@JsonKey() final  PlaybackPhase phase;
@@ -488,6 +491,9 @@ class _PlaybackState implements PlaybackState {
 }
 
 @override final  VideoFormat? video;
+/// How fast the stream plays, as the engine applies it: 1 unless told
+/// otherwise (`MediaPlayer.setSpeed`).
+@override@JsonKey() final  double speed;
 /// Why playing stopped, when [phase] is [PlaybackPhase.failed].
 @override final  PlaybackFailure? failure;
 
@@ -501,18 +507,18 @@ _$PlaybackStateCopyWith<_PlaybackState> get copyWith => __$PlaybackStateCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.playWhenReady, playWhenReady) || other.playWhenReady == playWhenReady)&&(identical(other.hasPicture, hasPicture) || other.hasPicture == hasPicture)&&(identical(other.position, position) || other.position == position)&&(identical(other.buffered, buffered) || other.buffered == buffered)&&(identical(other.duration, duration) || other.duration == duration)&&const DeepCollectionEquality().equals(other.audioTracks, _audioTracks)&&const DeepCollectionEquality().equals(other.subtitleTracks, _subtitleTracks)&&(identical(other.video, video) || other.video == video)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.playWhenReady, playWhenReady) || other.playWhenReady == playWhenReady)&&(identical(other.hasPicture, hasPicture) || other.hasPicture == hasPicture)&&(identical(other.position, position) || other.position == position)&&(identical(other.buffered, buffered) || other.buffered == buffered)&&(identical(other.duration, duration) || other.duration == duration)&&const DeepCollectionEquality().equals(other.audioTracks, _audioTracks)&&const DeepCollectionEquality().equals(other.subtitleTracks, _subtitleTracks)&&(identical(other.video, video) || other.video == video)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,phase,playWhenReady,hasPicture,position,buffered,duration,const DeepCollectionEquality().hash(_audioTracks),const DeepCollectionEquality().hash(_subtitleTracks),video,failure);
+    return Object.hash(runtimeType,phase,playWhenReady,hasPicture,position,buffered,duration,const DeepCollectionEquality().hash(_audioTracks),const DeepCollectionEquality().hash(_subtitleTracks),video,speed,failure);
 }
 
 @override
 String toString() {
-    return 'PlaybackState(phase: $phase, playWhenReady: $playWhenReady, hasPicture: $hasPicture, position: $position, buffered: $buffered, duration: $duration, audioTracks: $audioTracks, subtitleTracks: $subtitleTracks, video: $video, failure: $failure)';
+    return 'PlaybackState(phase: $phase, playWhenReady: $playWhenReady, hasPicture: $hasPicture, position: $position, buffered: $buffered, duration: $duration, audioTracks: $audioTracks, subtitleTracks: $subtitleTracks, video: $video, speed: $speed, failure: $failure)';
 }
 
 
@@ -523,7 +529,7 @@ abstract mixin class _$PlaybackStateCopyWith<$Res> implements $PlaybackStateCopy
   factory _$PlaybackStateCopyWith(_PlaybackState value, $Res Function(_PlaybackState) _then) = __$PlaybackStateCopyWithImpl;
 @override @useResult
 $Res call({
- PlaybackPhase phase, bool playWhenReady, bool hasPicture, Duration position, Duration buffered, Duration? duration, List<MediaTrack> audioTracks, List<MediaTrack> subtitleTracks, VideoFormat? video, PlaybackFailure? failure
+ PlaybackPhase phase, bool playWhenReady, bool hasPicture, Duration position, Duration buffered, Duration? duration, List<MediaTrack> audioTracks, List<MediaTrack> subtitleTracks, VideoFormat? video, double speed, PlaybackFailure? failure
 });
 
 
@@ -540,7 +546,7 @@ class __$PlaybackStateCopyWithImpl<$Res>
 
 /// Create a copy of PlaybackState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? playWhenReady = null,Object? hasPicture = null,Object? position = null,Object? buffered = null,Object? duration = freezed,Object? audioTracks = null,Object? subtitleTracks = null,Object? video = freezed,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? playWhenReady = null,Object? hasPicture = null,Object? position = null,Object? buffered = null,Object? duration = freezed,Object? audioTracks = null,Object? subtitleTracks = null,Object? video = freezed,Object? speed = null,Object? failure = freezed,}) {
   return _then(_PlaybackState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as PlaybackPhase,playWhenReady: null == playWhenReady ? _self.playWhenReady : playWhenReady // ignore: cast_nullable_to_non_nullable
@@ -551,7 +557,8 @@ as Duration,duration: freezed == duration ? _self.duration : duration // ignore:
 as Duration?,audioTracks: null == audioTracks ? _self._audioTracks : audioTracks // ignore: cast_nullable_to_non_nullable
 as List<MediaTrack>,subtitleTracks: null == subtitleTracks ? _self._subtitleTracks : subtitleTracks // ignore: cast_nullable_to_non_nullable
 as List<MediaTrack>,video: freezed == video ? _self.video : video // ignore: cast_nullable_to_non_nullable
-as VideoFormat?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as VideoFormat?,speed: null == speed ? _self.speed : speed // ignore: cast_nullable_to_non_nullable
+as double,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as PlaybackFailure?,
   ));
 }

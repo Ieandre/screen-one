@@ -172,20 +172,42 @@ Future<void> downloadCatalog(
         .where((channel) => channel.genre != ChannelGenre.adult)
         .length;
   });
-  await run(
-    ImportPart.movies,
-    () => catalog(
+  // Movies and series, then their works: one for all the versions of a
+  // title (DECISIONS.md, point 4).
+  final works = WorkStore(database);
+  Map<String, String> namesOf(List<CatalogCategory> categories) => {
+    for (final category in categories) category.id: category.name,
+  };
+  await run(ImportPart.movies, () async {
+    final categories = await client.categories(CatalogKind.movie).toList();
+    final entries = <MovieEntry>[];
+    final count = await catalog(
       CatalogKind.movie,
-      (import) => import.addMovies(client.movies()),
-    ),
-  );
-  await run(
-    ImportPart.series,
-    () => catalog(
+      categories: categories,
+      (import) => import.addMovies(client.movies().map(entries.added)),
+    );
+    await works.replace(
+      source,
+      CatalogKind.movie,
+      groupMovies(entries, namesOf(categories)),
+    );
+    return count;
+  });
+  await run(ImportPart.series, () async {
+    final categories = await client.categories(CatalogKind.series).toList();
+    final entries = <SeriesEntry>[];
+    final count = await catalog(
       CatalogKind.series,
-      (import) => import.addSeries(client.series()),
-    ),
-  );
+      categories: categories,
+      (import) => import.addSeries(client.series().map(entries.added)),
+    );
+    await works.replace(
+      source,
+      CatalogKind.series,
+      groupSeries(entries, namesOf(categories)),
+    );
+    return count;
+  });
   await run(ImportPart.guide, () async {
     final import = await GuideImport.begin(
       database,
@@ -214,5 +236,14 @@ Future<Duration> _serverOffset(XtreamClient client) async {
     // The times are then read as UTC: a match may be an hour off.
     _log.info('The clock of the server is not known: $failure');
     return Duration.zero;
+  }
+}
+
+extension<T> on List<T> {
+  /// Adds [entry] to the list, and gives it back: the list keeps what a
+  /// stream passes on.
+  T added(T entry) {
+    add(entry);
+    return entry;
   }
 }

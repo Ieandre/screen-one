@@ -17,12 +17,13 @@ Screen One : appli IPTV gratuite et open source (MPL-2.0). C'est un lecteur vide
 - Le design (point 6) et l'architecture (point 9) sont validés.
 - L'étape 0 du plan est terminée (2026-12-09) : lecteur choisi (ExoPlayer sur Android, media_kit sur Windows), budgets fixés (`DECISIONS.md`, points 8 et 9).
 - La suite se fait sans la box. Sa fiche détaillée (écran, son, décodeurs, télécommande, mémoire) est dans `donnees-locales/box/`, sur le poste.
-- L'étape 1 (socle) est en cours. En place : l'espace de travail, les modules, l'appli minimale (Android TV et Windows) et la compilation automatique (`.github/workflows/ci.yml`).
+- Les étapes 1 (socle) et 2 (le direct) sont dans `main` : espace de travail, modules, compilation automatique (`.github/workflows/ci.yml`), premier lancement, import, rangement, guide TV et lecture du direct. Les choix de l'étape 2 sont validés (`DECISIONS.md`, point 8).
+- L'étape 3 (films et séries) est en cours, sur la branche `feat/step3-app` : rapprochement TMDB, fiches, lecteur complet, accueil (l'appli s'ouvre dessus), pages Films et Séries, Ma liste. Ses choix attendent la validation du porteur du projet (⏳ au point 8).
 - Le dossier est un dépôt git relié au dépôt GitHub `screen-one`, **public** depuis le 2026-12-11 (créé privé le 2026-12-09). Tout ce qui est envoyé est visible de tous : le contrôle des fuites passe avant chaque commit.
 - Nom technique de l'appli : `org.screenone.app` (définitif).
 - Les applis d'essai de `essais/` sont jetables : les règles de code ci-dessous ne s'y appliquent pas.
 
-## Règles strictes (le dépôt sera public)
+## Règles strictes (le dépôt est public)
 
 - **Secrets** : `.env` contient `TMDB_API_KEY`, `IPTV_URL`, `IPTV_USER` et `IPTV_PASS`.
   - Il n'est jamais versionné ni affiché.

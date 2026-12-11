@@ -46,11 +46,17 @@ abstract final class ScreenOneRadius {
   /// Keys of the on-screen keyboard.
   static const key = 14.0;
 
+  /// A card of the showcase rows: a title in 16:9.
+  static const card = 14.0;
+
   /// Thumbnails.
   static const thumbnail = 12.0;
 
   /// Posters.
   static const poster = 10.0;
+
+  /// The small posters fanned out on the card « Tout voir ».
+  static const fanPoster = 8.0;
 
   /// The card under a channel's logo.
   static const logoCard = 18.0;
@@ -108,6 +114,9 @@ abstract final class ScreenOneMotion {
 
   /// How long a notification stays.
   static const notification = Duration(milliseconds: 2400);
+
+  /// A step of a countdown: « Lire maintenant » fills once a second.
+  static const countdownStep = Duration(seconds: 1);
 
   /// A turn of the loading ring.
   static const spin = Duration(milliseconds: 900);
@@ -174,6 +183,34 @@ abstract final class ScreenOneMotion {
   /// slide.
   static const pillRow = Duration(milliseconds: 450);
 
+  /// The backdrop of a title, from one title to the next.
+  static const titleBackdrop = Duration(milliseconds: 950);
+
+  /// The slow zoom of the backdrop of a title, one way.
+  static const titleBackdropZoom = Duration(seconds: 36);
+
+  /// The banner of a title coming in: it waits [heroWait], then fades in
+  /// over [heroFade] and moves into place over [heroMove], with [curve].
+  static const heroWait = Duration(milliseconds: 140);
+
+  /// See [heroWait].
+  static const heroFade = Duration(milliseconds: 560);
+
+  /// See [heroWait].
+  static const heroMove = Duration(milliseconds: 720);
+
+  /// The banner of a title going away.
+  static const heroLeave = Duration(milliseconds: 240);
+
+  /// The showcase rows moving up or down, with [curve].
+  static const showcaseRows = Duration(milliseconds: 640);
+
+  /// A showcase row sliding left or right, with [curve].
+  static const showcaseRow = Duration(milliseconds: 560);
+
+  /// A showcase row fading in or out, with [ease].
+  static const showcaseRowFade = Duration(milliseconds: 420);
+
   /// What lies behind the guide, from one channel to the next.
   static const backdrop = Duration(milliseconds: 700);
 
@@ -212,6 +249,13 @@ abstract final class ScreenOneMotion {
 
   /// An action of a row of a panel of the guide lighting up.
   static const pickActionColor = Duration(milliseconds: 160);
+
+  /// A grid of posters scrolling, and its posters sliding to their new
+  /// places when the order changes, with [curve].
+  static const gridMove = Duration(milliseconds: 620);
+
+  /// The color behind a grid of posters, from one poster to the next.
+  static const ambient = Duration(milliseconds: 900);
 }
 
 /// How much the selection steps forward: ×1.05 to ×1.10 on the board.
@@ -239,6 +283,9 @@ abstract final class ScreenOneScale {
 
   /// A poster, selected.
   static const poster = 1.09;
+
+  /// A selected card of the showcase rows.
+  static const card = 1.09;
 
   /// An episode's thumbnail, selected.
   static const thumbnail = 1.06;
@@ -292,6 +339,16 @@ abstract final class ScreenOneShadows {
   static final List<BoxShadow> posterSelected = [
     css(const Color(0x9E000000), y: 40, blur: 70),
     css(const Color(0x66000000), y: 12, blur: 24),
+  ];
+
+  /// Under the posters at the sides of the card « Tout voir ».
+  static final List<BoxShadow> fanPoster = [
+    css(const Color(0x80000000), y: 14, blur: 30),
+  ];
+
+  /// Under the poster in front, on the card « Tout voir ».
+  static final List<BoxShadow> fanPosterFront = [
+    css(const Color(0x8C000000), y: 18, blur: 36),
   ];
 
   /// Under a selected thumbnail.

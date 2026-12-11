@@ -6,8 +6,8 @@ import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_sorting/ui/countries_page.dart';
 import 'package:screen_one/first_sorting/ui/my_channels_page.dart';
 import 'package:screen_one/first_sorting/ui/sorted_page.dart';
+import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
-import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -49,7 +49,7 @@ void main() {
       ],
     );
     await tester.pumpAndSettle();
-    GoRouter.of(tester.element(find.byType(EmptyPage))).go(countriesPath);
+    GoRouter.of(tester.element(find.byType(HomePage))).go(countriesPath);
     await tester.pumpAndSettle();
   }
 
@@ -201,6 +201,6 @@ void main() {
     );
 
     expect(find.byType(CountriesPage), findsNothing);
-    expect(find.byType(EmptyPage), findsOneWidget);
+    expect(find.byType(HomePage), findsOneWidget);
   });
 }

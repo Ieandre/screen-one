@@ -1,0 +1,260 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:screen_one/home/state/home_rows.dart';
+import 'package:screen_one/home/ui/home_page.dart';
+import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/navigation/go_back.dart';
+import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_design_system/screen_one_design_system.dart';
+
+import '../support/titles.dart';
+
+// Every title below is invented.
+
+void main() {
+  final route2 = route.copyWith(addedAt: DateTime.utc(2026, 12, 5));
+  final voyage2 = voyage.copyWith(addedAt: DateTime.utc(2026, 12, 2));
+  final neighbours2 = neighbours.copyWith(addedAt: DateTime.utc(2026, 12));
+
+  /// The catalog of the tests: two movies, the last added « La Route », and
+  /// a series matched with the metadata source.
+  TitleWorld aWorld() {
+    final world = TitleWorld(works: [voyage2, route2, neighbours2]);
+    world.cache.summaries[(CatalogKind.series, 3003, 'fr')] =
+        neighboursDetails.summary;
+    return world;
+  }
+
+  /// Shows the home of [world], under a router that opens the pages of
+  /// the titles.
+  Future<GoRouter> showHome(WidgetTester tester, TitleWorld world) async {
+    tester.view
+      ..physicalSize = const Size(1920, 1080)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(world.client.close);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) =>
+              const Shortcuts(shortcuts: goBackKeys, child: HomePage()),
+        ),
+        GoRoute(
+          path: titlePath,
+          builder: (context, state) => GoesBack(
+            child: Focus(
+              autofocus: true,
+              child: SizedBox.expand(key: ValueKey(state.uri.toString())),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: world.overrides,
+        child: WidgetsApp.router(
+          routerConfig: router,
+          locale: const Locale('fr'),
+          color: ScreenOneColors.background,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          textStyle: ScreenOneText.body,
+          builder: (context, screens) => Effects(
+            level: EffectsLevel.light,
+            child: DesignCanvas(child: screens ?? const SizedBox.shrink()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return router;
+  }
+
+  Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+    await tester.sendKeyEvent(key);
+    await tester.pumpAndSettle();
+  }
+
+  ShowcaseRows rows(WidgetTester tester) =>
+      tester.widget<ShowcaseRows>(find.byType(ShowcaseRows));
+
+  List<String> rowTitles(WidgetTester tester) => [
+    for (final row in rows(tester).rows) row.title,
+  ];
+
+  /// The names on the cards of the row [row], from the left.
+  List<String> cardsOf(WidgetTester tester, String row) {
+    final shown = find
+        .ancestor(of: find.text(row), matching: find.byType(Column))
+        .first;
+    final cards = find.descendant(
+      of: shown,
+      matching: find.byType(ShowcaseCard),
+    );
+    final lefts = {
+      for (final element in cards.evaluate())
+        (element.widget as ShowcaseCard).title: tester
+            .getTopLeft(find.byWidget(element.widget))
+            .dx,
+    };
+    return lefts.keys.toList()..sort((a, b) => lefts[a]!.compareTo(lefts[b]!));
+  }
+
+  ShowcaseHero hero(WidgetTester tester) =>
+      tester.widget<ShowcaseHero>(find.byType(ShowcaseHero));
+
+  group('the rows', () {
+    testWidgets('come in order, without the empty ones', (tester) async {
+      await showHome(tester, aWorld());
+      expect(rowTitles(tester), [
+        'Nouveautés films',
+        'Nouveautés séries',
+        'Séries à dévorer',
+      ]);
+      expect(cardsOf(tester, 'Nouveautés films'), [
+        'La Route',
+        'Le Grand Voyage',
+      ]);
+      // Only the series rated with enough votes.
+      expect(cardsOf(tester, 'Séries à dévorer'), ['Les Voisins']);
+    });
+
+    testWidgets('start with the trends the catalog holds, a movie then a '
+        'series', (tester) async {
+      final world = aWorld();
+      world.metadata.trends
+        ..[CatalogKind.movie] = [
+          titleSummary(4004, 'Pas dans le catalogue', year: 2026),
+          voyageDetails.summary,
+          routeDetails.summary,
+        ]
+        ..[CatalogKind.series] = [neighboursDetails.summary];
+      await showHome(tester, world);
+      expect(rowTitles(tester).first, 'À la une ce soir');
+      expect(cardsOf(tester, 'À la une ce soir'), [
+        'Le Grand Voyage',
+        'Les Voisins',
+        'La Route',
+      ]);
+    });
+
+    testWidgets('resume what was started, and the banner says where', (
+      tester,
+    ) async {
+      final world = aWorld()
+        ..watch(
+          WatchKey(
+            kind: CatalogKind.series,
+            work: neighbours2.key,
+            season: 1,
+            episode: 2,
+          ),
+          position: const Duration(minutes: 20),
+        )
+        // Finished: nothing to resume.
+        ..watch(
+          WatchKey(kind: CatalogKind.movie, work: voyage2.key),
+          position: const Duration(hours: 2),
+          duration: const Duration(hours: 2),
+          finished: true,
+        );
+      await showHome(tester, world);
+      expect(rowTitles(tester).first, 'Reprendre la lecture');
+      expect(cardsOf(tester, 'Reprendre la lecture'), ['Les Voisins']);
+      expect(hero(tester).progressLabel, 'S1 · É2 · Il reste 25 min');
+      expect(hero(tester).progress, closeTo(20 / 45, 0.001));
+    });
+
+    testWidgets('show My list, the last added first', (tester) async {
+      final world = aWorld();
+      world.myList.works
+        ..add((CatalogKind.movie, voyage2.key))
+        ..add((CatalogKind.series, neighbours2.key));
+      await showHome(tester, world);
+      expect(cardsOf(tester, 'Ma liste'), ['Les Voisins', 'Le Grand Voyage']);
+    });
+  });
+
+  group('with the remote', () {
+    testWidgets('the banner waits for the selection to stop', (tester) async {
+      await showHome(tester, aWorld());
+      expect(hero(tester).title, 'La Route');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(rows(tester).rows.first.column, 1);
+      expect(hero(tester).title, 'La Route');
+
+      await tester.pump(ScreenOneMotion.backdropWait);
+      await tester.pumpAndSettle();
+      expect(hero(tester).title, 'Le Grand Voyage');
+    });
+
+    testWidgets('moves through the rows, and Back goes to the first', (
+      tester,
+    ) async {
+      await showHome(tester, aWorld());
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(rows(tester).selected, 2);
+      // No row under the last one.
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(rows(tester).selected, 2);
+
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(rows(tester).selected, 0);
+    });
+
+    testWidgets('OK opens the page of the title selected', (tester) async {
+      final router = await showHome(tester, aWorld());
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      await press(tester, LogicalKeyboardKey.select);
+      expect(
+        router.state.uri.toString(),
+        titleLocation(CatalogKind.movie, voyage2.key),
+      );
+    });
+
+    testWidgets('My list shows what was added, on coming back', (tester) async {
+      final world = aWorld();
+      world.myList.works.add((CatalogKind.movie, voyage2.key));
+      final router = await showHome(tester, world);
+      await press(tester, LogicalKeyboardKey.select);
+      world.myList.works.add((CatalogKind.series, neighbours2.key));
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(cardsOf(tester, 'Ma liste'), ['Les Voisins', 'Le Grand Voyage']);
+    });
+
+    testWidgets('what was watched shows on coming back', (tester) async {
+      final world = aWorld();
+      final router = await showHome(tester, world);
+      await press(tester, LogicalKeyboardKey.select);
+      world.watch(
+        WatchKey(kind: CatalogKind.movie, work: route2.key),
+        position: const Duration(minutes: 30),
+      );
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(rowTitles(tester).first, 'Reprendre la lecture');
+    });
+  });
+
+  test('takes the items of lists in turn', () {
+    expect(
+      alternate([
+        [1, 3, 5, 6],
+        [2, 4],
+      ]),
+      [1, 2, 3, 4, 5, 6],
+    );
+    expect(alternate(<List<int>>[[], []]), isEmpty);
+  });
+}

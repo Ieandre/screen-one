@@ -5,14 +5,25 @@ import 'package:screen_one_design_system/src/icons/svg_path.dart';
 /// path data of its SVG, filled or stroked.
 @immutable
 final class IconShape {
-  /// An icon stroked with lines [stroke] wide, with round ends.
-  const new stroked(this._data, {required this.stroke, this.roundJoins = false})
-    : filled = false;
+  /// An icon stroked with lines [stroke] wide, with round ends, and
+  /// [marks] over them, in thinner lines: the figures of « 10 » in a circle,
+  /// drawn as lines, as the board's bold text.
+  const new stroked(
+    this._data, {
+    required this.stroke,
+    this.roundJoins = false,
+    this._marks,
+  }) : filled = false;
 
   /// An icon filled with its color.
-  const new filled(this._data) : filled = true, stroke = 0, roundJoins = false;
+  const new filled(this._data)
+    : filled = true,
+      stroke = 0,
+      roundJoins = false,
+      _marks = null;
 
   final String _data;
+  final String? _marks;
 
   /// Filled, or drawn with lines.
   final bool filled;
@@ -26,7 +37,18 @@ final class IconShape {
   /// The outline, read once.
   Path get path => _paths[this] ??= parseSvgPath(_data);
 
+  /// The width of the lines of the [marks], on the 24 × 24 grid.
+  static const markStroke = 1.3;
+
+  /// What is drawn over the lines of a stroked icon, read once; null when
+  /// there is nothing.
+  Path? get marks => switch (_marks) {
+    null => null,
+    final marks => _markPaths[this] ??= parseSvgPath(marks),
+  };
+
   static final _paths = Expando<Path>('icon paths');
+  static final _markPaths = Expando<Path>('icon marks');
 }
 
 /// The icons of the component board, drawn as on the board.
@@ -143,6 +165,21 @@ abstract final class ScreenOneIcons {
     '1.25-6.45-4.81-4.47 6.52-.78z',
   );
 
+  /// Layers: the versions of a title, on its page.
+  static const layers = IconShape.stroked(
+    'M12 3.2 2.8 7.8 12 12.4l9.2-4.6L12 3.2z '
+    'M2.8 12.1 12 16.7l9.2-4.6 M2.8 16.4 12 21l9.2-4.6',
+    stroke: 1.9,
+    roundJoins: true,
+  );
+
+  /// Three dots: more options, on the page of a title and in the player.
+  static const more = IconShape.filled(
+    'M7.3 12a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0z '
+    'M13.8 12a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0z '
+    'M20.3 12a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0z',
+  );
+
   /// Search.
   static const search = IconShape.stroked(
     'M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM20.5 20.5l-4.6-4.6',
@@ -157,6 +194,70 @@ abstract final class ScreenOneIcons {
     '0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 '
     '0 0 2.6-1.5l2.4 1 2-3.4z',
     stroke: 1.8,
+    roundJoins: true,
+  );
+
+  /// Pause, in the player.
+  static const pause = IconShape.filled(
+    'M7.2 4.5h1.6a1.2 1.2 0 0 1 1.2 1.2v12.6a1.2 1.2 0 0 1-1.2 1.2h-1.6 '
+    'a1.2 1.2 0 0 1-1.2-1.2V5.7a1.2 1.2 0 0 1 1.2-1.2z '
+    'M15.2 4.5h1.6a1.2 1.2 0 0 1 1.2 1.2v12.6a1.2 1.2 0 0 1-1.2 1.2h-1.6 '
+    'a1.2 1.2 0 0 1-1.2-1.2V5.7a1.2 1.2 0 0 1 1.2-1.2z',
+  );
+
+  /// Back 10 seconds, in the player: « 10 » in an arrow turning back.
+  static const back10 = IconShape.stroked(
+    'M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.2 3.8v3.6h3.6',
+    stroke: 1.8,
+    roundJoins: true,
+    marks: 'M9 11.6l1.3-.8v4M13.6 10.8a1.55 2 0 1 1 0 4a1.55 2 0 1 1 0-4z',
+  );
+
+  /// Forward 10 seconds, in the player: « 10 » in an arrow turning on.
+  static const forward10 = IconShape.stroked(
+    'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.8 3.8v3.6h-3.6',
+    stroke: 1.8,
+    roundJoins: true,
+    marks: 'M8.6 11.6l1.3-.8v4M13.2 10.8a1.55 2 0 1 1 0 4a1.55 2 0 1 1 0-4z',
+  );
+
+  /// Back 5 seconds, to hear again a line: « 5 » in an arrow turning back.
+  static const back5 = IconShape.stroked(
+    'M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.2 3.8v3.6h3.6',
+    stroke: 1.8,
+    roundJoins: true,
+    marks:
+        'M13.8 10.6h-2.7l-.3 2a2.6 2.6 0 0 1 1.3-.3c1.1 0 1.8.7 1.8 1.4 '
+        's-.7 1.5-1.8 1.5c-.7 0-1.3-.3-1.6-.8',
+  );
+
+  /// The episodes of the series, stacked.
+  static const episodes = IconShape.stroked(
+    'M5 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8 '
+    'a2 2 0 0 1 2-2z M6 5h12M8.5 2.5h7',
+    stroke: 1.8,
+    roundJoins: true,
+  );
+
+  /// The next episode: play, then a bar.
+  static const next = IconShape.filled(
+    'M5 5.6v12.8a.9.9 0 0 0 1.4.75l9.3-6.4a.9.9 0 0 0 0-1.5L6.4 4.85 '
+    'A.9.9 0 0 0 5 5.6z '
+    'M18 4.5h.6a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H18a1 1 0 0 1-1-1v-13 '
+    'a1 1 0 0 1 1-1z',
+  );
+
+  /// An arrow to the left: the subtitles shown earlier.
+  static const arrowBack = IconShape.stroked(
+    'M19 12H5M11 6l-6 6 6 6',
+    stroke: 2.4,
+    roundJoins: true,
+  );
+
+  /// An arrow to the right: the subtitles shown later.
+  static const arrowForward = IconShape.stroked(
+    'M5 12h14M13 6l6 6-6 6',
+    stroke: 2.4,
     roundJoins: true,
   );
 }
@@ -210,8 +311,20 @@ class _IconPainter extends CustomPainter {
     canvas
       ..save()
       ..scale(size.width / _grid, size.height / _grid)
-      ..drawPath(shape.path, paint)
-      ..restore();
+      ..drawPath(shape.path, paint);
+    if (shape.marks case final marks?) {
+      canvas.drawPath(
+        marks,
+        Paint()
+          ..color = color
+          ..isAntiAlias = true
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = IconShape.markStroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+    canvas.restore();
   }
 
   @override

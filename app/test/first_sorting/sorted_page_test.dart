@@ -7,8 +7,8 @@ import 'package:screen_one/first_launch/ui/import_page.dart';
 import 'package:screen_one/first_sorting/ui/countries_page.dart';
 import 'package:screen_one/first_sorting/ui/last_step_page.dart';
 import 'package:screen_one/first_sorting/ui/sorted_page.dart';
+import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
-import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -37,7 +37,7 @@ void main() {
       ],
     );
     await tester.pumpAndSettle();
-    GoRouter.of(tester.element(find.byType(EmptyPage))).go(path);
+    GoRouter.of(tester.element(find.byType(HomePage))).go(path);
     await tester.pumpAndSettle();
   }
 
@@ -98,7 +98,7 @@ void main() {
       overrides: sorted(aSorting()),
     );
     await tester.pumpAndSettle();
-    GoRouter.of(tester.element(find.byType(EmptyPage))).go(sortedPath);
+    GoRouter.of(tester.element(find.byType(HomePage))).go(sortedPath);
     await tester.pump();
     await tester.pump();
 
@@ -202,6 +202,6 @@ void main() {
     await openOn(tester, sortedPath, channels: SortedSource());
 
     expect(find.byType(SortedPage), findsNothing);
-    expect(find.byType(EmptyPage), findsOneWidget);
+    expect(find.byType(HomePage), findsOneWidget);
   });
 }

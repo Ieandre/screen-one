@@ -81,6 +81,21 @@ void main() {
       );
       expect((await catalog.movies(source)).single.name, 'Dune');
       expect((await catalog.series(source)).single.name, 'Dark');
+      // Grouped into works, one for all the versions of a title.
+      const french = MetadataLanguage(language: 'fr', country: 'FR');
+      final works = WorkStore(database);
+      for (final (kind, title) in [
+        (CatalogKind.movie, 'Dune'),
+        (CatalogKind.series, 'Dark'),
+      ]) {
+        final [shown] = await works.titles(
+          source,
+          kind,
+          languages: const {},
+          metadata: french,
+        );
+        expect(shown.work.title, title);
+      }
       // Only the programs of the channels received.
       expect((await GuideStore(database).coverage(source))!.programs, 2);
       // The channels, sorted: clean names and numbers of the TNT.
