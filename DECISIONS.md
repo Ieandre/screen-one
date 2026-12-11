@@ -689,7 +689,8 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
 **Étape 1 — Socle**
 - Dépôt sur **GitHub** (MPL-2.0), compilation automatique (GitHub Actions) : APK `armeabi-v7a` et `arm64-v8a`, version Windows.
   - ✅ (2026-12-09, décision du porteur du projet) Le dépôt est **privé pour commencer** ; il deviendra public sur son feu vert.
-  - Tant qu'il est privé, avec l'offre gratuite de GitHub : la compilation automatique est limitée à environ 2 000 minutes par mois (une minute sous Windows compte double ; elle est illimitée pour un dépôt public), et GitHub n'y protège pas la branche `main`. La règle « une branche et une pull request » est donc tenue par discipline, et la protection s'active au passage en public.
+  - ✅ (2026-12-11, décision du porteur du projet) Le dépôt est **public** depuis le 2026-12-11. Avant l'annonce, tout l'historique (chaque version de chaque fichier, les messages de commit et les textes des pull requests) est passé au contrôle des fuites : aucune fuite. La compilation automatique y est gratuite et sans limite de minutes (le plafond de l'offre privée avait été atteint le 2026-12-10).
+  - Tant qu'il était privé, avec l'offre gratuite de GitHub : la compilation automatique est limitée à environ 2 000 minutes par mois (une minute sous Windows compte double ; elle est illimitée pour un dépôt public), et GitHub n'y protège pas la branche `main`. La règle « une branche et une pull request » est donc tenue par discipline, et la protection s'active au passage en public.
 - ✅ (2026-12-09) Nom technique de l'appli (identifiant Android, définitif une fois sur les stores) : `org.screenone.app`.
 - Modules : sources (Xtream, M3U, XMLTV), base locale, métadonnées, lecteur, rangement ; navigation à la télécommande ; français et anglais ; composants du design.
   - ✅ (2026-12-09, accord du porteur du projet) Le module des métadonnées (TMDB) est reporté à l'étape 3, la première à s'en servir (films et séries) : il est construit avec les écrans qui l'utilisent. L'étape 1 se termine sans lui.
@@ -702,6 +703,38 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
 **Étape 2 — Le direct, premier usage réel** : premier lancement, import, premier rangement, chaînes, lecture, zapping, Mes chaînes, guide TV.
 - Sortie : le porteur du projet l'utilise chez lui à la place de son appli actuelle.
 - Le direct passe avant les films : c'est l'usage de tous les jours, et il éprouve d'un coup la source, le rangement et le lecteur.
+- ✅ (2026-12-11, validés par le porteur du projet) Choix faits pendant l'étape 2 (pull requests #35 à #39) :
+  - **Options d'une chaîne** :
+    - la fiche technique dit « Vidéo » et n'a pas de ligne « Débit », à mesurer sur la box ; la source y est notée « Xtream Codes », jamais l'adresse du serveur ;
+    - la version, l'audio et les sous-titres choisis reviennent par défaut quand on change de chaîne, en attendant les préférences des paramètres ;
+    - l'appli nomme 32 langues ; les autres prennent le nom donné par le flux, ou « Piste 2 ».
+  - **Écrans « Quand ça ne va pas »** :
+    - « Détails » ne montre ni code d'erreur ni adresse du serveur ;
+    - textes ajustés par rapport aux maquettes : « L'appareil » au lieu de « La box », « Le guide TV reste consultable », « Vos chaînes et vos réglages sont gardés » ;
+    - l'abonnement suspendu et les identifiants refusés, sans maquette, prennent la mise en page de l'abonnement expiré ;
+    - si l'appareil ne sait pas dire s'il a internet et que le serveur ne répond pas, l'écran est « Connexion perdue » ;
+    - « Parcourir en attendant » mène au guide ; « Changer d'abonnement » mène aux paramètres ;
+    - un autre appareil qui coupe la chaîne en cours de route donne « a pris la place » ; s'il bloque dès le départ, l'écran dit « Arrêtez la lecture sur l'autre appareil ».
+  - **Pays et listes du fournisseur** :
+    - pas de flou sous le volet, seulement un voile sombre ;
+    - les pays choisis s'affichent dans l'ordre du premier rangement, les autres par nom, sans tenir compte des accents ;
+    - seules apparaissent les listes du fournisseur qui ont des chaînes des pays choisis (ou du pays visité), sans les chaînes adultes ;
+    - la pastille « Listes du fournisseur » est toujours affichée ;
+    - taper une lettre ne mène qu'aux pays pas encore affichés ;
+    - si une visite se termine sur une liste du pays visité, le guide revient à « Mes chaînes » ;
+    - le mini-guide ne montre pas les listes du fournisseur.
+  - **Ouverture et mise à jour** :
+    - l'appli s'ouvre sur « Direct » tant que l'accueil n'existe pas (étape 3), et Retour finit là avant de quitter l'appli ;
+    - la mise à jour du catalogue se fait chaque nuit à 4 h (ou à la première ouverture qui suit) et porte sur tout le catalogue, films et séries compris ;
+    - elle peut tourner pendant qu'une chaîne passe : elle n'ouvre aucun flux, mais elle partage la connexion ;
+    - rien ne s'affiche à l'écran pendant la mise à jour.
+  - **Vérification de l'abonnement** :
+    - en haut à gauche de l'écran, seulement « Votre abonnement », sans l'adresse du serveur, sur un fond uni ;
+    - si le serveur ne répond pas à l'ouverture, l'appli s'ouvre normalement ;
+    - si une chaîne est lancée avant la réponse, c'est l'écran de panne de la chaîne qui prévient ;
+    - la vérification toutes les heures ne se fait que tant que l'abonnement est arrêté ;
+    - l'avertissement de fin (sept jours avant) dit « aujourd'hui » et « demain » les deux derniers jours.
+  - Reportés : la recherche d'un pays (étape 4, avec la recherche) et les boutons à la souris du bandeau sous Windows.
 
 **Étape 3 — Films et séries** : rapprochement TMDB, accueil B, fiches, regroupement des versions, lecteur complet (reprise, pistes automatiques, épisode suivant).
 
