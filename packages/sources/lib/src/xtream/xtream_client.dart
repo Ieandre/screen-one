@@ -312,14 +312,21 @@ final class XtreamClient {
   }
 
   /// The beginning of a response, redacted, to help the provider diagnose.
+  ///
+  /// The whole response is redacted before it is cut: cut first, a secret
+  /// across the cut would lose its end, no longer be recognized, and leave
+  /// its beginning in the excerpt.
   String _excerpt(Uint8List body) {
-    final text = utf8.decode(
-      body.length > 120 ? Uint8List.sublistView(body, 0, 120) : body,
-      allowMalformed: true,
-    );
-    return _redactor.redact(text.replaceAll(RegExp(r'\s+'), ' ').trim());
+    final text = _redactor
+        .redact(utf8.decode(body, allowMalformed: true))
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    return String.fromCharCodes(text.runes.take(_excerptLength));
   }
 }
+
+/// Length of the excerpt of a response in an error message, in characters.
+const int _excerptLength = 120;
 
 /// Size from which a detailed page is read on another isolate: the page of
 /// a long series runs to megabytes, too much to decode between two frames.
