@@ -165,8 +165,13 @@ final class FakePlayer implements MediaPlayer {
   @override
   Future<void> open(MediaRequest request) async {
     opened.add(request);
+    // The speed holds from one stream to the next.
     emit(
-      const PlaybackState(phase: PlaybackPhase.opening, playWhenReady: true),
+      PlaybackState(
+        phase: PlaybackPhase.opening,
+        playWhenReady: true,
+        speed: _state.speed,
+      ),
     );
   }
 

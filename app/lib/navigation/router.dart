@@ -21,6 +21,7 @@ import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/menu_shell.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/player/ui/player_page.dart';
 
 export 'package:screen_one/navigation/paths.dart';
 
@@ -109,6 +110,9 @@ GoRouter createRouter() => GoRouter(
       path: accountPath,
       builder: (context, state) => const AccountPage(),
     ),
+    // Above the menu, on the whole screen: Back goes back to the page that
+    // opened it.
+    GoRoute(path: playerPath, builder: (context, state) => const PlayerPage()),
     StatefulShellRoute(
       builder: (context, state, shell) => MenuShell(shell: shell),
       navigatorContainerBuilder: (context, shell, pages) =>
