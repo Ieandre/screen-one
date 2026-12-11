@@ -37,6 +37,7 @@ export 'src/pairing.dart';
 export 'src/phone_page.dart';
 export 'src/pick_panel.dart';
 export 'src/pictures.dart' show ChannelLogo, EpisodeThumbnail, EvenLogo, Poster;
+export 'src/player.dart';
 export 'src/progress.dart';
 export 'src/selectable.dart' show Selectable, SelectedPreview;
 export 'src/shapes.dart';
