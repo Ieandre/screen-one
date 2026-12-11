@@ -12,6 +12,9 @@ const castSize = 15;
 /// The type of release of a movie in theaters, at TMDB.
 const _theatrical = 3;
 
+/// The order of a member of the cast without one: after any real order.
+const int _unordered = 1 << 30;
+
 /// The job of a director in the crew of a movie, at TMDB.
 const _director = 'Director';
 
@@ -74,7 +77,8 @@ List<TitleSummary> parseTitleList(
 }
 
 /// Reads the details of a movie or a series ([kind]), asked with its
-/// credits, images, age ratings and recommendations, in [language].
+/// credits (of all its seasons for a series), images, age ratings and
+/// recommendations, in [language].
 ///
 /// Throws [MetadataUnreadable] when they have no id or no title.
 TitleDetails parseDetails(
@@ -90,7 +94,7 @@ TitleDetails parseDetails(
   }
   final movie = kind == CatalogKind.movie;
   final images = readObject(json['images']);
-  final credits = readObject(json['credits']);
+  final credits = readObject(json[movie ? 'credits' : 'aggregate_credits']);
   return TitleDetails(
     summary: summary.copyWith(
       poster: choosePoster(
@@ -247,26 +251,36 @@ String? _seriesCertification(Map<String, Object?> json, String country) =>
     readText(_ofCountry(json['content_ratings'], country)?['rating']);
 
 /// The first [castSize] members of the cast, in the order of the credits.
+///
+/// Reads the `credits` of a movie, where each member plays a `character`,
+/// and the `aggregate_credits` of a series, the cast of all its seasons,
+/// where each member has `roles`: the character of the first one is kept.
+/// Members without an order come after the others, those in the most
+/// episodes first.
 List<CastMember> _cast(Object? cast) {
   final people =
       [
         for (final (index, json) in readObjects(cast).indexed)
           if (readText(json['name']) case final name?)
             (
-              // Without an order, after the others.
-              order: readInt(json['order']) ?? 1 << 30,
+              order: readInt(json['order']) ?? _unordered,
+              episodes: readInt(json['total_episode_count']) ?? 0,
               index: index,
               member: CastMember(
                 name: name,
-                character: readText(json['character']),
+                character:
+                    readText(json['character']) ??
+                    readText(
+                      readObjects(json['roles']).firstOrNull?['character'],
+                    ),
                 photo: tmdbImage(json['profile_path'], TmdbImageSize.profile),
               ),
             ),
-      ]..sort(
-        (a, b) => a.order == b.order
-            ? a.index.compareTo(b.index)
-            : a.order.compareTo(b.order),
-      );
+      ]..sort((a, b) {
+        if (a.order != b.order) return a.order.compareTo(b.order);
+        if (a.episodes != b.episodes) return b.episodes.compareTo(a.episodes);
+        return a.index.compareTo(b.index);
+      });
   return [for (final person in people.take(castSize)) person.member];
 }
 

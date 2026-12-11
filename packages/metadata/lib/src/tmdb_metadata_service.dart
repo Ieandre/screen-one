@@ -83,9 +83,10 @@ final class TmdbMetadataService implements MetadataService {
     final type = tmdbType(kind);
     final json = await _get('/$type/$id', {
       'language': _languageTag(language),
+      // A series has the cast of all its seasons, not only of the last one.
       'append_to_response': kind == CatalogKind.movie
           ? 'credits,images,release_dates,recommendations'
-          : 'credits,images,content_ratings,recommendations',
+          : 'aggregate_credits,images,content_ratings,recommendations',
       // The logos and posters in the language asked, in English and without
       // text: the others are never shown.
       'include_image_language': {
