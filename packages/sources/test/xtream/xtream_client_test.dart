@@ -201,6 +201,26 @@ void main() {
       expect(detail, isNot(contains('tv.example.net')));
     });
 
+    test('hides a secret cut in two by the end of the excerpt', () async {
+      // The excerpt keeps 120 characters: each secret below starts before
+      // the cut and ends after it.
+      for (final secret in [_password, 'tv.example.net']) {
+        final half = secret.length ~/ 2;
+        network.answer = (request) =>
+            textAnswer('<p>${'x' * (117 - half)}$secret and more</p>');
+
+        final failure = await client().account().then<Object?>(
+          (_) => null,
+          onError: (Object error) => error,
+        );
+
+        final detail = (failure! as UnexpectedResponse).detail;
+        expect(detail, contains('<p>x'), reason: secret);
+        expect(detail, isNot(contains(secret.substring(0, half))));
+        expect(detail, isNot(contains('and more')), reason: 'cut');
+      }
+    });
+
     test('fails when the answer is not an object', () async {
       network.answer = (request) => jsonAnswer([1, 2]);
 
