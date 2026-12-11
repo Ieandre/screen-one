@@ -18,7 +18,7 @@ Screen One : appli IPTV gratuite et open source (MPL-2.0). C'est un lecteur vide
 - L'étape 0 du plan est terminée (2026-12-09) : lecteur choisi (ExoPlayer sur Android, media_kit sur Windows), budgets fixés (`DECISIONS.md`, points 8 et 9).
 - La suite se fait sans la box. Sa fiche détaillée (écran, son, décodeurs, télécommande, mémoire) est dans `donnees-locales/box/`, sur le poste.
 - L'étape 1 (socle) est en cours. En place : l'espace de travail, les modules, l'appli minimale (Android TV et Windows) et la compilation automatique (`.github/workflows/ci.yml`).
-- Le dossier est un dépôt git relié au dépôt GitHub `screen-one`, **privé** pour l'instant (créé le 2026-12-09). Il ne devient public que sur le feu vert du porteur du projet.
+- Le dossier est un dépôt git relié au dépôt GitHub `screen-one`, **public** depuis le 2026-12-11 (créé privé le 2026-12-09). Tout ce qui est envoyé est visible de tous : le contrôle des fuites passe avant chaque commit.
 - Nom technique de l'appli : `org.screenone.app` (définitif).
 - Les applis d'essai de `essais/` sont jetables : les règles de code ci-dessous ne s'y appliquent pas.
 
@@ -36,7 +36,7 @@ Screen One : appli IPTV gratuite et open source (MPL-2.0). C'est un lecteur vide
 - **Jamais versionnés** (déjà exclus par `.gitignore`) :
   - les images TMDB (`design/**/images/`) ;
   - le catalogue téléchargé et tout ce qui en sort (`donnees-locales/`).
-- **Git** : sur une branche de travail, commit, envoi et ouverture de la pull request se font sans demander (accord du porteur du projet, 2026-12-09), une fois toutes les vérifications passées. Jamais d'envoi direct sur `main`, jamais de fusion : c'est lui qui fusionne. Aucun dépôt public sans son feu vert.
+- **Git** : sur une branche de travail, commit, envoi et ouverture de la pull request se font sans demander (accord du porteur du projet, 2026-12-09), une fois toutes les vérifications passées. Jamais d'envoi direct sur `main`, jamais de fusion : c'est lui qui fusionne.
 
 ## Échanges
 
@@ -172,7 +172,7 @@ La box de référence est une Xiaomi TV Box S 3e génération. Ses limites s'app
 - Si une vérification échoue, la modification n'entre pas.
 
 **Git**
-- Branche `main` : on passe toujours par une branche et une pull request. Tant que le dépôt est privé, GitHub ne l'impose pas (offre gratuite) : c'est une règle de discipline.
+- Branche `main` : on passe toujours par une branche et une pull request.
 - Les commits sont en anglais, au format Conventional Commits (`feat:`, `fix:`…).
 - C'est le porteur du projet qui décide de fusionner.
 
