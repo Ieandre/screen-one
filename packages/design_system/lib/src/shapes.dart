@@ -249,6 +249,13 @@ abstract final class ScreenOneMotion {
 
   /// An action of a row of a panel of the guide lighting up.
   static const pickActionColor = Duration(milliseconds: 160);
+
+  /// A grid of posters scrolling, and its posters sliding to their new
+  /// places when the order changes, with [curve].
+  static const gridMove = Duration(milliseconds: 620);
+
+  /// The color behind a grid of posters, from one poster to the next.
+  static const ambient = Duration(milliseconds: 900);
 }
 
 /// How much the selection steps forward: ×1.05 to ×1.10 on the board.

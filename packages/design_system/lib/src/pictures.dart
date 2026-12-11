@@ -14,7 +14,7 @@ import 'package:screen_one_design_system/src/text.dart';
 /// Selected, it steps forward and lights up, a glint crosses it once, and
 /// its title, rating and year show under it, out of the layout: the row
 /// leaves room for them. In a row that is not the selected one, it is
-/// [dimmed].
+/// [dimmed]; in a grid, [inGrid], it is a little brighter at rest.
 ///
 /// Its picture is decoded at the size it is shown, selected.
 class Poster extends StatelessWidget {
@@ -26,6 +26,8 @@ class Poster extends StatelessWidget {
     this.rating,
     this.detail,
     this.dimmed = false,
+    this.inGrid = false,
+    this.selected,
     this.focusNode,
     this.autofocus = false,
     super.key,
@@ -57,6 +59,12 @@ class Poster extends StatelessWidget {
   /// In a row that is not the selected one.
   final bool dimmed;
 
+  /// In a grid of posters (`Catalogue.dc.html`).
+  final bool inGrid;
+
+  /// Selected or not whatever the focus (see [Selectable.selected]).
+  final bool? selected;
+
   /// What pressing does.
   final VoidCallback? onPressed;
 
@@ -72,6 +80,7 @@ class Poster extends StatelessWidget {
     focusNode: focusNode,
     autofocus: autofocus,
     label: title,
+    selected: selected,
     builder: (context, selected) => SizedBox(
       width: width,
       height: height,
@@ -88,6 +97,8 @@ class Poster extends StatelessWidget {
                   ? PictureLook.selectedPoster
                   : dimmed
                   ? PictureLook.dimmedPoster
+                  : inGrid
+                  ? PictureLook.gridPoster
                   : PictureLook.poster,
               lift: 14,
               scale: ScreenOneScale.poster,
@@ -472,6 +483,13 @@ class PictureLook {
   static const poster = PictureLook(
     brightness: 0.74,
     saturation: 0.9,
+    edge: ScreenOneColors.edge,
+  );
+
+  /// A poster of a grid at rest.
+  static const gridPoster = PictureLook(
+    brightness: 0.8,
+    saturation: 1,
     edge: ScreenOneColors.edge,
   );
 

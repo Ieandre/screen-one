@@ -187,6 +187,7 @@ class ChoiceTab extends StatelessWidget {
     required this.current,
     required this.onPressed,
     this.focusNode,
+    this.selected,
     super.key,
   });
 
@@ -195,6 +196,9 @@ class ChoiceTab extends StatelessWidget {
 
   /// The choice in use.
   final bool current;
+
+  /// Selected or not whatever the focus (see [Selectable.selected]).
+  final bool? selected;
 
   /// What pressing it does.
   final VoidCallback? onPressed;
@@ -211,6 +215,7 @@ class ChoiceTab extends StatelessWidget {
   Widget build(BuildContext context) => Selectable(
     onPressed: onPressed,
     focusNode: focusNode,
+    selected: selected,
     builder: (context, selected) => SelectionColors(
       selected: selected,
       builder: (context, t) => Stack(

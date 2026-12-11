@@ -172,4 +172,20 @@ abstract final class ScreenOneColors {
 
   /// The card « Tout voir » at the end of a row, at rest.
   static const seeAllRest = Color(0x12FFFFFF);
+
+  /// Behind a grid of posters, before a poster gives its color.
+  static const ambientRest = Color(0xFF141419);
+
+  /// The veil over the color behind a grid of posters, from its clear
+  /// corner (top left) to its dark edge: the dark of the background.
+  static const ambientVeilClear = Color(0x00050507);
+
+  /// See [ambientVeilClear].
+  static const ambientVeilMiddle = Color(0xCC050507);
+
+  /// See [ambientVeilClear].
+  static const Color ambientVeilDark = background;
+
+  /// The round mark of a grid with nothing in it.
+  static const emptyMark = Color(0x14FFFFFF);
 }

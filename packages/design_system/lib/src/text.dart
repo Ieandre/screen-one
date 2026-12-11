@@ -528,6 +528,29 @@ abstract final class ScreenOneShowcaseText {
     color: ScreenOneColors.text,
     leadingDistribution: TextLeadingDistribution.even,
   );
+
+  /// What a grid with nothing in it says: « Ma liste est vide ».
+  static const emptyTitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 48,
+    height: 56 / 48,
+    letterSpacing: 48 * -0.02,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Under [emptyTitle]: how to fill the grid.
+  static const emptyText = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 24,
+    height: 34 / 24,
+    color: ScreenOneColors.textSecondary,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 }
 
 /// The families of the three fonts, as `pubspec.yaml` declares them.
