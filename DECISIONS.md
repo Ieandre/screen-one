@@ -737,6 +737,38 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
   - Reportés : la recherche d'un pays (étape 4, avec la recherche) et les boutons à la souris du bandeau sous Windows.
 
 **Étape 3 — Films et séries** : rapprochement TMDB, accueil B, fiches, regroupement des versions, lecteur complet (reprise, pistes automatiques, épisode suivant).
+- ⏳ (2026-12-11, à valider par le porteur du projet) Choix faits pendant l'étape 3 (pull requests #41 à #46) :
+  - **Regroupement des versions et rapprochement avec TMDB** :
+    - une œuvre par titre propre et par année, deux années de suite au plus ; dans le doute, deux fiches pour un titre plutôt qu'une fiche pour deux titres ; les entrées adultes sont écartées ;
+    - le rapprochement demande une confiance de 0,8 au moins ; si deux candidats sont trop proches, il n'y a pas de rapprochement : une fiche sobre plutôt qu'une fiche fausse ;
+    - l'identifiant TMDB donné par le fournisseur fait foi (pour une série, une fois que TMDB confirme que c'est la même œuvre) ; une fiche corrigée à la main l'emporte toujours ;
+    - le rapprochement tourne en arrière-plan, quelques œuvres par seconde, les dernières ajoutées d'abord ; une œuvre non trouvée garde les informations du fournisseur et n'est pas recherchée de nouveau ;
+    - les fiches TMDB sont gardées 7 jours sur l'appareil, les tendances 12 heures ;
+    - la clé TMDB n'est pas dans le dépôt : les versions officielles la reçoivent à la compilation ; sans elle, les fiches montrent ce que donne le fournisseur.
+  - **Fiches** :
+    - la note s'affiche à partir de 50 votes ;
+    - « Lecture » ou « Reprendre » avec le temps restant ; une série reprend l'épisode en cours, ou celui qui suit le dernier fini ;
+    - options : marquer comme vu, revoir l'épisode depuis le début, marquer une saison comme vue, corriger la fiche, fiche technique sans adresse.
+  - **Lecteur** :
+    - la position est gardée toutes les 15 s, à la pause, au changement d'épisode et en sortant ;
+    - les pistes sont choisies dans la langue de l'appli ; le décalage des sous-titres est gardé par film ou par série ;
+    - une vidéo qui ne démarre pas mène aux écrans « Quand ça ne va pas », comme une chaîne.
+  - **Accueil** :
+    - l'appli s'ouvre désormais sur l'accueil, et Retour finit là avant de quitter l'appli ;
+    - rangées, dans l'ordre : À la une ce soir, Reprendre la lecture, Nouveautés films, Nouveautés séries, Ma liste, Séries à dévorer ; une rangée vide n'apparaît pas ; 20 titres par rangée, 40 pour Ma liste ;
+    - « À la une ce soir » : les tendances TMDB de la semaine que le catalogue contient, un film puis une série ;
+    - « Séries à dévorer » : les séries les mieux notées, avec 50 votes au moins ;
+    - « Reprendre la lecture » : les films et les épisodes commencés et pas finis, le dernier regardé d'abord ; une série dont le dernier épisode vu est fini n'y figure pas ;
+    - OK sur une carte ouvre la fiche (la maquette lançait la lecture) ;
+    - le logo, la durée et les genres du bandeau viennent de la fiche TMDB, demandée pour le titre sélectionné ; une carte ne montre le logo que si la fiche est déjà gardée ;
+    - « Reprendre la lecture » et « Ma liste » sont relues en revenant sur l'accueil.
+  - **Films et Séries** :
+    - rangées : Tendances de la semaine, Nouveautés, puis les genres du point 6, les plus populaires d'abord : 20 titres, puis « Tout voir » ;
+    - un film n'a de genre qu'une fois rapproché de TMDB (le fournisseur ne donne les genres que des séries) : avant, il n'apparaît pas dans les rangées de genre ;
+    - le tri de la grille d'un genre est gardé tant que l'appli tourne, pas d'une ouverture à l'autre ;
+    - la grille est lue par pages de 48 titres, quatre lignes en avance ;
+    - la couleur derrière la grille est la teinte moyenne de l'affiche sélectionnée, assombrie.
+  - **Ma liste** : le dernier ajouté d'abord ; onglets Tout, Films, Séries ; vide, elle dit « Ma liste est vide », sans onglets ; sous chaque affiche, l'année puis « Film » ou « Série ».
 
 **Étape 4 — Profils et recherche** : profils, profil enfant et code parental, « Qui regarde ? », recherche unique.
 
