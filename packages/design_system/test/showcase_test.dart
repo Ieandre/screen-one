@@ -1,0 +1,263 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:screen_one_design_system/screen_one_design_system.dart';
+import 'package:screen_one_design_system/src/pictures.dart';
+
+import 'helpers.dart';
+
+void main() {
+  const backdrop = TestPicture(width: 1280, height: 720);
+  const other = TestPicture(width: 1280, height: 720, fails: true);
+
+  /// Shown on a screen of the size of the TV, as the app does.
+  Future<void> onScreen(
+    WidgetTester tester,
+    Widget child, {
+    EffectsLevel level = EffectsLevel.full,
+  }) async {
+    tester.view
+      ..physicalSize = const Size(1920, 1080)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: ScreenOneColors.background,
+        builder: (context, _) => Effects(level: level, child: child),
+      ),
+    );
+  }
+
+  Transform zoom(WidgetTester tester) => tester.widget<Transform>(
+    find.ancestor(of: find.byType(RawImage), matching: find.byType(Transform)),
+  );
+
+  group('the backdrop of a title', () {
+    testWidgets('is plain without a picture', (tester) async {
+      await onScreen(tester, const TitleBackdrop(image: null));
+      await tester.pump(ScreenOneMotion.titleBackdrop);
+      expect(find.byType(RawImage), findsNothing);
+    });
+
+    testWidgets('shows its picture under the veils, in one image', (
+      tester,
+    ) async {
+      await onScreen(tester, const TitleBackdrop(image: backdrop));
+      await tester.pump();
+      await tester.pump(ScreenOneMotion.titleBackdrop);
+      final image = tester.widget<RawImage>(find.byType(RawImage)).image!;
+      // Decoded at most at its own size: not stretched to the screen.
+      expect((image.width, image.height), (1280, 720));
+      // Its veils are in it: the bottom left is dark.
+      final pixels = (await tester.runAsync(image.toByteData))!;
+      const bottomLeft = 719 * 1280 * 4;
+      expect(pixels.getUint8(bottomLeft), lessThan(20));
+    });
+
+    testWidgets('zooms slowly, but not with light effects', (tester) async {
+      await onScreen(tester, const TitleBackdrop(image: backdrop));
+      await tester.pump();
+      await tester.pump(ScreenOneMotion.titleBackdropZoom ~/ 2);
+      expect(zoom(tester).transform.getMaxScaleOnAxis(), greaterThan(1.01));
+
+      await onScreen(
+        tester,
+        const TitleBackdrop(image: backdrop),
+        level: EffectsLevel.light,
+      );
+      await tester.pump(ScreenOneMotion.titleBackdropZoom ~/ 2);
+      expect(zoom(tester).transform.getMaxScaleOnAxis(), 1);
+    });
+
+    testWidgets('fades to the next title, then lets the old one go', (
+      tester,
+    ) async {
+      await onScreen(tester, const TitleBackdrop(image: backdrop));
+      await tester.pump();
+      await tester.pump(ScreenOneMotion.titleBackdrop);
+      expect(find.byType(RawImage), findsOneWidget);
+
+      // The next picture cannot be loaded: the background goes plain.
+      await onScreen(tester, const TitleBackdrop(image: other));
+      await tester.pump();
+      expect(tester.takeException(), isStateError);
+      await tester.pump(ScreenOneMotion.titleBackdrop ~/ 2);
+      expect(find.byType(RawImage), findsOneWidget);
+      await tester.pump(ScreenOneMotion.titleBackdrop);
+      expect(find.byType(RawImage), findsNothing);
+    });
+  });
+
+  group('the banner of a title', () {
+    testWidgets('shows its name without a logo, and every detail', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        const ShowcaseHero(
+          title: 'L’Odyssée',
+          rating: '8,0',
+          info: '2026 · Aventure · 2 h 52',
+          badges: ['4K', 'VF'],
+          overview: 'Un périple pour regagner Ithaque.',
+          progress: 0.41,
+          progressLabel: 'Il reste 41 min',
+        ),
+      );
+      for (final text in [
+        'L’Odyssée',
+        '8,0',
+        '2026 · Aventure · 2 h 52',
+        '4K',
+        'VF',
+        'Un périple pour regagner Ithaque.',
+        'Il reste 41 min',
+      ]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+    });
+
+    testWidgets('leaves out what it does not have', (tester) async {
+      await show(tester, const ShowcaseHero(title: 'Sans note'));
+      expect(find.byType(RatingLine), findsNothing);
+      expect(find.byType(VersionBadges), findsNothing);
+      expect(find.byType(FractionallySizedBox), findsNothing);
+    });
+
+    testWidgets('switches from one title to the next', (tester) async {
+      Widget banner(String title) => ShowcaseHeroSwitch(
+        id: title,
+        child: ShowcaseHero(title: title),
+      );
+      await show(tester, banner('Premier'));
+      await show(tester, banner('Second'));
+      await tester.pump(ScreenOneMotion.heroLeave ~/ 2);
+      expect(find.text('Premier'), findsOneWidget);
+      expect(find.text('Second'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text('Premier'), findsNothing);
+      expect(find.text('Second'), findsOneWidget);
+    });
+  });
+
+  group('the rows', () {
+    ShowcaseRow row(String title, {int count = 20, int column = 0}) =>
+        ShowcaseRow(
+          title: title,
+          count: count,
+          column: column,
+          card: (context, index, state) => ShowcaseCard(
+            key: ValueKey('$title $index'),
+            title: '$title $index',
+            image: null,
+            state: state,
+          ),
+        );
+
+    ShowcaseCardState stateOf(WidgetTester tester, String card) =>
+        tester.widget<ShowcaseCard>(find.byKey(ValueKey(card))).state;
+
+    testWidgets('build the rows near the one selected, the cards in view', (
+      tester,
+    ) async {
+      await onScreen(
+        tester,
+        ShowcaseRows(
+          selected: 1,
+          rows: [
+            for (final title in ['A', 'B', 'C', 'D', 'E']) row(title),
+          ],
+        ),
+      );
+      expect(find.text('A'), findsOneWidget);
+      expect(find.text('D'), findsOneWidget);
+      expect(find.text('E'), findsNothing);
+      // Five cards in view at most, and those that slide in and out.
+      expect(find.byKey(const ValueKey('B 4')), findsOneWidget);
+      expect(find.byKey(const ValueKey('B 5')), findsNothing);
+      expect(stateOf(tester, 'B 0'), ShowcaseCardState.selected);
+      expect(stateOf(tester, 'B 1'), ShowcaseCardState.inRow);
+      expect(stateOf(tester, 'C 0'), ShowcaseCardState.next);
+    });
+
+    testWidgets('keep the card selected in view', (tester) async {
+      await onScreen(
+        tester,
+        ShowcaseRows(selected: 0, rows: [row('A', column: 8)]),
+      );
+      await tester.pumpAndSettle();
+      // The card before it shows, at the left edge.
+      final left = tester.getTopLeft(find.byKey(const ValueKey('A 8'))).dx;
+      expect(left, ScreenOneSpace.screenMargin + ShowcaseMetrics.cardStep);
+      expect(find.byKey(const ValueKey('A 5')), findsOneWidget);
+      expect(find.byKey(const ValueKey('A 4')), findsNothing);
+    });
+
+    testWidgets('dim the row selected while the menu is in use', (
+      tester,
+    ) async {
+      await onScreen(
+        tester,
+        ShowcaseRows(selected: 0, underMenu: true, rows: [row('A')]),
+      );
+      expect(stateOf(tester, 'A 0'), ShowcaseCardState.underMenu);
+    });
+  });
+
+  group('a card', () {
+    PictureCard picture(WidgetTester tester) =>
+        tester.widget<PictureCard>(find.byType(PictureCard));
+
+    testWidgets('steps forward when selected, shaded at the bottom', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        const ShowcaseCard(
+          title: 'Dune',
+          image: backdrop,
+          state: ShowcaseCardState.selected,
+          progress: 0.4,
+        ),
+      );
+      expect(picture(tester).selected, isTrue);
+      expect(picture(tester).shaded, isTrue);
+      expect(picture(tester).progress, 0.4);
+      expect(find.text('Dune'), findsOneWidget);
+    });
+
+    testWidgets('is darker in the next row', (tester) async {
+      await show(
+        tester,
+        const ShowcaseCard(
+          title: 'Dune',
+          image: backdrop,
+          state: ShowcaseCardState.next,
+        ),
+      );
+      expect(picture(tester).selected, isFalse);
+      expect(
+        picture(tester).look.brightness,
+        lessThan(PictureLook.dimmedPoster.brightness),
+      );
+      expect(
+        textColor(tester, 'Dune')!.a,
+        closeTo(ShowcaseMetrics.nextRowShown, 0.01),
+      );
+    });
+
+    testWidgets('shows the logo of its title when it has one', (tester) async {
+      await show(
+        tester,
+        const ShowcaseCard(
+          title: 'Dune',
+          image: backdrop,
+          logo: TestPicture(width: 314, height: 114),
+          state: ShowcaseCardState.inRow,
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Dune'), findsNothing);
+      expect(find.byType(RawImage), findsOneWidget);
+    });
+  });
+}

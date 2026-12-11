@@ -561,6 +561,8 @@ class PictureCard extends StatefulWidget {
     required this.selectedShadows,
     this.origin = Alignment.center,
     this.progress,
+    this.shaded = false,
+    this.foreground,
     super.key,
   });
 
@@ -596,6 +598,12 @@ class PictureCard extends StatefulWidget {
 
   /// A progress bar along its bottom, from 0 to 1, if any.
   final double? progress;
+
+  /// Darkened at the bottom, for what lies there to be read.
+  final bool shaded;
+
+  /// Over the picture, moving with it: the logo of a title.
+  final Widget? foreground;
 
   @override
   State<PictureCard> createState() => _PictureCardState();
@@ -671,16 +679,26 @@ class _PictureCardState extends State<PictureCard>
                 look: look,
                 radius: widget.radius,
                 progress: widget.progress,
+                shaded: widget.shaded,
                 glint: full ? _glintPosition : null,
               ),
             ),
           ),
     );
+    final foreground = widget.foreground;
+    final shown = foreground == null
+        ? card
+        : Stack(
+            children: [
+              card,
+              Positioned.fill(child: foreground),
+            ],
+          );
     return TweenAnimationBuilder<double>(
       tween: Tween(end: widget.selected ? 1 : 0),
       duration: ScreenOneMotion.lift,
       curve: ScreenOneMotion.curve,
-      child: card,
+      child: shown,
       builder: (context, t, card) {
         final scale = 1 + (widget.scale - 1) * t;
         return Transform(
@@ -712,6 +730,7 @@ class _CardPainter extends CustomPainter {
     required this.look,
     required this.radius,
     required this.progress,
+    required this.shaded,
     required this.glint,
   }) : super(repaint: glint);
 
@@ -719,7 +738,12 @@ class _CardPainter extends CustomPainter {
   final PictureLook look;
   final double radius;
   final double? progress;
+  final bool shaded;
   final Animation<double>? glint;
+
+  /// The shade at the bottom, as CSS draws it: from the bottom, dark, to
+  /// clear at 55 % of the height.
+  static const _shadeTop = 0.55;
 
   /// The progress bar: its inset from the sides and the bottom, its height.
   static const _barSide = 14.0;
@@ -751,6 +775,17 @@ class _CardPainter extends CustomPainter {
         scale: picture.scale,
         fit: BoxFit.cover,
         colorFilter: ColorFilter.matrix(look.matrix),
+      );
+    }
+    if (shaded) {
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            rect.bottomLeft,
+            Offset(0, size.height * (1 - _shadeTop)),
+            [ScreenOneColors.cardShade, ScreenOneColors.cardShade.withAlpha(0)],
+          ),
       );
     }
     final progress = this.progress;
@@ -827,6 +862,7 @@ class _CardPainter extends CustomPainter {
       look != oldDelegate.look ||
       radius != oldDelegate.radius ||
       progress != oldDelegate.progress ||
+      shaded != oldDelegate.shaded ||
       glint != oldDelegate.glint;
 }
 

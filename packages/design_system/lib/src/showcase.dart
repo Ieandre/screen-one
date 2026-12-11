@@ -1,0 +1,869 @@
+import 'dart:math';
+import 'dart:ui' as ui;
+
+import 'package:flutter/widgets.dart';
+import 'package:screen_one_design_system/src/badges.dart';
+import 'package:screen_one_design_system/src/colors.dart';
+import 'package:screen_one_design_system/src/effects.dart';
+import 'package:screen_one_design_system/src/pictures.dart';
+import 'package:screen_one_design_system/src/shapes.dart';
+import 'package:screen_one_design_system/src/text.dart';
+
+/// The screens that show a title at a time on its backdrop, above rows of
+/// cards: the home, Films and Séries (`DirectionB.dc.html`,
+/// `Catalogue.dc.html`).
+///
+/// Its parts, from back to front: [TitleBackdrop], the [ShowcaseHero] of
+/// the title selected, the [ShowcaseRows].
+abstract final class ShowcaseMetrics {
+  /// From the top of the screen to the banner.
+  static const heroTop = 170.0;
+
+  /// The width of the banner.
+  static const heroWidth = 900.0;
+
+  /// The room of the logo of a title, in the banner.
+  static const heroLogo = Size(720, 220);
+
+  /// The area of the logo of a title in the banner, so that a wide logo
+  /// and a square one weigh the same.
+  static const heroLogoArea = 140000.0;
+
+  /// Between the parts of the banner.
+  static const heroGap = 22.0;
+
+  /// The widest the summary of the banner goes.
+  static const overviewWidth = 820.0;
+
+  /// The width of the progress bar of the banner.
+  static const progressWidth = 240.0;
+
+  /// The height of the progress bar of the banner.
+  static const progressHeight = 5.0;
+
+  /// Between the progress bar of the banner and its text.
+  static const progressGap = 18.0;
+
+  /// Between the rating and the rest of the line of the banner.
+  static const infoGap = 14.0;
+
+  /// After the rating, in the line of the banner.
+  static const ratingAfter = 8.0;
+
+  /// From the top of the screen to the title of the row selected.
+  static const rowsTop = 660.0;
+
+  /// From one row to the next.
+  static const rowStep = 380.0;
+
+  /// A card of the rows.
+  static const card = Size(448, 252);
+
+  /// Between two cards.
+  static const cardGap = 28.0;
+
+  /// From one card to the next.
+  static const cardStep = 476.0;
+
+  /// How far up a selected card steps.
+  static const cardLift = 14.0;
+
+  /// The room of the logo of a title on its card.
+  static const cardLogo = Size(300, 82);
+
+  /// The area of the logo of a title on its card.
+  static const cardLogoArea = 13000.0;
+
+  /// From the left of a card to its logo.
+  static const cardLogoLeft = 22.0;
+
+  /// From the bottom of a card to its logo; [cardLogoAboveBar] when it has
+  /// a progress bar.
+  static const cardLogoBottom = 24.0;
+
+  /// See [cardLogoBottom].
+  static const cardLogoAboveBar = 40.0;
+
+  /// How much the next row shows, and the row selected while the menu is
+  /// in use.
+  static const nextRowShown = 0.42;
+
+  /// See [nextRowShown].
+  static const rowUnderMenuShown = 0.55;
+
+  /// How far, above its place, a banner going away ends.
+  static const heroRise = 12.0;
+}
+
+/// The backdrop of a title, on the whole screen: its picture under veils
+/// that keep the text readable, slowly zooming in and out, and fading from
+/// one title to the next.
+///
+/// The picture and its veils are drawn once into one image, at the size
+/// the picture was decoded (CLAUDE.md, « Fond préparé »): the zoom then
+/// moves that image alone. With light effects, it does not zoom.
+///
+/// Until the first picture is ready, and without one, the background is
+/// plain.
+class TitleBackdrop extends StatefulWidget {
+  /// The backdrop showing [image].
+  const new({required this.image, super.key});
+
+  /// The backdrop of the title; null for none.
+  final ImageProvider? image;
+
+  @override
+  State<TitleBackdrop> createState() => _TitleBackdropState();
+}
+
+class _TitleBackdropState extends State<TitleBackdrop>
+    with TickerProviderStateMixin {
+  late final _zoom = AnimationController(
+    vsync: this,
+    duration: ScreenOneMotion.titleBackdropZoom,
+  );
+
+  late final Animation<double> _zoomCurve = CurvedAnimation(
+    parent: _zoom,
+    curve: ScreenOneMotion.easeInOut,
+  );
+
+  /// The prepared images, the last one in front, fading in.
+  final _layers = <_BackdropLayer>[];
+
+  ImageStream? _stream;
+  ImageStreamListener? _listener;
+
+  /// The image asked for, and the size it was asked at.
+  ImageProvider? _asked;
+  Size? _askedAt;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _zoomFollowsEffects();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(TitleBackdrop oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.image != oldWidget.image) _load();
+  }
+
+  @override
+  void dispose() {
+    _stopListening();
+    for (final layer in _layers) {
+      layer.dispose();
+    }
+    _zoom.dispose();
+    super.dispose();
+  }
+
+  void _zoomFollowsEffects() {
+    if (Effects.of(context) == EffectsLevel.full) {
+      if (!_zoom.isAnimating) _zoom.repeat(reverse: true);
+    } else {
+      _zoom
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  void _load() {
+    final image = widget.image;
+    final screen =
+        MediaQuery.sizeOf(context) * MediaQuery.devicePixelRatioOf(context);
+    if (image == _asked && screen == _askedAt) return;
+    _asked = image;
+    _askedAt = screen;
+    _stopListening();
+    if (image == null) {
+      _show(null);
+      return;
+    }
+    // Never decoded larger than the screen, nor larger than it is.
+    final resized = ResizeImage(
+      image,
+      width: screen.width.ceil(),
+      height: screen.height.ceil(),
+      policy: ResizeImagePolicy.fit,
+    );
+    final stream = resized.resolve(createLocalImageConfiguration(context));
+    final listener = ImageStreamListener(
+      (info, _) {
+        if (_asked != image) return;
+        final picture = info.image.clone();
+        info.dispose();
+        _show(_prepare(picture));
+        picture.dispose();
+      },
+      onError: (error, stack) {
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stack,
+            library: 'screen_one_design_system',
+            context: ErrorDescription('while loading the backdrop of a title'),
+          ),
+        );
+        if (_asked == image) _show(null);
+      },
+    );
+    _stream = stream..addListener(listener);
+    _listener = listener;
+  }
+
+  void _stopListening() {
+    final listener = _listener;
+    if (listener != null) _stream?.removeListener(listener);
+    _stream = null;
+    _listener = null;
+  }
+
+  /// [picture] under the veils, in one image of its size.
+  ui.Image _prepare(ui.Image picture) {
+    final size = Size(picture.width.toDouble(), picture.height.toDouble());
+    final rect = Offset.zero & size;
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..drawImage(picture, Offset.zero, Paint());
+    for (final veil in _veils) {
+      canvas.drawRect(rect, Paint()..shader = veil.createShader(rect));
+    }
+    final drawing = recorder.endRecording();
+    final image = drawing.toImageSync(picture.width, picture.height);
+    drawing.dispose();
+    return image;
+  }
+
+  /// Puts [image] in front, fading in; the layers it covers go once it is
+  /// in.
+  void _show(ui.Image? image) {
+    if (!mounted) {
+      image?.dispose();
+      return;
+    }
+    final fade = AnimationController(
+      vsync: this,
+      duration: ScreenOneMotion.titleBackdrop,
+    );
+    final layer = _BackdropLayer(image, fade);
+    setState(() => _layers.add(layer));
+    fade.forward().whenCompleteOrCancel(() {
+      if (!mounted || !_layers.contains(layer)) return;
+      final covered = _layers.sublist(0, _layers.indexOf(layer));
+      if (covered.isEmpty) return;
+      setState(() => _layers.removeRange(0, covered.length));
+      for (final old in covered) {
+        old.dispose();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: ScreenOneColors.background,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        for (final layer in _layers)
+          if (layer.image case final image?)
+            FadeTransition(
+              key: ObjectKey(layer),
+              opacity: layer.fade,
+              child: _Zoomed(
+                zoom: _zoomCurve,
+                child: RawImage(image: image, fit: BoxFit.cover),
+              ),
+            )
+          else
+            FadeTransition(
+              key: ObjectKey(layer),
+              opacity: layer.fade,
+              child: const ColoredBox(color: ScreenOneColors.background),
+            ),
+      ],
+    ),
+  );
+
+  /// The veils of the mockups: from the left, from the bottom, from the top.
+  static final List<Gradient> _veils = [
+    _veil(
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+      stops: [0, 0.26, 0.52, 0.66],
+      opacities: [0.9, 0.66, 0.18, 0],
+    ),
+    _veil(
+      begin: Alignment.bottomCenter,
+      end: Alignment.topCenter,
+      stops: [0, 0.26, 0.48, 0.6],
+      opacities: [0.97, 0.82, 0.25, 0],
+    ),
+    _veil(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      stops: [0, 0.18],
+      opacities: [0.6, 0],
+    ),
+  ];
+
+  static Gradient _veil({
+    required Alignment begin,
+    required Alignment end,
+    required List<double> stops,
+    required List<double> opacities,
+  }) => LinearGradient(
+    begin: begin,
+    end: end,
+    stops: stops,
+    colors: [
+      for (final opacity in opacities)
+        ScreenOneColors.veil.withValues(alpha: opacity),
+    ],
+  );
+}
+
+final class _BackdropLayer {
+  new(this.image, this.fade);
+
+  final ui.Image? image;
+  final AnimationController fade;
+
+  void dispose() {
+    fade.dispose();
+    image?.dispose();
+  }
+}
+
+/// [child], slowly zoomed as the mockups do: from its size to 106 %, a
+/// little up and to the left.
+class _Zoomed extends AnimatedWidget {
+  const new({required Animation<double> zoom, required this.child})
+    : super(listenable: zoom);
+
+  final Widget child;
+
+  static const _scale = 0.06;
+  static const _shift = Offset(-0.01, -0.006);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = (listenable as Animation<double>).value;
+    final size = MediaQuery.sizeOf(context);
+    final scale = 1 + _scale * t;
+    return Transform(
+      alignment: Alignment.center,
+      transform: Matrix4.translationValues(
+        _shift.dx * size.width * t,
+        _shift.dy * size.height * t,
+        0,
+      )..multiply(Matrix4.diagonal3Values(scale, scale, 1)),
+      child: child,
+    );
+  }
+}
+
+/// The banner of the title selected: its logo, its rating and its line of
+/// details, its summary, and how far it was watched.
+class ShowcaseHero extends StatelessWidget {
+  /// The banner of [title].
+  const new({
+    required this.title,
+    this.logo,
+    this.rating,
+    this.info = '',
+    this.badges = const [],
+    this.overview = '',
+    this.progress,
+    this.progressLabel = '',
+    super.key,
+  });
+
+  /// The name of the title, in place of its logo when it has none.
+  final String title;
+
+  /// Its logo, if any.
+  final ImageProvider? logo;
+
+  /// Its rating, if shown: « 8,0 ».
+  final String? rating;
+
+  /// After the rating: « 2026 · Drame, Aventure · 2 h 30 ».
+  final String info;
+
+  /// The badges of its version: « 4K », « VF ».
+  final List<String> badges;
+
+  /// Its summary, on three lines at most.
+  final String overview;
+
+  /// How far it was watched, from 0 to 1, if started.
+  final double? progress;
+
+  /// After the progress bar: « S2 · É4 · Il reste 23 min ».
+  final String progressLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final rating = this.rating;
+    final progress = this.progress;
+    final name = Text(
+      title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: ScreenOneShowcaseText.heroTitle,
+    );
+    return SizedBox(
+      width: ShowcaseMetrics.heroWidth,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        spacing: ShowcaseMetrics.heroGap,
+        children: [
+          SizedBox(
+            height: ShowcaseMetrics.heroLogo.height,
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: EvenLogo(
+                logo: logo,
+                bounds: ShowcaseMetrics.heroLogo,
+                area: ShowcaseMetrics.heroLogoArea,
+                fallback: name,
+              ),
+            ),
+          ),
+          if (rating != null || info.isNotEmpty || badges.isNotEmpty)
+            Row(
+              spacing: ShowcaseMetrics.infoGap,
+              children: [
+                if (rating != null)
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      right: ShowcaseMetrics.ratingAfter,
+                    ),
+                    child: RatingLine(score: rating),
+                  ),
+                if (info.isNotEmpty)
+                  Flexible(
+                    child: Text(
+                      info,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ScreenOneShowcaseText.heroInfo,
+                    ),
+                  ),
+                if (badges.isNotEmpty) VersionBadges(badges),
+              ],
+            ),
+          if (overview.isNotEmpty)
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: ShowcaseMetrics.overviewWidth,
+              ),
+              child: Text(
+                overview,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: ScreenOneShowcaseText.heroOverview,
+              ),
+            ),
+          if (progress != null)
+            Row(
+              spacing: ShowcaseMetrics.progressGap,
+              children: [
+                _ProgressBar(progress.clamp(0, 1)),
+                Flexible(
+                  child: Text(
+                    progressLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ScreenOneShowcaseText.heroProgress,
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProgressBar extends StatelessWidget {
+  const new(this.progress);
+
+  final double progress;
+
+  static const _radius = BorderRadius.all(
+    Radius.circular(ShowcaseMetrics.progressHeight / 2),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: ShowcaseMetrics.progressWidth,
+    height: ShowcaseMetrics.progressHeight,
+    alignment: Alignment.centerLeft,
+    decoration: const BoxDecoration(
+      color: ScreenOneColors.heroProgressTrack,
+      borderRadius: _radius,
+    ),
+    child: FractionallySizedBox(
+      widthFactor: progress,
+      heightFactor: 1,
+      child: const DecoratedBox(
+        decoration: BoxDecoration(
+          color: ScreenOneColors.champagne,
+          borderRadius: _radius,
+        ),
+      ),
+    ),
+  );
+}
+
+/// The banner of the title selected, fading from one title to the next:
+/// the old one fades out going up, the new one, after a while, fades in
+/// coming down.
+class ShowcaseHeroSwitch extends StatelessWidget {
+  /// Shows [child], the banner of the title [id].
+  const new({required this.id, required this.child, super.key});
+
+  /// The title of the banner: when it changes, the banners switch.
+  final Object id;
+
+  /// The banner.
+  final Widget child;
+
+  static final Duration _total =
+      ScreenOneMotion.heroWait + ScreenOneMotion.heroMove;
+
+  static double _at(Duration time) =>
+      time.inMicroseconds / _total.inMicroseconds;
+
+  static final Curve _fade = Interval(
+    _at(ScreenOneMotion.heroWait),
+    _at(ScreenOneMotion.heroWait + ScreenOneMotion.heroFade),
+    curve: ScreenOneMotion.ease,
+  );
+
+  static final Curve _move = Interval(
+    _at(ScreenOneMotion.heroWait),
+    1,
+    curve: ScreenOneMotion.curve,
+  );
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: _total,
+    reverseDuration: ScreenOneMotion.heroLeave,
+    layoutBuilder: (current, previous) =>
+        Stack(alignment: Alignment.topLeft, children: [...previous, ?current]),
+    transitionBuilder: (child, animation) => AnimatedBuilder(
+      animation: animation,
+      child: child,
+      builder: (context, child) {
+        final leaving = animation.status == AnimationStatus.reverse;
+        final t = animation.value;
+        final shown = leaving ? t : _fade.transform(t);
+        final place = leaving ? t : _move.transform(t);
+        return Opacity(
+          opacity: shown,
+          child: Transform.translate(
+            offset: Offset(0, -ShowcaseMetrics.heroRise * (1 - place)),
+            child: child,
+          ),
+        );
+      },
+    ),
+    child: KeyedSubtree(key: ValueKey(id), child: child),
+  );
+}
+
+/// A row of the showcase: its title, and its cards, built as they come
+/// into view.
+@immutable
+final class ShowcaseRow {
+  /// The row [title], of [count] cards, [card] building each one.
+  const new({
+    required this.title,
+    required this.count,
+    required this.card,
+    this.column = 0,
+  });
+
+  /// Its title: « Reprendre la lecture ».
+  final String title;
+
+  /// How many cards it holds.
+  final int count;
+
+  /// The card selected, or last selected, in it.
+  final int column;
+
+  /// Builds the card at an index, how it is shown.
+  final Widget Function(
+    BuildContext context,
+    int index,
+    ShowcaseCardState state,
+  )
+  card;
+}
+
+/// How a card of the showcase is shown.
+enum ShowcaseCardState {
+  /// Selected.
+  selected,
+
+  /// In the row selected.
+  inRow,
+
+  /// In the row selected, while the menu is in use.
+  underMenu,
+
+  /// In the next row.
+  next,
+}
+
+/// The rows of the showcase: the one selected under the banner, the next
+/// one dimmed below it, the ones above gone. They move up and down as the
+/// selection does, and each slides left and right to keep its card in view.
+class ShowcaseRows extends StatelessWidget {
+  /// [rows], with the one at [selected] under the banner.
+  const new({
+    required this.rows,
+    required this.selected,
+    this.underMenu = false,
+    super.key,
+  });
+
+  /// The rows.
+  final List<ShowcaseRow> rows;
+
+  /// The row selected.
+  final int selected;
+
+  /// The menu is in use: no card is selected, and the row dims.
+  final bool underMenu;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: -selected * ShowcaseMetrics.rowStep),
+    duration: ScreenOneMotion.showcaseRows,
+    curve: ScreenOneMotion.curve,
+    builder: (context, shift, _) => Stack(
+      clipBehavior: Clip.none,
+      children: [
+        for (
+          var index = max(0, selected - 1);
+          index <= min(rows.length - 1, selected + 2);
+          index++
+        )
+          Positioned(
+            key: ValueKey(index),
+            left: 0,
+            right: 0,
+            top:
+                ShowcaseMetrics.rowsTop +
+                index * ShowcaseMetrics.rowStep +
+                shift,
+            child: AnimatedOpacity(
+              // Rows above are gone; the others show as their cards say,
+              // without a layer of their own (CLAUDE.md, « Performance »).
+              opacity: index < selected || index > selected + 1 ? 0 : 1,
+              duration: ScreenOneMotion.showcaseRowFade,
+              curve: ScreenOneMotion.ease,
+              child: _Row(
+                row: rows[index],
+                state: index == selected
+                    ? (underMenu ? _RowState.underMenu : _RowState.selected)
+                    : _RowState.next,
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+enum _RowState { selected, underMenu, next }
+
+class _Row extends StatelessWidget {
+  const new({required this.row, required this.state});
+
+  final ShowcaseRow row;
+  final _RowState state;
+
+  /// The cards built on each side of the first one in view: those the row
+  /// slides out of view, and those it slides into view.
+  static const _before = 2;
+  static const _after = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final column = row.column;
+    final first = max(0, column - 1);
+    final shown = switch (state) {
+      _RowState.selected => 1.0,
+      _RowState.underMenu => ShowcaseMetrics.rowUnderMenuShown,
+      _RowState.next => ShowcaseMetrics.nextRowShown,
+    };
+    final cards = [
+      for (
+        var index = max(0, first - _before);
+        index < min(row.count, first + _after);
+        index++
+      )
+        if (index != column) index,
+      if (column < row.count) column,
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(left: ScreenOneSpace.screenMargin),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedDefaultTextStyle(
+            style: ScreenOneText.rowTitle.copyWith(
+              color: ScreenOneColors.text.withValues(alpha: shown),
+            ),
+            duration: ScreenOneMotion.showcaseRowFade,
+            curve: ScreenOneMotion.ease,
+            child: Text(row.title, maxLines: 1),
+          ),
+          const SizedBox(height: ScreenOneSpace.rowTitleGap),
+          SizedBox(
+            height: ShowcaseMetrics.card.height,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: -first * ShowcaseMetrics.cardStep),
+              duration: ScreenOneMotion.showcaseRow,
+              curve: ScreenOneMotion.curve,
+              builder: (context, slide, _) => Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  for (final index in cards)
+                    Positioned(
+                      key: ValueKey(index),
+                      left: index * ShowcaseMetrics.cardStep + slide,
+                      top: 0,
+                      width: ShowcaseMetrics.card.width,
+                      height: ShowcaseMetrics.card.height,
+                      child: row.card(context, index, switch (state) {
+                        _RowState.selected when index == column =>
+                          ShowcaseCardState.selected,
+                        _RowState.selected => ShowcaseCardState.inRow,
+                        _RowState.underMenu => ShowcaseCardState.underMenu,
+                        _RowState.next => ShowcaseCardState.next,
+                      }),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A card of the showcase: the backdrop of a title in 16:9, with its logo,
+/// or its name, at the bottom left, and how far it was watched.
+///
+/// Selected, it steps forward and lights up, and a glint crosses it once.
+class ShowcaseCard extends StatelessWidget {
+  /// The card of [title], showing [image].
+  const new({
+    required this.title,
+    required this.image,
+    required this.state,
+    this.logo,
+    this.progress,
+    super.key,
+  });
+
+  /// The name of the title, in place of its logo when it has none.
+  final String title;
+
+  /// Its backdrop; without it, the card stays dark.
+  final ImageProvider? image;
+
+  /// How it is shown.
+  final ShowcaseCardState state;
+
+  /// The logo of the title, if any.
+  final ImageProvider? logo;
+
+  /// How far it was watched, from 0 to 1, if started.
+  final double? progress;
+
+  static PictureLook _dimmed(PictureLook look, double shown) => PictureLook(
+    brightness: look.brightness * shown,
+    saturation: look.saturation,
+    edge: look.edge.withValues(alpha: look.edge.a * shown),
+  );
+
+  static final PictureLook _underMenu = _dimmed(
+    PictureLook.poster,
+    ShowcaseMetrics.rowUnderMenuShown,
+  );
+
+  static final PictureLook _next = _dimmed(
+    PictureLook.dimmedPoster,
+    ShowcaseMetrics.nextRowShown,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = state == ShowcaseCardState.selected;
+    // Dimmed without a layer of its own: its picture is, by the look.
+    final shown = switch (state) {
+      ShowcaseCardState.selected || ShowcaseCardState.inRow => 1.0,
+      ShowcaseCardState.underMenu => ShowcaseMetrics.rowUnderMenuShown,
+      ShowcaseCardState.next => ShowcaseMetrics.nextRowShown,
+    };
+    final name = Text(
+      title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: ScreenOneShowcaseText.cardTitle.copyWith(
+        color: ScreenOneColors.text.withValues(alpha: shown),
+      ),
+    );
+    return PictureCard(
+      image: image,
+      size: ShowcaseMetrics.card,
+      radius: ScreenOneRadius.card,
+      selected: selected,
+      look: switch (state) {
+        ShowcaseCardState.selected => PictureLook.selectedPoster,
+        ShowcaseCardState.inRow => PictureLook.poster,
+        ShowcaseCardState.underMenu => _underMenu,
+        ShowcaseCardState.next => _next,
+      },
+      lift: ShowcaseMetrics.cardLift,
+      scale: ScreenOneScale.card,
+      shadows: ScreenOneShadows.picture,
+      selectedShadows: ScreenOneShadows.posterSelected,
+      progress: progress,
+      shaded: true,
+      foreground: Padding(
+        padding: EdgeInsets.only(
+          left: ShowcaseMetrics.cardLogoLeft,
+          right: ShowcaseMetrics.cardLogoLeft,
+          bottom: progress == null
+              ? ShowcaseMetrics.cardLogoBottom
+              : ShowcaseMetrics.cardLogoAboveBar,
+        ),
+        child: Align(
+          alignment: Alignment.bottomLeft,
+          child: EvenLogo(
+            logo: logo,
+            bounds: ShowcaseMetrics.cardLogo,
+            area: ShowcaseMetrics.cardLogoArea,
+            opacity: shown,
+            fallback: name,
+          ),
+        ),
+      ),
+    );
+  }
+}

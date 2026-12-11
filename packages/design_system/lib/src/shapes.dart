@@ -46,6 +46,9 @@ abstract final class ScreenOneRadius {
   /// Keys of the on-screen keyboard.
   static const key = 14.0;
 
+  /// A card of the showcase rows: a title in 16:9.
+  static const card = 14.0;
+
   /// Thumbnails.
   static const thumbnail = 12.0;
 
@@ -174,6 +177,34 @@ abstract final class ScreenOneMotion {
   /// slide.
   static const pillRow = Duration(milliseconds: 450);
 
+  /// The backdrop of a title, from one title to the next.
+  static const titleBackdrop = Duration(milliseconds: 950);
+
+  /// The slow zoom of the backdrop of a title, one way.
+  static const titleBackdropZoom = Duration(seconds: 36);
+
+  /// The banner of a title coming in: it waits [heroWait], then fades in
+  /// over [heroFade] and moves into place over [heroMove], with [curve].
+  static const heroWait = Duration(milliseconds: 140);
+
+  /// See [heroWait].
+  static const heroFade = Duration(milliseconds: 560);
+
+  /// See [heroWait].
+  static const heroMove = Duration(milliseconds: 720);
+
+  /// The banner of a title going away.
+  static const heroLeave = Duration(milliseconds: 240);
+
+  /// The showcase rows moving up or down, with [curve].
+  static const showcaseRows = Duration(milliseconds: 640);
+
+  /// A showcase row sliding left or right, with [curve].
+  static const showcaseRow = Duration(milliseconds: 560);
+
+  /// A showcase row fading in or out, with [ease].
+  static const showcaseRowFade = Duration(milliseconds: 420);
+
   /// What lies behind the guide, from one channel to the next.
   static const backdrop = Duration(milliseconds: 700);
 
@@ -239,6 +270,9 @@ abstract final class ScreenOneScale {
 
   /// A poster, selected.
   static const poster = 1.09;
+
+  /// A selected card of the showcase rows.
+  static const card = 1.09;
 
   /// An episode's thumbnail, selected.
   static const thumbnail = 1.06;

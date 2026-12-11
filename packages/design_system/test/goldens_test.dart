@@ -1867,6 +1867,56 @@ Future<void> main() async {
       ],
     ),
   );
+
+  await goldenTest(
+    'the showcase: banner and cards',
+    fileName: 'showcase',
+    builder: () => GoldenTestGroup(
+      columns: 2,
+      children: [
+        GoldenTestScenario(
+          name: 'banner, without a logo',
+          child: const ShowcaseHero(
+            title: 'L’Odyssée',
+            rating: '8,0',
+            info: '2026 · Aventure, Action · 2 h 52',
+            badges: ['4K', 'VF'],
+            overview:
+                'Après la guerre de Troie, Ulysse entreprend un long et '
+                'périlleux voyage pour regagner Ithaque, où l’attendent sa '
+                'femme Pénélope et son fils Télémaque.',
+            progress: 0.41,
+            progressLabel: 'Il reste 41 min',
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'banner, with a logo',
+          child: const ShowcaseHero(
+            title: 'Dune',
+            logo: _logo,
+            info: '2026 · Science-fiction',
+          ),
+        ),
+        for (final (name, state, progress) in [
+          ('card, selected', ShowcaseCardState.selected, 0.41),
+          ('card, in the row', ShowcaseCardState.inRow, null),
+          ('card, under the menu', ShowcaseCardState.underMenu, null),
+          ('card, next row', ShowcaseCardState.next, null),
+        ])
+          GoldenTestScenario(
+            name: name,
+            child: _Room(
+              ShowcaseCard(
+                title: 'Les Anneaux de pouvoir',
+                image: _still,
+                state: state,
+                progress: progress,
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 void _none() {}

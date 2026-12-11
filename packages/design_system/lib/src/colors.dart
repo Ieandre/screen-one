@@ -150,4 +150,23 @@ abstract final class ScreenOneColors {
 
   /// The track of the loading ring: white, 18 %.
   static const ringTrack = Color(0x2EFFFFFF);
+
+  /// The line of the banner after the rating.
+  static const heroInfo = Color(0xFFE4E4E7);
+
+  /// The summary in the banner.
+  static const heroOverview = Color(0xFFD9D9DE);
+
+  /// The text after the progress bar of the banner.
+  static const heroProgress = Color(0xFFD4D4D8);
+
+  /// The track of the progress bar of the banner.
+  static const heroProgressTrack = Color(0x40FFFFFF);
+
+  /// The veils over the backdrop of a title, that keep its text readable:
+  /// the dark of the background, more or less clear.
+  static const Color veil = background;
+
+  /// The shade at the bottom of a card, under the logo of its title.
+  static const cardShade = Color(0xBF000000);
 }

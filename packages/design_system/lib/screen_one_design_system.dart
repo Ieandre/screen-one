@@ -40,6 +40,7 @@ export 'src/pictures.dart' show ChannelLogo, EpisodeThumbnail, EvenLogo, Poster;
 export 'src/progress.dart';
 export 'src/selectable.dart' show Selectable, SelectedPreview;
 export 'src/shapes.dart';
+export 'src/showcase.dart';
 export 'src/sliding_panel.dart';
 export 'src/sorting.dart';
 export 'src/text.dart';
