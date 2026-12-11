@@ -1,8 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/titles/state/catalog_rows.dart';
 import 'package:screen_one/titles/state/title_logic.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
-import 'package:screen_one/titles/state/title_services.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one/titles/state/title_upkeep.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -35,64 +35,38 @@ enum HomeRow {
   binge,
 }
 
-/// How many titles a row of the home shows; « Ma liste » shows
-/// [myListLength].
-const int homeRowLength = 20;
-
-/// See [homeRowLength].
+/// How many titles « Ma liste » shows on the home; the other rows show
+/// [catalogRowLength].
 const int myListLength = 40;
 
 /// The titles of the row [row] of the home, in the languages shown. Read
 /// again after each import, and as the matching brings pictures.
 @riverpod
 Future<List<RowTitle>> homeRow(Ref ref, HomeRow row) async {
-  ref
-    ..watch(catalogRevisionProvider)
-    ..watch(titleRevisionProvider);
-  final source = (await ref.watch(titleSourceProvider.future))?.id;
-  if (source == null) return const [];
-  final metadata = ref.watch(metadataLanguageProvider);
-  final works = await ref.watch(workRepositoryProvider.future);
-  Future<Set<String>> languages(CatalogKind kind) =>
-      ref.watch(shownLanguagesProvider(kind).future);
-
-  Future<List<RowTitle>> newest(CatalogKind kind) async => [
-    for (final title in await works.titles(
-      source,
-      kind,
-      languages: await languages(kind),
-      metadata: metadata,
-      limit: homeRowLength,
-    ))
-      RowTitle(title),
-  ];
-
   switch (row) {
     case HomeRow.tonight:
-      final pages = await ref.watch(titlePagesProvider.future);
-      final matcher = await ref.watch(titleMatcherProvider.future);
-      final found = <List<CatalogTitle>>[];
-      for (final kind in [CatalogKind.movie, CatalogKind.series]) {
-        found.add(
-          await matcher.findTrends(
-            source,
-            kind,
-            await pages.trending(kind, metadata),
-            languages: await languages(kind),
-            language: metadata,
-          ),
-        );
-      }
-      return [
-        for (final title in alternate(found).take(homeRowLength))
-          RowTitle(title),
-      ];
+      final movies = ref.watch(
+        trendingTitlesProvider(CatalogKind.movie).future,
+      );
+      final series = ref.watch(
+        trendingTitlesProvider(CatalogKind.series).future,
+      );
+      return alternate([await movies, await series])
+          .take(catalogRowLength)
+          .toList();
     case HomeRow.resume:
+      ref
+        ..watch(catalogRevisionProvider)
+        ..watch(titleRevisionProvider);
+      final source = (await ref.watch(titleSourceProvider.future))?.id;
+      if (source == null) return const [];
+      final metadata = ref.watch(metadataLanguageProvider);
+      final works = await ref.watch(workRepositoryProvider.future);
       final watched = await ref.watch(watchRepositoryProvider.future);
       final started = [
         for (final progress in await watched.latest(source, limit: 40))
           if (resumable(progress)) progress,
-      ].take(homeRowLength);
+      ].take(catalogRowLength);
       final at = {
         for (final progress in started)
           (progress.key.kind, progress.key.work): progress,
@@ -107,29 +81,18 @@ Future<List<RowTitle>> homeRow(Ref ref, HomeRow row) async {
           RowTitle(title, progress: at[(title.work.kind, title.work.key)]),
       ];
     case HomeRow.newMovies:
-      return await newest(CatalogKind.movie);
+      return await ref.watch(newestTitlesProvider(CatalogKind.movie).future);
     case HomeRow.newSeries:
-      return await newest(CatalogKind.series);
+      return await ref.watch(newestTitlesProvider(CatalogKind.series).future);
     case HomeRow.myList:
-      final list = await ref.watch(myListRepositoryProvider.future);
-      final entries = (await list.entries(source)).take(myListLength);
-      return [
-        for (final title in await titlesInOrder(works, source, [
-          for (final entry in entries) (entry.kind, entry.work),
-        ], metadata: metadata))
-          RowTitle(title),
-      ];
+      final list = await ref.watch(myListTitlesProvider(null).future);
+      return list.take(myListLength).toList();
     case HomeRow.binge:
-      final best = await works.titles(
-        source,
-        CatalogKind.series,
-        languages: await languages(CatalogKind.series),
-        metadata: metadata,
-        order: WorkOrder.rating,
-        limit: homeRowLength,
+      final best = await ref.watch(
+        gridPageProvider(CatalogKind.series, null, WorkOrder.rating, 0).future,
       );
       return [
-        for (final title in best)
+        for (final title in best.take(catalogRowLength))
           if ((title.metadata?.voteCount ?? 0) >= minimumVotes) RowTitle(title),
       ];
   }

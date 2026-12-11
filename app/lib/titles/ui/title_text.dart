@@ -139,6 +139,14 @@ extension TitleWording on AppLocalizations {
   /// The name of [genre]: « Science-fiction ».
   String genreOf(Genre genre) => titleGenre(genre.name);
 
+  /// The title of the row, and of the grid, of [genre] on the page of
+  /// [kind]: « Action »; « Science-fiction et fantastique » for the series,
+  /// as the metadata source puts them together.
+  String genreRowOf(CatalogKind kind, Genre genre) =>
+      kind == CatalogKind.series && genre == Genre.scienceFiction
+      ? catalogSciFiFantasy
+      : genreOf(genre);
+
   /// Where [progress] resumes, after the progress bar of a banner:
   /// « S2 · É4 · Il reste 23 min » for an episode, « Il reste 38 min » for
   /// a movie.

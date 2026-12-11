@@ -23,7 +23,11 @@ import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/menu_shell.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/player/ui/player_page.dart';
+import 'package:screen_one/titles/ui/catalog_page.dart';
+import 'package:screen_one/titles/ui/genre_grid_page.dart';
+import 'package:screen_one/titles/ui/my_list_page.dart';
 import 'package:screen_one/titles/ui/title_page.dart';
+import 'package:screen_one_core/screen_one_core.dart';
 
 export 'package:screen_one/navigation/paths.dart';
 
@@ -131,9 +135,29 @@ GoRouter createRouter() => GoRouter(
                 path: page.path,
                 builder: (context, state) => switch (page) {
                   MenuPage.home => const HomePage(),
+                  MenuPage.films => CatalogPage(
+                    kind: CatalogKind.movie,
+                    path: page.path,
+                  ),
+                  MenuPage.series => CatalogPage(
+                    kind: CatalogKind.series,
+                    path: page.path,
+                  ),
                   MenuPage.live => const GuidePage(),
+                  MenuPage.myList => const MyListPage(),
                   _ => const EmptyPage(),
                 },
+                routes: [
+                  if (_kindOf(page) case final kind?)
+                    GoRoute(
+                      path: '$genreSegment/:$genreName',
+                      // An unknown genre: back to the page.
+                      redirect: (context, state) =>
+                          _genreOf(state) == null ? page.path : null,
+                      builder: (context, state) =>
+                          GenreGridPage(kind: kind, genre: _genreOf(state)!),
+                    ),
+                ],
               ),
             ],
           ),
@@ -141,3 +165,14 @@ GoRouter createRouter() => GoRouter(
     ),
   ],
 );
+
+/// The kind of the titles of [page], for the pages Films and Séries.
+CatalogKind? _kindOf(MenuPage page) => switch (page) {
+  MenuPage.films => CatalogKind.movie,
+  MenuPage.series => CatalogKind.series,
+  _ => null,
+};
+
+/// The genre the grid at [state] shows.
+Genre? _genreOf(GoRouterState state) =>
+    Genre.values.asNameMap()[state.pathParameters[genreName]];

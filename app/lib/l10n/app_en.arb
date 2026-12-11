@@ -3294,5 +3294,61 @@
   "catalogSeeAll": "See all",
   "@catalogSeeAll": {
     "description": "Rows of a genre: the card at the end of the row that opens every title of the genre."
+  },
+  "catalogTrends": "Trending this week",
+  "@catalogTrends": {
+    "description": "Row of the pages Films and Séries: the trends of the week of the metadata source that the catalog holds."
+  },
+  "catalogNew": "New",
+  "@catalogNew": {
+    "description": "Row of the pages Films and Séries: the titles last added to the catalog."
+  },
+  "catalogSciFiFantasy": "Sci-Fi & Fantasy",
+  "@catalogSciFiFantasy": {
+    "description": "Row and grid of the page Séries: the series of science fiction and of fantasy."
+  },
+  "catalogSortPopular": "Popular",
+  "@catalogSortPopular": {
+    "description": "Tab of the grid of a genre: the most popular first."
+  },
+  "catalogSortRecent": "Recent",
+  "@catalogSortRecent": {
+    "description": "Tab of the grid of a genre: the most recent first."
+  },
+  "catalogSortRating": "Top rated",
+  "@catalogSortRating": {
+    "description": "Tab of the grid of a genre: the best rated first."
+  },
+  "catalogSortTitle": "A to Z",
+  "@catalogSortTitle": {
+    "description": "Tab of the grid of a genre: from A to Z."
+  },
+  "myListAll": "All",
+  "@myListAll": {
+    "description": "Tab of « Ma liste »: the movies and the series."
+  },
+  "myListMovies": "Movies",
+  "@myListMovies": {
+    "description": "Tab of « Ma liste »: the movies only."
+  },
+  "myListSeries": "Series",
+  "@myListSeries": {
+    "description": "Tab of « Ma liste »: the series only."
+  },
+  "myListMovie": "Movie",
+  "@myListMovie": {
+    "description": "Under a poster of « Ma liste », after its year: it is a movie."
+  },
+  "myListOneSeries": "Series",
+  "@myListOneSeries": {
+    "description": "Under a poster of « Ma liste », after its year: it is a series."
+  },
+  "myListEmpty": "My List is empty",
+  "@myListEmpty": {
+    "description": "« Ma liste » with nothing in it."
+  },
+  "myListEmptyHint": "Add a movie or a series with + on its page.",
+  "@myListEmptyHint": {
+    "description": "Under « Ma liste est vide »: how to fill it."
   }
 }

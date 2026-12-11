@@ -68,6 +68,17 @@ String titleLocation(CatalogKind kind, WorkKey work) => Uri(
   queryParameters: {titleKind: kind.name, titleWork: work.value},
 ).toString();
 
+/// Under the path of the page Films or Séries, the grid of a genre: its
+/// last segment is the name of its [Genre].
+const genreSegment = 'genre';
+
+/// The parameter of the grid of a genre that names it.
+const genreName = 'genre';
+
+/// Where the grid of [genre] of the page of the menu at [pagePath] is.
+String genreLocation(String pagePath, Genre genre) =>
+    '$pagePath/$genreSegment/${genre.name}';
+
 /// The parameter of [watchPath] that names the list zapped through.
 const watchList = 'list';
 
