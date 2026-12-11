@@ -769,6 +769,28 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - la grille est lue par pages de 48 titres, quatre lignes en avance ;
     - la couleur derrière la grille est la teinte moyenne de l'affiche sélectionnée, assombrie.
   - **Ma liste** : le dernier ajouté d'abord ; onglets Tout, Films, Séries ; vide, elle dit « Ma liste est vide », sans onglets ; sous chaque affiche, l'année puis « Film » ou « Série ».
+- ⏳ (2026-12-11, à valider par le porteur du projet) Passe d'essais sur la box (pull request #46) :
+  - **Grilles et rangées** : l'ordre de chaque œuvre (popularité, note, date de sortie) est gardé dans la base, avec un index par ordre. Une page de grille se lit en 0,05 à 0,2 s sur la box, au lieu de 0,3 à 11 s.
+  - **Versions d'une œuvre** : gardées sous une forme compacte (55 Mo → 9 Mo pour la liste de test). La mise à jour de la base (version 12) regroupe une fois les œuvres : environ 45 s sur la box, une seule fois, pendant lesquelles l'accueil reste vide.
+  - **Images** :
+    - la dernière demandée passe d'abord (c'est celle qu'on regarde), six téléchargements à la fois ;
+    - l'index du cache est lu une fois au lancement, et une image s'affiche avant d'être notée dans l'index ;
+    - sur la box, une image arrive en 0,27 s la moitié du temps (0,63 s avant) et en 0,7 s au plus 9 fois sur 10 (3,2 s avant).
+  - **Fond en retard** : si l'image du fond du titre sélectionné n'est pas arrivée au bout de 0,3 s, l'écran passe au fond uni au lieu de garder celui du titre précédent.
+  - **Rapprochement** :
+    - films et séries alternent par groupes de 50 ; les rangées se mettent à jour après 20, 50 et 100 œuvres rapprochées, puis toutes les 500 ;
+    - un candidat TMDB sorti plus de 60 jours après l'ajout du titre chez le fournisseur est écarté : c'est le cas d'une suite prise pour le premier film. Les rapprochements déjà faits restent tels quels.
+  - **Genres** : écrits dans la langue de l'appli, à partir des genres de la fiche TMDB.
+  - **Doublons** : un titre TMDB que le fournisseur propose deux fois n'apparaît qu'une fois dans les rangées et les grilles.
+  - **Logos** : un logo trop sombre pour se lire sur le fond est remplacé par le nom du titre.
+  - **« Menu »** : l'indication en haut de l'écran disparaît quand on descend dans une grille, et revient en remontant.
+  - **Cartes qui grandissent** : l'image n'est lissée que pendant l'animation, ce qui soulage le processeur graphique.
+  - **Ouverture à froid** : premier affichage en 1,0 à 1,3 s, accueil complet en 2,5 s environ (8 s avant).
+  - Restent ouverts :
+    - fluidité des rangées de l'accueil : 2,1 % d'images en retard pour un budget de 1 %. Les retards viennent du processeur graphique, quand le fond change pendant que les cartes s'animent ;
+    - la bascule automatique vers le niveau d'effets allégé (point 9, « Performance ») n'est pas encore construite : l'appli reste au niveau complet sur tous les appareils ;
+    - taille de la base : environ 120 Mo hors guide TV pour la liste de test, pour un budget de 80 Mo. Les films et les séries sont gardés deux fois (catalogue reçu et œuvres regroupées), et l'index de recherche pèse environ 17 Mo. À trancher ;
+    - après la mise à jour, le fichier de la base garde sa taille (263 Mo sur la box) tant qu'il n'est pas compacté.
 
 **Étape 4 — Profils et recherche** : profils, profil enfant et code parental, « Qui regarde ? », recherche unique.
 
