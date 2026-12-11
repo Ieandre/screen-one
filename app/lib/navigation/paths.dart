@@ -1,6 +1,8 @@
 /// The addresses of the screens outside the menu.
 library;
 
+import 'package:screen_one_core/screen_one_core.dart';
+
 /// While the app reads what it keeps, before its first screen.
 const openingPath = '/';
 
@@ -45,6 +47,26 @@ const watchPath = '/watch';
 
 /// The subscription stopped, at the opening (`ErreurExpire.dc.html`).
 const accountPath = '/subscription-stopped';
+
+/// A movie or an episode, on the whole screen: the player plays what the
+/// page that opens it set (`PlayerQueue`).
+const playerPath = '/play';
+
+/// The page of a movie or of a series.
+const titlePath = '/title';
+
+/// The parameter of [titlePath] that says whether it is a movie or a
+/// series: the name of its [CatalogKind].
+const titleKind = 'kind';
+
+/// The parameter of [titlePath] that names the work.
+const titleWork = 'work';
+
+/// Where the page of the work [work] of the kind [kind] is.
+String titleLocation(CatalogKind kind, WorkKey work) => Uri(
+  path: titlePath,
+  queryParameters: {titleKind: kind.name, titleWork: work.value},
+).toString();
 
 /// The parameter of [watchPath] that names the list zapped through.
 const watchList = 'list';
