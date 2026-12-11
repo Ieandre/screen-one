@@ -102,6 +102,21 @@ final class FakePlayer implements MediaPlayer {
   /// The subtitles chosen, in order; null for none.
   final List<String?> subtitlesChosen = [];
 
+  /// The places asked for, in order.
+  final List<Duration> seeks = [];
+
+  /// The speeds asked for, in order.
+  final List<double> speeds = [];
+
+  /// The delays of the subtitles asked for, in order.
+  final List<Duration> delays = [];
+
+  /// How many times it was asked to play.
+  int playCount = 0;
+
+  /// How many times it was asked to pause.
+  int pauseCount = 0;
+
   final _states = StreamController<PlaybackState>.broadcast();
   final _subtitles = StreamController<Subtitles>.broadcast();
   PlaybackState _state = const PlaybackState();
@@ -116,7 +131,7 @@ final class FakePlayer implements MediaPlayer {
   /// Says [state].
   void emit(PlaybackState state) {
     _state = state;
-    _states.add(state);
+    if (!_states.isClosed) _states.add(state);
   }
 
   /// The stream plays, its picture on screen.
@@ -155,21 +170,80 @@ final class FakePlayer implements MediaPlayer {
     );
   }
 
-  @override
-  Future<void> play() async {}
+  /// The video plays, [duration] long, at [position], with its [audio]
+  /// and [subtitles] tracks.
+  void playsVideo({
+    Duration duration = const Duration(minutes: 50),
+    Duration position = Duration.zero,
+    List<MediaTrack> audio = const [],
+    List<MediaTrack> subtitles = const [],
+  }) => emit(
+    _state.copyWith(
+      phase: PlaybackPhase.ready,
+      playWhenReady: true,
+      hasPicture: true,
+      duration: duration,
+      position: position,
+      audioTracks: audio,
+      subtitleTracks: subtitles,
+    ),
+  );
+
+  /// The video reached [position].
+  void reaches(Duration position) => emit(_state.copyWith(position: position));
 
   @override
-  Future<void> pause() async {}
+  Future<void> play() async {
+    playCount++;
+    emit(_state.copyWith(playWhenReady: true));
+  }
 
   @override
-  Future<void> seekTo(Duration position) async {}
+  Future<void> pause() async {
+    pauseCount++;
+    emit(_state.copyWith(playWhenReady: false));
+  }
 
   @override
-  Future<void> selectAudio(String trackId) async => audioChosen.add(trackId);
+  Future<void> seekTo(Duration position) async {
+    seeks.add(position);
+    emit(_state.copyWith(position: position));
+  }
 
   @override
-  Future<void> selectSubtitles(String? trackId) async =>
-      subtitlesChosen.add(trackId);
+  Future<void> selectAudio(String trackId) async {
+    audioChosen.add(trackId);
+    emit(
+      _state.copyWith(
+        audioTracks: [
+          for (final track in _state.audioTracks)
+            track.copyWith(isSelected: track.id == trackId),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Future<void> selectSubtitles(String? trackId) async {
+    subtitlesChosen.add(trackId);
+    emit(
+      _state.copyWith(
+        subtitleTracks: [
+          for (final track in _state.subtitleTracks)
+            track.copyWith(isSelected: track.id == trackId),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Future<void> setSpeed(double speed) async {
+    speeds.add(speed);
+    emit(_state.copyWith(speed: speed));
+  }
+
+  @override
+  Future<void> setSubtitleDelay(Duration delay) async => delays.add(delay);
 
   @override
   Future<void> setPictureFit(PictureFit fit) async => this.fit = fit;

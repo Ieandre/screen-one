@@ -298,6 +298,32 @@ void main() {
     ]);
   });
 
+  test('delays the subtitles, both ways', () async {
+    await play();
+
+    await player.setSubtitleDelay(const Duration(milliseconds: 400));
+    expect(mpv.properties['sub-delay'], '0.400');
+    await player.setSubtitleDelay(const Duration(milliseconds: -1500));
+    expect(mpv.properties['sub-delay'], '-1.500');
+  });
+
+  test('plays faster or slower, from one stream to the next', () async {
+    await play();
+
+    await player.setSpeed(1.25);
+    expect(mpv.properties['speed'], '1.25');
+    await mpv.tell('speed', '1.250000');
+    expect(player.state.speed, 1.25);
+
+    await open();
+    expect(player.state.speed, 1.25);
+    await player.stop();
+    expect(player.state.speed, 1.25);
+    // What mpv cannot be, it is not.
+    await mpv.tell('speed', 'no');
+    expect(player.state.speed, 1.25);
+  });
+
   test('ends a film', () async {
     await play();
 

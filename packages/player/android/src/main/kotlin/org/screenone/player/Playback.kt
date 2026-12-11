@@ -10,7 +10,9 @@ import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
@@ -21,7 +23,6 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.DefaultLoadControl
-import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -57,7 +58,9 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
     private val main = Handler(Looper.getMainLooper())
     private var player: ExoPlayer? = null
     private var trackSelector: DefaultTrackSelector? = null
+    private var textRenderers = emptyList<ReadAheadTextRenderer>()
     private var host: VideoHost? = null
+    private val period = Timeline.Period()
 
     /** The number the Dart side gave the current stream. */
     private var session = 0
@@ -68,6 +71,23 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
     private var frameRateMatching = true
     private var pictureFit = PictureFit.ORIGINAL
     private var frameRate = 0f
+
+    /** How fast the streams play: it holds from one to the next. */
+    private var speed = 1f
+
+    private val subtitles = DelayedSubtitles(
+        object : Scheduler {
+            override fun post(delayMs: Long, task: Runnable) {
+                main.postDelayed(task, delayMs)
+            }
+
+            override fun cancel(task: Runnable) = main.removeCallbacks(task)
+        },
+        position = ::periodPositionUs,
+        speed = { speed },
+        playing = { player?.isPlaying == true },
+        show = { lines -> send("cues", mapOf("lines" to lines)) },
+    )
 
     /** Draws the picture on [host], or nowhere when null. */
     fun setHost(host: VideoHost?) {
@@ -90,9 +110,11 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
         frameRate = 0f
         gateSession++
         gate.begin(gateSession)
+        subtitles.stop()
         trackSelector.parameters = trackSelector.buildUponParameters()
             .clearOverrides()
-            .setTunnelingEnabled(request.tunneling)
+            // In tunnel mode the chip plays the sound at its own pace: another speed needs the tunnel off.
+            .setTunnelingEnabled(request.tunneling && speed == 1f)
             .setPreferredAudioLanguages(*request.audioLanguages.toTypedArray())
             .setPreferredTextLanguages(*request.subtitleLanguages.toTypedArray())
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, request.subtitleLanguages.isEmpty())
@@ -108,6 +130,7 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
         val source = DefaultMediaSourceFactory(GatedDataSource.Factory(http, gate, gateSession))
             .createMediaSource(item.build())
         player.setMediaSource(source, request.startMs ?: C.TIME_UNSET)
+        player.setPlaybackSpeed(speed)
         player.prepare()
         player.playWhenReady = true
         host?.show(true)
@@ -145,6 +168,24 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
                 .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, trackIndex))
         }
         trackSelector.parameters = parameters.build()
+        if (trackType == C.TRACK_TYPE_TEXT) subtitles.reset()
+    }
+
+    /** Plays the streams at [speed], from now on; the tunnel mode is left for this stream when it is not 1. */
+    fun setSpeed(speed: Float) {
+        this.speed = speed
+        val player = player ?: return
+        val trackSelector = trackSelector!!
+        if (speed != 1f && trackSelector.parameters.tunnelingEnabled) {
+            trackSelector.parameters = trackSelector.buildUponParameters().setTunnelingEnabled(false).build()
+        }
+        player.setPlaybackSpeed(speed)
+    }
+
+    /** Shows the subtitles [delayMs] later than the streams say, earlier when negative, from now on. */
+    fun setSubtitleDelay(delayMs: Long) {
+        subtitles.setDelay(delayMs * MICROS_PER_MILLI)
+        for (renderer in textRenderers) renderer.readAheadUs = subtitles.readAheadUs
     }
 
     fun setFrameRateMatching(enabled: Boolean) {
@@ -168,6 +209,7 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
         gateSession++
         gate.begin(gateSession)
         main.removeCallbacks(progress)
+        subtitles.stop()
         player?.stop()
         player?.clearMediaItems()
         host?.show(false)
@@ -183,11 +225,14 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
         player.release()
         this.player = null
         trackSelector = null
+        textRenderers = emptyList()
     }
 
     private fun build(): ExoPlayer {
         val trackSelector = DefaultTrackSelector(context)
-        val player = ExoPlayer.Builder(context, DefaultRenderersFactory(context).setEnableDecoderFallback(true))
+        val renderers = ReadAheadRenderersFactory(context)
+        renderers.setEnableDecoderFallback(true)
+        val player = ExoPlayer.Builder(context, renderers)
             .setTrackSelector(trackSelector)
             .setLoadControl(DefaultLoadControl.Builder().setTargetBufferBytes(TARGET_BUFFER_BYTES).build())
             .build()
@@ -200,7 +245,19 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
         host?.attach(player)
         this.player = player
         this.trackSelector = trackSelector
+        textRenderers = renderers.textRenderers.toList()
+        for (renderer in textRenderers) renderer.readAheadUs = subtitles.readAheadUs
         return player
+    }
+
+    /** Where the stream is, from the start of its period, as the times of the subtitles are told. */
+    private fun periodPositionUs(): Long? {
+        val player = player ?: return null
+        if (!playing) return null
+        val timeline = player.currentTimeline
+        val periodStartUs =
+            if (timeline.isEmpty) 0L else timeline.getPeriod(player.currentPeriodIndex, period).positionInWindowUs
+        return player.currentPosition * MICROS_PER_MILLI - periodStartUs
     }
 
     private fun send(type: String, values: Map<String, Any?> = emptyMap()) {
@@ -248,13 +305,24 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
             host?.keepScreenOn(isPlaying)
             main.removeCallbacks(progress)
             main.post(progress)
+            subtitles.refresh()
         }
 
         override fun onPositionDiscontinuity(
             oldPosition: Player.PositionInfo,
             newPosition: Player.PositionInfo,
             reason: Int,
-        ) = sendProgress()
+        ) {
+            sendProgress()
+            if (reason == Player.DISCONTINUITY_REASON_SEEK || reason == Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT) {
+                subtitles.reset()
+            }
+        }
+
+        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
+            send("speed", mapOf("speed" to playbackParameters.speed.toDouble()))
+            subtitles.refresh()
+        }
 
         override fun onRenderedFirstFrame() = send("firstFrame")
 
@@ -266,7 +334,11 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
 
         override fun onTracksChanged(tracks: Tracks) = send("tracks", Messages.tracks(tracks))
 
-        override fun onCues(cueGroup: CueGroup) = send("cues", mapOf("lines" to Messages.lines(cueGroup)))
+        /** The subtitles go through their delay before they are sent. */
+        override fun onCues(cueGroup: CueGroup) {
+            val timeUs = cueGroup.presentationTimeUs.takeUnless { it == C.TIME_UNSET } ?: periodPositionUs() ?: return
+            subtitles.add(timeUs, Messages.lines(cueGroup))
+        }
 
         override fun onPlayerError(error: PlaybackException) = recover(error)
     }
@@ -315,6 +387,7 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
         const val CONNECT_TIMEOUT_MS = 10_000
         const val READ_TIMEOUT_MS = 15_000
         const val PROGRESS_INTERVAL_MS = 500L
+        const val MICROS_PER_MILLI = 1000L
 
         /** About half the default: the box has a Java heap of 256 MB (DECISIONS.md, point 8). */
         const val TARGET_BUFFER_BYTES = 64 * 1024 * 1024
