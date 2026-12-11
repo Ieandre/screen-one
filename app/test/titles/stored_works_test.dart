@@ -8,6 +8,7 @@ import '../support/titles.dart';
 // Every value below is invented for the tests.
 
 void main() {
+  final source = titleSource.id;
   late ScreenOneDatabase database;
 
   setUp(() => database = ScreenOneDatabase.inMemory());
@@ -16,7 +17,7 @@ void main() {
   Future<void> importCatalog() async {
     final import = await CatalogImport.begin(
       database,
-      source: titleSource,
+      source: source,
       clock: ManualClock(DateTime.utc(2026, 12, 11)),
     );
     import
@@ -45,7 +46,7 @@ void main() {
   Future<List<Work>> worksOf(CatalogKind kind) async => [
     for (final title in await WorkStore(
       database,
-    ).titles(titleSource, kind, languages: const {}, metadata: french))
+    ).titles(source, kind, languages: const {}, metadata: french))
       title.work,
   ];
 
@@ -53,7 +54,7 @@ void main() {
     await importCatalog();
     expect(await worksOf(CatalogKind.movie), isEmpty);
 
-    await groupWorksOf(database, titleSource);
+    await groupWorksOf(database, source);
 
     final movies = await worksOf(CatalogKind.movie);
     expect(
@@ -66,8 +67,8 @@ void main() {
 
   test('groups them again from scratch', () async {
     await importCatalog();
-    await groupWorksOf(database, titleSource);
-    await groupWorksOf(database, titleSource);
+    await groupWorksOf(database, source);
+    await groupWorksOf(database, source);
     expect(await worksOf(CatalogKind.movie), hasLength(2));
   });
 }

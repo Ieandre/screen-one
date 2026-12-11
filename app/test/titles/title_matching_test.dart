@@ -6,6 +6,7 @@ import 'package:screen_one_database/screen_one_database.dart';
 import '../support/titles.dart';
 
 void main() {
+  final source = titleSource.id;
   late ScreenOneDatabase database;
   late WorkStore works;
   late MetadataStore cache;
@@ -21,7 +22,7 @@ void main() {
 
   tearDown(() => database.close());
 
-  TitleMatcher matcher(FakeMetadata metadata) => TitleMatcher(
+  TitleMatcher matcher(ScriptedMetadata metadata) => TitleMatcher(
     works: works,
     cache: cache,
     metadata: metadata,
@@ -29,9 +30,9 @@ void main() {
     wait: (duration) async => waits.add(duration),
   );
 
-  Future<MatchingEnd> matchSome(FakeMetadata metadata, {int count = 50}) =>
+  Future<MatchingEnd> matchSome(ScriptedMetadata metadata, {int count = 50}) =>
       matcher(metadata).matchSome(
-        titleSource,
+        source,
         CatalogKind.movie,
         languages: const {'fr'},
         language: french,
@@ -39,13 +40,13 @@ void main() {
       );
 
   Future<WorkMatch?> matchOf(Work work) =>
-      cache.match(titleSource, CatalogKind.movie, work.key);
+      cache.match(source, CatalogKind.movie, work.key);
 
   group('matching', () {
     test('keeps the closest title of the search, and its summary', () async {
       final dune = movieWork('Dune', year: 2021);
-      await works.replace(titleSource, CatalogKind.movie, [dune]);
-      final metadata = FakeMetadata(
+      await works.replace(source, CatalogKind.movie, [dune]);
+      final metadata = ScriptedMetadata(
         searches: {
           'Dune': [
             titleSummary(1, 'Dune', year: 1984, popularity: 5),
@@ -70,8 +71,8 @@ void main() {
 
     test('searches again without the year when it finds nothing', () async {
       final heat = movieWork('Heat', year: 1996);
-      await works.replace(titleSource, CatalogKind.movie, [heat]);
-      final metadata = FakeMetadata(
+      await works.replace(source, CatalogKind.movie, [heat]);
+      final metadata = ScriptedMetadata(
         withoutYear: {
           'Heat': [titleSummary(7, 'Heat', year: 1995)],
         },
@@ -87,8 +88,8 @@ void main() {
     test('keeps a work without a close title as searched, '
         'not to search it again', () async {
       final odd = movieWork('Un titre introuvable', year: 2020);
-      await works.replace(titleSource, CatalogKind.movie, [odd]);
-      final metadata = FakeMetadata(
+      await works.replace(source, CatalogKind.movie, [odd]);
+      final metadata = ScriptedMetadata(
         searches: {
           'Un titre introuvable': [titleSummary(3, 'Autre chose', year: 2020)],
         },
@@ -102,19 +103,19 @@ void main() {
     });
 
     test('matches the last added first, a few at a time', () async {
-      await works.replace(titleSource, CatalogKind.movie, [
+      await works.replace(source, CatalogKind.movie, [
         movieWork('Ancien'),
         movieWork('Récent', id: 2, added: 9),
       ]);
-      final metadata = FakeMetadata();
+      final metadata = ScriptedMetadata();
 
       await matchSome(metadata, count: 1);
       expect(metadata.asked, ['search Récent -']);
     });
 
     test('does nothing without the metadata source', () async {
-      await works.replace(titleSource, CatalogKind.movie, [movieWork('Dune')]);
-      final metadata = FakeMetadata(available: false);
+      await works.replace(source, CatalogKind.movie, [movieWork('Dune')]);
+      final metadata = ScriptedMetadata(available: false);
       expect(await matchSome(metadata), MatchingEnd.unavailable);
       expect(metadata.asked, isEmpty);
     });
@@ -123,8 +124,8 @@ void main() {
       'stops when the source does not answer, and waits when asked',
       () async {
         final dune = movieWork('Dune');
-        await works.replace(titleSource, CatalogKind.movie, [dune]);
-        final metadata = FakeMetadata()
+        await works.replace(source, CatalogKind.movie, [dune]);
+        final metadata = ScriptedMetadata()
           ..failure = const MetadataFailure.unreachable();
         expect(await matchSome(metadata), MatchingEnd.unreachable);
         expect(await matchOf(dune), isNull);
@@ -143,7 +144,7 @@ void main() {
     test('are the works of the catalog among them, in their order', () async {
       final dune = movieWork('Dune', year: 2021);
       final heat = movieWork('Heat', year: 1995, id: 2);
-      await works.replace(titleSource, CatalogKind.movie, [
+      await works.replace(source, CatalogKind.movie, [
         dune,
         heat,
         movieWork('Absent', id: 3),
@@ -161,8 +162,8 @@ void main() {
         titleSummary(13, 'Dune', year: 1984),
       ];
 
-      final found = await matcher(FakeMetadata()).findTrends(
-        titleSource,
+      final found = await matcher(ScriptedMetadata()).findTrends(
+        source,
         CatalogKind.movie,
         trends,
         languages: const {'fr'},
@@ -177,9 +178,9 @@ void main() {
 
     test('leave the matches of the provider and of the user', () async {
       final dune = movieWork('Dune', year: 2021);
-      await works.replace(titleSource, CatalogKind.movie, [dune]);
+      await works.replace(source, CatalogKind.movie, [dune]);
       await cache.saveMatch(
-        titleSource,
+        source,
         CatalogKind.movie,
         dune.key,
         WorkMatch(
@@ -190,8 +191,8 @@ void main() {
         ),
       );
 
-      await matcher(FakeMetadata()).findTrends(
-        titleSource,
+      await matcher(ScriptedMetadata()).findTrends(
+        source,
         CatalogKind.movie,
         [titleSummary(12, 'Dune', year: 2021)],
         languages: const {'fr'},

@@ -2853,5 +2853,408 @@
   "playerDetailEpisode": "Episode",
   "@playerDetailEpisode": {
     "description": "Trouble details: the episode that did not play."
+  },
+  "titlePlay": "Play",
+  "@titlePlay": {
+    "description": "Page of a title: the main button, when nothing was started."
+  },
+  "titleResume": "Resume",
+  "@titleResume": {
+    "description": "Page of a title: the main button, when the movie or the episode was started."
+  },
+  "titleEpisodeShort": "S{season} · E{episode}",
+  "@titleEpisodeShort": {
+    "description": "Page of a title: an episode, by its season and its number.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "episode": {
+        "type": "int"
+      }
+    }
+  },
+  "titleRemaining": "{duration} left",
+  "@titleRemaining": {
+    "description": "Page of a title: what is left to watch of a movie or an episode.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "41 min"
+      }
+    }
+  },
+  "titleVersionButton": "Version · {version}",
+  "@titleVersionButton": {
+    "description": "Page of a title: the label of the round button that opens the versions.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "4K HDR · VF"
+      }
+    }
+  },
+  "titleAddToList": "Add to My list",
+  "@titleAddToList": {
+    "description": "Page of a title: the label of the round button that adds it to My list."
+  },
+  "titleInList": "In My list",
+  "@titleInList": {
+    "description": "Page of a title: the label of the round button, when the title is in My list."
+  },
+  "titleMoreOptions": "More options",
+  "@titleMoreOptions": {
+    "description": "Page of a title: the label of the round button that opens the options."
+  },
+  "titleAddedToList": "Added to My list",
+  "@titleAddedToList": {
+    "description": "Page of a title: notification, the title was added to My list."
+  },
+  "titleRemovedFromList": "Removed from My list",
+  "@titleRemovedFromList": {
+    "description": "Page of a title: notification, the title was removed from My list."
+  },
+  "titleVersionChosen": "Version chosen · {version}",
+  "@titleVersionChosen": {
+    "description": "Page of a title: notification, a version was chosen.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "4K HDR · VF"
+      }
+    }
+  },
+  "titleSeasonCount": "{count, plural, =1{1 season} other{{count} seasons}}",
+  "@titleSeasonCount": {
+    "description": "Page of a series: how many seasons it has, in its line of details.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "titleCertificationAge": "{age}+",
+  "@titleCertificationAge": {
+    "description": "Page of a title: the certification chip, an age.",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "titleCast": "Cast",
+  "@titleCast": {
+    "description": "Page of a title: the title of the section of the actors."
+  },
+  "titleSimilar": "More like this",
+  "@titleSimilar": {
+    "description": "Page of a movie: the title of the section of the similar titles of the catalog."
+  },
+  "titleInformation": "Details",
+  "@titleInformation": {
+    "description": "Page of a title: the title of the section of its information."
+  },
+  "titleInfoGenres": "Genres",
+  "@titleInfoGenres": {
+    "description": "Page of a title, information: its genres."
+  },
+  "titleInfoDirectors": "Directed by",
+  "@titleInfoDirectors": {
+    "description": "Page of a movie, information: its directors."
+  },
+  "titleInfoCreators": "Created by",
+  "@titleInfoCreators": {
+    "description": "Page of a series, information: its creators."
+  },
+  "titleInfoCertification": "Age rating",
+  "@titleInfoCertification": {
+    "description": "Page of a title, information: its certification."
+  },
+  "titleInfoSource": "Source",
+  "@titleInfoSource": {
+    "description": "Page of a title, information: the kind of source of its videos."
+  },
+  "titleInfoVersion": "Version",
+  "@titleInfoVersion": {
+    "description": "Page of a title, information: the version chosen."
+  },
+  "titleInfoAudio": "Audio",
+  "@titleInfoAudio": {
+    "description": "Page of a title, information: the sound of the version chosen."
+  },
+  "titleInfoSubtitles": "Subtitles",
+  "@titleInfoSubtitles": {
+    "description": "Page of a title, information: the subtitles of the version chosen."
+  },
+  "titleInfoRating": "TMDB rating",
+  "@titleInfoRating": {
+    "description": "Page of a title, information: its rating on TMDB."
+  },
+  "titleRatingDetail": "{score} out of 10 · {votes} votes",
+  "@titleRatingDetail": {
+    "description": "Page of a title, information: its rating, and how many votes it has.",
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "8.0"
+      },
+      "votes": {
+        "type": "String",
+        "example": "5,903"
+      }
+    }
+  },
+  "titleNotEnoughVotes": "Not enough votes yet",
+  "@titleNotEnoughVotes": {
+    "description": "Page of a title, information: its rating has under 50 votes."
+  },
+  "titleCertificationMinimum": "Not suitable under {age}",
+  "@titleCertificationMinimum": {
+    "description": "Page of a title, information: the certification, an age.",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "titleCertificationEveryAge": "All ages",
+  "@titleCertificationEveryAge": {
+    "description": "Page of a title: the certification, for every age."
+  },
+  "titleSubtitlesNone": "None",
+  "@titleSubtitlesNone": {
+    "description": "Page of a title, information: the version chosen has no subtitles."
+  },
+  "titleSubtitlesBurnedIn": "{language} (burned in)",
+  "@titleSubtitlesBurnedIn": {
+    "description": "Page of a title: subtitles that are part of the picture.",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "French"
+      }
+    }
+  },
+  "titleAudioMulti": "Several languages",
+  "@titleAudioMulti": {
+    "description": "Page of a title: the sound of a version with several audio tracks."
+  },
+  "titleAudioOriginal": "Original version",
+  "@titleAudioOriginal": {
+    "description": "Page of a title: the sound of a version in its original language."
+  },
+  "titleVersions": "Versions",
+  "@titleVersions": {
+    "description": "Page of a title: the title of the panel of the versions."
+  },
+  "titleRecommended": "Recommended",
+  "@titleRecommended": {
+    "description": "Page of a title, panel of the versions: the chip of the version recommended."
+  },
+  "titleVersionAudio": "Audio: {audio}",
+  "@titleVersionAudio": {
+    "description": "Page of a title, panel of the versions: the sound of a version.",
+    "placeholders": {
+      "audio": {
+        "type": "String",
+        "example": "French"
+      }
+    }
+  },
+  "titleVersionSubtitles": "Subtitles: {subtitles}",
+  "@titleVersionSubtitles": {
+    "description": "Page of a title, panel of the versions: the subtitles of a version.",
+    "placeholders": {
+      "subtitles": {
+        "type": "String",
+        "example": "French"
+      }
+    }
+  },
+  "titleVersionRecorded": "Recorded in a theater",
+  "@titleVersionRecorded": {
+    "description": "Page of a title, panel of the versions: a copy filmed in a cinema, of low quality."
+  },
+  "titleBadgeUhd": "4K",
+  "@titleBadgeUhd": {
+    "description": "Badge of a version: in 4K."
+  },
+  "titleBadgeHdr": "HDR",
+  "@titleBadgeHdr": {
+    "description": "Badge of a version: in HDR."
+  },
+  "titleBadgeMulti": "MULTI",
+  "@titleBadgeMulti": {
+    "description": "Badge of a version: several audio tracks."
+  },
+  "titleBadgeOriginal": "VO",
+  "@titleBadgeOriginal": {
+    "description": "Badge of a version: in its original language."
+  },
+  "titleBadgeDubbed": "{language, select, FR{VF} other{{language}}}",
+  "@titleBadgeDubbed": {
+    "description": "Badge of a version: dubbed in a language, from its ISO 639-1 code in capitals.",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "FR"
+      }
+    }
+  },
+  "titleBadgeSubtitled": "VOST{language}",
+  "@titleBadgeSubtitled": {
+    "description": "Badge of a version: original sound, subtitled in a language (its ISO 639-1 code in capitals, or nothing).",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "FR"
+      }
+    }
+  },
+  "titleBadgeCamera": "CAM",
+  "@titleBadgeCamera": {
+    "description": "Badge of a version: filmed in a cinema with a camera."
+  },
+  "titleBadgeTelesync": "TS",
+  "@titleBadgeTelesync": {
+    "description": "Badge of a version: a telesync copy, recorded in a cinema."
+  },
+  "titleOptions": "Options",
+  "@titleOptions": {
+    "description": "Page of a title: the title of the panel of the options."
+  },
+  "titleMarkWatched": "Mark as watched",
+  "@titleMarkWatched": {
+    "description": "Page of a movie, options: marks it as watched."
+  },
+  "titleMarkedWatched": "Marked as watched",
+  "@titleMarkedWatched": {
+    "description": "Page of a movie: notification, it was marked as watched."
+  },
+  "titleRestartEpisode": "Watch the episode from the start",
+  "@titleRestartEpisode": {
+    "description": "Page of a series, options: plays the current episode from its start."
+  },
+  "titleMarkSeasonWatched": "Mark season {season} as watched",
+  "@titleMarkSeasonWatched": {
+    "description": "Page of a series, options: marks every episode of the season shown as watched.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      }
+    }
+  },
+  "titleSeasonMarkedWatched": "Season {season} marked as watched",
+  "@titleSeasonMarkedWatched": {
+    "description": "Page of a series: notification, a season was marked as watched.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      }
+    }
+  },
+  "titleCorrect": "Fix the details",
+  "@titleCorrect": {
+    "description": "Page of a title, options: opens the choice of the right title on TMDB."
+  },
+  "titleKeepProvider": "Keep the provider’s information",
+  "@titleKeepProvider": {
+    "description": "Page of a title, fixing the details: shows only what the provider says."
+  },
+  "titleCorrected": "Details fixed",
+  "@titleCorrected": {
+    "description": "Page of a title: notification, the right title was chosen."
+  },
+  "titleSearching": "Searching…",
+  "@titleSearching": {
+    "description": "Page of a title, fixing the details: the search of TMDB is going on."
+  },
+  "titleTechBitrate": "Bit rate",
+  "@titleTechBitrate": {
+    "description": "Page of a title, technical information: the bit rate of the file."
+  },
+  "titleTechBitrateValue": "{rate} Mb/s",
+  "@titleTechBitrateValue": {
+    "description": "Page of a title, technical information: a bit rate in megabits per second.",
+    "placeholders": {
+      "rate": {
+        "type": "double",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "titleTechFormat": "Format",
+  "@titleTechFormat": {
+    "description": "Page of a title, technical information: the kind of file (mkv, mp4)."
+  },
+  "titleTechNothing": "The provider gives no technical information about this version.",
+  "@titleTechNothing": {
+    "description": "Page of a title, technical information: there is none."
+  },
+  "titleSeason": "Season {number}",
+  "@titleSeason": {
+    "description": "Page of a series: the tab of a season.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "titleSpecials": "Specials",
+  "@titleSpecials": {
+    "description": "Page of a series: the tab of the specials (season 0)."
+  },
+  "titleEpisodeCount": "{count, plural, =1{1 episode} other{{count} episodes}}",
+  "@titleEpisodeCount": {
+    "description": "Page of a series: how many episodes the season shown has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "titleSeasonFinished": "season finished",
+  "@titleSeasonFinished": {
+    "description": "Page of a series: every episode of the season shown was watched."
+  },
+  "titleSeasonWatched": "{count} watched",
+  "@titleSeasonWatched": {
+    "description": "Page of a series: how many episodes of the season shown were watched.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "titleSeasonStarted": "{count} in progress",
+  "@titleSeasonStarted": {
+    "description": "Page of a series: how many episodes of the season shown were started.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "titleEpisode": "Episode {number}",
+  "@titleEpisode": {
+    "description": "Page of a series: an episode, by its number.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "titleWatched": "Watched",
+  "@titleWatched": {
+    "description": "Page of a series: the chip of an episode watched."
+  },
+  "titleVersionNumbered": "Version {number}",
+  "@titleVersionNumbered": {
+    "description": "Page of a title: the name of a version whose tags say nothing, by its place in the list.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

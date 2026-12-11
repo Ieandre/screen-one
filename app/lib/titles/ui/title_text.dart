@@ -1,0 +1,277 @@
+import 'package:intl/intl.dart';
+import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/live/ui/live_text.dart';
+import 'package:screen_one/titles/state/title_logic.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_design_system/screen_one_design_system.dart';
+
+/// What the pages of the movies and the series say.
+extension TitleWording on AppLocalizations {
+  /// The badges of a version: « 4K », « HDR », « VF ».
+  List<String> badgesOf(VersionTags tags) => [
+    if (tags.uhd) titleBadgeUhd,
+    if (tags.hdr) titleBadgeHdr,
+    ?_soundBadge(tags),
+    ?_recordingBadge(tags.recording),
+  ];
+
+  /// The name of a version: « 4K HDR · VF »; « Version 2 », the [number]th
+  /// version, when its tags say nothing.
+  String versionName(VersionTags tags, {required int number}) {
+    final quality = [
+      if (tags.uhd) titleBadgeUhd,
+      if (tags.hdr) titleBadgeHdr,
+    ].join(' ');
+    final name = [
+      if (quality.isNotEmpty) quality,
+      ?_soundBadge(tags),
+      ?_recordingBadge(tags.recording),
+    ].join(' · ');
+    return name.isEmpty ? titleVersionNumbered(number) : name;
+  }
+
+  /// What a version holds, under its name: « Audio : Français ·
+  /// Sous-titres : Français (incrustés) », and « Enregistrement en salle »
+  /// for a copy filmed in a cinema.
+  String versionDetail(VersionTags tags) {
+    final audio = soundOf(tags);
+    final subtitles = subtitlesOf(tags);
+    return [
+      if (audio != null) titleVersionAudio(audio),
+      if (subtitles != null) titleVersionSubtitles(subtitles),
+      if (tags.recording != RecordingQuality.normal) titleVersionRecorded,
+    ].join(' · ');
+  }
+
+  /// The sound of a version: « Français », « Plusieurs langues »; null when
+  /// it is not known.
+  String? soundOf(VersionTags tags) => switch (tags.audio) {
+    AudioVersion.dubbed => languageOf(tags.language),
+    AudioVersion.multi => titleAudioMulti,
+    AudioVersion.original || AudioVersion.subtitled => titleAudioOriginal,
+  };
+
+  /// The subtitles of a version: « Français (incrustés) »; null when it has
+  /// none.
+  String? subtitlesOf(VersionTags tags) {
+    final language = languageOf(
+      tags.subtitles ??
+          (tags.audio == AudioVersion.subtitled ? tags.language : null),
+    );
+    if (language == null) return null;
+    return tags.audio == AudioVersion.subtitled
+        ? titleSubtitlesBurnedIn(language)
+        : language;
+  }
+
+  String? _soundBadge(VersionTags tags) => switch (tags.audio) {
+    AudioVersion.multi => titleBadgeMulti,
+    AudioVersion.original => titleBadgeOriginal,
+    AudioVersion.subtitled => titleBadgeSubtitled(
+      (tags.subtitles ?? tags.language ?? '').toUpperCase(),
+    ),
+    AudioVersion.dubbed => switch (tags.language) {
+      final language? => titleBadgeDubbed(language.toUpperCase()),
+      null => null,
+    },
+  };
+
+  String? _recordingBadge(RecordingQuality recording) => switch (recording) {
+    RecordingQuality.normal => null,
+    RecordingQuality.camera => titleBadgeCamera,
+    RecordingQuality.telesync => titleBadgeTelesync,
+  };
+
+  /// A rating of the metadata source, when it has enough votes: « 8,0 ».
+  String? ratingOf(TitleSummary? summary) {
+    final score = summary?.voteAverage;
+    if (summary == null || score == null || summary.voteCount < minimumVotes) {
+      return null;
+    }
+    return NumberFormat.decimalPatternDigits(
+      locale: localeName,
+      decimalDigits: 1,
+    ).format(score);
+  }
+
+  /// The rating of [summary] in full: « 8,0 sur 10 · 5 903 votes »; that it
+  /// has not enough votes yet, else.
+  String ratingDetailOf(TitleSummary? summary) {
+    final score = ratingOf(summary);
+    if (summary == null || score == null) return titleNotEnoughVotes;
+    return titleRatingDetail(
+      score,
+      NumberFormat.decimalPattern(localeName).format(summary.voteCount),
+    );
+  }
+
+  /// The certification on its chip: « 12+ ».
+  String? certificationChip(String? certification) =>
+      switch (Certification.of(certification)) {
+        MinimumAge(:final age) => titleCertificationAge(age),
+        EveryAge() => titleCertificationEveryAge,
+        OtherCertification(:final text) => text,
+        null => null,
+      };
+
+  /// The certification in full: « Déconseillé aux moins de 12 ans ».
+  String? certificationText(String? certification) =>
+      switch (Certification.of(certification)) {
+        MinimumAge(:final age) => titleCertificationMinimum(age),
+        EveryAge() => titleCertificationEveryAge,
+        OtherCertification(:final text) => text,
+        null => null,
+      };
+
+  /// The line of details of a title: « 2026 · Aventure, Action · 2 h 52 ».
+  String infoLine({
+    int? year,
+    List<String> genres = const [],
+    Duration? runtime,
+    int? seasons,
+  }) => [
+    if (year != null) '$year',
+    if (genres.isNotEmpty) genres.take(3).join(', '),
+    if (runtime != null && runtime > Duration.zero) durationOf(runtime),
+    if (seasons != null && seasons > 0) titleSeasonCount(seasons),
+  ].join(' · ');
+
+  /// What is left of [progress]: « Il reste 41 min »; nothing when its
+  /// length is not known.
+  String remainingText(WatchProgress progress) {
+    final left = remainingOf(progress);
+    if (left == null) return '';
+    final minutes = (left.inSeconds / Duration.secondsPerMinute).ceil();
+    return titleRemaining(durationOf(Duration(minutes: minutes)));
+  }
+
+  /// Where a series resumes: « S3 · É2 · Il reste 41 min ».
+  String resumeDetail(ProviderEpisode episode, WatchProgress? progress) => [
+    titleEpisodeShort(episode.season, episode.number),
+    if (resumable(progress)) remainingText(progress!),
+  ].where((part) => part.isNotEmpty).join(' · ');
+
+  /// The tab of [season]: « Saison 3 », or the specials.
+  String seasonName(int season) =>
+      season == 0 ? titleSpecials : titleSeason(season);
+
+  /// What the season shown holds: « 8 épisodes · 1 vu, 1 en cours ».
+  String seasonInfo({
+    required int episodes,
+    required int watched,
+    required int started,
+  }) {
+    if (episodes == 0) return '';
+    if (watched >= episodes) {
+      return [titleEpisodeCount(episodes), titleSeasonFinished].join(' · ');
+    }
+    final seen = [
+      if (watched > 0) titleSeasonWatched(watched),
+      if (started > 0) titleSeasonStarted(started),
+    ].join(', ');
+    return [titleEpisodeCount(episodes), if (seen.isNotEmpty) seen].join(' · ');
+  }
+
+  /// Above the title of an episode: « Épisode 2 · Il reste 41 min »,
+  /// « Épisode 3 · 59 min ».
+  String episodeLabel(int number, Duration? length, WatchProgress? progress) {
+    final detail = resumable(progress)
+        ? remainingText(progress!)
+        : length == null || length <= Duration.zero
+        ? ''
+        : durationMinutes(length.inMinutes);
+    return [titleEpisode(number), if (detail.isNotEmpty) detail].join(' · ');
+  }
+
+  /// The technical information of a version, as the provider gives it: its
+  /// picture, its sound, its bit rate, its kind of file. Never its address.
+  List<TitleInfoItem> techOf(MediaDetails media, {String? extension}) {
+    final width = media.width;
+    final height = media.height;
+    final bitrate = media.bitrate;
+    final video = [
+      videoCodecName(_videoCodecs[media.videoCodec] ?? ''),
+      if (width != null && height != null) liveTechSize(width, height),
+    ].where((part) => part.isNotEmpty).join(' · ');
+    final channels = media.audioChannels;
+    final format = [
+      audioCodecName(_audioCodecs[media.audioCodec] ?? ''),
+      if (channels != null)
+        switch (_audioLayouts[channels]) {
+          final layout? => audioLayout(layout),
+          null => audioChannels(channels),
+        },
+    ].where((part) => part.isNotEmpty).join(' ');
+    final audio = [
+      format,
+      ?languageOf(media.audioLanguage),
+    ].where((part) => part.isNotEmpty).join(' · ');
+    return [
+      if (video.isNotEmpty) (label: liveTechVideo, value: video),
+      if (audio.isNotEmpty) (label: liveTechAudio, value: audio),
+      if (bitrate != null && bitrate > 0)
+        (
+          label: titleTechBitrate,
+          value: titleTechBitrateValue(
+            (bitrate / _kilobitsPerMegabit * 10).round() / 10,
+          ),
+        ),
+      if (extension != null && extension.isNotEmpty)
+        (label: titleTechFormat, value: extension.toUpperCase()),
+    ];
+  }
+
+  /// The sound of a version, with its channels when the provider says them:
+  /// « Français 5.1 ».
+  String? soundWithChannels(VersionTags tags, MediaDetails? media) {
+    final sound = soundOf(tags);
+    final channels = media?.audioChannels;
+    if (sound == null || channels == null) return sound;
+    final layout = switch (_audioLayouts[channels]) {
+      final layout? => audioLayout(layout),
+      null => audioChannels(channels),
+    };
+    return layout.isEmpty ? sound : '$sound $layout';
+  }
+
+  static const _kilobitsPerMegabit = 1000;
+
+  /// The video codecs that [videoCodecName] names, by the names the
+  /// provider gives.
+  static const _videoCodecs = {
+    'h264': 'avc',
+    'avc': 'avc',
+    'avc1': 'avc',
+    'hevc': 'hevc',
+    'h265': 'hevc',
+    'hvc1': 'hevc',
+    'hev1': 'hevc',
+    'av1': 'av1',
+    'vp9': 'vp9',
+    'mpeg2video': 'mpeg2',
+    'mpeg4': 'mpeg4',
+  };
+
+  /// The audio codecs that [audioCodecName] names, by the names the
+  /// provider gives.
+  static const _audioCodecs = {
+    'aac': 'aac',
+    'ac3': 'ac3',
+    'eac3': 'eac3',
+    'mp3': 'mp3',
+    'mp2': 'mp2',
+    'opus': 'opus',
+    'dts': 'dts',
+    'dca': 'dts',
+    'truehd': 'truehd',
+    'flac': 'flac',
+  };
+
+  /// The layouts that [audioLayout] names, by their number of channels.
+  static const _audioLayouts = {
+    1: 'mono',
+    2: 'stereo',
+    6: 'surround',
+    8: 'wide',
+  };
+}
