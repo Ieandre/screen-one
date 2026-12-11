@@ -5,6 +5,8 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 import 'package:test/test.dart';
 
+import 'support/versions.dart';
+
 const _source = SourceId('source');
 
 final _sortedAt = DateTime.utc(2026, 12, 10, 9);
@@ -350,6 +352,9 @@ void main() {
       await before.customStatement('DROP TABLE shown_countries');
       await before.customStatement('DROP TABLE my_channels');
       await before.customStatement('DROP TABLE recent_channels');
+      for (final statement in dropTablesOfVersion10) {
+        await before.customStatement(statement);
+      }
       await before.customStatement('PRAGMA user_version = 4');
       await before.close();
 
@@ -529,6 +534,9 @@ void main() {
     await before.customStatement('DROP TABLE shown_countries');
     await before.customStatement('DROP TABLE my_channels');
     await before.customStatement('DROP TABLE recent_channels');
+    for (final statement in dropTablesOfVersion10) {
+      await before.customStatement(statement);
+    }
     await before.customStatement('PRAGMA user_version = 2');
     await before.close();
 

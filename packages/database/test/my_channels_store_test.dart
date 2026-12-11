@@ -5,6 +5,8 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 import 'package:test/test.dart';
 
+import 'support/versions.dart';
+
 const _source = SourceId('source-1');
 final DateTime _monday = DateTime.utc(2026, 12, 7, 20);
 final DateTime _tuesday = DateTime.utc(2026, 12, 8, 21);
@@ -83,6 +85,9 @@ void main() {
     final before = ScreenOneDatabase.openHere(file);
     await before.customStatement('DROP TABLE my_channels');
     await before.customStatement('DROP TABLE recent_channels');
+    for (final statement in dropTablesOfVersion10) {
+      await before.customStatement(statement);
+    }
     await before.customStatement('PRAGMA user_version = 6');
     await before.close();
 

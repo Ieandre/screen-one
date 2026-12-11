@@ -4,6 +4,8 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 import 'package:test/test.dart';
 
+import 'support/versions.dart';
+
 const _source = SourceId('source-1');
 const _other = SourceId('source-2');
 final DateTime _monday = DateTime.utc(2026, 12, 7, 20);
@@ -101,6 +103,9 @@ void main() {
     // A database of the version before: without « Récentes ».
     final before = ScreenOneDatabase.openHere(file);
     await before.customStatement('DROP TABLE recent_channels');
+    for (final statement in dropTablesOfVersion10) {
+      await before.customStatement(statement);
+    }
     await before.customStatement('PRAGMA user_version = 7');
     await before.close();
 

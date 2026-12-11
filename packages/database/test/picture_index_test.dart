@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:screen_one_database/screen_one_database.dart';
 import 'package:test/test.dart';
 
+import 'support/versions.dart';
+
 final Uri _logo = Uri.parse('http://logos.example.org/tf1.png');
 final Uri _poster = Uri.parse('https://posters.example.org/odyssey.jpg');
 final Uri _still = Uri.parse('https://posters.example.org/still.jpg');
@@ -74,6 +76,9 @@ void main() {
     );
     await before.customStatement('DROP TABLE shown_countries');
     await before.customStatement('DROP TABLE my_channels');
+    for (final statement in dropTablesOfVersion10) {
+      await before.customStatement(statement);
+    }
     await before.customStatement('PRAGMA user_version = 3');
     await before.close();
 

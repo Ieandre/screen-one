@@ -463,3 +463,250 @@ class GivenNotices extends Table {
   @override
   Set<Column<Object>> get primaryKey => {sourceId, notice};
 }
+
+/// The works of the catalog: the movies and the series, one row for all the
+/// versions of a title (`WorkRepository`). Rebuilt at each import of their
+/// part of the catalog; what is kept about a work refers to its [key].
+@DataClassName('WorkRow')
+@TableIndex(name: 'works_key', columns: {#source, #kind, #key}, unique: true)
+@TableIndex(name: 'works_added', columns: {#source, #kind, #addedAt})
+@TableIndex(name: 'works_title', columns: {#source, #kind, #titleKey})
+class Works extends Table {
+  /// Row number. It changes at each import.
+  IntColumn get id => integer()();
+
+  /// The source the work belongs to: its key in [Sources].
+  IntColumn get source => integer()();
+
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  IntColumn get kind => intEnum<CatalogKind>()();
+
+  /// The stable key of the work.
+  TextColumn get key => text()();
+
+  /// The clean title.
+  TextColumn get title => text()();
+
+  /// The title reduced to its letters and digits, to compare and sort.
+  TextColumn get titleKey => text()();
+
+  /// The year, when the provider gives it.
+  IntColumn get year => integer().nullable()();
+
+  /// When it came out, in seconds since 1970, UTC: the provider's date of a
+  /// series, else the first day of its year. Null when neither is known.
+  IntColumn get releasedAt => integer().nullable()();
+
+  /// The provider's poster.
+  TextColumn get poster => text().nullable()();
+
+  /// The provider's backdrop.
+  TextColumn get backdrop => text().nullable()();
+
+  /// When its last version was added, in seconds since 1970, UTC.
+  IntColumn get addedAt => integer().nullable()();
+
+  /// The languages of the lists that hold it, each between commas
+  /// (`,fr,en,`): a language is found with `LIKE '%,fr,%'`.
+  TextColumn get languages => text()();
+
+  /// The genres the provider gives, by name, each between commas.
+  TextColumn get genres => text()();
+
+  /// The provider's summary.
+  TextColumn get plot => text().nullable()();
+
+  /// The versions, as a JSON list of `WorkVersion`.
+  TextColumn get versions => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// The match of each work with the metadata source (`MetadataCache`).
+///
+/// Kept under the identifier of the source and the key of the work, which
+/// outlive the imports: a work is matched once.
+@DataClassName('WorkMatchRow')
+class WorkMatches extends Table {
+  /// The identifier of the source.
+  TextColumn get sourceId => text()();
+
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  IntColumn get kind => intEnum<CatalogKind>()();
+
+  /// The key of the work.
+  TextColumn get work => text()();
+
+  /// The identifier in the metadata source; null when nothing was found.
+  IntColumn get metadataId => integer().nullable()();
+
+  /// How it was matched.
+  IntColumn get method => intEnum<MatchMethod>()();
+
+  /// How sure the match is, from 0 to 1.
+  RealColumn get confidence => real()();
+
+  /// When it was matched, in seconds since 1970, UTC: when the row was last
+  /// modified.
+  IntColumn get matchedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sourceId, kind, work};
+}
+
+/// What the metadata source says of each title, in each language
+/// (`MetadataCache`): shared by every source.
+@DataClassName('TitleSummaryRow')
+class TitleSummaries extends Table {
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  IntColumn get kind => intEnum<CatalogKind>()();
+
+  /// The identifier in the metadata source.
+  IntColumn get id => integer()();
+
+  /// The language and country asked (`fr-FR`).
+  TextColumn get language => text()();
+
+  /// The title.
+  TextColumn get title => text()();
+
+  /// The original title.
+  TextColumn get originalTitle => text().nullable()();
+
+  /// The original language.
+  TextColumn get originalLanguage => text().nullable()();
+
+  /// When it came out, in seconds since 1970, UTC.
+  IntColumn get releasedAt => integer().nullable()();
+
+  /// The summary.
+  TextColumn get overview => text().nullable()();
+
+  /// The genres, by name, each between commas (`,action,drama,`).
+  TextColumn get genres => text()();
+
+  /// The average rating, out of 10.
+  RealColumn get voteAverage => real().nullable()();
+
+  /// How many votes make it.
+  IntColumn get voteCount => integer()();
+
+  /// How popular it is.
+  RealColumn get popularity => real()();
+
+  /// The poster.
+  TextColumn get poster => text().nullable()();
+
+  /// The backdrop.
+  TextColumn get backdrop => text().nullable()();
+
+  /// When it was saved, in seconds since 1970, UTC.
+  IntColumn get savedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kind, id, language};
+}
+
+/// Texts kept for good under a key: the detailed pages of the metadata
+/// source and of the provider, as JSON (`MetadataCache`).
+@DataClassName('CachedTextRow')
+class CachedTexts extends Table {
+  /// The key.
+  TextColumn get key => text()();
+
+  /// The text.
+  TextColumn get body => text()();
+
+  /// When it was saved, in seconds since 1970, UTC.
+  IntColumn get savedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
+
+/// How far each movie and episode was watched (`WatchRepository`).
+@DataClassName('WatchProgressRow')
+@TableIndex(name: 'watch_progresses_by_time', columns: {#sourceId, #modifiedAt})
+class WatchProgresses extends Table {
+  /// The identifier of the source.
+  TextColumn get sourceId => text()();
+
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  IntColumn get kind => intEnum<CatalogKind>()();
+
+  /// The key of the work.
+  TextColumn get work => text()();
+
+  /// The season of an episode; 0 for a movie.
+  IntColumn get season => integer()();
+
+  /// The number of an episode; 0 for a movie.
+  IntColumn get episode => integer()();
+
+  /// Where the playback stopped, in milliseconds.
+  IntColumn get position => integer()();
+
+  /// How long the video lasts, in milliseconds; 0 when not known.
+  IntColumn get duration => integer()();
+
+  /// Whether it was watched to the end, or marked as watched.
+  BoolColumn get finished => boolean()();
+
+  /// When it was last watched or marked, in seconds since 1970, UTC: when
+  /// the row was last modified.
+  IntColumn get modifiedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sourceId, kind, work, season, episode};
+}
+
+/// « Ma liste » of each source (`MyListRepository`). A work removed stays,
+/// marked [removed], with the time it was removed.
+@DataClassName('MyListRow')
+class MyListEntries extends Table {
+  /// The identifier of the source.
+  TextColumn get sourceId => text()();
+
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  IntColumn get kind => intEnum<CatalogKind>()();
+
+  /// The key of the work.
+  TextColumn get work => text()();
+
+  /// Whether the work was removed from the list.
+  BoolColumn get removed => boolean()();
+
+  /// When it was added, or removed, in seconds since 1970, UTC: when the
+  /// row was last modified.
+  IntColumn get modifiedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sourceId, kind, work};
+}
+
+/// What the user chose for each work (`TitleChoiceRepository`).
+@DataClassName('TitleChoiceRow')
+class TitleChoices extends Table {
+  /// The identifier of the source.
+  TextColumn get sourceId => text()();
+
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  IntColumn get kind => intEnum<CatalogKind>()();
+
+  /// The key of the work.
+  TextColumn get work => text()();
+
+  /// The provider's identifier of the version chosen.
+  IntColumn get version => integer().nullable()();
+
+  /// The delay of the subtitles, in milliseconds (negative: earlier).
+  IntColumn get subtitleDelay => integer()();
+
+  /// When a choice was last made, in seconds since 1970, UTC: when the row
+  /// was last modified.
+  IntColumn get modifiedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {sourceId, kind, work};
+}

@@ -6,6 +6,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
 import 'support/guide.dart';
+import 'support/versions.dart';
 
 const _source = SourceId('source-1');
 const _other = SourceId('source-2');
@@ -392,7 +393,7 @@ void main() {
       final first = ScreenOneDatabase.openHere(file);
       await first.sourceKey(_source); // Creates the file.
       await first.close();
-      sqlite3.open(file.path)
+      final old = sqlite3.open(file.path)
         ..execute('DROP TABLE guide_programs')
         ..execute('DROP TABLE guide_channels')
         ..execute('DROP TABLE guide_imports')
@@ -402,7 +403,9 @@ void main() {
         ..execute('DROP TABLE picture_files')
         ..execute('DROP TABLE shown_countries')
         ..execute('DROP TABLE my_channels')
-        ..execute('DROP TABLE recent_channels')
+        ..execute('DROP TABLE recent_channels');
+      dropTablesOfVersion10.forEach(old.execute);
+      old
         ..execute('PRAGMA user_version = 1')
         ..close();
 
