@@ -6692,6 +6692,3944 @@ class GivenNoticesCompanion extends UpdateCompanion<GivenNoticeRow> {
   }
 }
 
+class $WorksTable extends Works with TableInfo<$WorksTable, WorkRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WorksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<int> source = GeneratedColumn<int>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<CatalogKind, int> kind =
+      GeneratedColumn<int>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<CatalogKind>($WorksTable.$converterkind);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleKeyMeta = const VerificationMeta(
+    'titleKey',
+  );
+  @override
+  late final GeneratedColumn<String> titleKey = GeneratedColumn<String>(
+    'title_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _yearMeta = const VerificationMeta('year');
+  @override
+  late final GeneratedColumn<int> year = GeneratedColumn<int>(
+    'year',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _releasedAtMeta = const VerificationMeta(
+    'releasedAt',
+  );
+  @override
+  late final GeneratedColumn<int> releasedAt = GeneratedColumn<int>(
+    'released_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _posterMeta = const VerificationMeta('poster');
+  @override
+  late final GeneratedColumn<String> poster = GeneratedColumn<String>(
+    'poster',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _backdropMeta = const VerificationMeta(
+    'backdrop',
+  );
+  @override
+  late final GeneratedColumn<String> backdrop = GeneratedColumn<String>(
+    'backdrop',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<int> addedAt = GeneratedColumn<int>(
+    'added_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _languagesMeta = const VerificationMeta(
+    'languages',
+  );
+  @override
+  late final GeneratedColumn<String> languages = GeneratedColumn<String>(
+    'languages',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _genresMeta = const VerificationMeta('genres');
+  @override
+  late final GeneratedColumn<String> genres = GeneratedColumn<String>(
+    'genres',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plotMeta = const VerificationMeta('plot');
+  @override
+  late final GeneratedColumn<String> plot = GeneratedColumn<String>(
+    'plot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionsMeta = const VerificationMeta(
+    'versions',
+  );
+  @override
+  late final GeneratedColumn<String> versions = GeneratedColumn<String>(
+    'versions',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    source,
+    kind,
+    key,
+    title,
+    titleKey,
+    year,
+    releasedAt,
+    poster,
+    backdrop,
+    addedAt,
+    languages,
+    genres,
+    plot,
+    versions,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'works';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WorkRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('title_key')) {
+      context.handle(
+        _titleKeyMeta,
+        titleKey.isAcceptableOrUnknown(data['title_key']!, _titleKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleKeyMeta);
+    }
+    if (data.containsKey('year')) {
+      context.handle(
+        _yearMeta,
+        year.isAcceptableOrUnknown(data['year']!, _yearMeta),
+      );
+    }
+    if (data.containsKey('released_at')) {
+      context.handle(
+        _releasedAtMeta,
+        releasedAt.isAcceptableOrUnknown(data['released_at']!, _releasedAtMeta),
+      );
+    }
+    if (data.containsKey('poster')) {
+      context.handle(
+        _posterMeta,
+        poster.isAcceptableOrUnknown(data['poster']!, _posterMeta),
+      );
+    }
+    if (data.containsKey('backdrop')) {
+      context.handle(
+        _backdropMeta,
+        backdrop.isAcceptableOrUnknown(data['backdrop']!, _backdropMeta),
+      );
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    }
+    if (data.containsKey('languages')) {
+      context.handle(
+        _languagesMeta,
+        languages.isAcceptableOrUnknown(data['languages']!, _languagesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_languagesMeta);
+    }
+    if (data.containsKey('genres')) {
+      context.handle(
+        _genresMeta,
+        genres.isAcceptableOrUnknown(data['genres']!, _genresMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_genresMeta);
+    }
+    if (data.containsKey('plot')) {
+      context.handle(
+        _plotMeta,
+        plot.isAcceptableOrUnknown(data['plot']!, _plotMeta),
+      );
+    }
+    if (data.containsKey('versions')) {
+      context.handle(
+        _versionsMeta,
+        versions.isAcceptableOrUnknown(data['versions']!, _versionsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WorkRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WorkRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source'],
+      )!,
+      kind: $WorksTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      titleKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_key'],
+      )!,
+      year: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}year'],
+      ),
+      releasedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}released_at'],
+      ),
+      poster: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}poster'],
+      ),
+      backdrop: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}backdrop'],
+      ),
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}added_at'],
+      ),
+      languages: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}languages'],
+      )!,
+      genres: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}genres'],
+      )!,
+      plot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plot'],
+      ),
+      versions: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}versions'],
+      )!,
+    );
+  }
+
+  @override
+  $WorksTable createAlias(String alias) {
+    return $WorksTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<CatalogKind, int, int> $converterkind =
+      const EnumIndexConverter<CatalogKind>(CatalogKind.values);
+}
+
+class WorkRow extends DataClass implements Insertable<WorkRow> {
+  /// Row number. It changes at each import.
+  final int id;
+
+  /// The source the work belongs to: its key in [Sources].
+  final int source;
+
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  final CatalogKind kind;
+
+  /// The stable key of the work.
+  final String key;
+
+  /// The clean title.
+  final String title;
+
+  /// The title reduced to its letters and digits, to compare and sort.
+  final String titleKey;
+
+  /// The year, when the provider gives it.
+  final int? year;
+
+  /// When it came out, in seconds since 1970, UTC: the provider's date of a
+  /// series, else the first day of its year. Null when neither is known.
+  final int? releasedAt;
+
+  /// The provider's poster.
+  final String? poster;
+
+  /// The provider's backdrop.
+  final String? backdrop;
+
+  /// When its last version was added, in seconds since 1970, UTC.
+  final int? addedAt;
+
+  /// The languages of the lists that hold it, each between commas
+  /// (`,fr,en,`): a language is found with `LIKE '%,fr,%'`.
+  final String languages;
+
+  /// The genres the provider gives, by name, each between commas.
+  final String genres;
+
+  /// The provider's summary.
+  final String? plot;
+
+  /// The versions, as a JSON list of `WorkVersion`.
+  final String versions;
+  const WorkRow({
+    required this.id,
+    required this.source,
+    required this.kind,
+    required this.key,
+    required this.title,
+    required this.titleKey,
+    this.year,
+    this.releasedAt,
+    this.poster,
+    this.backdrop,
+    this.addedAt,
+    required this.languages,
+    required this.genres,
+    this.plot,
+    required this.versions,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['source'] = Variable<int>(source);
+    {
+      map['kind'] = Variable<int>($WorksTable.$converterkind.toSql(kind));
+    }
+    map['key'] = Variable<String>(key);
+    map['title'] = Variable<String>(title);
+    map['title_key'] = Variable<String>(titleKey);
+    if (!nullToAbsent || year != null) {
+      map['year'] = Variable<int>(year);
+    }
+    if (!nullToAbsent || releasedAt != null) {
+      map['released_at'] = Variable<int>(releasedAt);
+    }
+    if (!nullToAbsent || poster != null) {
+      map['poster'] = Variable<String>(poster);
+    }
+    if (!nullToAbsent || backdrop != null) {
+      map['backdrop'] = Variable<String>(backdrop);
+    }
+    if (!nullToAbsent || addedAt != null) {
+      map['added_at'] = Variable<int>(addedAt);
+    }
+    map['languages'] = Variable<String>(languages);
+    map['genres'] = Variable<String>(genres);
+    if (!nullToAbsent || plot != null) {
+      map['plot'] = Variable<String>(plot);
+    }
+    map['versions'] = Variable<String>(versions);
+    return map;
+  }
+
+  WorksCompanion toCompanion(bool nullToAbsent) {
+    return WorksCompanion(
+      id: Value(id),
+      source: Value(source),
+      kind: Value(kind),
+      key: Value(key),
+      title: Value(title),
+      titleKey: Value(titleKey),
+      year: year == null && nullToAbsent ? const Value.absent() : Value(year),
+      releasedAt: releasedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(releasedAt),
+      poster: poster == null && nullToAbsent
+          ? const Value.absent()
+          : Value(poster),
+      backdrop: backdrop == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backdrop),
+      addedAt: addedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(addedAt),
+      languages: Value(languages),
+      genres: Value(genres),
+      plot: plot == null && nullToAbsent ? const Value.absent() : Value(plot),
+      versions: Value(versions),
+    );
+  }
+
+  factory WorkRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WorkRow(
+      id: serializer.fromJson<int>(json['id']),
+      source: serializer.fromJson<int>(json['source']),
+      kind: $WorksTable.$converterkind.fromJson(
+        serializer.fromJson<int>(json['kind']),
+      ),
+      key: serializer.fromJson<String>(json['key']),
+      title: serializer.fromJson<String>(json['title']),
+      titleKey: serializer.fromJson<String>(json['titleKey']),
+      year: serializer.fromJson<int?>(json['year']),
+      releasedAt: serializer.fromJson<int?>(json['releasedAt']),
+      poster: serializer.fromJson<String?>(json['poster']),
+      backdrop: serializer.fromJson<String?>(json['backdrop']),
+      addedAt: serializer.fromJson<int?>(json['addedAt']),
+      languages: serializer.fromJson<String>(json['languages']),
+      genres: serializer.fromJson<String>(json['genres']),
+      plot: serializer.fromJson<String?>(json['plot']),
+      versions: serializer.fromJson<String>(json['versions']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'source': serializer.toJson<int>(source),
+      'kind': serializer.toJson<int>($WorksTable.$converterkind.toJson(kind)),
+      'key': serializer.toJson<String>(key),
+      'title': serializer.toJson<String>(title),
+      'titleKey': serializer.toJson<String>(titleKey),
+      'year': serializer.toJson<int?>(year),
+      'releasedAt': serializer.toJson<int?>(releasedAt),
+      'poster': serializer.toJson<String?>(poster),
+      'backdrop': serializer.toJson<String?>(backdrop),
+      'addedAt': serializer.toJson<int?>(addedAt),
+      'languages': serializer.toJson<String>(languages),
+      'genres': serializer.toJson<String>(genres),
+      'plot': serializer.toJson<String?>(plot),
+      'versions': serializer.toJson<String>(versions),
+    };
+  }
+
+  WorkRow copyWith({
+    int? id,
+    int? source,
+    CatalogKind? kind,
+    String? key,
+    String? title,
+    String? titleKey,
+    Value<int?> year = const Value.absent(),
+    Value<int?> releasedAt = const Value.absent(),
+    Value<String?> poster = const Value.absent(),
+    Value<String?> backdrop = const Value.absent(),
+    Value<int?> addedAt = const Value.absent(),
+    String? languages,
+    String? genres,
+    Value<String?> plot = const Value.absent(),
+    String? versions,
+  }) => WorkRow(
+    id: id ?? this.id,
+    source: source ?? this.source,
+    kind: kind ?? this.kind,
+    key: key ?? this.key,
+    title: title ?? this.title,
+    titleKey: titleKey ?? this.titleKey,
+    year: year.present ? year.value : this.year,
+    releasedAt: releasedAt.present ? releasedAt.value : this.releasedAt,
+    poster: poster.present ? poster.value : this.poster,
+    backdrop: backdrop.present ? backdrop.value : this.backdrop,
+    addedAt: addedAt.present ? addedAt.value : this.addedAt,
+    languages: languages ?? this.languages,
+    genres: genres ?? this.genres,
+    plot: plot.present ? plot.value : this.plot,
+    versions: versions ?? this.versions,
+  );
+  WorkRow copyWithCompanion(WorksCompanion data) {
+    return WorkRow(
+      id: data.id.present ? data.id.value : this.id,
+      source: data.source.present ? data.source.value : this.source,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      key: data.key.present ? data.key.value : this.key,
+      title: data.title.present ? data.title.value : this.title,
+      titleKey: data.titleKey.present ? data.titleKey.value : this.titleKey,
+      year: data.year.present ? data.year.value : this.year,
+      releasedAt: data.releasedAt.present
+          ? data.releasedAt.value
+          : this.releasedAt,
+      poster: data.poster.present ? data.poster.value : this.poster,
+      backdrop: data.backdrop.present ? data.backdrop.value : this.backdrop,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      languages: data.languages.present ? data.languages.value : this.languages,
+      genres: data.genres.present ? data.genres.value : this.genres,
+      plot: data.plot.present ? data.plot.value : this.plot,
+      versions: data.versions.present ? data.versions.value : this.versions,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkRow(')
+          ..write('id: $id, ')
+          ..write('source: $source, ')
+          ..write('kind: $kind, ')
+          ..write('key: $key, ')
+          ..write('title: $title, ')
+          ..write('titleKey: $titleKey, ')
+          ..write('year: $year, ')
+          ..write('releasedAt: $releasedAt, ')
+          ..write('poster: $poster, ')
+          ..write('backdrop: $backdrop, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('languages: $languages, ')
+          ..write('genres: $genres, ')
+          ..write('plot: $plot, ')
+          ..write('versions: $versions')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    source,
+    kind,
+    key,
+    title,
+    titleKey,
+    year,
+    releasedAt,
+    poster,
+    backdrop,
+    addedAt,
+    languages,
+    genres,
+    plot,
+    versions,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WorkRow &&
+          other.id == this.id &&
+          other.source == this.source &&
+          other.kind == this.kind &&
+          other.key == this.key &&
+          other.title == this.title &&
+          other.titleKey == this.titleKey &&
+          other.year == this.year &&
+          other.releasedAt == this.releasedAt &&
+          other.poster == this.poster &&
+          other.backdrop == this.backdrop &&
+          other.addedAt == this.addedAt &&
+          other.languages == this.languages &&
+          other.genres == this.genres &&
+          other.plot == this.plot &&
+          other.versions == this.versions);
+}
+
+class WorksCompanion extends UpdateCompanion<WorkRow> {
+  final Value<int> id;
+  final Value<int> source;
+  final Value<CatalogKind> kind;
+  final Value<String> key;
+  final Value<String> title;
+  final Value<String> titleKey;
+  final Value<int?> year;
+  final Value<int?> releasedAt;
+  final Value<String?> poster;
+  final Value<String?> backdrop;
+  final Value<int?> addedAt;
+  final Value<String> languages;
+  final Value<String> genres;
+  final Value<String?> plot;
+  final Value<String> versions;
+  const WorksCompanion({
+    this.id = const Value.absent(),
+    this.source = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.key = const Value.absent(),
+    this.title = const Value.absent(),
+    this.titleKey = const Value.absent(),
+    this.year = const Value.absent(),
+    this.releasedAt = const Value.absent(),
+    this.poster = const Value.absent(),
+    this.backdrop = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.languages = const Value.absent(),
+    this.genres = const Value.absent(),
+    this.plot = const Value.absent(),
+    this.versions = const Value.absent(),
+  });
+  WorksCompanion.insert({
+    this.id = const Value.absent(),
+    required int source,
+    required CatalogKind kind,
+    required String key,
+    required String title,
+    required String titleKey,
+    this.year = const Value.absent(),
+    this.releasedAt = const Value.absent(),
+    this.poster = const Value.absent(),
+    this.backdrop = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    required String languages,
+    required String genres,
+    this.plot = const Value.absent(),
+    required String versions,
+  }) : source = Value(source),
+       kind = Value(kind),
+       key = Value(key),
+       title = Value(title),
+       titleKey = Value(titleKey),
+       languages = Value(languages),
+       genres = Value(genres),
+       versions = Value(versions);
+  static Insertable<WorkRow> custom({
+    Expression<int>? id,
+    Expression<int>? source,
+    Expression<int>? kind,
+    Expression<String>? key,
+    Expression<String>? title,
+    Expression<String>? titleKey,
+    Expression<int>? year,
+    Expression<int>? releasedAt,
+    Expression<String>? poster,
+    Expression<String>? backdrop,
+    Expression<int>? addedAt,
+    Expression<String>? languages,
+    Expression<String>? genres,
+    Expression<String>? plot,
+    Expression<String>? versions,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (source != null) 'source': source,
+      if (kind != null) 'kind': kind,
+      if (key != null) 'key': key,
+      if (title != null) 'title': title,
+      if (titleKey != null) 'title_key': titleKey,
+      if (year != null) 'year': year,
+      if (releasedAt != null) 'released_at': releasedAt,
+      if (poster != null) 'poster': poster,
+      if (backdrop != null) 'backdrop': backdrop,
+      if (addedAt != null) 'added_at': addedAt,
+      if (languages != null) 'languages': languages,
+      if (genres != null) 'genres': genres,
+      if (plot != null) 'plot': plot,
+      if (versions != null) 'versions': versions,
+    });
+  }
+
+  WorksCompanion copyWith({
+    Value<int>? id,
+    Value<int>? source,
+    Value<CatalogKind>? kind,
+    Value<String>? key,
+    Value<String>? title,
+    Value<String>? titleKey,
+    Value<int?>? year,
+    Value<int?>? releasedAt,
+    Value<String?>? poster,
+    Value<String?>? backdrop,
+    Value<int?>? addedAt,
+    Value<String>? languages,
+    Value<String>? genres,
+    Value<String?>? plot,
+    Value<String>? versions,
+  }) {
+    return WorksCompanion(
+      id: id ?? this.id,
+      source: source ?? this.source,
+      kind: kind ?? this.kind,
+      key: key ?? this.key,
+      title: title ?? this.title,
+      titleKey: titleKey ?? this.titleKey,
+      year: year ?? this.year,
+      releasedAt: releasedAt ?? this.releasedAt,
+      poster: poster ?? this.poster,
+      backdrop: backdrop ?? this.backdrop,
+      addedAt: addedAt ?? this.addedAt,
+      languages: languages ?? this.languages,
+      genres: genres ?? this.genres,
+      plot: plot ?? this.plot,
+      versions: versions ?? this.versions,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<int>(source.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<int>($WorksTable.$converterkind.toSql(kind.value));
+    }
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (titleKey.present) {
+      map['title_key'] = Variable<String>(titleKey.value);
+    }
+    if (year.present) {
+      map['year'] = Variable<int>(year.value);
+    }
+    if (releasedAt.present) {
+      map['released_at'] = Variable<int>(releasedAt.value);
+    }
+    if (poster.present) {
+      map['poster'] = Variable<String>(poster.value);
+    }
+    if (backdrop.present) {
+      map['backdrop'] = Variable<String>(backdrop.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<int>(addedAt.value);
+    }
+    if (languages.present) {
+      map['languages'] = Variable<String>(languages.value);
+    }
+    if (genres.present) {
+      map['genres'] = Variable<String>(genres.value);
+    }
+    if (plot.present) {
+      map['plot'] = Variable<String>(plot.value);
+    }
+    if (versions.present) {
+      map['versions'] = Variable<String>(versions.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorksCompanion(')
+          ..write('id: $id, ')
+          ..write('source: $source, ')
+          ..write('kind: $kind, ')
+          ..write('key: $key, ')
+          ..write('title: $title, ')
+          ..write('titleKey: $titleKey, ')
+          ..write('year: $year, ')
+          ..write('releasedAt: $releasedAt, ')
+          ..write('poster: $poster, ')
+          ..write('backdrop: $backdrop, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('languages: $languages, ')
+          ..write('genres: $genres, ')
+          ..write('plot: $plot, ')
+          ..write('versions: $versions')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WorkMatchesTable extends WorkMatches
+    with TableInfo<$WorkMatchesTable, WorkMatchRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WorkMatchesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<CatalogKind, int> kind =
+      GeneratedColumn<int>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<CatalogKind>($WorkMatchesTable.$converterkind);
+  static const VerificationMeta _workMeta = const VerificationMeta('work');
+  @override
+  late final GeneratedColumn<String> work = GeneratedColumn<String>(
+    'work',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _metadataIdMeta = const VerificationMeta(
+    'metadataId',
+  );
+  @override
+  late final GeneratedColumn<int> metadataId = GeneratedColumn<int>(
+    'metadata_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<MatchMethod, int> method =
+      GeneratedColumn<int>(
+        'method',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<MatchMethod>($WorkMatchesTable.$convertermethod);
+  static const VerificationMeta _confidenceMeta = const VerificationMeta(
+    'confidence',
+  );
+  @override
+  late final GeneratedColumn<double> confidence = GeneratedColumn<double>(
+    'confidence',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _matchedAtMeta = const VerificationMeta(
+    'matchedAt',
+  );
+  @override
+  late final GeneratedColumn<int> matchedAt = GeneratedColumn<int>(
+    'matched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    sourceId,
+    kind,
+    work,
+    metadataId,
+    method,
+    confidence,
+    matchedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'work_matches';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WorkMatchRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('work')) {
+      context.handle(
+        _workMeta,
+        work.isAcceptableOrUnknown(data['work']!, _workMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_workMeta);
+    }
+    if (data.containsKey('metadata_id')) {
+      context.handle(
+        _metadataIdMeta,
+        metadataId.isAcceptableOrUnknown(data['metadata_id']!, _metadataIdMeta),
+      );
+    }
+    if (data.containsKey('confidence')) {
+      context.handle(
+        _confidenceMeta,
+        confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_confidenceMeta);
+    }
+    if (data.containsKey('matched_at')) {
+      context.handle(
+        _matchedAtMeta,
+        matchedAt.isAcceptableOrUnknown(data['matched_at']!, _matchedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_matchedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sourceId, kind, work};
+  @override
+  WorkMatchRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WorkMatchRow(
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      kind: $WorkMatchesTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      work: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}work'],
+      )!,
+      metadataId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}metadata_id'],
+      ),
+      method: $WorkMatchesTable.$convertermethod.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}method'],
+        )!,
+      ),
+      confidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}confidence'],
+      )!,
+      matchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}matched_at'],
+      )!,
+    );
+  }
+
+  @override
+  $WorkMatchesTable createAlias(String alias) {
+    return $WorkMatchesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<CatalogKind, int, int> $converterkind =
+      const EnumIndexConverter<CatalogKind>(CatalogKind.values);
+  static JsonTypeConverter2<MatchMethod, int, int> $convertermethod =
+      const EnumIndexConverter<MatchMethod>(MatchMethod.values);
+}
+
+class WorkMatchRow extends DataClass implements Insertable<WorkMatchRow> {
+  /// The identifier of the source.
+  final String sourceId;
+
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  final CatalogKind kind;
+
+  /// The key of the work.
+  final String work;
+
+  /// The identifier in the metadata source; null when nothing was found.
+  final int? metadataId;
+
+  /// How it was matched.
+  final MatchMethod method;
+
+  /// How sure the match is, from 0 to 1.
+  final double confidence;
+
+  /// When it was matched, in seconds since 1970, UTC: when the row was last
+  /// modified.
+  final int matchedAt;
+  const WorkMatchRow({
+    required this.sourceId,
+    required this.kind,
+    required this.work,
+    this.metadataId,
+    required this.method,
+    required this.confidence,
+    required this.matchedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source_id'] = Variable<String>(sourceId);
+    {
+      map['kind'] = Variable<int>($WorkMatchesTable.$converterkind.toSql(kind));
+    }
+    map['work'] = Variable<String>(work);
+    if (!nullToAbsent || metadataId != null) {
+      map['metadata_id'] = Variable<int>(metadataId);
+    }
+    {
+      map['method'] = Variable<int>(
+        $WorkMatchesTable.$convertermethod.toSql(method),
+      );
+    }
+    map['confidence'] = Variable<double>(confidence);
+    map['matched_at'] = Variable<int>(matchedAt);
+    return map;
+  }
+
+  WorkMatchesCompanion toCompanion(bool nullToAbsent) {
+    return WorkMatchesCompanion(
+      sourceId: Value(sourceId),
+      kind: Value(kind),
+      work: Value(work),
+      metadataId: metadataId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metadataId),
+      method: Value(method),
+      confidence: Value(confidence),
+      matchedAt: Value(matchedAt),
+    );
+  }
+
+  factory WorkMatchRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WorkMatchRow(
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      kind: $WorkMatchesTable.$converterkind.fromJson(
+        serializer.fromJson<int>(json['kind']),
+      ),
+      work: serializer.fromJson<String>(json['work']),
+      metadataId: serializer.fromJson<int?>(json['metadataId']),
+      method: $WorkMatchesTable.$convertermethod.fromJson(
+        serializer.fromJson<int>(json['method']),
+      ),
+      confidence: serializer.fromJson<double>(json['confidence']),
+      matchedAt: serializer.fromJson<int>(json['matchedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sourceId': serializer.toJson<String>(sourceId),
+      'kind': serializer.toJson<int>(
+        $WorkMatchesTable.$converterkind.toJson(kind),
+      ),
+      'work': serializer.toJson<String>(work),
+      'metadataId': serializer.toJson<int?>(metadataId),
+      'method': serializer.toJson<int>(
+        $WorkMatchesTable.$convertermethod.toJson(method),
+      ),
+      'confidence': serializer.toJson<double>(confidence),
+      'matchedAt': serializer.toJson<int>(matchedAt),
+    };
+  }
+
+  WorkMatchRow copyWith({
+    String? sourceId,
+    CatalogKind? kind,
+    String? work,
+    Value<int?> metadataId = const Value.absent(),
+    MatchMethod? method,
+    double? confidence,
+    int? matchedAt,
+  }) => WorkMatchRow(
+    sourceId: sourceId ?? this.sourceId,
+    kind: kind ?? this.kind,
+    work: work ?? this.work,
+    metadataId: metadataId.present ? metadataId.value : this.metadataId,
+    method: method ?? this.method,
+    confidence: confidence ?? this.confidence,
+    matchedAt: matchedAt ?? this.matchedAt,
+  );
+  WorkMatchRow copyWithCompanion(WorkMatchesCompanion data) {
+    return WorkMatchRow(
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      work: data.work.present ? data.work.value : this.work,
+      metadataId: data.metadataId.present
+          ? data.metadataId.value
+          : this.metadataId,
+      method: data.method.present ? data.method.value : this.method,
+      confidence: data.confidence.present
+          ? data.confidence.value
+          : this.confidence,
+      matchedAt: data.matchedAt.present ? data.matchedAt.value : this.matchedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkMatchRow(')
+          ..write('sourceId: $sourceId, ')
+          ..write('kind: $kind, ')
+          ..write('work: $work, ')
+          ..write('metadataId: $metadataId, ')
+          ..write('method: $method, ')
+          ..write('confidence: $confidence, ')
+          ..write('matchedAt: $matchedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    sourceId,
+    kind,
+    work,
+    metadataId,
+    method,
+    confidence,
+    matchedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WorkMatchRow &&
+          other.sourceId == this.sourceId &&
+          other.kind == this.kind &&
+          other.work == this.work &&
+          other.metadataId == this.metadataId &&
+          other.method == this.method &&
+          other.confidence == this.confidence &&
+          other.matchedAt == this.matchedAt);
+}
+
+class WorkMatchesCompanion extends UpdateCompanion<WorkMatchRow> {
+  final Value<String> sourceId;
+  final Value<CatalogKind> kind;
+  final Value<String> work;
+  final Value<int?> metadataId;
+  final Value<MatchMethod> method;
+  final Value<double> confidence;
+  final Value<int> matchedAt;
+  final Value<int> rowid;
+  const WorkMatchesCompanion({
+    this.sourceId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.work = const Value.absent(),
+    this.metadataId = const Value.absent(),
+    this.method = const Value.absent(),
+    this.confidence = const Value.absent(),
+    this.matchedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WorkMatchesCompanion.insert({
+    required String sourceId,
+    required CatalogKind kind,
+    required String work,
+    this.metadataId = const Value.absent(),
+    required MatchMethod method,
+    required double confidence,
+    required int matchedAt,
+    this.rowid = const Value.absent(),
+  }) : sourceId = Value(sourceId),
+       kind = Value(kind),
+       work = Value(work),
+       method = Value(method),
+       confidence = Value(confidence),
+       matchedAt = Value(matchedAt);
+  static Insertable<WorkMatchRow> custom({
+    Expression<String>? sourceId,
+    Expression<int>? kind,
+    Expression<String>? work,
+    Expression<int>? metadataId,
+    Expression<int>? method,
+    Expression<double>? confidence,
+    Expression<int>? matchedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sourceId != null) 'source_id': sourceId,
+      if (kind != null) 'kind': kind,
+      if (work != null) 'work': work,
+      if (metadataId != null) 'metadata_id': metadataId,
+      if (method != null) 'method': method,
+      if (confidence != null) 'confidence': confidence,
+      if (matchedAt != null) 'matched_at': matchedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WorkMatchesCompanion copyWith({
+    Value<String>? sourceId,
+    Value<CatalogKind>? kind,
+    Value<String>? work,
+    Value<int?>? metadataId,
+    Value<MatchMethod>? method,
+    Value<double>? confidence,
+    Value<int>? matchedAt,
+    Value<int>? rowid,
+  }) {
+    return WorkMatchesCompanion(
+      sourceId: sourceId ?? this.sourceId,
+      kind: kind ?? this.kind,
+      work: work ?? this.work,
+      metadataId: metadataId ?? this.metadataId,
+      method: method ?? this.method,
+      confidence: confidence ?? this.confidence,
+      matchedAt: matchedAt ?? this.matchedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<int>(
+        $WorkMatchesTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (work.present) {
+      map['work'] = Variable<String>(work.value);
+    }
+    if (metadataId.present) {
+      map['metadata_id'] = Variable<int>(metadataId.value);
+    }
+    if (method.present) {
+      map['method'] = Variable<int>(
+        $WorkMatchesTable.$convertermethod.toSql(method.value),
+      );
+    }
+    if (confidence.present) {
+      map['confidence'] = Variable<double>(confidence.value);
+    }
+    if (matchedAt.present) {
+      map['matched_at'] = Variable<int>(matchedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkMatchesCompanion(')
+          ..write('sourceId: $sourceId, ')
+          ..write('kind: $kind, ')
+          ..write('work: $work, ')
+          ..write('metadataId: $metadataId, ')
+          ..write('method: $method, ')
+          ..write('confidence: $confidence, ')
+          ..write('matchedAt: $matchedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TitleSummariesTable extends TitleSummaries
+    with TableInfo<$TitleSummariesTable, TitleSummaryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TitleSummariesTable(this.attachedDatabase, [this._alias]);
+  @override
+  late final GeneratedColumnWithTypeConverter<CatalogKind, int> kind =
+      GeneratedColumn<int>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<CatalogKind>($TitleSummariesTable.$converterkind);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _languageMeta = const VerificationMeta(
+    'language',
+  );
+  @override
+  late final GeneratedColumn<String> language = GeneratedColumn<String>(
+    'language',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originalTitleMeta = const VerificationMeta(
+    'originalTitle',
+  );
+  @override
+  late final GeneratedColumn<String> originalTitle = GeneratedColumn<String>(
+    'original_title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _originalLanguageMeta = const VerificationMeta(
+    'originalLanguage',
+  );
+  @override
+  late final GeneratedColumn<String> originalLanguage = GeneratedColumn<String>(
+    'original_language',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _releasedAtMeta = const VerificationMeta(
+    'releasedAt',
+  );
+  @override
+  late final GeneratedColumn<int> releasedAt = GeneratedColumn<int>(
+    'released_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _overviewMeta = const VerificationMeta(
+    'overview',
+  );
+  @override
+  late final GeneratedColumn<String> overview = GeneratedColumn<String>(
+    'overview',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _genresMeta = const VerificationMeta('genres');
+  @override
+  late final GeneratedColumn<String> genres = GeneratedColumn<String>(
+    'genres',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _voteAverageMeta = const VerificationMeta(
+    'voteAverage',
+  );
+  @override
+  late final GeneratedColumn<double> voteAverage = GeneratedColumn<double>(
+    'vote_average',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _voteCountMeta = const VerificationMeta(
+    'voteCount',
+  );
+  @override
+  late final GeneratedColumn<int> voteCount = GeneratedColumn<int>(
+    'vote_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _popularityMeta = const VerificationMeta(
+    'popularity',
+  );
+  @override
+  late final GeneratedColumn<double> popularity = GeneratedColumn<double>(
+    'popularity',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _posterMeta = const VerificationMeta('poster');
+  @override
+  late final GeneratedColumn<String> poster = GeneratedColumn<String>(
+    'poster',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _backdropMeta = const VerificationMeta(
+    'backdrop',
+  );
+  @override
+  late final GeneratedColumn<String> backdrop = GeneratedColumn<String>(
+    'backdrop',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _savedAtMeta = const VerificationMeta(
+    'savedAt',
+  );
+  @override
+  late final GeneratedColumn<int> savedAt = GeneratedColumn<int>(
+    'saved_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    kind,
+    id,
+    language,
+    title,
+    originalTitle,
+    originalLanguage,
+    releasedAt,
+    overview,
+    genres,
+    voteAverage,
+    voteCount,
+    popularity,
+    poster,
+    backdrop,
+    savedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'title_summaries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TitleSummaryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('language')) {
+      context.handle(
+        _languageMeta,
+        language.isAcceptableOrUnknown(data['language']!, _languageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_languageMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('original_title')) {
+      context.handle(
+        _originalTitleMeta,
+        originalTitle.isAcceptableOrUnknown(
+          data['original_title']!,
+          _originalTitleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('original_language')) {
+      context.handle(
+        _originalLanguageMeta,
+        originalLanguage.isAcceptableOrUnknown(
+          data['original_language']!,
+          _originalLanguageMeta,
+        ),
+      );
+    }
+    if (data.containsKey('released_at')) {
+      context.handle(
+        _releasedAtMeta,
+        releasedAt.isAcceptableOrUnknown(data['released_at']!, _releasedAtMeta),
+      );
+    }
+    if (data.containsKey('overview')) {
+      context.handle(
+        _overviewMeta,
+        overview.isAcceptableOrUnknown(data['overview']!, _overviewMeta),
+      );
+    }
+    if (data.containsKey('genres')) {
+      context.handle(
+        _genresMeta,
+        genres.isAcceptableOrUnknown(data['genres']!, _genresMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_genresMeta);
+    }
+    if (data.containsKey('vote_average')) {
+      context.handle(
+        _voteAverageMeta,
+        voteAverage.isAcceptableOrUnknown(
+          data['vote_average']!,
+          _voteAverageMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vote_count')) {
+      context.handle(
+        _voteCountMeta,
+        voteCount.isAcceptableOrUnknown(data['vote_count']!, _voteCountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_voteCountMeta);
+    }
+    if (data.containsKey('popularity')) {
+      context.handle(
+        _popularityMeta,
+        popularity.isAcceptableOrUnknown(data['popularity']!, _popularityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_popularityMeta);
+    }
+    if (data.containsKey('poster')) {
+      context.handle(
+        _posterMeta,
+        poster.isAcceptableOrUnknown(data['poster']!, _posterMeta),
+      );
+    }
+    if (data.containsKey('backdrop')) {
+      context.handle(
+        _backdropMeta,
+        backdrop.isAcceptableOrUnknown(data['backdrop']!, _backdropMeta),
+      );
+    }
+    if (data.containsKey('saved_at')) {
+      context.handle(
+        _savedAtMeta,
+        savedAt.isAcceptableOrUnknown(data['saved_at']!, _savedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_savedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kind, id, language};
+  @override
+  TitleSummaryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TitleSummaryRow(
+      kind: $TitleSummariesTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      language: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      originalTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}original_title'],
+      ),
+      originalLanguage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}original_language'],
+      ),
+      releasedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}released_at'],
+      ),
+      overview: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}overview'],
+      ),
+      genres: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}genres'],
+      )!,
+      voteAverage: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vote_average'],
+      ),
+      voteCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}vote_count'],
+      )!,
+      popularity: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}popularity'],
+      )!,
+      poster: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}poster'],
+      ),
+      backdrop: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}backdrop'],
+      ),
+      savedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}saved_at'],
+      )!,
+    );
+  }
+
+  @override
+  $TitleSummariesTable createAlias(String alias) {
+    return $TitleSummariesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<CatalogKind, int, int> $converterkind =
+      const EnumIndexConverter<CatalogKind>(CatalogKind.values);
+}
+
+class TitleSummaryRow extends DataClass implements Insertable<TitleSummaryRow> {
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  final CatalogKind kind;
+
+  /// The identifier in the metadata source.
+  final int id;
+
+  /// The language and country asked (`fr-FR`).
+  final String language;
+
+  /// The title.
+  final String title;
+
+  /// The original title.
+  final String? originalTitle;
+
+  /// The original language.
+  final String? originalLanguage;
+
+  /// When it came out, in seconds since 1970, UTC.
+  final int? releasedAt;
+
+  /// The summary.
+  final String? overview;
+
+  /// The genres, by name, each between commas (`,action,drama,`).
+  final String genres;
+
+  /// The average rating, out of 10.
+  final double? voteAverage;
+
+  /// How many votes make it.
+  final int voteCount;
+
+  /// How popular it is.
+  final double popularity;
+
+  /// The poster.
+  final String? poster;
+
+  /// The backdrop.
+  final String? backdrop;
+
+  /// When it was saved, in seconds since 1970, UTC.
+  final int savedAt;
+  const TitleSummaryRow({
+    required this.kind,
+    required this.id,
+    required this.language,
+    required this.title,
+    this.originalTitle,
+    this.originalLanguage,
+    this.releasedAt,
+    this.overview,
+    required this.genres,
+    this.voteAverage,
+    required this.voteCount,
+    required this.popularity,
+    this.poster,
+    this.backdrop,
+    required this.savedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    {
+      map['kind'] = Variable<int>(
+        $TitleSummariesTable.$converterkind.toSql(kind),
+      );
+    }
+    map['id'] = Variable<int>(id);
+    map['language'] = Variable<String>(language);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || originalTitle != null) {
+      map['original_title'] = Variable<String>(originalTitle);
+    }
+    if (!nullToAbsent || originalLanguage != null) {
+      map['original_language'] = Variable<String>(originalLanguage);
+    }
+    if (!nullToAbsent || releasedAt != null) {
+      map['released_at'] = Variable<int>(releasedAt);
+    }
+    if (!nullToAbsent || overview != null) {
+      map['overview'] = Variable<String>(overview);
+    }
+    map['genres'] = Variable<String>(genres);
+    if (!nullToAbsent || voteAverage != null) {
+      map['vote_average'] = Variable<double>(voteAverage);
+    }
+    map['vote_count'] = Variable<int>(voteCount);
+    map['popularity'] = Variable<double>(popularity);
+    if (!nullToAbsent || poster != null) {
+      map['poster'] = Variable<String>(poster);
+    }
+    if (!nullToAbsent || backdrop != null) {
+      map['backdrop'] = Variable<String>(backdrop);
+    }
+    map['saved_at'] = Variable<int>(savedAt);
+    return map;
+  }
+
+  TitleSummariesCompanion toCompanion(bool nullToAbsent) {
+    return TitleSummariesCompanion(
+      kind: Value(kind),
+      id: Value(id),
+      language: Value(language),
+      title: Value(title),
+      originalTitle: originalTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(originalTitle),
+      originalLanguage: originalLanguage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(originalLanguage),
+      releasedAt: releasedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(releasedAt),
+      overview: overview == null && nullToAbsent
+          ? const Value.absent()
+          : Value(overview),
+      genres: Value(genres),
+      voteAverage: voteAverage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(voteAverage),
+      voteCount: Value(voteCount),
+      popularity: Value(popularity),
+      poster: poster == null && nullToAbsent
+          ? const Value.absent()
+          : Value(poster),
+      backdrop: backdrop == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backdrop),
+      savedAt: Value(savedAt),
+    );
+  }
+
+  factory TitleSummaryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TitleSummaryRow(
+      kind: $TitleSummariesTable.$converterkind.fromJson(
+        serializer.fromJson<int>(json['kind']),
+      ),
+      id: serializer.fromJson<int>(json['id']),
+      language: serializer.fromJson<String>(json['language']),
+      title: serializer.fromJson<String>(json['title']),
+      originalTitle: serializer.fromJson<String?>(json['originalTitle']),
+      originalLanguage: serializer.fromJson<String?>(json['originalLanguage']),
+      releasedAt: serializer.fromJson<int?>(json['releasedAt']),
+      overview: serializer.fromJson<String?>(json['overview']),
+      genres: serializer.fromJson<String>(json['genres']),
+      voteAverage: serializer.fromJson<double?>(json['voteAverage']),
+      voteCount: serializer.fromJson<int>(json['voteCount']),
+      popularity: serializer.fromJson<double>(json['popularity']),
+      poster: serializer.fromJson<String?>(json['poster']),
+      backdrop: serializer.fromJson<String?>(json['backdrop']),
+      savedAt: serializer.fromJson<int>(json['savedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kind': serializer.toJson<int>(
+        $TitleSummariesTable.$converterkind.toJson(kind),
+      ),
+      'id': serializer.toJson<int>(id),
+      'language': serializer.toJson<String>(language),
+      'title': serializer.toJson<String>(title),
+      'originalTitle': serializer.toJson<String?>(originalTitle),
+      'originalLanguage': serializer.toJson<String?>(originalLanguage),
+      'releasedAt': serializer.toJson<int?>(releasedAt),
+      'overview': serializer.toJson<String?>(overview),
+      'genres': serializer.toJson<String>(genres),
+      'voteAverage': serializer.toJson<double?>(voteAverage),
+      'voteCount': serializer.toJson<int>(voteCount),
+      'popularity': serializer.toJson<double>(popularity),
+      'poster': serializer.toJson<String?>(poster),
+      'backdrop': serializer.toJson<String?>(backdrop),
+      'savedAt': serializer.toJson<int>(savedAt),
+    };
+  }
+
+  TitleSummaryRow copyWith({
+    CatalogKind? kind,
+    int? id,
+    String? language,
+    String? title,
+    Value<String?> originalTitle = const Value.absent(),
+    Value<String?> originalLanguage = const Value.absent(),
+    Value<int?> releasedAt = const Value.absent(),
+    Value<String?> overview = const Value.absent(),
+    String? genres,
+    Value<double?> voteAverage = const Value.absent(),
+    int? voteCount,
+    double? popularity,
+    Value<String?> poster = const Value.absent(),
+    Value<String?> backdrop = const Value.absent(),
+    int? savedAt,
+  }) => TitleSummaryRow(
+    kind: kind ?? this.kind,
+    id: id ?? this.id,
+    language: language ?? this.language,
+    title: title ?? this.title,
+    originalTitle: originalTitle.present
+        ? originalTitle.value
+        : this.originalTitle,
+    originalLanguage: originalLanguage.present
+        ? originalLanguage.value
+        : this.originalLanguage,
+    releasedAt: releasedAt.present ? releasedAt.value : this.releasedAt,
+    overview: overview.present ? overview.value : this.overview,
+    genres: genres ?? this.genres,
+    voteAverage: voteAverage.present ? voteAverage.value : this.voteAverage,
+    voteCount: voteCount ?? this.voteCount,
+    popularity: popularity ?? this.popularity,
+    poster: poster.present ? poster.value : this.poster,
+    backdrop: backdrop.present ? backdrop.value : this.backdrop,
+    savedAt: savedAt ?? this.savedAt,
+  );
+  TitleSummaryRow copyWithCompanion(TitleSummariesCompanion data) {
+    return TitleSummaryRow(
+      kind: data.kind.present ? data.kind.value : this.kind,
+      id: data.id.present ? data.id.value : this.id,
+      language: data.language.present ? data.language.value : this.language,
+      title: data.title.present ? data.title.value : this.title,
+      originalTitle: data.originalTitle.present
+          ? data.originalTitle.value
+          : this.originalTitle,
+      originalLanguage: data.originalLanguage.present
+          ? data.originalLanguage.value
+          : this.originalLanguage,
+      releasedAt: data.releasedAt.present
+          ? data.releasedAt.value
+          : this.releasedAt,
+      overview: data.overview.present ? data.overview.value : this.overview,
+      genres: data.genres.present ? data.genres.value : this.genres,
+      voteAverage: data.voteAverage.present
+          ? data.voteAverage.value
+          : this.voteAverage,
+      voteCount: data.voteCount.present ? data.voteCount.value : this.voteCount,
+      popularity: data.popularity.present
+          ? data.popularity.value
+          : this.popularity,
+      poster: data.poster.present ? data.poster.value : this.poster,
+      backdrop: data.backdrop.present ? data.backdrop.value : this.backdrop,
+      savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TitleSummaryRow(')
+          ..write('kind: $kind, ')
+          ..write('id: $id, ')
+          ..write('language: $language, ')
+          ..write('title: $title, ')
+          ..write('originalTitle: $originalTitle, ')
+          ..write('originalLanguage: $originalLanguage, ')
+          ..write('releasedAt: $releasedAt, ')
+          ..write('overview: $overview, ')
+          ..write('genres: $genres, ')
+          ..write('voteAverage: $voteAverage, ')
+          ..write('voteCount: $voteCount, ')
+          ..write('popularity: $popularity, ')
+          ..write('poster: $poster, ')
+          ..write('backdrop: $backdrop, ')
+          ..write('savedAt: $savedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    kind,
+    id,
+    language,
+    title,
+    originalTitle,
+    originalLanguage,
+    releasedAt,
+    overview,
+    genres,
+    voteAverage,
+    voteCount,
+    popularity,
+    poster,
+    backdrop,
+    savedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TitleSummaryRow &&
+          other.kind == this.kind &&
+          other.id == this.id &&
+          other.language == this.language &&
+          other.title == this.title &&
+          other.originalTitle == this.originalTitle &&
+          other.originalLanguage == this.originalLanguage &&
+          other.releasedAt == this.releasedAt &&
+          other.overview == this.overview &&
+          other.genres == this.genres &&
+          other.voteAverage == this.voteAverage &&
+          other.voteCount == this.voteCount &&
+          other.popularity == this.popularity &&
+          other.poster == this.poster &&
+          other.backdrop == this.backdrop &&
+          other.savedAt == this.savedAt);
+}
+
+class TitleSummariesCompanion extends UpdateCompanion<TitleSummaryRow> {
+  final Value<CatalogKind> kind;
+  final Value<int> id;
+  final Value<String> language;
+  final Value<String> title;
+  final Value<String?> originalTitle;
+  final Value<String?> originalLanguage;
+  final Value<int?> releasedAt;
+  final Value<String?> overview;
+  final Value<String> genres;
+  final Value<double?> voteAverage;
+  final Value<int> voteCount;
+  final Value<double> popularity;
+  final Value<String?> poster;
+  final Value<String?> backdrop;
+  final Value<int> savedAt;
+  final Value<int> rowid;
+  const TitleSummariesCompanion({
+    this.kind = const Value.absent(),
+    this.id = const Value.absent(),
+    this.language = const Value.absent(),
+    this.title = const Value.absent(),
+    this.originalTitle = const Value.absent(),
+    this.originalLanguage = const Value.absent(),
+    this.releasedAt = const Value.absent(),
+    this.overview = const Value.absent(),
+    this.genres = const Value.absent(),
+    this.voteAverage = const Value.absent(),
+    this.voteCount = const Value.absent(),
+    this.popularity = const Value.absent(),
+    this.poster = const Value.absent(),
+    this.backdrop = const Value.absent(),
+    this.savedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TitleSummariesCompanion.insert({
+    required CatalogKind kind,
+    required int id,
+    required String language,
+    required String title,
+    this.originalTitle = const Value.absent(),
+    this.originalLanguage = const Value.absent(),
+    this.releasedAt = const Value.absent(),
+    this.overview = const Value.absent(),
+    required String genres,
+    this.voteAverage = const Value.absent(),
+    required int voteCount,
+    required double popularity,
+    this.poster = const Value.absent(),
+    this.backdrop = const Value.absent(),
+    required int savedAt,
+    this.rowid = const Value.absent(),
+  }) : kind = Value(kind),
+       id = Value(id),
+       language = Value(language),
+       title = Value(title),
+       genres = Value(genres),
+       voteCount = Value(voteCount),
+       popularity = Value(popularity),
+       savedAt = Value(savedAt);
+  static Insertable<TitleSummaryRow> custom({
+    Expression<int>? kind,
+    Expression<int>? id,
+    Expression<String>? language,
+    Expression<String>? title,
+    Expression<String>? originalTitle,
+    Expression<String>? originalLanguage,
+    Expression<int>? releasedAt,
+    Expression<String>? overview,
+    Expression<String>? genres,
+    Expression<double>? voteAverage,
+    Expression<int>? voteCount,
+    Expression<double>? popularity,
+    Expression<String>? poster,
+    Expression<String>? backdrop,
+    Expression<int>? savedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (kind != null) 'kind': kind,
+      if (id != null) 'id': id,
+      if (language != null) 'language': language,
+      if (title != null) 'title': title,
+      if (originalTitle != null) 'original_title': originalTitle,
+      if (originalLanguage != null) 'original_language': originalLanguage,
+      if (releasedAt != null) 'released_at': releasedAt,
+      if (overview != null) 'overview': overview,
+      if (genres != null) 'genres': genres,
+      if (voteAverage != null) 'vote_average': voteAverage,
+      if (voteCount != null) 'vote_count': voteCount,
+      if (popularity != null) 'popularity': popularity,
+      if (poster != null) 'poster': poster,
+      if (backdrop != null) 'backdrop': backdrop,
+      if (savedAt != null) 'saved_at': savedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TitleSummariesCompanion copyWith({
+    Value<CatalogKind>? kind,
+    Value<int>? id,
+    Value<String>? language,
+    Value<String>? title,
+    Value<String?>? originalTitle,
+    Value<String?>? originalLanguage,
+    Value<int?>? releasedAt,
+    Value<String?>? overview,
+    Value<String>? genres,
+    Value<double?>? voteAverage,
+    Value<int>? voteCount,
+    Value<double>? popularity,
+    Value<String?>? poster,
+    Value<String?>? backdrop,
+    Value<int>? savedAt,
+    Value<int>? rowid,
+  }) {
+    return TitleSummariesCompanion(
+      kind: kind ?? this.kind,
+      id: id ?? this.id,
+      language: language ?? this.language,
+      title: title ?? this.title,
+      originalTitle: originalTitle ?? this.originalTitle,
+      originalLanguage: originalLanguage ?? this.originalLanguage,
+      releasedAt: releasedAt ?? this.releasedAt,
+      overview: overview ?? this.overview,
+      genres: genres ?? this.genres,
+      voteAverage: voteAverage ?? this.voteAverage,
+      voteCount: voteCount ?? this.voteCount,
+      popularity: popularity ?? this.popularity,
+      poster: poster ?? this.poster,
+      backdrop: backdrop ?? this.backdrop,
+      savedAt: savedAt ?? this.savedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kind.present) {
+      map['kind'] = Variable<int>(
+        $TitleSummariesTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (language.present) {
+      map['language'] = Variable<String>(language.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (originalTitle.present) {
+      map['original_title'] = Variable<String>(originalTitle.value);
+    }
+    if (originalLanguage.present) {
+      map['original_language'] = Variable<String>(originalLanguage.value);
+    }
+    if (releasedAt.present) {
+      map['released_at'] = Variable<int>(releasedAt.value);
+    }
+    if (overview.present) {
+      map['overview'] = Variable<String>(overview.value);
+    }
+    if (genres.present) {
+      map['genres'] = Variable<String>(genres.value);
+    }
+    if (voteAverage.present) {
+      map['vote_average'] = Variable<double>(voteAverage.value);
+    }
+    if (voteCount.present) {
+      map['vote_count'] = Variable<int>(voteCount.value);
+    }
+    if (popularity.present) {
+      map['popularity'] = Variable<double>(popularity.value);
+    }
+    if (poster.present) {
+      map['poster'] = Variable<String>(poster.value);
+    }
+    if (backdrop.present) {
+      map['backdrop'] = Variable<String>(backdrop.value);
+    }
+    if (savedAt.present) {
+      map['saved_at'] = Variable<int>(savedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TitleSummariesCompanion(')
+          ..write('kind: $kind, ')
+          ..write('id: $id, ')
+          ..write('language: $language, ')
+          ..write('title: $title, ')
+          ..write('originalTitle: $originalTitle, ')
+          ..write('originalLanguage: $originalLanguage, ')
+          ..write('releasedAt: $releasedAt, ')
+          ..write('overview: $overview, ')
+          ..write('genres: $genres, ')
+          ..write('voteAverage: $voteAverage, ')
+          ..write('voteCount: $voteCount, ')
+          ..write('popularity: $popularity, ')
+          ..write('poster: $poster, ')
+          ..write('backdrop: $backdrop, ')
+          ..write('savedAt: $savedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedTextsTable extends CachedTexts
+    with TableInfo<$CachedTextsTable, CachedTextRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedTextsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _savedAtMeta = const VerificationMeta(
+    'savedAt',
+  );
+  @override
+  late final GeneratedColumn<int> savedAt = GeneratedColumn<int>(
+    'saved_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, body, savedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_texts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedTextRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('saved_at')) {
+      context.handle(
+        _savedAtMeta,
+        savedAt.isAcceptableOrUnknown(data['saved_at']!, _savedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_savedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  CachedTextRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedTextRow(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      savedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}saved_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedTextsTable createAlias(String alias) {
+    return $CachedTextsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedTextRow extends DataClass implements Insertable<CachedTextRow> {
+  /// The key.
+  final String key;
+
+  /// The text.
+  final String body;
+
+  /// When it was saved, in seconds since 1970, UTC.
+  final int savedAt;
+  const CachedTextRow({
+    required this.key,
+    required this.body,
+    required this.savedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['body'] = Variable<String>(body);
+    map['saved_at'] = Variable<int>(savedAt);
+    return map;
+  }
+
+  CachedTextsCompanion toCompanion(bool nullToAbsent) {
+    return CachedTextsCompanion(
+      key: Value(key),
+      body: Value(body),
+      savedAt: Value(savedAt),
+    );
+  }
+
+  factory CachedTextRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedTextRow(
+      key: serializer.fromJson<String>(json['key']),
+      body: serializer.fromJson<String>(json['body']),
+      savedAt: serializer.fromJson<int>(json['savedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'body': serializer.toJson<String>(body),
+      'savedAt': serializer.toJson<int>(savedAt),
+    };
+  }
+
+  CachedTextRow copyWith({String? key, String? body, int? savedAt}) =>
+      CachedTextRow(
+        key: key ?? this.key,
+        body: body ?? this.body,
+        savedAt: savedAt ?? this.savedAt,
+      );
+  CachedTextRow copyWithCompanion(CachedTextsCompanion data) {
+    return CachedTextRow(
+      key: data.key.present ? data.key.value : this.key,
+      body: data.body.present ? data.body.value : this.body,
+      savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedTextRow(')
+          ..write('key: $key, ')
+          ..write('body: $body, ')
+          ..write('savedAt: $savedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, body, savedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedTextRow &&
+          other.key == this.key &&
+          other.body == this.body &&
+          other.savedAt == this.savedAt);
+}
+
+class CachedTextsCompanion extends UpdateCompanion<CachedTextRow> {
+  final Value<String> key;
+  final Value<String> body;
+  final Value<int> savedAt;
+  final Value<int> rowid;
+  const CachedTextsCompanion({
+    this.key = const Value.absent(),
+    this.body = const Value.absent(),
+    this.savedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedTextsCompanion.insert({
+    required String key,
+    required String body,
+    required int savedAt,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       body = Value(body),
+       savedAt = Value(savedAt);
+  static Insertable<CachedTextRow> custom({
+    Expression<String>? key,
+    Expression<String>? body,
+    Expression<int>? savedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (body != null) 'body': body,
+      if (savedAt != null) 'saved_at': savedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedTextsCompanion copyWith({
+    Value<String>? key,
+    Value<String>? body,
+    Value<int>? savedAt,
+    Value<int>? rowid,
+  }) {
+    return CachedTextsCompanion(
+      key: key ?? this.key,
+      body: body ?? this.body,
+      savedAt: savedAt ?? this.savedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (savedAt.present) {
+      map['saved_at'] = Variable<int>(savedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedTextsCompanion(')
+          ..write('key: $key, ')
+          ..write('body: $body, ')
+          ..write('savedAt: $savedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WatchProgressesTable extends WatchProgresses
+    with TableInfo<$WatchProgressesTable, WatchProgressRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WatchProgressesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<CatalogKind, int> kind =
+      GeneratedColumn<int>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<CatalogKind>($WatchProgressesTable.$converterkind);
+  static const VerificationMeta _workMeta = const VerificationMeta('work');
+  @override
+  late final GeneratedColumn<String> work = GeneratedColumn<String>(
+    'work',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seasonMeta = const VerificationMeta('season');
+  @override
+  late final GeneratedColumn<int> season = GeneratedColumn<int>(
+    'season',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _episodeMeta = const VerificationMeta(
+    'episode',
+  );
+  @override
+  late final GeneratedColumn<int> episode = GeneratedColumn<int>(
+    'episode',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _durationMeta = const VerificationMeta(
+    'duration',
+  );
+  @override
+  late final GeneratedColumn<int> duration = GeneratedColumn<int>(
+    'duration',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _finishedMeta = const VerificationMeta(
+    'finished',
+  );
+  @override
+  late final GeneratedColumn<bool> finished = GeneratedColumn<bool>(
+    'finished',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("finished" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _modifiedAtMeta = const VerificationMeta(
+    'modifiedAt',
+  );
+  @override
+  late final GeneratedColumn<int> modifiedAt = GeneratedColumn<int>(
+    'modified_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    sourceId,
+    kind,
+    work,
+    season,
+    episode,
+    position,
+    duration,
+    finished,
+    modifiedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'watch_progresses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WatchProgressRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('work')) {
+      context.handle(
+        _workMeta,
+        work.isAcceptableOrUnknown(data['work']!, _workMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_workMeta);
+    }
+    if (data.containsKey('season')) {
+      context.handle(
+        _seasonMeta,
+        season.isAcceptableOrUnknown(data['season']!, _seasonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_seasonMeta);
+    }
+    if (data.containsKey('episode')) {
+      context.handle(
+        _episodeMeta,
+        episode.isAcceptableOrUnknown(data['episode']!, _episodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_episodeMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('duration')) {
+      context.handle(
+        _durationMeta,
+        duration.isAcceptableOrUnknown(data['duration']!, _durationMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_durationMeta);
+    }
+    if (data.containsKey('finished')) {
+      context.handle(
+        _finishedMeta,
+        finished.isAcceptableOrUnknown(data['finished']!, _finishedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_finishedMeta);
+    }
+    if (data.containsKey('modified_at')) {
+      context.handle(
+        _modifiedAtMeta,
+        modifiedAt.isAcceptableOrUnknown(data['modified_at']!, _modifiedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modifiedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {
+    sourceId,
+    kind,
+    work,
+    season,
+    episode,
+  };
+  @override
+  WatchProgressRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WatchProgressRow(
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      kind: $WatchProgressesTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      work: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}work'],
+      )!,
+      season: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}season'],
+      )!,
+      episode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}episode'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      duration: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration'],
+      )!,
+      finished: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}finished'],
+      )!,
+      modifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}modified_at'],
+      )!,
+    );
+  }
+
+  @override
+  $WatchProgressesTable createAlias(String alias) {
+    return $WatchProgressesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<CatalogKind, int, int> $converterkind =
+      const EnumIndexConverter<CatalogKind>(CatalogKind.values);
+}
+
+class WatchProgressRow extends DataClass
+    implements Insertable<WatchProgressRow> {
+  /// The identifier of the source.
+  final String sourceId;
+
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  final CatalogKind kind;
+
+  /// The key of the work.
+  final String work;
+
+  /// The season of an episode; 0 for a movie.
+  final int season;
+
+  /// The number of an episode; 0 for a movie.
+  final int episode;
+
+  /// Where the playback stopped, in milliseconds.
+  final int position;
+
+  /// How long the video lasts, in milliseconds; 0 when not known.
+  final int duration;
+
+  /// Whether it was watched to the end, or marked as watched.
+  final bool finished;
+
+  /// When it was last watched or marked, in seconds since 1970, UTC: when
+  /// the row was last modified.
+  final int modifiedAt;
+  const WatchProgressRow({
+    required this.sourceId,
+    required this.kind,
+    required this.work,
+    required this.season,
+    required this.episode,
+    required this.position,
+    required this.duration,
+    required this.finished,
+    required this.modifiedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source_id'] = Variable<String>(sourceId);
+    {
+      map['kind'] = Variable<int>(
+        $WatchProgressesTable.$converterkind.toSql(kind),
+      );
+    }
+    map['work'] = Variable<String>(work);
+    map['season'] = Variable<int>(season);
+    map['episode'] = Variable<int>(episode);
+    map['position'] = Variable<int>(position);
+    map['duration'] = Variable<int>(duration);
+    map['finished'] = Variable<bool>(finished);
+    map['modified_at'] = Variable<int>(modifiedAt);
+    return map;
+  }
+
+  WatchProgressesCompanion toCompanion(bool nullToAbsent) {
+    return WatchProgressesCompanion(
+      sourceId: Value(sourceId),
+      kind: Value(kind),
+      work: Value(work),
+      season: Value(season),
+      episode: Value(episode),
+      position: Value(position),
+      duration: Value(duration),
+      finished: Value(finished),
+      modifiedAt: Value(modifiedAt),
+    );
+  }
+
+  factory WatchProgressRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WatchProgressRow(
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      kind: $WatchProgressesTable.$converterkind.fromJson(
+        serializer.fromJson<int>(json['kind']),
+      ),
+      work: serializer.fromJson<String>(json['work']),
+      season: serializer.fromJson<int>(json['season']),
+      episode: serializer.fromJson<int>(json['episode']),
+      position: serializer.fromJson<int>(json['position']),
+      duration: serializer.fromJson<int>(json['duration']),
+      finished: serializer.fromJson<bool>(json['finished']),
+      modifiedAt: serializer.fromJson<int>(json['modifiedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sourceId': serializer.toJson<String>(sourceId),
+      'kind': serializer.toJson<int>(
+        $WatchProgressesTable.$converterkind.toJson(kind),
+      ),
+      'work': serializer.toJson<String>(work),
+      'season': serializer.toJson<int>(season),
+      'episode': serializer.toJson<int>(episode),
+      'position': serializer.toJson<int>(position),
+      'duration': serializer.toJson<int>(duration),
+      'finished': serializer.toJson<bool>(finished),
+      'modifiedAt': serializer.toJson<int>(modifiedAt),
+    };
+  }
+
+  WatchProgressRow copyWith({
+    String? sourceId,
+    CatalogKind? kind,
+    String? work,
+    int? season,
+    int? episode,
+    int? position,
+    int? duration,
+    bool? finished,
+    int? modifiedAt,
+  }) => WatchProgressRow(
+    sourceId: sourceId ?? this.sourceId,
+    kind: kind ?? this.kind,
+    work: work ?? this.work,
+    season: season ?? this.season,
+    episode: episode ?? this.episode,
+    position: position ?? this.position,
+    duration: duration ?? this.duration,
+    finished: finished ?? this.finished,
+    modifiedAt: modifiedAt ?? this.modifiedAt,
+  );
+  WatchProgressRow copyWithCompanion(WatchProgressesCompanion data) {
+    return WatchProgressRow(
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      work: data.work.present ? data.work.value : this.work,
+      season: data.season.present ? data.season.value : this.season,
+      episode: data.episode.present ? data.episode.value : this.episode,
+      position: data.position.present ? data.position.value : this.position,
+      duration: data.duration.present ? data.duration.value : this.duration,
+      finished: data.finished.present ? data.finished.value : this.finished,
+      modifiedAt: data.modifiedAt.present
+          ? data.modifiedAt.value
+          : this.modifiedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WatchProgressRow(')
+          ..write('sourceId: $sourceId, ')
+          ..write('kind: $kind, ')
+          ..write('work: $work, ')
+          ..write('season: $season, ')
+          ..write('episode: $episode, ')
+          ..write('position: $position, ')
+          ..write('duration: $duration, ')
+          ..write('finished: $finished, ')
+          ..write('modifiedAt: $modifiedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    sourceId,
+    kind,
+    work,
+    season,
+    episode,
+    position,
+    duration,
+    finished,
+    modifiedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WatchProgressRow &&
+          other.sourceId == this.sourceId &&
+          other.kind == this.kind &&
+          other.work == this.work &&
+          other.season == this.season &&
+          other.episode == this.episode &&
+          other.position == this.position &&
+          other.duration == this.duration &&
+          other.finished == this.finished &&
+          other.modifiedAt == this.modifiedAt);
+}
+
+class WatchProgressesCompanion extends UpdateCompanion<WatchProgressRow> {
+  final Value<String> sourceId;
+  final Value<CatalogKind> kind;
+  final Value<String> work;
+  final Value<int> season;
+  final Value<int> episode;
+  final Value<int> position;
+  final Value<int> duration;
+  final Value<bool> finished;
+  final Value<int> modifiedAt;
+  final Value<int> rowid;
+  const WatchProgressesCompanion({
+    this.sourceId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.work = const Value.absent(),
+    this.season = const Value.absent(),
+    this.episode = const Value.absent(),
+    this.position = const Value.absent(),
+    this.duration = const Value.absent(),
+    this.finished = const Value.absent(),
+    this.modifiedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WatchProgressesCompanion.insert({
+    required String sourceId,
+    required CatalogKind kind,
+    required String work,
+    required int season,
+    required int episode,
+    required int position,
+    required int duration,
+    required bool finished,
+    required int modifiedAt,
+    this.rowid = const Value.absent(),
+  }) : sourceId = Value(sourceId),
+       kind = Value(kind),
+       work = Value(work),
+       season = Value(season),
+       episode = Value(episode),
+       position = Value(position),
+       duration = Value(duration),
+       finished = Value(finished),
+       modifiedAt = Value(modifiedAt);
+  static Insertable<WatchProgressRow> custom({
+    Expression<String>? sourceId,
+    Expression<int>? kind,
+    Expression<String>? work,
+    Expression<int>? season,
+    Expression<int>? episode,
+    Expression<int>? position,
+    Expression<int>? duration,
+    Expression<bool>? finished,
+    Expression<int>? modifiedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sourceId != null) 'source_id': sourceId,
+      if (kind != null) 'kind': kind,
+      if (work != null) 'work': work,
+      if (season != null) 'season': season,
+      if (episode != null) 'episode': episode,
+      if (position != null) 'position': position,
+      if (duration != null) 'duration': duration,
+      if (finished != null) 'finished': finished,
+      if (modifiedAt != null) 'modified_at': modifiedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WatchProgressesCompanion copyWith({
+    Value<String>? sourceId,
+    Value<CatalogKind>? kind,
+    Value<String>? work,
+    Value<int>? season,
+    Value<int>? episode,
+    Value<int>? position,
+    Value<int>? duration,
+    Value<bool>? finished,
+    Value<int>? modifiedAt,
+    Value<int>? rowid,
+  }) {
+    return WatchProgressesCompanion(
+      sourceId: sourceId ?? this.sourceId,
+      kind: kind ?? this.kind,
+      work: work ?? this.work,
+      season: season ?? this.season,
+      episode: episode ?? this.episode,
+      position: position ?? this.position,
+      duration: duration ?? this.duration,
+      finished: finished ?? this.finished,
+      modifiedAt: modifiedAt ?? this.modifiedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<int>(
+        $WatchProgressesTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (work.present) {
+      map['work'] = Variable<String>(work.value);
+    }
+    if (season.present) {
+      map['season'] = Variable<int>(season.value);
+    }
+    if (episode.present) {
+      map['episode'] = Variable<int>(episode.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (duration.present) {
+      map['duration'] = Variable<int>(duration.value);
+    }
+    if (finished.present) {
+      map['finished'] = Variable<bool>(finished.value);
+    }
+    if (modifiedAt.present) {
+      map['modified_at'] = Variable<int>(modifiedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WatchProgressesCompanion(')
+          ..write('sourceId: $sourceId, ')
+          ..write('kind: $kind, ')
+          ..write('work: $work, ')
+          ..write('season: $season, ')
+          ..write('episode: $episode, ')
+          ..write('position: $position, ')
+          ..write('duration: $duration, ')
+          ..write('finished: $finished, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MyListEntriesTable extends MyListEntries
+    with TableInfo<$MyListEntriesTable, MyListRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MyListEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<CatalogKind, int> kind =
+      GeneratedColumn<int>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<CatalogKind>($MyListEntriesTable.$converterkind);
+  static const VerificationMeta _workMeta = const VerificationMeta('work');
+  @override
+  late final GeneratedColumn<String> work = GeneratedColumn<String>(
+    'work',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _removedMeta = const VerificationMeta(
+    'removed',
+  );
+  @override
+  late final GeneratedColumn<bool> removed = GeneratedColumn<bool>(
+    'removed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("removed" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _modifiedAtMeta = const VerificationMeta(
+    'modifiedAt',
+  );
+  @override
+  late final GeneratedColumn<int> modifiedAt = GeneratedColumn<int>(
+    'modified_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    sourceId,
+    kind,
+    work,
+    removed,
+    modifiedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'my_list_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MyListRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('work')) {
+      context.handle(
+        _workMeta,
+        work.isAcceptableOrUnknown(data['work']!, _workMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_workMeta);
+    }
+    if (data.containsKey('removed')) {
+      context.handle(
+        _removedMeta,
+        removed.isAcceptableOrUnknown(data['removed']!, _removedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_removedMeta);
+    }
+    if (data.containsKey('modified_at')) {
+      context.handle(
+        _modifiedAtMeta,
+        modifiedAt.isAcceptableOrUnknown(data['modified_at']!, _modifiedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modifiedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sourceId, kind, work};
+  @override
+  MyListRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MyListRow(
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      kind: $MyListEntriesTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      work: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}work'],
+      )!,
+      removed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}removed'],
+      )!,
+      modifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}modified_at'],
+      )!,
+    );
+  }
+
+  @override
+  $MyListEntriesTable createAlias(String alias) {
+    return $MyListEntriesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<CatalogKind, int, int> $converterkind =
+      const EnumIndexConverter<CatalogKind>(CatalogKind.values);
+}
+
+class MyListRow extends DataClass implements Insertable<MyListRow> {
+  /// The identifier of the source.
+  final String sourceId;
+
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  final CatalogKind kind;
+
+  /// The key of the work.
+  final String work;
+
+  /// Whether the work was removed from the list.
+  final bool removed;
+
+  /// When it was added, or removed, in seconds since 1970, UTC: when the
+  /// row was last modified.
+  final int modifiedAt;
+  const MyListRow({
+    required this.sourceId,
+    required this.kind,
+    required this.work,
+    required this.removed,
+    required this.modifiedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source_id'] = Variable<String>(sourceId);
+    {
+      map['kind'] = Variable<int>(
+        $MyListEntriesTable.$converterkind.toSql(kind),
+      );
+    }
+    map['work'] = Variable<String>(work);
+    map['removed'] = Variable<bool>(removed);
+    map['modified_at'] = Variable<int>(modifiedAt);
+    return map;
+  }
+
+  MyListEntriesCompanion toCompanion(bool nullToAbsent) {
+    return MyListEntriesCompanion(
+      sourceId: Value(sourceId),
+      kind: Value(kind),
+      work: Value(work),
+      removed: Value(removed),
+      modifiedAt: Value(modifiedAt),
+    );
+  }
+
+  factory MyListRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MyListRow(
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      kind: $MyListEntriesTable.$converterkind.fromJson(
+        serializer.fromJson<int>(json['kind']),
+      ),
+      work: serializer.fromJson<String>(json['work']),
+      removed: serializer.fromJson<bool>(json['removed']),
+      modifiedAt: serializer.fromJson<int>(json['modifiedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sourceId': serializer.toJson<String>(sourceId),
+      'kind': serializer.toJson<int>(
+        $MyListEntriesTable.$converterkind.toJson(kind),
+      ),
+      'work': serializer.toJson<String>(work),
+      'removed': serializer.toJson<bool>(removed),
+      'modifiedAt': serializer.toJson<int>(modifiedAt),
+    };
+  }
+
+  MyListRow copyWith({
+    String? sourceId,
+    CatalogKind? kind,
+    String? work,
+    bool? removed,
+    int? modifiedAt,
+  }) => MyListRow(
+    sourceId: sourceId ?? this.sourceId,
+    kind: kind ?? this.kind,
+    work: work ?? this.work,
+    removed: removed ?? this.removed,
+    modifiedAt: modifiedAt ?? this.modifiedAt,
+  );
+  MyListRow copyWithCompanion(MyListEntriesCompanion data) {
+    return MyListRow(
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      work: data.work.present ? data.work.value : this.work,
+      removed: data.removed.present ? data.removed.value : this.removed,
+      modifiedAt: data.modifiedAt.present
+          ? data.modifiedAt.value
+          : this.modifiedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MyListRow(')
+          ..write('sourceId: $sourceId, ')
+          ..write('kind: $kind, ')
+          ..write('work: $work, ')
+          ..write('removed: $removed, ')
+          ..write('modifiedAt: $modifiedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(sourceId, kind, work, removed, modifiedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MyListRow &&
+          other.sourceId == this.sourceId &&
+          other.kind == this.kind &&
+          other.work == this.work &&
+          other.removed == this.removed &&
+          other.modifiedAt == this.modifiedAt);
+}
+
+class MyListEntriesCompanion extends UpdateCompanion<MyListRow> {
+  final Value<String> sourceId;
+  final Value<CatalogKind> kind;
+  final Value<String> work;
+  final Value<bool> removed;
+  final Value<int> modifiedAt;
+  final Value<int> rowid;
+  const MyListEntriesCompanion({
+    this.sourceId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.work = const Value.absent(),
+    this.removed = const Value.absent(),
+    this.modifiedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MyListEntriesCompanion.insert({
+    required String sourceId,
+    required CatalogKind kind,
+    required String work,
+    required bool removed,
+    required int modifiedAt,
+    this.rowid = const Value.absent(),
+  }) : sourceId = Value(sourceId),
+       kind = Value(kind),
+       work = Value(work),
+       removed = Value(removed),
+       modifiedAt = Value(modifiedAt);
+  static Insertable<MyListRow> custom({
+    Expression<String>? sourceId,
+    Expression<int>? kind,
+    Expression<String>? work,
+    Expression<bool>? removed,
+    Expression<int>? modifiedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sourceId != null) 'source_id': sourceId,
+      if (kind != null) 'kind': kind,
+      if (work != null) 'work': work,
+      if (removed != null) 'removed': removed,
+      if (modifiedAt != null) 'modified_at': modifiedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MyListEntriesCompanion copyWith({
+    Value<String>? sourceId,
+    Value<CatalogKind>? kind,
+    Value<String>? work,
+    Value<bool>? removed,
+    Value<int>? modifiedAt,
+    Value<int>? rowid,
+  }) {
+    return MyListEntriesCompanion(
+      sourceId: sourceId ?? this.sourceId,
+      kind: kind ?? this.kind,
+      work: work ?? this.work,
+      removed: removed ?? this.removed,
+      modifiedAt: modifiedAt ?? this.modifiedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<int>(
+        $MyListEntriesTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (work.present) {
+      map['work'] = Variable<String>(work.value);
+    }
+    if (removed.present) {
+      map['removed'] = Variable<bool>(removed.value);
+    }
+    if (modifiedAt.present) {
+      map['modified_at'] = Variable<int>(modifiedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MyListEntriesCompanion(')
+          ..write('sourceId: $sourceId, ')
+          ..write('kind: $kind, ')
+          ..write('work: $work, ')
+          ..write('removed: $removed, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TitleChoicesTable extends TitleChoices
+    with TableInfo<$TitleChoicesTable, TitleChoiceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TitleChoicesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<CatalogKind, int> kind =
+      GeneratedColumn<int>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<CatalogKind>($TitleChoicesTable.$converterkind);
+  static const VerificationMeta _workMeta = const VerificationMeta('work');
+  @override
+  late final GeneratedColumn<String> work = GeneratedColumn<String>(
+    'work',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _subtitleDelayMeta = const VerificationMeta(
+    'subtitleDelay',
+  );
+  @override
+  late final GeneratedColumn<int> subtitleDelay = GeneratedColumn<int>(
+    'subtitle_delay',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _modifiedAtMeta = const VerificationMeta(
+    'modifiedAt',
+  );
+  @override
+  late final GeneratedColumn<int> modifiedAt = GeneratedColumn<int>(
+    'modified_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    sourceId,
+    kind,
+    work,
+    version,
+    subtitleDelay,
+    modifiedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'title_choices';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TitleChoiceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('work')) {
+      context.handle(
+        _workMeta,
+        work.isAcceptableOrUnknown(data['work']!, _workMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_workMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('subtitle_delay')) {
+      context.handle(
+        _subtitleDelayMeta,
+        subtitleDelay.isAcceptableOrUnknown(
+          data['subtitle_delay']!,
+          _subtitleDelayMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_subtitleDelayMeta);
+    }
+    if (data.containsKey('modified_at')) {
+      context.handle(
+        _modifiedAtMeta,
+        modifiedAt.isAcceptableOrUnknown(data['modified_at']!, _modifiedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modifiedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sourceId, kind, work};
+  @override
+  TitleChoiceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TitleChoiceRow(
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      kind: $TitleChoicesTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      work: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}work'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      ),
+      subtitleDelay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}subtitle_delay'],
+      )!,
+      modifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}modified_at'],
+      )!,
+    );
+  }
+
+  @override
+  $TitleChoicesTable createAlias(String alias) {
+    return $TitleChoicesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<CatalogKind, int, int> $converterkind =
+      const EnumIndexConverter<CatalogKind>(CatalogKind.values);
+}
+
+class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
+  /// The identifier of the source.
+  final String sourceId;
+
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  final CatalogKind kind;
+
+  /// The key of the work.
+  final String work;
+
+  /// The provider's identifier of the version chosen.
+  final int? version;
+
+  /// The delay of the subtitles, in milliseconds (negative: earlier).
+  final int subtitleDelay;
+
+  /// When a choice was last made, in seconds since 1970, UTC: when the row
+  /// was last modified.
+  final int modifiedAt;
+  const TitleChoiceRow({
+    required this.sourceId,
+    required this.kind,
+    required this.work,
+    this.version,
+    required this.subtitleDelay,
+    required this.modifiedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source_id'] = Variable<String>(sourceId);
+    {
+      map['kind'] = Variable<int>(
+        $TitleChoicesTable.$converterkind.toSql(kind),
+      );
+    }
+    map['work'] = Variable<String>(work);
+    if (!nullToAbsent || version != null) {
+      map['version'] = Variable<int>(version);
+    }
+    map['subtitle_delay'] = Variable<int>(subtitleDelay);
+    map['modified_at'] = Variable<int>(modifiedAt);
+    return map;
+  }
+
+  TitleChoicesCompanion toCompanion(bool nullToAbsent) {
+    return TitleChoicesCompanion(
+      sourceId: Value(sourceId),
+      kind: Value(kind),
+      work: Value(work),
+      version: version == null && nullToAbsent
+          ? const Value.absent()
+          : Value(version),
+      subtitleDelay: Value(subtitleDelay),
+      modifiedAt: Value(modifiedAt),
+    );
+  }
+
+  factory TitleChoiceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TitleChoiceRow(
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      kind: $TitleChoicesTable.$converterkind.fromJson(
+        serializer.fromJson<int>(json['kind']),
+      ),
+      work: serializer.fromJson<String>(json['work']),
+      version: serializer.fromJson<int?>(json['version']),
+      subtitleDelay: serializer.fromJson<int>(json['subtitleDelay']),
+      modifiedAt: serializer.fromJson<int>(json['modifiedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sourceId': serializer.toJson<String>(sourceId),
+      'kind': serializer.toJson<int>(
+        $TitleChoicesTable.$converterkind.toJson(kind),
+      ),
+      'work': serializer.toJson<String>(work),
+      'version': serializer.toJson<int?>(version),
+      'subtitleDelay': serializer.toJson<int>(subtitleDelay),
+      'modifiedAt': serializer.toJson<int>(modifiedAt),
+    };
+  }
+
+  TitleChoiceRow copyWith({
+    String? sourceId,
+    CatalogKind? kind,
+    String? work,
+    Value<int?> version = const Value.absent(),
+    int? subtitleDelay,
+    int? modifiedAt,
+  }) => TitleChoiceRow(
+    sourceId: sourceId ?? this.sourceId,
+    kind: kind ?? this.kind,
+    work: work ?? this.work,
+    version: version.present ? version.value : this.version,
+    subtitleDelay: subtitleDelay ?? this.subtitleDelay,
+    modifiedAt: modifiedAt ?? this.modifiedAt,
+  );
+  TitleChoiceRow copyWithCompanion(TitleChoicesCompanion data) {
+    return TitleChoiceRow(
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      work: data.work.present ? data.work.value : this.work,
+      version: data.version.present ? data.version.value : this.version,
+      subtitleDelay: data.subtitleDelay.present
+          ? data.subtitleDelay.value
+          : this.subtitleDelay,
+      modifiedAt: data.modifiedAt.present
+          ? data.modifiedAt.value
+          : this.modifiedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TitleChoiceRow(')
+          ..write('sourceId: $sourceId, ')
+          ..write('kind: $kind, ')
+          ..write('work: $work, ')
+          ..write('version: $version, ')
+          ..write('subtitleDelay: $subtitleDelay, ')
+          ..write('modifiedAt: $modifiedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(sourceId, kind, work, version, subtitleDelay, modifiedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TitleChoiceRow &&
+          other.sourceId == this.sourceId &&
+          other.kind == this.kind &&
+          other.work == this.work &&
+          other.version == this.version &&
+          other.subtitleDelay == this.subtitleDelay &&
+          other.modifiedAt == this.modifiedAt);
+}
+
+class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
+  final Value<String> sourceId;
+  final Value<CatalogKind> kind;
+  final Value<String> work;
+  final Value<int?> version;
+  final Value<int> subtitleDelay;
+  final Value<int> modifiedAt;
+  final Value<int> rowid;
+  const TitleChoicesCompanion({
+    this.sourceId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.work = const Value.absent(),
+    this.version = const Value.absent(),
+    this.subtitleDelay = const Value.absent(),
+    this.modifiedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TitleChoicesCompanion.insert({
+    required String sourceId,
+    required CatalogKind kind,
+    required String work,
+    this.version = const Value.absent(),
+    required int subtitleDelay,
+    required int modifiedAt,
+    this.rowid = const Value.absent(),
+  }) : sourceId = Value(sourceId),
+       kind = Value(kind),
+       work = Value(work),
+       subtitleDelay = Value(subtitleDelay),
+       modifiedAt = Value(modifiedAt);
+  static Insertable<TitleChoiceRow> custom({
+    Expression<String>? sourceId,
+    Expression<int>? kind,
+    Expression<String>? work,
+    Expression<int>? version,
+    Expression<int>? subtitleDelay,
+    Expression<int>? modifiedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sourceId != null) 'source_id': sourceId,
+      if (kind != null) 'kind': kind,
+      if (work != null) 'work': work,
+      if (version != null) 'version': version,
+      if (subtitleDelay != null) 'subtitle_delay': subtitleDelay,
+      if (modifiedAt != null) 'modified_at': modifiedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TitleChoicesCompanion copyWith({
+    Value<String>? sourceId,
+    Value<CatalogKind>? kind,
+    Value<String>? work,
+    Value<int?>? version,
+    Value<int>? subtitleDelay,
+    Value<int>? modifiedAt,
+    Value<int>? rowid,
+  }) {
+    return TitleChoicesCompanion(
+      sourceId: sourceId ?? this.sourceId,
+      kind: kind ?? this.kind,
+      work: work ?? this.work,
+      version: version ?? this.version,
+      subtitleDelay: subtitleDelay ?? this.subtitleDelay,
+      modifiedAt: modifiedAt ?? this.modifiedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<int>(
+        $TitleChoicesTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (work.present) {
+      map['work'] = Variable<String>(work.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (subtitleDelay.present) {
+      map['subtitle_delay'] = Variable<int>(subtitleDelay.value);
+    }
+    if (modifiedAt.present) {
+      map['modified_at'] = Variable<int>(modifiedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TitleChoicesCompanion(')
+          ..write('sourceId: $sourceId, ')
+          ..write('kind: $kind, ')
+          ..write('work: $work, ')
+          ..write('version: $version, ')
+          ..write('subtitleDelay: $subtitleDelay, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   _$ScreenOneDatabase(QueryExecutor e) : super(e);
   $ScreenOneDatabaseManager get managers => $ScreenOneDatabaseManager(this);
@@ -6711,6 +10649,15 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   late final $MyChannelsTable myChannels = $MyChannelsTable(this);
   late final $RecentChannelsTable recentChannels = $RecentChannelsTable(this);
   late final $GivenNoticesTable givenNotices = $GivenNoticesTable(this);
+  late final $WorksTable works = $WorksTable(this);
+  late final $WorkMatchesTable workMatches = $WorkMatchesTable(this);
+  late final $TitleSummariesTable titleSummaries = $TitleSummariesTable(this);
+  late final $CachedTextsTable cachedTexts = $CachedTextsTable(this);
+  late final $WatchProgressesTable watchProgresses = $WatchProgressesTable(
+    this,
+  );
+  late final $MyListEntriesTable myListEntries = $MyListEntriesTable(this);
+  late final $TitleChoicesTable titleChoices = $TitleChoicesTable(this);
   late final Index catalogItemsKey = Index(
     'catalog_items_key',
     'CREATE UNIQUE INDEX catalog_items_key ON catalog_items (source, kind, item_id)',
@@ -6731,6 +10678,22 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     'picture_files_by_use',
     'CREATE INDEX picture_files_by_use ON picture_files (used_at)',
   );
+  late final Index worksKey = Index(
+    'works_key',
+    'CREATE UNIQUE INDEX works_key ON works (source, kind, "key")',
+  );
+  late final Index worksAdded = Index(
+    'works_added',
+    'CREATE INDEX works_added ON works (source, kind, added_at)',
+  );
+  late final Index worksTitle = Index(
+    'works_title',
+    'CREATE INDEX works_title ON works (source, kind, title_key)',
+  );
+  late final Index watchProgressesByTime = Index(
+    'watch_progresses_by_time',
+    'CREATE INDEX watch_progresses_by_time ON watch_progresses (source_id, modified_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6750,11 +10713,22 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     myChannels,
     recentChannels,
     givenNotices,
+    works,
+    workMatches,
+    titleSummaries,
+    cachedTexts,
+    watchProgresses,
+    myListEntries,
+    titleChoices,
     catalogItemsKey,
     catalogItemsCategory,
     catalogItemsAdded,
     sortedChannelsByCountry,
     pictureFilesByUse,
+    worksKey,
+    worksAdded,
+    worksTitle,
+    watchProgressesByTime,
   ];
 }
 
@@ -10338,6 +14312,2001 @@ typedef $$GivenNoticesTableProcessedTableManager =
       GivenNoticeRow,
       PrefetchHooks Function()
     >;
+typedef $$WorksTableCreateCompanionBuilder = WorksCompanion Function({
+  Value<int> id,
+  required int source,
+  required CatalogKind kind,
+  required String key,
+  required String title,
+  required String titleKey,
+  Value<int?> year,
+  Value<int?> releasedAt,
+  Value<String?> poster,
+  Value<String?> backdrop,
+  Value<int?> addedAt,
+  required String languages,
+  required String genres,
+  Value<String?> plot,
+  required String versions,
+});
+typedef $$WorksTableUpdateCompanionBuilder = WorksCompanion Function({
+  Value<int> id,
+  Value<int> source,
+  Value<CatalogKind> kind,
+  Value<String> key,
+  Value<String> title,
+  Value<String> titleKey,
+  Value<int?> year,
+  Value<int?> releasedAt,
+  Value<String?> poster,
+  Value<String?> backdrop,
+  Value<int?> addedAt,
+  Value<String> languages,
+  Value<String> genres,
+  Value<String?> plot,
+  Value<String> versions,
+});
+
+class $$WorksTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $WorksTable> {
+  $$WorksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<CatalogKind, CatalogKind, int> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titleKey => $composableBuilder(
+    column: $table.titleKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get releasedAt => $composableBuilder(
+    column: $table.releasedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get poster => $composableBuilder(
+    column: $table.poster,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get backdrop => $composableBuilder(
+    column: $table.backdrop,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get languages => $composableBuilder(
+    column: $table.languages,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get genres => $composableBuilder(
+    column: $table.genres,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get plot => $composableBuilder(
+    column: $table.plot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get versions => $composableBuilder(
+    column: $table.versions,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WorksTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $WorksTable> {
+  $$WorksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get titleKey => $composableBuilder(
+    column: $table.titleKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get releasedAt => $composableBuilder(
+    column: $table.releasedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get poster => $composableBuilder(
+    column: $table.poster,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get backdrop => $composableBuilder(
+    column: $table.backdrop,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get languages => $composableBuilder(
+    column: $table.languages,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get genres => $composableBuilder(
+    column: $table.genres,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get plot => $composableBuilder(
+    column: $table.plot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get versions => $composableBuilder(
+    column: $table.versions,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WorksTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $WorksTable> {
+  $$WorksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<CatalogKind, int> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get titleKey =>
+      $composableBuilder(column: $table.titleKey, builder: (column) => column);
+
+  GeneratedColumn<int> get year =>
+      $composableBuilder(column: $table.year, builder: (column) => column);
+
+  GeneratedColumn<int> get releasedAt => $composableBuilder(
+    column: $table.releasedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get poster =>
+      $composableBuilder(column: $table.poster, builder: (column) => column);
+
+  GeneratedColumn<String> get backdrop =>
+      $composableBuilder(column: $table.backdrop, builder: (column) => column);
+
+  GeneratedColumn<int> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get languages =>
+      $composableBuilder(column: $table.languages, builder: (column) => column);
+
+  GeneratedColumn<String> get genres =>
+      $composableBuilder(column: $table.genres, builder: (column) => column);
+
+  GeneratedColumn<String> get plot =>
+      $composableBuilder(column: $table.plot, builder: (column) => column);
+
+  GeneratedColumn<String> get versions =>
+      $composableBuilder(column: $table.versions, builder: (column) => column);
+}
+
+class $$WorksTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $WorksTable,
+          WorkRow,
+          $$WorksTableFilterComposer,
+          $$WorksTableOrderingComposer,
+          $$WorksTableAnnotationComposer,
+          $$WorksTableCreateCompanionBuilder,
+          $$WorksTableUpdateCompanionBuilder,
+          (WorkRow, BaseReferences<_$ScreenOneDatabase, $WorksTable, WorkRow>),
+          WorkRow,
+          PrefetchHooks Function()
+        > {
+  $$WorksTableTableManager(_$ScreenOneDatabase db, $WorksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WorksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WorksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WorksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> source = const Value.absent(),
+                Value<CatalogKind> kind = const Value.absent(),
+                Value<String> key = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> titleKey = const Value.absent(),
+                Value<int?> year = const Value.absent(),
+                Value<int?> releasedAt = const Value.absent(),
+                Value<String?> poster = const Value.absent(),
+                Value<String?> backdrop = const Value.absent(),
+                Value<int?> addedAt = const Value.absent(),
+                Value<String> languages = const Value.absent(),
+                Value<String> genres = const Value.absent(),
+                Value<String?> plot = const Value.absent(),
+                Value<String> versions = const Value.absent(),
+              }) => WorksCompanion(
+                id: id,
+                source: source,
+                kind: kind,
+                key: key,
+                title: title,
+                titleKey: titleKey,
+                year: year,
+                releasedAt: releasedAt,
+                poster: poster,
+                backdrop: backdrop,
+                addedAt: addedAt,
+                languages: languages,
+                genres: genres,
+                plot: plot,
+                versions: versions,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int source,
+                required CatalogKind kind,
+                required String key,
+                required String title,
+                required String titleKey,
+                Value<int?> year = const Value.absent(),
+                Value<int?> releasedAt = const Value.absent(),
+                Value<String?> poster = const Value.absent(),
+                Value<String?> backdrop = const Value.absent(),
+                Value<int?> addedAt = const Value.absent(),
+                required String languages,
+                required String genres,
+                Value<String?> plot = const Value.absent(),
+                required String versions,
+              }) => WorksCompanion.insert(
+                id: id,
+                source: source,
+                kind: kind,
+                key: key,
+                title: title,
+                titleKey: titleKey,
+                year: year,
+                releasedAt: releasedAt,
+                poster: poster,
+                backdrop: backdrop,
+                addedAt: addedAt,
+                languages: languages,
+                genres: genres,
+                plot: plot,
+                versions: versions,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WorksTable, WorkRow>(table),
+                  BaseReferences<_$ScreenOneDatabase, $WorksTable, WorkRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WorksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $WorksTable,
+      WorkRow,
+      $$WorksTableFilterComposer,
+      $$WorksTableOrderingComposer,
+      $$WorksTableAnnotationComposer,
+      $$WorksTableCreateCompanionBuilder,
+      $$WorksTableUpdateCompanionBuilder,
+      (WorkRow, BaseReferences<_$ScreenOneDatabase, $WorksTable, WorkRow>),
+      WorkRow,
+      PrefetchHooks Function()
+    >;
+typedef $$WorkMatchesTableCreateCompanionBuilder =
+    WorkMatchesCompanion Function({
+      required String sourceId,
+      required CatalogKind kind,
+      required String work,
+      Value<int?> metadataId,
+      required MatchMethod method,
+      required double confidence,
+      required int matchedAt,
+      Value<int> rowid,
+    });
+typedef $$WorkMatchesTableUpdateCompanionBuilder =
+    WorkMatchesCompanion Function({
+      Value<String> sourceId,
+      Value<CatalogKind> kind,
+      Value<String> work,
+      Value<int?> metadataId,
+      Value<MatchMethod> method,
+      Value<double> confidence,
+      Value<int> matchedAt,
+      Value<int> rowid,
+    });
+
+class $$WorkMatchesTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $WorkMatchesTable> {
+  $$WorkMatchesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<CatalogKind, CatalogKind, int> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get work => $composableBuilder(
+    column: $table.work,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get metadataId => $composableBuilder(
+    column: $table.metadataId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<MatchMethod, MatchMethod, int> get method =>
+      $composableBuilder(
+        column: $table.method,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get matchedAt => $composableBuilder(
+    column: $table.matchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WorkMatchesTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $WorkMatchesTable> {
+  $$WorkMatchesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get work => $composableBuilder(
+    column: $table.work,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get metadataId => $composableBuilder(
+    column: $table.metadataId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get matchedAt => $composableBuilder(
+    column: $table.matchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WorkMatchesTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $WorkMatchesTable> {
+  $$WorkMatchesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<CatalogKind, int> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get work =>
+      $composableBuilder(column: $table.work, builder: (column) => column);
+
+  GeneratedColumn<int> get metadataId => $composableBuilder(
+    column: $table.metadataId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<MatchMethod, int> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get matchedAt =>
+      $composableBuilder(column: $table.matchedAt, builder: (column) => column);
+}
+
+class $$WorkMatchesTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $WorkMatchesTable,
+          WorkMatchRow,
+          $$WorkMatchesTableFilterComposer,
+          $$WorkMatchesTableOrderingComposer,
+          $$WorkMatchesTableAnnotationComposer,
+          $$WorkMatchesTableCreateCompanionBuilder,
+          $$WorkMatchesTableUpdateCompanionBuilder,
+          (
+            WorkMatchRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $WorkMatchesTable,
+              WorkMatchRow
+            >,
+          ),
+          WorkMatchRow,
+          PrefetchHooks Function()
+        > {
+  $$WorkMatchesTableTableManager(
+    _$ScreenOneDatabase db,
+    $WorkMatchesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WorkMatchesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WorkMatchesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WorkMatchesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sourceId = const Value.absent(),
+                Value<CatalogKind> kind = const Value.absent(),
+                Value<String> work = const Value.absent(),
+                Value<int?> metadataId = const Value.absent(),
+                Value<MatchMethod> method = const Value.absent(),
+                Value<double> confidence = const Value.absent(),
+                Value<int> matchedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WorkMatchesCompanion(
+                sourceId: sourceId,
+                kind: kind,
+                work: work,
+                metadataId: metadataId,
+                method: method,
+                confidence: confidence,
+                matchedAt: matchedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sourceId,
+                required CatalogKind kind,
+                required String work,
+                Value<int?> metadataId = const Value.absent(),
+                required MatchMethod method,
+                required double confidence,
+                required int matchedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => WorkMatchesCompanion.insert(
+                sourceId: sourceId,
+                kind: kind,
+                work: work,
+                metadataId: metadataId,
+                method: method,
+                confidence: confidence,
+                matchedAt: matchedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WorkMatchesTable, WorkMatchRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $WorkMatchesTable,
+                    WorkMatchRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WorkMatchesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $WorkMatchesTable,
+      WorkMatchRow,
+      $$WorkMatchesTableFilterComposer,
+      $$WorkMatchesTableOrderingComposer,
+      $$WorkMatchesTableAnnotationComposer,
+      $$WorkMatchesTableCreateCompanionBuilder,
+      $$WorkMatchesTableUpdateCompanionBuilder,
+      (
+        WorkMatchRow,
+        BaseReferences<_$ScreenOneDatabase, $WorkMatchesTable, WorkMatchRow>,
+      ),
+      WorkMatchRow,
+      PrefetchHooks Function()
+    >;
+typedef $$TitleSummariesTableCreateCompanionBuilder =
+    TitleSummariesCompanion Function({
+      required CatalogKind kind,
+      required int id,
+      required String language,
+      required String title,
+      Value<String?> originalTitle,
+      Value<String?> originalLanguage,
+      Value<int?> releasedAt,
+      Value<String?> overview,
+      required String genres,
+      Value<double?> voteAverage,
+      required int voteCount,
+      required double popularity,
+      Value<String?> poster,
+      Value<String?> backdrop,
+      required int savedAt,
+      Value<int> rowid,
+    });
+typedef $$TitleSummariesTableUpdateCompanionBuilder =
+    TitleSummariesCompanion Function({
+      Value<CatalogKind> kind,
+      Value<int> id,
+      Value<String> language,
+      Value<String> title,
+      Value<String?> originalTitle,
+      Value<String?> originalLanguage,
+      Value<int?> releasedAt,
+      Value<String?> overview,
+      Value<String> genres,
+      Value<double?> voteAverage,
+      Value<int> voteCount,
+      Value<double> popularity,
+      Value<String?> poster,
+      Value<String?> backdrop,
+      Value<int> savedAt,
+      Value<int> rowid,
+    });
+
+class $$TitleSummariesTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $TitleSummariesTable> {
+  $$TitleSummariesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<CatalogKind, CatalogKind, int> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get originalTitle => $composableBuilder(
+    column: $table.originalTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get originalLanguage => $composableBuilder(
+    column: $table.originalLanguage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get releasedAt => $composableBuilder(
+    column: $table.releasedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get overview => $composableBuilder(
+    column: $table.overview,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get genres => $composableBuilder(
+    column: $table.genres,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get voteAverage => $composableBuilder(
+    column: $table.voteAverage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get voteCount => $composableBuilder(
+    column: $table.voteCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get popularity => $composableBuilder(
+    column: $table.popularity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get poster => $composableBuilder(
+    column: $table.poster,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get backdrop => $composableBuilder(
+    column: $table.backdrop,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get savedAt => $composableBuilder(
+    column: $table.savedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TitleSummariesTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $TitleSummariesTable> {
+  $$TitleSummariesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get originalTitle => $composableBuilder(
+    column: $table.originalTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get originalLanguage => $composableBuilder(
+    column: $table.originalLanguage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get releasedAt => $composableBuilder(
+    column: $table.releasedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get overview => $composableBuilder(
+    column: $table.overview,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get genres => $composableBuilder(
+    column: $table.genres,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get voteAverage => $composableBuilder(
+    column: $table.voteAverage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get voteCount => $composableBuilder(
+    column: $table.voteCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get popularity => $composableBuilder(
+    column: $table.popularity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get poster => $composableBuilder(
+    column: $table.poster,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get backdrop => $composableBuilder(
+    column: $table.backdrop,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get savedAt => $composableBuilder(
+    column: $table.savedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TitleSummariesTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $TitleSummariesTable> {
+  $$TitleSummariesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<CatalogKind, int> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get originalTitle => $composableBuilder(
+    column: $table.originalTitle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get originalLanguage => $composableBuilder(
+    column: $table.originalLanguage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get releasedAt => $composableBuilder(
+    column: $table.releasedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get overview =>
+      $composableBuilder(column: $table.overview, builder: (column) => column);
+
+  GeneratedColumn<String> get genres =>
+      $composableBuilder(column: $table.genres, builder: (column) => column);
+
+  GeneratedColumn<double> get voteAverage => $composableBuilder(
+    column: $table.voteAverage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get voteCount =>
+      $composableBuilder(column: $table.voteCount, builder: (column) => column);
+
+  GeneratedColumn<double> get popularity => $composableBuilder(
+    column: $table.popularity,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get poster =>
+      $composableBuilder(column: $table.poster, builder: (column) => column);
+
+  GeneratedColumn<String> get backdrop =>
+      $composableBuilder(column: $table.backdrop, builder: (column) => column);
+
+  GeneratedColumn<int> get savedAt =>
+      $composableBuilder(column: $table.savedAt, builder: (column) => column);
+}
+
+class $$TitleSummariesTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $TitleSummariesTable,
+          TitleSummaryRow,
+          $$TitleSummariesTableFilterComposer,
+          $$TitleSummariesTableOrderingComposer,
+          $$TitleSummariesTableAnnotationComposer,
+          $$TitleSummariesTableCreateCompanionBuilder,
+          $$TitleSummariesTableUpdateCompanionBuilder,
+          (
+            TitleSummaryRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $TitleSummariesTable,
+              TitleSummaryRow
+            >,
+          ),
+          TitleSummaryRow,
+          PrefetchHooks Function()
+        > {
+  $$TitleSummariesTableTableManager(
+    _$ScreenOneDatabase db,
+    $TitleSummariesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TitleSummariesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TitleSummariesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TitleSummariesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<CatalogKind> kind = const Value.absent(),
+                Value<int> id = const Value.absent(),
+                Value<String> language = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> originalTitle = const Value.absent(),
+                Value<String?> originalLanguage = const Value.absent(),
+                Value<int?> releasedAt = const Value.absent(),
+                Value<String?> overview = const Value.absent(),
+                Value<String> genres = const Value.absent(),
+                Value<double?> voteAverage = const Value.absent(),
+                Value<int> voteCount = const Value.absent(),
+                Value<double> popularity = const Value.absent(),
+                Value<String?> poster = const Value.absent(),
+                Value<String?> backdrop = const Value.absent(),
+                Value<int> savedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TitleSummariesCompanion(
+                kind: kind,
+                id: id,
+                language: language,
+                title: title,
+                originalTitle: originalTitle,
+                originalLanguage: originalLanguage,
+                releasedAt: releasedAt,
+                overview: overview,
+                genres: genres,
+                voteAverage: voteAverage,
+                voteCount: voteCount,
+                popularity: popularity,
+                poster: poster,
+                backdrop: backdrop,
+                savedAt: savedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required CatalogKind kind,
+                required int id,
+                required String language,
+                required String title,
+                Value<String?> originalTitle = const Value.absent(),
+                Value<String?> originalLanguage = const Value.absent(),
+                Value<int?> releasedAt = const Value.absent(),
+                Value<String?> overview = const Value.absent(),
+                required String genres,
+                Value<double?> voteAverage = const Value.absent(),
+                required int voteCount,
+                required double popularity,
+                Value<String?> poster = const Value.absent(),
+                Value<String?> backdrop = const Value.absent(),
+                required int savedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => TitleSummariesCompanion.insert(
+                kind: kind,
+                id: id,
+                language: language,
+                title: title,
+                originalTitle: originalTitle,
+                originalLanguage: originalLanguage,
+                releasedAt: releasedAt,
+                overview: overview,
+                genres: genres,
+                voteAverage: voteAverage,
+                voteCount: voteCount,
+                popularity: popularity,
+                poster: poster,
+                backdrop: backdrop,
+                savedAt: savedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TitleSummariesTable, TitleSummaryRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $TitleSummariesTable,
+                    TitleSummaryRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TitleSummariesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $TitleSummariesTable,
+      TitleSummaryRow,
+      $$TitleSummariesTableFilterComposer,
+      $$TitleSummariesTableOrderingComposer,
+      $$TitleSummariesTableAnnotationComposer,
+      $$TitleSummariesTableCreateCompanionBuilder,
+      $$TitleSummariesTableUpdateCompanionBuilder,
+      (
+        TitleSummaryRow,
+        BaseReferences<
+          _$ScreenOneDatabase,
+          $TitleSummariesTable,
+          TitleSummaryRow
+        >,
+      ),
+      TitleSummaryRow,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedTextsTableCreateCompanionBuilder =
+    CachedTextsCompanion Function({
+      required String key,
+      required String body,
+      required int savedAt,
+      Value<int> rowid,
+    });
+typedef $$CachedTextsTableUpdateCompanionBuilder =
+    CachedTextsCompanion Function({
+      Value<String> key,
+      Value<String> body,
+      Value<int> savedAt,
+      Value<int> rowid,
+    });
+
+class $$CachedTextsTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $CachedTextsTable> {
+  $$CachedTextsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get savedAt => $composableBuilder(
+    column: $table.savedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedTextsTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $CachedTextsTable> {
+  $$CachedTextsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get savedAt => $composableBuilder(
+    column: $table.savedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedTextsTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $CachedTextsTable> {
+  $$CachedTextsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<int> get savedAt =>
+      $composableBuilder(column: $table.savedAt, builder: (column) => column);
+}
+
+class $$CachedTextsTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $CachedTextsTable,
+          CachedTextRow,
+          $$CachedTextsTableFilterComposer,
+          $$CachedTextsTableOrderingComposer,
+          $$CachedTextsTableAnnotationComposer,
+          $$CachedTextsTableCreateCompanionBuilder,
+          $$CachedTextsTableUpdateCompanionBuilder,
+          (
+            CachedTextRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $CachedTextsTable,
+              CachedTextRow
+            >,
+          ),
+          CachedTextRow,
+          PrefetchHooks Function()
+        > {
+  $$CachedTextsTableTableManager(
+    _$ScreenOneDatabase db,
+    $CachedTextsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedTextsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedTextsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedTextsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<int> savedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedTextsCompanion(
+                key: key,
+                body: body,
+                savedAt: savedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String key,
+                required String body,
+                required int savedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedTextsCompanion.insert(
+                key: key,
+                body: body,
+                savedAt: savedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CachedTextsTable, CachedTextRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $CachedTextsTable,
+                    CachedTextRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedTextsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $CachedTextsTable,
+      CachedTextRow,
+      $$CachedTextsTableFilterComposer,
+      $$CachedTextsTableOrderingComposer,
+      $$CachedTextsTableAnnotationComposer,
+      $$CachedTextsTableCreateCompanionBuilder,
+      $$CachedTextsTableUpdateCompanionBuilder,
+      (
+        CachedTextRow,
+        BaseReferences<_$ScreenOneDatabase, $CachedTextsTable, CachedTextRow>,
+      ),
+      CachedTextRow,
+      PrefetchHooks Function()
+    >;
+typedef $$WatchProgressesTableCreateCompanionBuilder =
+    WatchProgressesCompanion Function({
+      required String sourceId,
+      required CatalogKind kind,
+      required String work,
+      required int season,
+      required int episode,
+      required int position,
+      required int duration,
+      required bool finished,
+      required int modifiedAt,
+      Value<int> rowid,
+    });
+typedef $$WatchProgressesTableUpdateCompanionBuilder =
+    WatchProgressesCompanion Function({
+      Value<String> sourceId,
+      Value<CatalogKind> kind,
+      Value<String> work,
+      Value<int> season,
+      Value<int> episode,
+      Value<int> position,
+      Value<int> duration,
+      Value<bool> finished,
+      Value<int> modifiedAt,
+      Value<int> rowid,
+    });
+
+class $$WatchProgressesTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $WatchProgressesTable> {
+  $$WatchProgressesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<CatalogKind, CatalogKind, int> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get work => $composableBuilder(
+    column: $table.work,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get episode => $composableBuilder(
+    column: $table.episode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get duration => $composableBuilder(
+    column: $table.duration,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get finished => $composableBuilder(
+    column: $table.finished,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WatchProgressesTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $WatchProgressesTable> {
+  $$WatchProgressesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get work => $composableBuilder(
+    column: $table.work,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get episode => $composableBuilder(
+    column: $table.episode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get duration => $composableBuilder(
+    column: $table.duration,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get finished => $composableBuilder(
+    column: $table.finished,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WatchProgressesTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $WatchProgressesTable> {
+  $$WatchProgressesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<CatalogKind, int> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get work =>
+      $composableBuilder(column: $table.work, builder: (column) => column);
+
+  GeneratedColumn<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => column);
+
+  GeneratedColumn<int> get episode =>
+      $composableBuilder(column: $table.episode, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<int> get duration =>
+      $composableBuilder(column: $table.duration, builder: (column) => column);
+
+  GeneratedColumn<bool> get finished =>
+      $composableBuilder(column: $table.finished, builder: (column) => column);
+
+  GeneratedColumn<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$WatchProgressesTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $WatchProgressesTable,
+          WatchProgressRow,
+          $$WatchProgressesTableFilterComposer,
+          $$WatchProgressesTableOrderingComposer,
+          $$WatchProgressesTableAnnotationComposer,
+          $$WatchProgressesTableCreateCompanionBuilder,
+          $$WatchProgressesTableUpdateCompanionBuilder,
+          (
+            WatchProgressRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $WatchProgressesTable,
+              WatchProgressRow
+            >,
+          ),
+          WatchProgressRow,
+          PrefetchHooks Function()
+        > {
+  $$WatchProgressesTableTableManager(
+    _$ScreenOneDatabase db,
+    $WatchProgressesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WatchProgressesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WatchProgressesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WatchProgressesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sourceId = const Value.absent(),
+                Value<CatalogKind> kind = const Value.absent(),
+                Value<String> work = const Value.absent(),
+                Value<int> season = const Value.absent(),
+                Value<int> episode = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<int> duration = const Value.absent(),
+                Value<bool> finished = const Value.absent(),
+                Value<int> modifiedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WatchProgressesCompanion(
+                sourceId: sourceId,
+                kind: kind,
+                work: work,
+                season: season,
+                episode: episode,
+                position: position,
+                duration: duration,
+                finished: finished,
+                modifiedAt: modifiedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sourceId,
+                required CatalogKind kind,
+                required String work,
+                required int season,
+                required int episode,
+                required int position,
+                required int duration,
+                required bool finished,
+                required int modifiedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => WatchProgressesCompanion.insert(
+                sourceId: sourceId,
+                kind: kind,
+                work: work,
+                season: season,
+                episode: episode,
+                position: position,
+                duration: duration,
+                finished: finished,
+                modifiedAt: modifiedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WatchProgressesTable, WatchProgressRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $WatchProgressesTable,
+                    WatchProgressRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WatchProgressesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $WatchProgressesTable,
+      WatchProgressRow,
+      $$WatchProgressesTableFilterComposer,
+      $$WatchProgressesTableOrderingComposer,
+      $$WatchProgressesTableAnnotationComposer,
+      $$WatchProgressesTableCreateCompanionBuilder,
+      $$WatchProgressesTableUpdateCompanionBuilder,
+      (
+        WatchProgressRow,
+        BaseReferences<
+          _$ScreenOneDatabase,
+          $WatchProgressesTable,
+          WatchProgressRow
+        >,
+      ),
+      WatchProgressRow,
+      PrefetchHooks Function()
+    >;
+typedef $$MyListEntriesTableCreateCompanionBuilder =
+    MyListEntriesCompanion Function({
+      required String sourceId,
+      required CatalogKind kind,
+      required String work,
+      required bool removed,
+      required int modifiedAt,
+      Value<int> rowid,
+    });
+typedef $$MyListEntriesTableUpdateCompanionBuilder =
+    MyListEntriesCompanion Function({
+      Value<String> sourceId,
+      Value<CatalogKind> kind,
+      Value<String> work,
+      Value<bool> removed,
+      Value<int> modifiedAt,
+      Value<int> rowid,
+    });
+
+class $$MyListEntriesTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $MyListEntriesTable> {
+  $$MyListEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<CatalogKind, CatalogKind, int> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get work => $composableBuilder(
+    column: $table.work,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get removed => $composableBuilder(
+    column: $table.removed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MyListEntriesTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $MyListEntriesTable> {
+  $$MyListEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get work => $composableBuilder(
+    column: $table.work,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get removed => $composableBuilder(
+    column: $table.removed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MyListEntriesTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $MyListEntriesTable> {
+  $$MyListEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<CatalogKind, int> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get work =>
+      $composableBuilder(column: $table.work, builder: (column) => column);
+
+  GeneratedColumn<bool> get removed =>
+      $composableBuilder(column: $table.removed, builder: (column) => column);
+
+  GeneratedColumn<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$MyListEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $MyListEntriesTable,
+          MyListRow,
+          $$MyListEntriesTableFilterComposer,
+          $$MyListEntriesTableOrderingComposer,
+          $$MyListEntriesTableAnnotationComposer,
+          $$MyListEntriesTableCreateCompanionBuilder,
+          $$MyListEntriesTableUpdateCompanionBuilder,
+          (
+            MyListRow,
+            BaseReferences<_$ScreenOneDatabase, $MyListEntriesTable, MyListRow>,
+          ),
+          MyListRow,
+          PrefetchHooks Function()
+        > {
+  $$MyListEntriesTableTableManager(
+    _$ScreenOneDatabase db,
+    $MyListEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MyListEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MyListEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MyListEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sourceId = const Value.absent(),
+                Value<CatalogKind> kind = const Value.absent(),
+                Value<String> work = const Value.absent(),
+                Value<bool> removed = const Value.absent(),
+                Value<int> modifiedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MyListEntriesCompanion(
+                sourceId: sourceId,
+                kind: kind,
+                work: work,
+                removed: removed,
+                modifiedAt: modifiedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sourceId,
+                required CatalogKind kind,
+                required String work,
+                required bool removed,
+                required int modifiedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => MyListEntriesCompanion.insert(
+                sourceId: sourceId,
+                kind: kind,
+                work: work,
+                removed: removed,
+                modifiedAt: modifiedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MyListEntriesTable, MyListRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $MyListEntriesTable,
+                    MyListRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MyListEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $MyListEntriesTable,
+      MyListRow,
+      $$MyListEntriesTableFilterComposer,
+      $$MyListEntriesTableOrderingComposer,
+      $$MyListEntriesTableAnnotationComposer,
+      $$MyListEntriesTableCreateCompanionBuilder,
+      $$MyListEntriesTableUpdateCompanionBuilder,
+      (
+        MyListRow,
+        BaseReferences<_$ScreenOneDatabase, $MyListEntriesTable, MyListRow>,
+      ),
+      MyListRow,
+      PrefetchHooks Function()
+    >;
+typedef $$TitleChoicesTableCreateCompanionBuilder =
+    TitleChoicesCompanion Function({
+      required String sourceId,
+      required CatalogKind kind,
+      required String work,
+      Value<int?> version,
+      required int subtitleDelay,
+      required int modifiedAt,
+      Value<int> rowid,
+    });
+typedef $$TitleChoicesTableUpdateCompanionBuilder =
+    TitleChoicesCompanion Function({
+      Value<String> sourceId,
+      Value<CatalogKind> kind,
+      Value<String> work,
+      Value<int?> version,
+      Value<int> subtitleDelay,
+      Value<int> modifiedAt,
+      Value<int> rowid,
+    });
+
+class $$TitleChoicesTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $TitleChoicesTable> {
+  $$TitleChoicesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<CatalogKind, CatalogKind, int> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get work => $composableBuilder(
+    column: $table.work,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get subtitleDelay => $composableBuilder(
+    column: $table.subtitleDelay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TitleChoicesTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $TitleChoicesTable> {
+  $$TitleChoicesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get work => $composableBuilder(
+    column: $table.work,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get subtitleDelay => $composableBuilder(
+    column: $table.subtitleDelay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TitleChoicesTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $TitleChoicesTable> {
+  $$TitleChoicesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<CatalogKind, int> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get work =>
+      $composableBuilder(column: $table.work, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get subtitleDelay => $composableBuilder(
+    column: $table.subtitleDelay,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$TitleChoicesTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $TitleChoicesTable,
+          TitleChoiceRow,
+          $$TitleChoicesTableFilterComposer,
+          $$TitleChoicesTableOrderingComposer,
+          $$TitleChoicesTableAnnotationComposer,
+          $$TitleChoicesTableCreateCompanionBuilder,
+          $$TitleChoicesTableUpdateCompanionBuilder,
+          (
+            TitleChoiceRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $TitleChoicesTable,
+              TitleChoiceRow
+            >,
+          ),
+          TitleChoiceRow,
+          PrefetchHooks Function()
+        > {
+  $$TitleChoicesTableTableManager(
+    _$ScreenOneDatabase db,
+    $TitleChoicesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TitleChoicesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TitleChoicesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TitleChoicesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sourceId = const Value.absent(),
+                Value<CatalogKind> kind = const Value.absent(),
+                Value<String> work = const Value.absent(),
+                Value<int?> version = const Value.absent(),
+                Value<int> subtitleDelay = const Value.absent(),
+                Value<int> modifiedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TitleChoicesCompanion(
+                sourceId: sourceId,
+                kind: kind,
+                work: work,
+                version: version,
+                subtitleDelay: subtitleDelay,
+                modifiedAt: modifiedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sourceId,
+                required CatalogKind kind,
+                required String work,
+                Value<int?> version = const Value.absent(),
+                required int subtitleDelay,
+                required int modifiedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => TitleChoicesCompanion.insert(
+                sourceId: sourceId,
+                kind: kind,
+                work: work,
+                version: version,
+                subtitleDelay: subtitleDelay,
+                modifiedAt: modifiedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TitleChoicesTable, TitleChoiceRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $TitleChoicesTable,
+                    TitleChoiceRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TitleChoicesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $TitleChoicesTable,
+      TitleChoiceRow,
+      $$TitleChoicesTableFilterComposer,
+      $$TitleChoicesTableOrderingComposer,
+      $$TitleChoicesTableAnnotationComposer,
+      $$TitleChoicesTableCreateCompanionBuilder,
+      $$TitleChoicesTableUpdateCompanionBuilder,
+      (
+        TitleChoiceRow,
+        BaseReferences<_$ScreenOneDatabase, $TitleChoicesTable, TitleChoiceRow>,
+      ),
+      TitleChoiceRow,
+      PrefetchHooks Function()
+    >;
 
 class $ScreenOneDatabaseManager {
   final _$ScreenOneDatabase _db;
@@ -10370,4 +16339,18 @@ class $ScreenOneDatabaseManager {
       $$RecentChannelsTableTableManager(_db, _db.recentChannels);
   $$GivenNoticesTableTableManager get givenNotices =>
       $$GivenNoticesTableTableManager(_db, _db.givenNotices);
+  $$WorksTableTableManager get works =>
+      $$WorksTableTableManager(_db, _db.works);
+  $$WorkMatchesTableTableManager get workMatches =>
+      $$WorkMatchesTableTableManager(_db, _db.workMatches);
+  $$TitleSummariesTableTableManager get titleSummaries =>
+      $$TitleSummariesTableTableManager(_db, _db.titleSummaries);
+  $$CachedTextsTableTableManager get cachedTexts =>
+      $$CachedTextsTableTableManager(_db, _db.cachedTexts);
+  $$WatchProgressesTableTableManager get watchProgresses =>
+      $$WatchProgressesTableTableManager(_db, _db.watchProgresses);
+  $$MyListEntriesTableTableManager get myListEntries =>
+      $$MyListEntriesTableTableManager(_db, _db.myListEntries);
+  $$TitleChoicesTableTableManager get titleChoices =>
+      $$TitleChoicesTableTableManager(_db, _db.titleChoices);
 }

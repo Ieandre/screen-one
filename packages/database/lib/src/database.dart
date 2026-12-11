@@ -25,7 +25,8 @@ CREATE VIRTUAL TABLE catalog_search USING fts5(
 )''';
 
 /// The local database of Screen One: the catalog of the sources with its
-/// search index, and their TV guide.
+/// search index, their TV guide, the works of their movies and series with
+/// what the metadata source says of them, and what the user keeps.
 ///
 /// Several connections can use the same file at once: the app's, and the
 /// one of an import running on another isolate. Writes wait their turn for
@@ -46,6 +47,13 @@ CREATE VIRTUAL TABLE catalog_search USING fts5(
     MyChannels,
     RecentChannels,
     GivenNotices,
+    Works,
+    WorkMatches,
+    TitleSummaries,
+    CachedTexts,
+    WatchProgresses,
+    MyListEntries,
+    TitleChoices,
   ],
 )
 final class ScreenOneDatabase extends _$ScreenOneDatabase {
@@ -73,9 +81,9 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
   /// 1: the catalog. 2: the TV guide. 3: the channels, sorted. 4: the
   /// pictures kept on the disk. 5: examples of the sorting. 6: the
   /// countries shown. 7: « Mes chaînes ». 8: « Récentes ». 9: the notices
-  /// given.
+  /// given. 10: the works, their metadata, progress, My list and choices.
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   /// The key of [source] in the catalog tables, or null when it has none
   /// yet.
@@ -115,6 +123,19 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
       if (from < 7) await migrator.createTable(myChannels);
       if (from < 8) await migrator.createTable(recentChannels);
       if (from < 9) await migrator.createTable(givenNotices);
+      if (from < 10) {
+        await migrator.createTable(works);
+        await migrator.createIndex(worksKey);
+        await migrator.createIndex(worksAdded);
+        await migrator.createIndex(worksTitle);
+        await migrator.createTable(workMatches);
+        await migrator.createTable(titleSummaries);
+        await migrator.createTable(cachedTexts);
+        await migrator.createTable(watchProgresses);
+        await migrator.createIndex(watchProgressesByTime);
+        await migrator.createTable(myListEntries);
+        await migrator.createTable(titleChoices);
+      }
     },
   );
 
