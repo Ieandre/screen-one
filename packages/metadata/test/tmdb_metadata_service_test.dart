@@ -103,18 +103,21 @@ void main() {
       });
     });
 
-    test('ask the details of a series with its age ratings', () async {
-      network.answer = (request) => jsonAnswer(seriesDetailsJson());
+    test(
+      'ask the details of a series with the cast of all its seasons',
+      () async {
+        network.answer = (request) => jsonAnswer(seriesDetailsJson());
 
-      await service().details(CatalogKind.series, 802, language: _french);
+        await service().details(CatalogKind.series, 802, language: _french);
 
-      final url = network.requests.single.uri;
-      expect(url.path, '/3/tv/802');
-      expect(
-        url.queryParameters['append_to_response'],
-        'credits,images,content_ratings,recommendations',
-      );
-    });
+        final url = network.requests.single.uri;
+        expect(url.path, '/3/tv/802');
+        expect(
+          url.queryParameters['append_to_response'],
+          'aggregate_credits,images,content_ratings,recommendations',
+        );
+      },
+    );
 
     test('ask English once, and a language without a country', () async {
       network.answer = (request) => jsonAnswer(movieDetailsJson());
@@ -494,7 +497,15 @@ void main() {
           certification: '12',
           logo: _image('w500', '/wardens-logo.png'),
           genreNames: const ['Action & Adventure', 'Drame'],
-          cast: const [CastMember(name: 'Ines Vale', character: 'Captain Roe')],
+          cast: [
+            const CastMember(name: 'Ines Vale', character: 'Captain Roe'),
+            CastMember(
+              name: 'Kai Brook',
+              character: 'Young Roe',
+              photo: _image('w185', '/kai.jpg'),
+            ),
+            const CastMember(name: 'Lou Marsh'),
+          ],
           directors: const ['Gail Moss', 'Hugo Lind'],
           recommendations: [
             TitleSummary(
@@ -635,6 +646,75 @@ void main() {
         ]);
       },
     );
+
+    test(
+      'order the cast of a series, those in most episodes when unordered',
+      () async {
+        final json = seriesDetailsJson()
+          ..['aggregate_credits'] = {
+            'cast': [
+              {'name': 'Two episodes', 'total_episode_count': 2},
+              {'name': 'Ten episodes', 'total_episode_count': 10},
+              {'name': 'Third', 'order': 3},
+              {
+                'name': 'First, one episode',
+                'order': 1,
+                'total_episode_count': 1,
+              },
+              {
+                'name': 'First, five episodes',
+                'order': 1,
+                'total_episode_count': 5,
+              },
+              {'name': 'Ten episodes too', 'total_episode_count': 10},
+              {'name': 'Unknown'},
+            ],
+          };
+        network.answer = (request) => jsonAnswer(json);
+
+        final details = await service().details(
+          CatalogKind.series,
+          802,
+          language: _french,
+        );
+
+        expect(details.cast.map((c) => c.name), [
+          'First, five episodes',
+          'First, one episode',
+          'Third',
+          'Ten episodes',
+          'Ten episodes too',
+          'Two episodes',
+          'Unknown',
+        ]);
+      },
+    );
+
+    test('keep the first 15 of the cast of a series', () async {
+      final json = seriesDetailsJson()
+        ..['aggregate_credits'] = {
+          'cast': [
+            for (var order = 0; order < 20; order++)
+              {
+                'name': 'Actor $order',
+                'order': order,
+                'roles': [
+                  {'character': 'Role $order'},
+                ],
+              },
+          ],
+        };
+      network.answer = (request) => jsonAnswer(json);
+
+      final details = await service().details(
+        CatalogKind.series,
+        802,
+        language: _french,
+      );
+
+      expect(details.cast, hasLength(15));
+      expect(details.cast.last.character, 'Role 14');
+    });
 
     test('fail without an id or a title', () async {
       network.answer = (request) => jsonAnswer({'id': 501, 'title': ''});

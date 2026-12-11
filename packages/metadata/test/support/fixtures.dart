@@ -115,8 +115,8 @@ Map<String, Object?> movieDetailsJson() => {
   ]),
 };
 
-/// The details of a series, with its credits, images, age ratings and
-/// recommendations.
+/// The details of a series, with the credits of all its seasons, images, age
+/// ratings and recommendations.
 Map<String, Object?> seriesDetailsJson() => {
   ...seriesJson(),
   'genre_ids': null,
@@ -153,12 +153,41 @@ Map<String, Object?> seriesDetailsJson() => {
       'poster_path': '/wardens-s1.jpg',
     },
   ],
-  'credits': {
+  'aggregate_credits': {
     'cast': [
-      {'name': 'Ines Vale', 'character': 'Captain Roe', 'order': 0},
+      {
+        'name': 'Kai Brook',
+        'order': 1,
+        'profile_path': '/kai.jpg',
+        'roles': [
+          {'character': 'Young Roe', 'episode_count': 3},
+          {'character': 'Old Roe', 'episode_count': 5},
+        ],
+        'total_episode_count': 8,
+      },
+      {
+        'name': 'Ines Vale',
+        'order': 0,
+        'roles': [
+          {'character': 'Captain Roe', 'episode_count': 16},
+        ],
+        'total_episode_count': 16,
+      },
+      {
+        'name': 'Lou Marsh',
+        'order': 2,
+        'roles': <Object?>[],
+        'total_episode_count': 2,
+      },
     ],
     'crew': [
-      {'name': 'Jon Ash', 'job': 'Director'},
+      {
+        'name': 'Jon Ash',
+        'jobs': [
+          {'job': 'Director', 'episode_count': 2},
+        ],
+        'total_episode_count': 2,
+      },
     ],
   },
   'images': {
