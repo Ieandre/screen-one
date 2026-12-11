@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:test/test.dart';
 
@@ -214,6 +216,7 @@ void main() {
       expect(event, const ChannelEvent(title: 'Lens – Lille'));
     });
   });
+
   group('CleanTitle and Work', () {
     test('keep what the provider says of a version', () {
       const title = CleanTitle(
@@ -308,6 +311,63 @@ void main() {
       expect(movie.media.height, 532);
       expect(series.episodes.single.media, const MediaDetails());
       expect(series.seasons.single.name, 'Saison 1');
+    });
+  });
+
+  group('JSON', () {
+    test('keeps every cached model as it was', () {
+      final details = TitleDetails(
+        summary: TitleSummary(
+          id: 1,
+          kind: CatalogKind.movie,
+          title: "L'Odyssée",
+          releaseDate: DateTime.utc(2026, 7, 17),
+          genres: const {Genre.adventure, Genre.fantasy},
+          poster: Uri.parse('https://example.org/poster.jpg'),
+        ),
+        runtime: const Duration(minutes: 150),
+        cast: const [CastMember(name: 'Matt Damon', character: 'Odysseus')],
+        seasons: const [SeasonSummary(number: 1, episodeCount: 8)],
+        recommendations: const [
+          TitleSummary(id: 2, kind: CatalogKind.movie, title: 'Troie'),
+        ],
+      );
+      final series = SeriesInfo(
+        seriesId: 9,
+        genres: const ['Drame'],
+        seasons: const [ProviderSeason(number: 1)],
+        episodes: [
+          ProviderEpisode(
+            id: 90,
+            season: 1,
+            number: 1,
+            duration: const Duration(minutes: 52),
+            addedAt: DateTime.utc(2026, 1, 2),
+            media: const MediaDetails(width: 1920, height: 1080),
+          ),
+        ],
+      );
+      const movie = MovieInfo(streamId: 5, tmdbId: 603);
+      const season = SeasonDetails(
+        number: 1,
+        episodes: [EpisodeDetails(season: 1, number: 1)],
+      );
+      const version = WorkVersion(
+        id: 7,
+        tags: VersionTags(audio: AudioVersion.multi, uhd: true),
+      );
+      const language = MetadataLanguage(language: 'fr', country: 'FR');
+
+      Map<String, Object?> through(Map<String, Object?> json) =>
+          jsonDecode(jsonEncode(json)) as Map<String, Object?>;
+
+      expect(TitleDetails.fromJson(through(details.toJson())), details);
+      expect(SeriesInfo.fromJson(through(series.toJson())), series);
+      expect(MovieInfo.fromJson(through(movie.toJson())), movie);
+      expect(SeasonDetails.fromJson(through(season.toJson())), season);
+      expect(WorkVersion.fromJson(through(version.toJson())), version);
+      expect(MetadataLanguage.fromJson(through(language.toJson())), language);
+      expect(movie.toJson().containsKey('plot'), false);
     });
   });
 }

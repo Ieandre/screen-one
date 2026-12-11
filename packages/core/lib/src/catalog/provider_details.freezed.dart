@@ -12,6 +12,7 @@ part of 'provider_details.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
+
 /// @nodoc
 mixin _$MediaDetails {
 
@@ -29,6 +30,8 @@ mixin _$MediaDetails {
 @pragma('vm:prefer-inline')
 $MediaDetailsCopyWith<MediaDetails> get copyWith => _$MediaDetailsCopyWithImpl<MediaDetails>(this as MediaDetails, _$identity);
 
+  /// Serializes this MediaDetails to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -37,7 +40,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is MediaDetails&&(identical(other.width, _this.width) || other.width == _this.width)&&(identical(other.height, _this.height) || other.height == _this.height)&&(identical(other.videoCodec, _this.videoCodec) || other.videoCodec == _this.videoCodec)&&(identical(other.audioCodec, _this.audioCodec) || other.audioCodec == _this.audioCodec)&&(identical(other.audioChannels, _this.audioChannels) || other.audioChannels == _this.audioChannels)&&(identical(other.audioLanguage, _this.audioLanguage) || other.audioLanguage == _this.audioLanguage)&&(identical(other.bitrate, _this.bitrate) || other.bitrate == _this.bitrate));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MediaDetails;
@@ -93,11 +96,11 @@ as int?,
 
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _MediaDetails implements MediaDetails {
   const _MediaDetails({this.width, this.height, this.videoCodec, this.audioCodec, this.audioChannels, this.audioLanguage, this.bitrate});
-  
+  factory _MediaDetails.fromJson(Map<String, dynamic> json) => _$MediaDetailsFromJson(json);
 
 /// Width of the picture, in pixels.
 @override final  int? width;
@@ -120,14 +123,17 @@ class _MediaDetails implements MediaDetails {
 @pragma('vm:prefer-inline')
 _$MediaDetailsCopyWith<_MediaDetails> get copyWith => __$MediaDetailsCopyWithImpl<_MediaDetails>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$MediaDetailsToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _MediaDetails&&(identical(other.width, width) || other.width == width)&&(identical(other.height, height) || other.height == height)&&(identical(other.videoCodec, videoCodec) || other.videoCodec == videoCodec)&&(identical(other.audioCodec, audioCodec) || other.audioCodec == audioCodec)&&(identical(other.audioChannels, audioChannels) || other.audioChannels == audioChannels)&&(identical(other.audioLanguage, audioLanguage) || other.audioLanguage == audioLanguage)&&(identical(other.bitrate, bitrate) || other.bitrate == bitrate));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,width,height,videoCodec,audioCodec,audioChannels,audioLanguage,bitrate);
@@ -179,6 +185,7 @@ as int?,
 
 }
 
+
 /// @nodoc
 mixin _$MovieInfo {
 
@@ -205,6 +212,8 @@ mixin _$MovieInfo {
 @pragma('vm:prefer-inline')
 $MovieInfoCopyWith<MovieInfo> get copyWith => _$MovieInfoCopyWithImpl<MovieInfo>(this as MovieInfo, _$identity);
 
+  /// Serializes this MovieInfo to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -213,7 +222,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is MovieInfo&&(identical(other.streamId, _this.streamId) || other.streamId == _this.streamId)&&(identical(other.tmdbId, _this.tmdbId) || other.tmdbId == _this.tmdbId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.originalTitle, _this.originalTitle) || other.originalTitle == _this.originalTitle)&&(identical(other.plot, _this.plot) || other.plot == _this.plot)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.releaseDate, _this.releaseDate) || other.releaseDate == _this.releaseDate)&&(identical(other.director, _this.director) || other.director == _this.director)&&(identical(other.cast, _this.cast) || other.cast == _this.cast)&&const DeepCollectionEquality().equals(other.genres, _this.genres)&&(identical(other.certification, _this.certification) || other.certification == _this.certification)&&(identical(other.poster, _this.poster) || other.poster == _this.poster)&&(identical(other.backdrop, _this.backdrop) || other.backdrop == _this.backdrop)&&(identical(other.extension, _this.extension) || other.extension == _this.extension)&&(identical(other.media, _this.media) || other.media == _this.media));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MovieInfo;
@@ -286,11 +295,11 @@ $MediaDetailsCopyWith<$Res> get media {
 
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _MovieInfo implements MovieInfo {
   const _MovieInfo({required this.streamId, this.tmdbId, this.title, this.originalTitle, this.plot, this.duration, this.releaseDate, this.director, this.cast,  List<String> genres = const <String>[], this.certification, this.poster, this.backdrop, this.extension, this.media = const MediaDetails()}): _genres = genres;
-  
+  factory _MovieInfo.fromJson(Map<String, dynamic> json) => _$MovieInfoFromJson(json);
 
 /// The provider's stream identifier.
 @override final  int streamId;
@@ -337,14 +346,17 @@ class _MovieInfo implements MovieInfo {
 @pragma('vm:prefer-inline')
 _$MovieInfoCopyWith<_MovieInfo> get copyWith => __$MovieInfoCopyWithImpl<_MovieInfo>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$MovieInfoToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _MovieInfo&&(identical(other.streamId, streamId) || other.streamId == streamId)&&(identical(other.tmdbId, tmdbId) || other.tmdbId == tmdbId)&&(identical(other.title, title) || other.title == title)&&(identical(other.originalTitle, originalTitle) || other.originalTitle == originalTitle)&&(identical(other.plot, plot) || other.plot == plot)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.releaseDate, releaseDate) || other.releaseDate == releaseDate)&&(identical(other.director, director) || other.director == director)&&(identical(other.cast, cast) || other.cast == cast)&&const DeepCollectionEquality().equals(other.genres, _genres)&&(identical(other.certification, certification) || other.certification == certification)&&(identical(other.poster, poster) || other.poster == poster)&&(identical(other.backdrop, backdrop) || other.backdrop == backdrop)&&(identical(other.extension, extension) || other.extension == extension)&&(identical(other.media, media) || other.media == media));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,streamId,tmdbId,title,originalTitle,plot,duration,releaseDate,director,cast,const DeepCollectionEquality().hash(_genres),certification,poster,backdrop,extension,media);
@@ -413,6 +425,7 @@ $MediaDetailsCopyWith<$Res> get media {
 }
 }
 
+
 /// @nodoc
 mixin _$ProviderEpisode {
 
@@ -435,6 +448,8 @@ mixin _$ProviderEpisode {
 @pragma('vm:prefer-inline')
 $ProviderEpisodeCopyWith<ProviderEpisode> get copyWith => _$ProviderEpisodeCopyWithImpl<ProviderEpisode>(this as ProviderEpisode, _$identity);
 
+  /// Serializes this ProviderEpisode to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -443,7 +458,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is ProviderEpisode&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.season, _this.season) || other.season == _this.season)&&(identical(other.number, _this.number) || other.number == _this.number)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.extension, _this.extension) || other.extension == _this.extension)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.plot, _this.plot) || other.plot == _this.plot)&&(identical(other.picture, _this.picture) || other.picture == _this.picture)&&(identical(other.tmdbId, _this.tmdbId) || other.tmdbId == _this.tmdbId)&&(identical(other.releaseDate, _this.releaseDate) || other.releaseDate == _this.releaseDate)&&(identical(other.addedAt, _this.addedAt) || other.addedAt == _this.addedAt)&&(identical(other.media, _this.media) || other.media == _this.media));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ProviderEpisode;
@@ -513,11 +528,11 @@ $MediaDetailsCopyWith<$Res> get media {
 
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _ProviderEpisode implements ProviderEpisode {
   const _ProviderEpisode({required this.id, required this.season, required this.number, this.title, this.extension, this.duration, this.plot, this.picture, this.tmdbId, this.releaseDate, this.addedAt, this.media = const MediaDetails()});
-  
+  factory _ProviderEpisode.fromJson(Map<String, dynamic> json) => _$ProviderEpisodeFromJson(json);
 
 /// The provider's stream identifier of the episode.
 @override final  int id;
@@ -550,14 +565,17 @@ class _ProviderEpisode implements ProviderEpisode {
 @pragma('vm:prefer-inline')
 _$ProviderEpisodeCopyWith<_ProviderEpisode> get copyWith => __$ProviderEpisodeCopyWithImpl<_ProviderEpisode>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$ProviderEpisodeToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProviderEpisode&&(identical(other.id, id) || other.id == id)&&(identical(other.season, season) || other.season == season)&&(identical(other.number, number) || other.number == number)&&(identical(other.title, title) || other.title == title)&&(identical(other.extension, extension) || other.extension == extension)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.plot, plot) || other.plot == plot)&&(identical(other.picture, picture) || other.picture == picture)&&(identical(other.tmdbId, tmdbId) || other.tmdbId == tmdbId)&&(identical(other.releaseDate, releaseDate) || other.releaseDate == releaseDate)&&(identical(other.addedAt, addedAt) || other.addedAt == addedAt)&&(identical(other.media, media) || other.media == media));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,id,season,number,title,extension,duration,plot,picture,tmdbId,releaseDate,addedAt,media);
@@ -623,6 +641,7 @@ $MediaDetailsCopyWith<$Res> get media {
 }
 }
 
+
 /// @nodoc
 mixin _$ProviderSeason {
 
@@ -638,6 +657,8 @@ mixin _$ProviderSeason {
 @pragma('vm:prefer-inline')
 $ProviderSeasonCopyWith<ProviderSeason> get copyWith => _$ProviderSeasonCopyWithImpl<ProviderSeason>(this as ProviderSeason, _$identity);
 
+  /// Serializes this ProviderSeason to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -646,7 +667,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is ProviderSeason&&(identical(other.number, _this.number) || other.number == _this.number)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.overview, _this.overview) || other.overview == _this.overview)&&(identical(other.poster, _this.poster) || other.poster == _this.poster)&&(identical(other.airDate, _this.airDate) || other.airDate == _this.airDate));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ProviderSeason;
@@ -700,11 +721,11 @@ as DateTime?,
 
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _ProviderSeason implements ProviderSeason {
   const _ProviderSeason({required this.number, this.name, this.overview, this.poster, this.airDate});
-  
+  factory _ProviderSeason.fromJson(Map<String, dynamic> json) => _$ProviderSeasonFromJson(json);
 
 /// Its number.
 @override final  int number;
@@ -723,14 +744,17 @@ class _ProviderSeason implements ProviderSeason {
 @pragma('vm:prefer-inline')
 _$ProviderSeasonCopyWith<_ProviderSeason> get copyWith => __$ProviderSeasonCopyWithImpl<_ProviderSeason>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$ProviderSeasonToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProviderSeason&&(identical(other.number, number) || other.number == number)&&(identical(other.name, name) || other.name == name)&&(identical(other.overview, overview) || other.overview == overview)&&(identical(other.poster, poster) || other.poster == poster)&&(identical(other.airDate, airDate) || other.airDate == airDate));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,number,name,overview,poster,airDate);
@@ -780,6 +804,7 @@ as DateTime?,
 
 }
 
+
 /// @nodoc
 mixin _$SeriesInfo {
 
@@ -803,6 +828,8 @@ mixin _$SeriesInfo {
 @pragma('vm:prefer-inline')
 $SeriesInfoCopyWith<SeriesInfo> get copyWith => _$SeriesInfoCopyWithImpl<SeriesInfo>(this as SeriesInfo, _$identity);
 
+  /// Serializes this SeriesInfo to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -811,7 +838,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is SeriesInfo&&(identical(other.seriesId, _this.seriesId) || other.seriesId == _this.seriesId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.plot, _this.plot) || other.plot == _this.plot)&&(identical(other.cast, _this.cast) || other.cast == _this.cast)&&(identical(other.director, _this.director) || other.director == _this.director)&&const DeepCollectionEquality().equals(other.genres, _this.genres)&&(identical(other.releaseDate, _this.releaseDate) || other.releaseDate == _this.releaseDate)&&(identical(other.poster, _this.poster) || other.poster == _this.poster)&&(identical(other.backdrop, _this.backdrop) || other.backdrop == _this.backdrop)&&(identical(other.episodeRuntime, _this.episodeRuntime) || other.episodeRuntime == _this.episodeRuntime)&&const DeepCollectionEquality().equals(other.seasons, _this.seasons)&&const DeepCollectionEquality().equals(other.episodes, _this.episodes));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SeriesInfo;
@@ -872,11 +899,11 @@ as List<ProviderEpisode>,
 
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _SeriesInfo implements SeriesInfo {
   const _SeriesInfo({required this.seriesId, this.title, this.plot, this.cast, this.director,  List<String> genres = const <String>[], this.releaseDate, this.poster, this.backdrop, this.episodeRuntime,  List<ProviderSeason> seasons = const <ProviderSeason>[],  List<ProviderEpisode> episodes = const <ProviderEpisode>[]}): _genres = genres,_seasons = seasons,_episodes = episodes;
-  
+  factory _SeriesInfo.fromJson(Map<String, dynamic> json) => _$SeriesInfoFromJson(json);
 
 /// The provider's series identifier.
 @override final  int seriesId;
@@ -932,14 +959,17 @@ class _SeriesInfo implements SeriesInfo {
 @pragma('vm:prefer-inline')
 _$SeriesInfoCopyWith<_SeriesInfo> get copyWith => __$SeriesInfoCopyWithImpl<_SeriesInfo>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$SeriesInfoToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _SeriesInfo&&(identical(other.seriesId, seriesId) || other.seriesId == seriesId)&&(identical(other.title, title) || other.title == title)&&(identical(other.plot, plot) || other.plot == plot)&&(identical(other.cast, cast) || other.cast == cast)&&(identical(other.director, director) || other.director == director)&&const DeepCollectionEquality().equals(other.genres, _genres)&&(identical(other.releaseDate, releaseDate) || other.releaseDate == releaseDate)&&(identical(other.poster, poster) || other.poster == poster)&&(identical(other.backdrop, backdrop) || other.backdrop == backdrop)&&(identical(other.episodeRuntime, episodeRuntime) || other.episodeRuntime == episodeRuntime)&&const DeepCollectionEquality().equals(other.seasons, _seasons)&&const DeepCollectionEquality().equals(other.episodes, _episodes));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,seriesId,title,plot,cast,director,const DeepCollectionEquality().hash(_genres),releaseDate,poster,backdrop,episodeRuntime,const DeepCollectionEquality().hash(_seasons),const DeepCollectionEquality().hash(_episodes));

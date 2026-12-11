@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'clean_title.freezed.dart';
+part 'clean_title.g.dart';
 
 /// How the sound of a version is given.
 enum AudioVersion {
@@ -55,6 +56,9 @@ abstract class VersionTags with _$VersionTags {
     /// How the provider says it was recorded.
     @Default(RecordingQuality.normal) RecordingQuality recording,
   }) = _VersionTags;
+
+  /// Reads the JSON written by [VersionTags.toJson].
+  factory fromJson(Map<String, Object?> json) => _$VersionTagsFromJson(json);
 }
 
 /// The name of a movie or a series without the provider's tags.

@@ -12,6 +12,7 @@ part of 'title_metadata.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
+
 /// @nodoc
 mixin _$MetadataLanguage {
 
@@ -24,6 +25,8 @@ mixin _$MetadataLanguage {
 @pragma('vm:prefer-inline')
 $MetadataLanguageCopyWith<MetadataLanguage> get copyWith => _$MetadataLanguageCopyWithImpl<MetadataLanguage>(this as MetadataLanguage, _$identity);
 
+  /// Serializes this MetadataLanguage to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -32,7 +35,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is MetadataLanguage&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.country, _this.country) || other.country == _this.country));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MetadataLanguage;
@@ -83,11 +86,11 @@ as String,
 
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _MetadataLanguage implements MetadataLanguage {
   const _MetadataLanguage({required this.language, required this.country});
-  
+  factory _MetadataLanguage.fromJson(Map<String, dynamic> json) => _$MetadataLanguageFromJson(json);
 
 /// ISO 639-1 code of the language (`fr`).
 @override final  String language;
@@ -100,14 +103,17 @@ class _MetadataLanguage implements MetadataLanguage {
 @pragma('vm:prefer-inline')
 _$MetadataLanguageCopyWith<_MetadataLanguage> get copyWith => __$MetadataLanguageCopyWithImpl<_MetadataLanguage>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$MetadataLanguageToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _MetadataLanguage&&(identical(other.language, language) || other.language == language)&&(identical(other.country, country) || other.country == country));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,language,country);
@@ -154,6 +160,7 @@ as String,
 
 }
 
+
 /// @nodoc
 mixin _$TitleSummary {
 
@@ -179,6 +186,8 @@ mixin _$TitleSummary {
 @pragma('vm:prefer-inline')
 $TitleSummaryCopyWith<TitleSummary> get copyWith => _$TitleSummaryCopyWithImpl<TitleSummary>(this as TitleSummary, _$identity);
 
+  /// Serializes this TitleSummary to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -187,7 +196,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is TitleSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.originalTitle, _this.originalTitle) || other.originalTitle == _this.originalTitle)&&(identical(other.originalLanguage, _this.originalLanguage) || other.originalLanguage == _this.originalLanguage)&&(identical(other.releaseDate, _this.releaseDate) || other.releaseDate == _this.releaseDate)&&(identical(other.overview, _this.overview) || other.overview == _this.overview)&&const DeepCollectionEquality().equals(other.genres, _this.genres)&&(identical(other.voteAverage, _this.voteAverage) || other.voteAverage == _this.voteAverage)&&(identical(other.voteCount, _this.voteCount) || other.voteCount == _this.voteCount)&&(identical(other.popularity, _this.popularity) || other.popularity == _this.popularity)&&(identical(other.poster, _this.poster) || other.poster == _this.poster)&&(identical(other.backdrop, _this.backdrop) || other.backdrop == _this.backdrop));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TitleSummary;
@@ -249,11 +258,11 @@ as Uri?,
 
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _TitleSummary implements TitleSummary {
   const _TitleSummary({required this.id, required this.kind, required this.title, this.originalTitle, this.originalLanguage, this.releaseDate, this.overview,  Set<Genre> genres = const <Genre>{}, this.voteAverage, this.voteCount = 0, this.popularity = 0, this.poster, this.backdrop}): _genres = genres;
-  
+  factory _TitleSummary.fromJson(Map<String, dynamic> json) => _$TitleSummaryFromJson(json);
 
 /// Its identifier in the metadata source.
 @override final  int id;
@@ -297,14 +306,17 @@ class _TitleSummary implements TitleSummary {
 @pragma('vm:prefer-inline')
 _$TitleSummaryCopyWith<_TitleSummary> get copyWith => __$TitleSummaryCopyWithImpl<_TitleSummary>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$TitleSummaryToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _TitleSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.originalTitle, originalTitle) || other.originalTitle == originalTitle)&&(identical(other.originalLanguage, originalLanguage) || other.originalLanguage == originalLanguage)&&(identical(other.releaseDate, releaseDate) || other.releaseDate == releaseDate)&&(identical(other.overview, overview) || other.overview == overview)&&const DeepCollectionEquality().equals(other.genres, _genres)&&(identical(other.voteAverage, voteAverage) || other.voteAverage == voteAverage)&&(identical(other.voteCount, voteCount) || other.voteCount == voteCount)&&(identical(other.popularity, popularity) || other.popularity == popularity)&&(identical(other.poster, poster) || other.poster == poster)&&(identical(other.backdrop, backdrop) || other.backdrop == backdrop));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,id,kind,title,originalTitle,originalLanguage,releaseDate,overview,const DeepCollectionEquality().hash(_genres),voteAverage,voteCount,popularity,poster,backdrop);
@@ -362,6 +374,7 @@ as Uri?,
 
 }
 
+
 /// @nodoc
 mixin _$CastMember {
 
@@ -375,6 +388,8 @@ mixin _$CastMember {
 @pragma('vm:prefer-inline')
 $CastMemberCopyWith<CastMember> get copyWith => _$CastMemberCopyWithImpl<CastMember>(this as CastMember, _$identity);
 
+  /// Serializes this CastMember to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -383,7 +398,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is CastMember&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.character, _this.character) || other.character == _this.character)&&(identical(other.photo, _this.photo) || other.photo == _this.photo));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CastMember;
@@ -435,11 +450,11 @@ as Uri?,
 
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _CastMember implements CastMember {
   const _CastMember({required this.name, this.character, this.photo});
-  
+  factory _CastMember.fromJson(Map<String, dynamic> json) => _$CastMemberFromJson(json);
 
 /// Their name.
 @override final  String name;
@@ -454,14 +469,17 @@ class _CastMember implements CastMember {
 @pragma('vm:prefer-inline')
 _$CastMemberCopyWith<_CastMember> get copyWith => __$CastMemberCopyWithImpl<_CastMember>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$CastMemberToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _CastMember&&(identical(other.name, name) || other.name == name)&&(identical(other.character, character) || other.character == character)&&(identical(other.photo, photo) || other.photo == photo));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,name,character,photo);
@@ -509,6 +527,7 @@ as Uri?,
 
 }
 
+
 /// @nodoc
 mixin _$SeasonSummary {
 
@@ -524,6 +543,8 @@ mixin _$SeasonSummary {
 @pragma('vm:prefer-inline')
 $SeasonSummaryCopyWith<SeasonSummary> get copyWith => _$SeasonSummaryCopyWithImpl<SeasonSummary>(this as SeasonSummary, _$identity);
 
+  /// Serializes this SeasonSummary to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -532,7 +553,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is SeasonSummary&&(identical(other.number, _this.number) || other.number == _this.number)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.episodeCount, _this.episodeCount) || other.episodeCount == _this.episodeCount)&&(identical(other.airDate, _this.airDate) || other.airDate == _this.airDate)&&(identical(other.poster, _this.poster) || other.poster == _this.poster));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SeasonSummary;
@@ -586,11 +607,11 @@ as Uri?,
 
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _SeasonSummary implements SeasonSummary {
   const _SeasonSummary({required this.number, this.name, this.episodeCount = 0, this.airDate, this.poster});
-  
+  factory _SeasonSummary.fromJson(Map<String, dynamic> json) => _$SeasonSummaryFromJson(json);
 
 /// Its number; 0 for the specials.
 @override final  int number;
@@ -609,14 +630,17 @@ class _SeasonSummary implements SeasonSummary {
 @pragma('vm:prefer-inline')
 _$SeasonSummaryCopyWith<_SeasonSummary> get copyWith => __$SeasonSummaryCopyWithImpl<_SeasonSummary>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$SeasonSummaryToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _SeasonSummary&&(identical(other.number, number) || other.number == number)&&(identical(other.name, name) || other.name == name)&&(identical(other.episodeCount, episodeCount) || other.episodeCount == episodeCount)&&(identical(other.airDate, airDate) || other.airDate == airDate)&&(identical(other.poster, poster) || other.poster == poster));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,number,name,episodeCount,airDate,poster);
@@ -666,6 +690,7 @@ as Uri?,
 
 }
 
+
 /// @nodoc
 mixin _$TitleDetails {
 
@@ -688,6 +713,8 @@ mixin _$TitleDetails {
 @pragma('vm:prefer-inline')
 $TitleDetailsCopyWith<TitleDetails> get copyWith => _$TitleDetailsCopyWithImpl<TitleDetails>(this as TitleDetails, _$identity);
 
+  /// Serializes this TitleDetails to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -696,7 +723,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is TitleDetails&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.tagline, _this.tagline) || other.tagline == _this.tagline)&&(identical(other.runtime, _this.runtime) || other.runtime == _this.runtime)&&(identical(other.certification, _this.certification) || other.certification == _this.certification)&&(identical(other.logo, _this.logo) || other.logo == _this.logo)&&const DeepCollectionEquality().equals(other.genreNames, _this.genreNames)&&const DeepCollectionEquality().equals(other.cast, _this.cast)&&const DeepCollectionEquality().equals(other.directors, _this.directors)&&const DeepCollectionEquality().equals(other.recommendations, _this.recommendations)&&const DeepCollectionEquality().equals(other.seasons, _this.seasons));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TitleDetails;
@@ -764,11 +791,11 @@ $TitleSummaryCopyWith<$Res> get summary {
 
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _TitleDetails implements TitleDetails {
   const _TitleDetails({required this.summary, this.tagline, this.runtime, this.certification, this.logo,  List<String> genreNames = const <String>[],  List<CastMember> cast = const <CastMember>[],  List<String> directors = const <String>[],  List<TitleSummary> recommendations = const <TitleSummary>[],  List<SeasonSummary> seasons = const <SeasonSummary>[]}): _genreNames = genreNames,_cast = cast,_directors = directors,_recommendations = recommendations,_seasons = seasons;
-  
+  factory _TitleDetails.fromJson(Map<String, dynamic> json) => _$TitleDetailsFromJson(json);
 
 /// What a list says of it.
 @override final  TitleSummary summary;
@@ -835,14 +862,17 @@ class _TitleDetails implements TitleDetails {
 @pragma('vm:prefer-inline')
 _$TitleDetailsCopyWith<_TitleDetails> get copyWith => __$TitleDetailsCopyWithImpl<_TitleDetails>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$TitleDetailsToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _TitleDetails&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.tagline, tagline) || other.tagline == tagline)&&(identical(other.runtime, runtime) || other.runtime == runtime)&&(identical(other.certification, certification) || other.certification == certification)&&(identical(other.logo, logo) || other.logo == logo)&&const DeepCollectionEquality().equals(other.genreNames, _genreNames)&&const DeepCollectionEquality().equals(other.cast, _cast)&&const DeepCollectionEquality().equals(other.directors, _directors)&&const DeepCollectionEquality().equals(other.recommendations, _recommendations)&&const DeepCollectionEquality().equals(other.seasons, _seasons));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,summary,tagline,runtime,certification,logo,const DeepCollectionEquality().hash(_genreNames),const DeepCollectionEquality().hash(_cast),const DeepCollectionEquality().hash(_directors),const DeepCollectionEquality().hash(_recommendations),const DeepCollectionEquality().hash(_seasons));
@@ -906,6 +936,7 @@ $TitleSummaryCopyWith<$Res> get summary {
 }
 }
 
+
 /// @nodoc
 mixin _$EpisodeDetails {
 
@@ -923,6 +954,8 @@ mixin _$EpisodeDetails {
 @pragma('vm:prefer-inline')
 $EpisodeDetailsCopyWith<EpisodeDetails> get copyWith => _$EpisodeDetailsCopyWithImpl<EpisodeDetails>(this as EpisodeDetails, _$identity);
 
+  /// Serializes this EpisodeDetails to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -931,7 +964,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is EpisodeDetails&&(identical(other.season, _this.season) || other.season == _this.season)&&(identical(other.number, _this.number) || other.number == _this.number)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.overview, _this.overview) || other.overview == _this.overview)&&(identical(other.runtime, _this.runtime) || other.runtime == _this.runtime)&&(identical(other.airDate, _this.airDate) || other.airDate == _this.airDate)&&(identical(other.still, _this.still) || other.still == _this.still));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as EpisodeDetails;
@@ -987,11 +1020,11 @@ as Uri?,
 
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _EpisodeDetails implements EpisodeDetails {
   const _EpisodeDetails({required this.season, required this.number, this.title, this.overview, this.runtime, this.airDate, this.still});
-  
+  factory _EpisodeDetails.fromJson(Map<String, dynamic> json) => _$EpisodeDetailsFromJson(json);
 
 /// The number of its season.
 @override final  int season;
@@ -1014,14 +1047,17 @@ class _EpisodeDetails implements EpisodeDetails {
 @pragma('vm:prefer-inline')
 _$EpisodeDetailsCopyWith<_EpisodeDetails> get copyWith => __$EpisodeDetailsCopyWithImpl<_EpisodeDetails>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$EpisodeDetailsToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _EpisodeDetails&&(identical(other.season, season) || other.season == season)&&(identical(other.number, number) || other.number == number)&&(identical(other.title, title) || other.title == title)&&(identical(other.overview, overview) || other.overview == overview)&&(identical(other.runtime, runtime) || other.runtime == runtime)&&(identical(other.airDate, airDate) || other.airDate == airDate)&&(identical(other.still, still) || other.still == still));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,season,number,title,overview,runtime,airDate,still);
@@ -1073,6 +1109,7 @@ as Uri?,
 
 }
 
+
 /// @nodoc
 mixin _$SeasonDetails {
 
@@ -1085,6 +1122,8 @@ mixin _$SeasonDetails {
 @pragma('vm:prefer-inline')
 $SeasonDetailsCopyWith<SeasonDetails> get copyWith => _$SeasonDetailsCopyWithImpl<SeasonDetails>(this as SeasonDetails, _$identity);
 
+  /// Serializes this SeasonDetails to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -1093,7 +1132,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is SeasonDetails&&(identical(other.number, _this.number) || other.number == _this.number)&&const DeepCollectionEquality().equals(other.episodes, _this.episodes));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SeasonDetails;
@@ -1144,11 +1183,11 @@ as List<EpisodeDetails>,
 
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _SeasonDetails implements SeasonDetails {
   const _SeasonDetails({required this.number,  List<EpisodeDetails> episodes = const <EpisodeDetails>[]}): _episodes = episodes;
-  
+  factory _SeasonDetails.fromJson(Map<String, dynamic> json) => _$SeasonDetailsFromJson(json);
 
 /// Its number.
 @override final  int number;
@@ -1168,14 +1207,17 @@ class _SeasonDetails implements SeasonDetails {
 @pragma('vm:prefer-inline')
 _$SeasonDetailsCopyWith<_SeasonDetails> get copyWith => __$SeasonDetailsCopyWithImpl<_SeasonDetails>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$SeasonDetailsToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _SeasonDetails&&(identical(other.number, number) || other.number == number)&&const DeepCollectionEquality().equals(other.episodes, _episodes));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,number,const DeepCollectionEquality().hash(_episodes));

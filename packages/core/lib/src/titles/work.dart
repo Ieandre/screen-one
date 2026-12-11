@@ -4,6 +4,7 @@ import 'package:screen_one_core/src/titles/clean_title.dart';
 import 'package:screen_one_core/src/titles/genre.dart';
 
 part 'work.freezed.dart';
+part 'work.g.dart';
 
 /// The stable identifier of a work in the catalog of a source.
 ///
@@ -36,6 +37,9 @@ abstract class WorkVersion with _$WorkVersion {
     /// The file extension of a movie (`mkv`, `mp4`…).
     String? extension,
   }) = _WorkVersion;
+
+  /// Reads the JSON written by [WorkVersion.toJson].
+  factory fromJson(Map<String, Object?> json) => _$WorkVersionFromJson(json);
 }
 
 /// A movie or a series of the catalog, with every version the provider

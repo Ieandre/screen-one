@@ -12,6 +12,7 @@ part of 'work.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
+
 /// @nodoc
 mixin _$WorkVersion {
 
@@ -29,6 +30,8 @@ mixin _$WorkVersion {
 @pragma('vm:prefer-inline')
 $WorkVersionCopyWith<WorkVersion> get copyWith => _$WorkVersionCopyWithImpl<WorkVersion>(this as WorkVersion, _$identity);
 
+  /// Serializes this WorkVersion to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -37,7 +40,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkVersion&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.tags, _this.tags) || other.tags == _this.tags)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.poster, _this.poster) || other.poster == _this.poster)&&(identical(other.addedAt, _this.addedAt) || other.addedAt == _this.addedAt)&&(identical(other.extension, _this.extension) || other.extension == _this.extension));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as WorkVersion;
@@ -101,11 +104,11 @@ $VersionTagsCopyWith<$Res> get tags {
 
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _WorkVersion implements WorkVersion {
   const _WorkVersion({required this.id, this.tags = const VersionTags(), this.categoryId, this.poster, this.addedAt, this.extension});
-  
+  factory _WorkVersion.fromJson(Map<String, dynamic> json) => _$WorkVersionFromJson(json);
 
 /// The provider's identifier of the entry: a stream identifier for a
 /// movie, a series identifier for a series.
@@ -127,14 +130,17 @@ class _WorkVersion implements WorkVersion {
 @pragma('vm:prefer-inline')
 _$WorkVersionCopyWith<_WorkVersion> get copyWith => __$WorkVersionCopyWithImpl<_WorkVersion>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$WorkVersionToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkVersion&&(identical(other.id, id) || other.id == id)&&(identical(other.tags, tags) || other.tags == tags)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.poster, poster) || other.poster == poster)&&(identical(other.addedAt, addedAt) || other.addedAt == addedAt)&&(identical(other.extension, extension) || other.extension == extension));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,id,tags,categoryId,poster,addedAt,extension);

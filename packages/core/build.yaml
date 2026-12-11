@@ -6,3 +6,9 @@ targets:
           # Dart pattern matching on sealed classes replaces map and when.
           map: false
           when: false
+      json_serializable:
+        options:
+          # Nested models become plain maps: the JSON can be stored as text.
+          explicit_to_json: true
+          # Absent values are left out: cached details stay small.
+          include_if_null: false

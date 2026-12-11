@@ -12,6 +12,7 @@ part of 'clean_title.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
+
 /// @nodoc
 mixin _$VersionTags {
 
@@ -30,6 +31,8 @@ mixin _$VersionTags {
 @pragma('vm:prefer-inline')
 $VersionTagsCopyWith<VersionTags> get copyWith => _$VersionTagsCopyWithImpl<VersionTags>(this as VersionTags, _$identity);
 
+  /// Serializes this VersionTags to a JSON map.
+  Map<String, dynamic> toJson();
 
 
 @override
@@ -38,7 +41,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is VersionTags&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.audio, _this.audio) || other.audio == _this.audio)&&(identical(other.subtitles, _this.subtitles) || other.subtitles == _this.subtitles)&&(identical(other.uhd, _this.uhd) || other.uhd == _this.uhd)&&(identical(other.hdr, _this.hdr) || other.hdr == _this.hdr)&&(identical(other.recording, _this.recording) || other.recording == _this.recording));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as VersionTags;
@@ -93,11 +96,11 @@ as RecordingQuality,
 
 
 /// @nodoc
-
+@JsonSerializable()
 
 class _VersionTags implements VersionTags {
   const _VersionTags({this.language, this.audio = AudioVersion.dubbed, this.subtitles, this.uhd = false, this.hdr = false, this.recording = RecordingQuality.normal});
-  
+  factory _VersionTags.fromJson(Map<String, dynamic> json) => _$VersionTagsFromJson(json);
 
 /// ISO 639-1 code of the language of the provider's list (`fr` for
 /// « FR| » or « `[FR]` »), `null` when the list has none or several.
@@ -120,14 +123,17 @@ class _VersionTags implements VersionTags {
 @pragma('vm:prefer-inline')
 _$VersionTagsCopyWith<_VersionTags> get copyWith => __$VersionTagsCopyWithImpl<_VersionTags>(this, _$identity);
 
-
+@override
+Map<String, dynamic> toJson() {
+  return _$VersionTagsToJson(this, );
+}
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _VersionTags&&(identical(other.language, language) || other.language == language)&&(identical(other.audio, audio) || other.audio == audio)&&(identical(other.subtitles, subtitles) || other.subtitles == subtitles)&&(identical(other.uhd, uhd) || other.uhd == uhd)&&(identical(other.hdr, hdr) || other.hdr == hdr)&&(identical(other.recording, recording) || other.recording == recording));
 }
 
-
+@JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
     return Object.hash(runtimeType,language,audio,subtitles,uhd,hdr,recording);

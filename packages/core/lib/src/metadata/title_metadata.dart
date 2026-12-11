@@ -3,6 +3,7 @@ import 'package:screen_one_core/src/catalog/catalog_entries.dart';
 import 'package:screen_one_core/src/titles/genre.dart';
 
 part 'title_metadata.freezed.dart';
+part 'title_metadata.g.dart';
 
 /// The language and the country the metadata is asked in: the language of
 /// the interface, and the country of the user for age ratings (DECISIONS.md,
@@ -17,6 +18,10 @@ abstract class MetadataLanguage with _$MetadataLanguage {
     /// ISO 3166-1 code of the country (`FR`).
     required String country,
   }) = _MetadataLanguage;
+
+  /// Reads the JSON written by [MetadataLanguage.toJson].
+  factory fromJson(Map<String, Object?> json) =>
+      _$MetadataLanguageFromJson(json);
 }
 
 /// What the metadata source says of a movie or a series, in a list or a
@@ -66,6 +71,9 @@ abstract class TitleSummary with _$TitleSummary {
     /// Its backdrop, a wide picture without text.
     Uri? backdrop,
   }) = _TitleSummary;
+
+  /// Reads the JSON written by [TitleSummary.toJson].
+  factory fromJson(Map<String, Object?> json) => _$TitleSummaryFromJson(json);
 }
 
 /// Someone in the cast.
@@ -82,6 +90,9 @@ abstract class CastMember with _$CastMember {
     /// Their photo.
     Uri? photo,
   }) = _CastMember;
+
+  /// Reads the JSON written by [CastMember.toJson].
+  factory fromJson(Map<String, Object?> json) => _$CastMemberFromJson(json);
 }
 
 /// A season of a series, as the details of the series list it.
@@ -104,6 +115,9 @@ abstract class SeasonSummary with _$SeasonSummary {
     /// Its poster.
     Uri? poster,
   }) = _SeasonSummary;
+
+  /// Reads the JSON written by [SeasonSummary.toJson].
+  factory fromJson(Map<String, Object?> json) => _$SeasonSummaryFromJson(json);
 }
 
 /// Everything the page of a movie or a series shows from the metadata
@@ -144,6 +158,9 @@ abstract class TitleDetails with _$TitleDetails {
     /// The seasons of a series.
     @Default(<SeasonSummary>[]) List<SeasonSummary> seasons,
   }) = _TitleDetails;
+
+  /// Reads the JSON written by [TitleDetails.toJson].
+  factory fromJson(Map<String, Object?> json) => _$TitleDetailsFromJson(json);
 }
 
 /// An episode, as the details of its season give it.
@@ -172,6 +189,9 @@ abstract class EpisodeDetails with _$EpisodeDetails {
     /// A picture of the episode.
     Uri? still,
   }) = _EpisodeDetails;
+
+  /// Reads the JSON written by [EpisodeDetails.toJson].
+  factory fromJson(Map<String, Object?> json) => _$EpisodeDetailsFromJson(json);
 }
 
 /// The episodes of a season.
@@ -185,4 +205,7 @@ abstract class SeasonDetails with _$SeasonDetails {
     /// Its episodes, in order.
     @Default(<EpisodeDetails>[]) List<EpisodeDetails> episodes,
   }) = _SeasonDetails;
+
+  /// Reads the JSON written by [SeasonDetails.toJson].
+  factory fromJson(Map<String, Object?> json) => _$SeasonDetailsFromJson(json);
 }

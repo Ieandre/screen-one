@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'provider_details.freezed.dart';
+part 'provider_details.g.dart';
 
 /// What the provider says of the picture and the sound of a video file.
 @freezed
@@ -28,6 +29,9 @@ abstract class MediaDetails with _$MediaDetails {
     /// Bit rate of the whole file, in kilobits per second.
     int? bitrate,
   }) = _MediaDetails;
+
+  /// Reads the JSON written by [MediaDetails.toJson].
+  factory fromJson(Map<String, Object?> json) => _$MediaDetailsFromJson(json);
 }
 
 /// The detailed page of a movie, as the provider gives it.
@@ -81,6 +85,9 @@ abstract class MovieInfo with _$MovieInfo {
     /// The picture and the sound of the file.
     @Default(MediaDetails()) MediaDetails media,
   }) = _MovieInfo;
+
+  /// Reads the JSON written by [MovieInfo.toJson].
+  factory fromJson(Map<String, Object?> json) => _$MovieInfoFromJson(json);
 }
 
 /// An episode of a series, as the provider gives it.
@@ -124,6 +131,10 @@ abstract class ProviderEpisode with _$ProviderEpisode {
     /// The picture and the sound of the file.
     @Default(MediaDetails()) MediaDetails media,
   }) = _ProviderEpisode;
+
+  /// Reads the JSON written by [ProviderEpisode.toJson].
+  factory fromJson(Map<String, Object?> json) =>
+      _$ProviderEpisodeFromJson(json);
 }
 
 /// A season of a series, as the provider gives it.
@@ -146,6 +157,9 @@ abstract class ProviderSeason with _$ProviderSeason {
     /// When it first aired.
     DateTime? airDate,
   }) = _ProviderSeason;
+
+  /// Reads the JSON written by [ProviderSeason.toJson].
+  factory fromJson(Map<String, Object?> json) => _$ProviderSeasonFromJson(json);
 }
 
 /// The detailed page of a series, as the provider gives it: its seasons and
@@ -191,4 +205,7 @@ abstract class SeriesInfo with _$SeriesInfo {
     /// Every episode, by season then by number.
     @Default(<ProviderEpisode>[]) List<ProviderEpisode> episodes,
   }) = _SeriesInfo;
+
+  /// Reads the JSON written by [SeriesInfo.toJson].
+  factory fromJson(Map<String, Object?> json) => _$SeriesInfoFromJson(json);
 }
