@@ -1,2 +1,6 @@
-/// TMDB metadata of Screen One.
+/// TMDB metadata of Screen One, behind the `MetadataService` interface of
+/// screen_one_core.
 library;
+
+export 'src/tmdb_images.dart' show TmdbImageSize;
+export 'src/tmdb_metadata_service.dart';
