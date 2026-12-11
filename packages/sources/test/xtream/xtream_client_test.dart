@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -198,6 +199,26 @@ void main() {
       expect(detail, contains('<html>'));
       expect(detail, isNot(contains(_username)));
       expect(detail, isNot(contains('tv.example.net')));
+    });
+
+    test('hides a secret cut in two by the end of the excerpt', () async {
+      // The excerpt keeps 120 characters: each secret below starts before
+      // the cut and ends after it.
+      for (final secret in [_password, 'tv.example.net']) {
+        final half = secret.length ~/ 2;
+        network.answer = (request) =>
+            textAnswer('<p>${'x' * (117 - half)}$secret and more</p>');
+
+        final failure = await client().account().then<Object?>(
+          (_) => null,
+          onError: (Object error) => error,
+        );
+
+        final detail = (failure! as UnexpectedResponse).detail;
+        expect(detail, contains('<p>x'), reason: secret);
+        expect(detail, isNot(contains(secret.substring(0, half))));
+        expect(detail, isNot(contains('and more')), reason: 'cut');
+      }
     });
 
     test('fails when the answer is not an object', () async {
@@ -515,6 +536,213 @@ void main() {
     );
   });
 
+  group('details', () {
+    test('of a movie, asked with its stream id', () async {
+      network.answer = (request) => jsonAnswer({
+        'info': {
+          'tmdb_id': '1001',
+          'name': 'FR| Le Grand Voyage - 2024',
+          'duration_secs': 8160,
+          'video': {'codec_name': 'h264', 'width': 1280, 'height': 532},
+        },
+        'movie_data': {
+          'stream_id': 501,
+          'container_extension': 'mkv',
+          'direct_source': 'http://$_username:$_password@cdn.example.net/1',
+        },
+      });
+
+      final movie = await client().movieInfo(501);
+
+      expect(
+        movie,
+        const MovieInfo(
+          streamId: 501,
+          tmdbId: 1001,
+          title: 'FR| Le Grand Voyage - 2024',
+          duration: Duration(hours: 2, minutes: 16),
+          extension: 'mkv',
+          media: MediaDetails(width: 1280, height: 532, videoCodec: 'h264'),
+        ),
+      );
+      expect(network.requests.single.uri.queryParameters, {
+        'username': _username,
+        'password': _password,
+        'action': 'get_vod_info',
+        'vod_id': '501',
+      });
+    });
+
+    test('of a series, asked with its series id', () async {
+      network.answer = (request) => jsonAnswer({
+        'seasons': <Object?>[],
+        'info': {'name': 'FR| Les Voisins'},
+        'episodes': {
+          '1': [
+            {'id': '9001', 'episode_num': 1, 'season': 1},
+          ],
+        },
+      });
+
+      final series = await client().seriesInfo(301);
+
+      expect(
+        series,
+        const SeriesInfo(
+          seriesId: 301,
+          title: 'FR| Les Voisins',
+          episodes: [ProviderEpisode(id: 9001, season: 1, number: 1)],
+        ),
+      );
+      expect(network.requests.single.uri.queryParameters, {
+        'username': _username,
+        'password': _password,
+        'action': 'get_series_info',
+        'series_id': '301',
+      });
+    });
+
+    test('are empty when the provider has nothing', () async {
+      for (final body in ['', ' \r\n', '[]', '{}', 'null']) {
+        network.answer = (request) => textAnswer(body);
+        final xtream = client();
+
+        expect(
+          await xtream.movieInfo(7),
+          const MovieInfo(streamId: 7),
+          reason: body,
+        );
+        expect(
+          await xtream.seriesInfo(8),
+          const SeriesInfo(seriesId: 8),
+          reason: body,
+        );
+      }
+    });
+
+    test('of a long series are read all the same', () async {
+      final episodes = [
+        for (var number = 1; number <= 400; number++)
+          {
+            'id': 10000 + number,
+            'episode_num': number,
+            'season': 1,
+            'title': 'Episode $number',
+            'info': {'plot': 'A rather long summary of the episode. ' * 4},
+          },
+      ];
+      final answer = {
+        'info': {'name': 'FR| Feuilleton'},
+        'episodes': {'1': episodes.reversed.toList()},
+      };
+      // Long enough to be read on another isolate.
+      expect(jsonEncode(answer).length, greaterThan(64 * 1024));
+      network.answer = (request) => jsonAnswer(answer);
+
+      final series = await client().seriesInfo(302);
+
+      expect(series.title, 'FR| Feuilleton');
+      expect(series.episodes, hasLength(400));
+      expect(series.episodes.first.number, 1);
+      expect(series.episodes.last.number, 400);
+    });
+
+    test('fail when the answer is not JSON, without leaking', () async {
+      network.answer = (request) =>
+          textAnswer('<html>No access for $_username on tv.example.net</html>');
+
+      for (final details in [client().movieInfo(7), client().seriesInfo(8)]) {
+        final failure = await details.then<Object?>(
+          (_) => null,
+          onError: (Object error) => error,
+        );
+
+        expect(failure, isA<UnexpectedResponse>());
+        final detail = (failure! as UnexpectedResponse).detail;
+        expect(detail, contains('<html>'));
+        expect(detail, isNot(contains(_username)));
+        expect(detail, isNot(contains('tv.example.net')));
+      }
+    });
+
+    test('fail when a long answer is not JSON', () async {
+      network.answer = (request) =>
+          textAnswer('{"episodes": [${'"$_password", ' * 10000}');
+
+      final failure = await client()
+          .seriesInfo(8)
+          .then<Object?>((_) => null, onError: (Object error) => error);
+
+      expect(failure, isA<UnexpectedResponse>());
+      expect(
+        (failure! as UnexpectedResponse).detail,
+        isNot(contains(_password)),
+      );
+    });
+
+    test('fail when the answer is not an object', () async {
+      for (final answer in <Object?>[
+        [1, 2],
+        'Access denied for $_username',
+        42,
+      ]) {
+        network.answer = (request) => jsonAnswer(answer);
+
+        final failure = await client()
+            .movieInfo(7)
+            .then<Object?>((_) => null, onError: (Object error) => error);
+
+        expect(failure, isA<UnexpectedResponse>(), reason: '$answer');
+        expect(
+          (failure! as UnexpectedResponse).detail,
+          isNot(contains(_username)),
+        );
+      }
+    });
+
+    test('switch to a backup when the main server does not answer', () async {
+      network.answer = (request) => request.uri.host == _main.host
+          ? noAnswer(request)
+          : jsonAnswer({'info': <Object?>[]});
+      final xtream = client(servers: [_main, _backup]);
+
+      await xtream.movieInfo(7);
+
+      expect(network.requests.map((r) => r.uri.host), [
+        'tv.example.net',
+        'backup.example.org',
+      ]);
+      expect(
+        xtream
+            .episodeUrl(const ProviderEpisode(id: 1, season: 1, number: 1))
+            .host,
+        'backup.example.org',
+      );
+    });
+
+    test('fail when no server answers', () async {
+      network.answer = noAnswer;
+
+      await expectLater(
+        client().seriesInfo(8),
+        throwsA(isA<ServerUnreachable>()),
+      );
+    });
+
+    test('give a cancelled failure when cancelled', () async {
+      final token = CancelToken()..cancel();
+
+      await expectLater(
+        client().movieInfo(7, cancelToken: token),
+        throwsA(isA<SourceRequestCancelled>()),
+      );
+      await expectLater(
+        client().seriesInfo(8, cancelToken: token),
+        throwsA(isA<SourceRequestCancelled>()),
+      );
+    });
+  });
+
   group('cancelling', () {
     test('a list being received gives a cancelled failure', () async {
       network.answer = (request) async => ResponseBody(
@@ -575,6 +803,28 @@ void main() {
       expect(
         client().movieUrl(const MovieEntry(streamId: 202, name: 'X')).path,
         '/movie/alice/s3cret/202.mp4',
+      );
+    });
+
+    test('of an episode, with its file extension', () {
+      expect(
+        client()
+            .episodeUrl(
+              const ProviderEpisode(
+                id: 9001,
+                season: 1,
+                number: 1,
+                extension: 'mkv',
+              ),
+            )
+            .toString(),
+        'http://tv.example.net:8080/series/alice/s3cret/9001.mkv',
+      );
+      expect(
+        client()
+            .episodeUrl(const ProviderEpisode(id: 9002, season: 1, number: 2))
+            .path,
+        '/series/alice/s3cret/9002.mp4',
       );
     });
 
