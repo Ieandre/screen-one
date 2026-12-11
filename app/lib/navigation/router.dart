@@ -21,6 +21,7 @@ import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/menu_shell.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/titles/ui/title_page.dart';
 
 export 'package:screen_one/navigation/paths.dart';
 
@@ -108,6 +109,11 @@ GoRouter createRouter() => GoRouter(
     GoRoute(
       path: accountPath,
       builder: (context, state) => const AccountPage(),
+    ),
+    // Above the menu: Back goes back to where the page was opened.
+    GoRoute(
+      path: titlePath,
+      builder: (context, state) => titlePageOf(state.uri),
     ),
     StatefulShellRoute(
       builder: (context, state, shell) => MenuShell(shell: shell),
