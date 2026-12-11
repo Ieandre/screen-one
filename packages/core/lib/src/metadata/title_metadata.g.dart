@@ -139,11 +139,6 @@ _TitleDetails _$TitleDetailsFromJson(Map<String, dynamic> json) =>
           : Duration(microseconds: (json['runtime'] as num).toInt()),
       certification: json['certification'] as String?,
       logo: json['logo'] == null ? null : Uri.parse(json['logo'] as String),
-      genreNames:
-          (json['genreNames'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          const <String>[],
       cast:
           (json['cast'] as List<dynamic>?)
               ?.map((e) => CastMember.fromJson(e as Map<String, dynamic>))
@@ -174,7 +169,6 @@ Map<String, dynamic> _$TitleDetailsToJson(
   'runtime': ?instance.runtime?.inMicroseconds,
   'certification': ?instance.certification,
   'logo': ?instance.logo?.toString(),
-  'genreNames': instance.genreNames,
   'cast': instance.cast.map((e) => e.toJson()).toList(),
   'directors': instance.directors,
   'recommendations': instance.recommendations.map((e) => e.toJson()).toList(),

@@ -15,6 +15,24 @@ const int catalogRowLength = 20;
 /// How many titles of a grid are read at a time: six lines of eight.
 const int gridPageLength = 48;
 
+/// [titles] without the repeats of a title of the metadata source: the
+/// provider may list a movie twice, under two names that both match it.
+/// The first one is kept; the works without a match are all kept.
+List<T> withoutRepeats<T>(
+  Iterable<T> titles,
+  CatalogTitle Function(T title) of,
+) {
+  final seen = <int>{};
+  return [
+    for (final title in titles)
+      if (switch (of(title).metadata) {
+        null => true,
+        final metadata => seen.add(metadata.id),
+      })
+        title,
+  ];
+}
+
 /// The genres the page of [kind] shows in rows, after the trends and the
 /// newest (DECISIONS.md, point 6). For the series, science fiction holds
 /// the fantasy too: the metadata source gives them together.
@@ -58,7 +76,13 @@ Future<List<RowTitle>> newestTitles(Ref ref, CatalogKind kind) async {
   final page = await ref.watch(
     gridPageProvider(kind, null, WorkOrder.added, 0).future,
   );
-  return [for (final title in page.take(catalogRowLength)) RowTitle(title)];
+  return [
+    for (final title in withoutRepeats(
+      page,
+      (title) => title,
+    ).take(catalogRowLength))
+      RowTitle(title),
+  ];
 }
 
 /// The page [page] of the works of [kind] in [order], of [genre] when

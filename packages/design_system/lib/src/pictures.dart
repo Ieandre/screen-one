@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -394,11 +395,16 @@ class EvenLogo extends StatelessWidget {
     required this.area,
     required this.fallback,
     this.opacity = 1,
+    this.overDark = false,
     super.key,
   });
 
   /// The logo, as the provider gives it.
   final ImageProvider? logo;
+
+  /// It lies over a dark backdrop: a logo drawn in dark colors gives way to
+  /// [fallback], as it could not be read (a title's logo).
+  final bool overDark;
 
   /// The most room it takes.
   final Size bounds;
@@ -456,11 +462,118 @@ class EvenLogo extends StatelessWidget {
           height: shown.height,
           fit: BoxFit.contain,
         );
-        return opacity == 1 ? image : Opacity(opacity: opacity, child: image);
+        final faded = opacity == 1
+            ? image
+            : Opacity(opacity: opacity, child: image);
+        if (!overDark) return faded;
+        return _ReadableLogo(
+          logo: logo,
+          image: picture.image,
+          fallback: fallback,
+          child: faded,
+        );
       },
     );
   }
 }
+
+/// [child], the logo [logo] drawn as [image], unless it is too dark to be
+/// read over a dark backdrop: then [fallback]. While it is looked at, a
+/// few milliseconds the first time, the logo shows: a dark one can hardly
+/// be seen anyway.
+class _ReadableLogo extends StatefulWidget {
+  const new({
+    required this.logo,
+    required this.image,
+    required this.fallback,
+    required this.child,
+  });
+
+  final ImageProvider logo;
+  final ui.Image image;
+  final Widget fallback;
+  final Widget child;
+
+  /// What was found of each logo: whether it is dark. The logos seen in a
+  /// session are few; the oldest are forgotten past [_remembered].
+  static final _dark = <ImageProvider, bool>{};
+  static const _remembered = 500;
+
+  @override
+  State<_ReadableLogo> createState() => _ReadableLogoState();
+}
+
+class _ReadableLogoState extends State<_ReadableLogo> {
+  @override
+  void initState() {
+    super.initState();
+    _look();
+  }
+
+  @override
+  void didUpdateWidget(_ReadableLogo oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.logo != oldWidget.logo) _look();
+  }
+
+  void _look() {
+    final logo = widget.logo;
+    if (_ReadableLogo._dark.containsKey(logo)) return;
+    unawaited(
+      isDarkPicture(widget.image).then((dark) {
+        final seen = _ReadableLogo._dark;
+        if (seen.length >= _ReadableLogo._remembered) {
+          seen.remove(seen.keys.first);
+        }
+        seen[logo] = dark;
+        if (mounted) setState(() {});
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      switch (_ReadableLogo._dark[widget.logo]) {
+        true => widget.fallback,
+        null || false => widget.child,
+      };
+}
+
+/// Whether [image] draws mostly in dark colors: fewer than a fifth of the
+/// pixels it draws are light enough to be read over a near black
+/// backdrop, at a contrast of 2.6 at least ([ScreenOneLegibility]).
+Future<bool> isDarkPicture(ui.Image image) async {
+  final data = await image.toByteData(
+    format: ui.ImageByteFormat.rawStraightRgba,
+  );
+  if (data == null) return false;
+  final pixels = data.lengthInBytes ~/ 4;
+  // A pixel in four is enough to judge, and four times quicker.
+  const step = 4;
+  var drawn = 0;
+  var light = 0;
+  for (var pixel = 0; pixel < pixels; pixel += step) {
+    final at = pixel * 4;
+    if (data.getUint8(at + 3) < 128) continue;
+    drawn++;
+    final luminance =
+        0.2126 * _linear[data.getUint8(at)] +
+        0.7152 * _linear[data.getUint8(at + 1)] +
+        0.0722 * _linear[data.getUint8(at + 2)];
+    if (luminance >= ScreenOneLegibility.lightLogo) light++;
+  }
+  return drawn > 0 && light < drawn * ScreenOneLegibility.lightShare;
+}
+
+/// Each sRGB level, from 0 to 255, in linear light: the relative luminance
+/// of a color adds these up.
+final List<double> _linear = [
+  for (var level = 0; level < 256; level++) _linearOf(level / 255),
+];
+
+double _linearOf(double level) => level <= 0.04045
+    ? level / 12.92
+    : pow((level + 0.055) / 1.055, 2.4).toDouble();
 
 /// How a picture looks: its brightness and saturation, as CSS filters
 /// them, and its edge.
@@ -729,6 +842,7 @@ class _PictureCardState extends State<PictureCard>
           alignment: widget.origin,
           transform: Matrix4.translationValues(0, -widget.lift * t, 0)
             ..multiply(Matrix4.diagonal3Values(scale, scale, 1)),
+          filterQuality: whileGrowing(t),
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: radius,

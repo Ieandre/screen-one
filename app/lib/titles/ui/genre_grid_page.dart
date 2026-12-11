@@ -61,7 +61,9 @@ class _GenreGridPageState extends ConsumerState<GenreGridPage> {
       read.addAll(found.map(RowTitle.new));
       if (found.length < gridPageLength) break;
     }
-    if (!waiting || read.isNotEmpty) _shown = read;
+    if (!waiting || read.isNotEmpty) {
+      _shown = withoutRepeats(read, (title) => title.title);
+    }
     return TitleGrid(
       title: text.genreRowOf(kind, genre),
       tabs: [

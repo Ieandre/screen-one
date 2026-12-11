@@ -160,7 +160,7 @@ final class NewestTitlesProvider
   }
 }
 
-String _$newestTitlesHash() => r'2caf21ed0714c0f53a9068eb330f437ac60f6a8d';
+String _$newestTitlesHash() => r'1dbd6deee1e2fd10cb855eea1d34ee0fab277320';
 
 /// The works of [kind] last added to the catalog, in the languages shown:
 /// « Nouveautés ».

@@ -206,7 +206,7 @@ void main() {
         ),
       );
       double scale() =>
-          tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale;
+          tester.widget<SmoothScale>(find.byType(SmoothScale)).scale;
 
       await card(selected: false);
       await tester.pumpAndSettle();

@@ -7,6 +7,7 @@ import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/glass.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
+import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
 
@@ -631,6 +632,7 @@ class TitleLogo extends StatelessWidget {
         child: EvenLogo(
           logo: logo,
           bounds: bounds,
+          overDark: true,
           area: _compact
               ? TitlePageMetrics.compactLogoArea
               : TitlePageMetrics.logoArea,
@@ -981,7 +983,7 @@ class CastCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: _top),
-            AnimatedScale(
+            SmoothScale(
               scale: selected ? _scale : 1,
               duration: TitlePageMotion.grow,
               curve: ScreenOneMotion.curve,
@@ -1150,7 +1152,7 @@ class SeasonTab extends StatelessWidget {
     final full = Effects.of(context) == EffectsLevel.full;
     return GestureDetector(
       onTap: onPressed,
-      child: AnimatedScale(
+      child: SmoothScale(
         scale: selected ? ScreenOneScale.mainButton : 1,
         duration: ScreenOneMotion.grow,
         curve: ScreenOneMotion.curve,
@@ -1602,7 +1604,7 @@ class TitlePanelRow extends StatelessWidget {
     final leading = this.leading;
     return GestureDetector(
       onTap: onPressed,
-      child: AnimatedScale(
+      child: SmoothScale(
         scale: selected ? ScreenOneScale.option : 1,
         duration: ScreenOneMotion.grow,
         curve: ScreenOneMotion.curve,

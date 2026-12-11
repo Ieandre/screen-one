@@ -150,11 +150,11 @@ final TitleDetails voyageDetails = TitleDetails(
     voteAverage: 8.04,
     voteCount: 5903,
     popularity: 40,
+    genres: const {Genre.adventure, Genre.drama},
   ),
   tagline: 'Partir, enfin.',
   runtime: const Duration(hours: 2, minutes: 16),
   certification: '12',
-  genreNames: const ['Aventure', 'Drame'],
   cast: const [
     CastMember(name: 'Paul Durand', character: 'Marc'),
     CastMember(name: 'Léa Petit', character: 'Julie'),
@@ -197,9 +197,9 @@ final TitleDetails neighboursDetails = TitleDetails(
     overview: 'Une rue où tout le monde se connaît.',
     voteAverage: 7.2,
     voteCount: 420,
+    genres: const {Genre.comedy, Genre.drama},
   ),
   certification: '12',
-  genreNames: const ['Comédie', 'Drame'],
   directors: const ['Claire Vert'],
   cast: const [CastMember(name: 'Anne Blanc', character: 'Anne')],
   seasons: const [

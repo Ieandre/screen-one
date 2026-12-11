@@ -1,5 +1,7 @@
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
+import 'package:screen_one_database/src/works/work_store.dart'
+    show decodeVersions, encodeVersions;
 import 'package:test/test.dart';
 
 const _source = SourceId('source-1');
@@ -123,6 +125,40 @@ void main() {
     expect(title.metadata, isNull);
   });
 
+  test('keeps of each version its number, extension and tags', () {
+    final versions = [
+      const WorkVersion(
+        id: 7,
+        extension: 'mkv',
+        tags: VersionTags(
+          language: 'fr',
+          audio: AudioVersion.subtitled,
+          subtitles: 'fr',
+          uhd: true,
+          hdr: true,
+          recording: RecordingQuality.camera,
+        ),
+      ),
+      const WorkVersion(id: 8),
+    ];
+    final kept = encodeVersions([
+      versions.first.copyWith(
+        categoryId: '12',
+        poster: Uri.parse('https://example.org/7.jpg'),
+        addedAt: _now,
+      ),
+      versions.last,
+    ]);
+
+    // The catalog keeps the rest.
+    expect(decodeVersions(kept), versions);
+    expect(kept.length, lessThan(80));
+    expect(
+      () => decodeVersions('[{"id": 7}]'),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
   test('reads a page at a time, the last added first', () async {
     await works.replace(_source, CatalogKind.movie, [
       _movie('Alpha', added: 3),
@@ -209,6 +245,84 @@ void main() {
     },
   );
 
+  test('keeps the ranks of the matches through an import', () async {
+    final catalog = [
+      _movie('alpha', added: 2),
+      _movie('Bravo', added: 3),
+      _movie('Charlie', added: 4),
+    ];
+    await works.replace(_source, CatalogKind.movie, catalog);
+    await metadata.saveSummaries(
+      [_summary(1, 'alpha', popularity: 50), _summary(2, 'Bravo')],
+      _french,
+      at: _now,
+    );
+    await match('alpha|', 1);
+    await match('bravo|', 2);
+
+    await works.replace(_source, CatalogKind.movie, catalog);
+
+    expect(await titles(order: WorkOrder.popular), [
+      'alpha',
+      'Bravo',
+      'Charlie',
+    ]);
+  });
+
+  test('ranks a work matched before its summary came', () async {
+    await works.replace(_source, CatalogKind.movie, [
+      _movie('alpha', added: 2),
+      _movie('Bravo', added: 3),
+    ]);
+    // The provider gives the title: its summary comes with its page.
+    await metadata.saveMatch(
+      _source,
+      CatalogKind.movie,
+      const WorkKey('alpha|'),
+      WorkMatch(
+        metadataId: 1,
+        method: MatchMethod.provider,
+        confidence: 1,
+        matchedAt: _now,
+      ),
+    );
+    expect(await titles(order: WorkOrder.popular), ['Bravo', 'alpha']);
+
+    await metadata.saveSummaries(
+      [_summary(1, 'alpha', vote: 7, votes: 80)],
+      _french,
+      at: _now,
+    );
+
+    expect(await titles(order: WorkOrder.popular), ['alpha', 'Bravo']);
+    expect(await titles(order: WorkOrder.rating), ['alpha', 'Bravo']);
+  });
+
+  test('ranks a work again when its match changes', () async {
+    await works.replace(_source, CatalogKind.movie, [
+      _movie('alpha', year: 1990, added: 2),
+      _movie('Bravo', year: 2000, added: 3),
+    ]);
+    await metadata.saveSummaries(
+      [_summary(1, 'alpha', released: DateTime.utc(2024))],
+      _french,
+      at: _now,
+    );
+    await match('alpha|1990', 1);
+    expect(await titles(order: WorkOrder.released), ['alpha', 'Bravo']);
+
+    // « Corriger la fiche »: the provider's information only.
+    await metadata.saveMatch(
+      _source,
+      CatalogKind.movie,
+      const WorkKey('alpha|1990'),
+      WorkMatch(method: MatchMethod.manual, confidence: 1, matchedAt: _now),
+    );
+
+    expect(await titles(order: WorkOrder.released), ['Bravo', 'alpha']);
+    expect(await titles(order: WorkOrder.popular), ['Bravo', 'alpha']);
+  });
+
   test('sorts by popularity, release, rating and title', () async {
     await works.replace(_source, CatalogKind.movie, [
       _movie('Écho', year: 2001, added: 9),
@@ -255,15 +369,16 @@ void main() {
       'Charlie',
       'Bravo',
       'Écho',
-      'alpha',
+      // Neither has a date: the last of the provider's list first.
       'Delta',
+      'alpha',
     ]);
     expect(await titles(order: WorkOrder.rating), [
       'Charlie',
       'Bravo',
       'alpha',
-      'Écho',
       'Delta',
+      'Écho',
     ]);
     // The title keys sort them, accents and case ignored by the sorting.
     expect(await titles(order: WorkOrder.title), [

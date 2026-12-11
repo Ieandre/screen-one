@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
+import 'package:screen_one_design_system/src/menu_layout.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
 
@@ -116,7 +117,7 @@ class PosterGrid extends StatelessWidget {
       curve: ScreenOneMotion.curve,
       child: poster(context, index, index == selected),
     );
-    return Stack(
+    final grid = Stack(
       fit: StackFit.expand,
       children: [
         // Each layer repaints alone: the color changing does not draw the
@@ -183,6 +184,8 @@ class PosterGrid extends StatelessWidget {
           ),
       ],
     );
+    // Scrolled down, its posters pass under the hint of the menu.
+    return PageTop(atTop: first == 0, child: grid);
   }
 }
 

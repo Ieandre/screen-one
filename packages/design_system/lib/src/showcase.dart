@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -140,6 +141,10 @@ class _TitleBackdropState extends State<TitleBackdrop>
   ImageProvider? _asked;
   Size? _askedAt;
 
+  /// Fades the last backdrop out when the next picture is late: it would
+  /// lie under the text of another title.
+  Timer? _late;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -196,9 +201,12 @@ class _TitleBackdropState extends State<TitleBackdrop>
       policy: ResizeImagePolicy.fit,
     );
     final stream = resized.resolve(createLocalImageConfiguration(context));
+    var arrived = false;
     final listener = ImageStreamListener(
       (info, _) {
         if (_asked != image) return;
+        arrived = true;
+        _late?.cancel();
         final picture = info.image.clone();
         info.dispose();
         _show(_prepare(picture));
@@ -213,14 +221,23 @@ class _TitleBackdropState extends State<TitleBackdrop>
             context: ErrorDescription('while loading the backdrop of a title'),
           ),
         );
+        arrived = true;
+        _late?.cancel();
         if (_asked == image) _show(null);
       },
     );
     _stream = stream..addListener(listener);
     _listener = listener;
+    if (!arrived && (_layers.lastOrNull?.image != null)) {
+      _late = Timer(ScreenOneMotion.backdropWait, () {
+        if (_asked == image) _show(null);
+      });
+    }
   }
 
   void _stopListening() {
+    _late?.cancel();
+    _late = null;
     final listener = _listener;
     if (listener != null) _stream?.removeListener(listener);
     _stream = null;
@@ -437,6 +454,7 @@ class ShowcaseHero extends StatelessWidget {
                 logo: logo,
                 bounds: ShowcaseMetrics.heroLogo,
                 area: ShowcaseMetrics.heroLogoArea,
+                overDark: true,
                 fallback: name,
               ),
             ),
@@ -902,6 +920,7 @@ class ShowcaseCard extends StatelessWidget {
             logo: logo,
             bounds: ShowcaseMetrics.cardLogo,
             area: ShowcaseMetrics.cardLogoArea,
+            overDark: true,
             opacity: shown,
             fallback: name,
           ),

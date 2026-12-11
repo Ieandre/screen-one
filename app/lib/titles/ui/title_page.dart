@@ -552,7 +552,7 @@ class _TitlePageState extends ConsumerState<TitlePage> {
         rating: text.ratingOf(view.summary),
         info: text.infoLine(
           year: view.year,
-          genres: view.genres,
+          genres: view.genresIn(text),
           runtime: _series ? null : view.runtime,
           seasons: _series ? view.seasonCount : null,
         ),
@@ -767,7 +767,7 @@ class _TitlePageState extends ConsumerState<TitlePage> {
     final version = view.version;
     final certification = text.certificationText(view.certification);
     final directors = view.directors;
-    final genres = view.genres;
+    final genres = view.genresIn(text);
     return [
       if (genres.isNotEmpty)
         (label: text.titleInfoGenres, value: genres.join(', ')),
@@ -1018,10 +1018,13 @@ final class _TitleView {
 
   int? get year => summary?.releaseDate?.year ?? title?.work.year;
 
-  List<String> get genres {
-    final named = details?.genreNames ?? const <String>[];
-    if (named.isNotEmpty) return named;
-    return movie?.genres ?? series?.genres ?? const [];
+  /// The names of its genres: those of the metadata source, named in the
+  /// language of the app (some of its own names are never translated),
+  /// else the provider's.
+  List<String> genresIn(AppLocalizations text) {
+    final known = summary?.genres ?? const <Genre>{};
+    if (known.isEmpty) return movie?.genres ?? series?.genres ?? const [];
+    return [for (final genre in known) text.genreOf(genre)];
   }
 
   String? get overview =>

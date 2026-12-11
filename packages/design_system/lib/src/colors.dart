@@ -189,3 +189,14 @@ abstract final class ScreenOneColors {
   /// The round mark of a grid with nothing in it.
   static const emptyMark = Color(0x14FFFFFF);
 }
+
+/// When a title's logo can be read over the dark backdrops (`EvenLogo`).
+abstract final class ScreenOneLegibility {
+  /// The relative luminance of a light pixel of a logo: 0.08, a contrast
+  /// of 2.6 over a near black backdrop. The red of a poster still is.
+  static const lightLogo = 0.08;
+
+  /// The share of light pixels a logo needs; below, its name shows
+  /// instead.
+  static const lightShare = 0.2;
+}

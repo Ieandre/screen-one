@@ -44,7 +44,10 @@ class CatalogPage extends ConsumerWidget {
               id: genre,
               title: text.genreRowOf(kind, genre),
               titles: [
-                for (final title in found.take(catalogRowLength))
+                for (final title in withoutRepeats(
+                  found,
+                  (title) => title,
+                ).take(catalogRowLength))
                   RowTitle(title),
               ],
               onSeeAll: found.isEmpty

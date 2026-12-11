@@ -120,7 +120,7 @@ void main() {
       );
       expect(find.byType(ScreenOneIcon), findsNWidgets(2));
       expect(
-        tester.widget<AnimatedScale>(find.byType(AnimatedScale).first).scale,
+        tester.widget<SmoothScale>(find.byType(SmoothScale).first).scale,
         ScreenOneScale.pill,
       );
     });
@@ -219,10 +219,10 @@ void main() {
 
       expect(
         tester
-            .widget<AnimatedScale>(
+            .widget<SmoothScale>(
               find.ancestor(
                 of: find.text('France 2'),
-                matching: find.byType(AnimatedScale),
+                matching: find.byType(SmoothScale),
               ),
             )
             .scale,

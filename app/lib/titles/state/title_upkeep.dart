@@ -63,8 +63,13 @@ class TitleUpkeep extends _$TitleUpkeep {
   var _running = false;
   Timer? _next;
 
-  /// After how many works the rows are read again: they show the matches.
-  static const shownEvery = 100;
+  /// After how many works the rows are first read again: the newest of
+  /// both kinds are matched within seconds, and show at once.
+  static const shownFirst = [20, 50, 100];
+
+  /// Then after how many works the rows are read again: reading them costs
+  /// the database, and moves what they show under the remote.
+  static const shownEvery = 500;
 
   /// How long to wait after the metadata source did not answer.
   static const retryAfter = Duration(minutes: 10);
@@ -115,14 +120,27 @@ class TitleUpkeep extends _$TitleUpkeep {
     await _groupIfMissing(source.id);
     final matcher = await ref.read(titleMatcherProvider.future);
     var done = 0;
+    var shown = 0;
     void matched() {
-      if (++done % shownEvery == 0 && ref.mounted) {
+      done++;
+      if (done == _shownNext(shown) && ref.mounted) {
+        shown = done;
         ref.read(titleRevisionProvider.notifier).changed();
       }
     }
 
-    for (final kind in [CatalogKind.movie, CatalogKind.series]) {
-      while (ref.mounted) {
+    void showLeft() {
+      if (done > shown && ref.mounted) {
+        ref.read(titleRevisionProvider.notifier).changed();
+      }
+    }
+
+    // Movies and series in turn, a round of each (50 works): the rows of
+    // both fill from the start, the last added first.
+    final left = [CatalogKind.movie, CatalogKind.series];
+    while (left.isNotEmpty) {
+      for (final kind in [...left]) {
+        if (!ref.mounted) return null;
         final end = await matcher.matchSome(
           source.id,
           kind,
@@ -132,20 +150,23 @@ class TitleUpkeep extends _$TitleUpkeep {
         );
         if (end == MatchingEnd.unavailable) return null;
         if (end == MatchingEnd.unreachable) {
-          _changedIf(done);
+          showLeft();
           return retryAfter;
         }
-        if (end == MatchingEnd.nothingLeft) break;
+        if (end == MatchingEnd.nothingLeft) left.remove(kind);
       }
     }
-    _changedIf(done);
+    showLeft();
     return checkEvery;
   }
 
-  void _changedIf(int done) {
-    if (done % shownEvery != 0 && ref.mounted) {
-      ref.read(titleRevisionProvider.notifier).changed();
+  /// After how many works, the last time after [shown], the rows are read
+  /// again.
+  static int _shownNext(int shown) {
+    for (final first in shownFirst) {
+      if (first > shown) return first;
     }
+    return shown + shownEvery;
   }
 
   /// Groups the versions of a catalog imported before the works existed.

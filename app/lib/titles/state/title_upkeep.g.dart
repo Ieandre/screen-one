@@ -257,7 +257,7 @@ final class TitleUpkeepProvider extends $NotifierProvider<TitleUpkeep, bool> {
   }
 }
 
-String _$titleUpkeepHash() => r'4003241d913cb7d1664c5f06e51bfba20e11453d';
+String _$titleUpkeepHash() => r'd356ad217433b2bcc25212e546d39fa2fd89fe22';
 
 /// Keeps the movies and series ready while the app runs: their versions
 /// grouped, if the catalog was imported before the works existed, then

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:screen_one/titles/state/catalog_rows.dart';
 import 'package:screen_one/titles/state/title_logic.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
@@ -29,7 +30,36 @@ WatchProgress _progress(
   modifiedAt: DateTime.utc(2026, 12, 11, 20, at),
 );
 
+CatalogTitle _title(String name, int? id) => CatalogTitle(
+  work: Work(
+    key: WorkKey(name),
+    kind: CatalogKind.movie,
+    title: name,
+    titleKey: name,
+    versions: const [WorkVersion(id: 1)],
+  ),
+  metadata: id == null
+      ? null
+      : TitleSummary(id: id, kind: CatalogKind.movie, title: name),
+);
+
 void main() {
+  test('withoutRepeats keeps one work for each title', () {
+    // The provider lists a movie twice, under two names.
+    final titles = [
+      _title('Demon Slayer', 7),
+      _title('Inconnu', null),
+      _title('Demon Slayer : le film', 7),
+      _title('Autre', null),
+      _title('Odyssée', 9),
+    ];
+
+    expect(
+      [for (final title in withoutRepeats(titles, (t) => t)) title.work.title],
+      ['Demon Slayer', 'Inconnu', 'Autre', 'Odyssée'],
+    );
+  });
+
   group('recommendedVersion', () {
     const dubbed = VersionTags(language: 'fr');
     const subtitled = VersionTags(

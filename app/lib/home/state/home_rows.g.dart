@@ -71,7 +71,7 @@ final class HomeRowProvider
   }
 }
 
-String _$homeRowHash() => r'4896f888bf09720c2607c06c7c9f07b8c4d96576';
+String _$homeRowHash() => r'a993d0b2c891af44e764de345250dc1af5ab74ae';
 
 /// The titles of the row [row] of the home, in the languages shown. Read
 /// again after each import, and as the matching brings pictures.

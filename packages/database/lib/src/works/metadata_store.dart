@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/src/catalog/rows.dart';
 import 'package:screen_one_database/src/database.dart';
+import 'package:screen_one_database/src/works/ranks.dart';
 import 'package:screen_one_database/src/works/work_store.dart';
 
 /// What the device keeps of the metadata source and of the provider's
@@ -55,6 +56,18 @@ final class MetadataStore implements MetadataCache {
             matchedAt: toSeconds(match.matchedAt)!,
           ),
         );
+    await _database.customUpdate(
+      rankWorks(
+        'source = (SELECT "key" FROM sources WHERE source_id = ?) '
+        'AND kind = ? AND "key" = ?',
+      ),
+      variables: [
+        Variable(source.value),
+        Variable(kind.index),
+        Variable(work.value),
+      ],
+      updates: {_database.works},
+    );
   });
 
   @override
@@ -88,6 +101,30 @@ final class MetadataStore implements MetadataCache {
           ),
       ]);
     });
+    // The works matched before their summary was kept: only a match given
+    // by the provider, along its index (`work_matches_offered`).
+    for (final kind in {for (final title in titles) title.kind}) {
+      final all = [
+        for (final title in titles)
+          if (title.kind == kind) title.id,
+      ];
+      // SQLite takes up to 999 values in a query.
+      for (var start = 0; start < all.length; start += 500) {
+        final ids = all.skip(start).take(500).toList();
+        await _database.customUpdate(
+          rankWorks(
+            'EXISTS (SELECT 1 FROM work_matches m '
+            'JOIN sources s ON s.source_id = m.source_id '
+            'WHERE m.method = ${MatchMethod.provider.index} AND m.kind = ? '
+            'AND m.metadata_id IN (${List.filled(ids.length, '?').join(', ')}) '
+            'AND s."key" = works.source AND m.kind = works.kind '
+            'AND m.work = works."key")',
+          ),
+          variables: [Variable(kind.index), for (final id in ids) Variable(id)],
+          updates: {_database.works},
+        );
+      }
+    }
   }
 
   @override

@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:screen_one/app.dart';
+import 'package:screen_one/app_log.dart';
+import 'package:screen_one/app_services.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// The pictures decoded, kept in memory: 48 MB, within the 50 MB of the
@@ -11,5 +13,9 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   PaintingBinding.instance.imageCache.maximumSizeBytes = pictureMemory;
   registerFontLicenses();
-  runApp(const ProviderScope(child: ScreenOneApp()));
+  final services = ProviderContainer();
+  writeLog(services.read(redactorProvider));
+  runApp(
+    UncontrolledProviderScope(container: services, child: const ScreenOneApp()),
+  );
 }

@@ -113,10 +113,10 @@ void main() {
 
       expect(
         tester
-            .widget<AnimatedScale>(
+            .widget<SmoothScale>(
               find.ancestor(
                 of: find.byType(ScreenOneIcon),
-                matching: find.byType(AnimatedScale),
+                matching: find.byType(SmoothScale),
               ),
             )
             .scale,

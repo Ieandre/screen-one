@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -85,6 +89,31 @@ void main() {
       expect(find.byType(RawImage), findsOneWidget);
       await tester.pump(ScreenOneMotion.titleBackdrop);
       expect(find.byType(RawImage), findsNothing);
+    });
+  });
+
+  group('the backdrop of a title, when its picture is late', () {
+    testWidgets('keeps the last one a moment, then goes plain until it '
+        'comes', (tester) async {
+      await onScreen(tester, const TitleBackdrop(image: backdrop));
+      await tester.pump();
+      await tester.pump(ScreenOneMotion.titleBackdrop);
+      final late = _LatePicture();
+
+      await onScreen(tester, TitleBackdrop(image: late));
+      await tester.pump(ScreenOneMotion.backdropWait ~/ 2);
+      // Quick enough, it would take the place of the last one at once.
+      expect(find.byType(RawImage), findsOneWidget);
+      // Too late: the last one would lie under the text of another title.
+      await tester.pump(ScreenOneMotion.backdropWait);
+      await tester.pump(ScreenOneMotion.titleBackdrop ~/ 2);
+      await tester.pump(ScreenOneMotion.titleBackdrop);
+      expect(find.byType(RawImage), findsNothing);
+
+      late.arrive();
+      await tester.pump();
+      await tester.pump(ScreenOneMotion.titleBackdrop);
+      expect(find.byType(RawImage), findsOneWidget);
     });
   });
 
@@ -360,4 +389,31 @@ void main() {
       const Size(1920, 1080),
     );
   });
+}
+
+/// A picture that comes only when told to.
+class _LatePicture extends ImageProvider<_LatePicture> {
+  final _info = Completer<ImageInfo>();
+
+  /// The picture comes.
+  void arrive() {
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawRect(
+      const Rect.fromLTWH(0, 0, 64, 36),
+      Paint()..color = const Color(0xFF1F3B5C),
+    );
+    _info.complete(
+      ImageInfo(image: recorder.endRecording().toImageSync(64, 36)),
+    );
+  }
+
+  @override
+  Future<_LatePicture> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _LatePicture key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(_info.future);
 }

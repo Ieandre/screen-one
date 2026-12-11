@@ -92,7 +92,10 @@ Future<List<RowTitle>> homeRow(Ref ref, HomeRow row) async {
         gridPageProvider(CatalogKind.series, null, WorkOrder.rating, 0).future,
       );
       return [
-        for (final title in best.take(catalogRowLength))
+        for (final title in withoutRepeats(
+          best,
+          (title) => title,
+        ).take(catalogRowLength))
           if ((title.metadata?.voteCount ?? 0) >= minimumVotes) RowTitle(title),
       ];
   }

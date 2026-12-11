@@ -324,12 +324,11 @@ class _ShowcaseBanner extends ConsumerWidget {
       rating: text.ratingOf(summary),
       info: text.infoLine(
         year: work.year ?? summary?.releaseDate?.year,
-        genres:
-            details?.genreNames ??
-            [
-              for (final genre in summary?.genres ?? <Genre>{})
-                text.genreOf(genre),
-            ],
+        genres: [
+          for (final genre
+              in (details?.summary ?? summary)?.genres ?? <Genre>{})
+            text.genreOf(genre),
+        ],
         runtime: series ? null : details?.runtime,
         seasons: series
             ? details?.seasons.where((season) => season.number > 0).length

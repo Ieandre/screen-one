@@ -517,7 +517,7 @@ class TrackRow extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: chosen,
-        child: AnimatedScale(
+        child: SmoothScale(
           scale: selected ? ScreenOneScale.option : 1,
           duration: ScreenOneMotion.grow,
           curve: ScreenOneMotion.curve,

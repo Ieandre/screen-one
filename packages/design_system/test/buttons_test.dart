@@ -34,7 +34,7 @@ void main() {
         GlassButton(label: 'Réessayer', focusNode: node, onPressed: () {}),
       );
       double scale() =>
-          tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale;
+          tester.widget<SmoothScale>(find.byType(SmoothScale)).scale;
       expect(scale(), 1);
       expect(textColor(tester, 'Réessayer'), ScreenOneColors.text);
 
@@ -71,8 +71,8 @@ void main() {
       await tester.pump();
 
       expect(focused?.context?.widget, isNot(isA<Focus>()));
-      expect(find.byType(AnimatedScale), findsOneWidget);
-      expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1);
+      expect(find.byType(SmoothScale), findsOneWidget);
+      expect(tester.widget<SmoothScale>(find.byType(SmoothScale)).scale, 1);
     });
 
     testWidgets('lets the arrows move the selection', (tester) async {
