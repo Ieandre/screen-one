@@ -9,13 +9,13 @@ part of 'title_source.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The source whose movies and series are shown: the subscription kept.
-/// Null before one is added.
+/// Null before one is added; read again after each import.
 
 @ProviderFor(titleSource)
 final titleSourceProvider = TitleSourceProvider._();
 
 /// The source whose movies and series are shown: the subscription kept.
-/// Null before one is added.
+/// Null before one is added; read again after each import.
 
 final class TitleSourceProvider
     extends
@@ -26,14 +26,14 @@ final class TitleSourceProvider
         >
     with $FutureModifier<XtreamSource?>, $FutureProvider<XtreamSource?> {
   /// The source whose movies and series are shown: the subscription kept.
-  /// Null before one is added.
+  /// Null before one is added; read again after each import.
   TitleSourceProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'titleSourceProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -53,7 +53,7 @@ final class TitleSourceProvider
   }
 }
 
-String _$titleSourceHash() => r'e35c94b27665262595c86f8c76e76ace824f68c1';
+String _$titleSourceHash() => r'4793c907b0e2dbd186673783892f662f0f0df19b';
 
 /// The language of the interface, as the app speaks it: the one chosen, or
 /// the device's own when the app speaks it.
@@ -75,7 +75,7 @@ final class InterfaceLocaleProvider
         argument: null,
         retry: null,
         name: r'interfaceLocaleProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -102,7 +102,7 @@ final class InterfaceLocaleProvider
   }
 }
 
-String _$interfaceLocaleHash() => r'87df325769a4539a21a58d2b3633aebd918ae197';
+String _$interfaceLocaleHash() => r'72b4f79e951b39dc1361c6daf0bde227b6f1ebd3';
 
 /// The language whose versions are shown, and whose tracks are chosen
 /// first: the one of the interface (ISO 639-1).
@@ -124,7 +124,7 @@ final class TitleLanguageProvider
         argument: null,
         retry: null,
         name: r'titleLanguageProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -151,7 +151,7 @@ final class TitleLanguageProvider
   }
 }
 
-String _$titleLanguageHash() => r'9608f152fc0ce6ffdfc3f7579f3fa4423dcacae6';
+String _$titleLanguageHash() => r'967f788c3cb5325ddaa0dbdc9821fcbf3564435f';
 
 /// The language of the texts and pictures asked of the metadata source:
 /// the one of the interface, with the country of the device when it speaks
@@ -181,7 +181,7 @@ final class MetadataLanguageProvider
         argument: null,
         retry: null,
         name: r'metadataLanguageProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -208,4 +208,4 @@ final class MetadataLanguageProvider
   }
 }
 
-String _$metadataLanguageHash() => r'2f0c54cd2b961fa0d48d41a758d3ff4eb06fbedd';
+String _$metadataLanguageHash() => r'f135c6ce0a39bdf469e9b5e4369f9bcde9c12816';

@@ -1,0 +1,175 @@
+import 'dart:async';
+import 'dart:isolate';
+
+import 'package:logging/logging.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:screen_one/app_services.dart';
+import 'package:screen_one/titles/data/stored_works.dart';
+import 'package:screen_one/titles/data/title_matching.dart';
+import 'package:screen_one/titles/state/title_source.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+
+part 'title_upkeep.g.dart';
+
+final _log = Logger('TitleUpkeep');
+
+/// How many times the movies and series were matched again while the app
+/// runs: the rows read them again.
+@Riverpod(keepAlive: true)
+class TitleRevision extends _$TitleRevision {
+  @override
+  int build() => 0;
+
+  /// The works changed.
+  void changed() => state++;
+}
+
+/// The languages whose movies and series are shown: the language of the
+/// interface (DECISIONS.md, findings « Films et séries »). All of them when
+/// no list of the catalog is in it: a provider may not say the language of
+/// its lists.
+@Riverpod(keepAlive: true)
+Future<Set<String>> shownLanguages(Ref ref, CatalogKind kind) async {
+  ref.watch(catalogRevisionProvider);
+  final source = await ref.watch(titleSourceProvider.future);
+  final language = ref.watch(titleLanguageProvider);
+  if (source == null) return {language};
+  final works = await ref.watch(workRepositoryProvider.future);
+  final some = await works.titles(
+    source.id,
+    kind,
+    languages: {language},
+    metadata: ref.watch(metadataLanguageProvider),
+    limit: 1,
+  );
+  return some.isEmpty ? const {} : {language};
+}
+
+/// The matcher of the works with the metadata source.
+@Riverpod(keepAlive: true)
+Future<TitleMatcher> titleMatcher(Ref ref) async => TitleMatcher(
+  works: await ref.watch(workRepositoryProvider.future),
+  cache: await ref.watch(metadataCacheProvider.future),
+  metadata: ref.watch(metadataServiceProvider),
+  clock: ref.watch(clockProvider),
+);
+
+/// Keeps the movies and series ready while the app runs: their versions
+/// grouped, if the catalog was imported before the works existed, then
+/// matched with the metadata source, the last added first, a few each
+/// second, until every one has been searched.
+@Riverpod(keepAlive: true)
+class TitleUpkeep extends _$TitleUpkeep {
+  var _running = false;
+  Timer? _next;
+
+  /// After how many works the rows are read again: they show the matches.
+  static const shownEvery = 100;
+
+  /// How long to wait after the metadata source did not answer.
+  static const retryAfter = Duration(minutes: 10);
+
+  /// How long to wait, once everything was matched, before looking for
+  /// works imported since.
+  static const checkEvery = Duration(hours: 1);
+
+  @override
+  bool build() {
+    ref
+      ..onDispose(() => _next?.cancel())
+      // A new import brings works to match.
+      ..listen(catalogRevisionProvider, (_, _) => _soon());
+    return false;
+  }
+
+  /// Starts keeping the movies and series ready; does nothing if it runs
+  /// already.
+  Future<void> start() => _run();
+
+  void _soon([Duration after = Duration.zero]) {
+    _next?.cancel();
+    _next = Timer(after, () => unawaited(_run()));
+  }
+
+  Future<void> _run() async {
+    if (_running) return;
+    _running = true;
+    state = true;
+    try {
+      final wait = await _round();
+      if (ref.mounted && wait != null) _soon(wait);
+    } on Object catch (error, stack) {
+      // The database, or the device: tried again later.
+      _log.severe('Keeping the titles ready failed: $error', null, stack);
+      if (ref.mounted) _soon(retryAfter);
+    } finally {
+      _running = false;
+      if (ref.mounted) state = false;
+    }
+  }
+
+  /// One round: how long to wait before the next one, or null for none.
+  Future<Duration?> _round() async {
+    final source = await ref.read(titleSourceProvider.future);
+    if (source == null || !ref.mounted) return null;
+    await _groupIfMissing(source.id);
+    final matcher = await ref.read(titleMatcherProvider.future);
+    var done = 0;
+    void matched() {
+      if (++done % shownEvery == 0 && ref.mounted) {
+        ref.read(titleRevisionProvider.notifier).changed();
+      }
+    }
+
+    for (final kind in [CatalogKind.movie, CatalogKind.series]) {
+      while (ref.mounted) {
+        final end = await matcher.matchSome(
+          source.id,
+          kind,
+          languages: await ref.read(shownLanguagesProvider(kind).future),
+          language: ref.read(metadataLanguageProvider),
+          matched: matched,
+        );
+        if (end == MatchingEnd.unavailable) return null;
+        if (end == MatchingEnd.unreachable) {
+          _changedIf(done);
+          return retryAfter;
+        }
+        if (end == MatchingEnd.nothingLeft) break;
+      }
+    }
+    _changedIf(done);
+    return checkEvery;
+  }
+
+  void _changedIf(int done) {
+    if (done % shownEvery != 0 && ref.mounted) {
+      ref.read(titleRevisionProvider.notifier).changed();
+    }
+  }
+
+  /// Groups the versions of a catalog imported before the works existed.
+  Future<void> _groupIfMissing(SourceId source) async {
+    final imported = await (await ref.read(catalogRepositoryProvider.future))
+        .importedAt(source);
+    if (!imported.containsKey(CatalogKind.movie) &&
+        !imported.containsKey(CatalogKind.series)) {
+      return;
+    }
+    final works = await ref.read(workRepositoryProvider.future);
+    for (final kind in [CatalogKind.movie, CatalogKind.series]) {
+      final some = await works.titles(
+        source,
+        kind,
+        languages: const {},
+        metadata: ref.read(metadataLanguageProvider),
+        limit: 1,
+      );
+      if (some.isNotEmpty) return;
+    }
+    final file = await ref.read(databaseFileProvider.future);
+    _log.info('Grouping the versions of the catalog kept.');
+    await Isolate.run(groupStoredWorksJob(file, source));
+    if (ref.mounted) ref.read(catalogRevisionProvider.notifier).changed();
+  }
+}

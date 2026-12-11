@@ -170,6 +170,8 @@ class CatalogImport extends _$CatalogImport {
       _log.severe(redactor.redact('The import stopped: $error'), null, stack);
       state = state!.stopped();
     }
+    // What reads the catalogs reads them again, the first import included.
+    _changed();
     return true;
   }
 
@@ -179,13 +181,9 @@ class CatalogImport extends _$CatalogImport {
   /// catalogs reads them again after each import ([CatalogRevision]).
   Future<void> keepUpToDate({required bool resuming}) async {
     if (_checks != null) return;
-    _checks = Timer.periodic(updateCheckEvery, (_) => unawaited(_update()));
-    if (resuming && await resume()) _changed();
-    await _update();
-  }
-
-  Future<void> _update() async {
-    if (await update()) _changed();
+    _checks = Timer.periodic(updateCheckEvery, (_) => unawaited(update()));
+    if (resuming) await resume();
+    await update();
   }
 
   void _changed() {

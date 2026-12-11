@@ -11,6 +11,7 @@ import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/router.dart';
 import 'package:screen_one/settings/state/app_language.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
+import 'package:screen_one/titles/state/title_upkeep.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// Root of the app: languages, title, and the screens.
@@ -46,6 +47,10 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
               .keepUpToDate(resuming: start == StartScreen.home),
         );
         if (start == StartScreen.home) unawaited(_checkAccount());
+        // Movies and series: their versions grouped, and matched with the
+        // metadata source, in the background; after the first import, for
+        // a first launch.
+        unawaited(ref.read(titleUpkeepProvider.notifier).start());
       }
     }, fireImmediately: true);
   }
