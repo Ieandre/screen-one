@@ -119,50 +119,58 @@ class PosterGrid extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        AmbientBackground(image: ambient),
+        // Each layer repaints alone: the color changing does not draw the
+        // posters again, nor the grid scrolling the color.
+        RepaintBoundary(child: AmbientBackground(image: ambient)),
         Positioned(
           left: 0,
           right: 0,
           top: 0,
           // As tall as its posters: a tap reaches those scrolled into view.
-          height: max(
-            PosterGridMetrics.top + lines * PosterGridMetrics.rowStep,
-            MediaQuery.sizeOf(context).height,
-          ),
+          height:
+              PosterGridMetrics.top +
+              max(lines, _linesInView) * PosterGridMetrics.rowStep,
           child: TweenAnimationBuilder<double>(
             tween: Tween(end: -first * PosterGridMetrics.rowStep),
             duration: ScreenOneMotion.gridMove,
             curve: ScreenOneMotion.curve,
             builder: (context, shift, child) =>
                 Transform.translate(offset: Offset(0, shift), child: child),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  left: ScreenOneSpace.screenMargin,
-                  top: PosterGridMetrics.titleTop,
-                  child: Text(title, style: ScreenOneText.screenTitle),
-                ),
-                Positioned(
-                  right: ScreenOneSpace.screenMargin,
-                  top: PosterGridMetrics.tabsTop,
-                  child: Row(spacing: PosterGridMetrics.tabGap, children: tabs),
-                ),
-                Positioned.fill(
-                  top: PosterGridMetrics.top,
-                  left: ScreenOneSpace.screenMargin,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      for (var index = from; index < to; index++)
-                        if (index != selected) placed(index),
-                      // In front of the others, as it grows.
-                      if (selected != null && selected >= from && selected < to)
-                        placed(selected),
-                    ],
+            child: RepaintBoundary(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: ScreenOneSpace.screenMargin,
+                    top: PosterGridMetrics.titleTop,
+                    child: Text(title, style: ScreenOneText.screenTitle),
                   ),
-                ),
-              ],
+                  Positioned(
+                    right: ScreenOneSpace.screenMargin,
+                    top: PosterGridMetrics.tabsTop,
+                    child: Row(
+                      spacing: PosterGridMetrics.tabGap,
+                      children: tabs,
+                    ),
+                  ),
+                  Positioned.fill(
+                    top: PosterGridMetrics.top,
+                    left: ScreenOneSpace.screenMargin,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        for (var index = from; index < to; index++)
+                          if (index != selected) placed(index),
+                        // In front of the others, as it grows.
+                        if (selected != null &&
+                            selected >= from &&
+                            selected < to)
+                          placed(selected),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

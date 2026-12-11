@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:screen_one/home/state/home_rows.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/titles/state/catalog_rows.dart';
 import 'package:screen_one/titles/ui/title_showcase.dart';
 
 /// The home (`DirectionB.dc.html`), where the app opens: to discover what
@@ -23,10 +24,11 @@ class HomePage extends ConsumerWidget {
             TitleShelf(id: row, title: _titleOf(text, row), titles: titles),
       ],
       // Back from a page or from the player: what was watched, and My
-      // list, may have changed.
+      // list, may have changed. My list is read again at its source: the
+      // page « Ma liste » may keep it too.
       onReturn: () => ref
         ..invalidate(homeRowProvider(HomeRow.resume))
-        ..invalidate(homeRowProvider(HomeRow.myList)),
+        ..invalidate(myListTitlesProvider),
     );
   }
 

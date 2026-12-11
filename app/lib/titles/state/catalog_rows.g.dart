@@ -254,7 +254,7 @@ final class GridPageProvider
   }
 }
 
-String _$gridPageHash() => r'be1cec1774e6b44b415a33cf9bb2d75252b7b7af';
+String _$gridPageHash() => r'9a717aa15fd61c92a4206fd262fdc97ed09ececb';
 
 /// The page [page] of the works of [kind] in [order], of [genre] when
 /// given, in the languages shown: [gridPageLength] works at most. Read
@@ -345,7 +345,7 @@ final class GridOrderProvider extends $NotifierProvider<GridOrder, WorkOrder> {
   }
 }
 
-String _$gridOrderHash() => r'a1ba78b1b5cab50bc3fc2e15758d89cee8ddd308';
+String _$gridOrderHash() => r'914036aa721ff4ce1bfb9a91c654b24f7d927d6b';
 
 /// The order of the grid of [genre] of [kind], « Populaires » first: each
 /// genre keeps its own while the app runs.

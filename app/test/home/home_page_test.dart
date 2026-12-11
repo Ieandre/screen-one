@@ -222,6 +222,17 @@ void main() {
       );
     });
 
+    testWidgets('My list shows what was added, on coming back', (tester) async {
+      final world = aWorld();
+      world.myList.works.add((CatalogKind.movie, voyage2.key));
+      final router = await showHome(tester, world);
+      await press(tester, LogicalKeyboardKey.select);
+      world.myList.works.add((CatalogKind.series, neighbours2.key));
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(cardsOf(tester, 'Ma liste'), ['Les Voisins', 'Le Grand Voyage']);
+    });
+
     testWidgets('what was watched shows on coming back', (tester) async {
       final world = aWorld();
       final router = await showHome(tester, world);
