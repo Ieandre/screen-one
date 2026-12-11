@@ -10,3 +10,13 @@ export 'src/examples.dart' show maxExampleEntries, pickExamples;
 export 'src/matches.dart' show MatchClocks;
 export 'src/references.dart' show ReferenceChannel, ReferenceChannels;
 export 'src/text.dart' show simplify;
+export 'src/title_genres.dart' show genresOf;
+export 'src/title_matching.dart'
+    show
+        TitleMatch,
+        bestMatch,
+        minimumMatchConfidence,
+        minimumSimilarity,
+        sameWork;
+export 'src/titles.dart' show cleanTitle, titleKeyOf;
+export 'src/works.dart' show groupMovies, groupSeries;
