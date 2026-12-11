@@ -127,8 +127,13 @@ final class MpvMediaPlayer implements MediaPlayer {
     _letGo();
     _live = request.live;
     _clearSubtitles();
+    // The speed holds from one stream to the next.
     _setState(
-      const PlaybackState(phase: PlaybackPhase.opening, playWhenReady: true),
+      PlaybackState(
+        phase: PlaybackPhase.opening,
+        playWhenReady: true,
+        speed: _state.speed,
+      ),
     );
     await _setUp;
     await _unload();
@@ -182,13 +187,22 @@ final class MpvMediaPlayer implements MediaPlayer {
     _fit.value = fit;
   }
 
+  /// mpv keeps the sound at its pitch.
+  @override
+  Future<void> setSpeed(double speed) => _set('speed', '$speed');
+
+  /// mpv reads the subtitles ahead itself, both ways.
+  @override
+  Future<void> setSubtitleDelay(Duration delay) =>
+      _set('sub-delay', secondsOf(delay));
+
   @override
   Future<void> stop() async {
     _checkAlive();
     _session++;
     _letGo();
     _clearSubtitles();
-    _setState(const PlaybackState());
+    _setState(PlaybackState(speed: _state.speed));
     await _setUp;
     await _mpv.command(const ['stop']);
   }
@@ -254,6 +268,12 @@ final class MpvMediaPlayer implements MediaPlayer {
         return _withVideo(_state);
       }),
       'sub-text': _onSubtitle,
+      // Whatever the stream: it holds from one to the next.
+      'speed': (value) {
+        if (double.tryParse(value) case final speed? when speed > 0) {
+          _setState(_state.copyWith(speed: speed));
+        }
+      },
     };
     for (final MapEntry(:key, :value) in properties.entries) {
       await _mpv.observe(key, value);

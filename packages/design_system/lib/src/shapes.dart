@@ -112,6 +112,9 @@ abstract final class ScreenOneMotion {
   /// How long a notification stays.
   static const notification = Duration(milliseconds: 2400);
 
+  /// A step of a countdown: « Lire maintenant » fills once a second.
+  static const countdownStep = Duration(seconds: 1);
+
   /// A turn of the loading ring.
   static const spin = Duration(milliseconds: 900);
 

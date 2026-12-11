@@ -68,41 +68,56 @@ extension TroubleWording on AppLocalizations {
             (label: troubleDetailTime, value: clockOf(at)),
           ],
         ),
-        ConnectionTrouble(:final at) => (
-          title: troubleConnectionTitle,
-          text: troubleConnectionText,
-          note: null,
-          details: [
-            (label: troubleDetailInternet, value: troubleDetailInternetLost),
-            (label: troubleDetailServer, value: troubleDetailServerOffline),
-            (label: troubleDetailStop, value: _secondsOf(at)),
-          ],
-        ),
-        ServerTrouble(:final at) => (
-          title: troubleServerTitle,
-          text: troubleServerText,
-          note: null,
-          details: [
-            (label: troubleDetailServer, value: troubleDetailServerSilent),
-            (label: troubleDetailInternet, value: troubleDetailInternetWorks),
-            (label: troubleDetailTime, value: clockOf(at)),
-          ],
-        ),
-        AccountTrouble() => accountTextOf(trouble),
-        ScreensTrouble(:final allowed, :final used, :final cut, :final at) => (
-          title: troubleScreensTitle,
-          text: cut
-              ? troubleScreensCutText(allowed)
-              : troubleScreensFullText(allowed),
-          note: cut ? troubleScreensCutNote : troubleScreensFullNote,
-          details: [
-            (label: troubleDetailAllowed, value: '$allowed'),
-            (label: troubleDetailUsed, value: troubleDetailUsedBy(used)),
-            (label: troubleDetailStop, value: _secondsOf(at)),
-            (label: troubleDetailAnswer, value: troubleDetailAnswerOf('')),
-          ],
-        ),
+        ConnectionTrouble() ||
+        ServerTrouble() ||
+        AccountTrouble() ||
+        ScreensTrouble() => sourceTroubleOf(trouble),
       };
+
+  /// What the screen of [trouble] says, a trouble of the source rather
+  /// than of a channel: the connection, the server, the subscription, the
+  /// screens. A [ChannelTrouble] needs its channel: see [troubleOf].
+  TroubleText sourceTroubleOf(LiveTrouble trouble) => switch (trouble) {
+    ChannelTrouble() => throw ArgumentError.value(
+      trouble,
+      'trouble',
+      'A trouble of a channel needs the channel',
+    ),
+    ConnectionTrouble(:final at) => (
+      title: troubleConnectionTitle,
+      text: troubleConnectionText,
+      note: null,
+      details: [
+        (label: troubleDetailInternet, value: troubleDetailInternetLost),
+        (label: troubleDetailServer, value: troubleDetailServerOffline),
+        (label: troubleDetailStop, value: _secondsOf(at)),
+      ],
+    ),
+    ServerTrouble(:final at) => (
+      title: troubleServerTitle,
+      text: troubleServerText,
+      note: null,
+      details: [
+        (label: troubleDetailServer, value: troubleDetailServerSilent),
+        (label: troubleDetailInternet, value: troubleDetailInternetWorks),
+        (label: troubleDetailTime, value: clockOf(at)),
+      ],
+    ),
+    AccountTrouble() => accountTextOf(trouble),
+    ScreensTrouble(:final allowed, :final used, :final cut, :final at) => (
+      title: troubleScreensTitle,
+      text: cut
+          ? troubleScreensCutText(allowed)
+          : troubleScreensFullText(allowed),
+      note: cut ? troubleScreensCutNote : troubleScreensFullNote,
+      details: [
+        (label: troubleDetailAllowed, value: '$allowed'),
+        (label: troubleDetailUsed, value: troubleDetailUsedBy(used)),
+        (label: troubleDetailStop, value: _secondsOf(at)),
+        (label: troubleDetailAnswer, value: troubleDetailAnswerOf('')),
+      ],
+    ),
+  };
 
   /// What a notification says of [notice], a trouble that remains or ends;
   /// null when it says nothing.

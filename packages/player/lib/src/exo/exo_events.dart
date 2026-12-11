@@ -24,6 +24,7 @@ PlaybackState applyEvent(
     subtitleTracks: _tracks(event['text']),
   ),
   'video' => state.copyWith(video: _video(event)),
+  'speed' => state.copyWith(speed: (event['speed']! as num).toDouble()),
   'error' => state.copyWith(
     phase: PlaybackPhase.failed,
     failure: failureOf(

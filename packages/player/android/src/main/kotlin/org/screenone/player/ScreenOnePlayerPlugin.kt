@@ -70,6 +70,8 @@ class ScreenOnePlayerPlugin : FlutterPlugin, ActivityAware, MethodChannel.Method
             "selectTrack" -> playback.selectTrack(call.argument<String>("type")!!, call.argument<String>("id"))
             "frameRateMatching" -> playback.setFrameRateMatching(call.argument<Boolean>("enabled")!!)
             "pictureFit" -> playback.setPictureFit(PictureFit.named(call.argument<String>("fit")!!))
+            "speed" -> playback.setSpeed(call.argument<Number>("speed")!!.toFloat())
+            "subtitleDelay" -> playback.setSubtitleDelay(call.argument<Number>("ms")!!.toLong())
             "stop" -> playback.stop()
             "release" -> playback.release()
             else -> return result.notImplemented()

@@ -26,8 +26,8 @@ class ScreenOneApp extends ConsumerStatefulWidget {
 class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
   final GoRouter _router = createRouter();
 
-  /// Whether a live channel is shown: the background is then clear, for
-  /// the video lies under the app on Android.
+  /// Whether a live channel or the player is shown: the background is then
+  /// clear, for the video lies under the app on Android.
   var _video = false;
 
   @override
@@ -68,8 +68,11 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
   /// The router tells while it builds the screens: the background changes
   /// at the next frame.
   void _routeChanged() {
+    final shown = _router.routerDelegate.currentConfiguration;
+    // The player is pushed over a page: the address stays the page's.
     final video =
-        _router.routerDelegate.currentConfiguration.uri.path == watchPath;
+        shown.uri.path == watchPath ||
+        shown.lastOrNull?.matchedLocation == playerPath;
     if (video == _video) return;
     SchedulerBinding.instance
       ..addPostFrameCallback((_) {

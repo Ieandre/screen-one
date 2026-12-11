@@ -119,6 +119,10 @@ abstract class PlaybackState with _$PlaybackState {
     @Default(<MediaTrack>[]) List<MediaTrack> subtitleTracks,
     VideoFormat? video,
 
+    /// How fast the stream plays, as the engine applies it: 1 unless told
+    /// otherwise (`MediaPlayer.setSpeed`).
+    @Default(1.0) double speed,
+
     /// Why playing stopped, when [phase] is [PlaybackPhase.failed].
     PlaybackFailure? failure,
   }) = _PlaybackState;

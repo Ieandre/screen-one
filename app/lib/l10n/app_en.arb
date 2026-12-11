@@ -2443,5 +2443,415 @@
         "type": "int"
       }
     }
+  },
+  "playerPlay": "Play",
+  "@playerPlay": {
+    "description": "Player button: plays the video."
+  },
+  "playerPause": "Pause",
+  "@playerPause": {
+    "description": "Player button: pauses the video."
+  },
+  "playerBack": "Back 10 s",
+  "@playerBack": {
+    "description": "Player button: goes back 10 seconds."
+  },
+  "playerForward": "Forward 10 s",
+  "@playerForward": {
+    "description": "Player button: goes forward 10 seconds."
+  },
+  "playerEpisodes": "Episodes",
+  "@playerEpisodes": {
+    "description": "Player button: opens the drawer of the episodes of the season."
+  },
+  "playerTracks": "Audio and subtitles",
+  "@playerTracks": {
+    "description": "Player button and panel title: the audio tracks and the subtitles."
+  },
+  "playerNext": "Next episode",
+  "@playerNext": {
+    "description": "Player button, and heading of the card at the end of an episode."
+  },
+  "playerOptions": "Playback options",
+  "@playerOptions": {
+    "description": "Player button and panel title: picture format, speed, technical information."
+  },
+  "playerEpisodeLine": "S{season} · E{episode} · {title}",
+  "@playerEpisodeLine": {
+    "description": "Player, top left: the episode watched.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "episode": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "playerEpisodeShort": "S{season} · E{episode}",
+  "@playerEpisodeShort": {
+    "description": "Player: an episode without its title.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "episode": {
+        "type": "int"
+      }
+    }
+  },
+  "playerEndsAt": "Ends at {time}",
+  "@playerEndsAt": {
+    "description": "Player, top right: when the video ends, at the speed it plays.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "22:27"
+      }
+    }
+  },
+  "playerLeft": "−{time}",
+  "@playerLeft": {
+    "description": "Player: the time left, under the right end of the bar.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "40:48"
+      }
+    }
+  },
+  "playerJumpSeconds": "{sign}{seconds} s",
+  "@playerJumpSeconds": {
+    "description": "Player, bubble over the bar: the jump in seconds.",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "+"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "playerJumpMinutes": "{sign}{minutes} min",
+  "@playerJumpMinutes": {
+    "description": "Player, bubble over the bar: the jump in minutes.",
+    "placeholders": {
+      "sign": {
+        "type": "String",
+        "example": "−"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "playerResumed": "Resuming at {time}",
+  "@playerResumed": {
+    "description": "Player notification: the video resumes where it was left.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "28:12"
+      }
+    }
+  },
+  "playerAudioChosen": "Audio · {name}",
+  "@playerAudioChosen": {
+    "description": "Player notification: the audio track chosen.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Français"
+      }
+    }
+  },
+  "playerSubtitlesOff": "Subtitles off",
+  "@playerSubtitlesOff": {
+    "description": "Player notification: no subtitles."
+  },
+  "playerSubtitlesChosen": "Subtitles · {name}",
+  "@playerSubtitlesChosen": {
+    "description": "Player notification: the subtitles chosen.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Français (complets)"
+      }
+    }
+  },
+  "playerNextAutomatic": "Next episode · {episode}",
+  "@playerNextAutomatic": {
+    "description": "Player notification: the next episode starts by itself.",
+    "placeholders": {
+      "episode": {
+        "type": "String",
+        "example": "S3 · É3 · Le Pacte"
+      }
+    }
+  },
+  "playerNextChosen": "Playing · {episode}",
+  "@playerNextChosen": {
+    "description": "Player notification: the episode chosen starts.",
+    "placeholders": {
+      "episode": {
+        "type": "String",
+        "example": "S3 · É3 · Le Pacte"
+      }
+    }
+  },
+  "playerLastEpisode": "Last episode available this season",
+  "@playerLastEpisode": {
+    "description": "Player notification: there is no next episode."
+  },
+  "playerAudioColumn": "Audio",
+  "@playerAudioColumn": {
+    "description": "Panel « Audio et sous-titres »: heading of the audio tracks."
+  },
+  "playerSubtitlesColumn": "Subtitles",
+  "@playerSubtitlesColumn": {
+    "description": "Panel « Audio et sous-titres »: heading of the subtitles."
+  },
+  "playerSubtitlesNone": "Off",
+  "@playerSubtitlesNone": {
+    "description": "Panel « Audio et sous-titres »: no subtitles."
+  },
+  "playerSubtitlesFull": "Full",
+  "@playerSubtitlesFull": {
+    "description": "Panel « Audio et sous-titres »: subtitles of every line."
+  },
+  "playerSubtitlesForced": "Forced",
+  "@playerSubtitlesForced": {
+    "description": "Panel « Audio et sous-titres »: subtitles of the foreign lines only."
+  },
+  "playerSubtitlesNamed": "{name} ({variant})",
+  "@playerSubtitlesNamed": {
+    "description": "Player notification: subtitles and their variant, in lower case.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Français"
+      },
+      "variant": {
+        "type": "String",
+        "example": "complets"
+      }
+    }
+  },
+  "playerSubtitlesFullShort": "full",
+  "@playerSubtitlesFullShort": {
+    "description": "Player notification: the variant of the subtitles, in lower case."
+  },
+  "playerSubtitlesForcedShort": "forced",
+  "@playerSubtitlesForcedShort": {
+    "description": "Player notification: the variant of the subtitles, in lower case."
+  },
+  "playerSync": "Sync",
+  "@playerSync": {
+    "description": "Panel « Audio et sous-titres »: opens the bar that moves the subtitles in time."
+  },
+  "playerSyncNone": "In sync",
+  "@playerSyncNone": {
+    "description": "Subtitles moved by nothing."
+  },
+  "playerSyncLater": "Shown {seconds} s later",
+  "@playerSyncLater": {
+    "description": "Subtitles shown later than the stream says.",
+    "placeholders": {
+      "seconds": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "playerSyncEarlier": "Shown {seconds} s earlier",
+  "@playerSyncEarlier": {
+    "description": "Subtitles shown earlier than the stream says.",
+    "placeholders": {
+      "seconds": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "playerSyncTitle": "Sync the subtitles",
+  "@playerSyncTitle": {
+    "description": "Player, bar of the subtitles: its title."
+  },
+  "playerSyncHint": "Enter to keep · Back to cancel",
+  "@playerSyncHint": {
+    "description": "Player, bar of the subtitles: the keys."
+  },
+  "playerSyncEarlierSide": "The text comes\nafter the voice",
+  "@playerSyncEarlierSide": {
+    "description": "Player, bar of the subtitles, left side: what the viewer notices when the subtitles must come earlier."
+  },
+  "playerSyncLaterSide": "The text comes\nbefore the voice",
+  "@playerSyncLaterSide": {
+    "description": "Player, bar of the subtitles, right side: what the viewer notices when the subtitles must come later."
+  },
+  "playerSyncReplay": "Hear again",
+  "@playerSyncReplay": {
+    "description": "Player, bar of the subtitles: goes back 5 seconds."
+  },
+  "playerSyncZero": "Reset",
+  "@playerSyncZero": {
+    "description": "Player, bar of the subtitles: no delay."
+  },
+  "playerSyncKeptLater": "Subtitles shown {seconds} s later · kept for the {kind, select, movie{movie} other{series}}",
+  "@playerSyncKeptLater": {
+    "description": "Player notification: the delay of the subtitles, kept for the movie or the series.",
+    "placeholders": {
+      "seconds": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "playerSyncKeptEarlier": "Subtitles shown {seconds} s earlier · kept for the {kind, select, movie{movie} other{series}}",
+  "@playerSyncKeptEarlier": {
+    "description": "Player notification: the advance of the subtitles, kept for the movie or the series.",
+    "placeholders": {
+      "seconds": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "playerSyncKeptNone": "Subtitles in sync",
+  "@playerSyncKeptNone": {
+    "description": "Player notification: the subtitles are no longer moved in time."
+  },
+  "playerOptionFormat": "Picture format",
+  "@playerOptionFormat": {
+    "description": "Panel « Options de lecture »: how the picture fills the screen."
+  },
+  "playerOptionSpeed": "Playback speed",
+  "@playerOptionSpeed": {
+    "description": "Panel « Options de lecture »: how fast the video plays."
+  },
+  "playerSpeedValue": "{speed}×",
+  "@playerSpeedValue": {
+    "description": "Panel « Options de lecture »: a speed.",
+    "placeholders": {
+      "speed": {
+        "type": "double",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "playerSeason": "Season {season}",
+  "@playerSeason": {
+    "description": "Drawer of the episodes: the season.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      }
+    }
+  },
+  "playerEpisodeCount": "{count, plural, =1{1 episode} other{{count} episodes}}",
+  "@playerEpisodeCount": {
+    "description": "Drawer of the episodes: how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playerEpisodeLabel": "Episode {number} · {state}",
+  "@playerEpisodeLabel": {
+    "description": "Drawer of the episodes: above the title of an episode.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String",
+        "example": "Vu"
+      }
+    }
+  },
+  "playerEpisodeNumber": "Episode {number}",
+  "@playerEpisodeNumber": {
+    "description": "Drawer of the episodes: an episode whose length is not known.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "playerEpisodeWatched": "Watched",
+  "@playerEpisodeWatched": {
+    "description": "Drawer of the episodes: an episode watched to the end."
+  },
+  "playerEpisodeWatching": "Playing",
+  "@playerEpisodeWatching": {
+    "description": "Drawer of the episodes: the episode playing."
+  },
+  "playerPlayNow": "Play now",
+  "@playerPlayNow": {
+    "description": "End of an episode: plays the next one at once."
+  },
+  "playerCountdown": "{seconds} s",
+  "@playerCountdown": {
+    "description": "End of an episode: the seconds before the next one starts.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "playerWatchCredits": "Watch the credits",
+  "@playerWatchCredits": {
+    "description": "End of an episode: stays on it."
+  },
+  "playerEndCredits": "End credits",
+  "@playerEndCredits": {
+    "description": "End of an episode, bottom left."
+  },
+  "playerTroubleMovie": "This movie cannot be played",
+  "@playerTroubleMovie": {
+    "description": "Trouble screen, title: the movie does not play."
+  },
+  "playerTroubleEpisode": "This episode cannot be played",
+  "@playerTroubleEpisode": {
+    "description": "Trouble screen, title: the episode does not play."
+  },
+  "playerTroubleText": "Your provider’s server answers, but this video does not play. Try again in a moment, or choose another version on its page.",
+  "@playerTroubleText": {
+    "description": "Trouble screen: why the video does not play, and what to do."
+  },
+  "playerTroubleBack": "Back to the title",
+  "@playerTroubleBack": {
+    "description": "Trouble screen button: back to the page of the movie or the series."
+  },
+  "playerDetailMovie": "Movie",
+  "@playerDetailMovie": {
+    "description": "Trouble details: the movie that did not play."
+  },
+  "playerDetailEpisode": "Episode",
+  "@playerDetailEpisode": {
+    "description": "Trouble details: the episode that did not play."
   }
 }

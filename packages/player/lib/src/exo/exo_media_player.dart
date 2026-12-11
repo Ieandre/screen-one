@@ -68,8 +68,13 @@ final class ExoMediaPlayer implements MediaPlayer {
     _session++;
     _live = request.live;
     _clearSubtitles();
+    // The speed holds from one stream to the next.
     _setState(
-      const PlaybackState(phase: PlaybackPhase.opening, playWhenReady: true),
+      PlaybackState(
+        phase: PlaybackPhase.opening,
+        playWhenReady: true,
+        speed: _state.speed,
+      ),
     );
     await _methods.invokeMethod<void>('open', {
       'session': _session,
@@ -115,12 +120,22 @@ final class ExoMediaPlayer implements MediaPlayer {
   Future<void> setPictureFit(PictureFit fit) =>
       _call('pictureFit', {'fit': fit.name});
 
+  /// The Kotlin side tells the speed it applies, in a message.
+  @override
+  Future<void> setSpeed(double speed) => _call('speed', {'speed': speed});
+
+  /// The subtitles reach this side already delayed: the Kotlin side reads
+  /// them ahead to show them earlier.
+  @override
+  Future<void> setSubtitleDelay(Duration delay) =>
+      _call('subtitleDelay', {'ms': delay.inMilliseconds});
+
   @override
   Future<void> stop() async {
     _checkAlive();
     _session++;
     _clearSubtitles();
-    _setState(const PlaybackState());
+    _setState(PlaybackState(speed: _state.speed));
     await _methods.invokeMethod<void>('stop');
   }
 

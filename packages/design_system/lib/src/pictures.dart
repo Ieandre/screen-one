@@ -189,6 +189,7 @@ class EpisodeThumbnail extends StatelessWidget {
     this.progress,
     this.focusNode,
     this.autofocus = false,
+    this.selected,
     super.key,
   });
 
@@ -219,11 +220,16 @@ class EpisodeThumbnail extends StatelessWidget {
   /// Selected as soon as it is shown.
   final bool autofocus;
 
+  /// Selected or not whatever the focus, when given: on a screen that moves
+  /// the selection itself (`Selectable.selected`).
+  final bool? selected;
+
   @override
   Widget build(BuildContext context) => Selectable(
     onPressed: onPressed,
     focusNode: focusNode,
     autofocus: autofocus,
+    selected: selected,
     builder: (context, selected) => SizedBox(
       width: width,
       child: Column(
