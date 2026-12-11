@@ -8,4 +8,5 @@ export 'src/server_address.dart';
 export 'src/xmltv/xmltv_client.dart';
 export 'src/xmltv/xmltv_reader.dart';
 export 'src/xtream/xtream_client.dart';
+export 'src/xtream/xtream_details.dart';
 export 'src/xtream/xtream_link.dart';
