@@ -19,6 +19,7 @@ class PrimaryButton extends StatelessWidget {
     this.icon = ScreenOneIcons.play,
     this.focusNode,
     this.autofocus = false,
+    this.selected,
     super.key,
   }) : progress = null,
        detail = null;
@@ -33,6 +34,7 @@ class PrimaryButton extends StatelessWidget {
     this.icon = ScreenOneIcons.play,
     this.focusNode,
     this.autofocus = false,
+    this.selected,
     super.key,
   });
 
@@ -57,6 +59,10 @@ class PrimaryButton extends StatelessWidget {
   /// Selected as soon as it is shown.
   final bool autofocus;
 
+  /// Selected or not whatever the focus, when given: see
+  /// [Selectable.selected].
+  final bool? selected;
+
   static const _height = 80.0;
   static const Color _ink = ScreenOneColors.onSelection;
   static const _detailInk = Color(0xA80B0B0E);
@@ -71,6 +77,7 @@ class PrimaryButton extends StatelessWidget {
     onPressed: onPressed,
     focusNode: focusNode,
     autofocus: autofocus,
+    selected: selected,
     builder: (context, selected) => Grows(
       selected: selected,
       scale: ScreenOneScale.mainButton,
@@ -321,6 +328,7 @@ class RoundButton extends StatelessWidget {
     this.size = RoundButtonSize.page,
     this.focusNode,
     this.autofocus = false,
+    this.selected,
     super.key,
   });
 
@@ -342,6 +350,10 @@ class RoundButton extends StatelessWidget {
   /// Selected as soon as it is shown.
   final bool autofocus;
 
+  /// Selected or not whatever the focus, when given: see
+  /// [Selectable.selected].
+  final bool? selected;
+
   static const _ring = Color(0x2EFFFFFF);
   static const _light = Color(0x1FFFFFFF);
   static const _labelGap = 16.0;
@@ -353,6 +365,7 @@ class RoundButton extends StatelessWidget {
     focusNode: focusNode,
     autofocus: autofocus,
     label: label,
+    selected: selected,
     builder: (context, selected) => switch (size) {
       RoundButtonSize.page => _page(selected),
       RoundButtonSize.player => _player(selected),

@@ -143,6 +143,21 @@ abstract final class ScreenOneIcons {
     '1.25-6.45-4.81-4.47 6.52-.78z',
   );
 
+  /// Layers: the versions of a title, on its page.
+  static const layers = IconShape.stroked(
+    'M12 3.2 2.8 7.8 12 12.4l9.2-4.6L12 3.2z '
+    'M2.8 12.1 12 16.7l9.2-4.6 M2.8 16.4 12 21l9.2-4.6',
+    stroke: 1.9,
+    roundJoins: true,
+  );
+
+  /// Three dots: more options, on the page of a title.
+  static const more = IconShape.filled(
+    'M7.3 12a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0z '
+    'M13.8 12a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0z '
+    'M20.3 12a1.8 1.8 0 1 1-3.6 0a1.8 1.8 0 1 1 3.6 0z',
+  );
+
   /// Search.
   static const search = IconShape.stroked(
     'M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM20.5 20.5l-4.6-4.6',

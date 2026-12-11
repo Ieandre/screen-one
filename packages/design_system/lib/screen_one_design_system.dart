@@ -44,5 +44,6 @@ export 'src/showcase.dart';
 export 'src/sliding_panel.dart';
 export 'src/sorting.dart';
 export 'src/text.dart';
+export 'src/title_page.dart';
 export 'src/trouble.dart';
 export 'src/welcome.dart';
