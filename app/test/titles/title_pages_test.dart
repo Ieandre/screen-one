@@ -1,6 +1,11 @@
+import 'dart:isolate';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one/titles/data/title_pages.dart';
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_sources/screen_one_sources.dart';
 
 import '../support/titles.dart';
 
@@ -68,6 +73,63 @@ void main() {
       expect(await trends(), ['Le Grand Voyage']);
     });
   });
+
+  group('the page of a series', () {
+    test(
+      'long, is read on another isolate, whatever its client holds',
+      () async {
+        final world = TitleWorld(works: [neighbours]);
+        addTearDown(world.client.close);
+        // A client holding what cannot go to another isolate, as an open
+        // connection does.
+        final port = ReceivePort();
+        addTearDown(port.close);
+        final client = XtreamClient(
+          source: titleSource,
+          redactor: Redactor(),
+          clock: world.clock,
+          dio: Dio()..httpClientAdapter = _Holding(port),
+        );
+        addTearDown(client.close);
+        final long = neighboursInfo.copyWith(
+          episodes: [
+            for (var season = 1; season <= 20; season++)
+              for (var number = 1; number <= 24; number++)
+                neighboursEpisode(season, number),
+          ],
+        );
+        world.cache.keepSeries(long, titleNow);
+        final pages = TitlePages(
+          metadata: world.metadata,
+          cache: world.cache,
+          clock: world.clock,
+        );
+
+        final read = await pages.series(client, titleSource.id, long.seriesId);
+
+        expect(read.episodes, hasLength(20 * 24));
+      },
+    );
+  });
+}
+
+/// A server that holds [port], and never answers.
+final class _Holding implements HttpClientAdapter {
+  new(this.port);
+
+  final ReceivePort port;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) => Future.error(
+    DioException.connectionError(requestOptions: options, reason: 'refused'),
+  );
+
+  @override
+  void close({bool force = false}) {}
 }
 
 /// A metadata source that never answers.

@@ -153,7 +153,7 @@ final class TitlePages {
     // A long series runs to hundreds of kilobytes: read on another isolate.
     return info.length < _readHereBelow
         ? _series(info)
-        : await Isolate.run(() => _series(info));
+        : await Isolate.run(_seriesJob(info));
   }
 
   /// The texts being renewed in the background are done.
@@ -236,3 +236,10 @@ Map<String, Object?> _object(String text) =>
     jsonDecode(text) as Map<String, Object?>;
 
 SeriesInfo _series(String text) => SeriesInfo.fromJson(_object(text));
+
+/// What reads the page [text] on another isolate. It is made here, out of
+/// the class: a function made in a method would carry along what that
+/// method holds, the provider's client and its open connections among
+/// them, which cannot go to another isolate (CLAUDE.md, « Travail lourd »).
+SeriesInfo Function() _seriesJob(String text) =>
+    () => _series(text);

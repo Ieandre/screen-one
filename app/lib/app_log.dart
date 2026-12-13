@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:logging/logging.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
@@ -29,4 +31,38 @@ StreamSubscription<LogRecord> writeLog(Redactor redactor) {
     return true;
   };
   return subscription;
+}
+
+/// Writes in the journal each provider that fails: a screen that reads
+/// only the value of a provider would otherwise drop its error unseen.
+///
+/// A provider failing because one it reads failed is not written again.
+final class FailureLog extends ProviderObserver {
+  /// Writes the failures of the providers in the journal.
+  const new();
+
+  @override
+  void providerDidFail(
+    ProviderObserverContext context,
+    Object error,
+    StackTrace stackTrace,
+  ) {
+    if (error is ProviderException || !_firstTime(error)) return;
+    _log.warning('${context.provider} failed', error, stackTrace);
+  }
+}
+
+/// The errors already written: a failure that several providers read
+/// reaches each of them as the same error.
+final Expando<bool> _written = Expando('written');
+
+/// Whether [error] is written for the first time; the values that cannot
+/// be told apart from their equals always are.
+bool _firstTime(Object error) {
+  if (error is num || error is String || error is bool || error is Record) {
+    return true;
+  }
+  if (_written[error] ?? false) return false;
+  _written[error] = true;
+  return true;
 }

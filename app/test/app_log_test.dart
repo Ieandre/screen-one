@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logging/logging.dart';
 import 'package:screen_one/app_log.dart';
@@ -50,6 +51,31 @@ void main() {
 
     expect(printed, hasLength(1));
     expect(printed.single, startsWith('SEVERE App:'));
+    expect(printed.single, isNot(contains('example.org')));
+  });
+
+  test('writes the providers that fail, and not those that only read '
+      'them', () async {
+    final subscription = writeLog(Redactor());
+    addTearDown(subscription.cancel);
+    final failing = FutureProvider<int>(
+      (ref) => Future.error(StateError('no page at https://cdn.example.org/')),
+      name: 'failing',
+      retry: (count, error) => null,
+    );
+    final reading = FutureProvider<int>(
+      (ref) => ref.watch(failing.future),
+      name: 'reading',
+      retry: (count, error) => null,
+    );
+    final container = ProviderContainer(observers: const [FailureLog()]);
+    addTearDown(container.dispose);
+
+    await expectLater(container.read(reading.future), throwsA(anything));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(printed, hasLength(1));
+    expect(printed.single, startsWith('WARNING App: failing'));
     expect(printed.single, isNot(contains('example.org')));
   });
 }

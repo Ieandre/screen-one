@@ -13,7 +13,7 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   PaintingBinding.instance.imageCache.maximumSizeBytes = pictureMemory;
   registerFontLicenses();
-  final services = ProviderContainer();
+  final services = ProviderContainer(observers: const [FailureLog()]);
   writeLog(services.read(redactorProvider));
   runApp(
     UncontrolledProviderScope(container: services, child: const ScreenOneApp()),
