@@ -82,7 +82,11 @@ void main() {
       largest: 2048,
       parallel: parallel,
     );
-    addTearDown(cache.close);
+    addTearDown(() async {
+      // What is still being written goes before the folder.
+      await cache.settled();
+      cache.close();
+    });
     return cache;
   }
 
@@ -92,6 +96,7 @@ void main() {
 
     expect(await cache.bytes(url), onePixel);
     expect(await cache.bytes(url), onePixel);
+    await cache.settled();
     // Kept between two openings of the app.
     expect(await cacheOf().bytes(url), onePixel);
 
@@ -118,13 +123,16 @@ void main() {
     final key = pictureKey(url);
     final first = clock.time;
     await cache.bytes(url);
+    await cache.settled();
 
     clock.advance(const Duration(hours: 23));
     await cache.bytes(url);
+    await cache.settled();
     expect((await index.find(key))!.usedAt, first);
 
     clock.advance(const Duration(hours: 2));
     await cache.bytes(url);
+    await cache.settled();
     expect((await index.find(key))!.usedAt, clock.time);
   });
 
@@ -132,6 +140,7 @@ void main() {
     final cache = cacheOf();
     final url = server.url('logo.png');
     await cache.bytes(url);
+    await cache.settled();
     File('${folder.path}/${pictureKey(url)}').deleteSync();
 
     expect(await cache.bytes(url), onePixel);
@@ -145,13 +154,16 @@ void main() {
       final cache = cacheOf(capacity: big * 3);
       for (final name in ['big1', 'big2', 'big3']) {
         await cache.bytes(server.url('$name.png'));
+        await cache.settled();
         clock.advance(const Duration(days: 2));
       }
       // The first is shown again: the second is now the oldest shown.
       await cache.bytes(server.url('big1.png'));
+      await cache.settled();
       clock.advance(const Duration(days: 2));
 
       await cache.bytes(server.url('big4.png'));
+      await cache.settled();
 
       String file(String name) =>
           '${folder.path}/${pictureKey(server.url(name))}';
@@ -171,6 +183,7 @@ void main() {
     final cache = cacheOf();
     await cache.bytes(server.url('logo.png'));
     await cache.bytes(server.url('other.png'));
+    await cache.settled();
     // The system emptied part of the folder.
     File('${folder.path}/${pictureKey(server.url('other.png'))}').deleteSync();
 
@@ -192,6 +205,39 @@ void main() {
     server.hold!.complete();
     expect(await Future.wait([first, second]), [onePixel, onePixel]);
     expect(server.asked, ['one.png', 'two.png']);
+  });
+
+  test('downloads the last picture asked first', () async {
+    final cache = cacheOf(parallel: 1);
+    server.hold = Completer();
+
+    final all = [
+      for (final name in ['one', 'two', 'three', 'four'])
+        cache.bytes(server.url('$name.png')),
+    ];
+    await pumpEventQueue();
+    server.hold!.complete();
+    await Future.wait(all);
+
+    // The remote moved on: the last card is the one on the screen.
+    expect(server.asked, ['one.png', 'four.png', 'three.png', 'two.png']);
+  });
+
+  test('gives a picture before noting it in the index', () async {
+    final cache = cacheOf();
+    final url = server.url('logo.png');
+    await cache.bytes(url);
+    await cache.settled();
+    // The database is busy with the catalog: the kept picture does not
+    // wait for it.
+    final busy = database.transaction(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+
+    final watch = Stopwatch()..start();
+    expect(await cache.bytes(url), onePixel);
+    expect(watch.elapsed, lessThan(const Duration(milliseconds: 200)));
+    await busy;
   });
 
   group('cannot have', () {

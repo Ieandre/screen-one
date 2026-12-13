@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/src/catalog/rows.dart';
 import 'package:screen_one_database/src/database.dart';
+import 'package:screen_one_database/src/works/ranks.dart';
 
 /// Rows written at once: enough to be quick, few enough to keep the memory
 /// low.
@@ -46,6 +47,20 @@ final class WorkStore implements WorkRepository {
           ]);
         });
       }
+      // The matches outlive the imports: their ranks come back with them.
+      await _database.customUpdate(
+        rankWorks(
+          'source = ? AND kind = ? AND "key" IN (SELECT work '
+          'FROM work_matches WHERE source_id = ? AND kind = ?)',
+        ),
+        variables: [
+          Variable(key),
+          Variable(kind.index),
+          Variable(source.value),
+          Variable(kind.index),
+        ],
+        updates: {table},
+      );
     });
   }
 
@@ -154,12 +169,12 @@ final class WorkStore implements WorkRepository {
     final rows = await _database
         .customSelect(
           'SELECT $_workColumns FROM works w '
-          'JOIN sources s ON s."key" = w.source '
-          'LEFT JOIN work_matches m ON m.source_id = s.source_id '
+          'LEFT JOIN work_matches m ON m.source_id = ? '
           'AND m.kind = w.kind AND m.work = w."key" '
-          'WHERE s.source_id = ? AND w.kind = ?$where '
+          'WHERE $_ofSource AND w.kind = ?$where '
           'ORDER BY ${_orders[WorkOrder.added]} LIMIT ?',
           variables: [
+            Variable(source.value),
             Variable(source.value),
             Variable(kind.index),
             ...variables,
@@ -184,15 +199,15 @@ final class WorkStore implements WorkRepository {
     final rows = await _database
         .customSelect(
           'SELECT $_workColumns, $_summaryColumns FROM works w '
-          'JOIN sources s ON s."key" = w.source '
-          'LEFT JOIN work_matches m ON m.source_id = s.source_id '
+          'LEFT JOIN work_matches m ON m.source_id = ? '
           'AND m.kind = w.kind AND m.work = w."key" '
           'LEFT JOIN title_summaries t ON t.kind = w.kind '
           'AND t.id = m.metadata_id AND t.language = ? '
-          'WHERE s.source_id = ? AND w.kind = ?$where '
+          'WHERE $_ofSource AND w.kind = ?$where '
           'ORDER BY $orderBy'
           '${limit == null ? '' : ' LIMIT ? OFFSET ?'}',
           variables: [
+            Variable(source.value),
             Variable(languageTag(metadata)),
             Variable(source.value),
             Variable(kind.index),
@@ -227,6 +242,7 @@ final class WorkStore implements WorkRepository {
 
   static WorksCompanion _row(int id, int source, CatalogKind kind, Work work) {
     final year = work.year;
+    final released = year == null ? null : toSeconds(DateTime.utc(year));
     return WorksCompanion.insert(
       id: Value(id),
       source: source,
@@ -235,22 +251,19 @@ final class WorkStore implements WorkRepository {
       title: work.title,
       titleKey: work.titleKey,
       year: Value(year),
-      releasedAt: Value(year == null ? null : toSeconds(DateTime.utc(year))),
+      releasedAt: Value(released),
+      rankReleased: Value(released),
       poster: Value(work.poster?.toString()),
       backdrop: Value(work.backdrop?.toString()),
       addedAt: Value(toSeconds(work.addedAt)),
       languages: joinNames(work.languages),
       genres: joinNames({for (final genre in work.genres) genre.name}),
       plot: Value(work.plot),
-      versions: jsonEncode([
-        for (final version in work.versions) version.toJson(),
-      ]),
+      versions: encodeVersions(work.versions),
     );
   }
 
   static Work _work(QueryRow row, CatalogKind kind) {
-    final versions =
-        jsonDecode(row.read<String>('w_versions')) as List<Object?>;
     return Work(
       key: WorkKey(row.read<String>('w_key')),
       kind: kind,
@@ -263,10 +276,7 @@ final class WorkStore implements WorkRepository {
       languages: splitNames(row.read<String>('w_languages')),
       genres: genresOf(row.read<String>('w_genres')),
       plot: row.read<String?>('w_plot'),
-      versions: [
-        for (final version in versions)
-          WorkVersion.fromJson(version! as Map<String, Object?>),
-      ],
+      versions: decodeVersions(row.read<String>('w_versions')),
     );
   }
 
@@ -305,19 +315,82 @@ const _summaryColumns =
     't.vote_count AS t_vote_count, t.popularity AS t_popularity, '
     't.poster AS t_poster, t.backdrop AS t_backdrop';
 
-/// The ORDER BY of each order. The works without a value come last; the
-/// row number breaks ties, so that pages never overlap.
+/// The works of the source given: its key, looked up once, so that SQLite
+/// reads the works along an index of the source.
+const _ofSource = 'w.source = (SELECT "key" FROM sources WHERE source_id = ?)';
+
+/// The ORDER BY of each order, each read along an index of the works
+/// (`works_added`…): a page never sorts the whole catalog. The works
+/// without a value come last, as SQLite puts null last in a descending
+/// order; the row number breaks ties, so that pages never overlap.
 const Map<WorkOrder, String> _orders = {
-  WorkOrder.added: 'w.added_at IS NULL, w.added_at DESC, w.id',
-  WorkOrder.popular:
-      't.popularity IS NULL, t.popularity DESC, w.added_at DESC, w.id',
-  WorkOrder.released:
-      'COALESCE(t.released_at, w.released_at) IS NULL, '
-      'COALESCE(t.released_at, w.released_at) DESC, w.id',
-  WorkOrder.rating:
-      '(t.vote_count >= 50) IS NOT 1, t.vote_average IS NULL, '
-      't.vote_average DESC, t.vote_count DESC, w.id',
+  WorkOrder.added: 'w.added_at DESC, w.id DESC',
+  WorkOrder.popular: 'w.rank_popularity DESC, w.added_at DESC, w.id DESC',
+  WorkOrder.released: 'w.rank_released DESC, w.id DESC',
+  WorkOrder.rating: 'w.rank_rating DESC, w.id DESC',
   WorkOrder.title: 'w.title_key, w.id',
+};
+
+/// [versions] as `Works.versions` keeps them: what the page of a title
+/// reads of each, its number, extension and tags, in a JSON list each,
+/// without names nor default values. The catalog keeps the rest.
+///
+/// A work holds up to dozens of versions, and the catalog over a hundred
+/// thousand works: written as objects, they took 55 MB on a device.
+String encodeVersions(List<WorkVersion> versions) => jsonEncode([
+  for (final version in versions)
+    [
+      version.id,
+      version.extension,
+      version.tags.language,
+      if (version.tags.audio == AudioVersion.dubbed)
+        null
+      else
+        version.tags.audio.name,
+      version.tags.subtitles,
+      if (version.tags.uhd) 1 else 0,
+      if (version.tags.hdr) 1 else 0,
+      if (version.tags.recording == RecordingQuality.normal)
+        null
+      else
+        version.tags.recording.name,
+    ],
+]);
+
+/// The versions written by [encodeVersions].
+List<WorkVersion> decodeVersions(String text) => [
+  for (final version in jsonDecode(text) as List<Object?>)
+    _decodeVersion(version),
+];
+
+WorkVersion _decodeVersion(Object? version) => switch (version) {
+  [
+    final int id,
+    final String? extension,
+    final String? language,
+    final String? audio,
+    final String? subtitles,
+    final int uhd,
+    final int hdr,
+    final String? recording,
+  ] =>
+    WorkVersion(
+      id: id,
+      extension: extension,
+      tags: VersionTags(
+        language: language,
+        audio: audio == null
+            ? AudioVersion.dubbed
+            : AudioVersion.values.byName(audio),
+        subtitles: subtitles,
+        uhd: uhd == 1,
+        hdr: hdr == 1,
+        recording: recording == null
+            ? RecordingQuality.normal
+            : RecordingQuality.values.byName(recording),
+      ),
+    ),
+  _ => throw const FormatException('A version of a work cannot be read'),
 };
 
 /// The tag of [language] in the tables: `fr-FR`.

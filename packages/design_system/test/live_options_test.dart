@@ -124,7 +124,7 @@ void main() {
       expect(textColor(tester, 'Étirer'), const Color(0xFF9A7130));
       expect(
         tester
-            .widgetList<AnimatedScale>(find.byType(AnimatedScale))
+            .widgetList<SmoothScale>(find.byType(SmoothScale))
             .map((scale) => scale.scale),
         [1, 1, ScreenOneScale.option],
       );

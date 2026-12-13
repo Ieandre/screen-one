@@ -8,6 +8,7 @@ import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/live.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
 import 'package:screen_one_design_system/src/progress.dart';
+import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
 
@@ -464,7 +465,7 @@ class GuidePill extends StatelessWidget {
             GuidePillLook.rest => (_rest, _restText, _restSub),
           };
     final count = this.count;
-    final pill = AnimatedScale(
+    final pill = SmoothScale(
       scale: selected ? ScreenOneScale.pill : 1,
       duration: ScreenOneMotion.bar,
       curve: ScreenOneMotion.curve,
@@ -890,7 +891,7 @@ class GuideChannelCard extends StatelessWidget {
       > _mediumName => ScreenOneGuideText.cardMediumName,
       _ => ScreenOneGuideText.cardName,
     };
-    return AnimatedScale(
+    return SmoothScale(
       scale: selected ? ScreenOneScale.pill : 1,
       duration: ScreenOneMotion.bar,
       curve: ScreenOneMotion.curve,

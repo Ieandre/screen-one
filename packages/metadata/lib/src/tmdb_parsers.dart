@@ -110,9 +110,6 @@ TitleDetails parseDetails(
         ? _movieCertification(json, language.country)
         : _seriesCertification(json, language.country),
     logo: chooseLogo(images['logos'], language.language),
-    genreNames: [
-      for (final genre in readObjects(json['genres'])) ?readText(genre['name']),
-    ],
     cast: _cast(credits['cast']),
     directors: movie
         ? _names(

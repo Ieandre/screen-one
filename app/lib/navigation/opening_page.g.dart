@@ -9,22 +9,19 @@ part of 'opening_page.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The page of the menu the app opens on once a subscription is kept, and
-/// where Back ends before leaving the app: Live TV, while Home has nothing
-/// to show.
+/// where Back ends before leaving the app: Home.
 
 @ProviderFor(openingPage)
 final openingPageProvider = OpeningPageProvider._();
 
 /// The page of the menu the app opens on once a subscription is kept, and
-/// where Back ends before leaving the app: Live TV, while Home has nothing
-/// to show.
+/// where Back ends before leaving the app: Home.
 
 final class OpeningPageProvider
     extends $FunctionalProvider<MenuPage, MenuPage, MenuPage>
     with $Provider<MenuPage> {
   /// The page of the menu the app opens on once a subscription is kept, and
-  /// where Back ends before leaving the app: Live TV, while Home has nothing
-  /// to show.
+  /// where Back ends before leaving the app: Home.
   OpeningPageProvider._()
     : super(
         from: null,
@@ -58,4 +55,4 @@ final class OpeningPageProvider
   }
 }
 
-String _$openingPageHash() => r'6960cebc9fb30aacf2f1afb29a5f57339012de13';
+String _$openingPageHash() => r'5ab35bcd2d3b69e8b150a5f1b59d19630d44bcec';

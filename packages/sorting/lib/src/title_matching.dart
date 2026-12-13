@@ -76,11 +76,27 @@ const _closeConfidence = 0.05;
 /// years at most one apart when both are known.
 bool sameWork(Work work, TitleSummary candidate) {
   if (candidate.kind != work.kind || work.titleKey.isEmpty) return false;
+  if (_cameOutLater(work, candidate)) return false;
   if (!_keysOf(candidate).contains(work.titleKey)) return false;
   final year = work.year;
   final other = candidate.releaseDate?.year;
   return year == null || other == null || (year - other).abs() <= 1;
 }
+
+/// Whether [candidate] came out well after [work] was added to the
+/// catalog: it cannot be that work. A work without a year is otherwise
+/// taken for a remake of the same title, years later.
+bool _cameOutLater(Work work, TitleSummary candidate) {
+  final added = work.addedAt;
+  final released = candidate.releaseDate;
+  return added != null &&
+      released != null &&
+      released.isAfter(added.add(_releaseMargin));
+}
+
+/// How long before its release a work may be in the catalog: the dates of
+/// the metadata source differ from one country to the next.
+const _releaseMargin = Duration(days: 60);
 
 Set<String> _keysOf(TitleSummary candidate) => {
   titleKeyOf(candidate.title),
@@ -90,6 +106,7 @@ Set<String> _keysOf(TitleSummary candidate) => {
 double _confidence(Work work, TitleSummary candidate) {
   final key = work.titleKey;
   if (candidate.kind != work.kind || key.isEmpty) return 0;
+  if (_cameOutLater(work, candidate)) return 0;
   final keys = _keysOf(candidate);
   final year = work.year;
   double title;

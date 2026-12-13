@@ -435,7 +435,6 @@ void main() {
           runtime: const Duration(minutes: 128),
           certification: '12',
           logo: _image('w500', '/logo-fr.png'),
-          genreNames: const ['Aventure', 'Science-Fiction'],
           cast: [
             const CastMember(name: 'Ben Ortiz', character: 'The Keeper'),
             CastMember(
@@ -496,7 +495,6 @@ void main() {
           runtime: const Duration(minutes: 52),
           certification: '12',
           logo: _image('w500', '/wardens-logo.png'),
-          genreNames: const ['Action & Adventure', 'Drame'],
           cast: [
             const CastMember(name: 'Ines Vale', character: 'Captain Roe'),
             CastMember(

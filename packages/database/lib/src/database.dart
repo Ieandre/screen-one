@@ -82,8 +82,10 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
   /// pictures kept on the disk. 5: examples of the sorting. 6: the
   /// countries shown. 7: « Mes chaînes ». 8: « Récentes ». 9: the notices
   /// given. 10: the works, their metadata, progress, My list and choices.
+  /// 11: the ranks of the works, to read a page in an order at once. 12:
+  /// their versions kept in a few bytes each.
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 12;
 
   /// The key of [source] in the catalog tables, or null when it has none
   /// yet.
@@ -135,6 +137,22 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
         await migrator.createIndex(watchProgressesByTime);
         await migrator.createTable(myListEntries);
         await migrator.createTable(titleChoices);
+      } else if (from < 11) {
+        await migrator.addColumn(works, works.rankPopularity);
+        await migrator.addColumn(works, works.rankRating);
+        await migrator.addColumn(works, works.rankReleased);
+      }
+      if (from < 11) {
+        await migrator.createIndex(worksPopular);
+        await migrator.createIndex(worksRating);
+        await migrator.createIndex(worksReleased);
+        await migrator.createIndex(workMatchesOffered);
+      }
+      if (from < 12) {
+        // The works are grouped again from the catalog kept, at the next
+        // start (`TitleUpkeep`), with their ranks and their versions in
+        // the new form; what is kept about them refers to their keys.
+        await customStatement('DELETE FROM works');
       }
     },
   );

@@ -1,3 +1,6 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -312,6 +315,49 @@ void main() {
     });
   });
 
+  group('the logo of a title, over a dark backdrop', () {
+    Widget logo(ImageProvider picture) => SizedBox(
+      width: 600,
+      height: 200,
+      child: EvenLogo(
+        logo: picture,
+        bounds: const Size(600, 200),
+        area: 60000,
+        overDark: true,
+        fallback: const Text('Le Voyage'),
+      ),
+    );
+
+    Future<void> looked(WidgetTester tester) async {
+      await tester.pump();
+      // The pixels of the logo are read away from the test's clock.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('shows a light logo', (tester) async {
+      await show(tester, logo(const TestPicture(width: 400, height: 100)));
+      await looked(tester);
+      expect(find.byType(RawImage), findsOneWidget);
+      expect(find.text('Le Voyage'), findsNothing);
+    });
+
+    testWidgets('shows the name in place of a dark logo', (tester) async {
+      await show(tester, logo(const _PlainPicture(Color(0xFF202020))));
+      await looked(tester);
+      expect(find.byType(RawImage), findsNothing);
+      expect(find.text('Le Voyage'), findsOneWidget);
+    });
+
+    testWidgets('takes a red logo for light: it can be read', (tester) async {
+      await show(tester, logo(const _PlainPicture(Color(0xFFC81E1E))));
+      await looked(tester);
+      expect(find.byType(RawImage), findsOneWidget);
+    });
+  });
+
   group('a channel logo', () {
     testWidgets('shows the logo on its card', (tester) async {
       await show(
@@ -390,4 +436,38 @@ void main() {
       semantics.dispose();
     });
   });
+}
+
+/// A logo of one color, [color], 300 × 100.
+@immutable
+class _PlainPicture extends ImageProvider<_PlainPicture> {
+  const new(this.color);
+
+  final Color color;
+
+  @override
+  Future<_PlainPicture> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _PlainPicture key,
+    ImageDecoderCallback decode,
+  ) {
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+        .drawRect(const Rect.fromLTWH(0, 0, 300, 100), Paint()..color = color);
+    return OneFrameImageStreamCompleter(
+      SynchronousFuture(
+        ImageInfo(image: recorder.endRecording().toImageSync(300, 100)),
+      ),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _PlainPicture && other.color == color;
+
+  @override
+  int get hashCode => color.hashCode;
 }

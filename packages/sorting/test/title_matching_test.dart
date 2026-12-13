@@ -105,6 +105,23 @@ void main() {
       );
     });
 
+    test('leaves out what came out after the work was added', () {
+      // « Dragons 2 », without a year: not the remake of the same title.
+      final work = _workAdded('Dragons 2', null, added: DateTime.utc(2025, 3));
+      final match = bestMatch(work, [
+        _candidate(1, 'Dragons 2', 2027, popularity: 90),
+        _candidate(2, 'Dragons 2', 2014, popularity: 10),
+      ]);
+      expect(match?.candidate.id, 2);
+      // Out a little after: the dates differ from one country to the next.
+      expect(
+        bestMatch(_workAdded('Le Voyage', 2025, added: DateTime.utc(2025, 5)), [
+          _candidate(1, 'Le Voyage', 2025),
+        ])?.candidate.id,
+        1,
+      );
+    });
+
     test('leaves out the candidates of another kind', () {
       expect(
         bestMatch(_work('Le Voyage', 2013), [
@@ -197,13 +214,27 @@ void main() {
       );
     });
 
+    test('is never a title out after the work was added', () {
+      final work = _workAdded('Le Voyage', null, added: DateTime.utc(2025));
+      expect(sameWork(work, _candidate(1, 'Le Voyage', 2027)), isFalse);
+      expect(sameWork(work, _candidate(1, 'Le Voyage', 2024)), isTrue);
+    });
+
     test('never matches a work without a title', () {
       expect(sameWork(_work('', null), _candidate(1, '', null)), isFalse);
     });
   });
 }
 
-Work _work(String title, int? year, [CatalogKind kind = CatalogKind.movie]) {
+Work _work(String title, int? year, [CatalogKind kind = CatalogKind.movie]) =>
+    _workAdded(title, year, kind: kind);
+
+Work _workAdded(
+  String title,
+  int? year, {
+  CatalogKind kind = CatalogKind.movie,
+  DateTime? added,
+}) {
   final key = titleKeyOf(title);
   return Work(
     key: WorkKey('$key|${year ?? ''}'),
@@ -212,6 +243,7 @@ Work _work(String title, int? year, [CatalogKind kind = CatalogKind.movie]) {
     titleKey: key,
     versions: const [WorkVersion(id: 1)],
     year: year,
+    addedAt: added,
   );
 }
 

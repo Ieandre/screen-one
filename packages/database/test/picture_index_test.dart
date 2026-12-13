@@ -31,6 +31,15 @@ void main() {
     expect(await index.find('d'), isNull);
   });
 
+  test('reads every picture kept at once', () async {
+    expect(await index.all(), {
+      'a': (url: _logo, bytes: 100, usedAt: _monday),
+      'b': (url: _poster, bytes: 300, usedAt: _tuesday),
+      'c': (url: _still, bytes: 200, usedAt: _wednesday),
+    });
+    expect(await PictureIndex(ScreenOneDatabase.inMemory()).all(), isEmpty);
+  });
+
   test('keeps a new picture in place of the one under its key', () async {
     await index.keep('a', _still, 50, _wednesday);
 

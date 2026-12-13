@@ -31,6 +31,17 @@ final class PictureIndex {
     );
   }
 
+  /// Every picture kept, by its key: read once, so that showing a picture
+  /// does not wait for the database.
+  Future<Map<String, KeptPicture>> all() async => {
+    for (final row in await _database.select(_files).get())
+      row.key: (
+        url: Uri.parse(row.url),
+        bytes: row.bytes,
+        usedAt: fromSeconds(row.usedAt)!,
+      ),
+  };
+
   /// Notes that the picture of [url], of [bytes], is kept under [key],
   /// shown [at]: in place of the one kept there before.
   Future<void> keep(String key, Uri url, int bytes, DateTime at) => _database

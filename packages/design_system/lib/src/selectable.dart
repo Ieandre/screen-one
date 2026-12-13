@@ -157,10 +157,57 @@ class Grows extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => AnimatedScale(
+  Widget build(BuildContext context) => SmoothScale(
     scale: selected ? scale : 1,
     duration: ScreenOneMotion.grow,
     curve: ScreenOneMotion.curve,
     child: child,
   );
 }
+
+/// Scales [child] to [scale], animated as [AnimatedScale] does, but drawn
+/// as a picture while it changes: see [whileGrowing].
+class SmoothScale extends StatelessWidget {
+  /// Scales [child] to [scale] in [duration], along [curve].
+  const new({
+    required this.scale,
+    required this.duration,
+    required this.curve,
+    required this.child,
+    super.key,
+  });
+
+  /// Its scale now: it moves there.
+  final double scale;
+
+  /// How long it takes to get there.
+  final Duration duration;
+
+  /// How it gets there.
+  final Curve curve;
+
+  /// What is scaled.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: scale),
+    duration: duration,
+    curve: curve,
+    child: child,
+    builder: (context, now, child) => Transform.scale(
+      scale: now,
+      filterQuality: now == scale ? null : FilterQuality.medium,
+      child: child,
+    ),
+  );
+}
+
+/// How what grows is drawn at the step [t] of its growth, from 0 to 1.
+///
+/// While it grows, it is drawn once at its own size, then scaled as a
+/// picture: drawn at a new scale on each frame, its text would make the
+/// raster thread draw its letters again each time, a frame late on a weak
+/// device (CLAUDE.md, « Performance »). At rest, it is drawn as it is.
+FilterQuality? whileGrowing(double t) =>
+    t > 0 && t < 1 ? FilterQuality.medium : null;

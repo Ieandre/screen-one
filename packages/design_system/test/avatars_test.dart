@@ -69,7 +69,7 @@ void main() {
 
       expect(ringed(tester), isTrue);
       expect(
-        tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale,
+        tester.widget<SmoothScale>(find.byType(SmoothScale)).scale,
         ScreenOneScale.avatar,
       );
       expect(

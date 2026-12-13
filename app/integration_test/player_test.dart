@@ -36,7 +36,7 @@ final Uri _subtitled = Uri.parse(
 
 /// A live HLS channel (Unified Streaming demo).
 final Uri _live = Uri.parse(
-  'https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8',
+  'https://demo.unified-streaming.com/k8s/live/trunk/live.isml/.m3u8',
 );
 
 void main() {

@@ -3,10 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/live_trouble.dart';
 import 'package:screen_one/live/ui/account_page.dart';
-import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/menu_shell.dart';
 import 'package:screen_one/navigation/paths.dart';
@@ -79,7 +79,7 @@ void main() {
     await open(tester);
 
     expect(find.byType(AccountPage), findsNothing);
-    expect(find.byType(EmptyPage), findsOneWidget);
+    expect(find.byType(HomePage), findsOneWidget);
     expect(account.asked, 1);
   });
 

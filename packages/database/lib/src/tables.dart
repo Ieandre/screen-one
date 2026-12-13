@@ -471,6 +471,12 @@ class GivenNotices extends Table {
 @TableIndex(name: 'works_key', columns: {#source, #kind, #key}, unique: true)
 @TableIndex(name: 'works_added', columns: {#source, #kind, #addedAt})
 @TableIndex(name: 'works_title', columns: {#source, #kind, #titleKey})
+@TableIndex(
+  name: 'works_popular',
+  columns: {#source, #kind, #rankPopularity, #addedAt},
+)
+@TableIndex(name: 'works_rating', columns: {#source, #kind, #rankRating})
+@TableIndex(name: 'works_released', columns: {#source, #kind, #rankReleased})
 class Works extends Table {
   /// Row number. It changes at each import.
   IntColumn get id => integer()();
@@ -519,6 +525,20 @@ class Works extends Table {
   /// The versions, as a JSON list of `WorkVersion`.
   TextColumn get versions => text()();
 
+  /// The popularity of its match in the metadata source, in thousandths;
+  /// null when it has none. Copied from [TitleSummaries], so that a page
+  /// in this order reads an index instead of sorting the whole catalog.
+  IntColumn get rankPopularity => integer().nullable()();
+
+  /// Its place in « Mieux notés »: the rating of its match, ahead when
+  /// enough people voted, the number of votes breaking ties; null without
+  /// a rating. Copied from [TitleSummaries].
+  IntColumn get rankRating => integer().nullable()();
+
+  /// When it came out, in seconds since 1970, UTC: the date of its match,
+  /// else [releasedAt]. Copied from [TitleSummaries].
+  IntColumn get rankReleased => integer().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -528,6 +548,13 @@ class Works extends Table {
 /// Kept under the identifier of the source and the key of the work, which
 /// outlive the imports: a work is matched once.
 @DataClassName('WorkMatchRow')
+// The matches given by the provider, by title: they may come before the
+// summary of their title, which then brings their ranks. Only those: an
+// index of every match would take megabytes.
+@TableIndex.sql(
+  'CREATE INDEX work_matches_offered ON work_matches (kind, metadata_id) '
+  'WHERE method = 0',
+)
 class WorkMatches extends Table {
   /// The identifier of the source.
   TextColumn get sourceId => text()();

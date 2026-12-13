@@ -1,6 +1,59 @@
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 
+/// Tells the main screens whether the page shows its top: the hint
+/// « ⌃ Menu » hides while the page went down, as it would lie over it.
+/// Sent by [PageTop].
+class PageTopNotification extends Notification {
+  /// The page [page] shows its top, or not.
+  const new({required this.atTop, required this.page});
+
+  /// The page shows its top.
+  final bool atTop;
+
+  /// What went down: once it is gone, the page shows its top again.
+  final BuildContext page;
+}
+
+/// Tells the main screens above, through a [PageTopNotification], whether
+/// [child] shows its top: a grid scrolled down does not.
+class PageTop extends StatefulWidget {
+  /// [child], which shows its top when [atTop].
+  const new({required this.atTop, required this.child, super.key});
+
+  /// [child] shows its top.
+  final bool atTop;
+
+  /// The page, or what moves in it.
+  final Widget child;
+
+  @override
+  State<PageTop> createState() => _PageTopState();
+}
+
+class _PageTopState extends State<PageTop> {
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.atTop) _tell();
+  }
+
+  @override
+  void didUpdateWidget(PageTop oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.atTop != oldWidget.atTop) _tell();
+  }
+
+  /// Told once the frame is built: not while the tree is.
+  void _tell() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    PageTopNotification(atTop: widget.atTop, page: context).dispatch(context);
+  });
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 /// The main screens: the page, with the menu at the top.
 ///
 /// The menu hides while the page is in use. Going up, it fades in and drops

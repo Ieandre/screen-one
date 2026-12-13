@@ -728,3 +728,276 @@ final class PictureCacheProvider
 }
 
 String _$pictureCacheHash() => r'026661d7350b8f71f0dbaaf64c048d53d666e54e';
+
+/// The movies and the series of the catalogs, grouped into works.
+
+@ProviderFor(workRepository)
+final workRepositoryProvider = WorkRepositoryProvider._();
+
+/// The movies and the series of the catalogs, grouped into works.
+
+final class WorkRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<WorkRepository>,
+          WorkRepository,
+          FutureOr<WorkRepository>
+        >
+    with $FutureModifier<WorkRepository>, $FutureProvider<WorkRepository> {
+  /// The movies and the series of the catalogs, grouped into works.
+  WorkRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'workRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$workRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<WorkRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<WorkRepository> create(Ref ref) {
+    return workRepository(ref);
+  }
+}
+
+String _$workRepositoryHash() => r'133c67f4a97b00927058d48c4bcc5ae3a3c0f827';
+
+/// What the device keeps of the metadata source and of the provider's
+/// detailed pages.
+
+@ProviderFor(metadataCache)
+final metadataCacheProvider = MetadataCacheProvider._();
+
+/// What the device keeps of the metadata source and of the provider's
+/// detailed pages.
+
+final class MetadataCacheProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<MetadataCache>,
+          MetadataCache,
+          FutureOr<MetadataCache>
+        >
+    with $FutureModifier<MetadataCache>, $FutureProvider<MetadataCache> {
+  /// What the device keeps of the metadata source and of the provider's
+  /// detailed pages.
+  MetadataCacheProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'metadataCacheProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$metadataCacheHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<MetadataCache> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<MetadataCache> create(Ref ref) {
+    return metadataCache(ref);
+  }
+}
+
+String _$metadataCacheHash() => r'f7d46bbc9684c50aaaea77f6c0a4e7de6cd1554a';
+
+/// How far each movie and episode has been watched.
+
+@ProviderFor(watchRepository)
+final watchRepositoryProvider = WatchRepositoryProvider._();
+
+/// How far each movie and episode has been watched.
+
+final class WatchRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<WatchRepository>,
+          WatchRepository,
+          FutureOr<WatchRepository>
+        >
+    with $FutureModifier<WatchRepository>, $FutureProvider<WatchRepository> {
+  /// How far each movie and episode has been watched.
+  WatchRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'watchRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<WatchRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<WatchRepository> create(Ref ref) {
+    return watchRepository(ref);
+  }
+}
+
+String _$watchRepositoryHash() => r'06bc018f744b6ea530b60b0551cee788ff062e31';
+
+/// « Ma liste » of each source.
+
+@ProviderFor(myListRepository)
+final myListRepositoryProvider = MyListRepositoryProvider._();
+
+/// « Ma liste » of each source.
+
+final class MyListRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<MyListRepository>,
+          MyListRepository,
+          FutureOr<MyListRepository>
+        >
+    with $FutureModifier<MyListRepository>, $FutureProvider<MyListRepository> {
+  /// « Ma liste » of each source.
+  MyListRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'myListRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$myListRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<MyListRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<MyListRepository> create(Ref ref) {
+    return myListRepository(ref);
+  }
+}
+
+String _$myListRepositoryHash() => r'91c71296e89299e96bf9a642de40689c06677bbe';
+
+/// What the user chose for each work: version, delay of the subtitles.
+
+@ProviderFor(titleChoiceRepository)
+final titleChoiceRepositoryProvider = TitleChoiceRepositoryProvider._();
+
+/// What the user chose for each work: version, delay of the subtitles.
+
+final class TitleChoiceRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<TitleChoiceRepository>,
+          TitleChoiceRepository,
+          FutureOr<TitleChoiceRepository>
+        >
+    with
+        $FutureModifier<TitleChoiceRepository>,
+        $FutureProvider<TitleChoiceRepository> {
+  /// What the user chose for each work: version, delay of the subtitles.
+  TitleChoiceRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'titleChoiceRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$titleChoiceRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<TitleChoiceRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<TitleChoiceRepository> create(Ref ref) {
+    return titleChoiceRepository(ref);
+  }
+}
+
+String _$titleChoiceRepositoryHash() =>
+    r'aba099d11eb7a44b39404a3b898ed702b938cc2d';
+
+/// The metadata of movies and series: TMDB, behind its interface.
+
+@ProviderFor(metadataService)
+final metadataServiceProvider = MetadataServiceProvider._();
+
+/// The metadata of movies and series: TMDB, behind its interface.
+
+final class MetadataServiceProvider
+    extends
+        $FunctionalProvider<MetadataService, MetadataService, MetadataService>
+    with $Provider<MetadataService> {
+  /// The metadata of movies and series: TMDB, behind its interface.
+  MetadataServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'metadataServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$metadataServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<MetadataService> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  MetadataService create(Ref ref) {
+    return metadataService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MetadataService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MetadataService>(value),
+    );
+  }
+}
+
+String _$metadataServiceHash() => r'65301cab35fd71ba963d0de7b84c4242a78e6dcf';

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -29,9 +28,12 @@ final class PictureUnavailable implements Exception {
 ///
 /// - Each picture is a file of [_folder], named after a hash of its
 ///   address. The database indexes them: address, size, last shown.
+/// - The index is read once, then kept in memory: a picture shows without
+///   waiting for the database, often busy with the catalog. What changes
+///   is noted in it afterwards, one note after the other.
 /// - Past [capacity], the pictures shown the longest ago are deleted.
-/// - At most [parallel] pictures are downloaded at once: the network is
-///   shared with the video.
+/// - At most [parallel] pictures are downloaded at once, the last asked
+///   first: when the remote moves fast, it is the one on the screen.
 final class PictureCache {
   /// A cache of pictures in [_folder], indexed by [_index].
   new({
@@ -41,7 +43,7 @@ final class PictureCache {
     Dio? dio,
     this.capacity = 200 * 1024 * 1024,
     this.largest = 8 * 1024 * 1024,
-    this.parallel = 4,
+    this.parallel = 6,
     Duration timeout = const Duration(seconds: 15),
   }) : _dio = dio ?? Dio() {
     _dio.options
@@ -67,14 +69,21 @@ final class PictureCache {
   final Clock _clock;
   final Dio _dio;
 
-  /// The pictures being had, by address: each is downloaded once.
+  /// The pictures being had, by address: each is downloaded once. One
+  /// stays here until it is noted in the index.
   final _pending = <Uri, Future<Uint8List>>{};
 
-  /// The downloads waiting for their turn.
-  final _queue = Queue<Completer<void>>();
+  /// The index, read from the database at the first picture asked.
+  Future<Map<String, KeptPicture>>? _kept;
+
+  /// The notes of the index, one after the other.
+  Future<void> _notes = Future.value();
+
+  /// The downloads waiting for their turn, the last asked last.
+  final _queue = <Completer<void>>[];
   var _downloading = 0;
 
-  /// The bytes of the pictures kept, once read from the index.
+  /// The bytes of the pictures kept, once counted.
   int? _size;
 
   /// A shown picture is noted as shown again once a day at most: showing
@@ -85,43 +94,87 @@ final class PictureCache {
   /// downloaded, then kept.
   ///
   /// Throws [PictureUnavailable] when it cannot be had.
-  Future<Uint8List> bytes(Uri url) =>
-      _pending[url] ??= _bytes(url)
-          .onError<PictureUnavailable>((failure, stack) {
-            // Common: logos of providers often point to nothing.
-            _log.fine('A picture could not be had: ${failure.reason}');
-            Error.throwWithStackTrace(failure, stack);
-          })
-          // A block: `remove` gives back this very future, which
-          // `whenComplete` would then wait for.
-          .whenComplete(() {
-            unawaited(_pending.remove(url));
-          });
+  Future<Uint8List> bytes(Uri url) {
+    if (_pending[url] case final pending?) return pending;
+    final had = Completer<Uint8List>();
+    _pending[url] = had.future;
+    unawaited(_have(url, had));
+    return had.future;
+  }
 
-  Future<Uint8List> _bytes(Uri url) async {
+  /// Completes once what was asked so far is noted in the index.
+  Future<void> settled() async {
+    Future<void> notes;
+    do {
+      notes = _notes;
+      await notes;
+    } while (!identical(notes, _notes));
+  }
+
+  /// Has the picture of [url] for [had], then notes it in the index.
+  Future<void> _have(Uri url, Completer<Uint8List> had) async {
+    try {
+      await _bytes(url, had);
+    } on PictureUnavailable catch (failure, stack) {
+      // Common: logos of providers often point to nothing.
+      _log.fine('A picture could not be had: ${failure.reason}');
+      had.completeError(failure, stack);
+    } on FileSystemException catch (error, stack) {
+      // The disk is full, or the system took the folder.
+      _log.warning('A picture could not be read: ${error.osError?.errorCode}');
+      if (!had.isCompleted) had.completeError(error, stack);
+    } finally {
+      unawaited(_pending.remove(url));
+    }
+  }
+
+  Future<void> _bytes(Uri url, Completer<Uint8List> had) async {
     if (!url.isScheme('http') && !url.isScheme('https')) {
       throw const PictureUnavailable('not a web address');
     }
     final key = pictureKey(url);
-    final file = _file(key);
-    final kept = await _index.find(key);
+    final index = await (_kept ??= _index.all());
+    final kept = index[key];
     if (kept != null && kept.url == url) {
-      try {
-        final bytes = await file.readAsBytes();
+      final bytes = await _read(key);
+      if (bytes != null) {
+        had.complete(bytes);
         final now = _clock.now();
         if (now.difference(kept.usedAt) >= _showingStep) {
-          await _index.shown(key, now);
+          index[key] = (url: url, bytes: kept.bytes, usedAt: now);
+          await _note(() => _index.shown(key, now));
         }
-        return bytes;
-      } on FileSystemException catch (error) {
-        // The system may empty the cache folder: download it again.
-        _log.fine('A kept picture is gone: ${error.osError?.errorCode}');
+        return;
       }
     }
     final bytes = await _download(url);
-    await _keep(key, url, bytes, replaced: kept?.bytes ?? 0);
-    return bytes;
+    had.complete(bytes);
+    await _note(() => _keep(index, key, url, bytes));
   }
+
+  /// The bytes kept under [key], or null when the file is gone.
+  Future<Uint8List?> _read(String key) async {
+    try {
+      return await _file(key).readAsBytes();
+    } on PathNotFoundException {
+      // The system may empty the cache folder: it is downloaded again.
+      _log.fine('A kept picture is gone');
+      return null;
+    }
+  }
+
+  /// Notes [note] in the index once the notes before are done: a picture
+  /// never waits for them.
+  Future<void> _note(Future<void> Function() note) =>
+      _notes = _notes.then((_) async {
+        try {
+          await note();
+        } on Object catch (error, stack) {
+          // The disk or the database: the picture is shown all the same,
+          // and downloaded again the next time.
+          _log.warning('A picture could not be kept: $error', error, stack);
+        }
+      });
 
   Future<Uint8List> _download(Uri url) async {
     await _turn();
@@ -150,33 +203,42 @@ final class PictureCache {
     }
   }
 
-  /// Keeps [bytes] under [key], in place of a picture of [replaced] bytes.
+  /// Keeps [bytes] of [url] under [key], in place of the picture kept there
+  /// before, on the disk, in the database and in [index].
   Future<void> _keep(
+    Map<String, KeptPicture> index,
     String key,
     Uri url,
-    Uint8List bytes, {
-    required int replaced,
-  }) async {
+    Uint8List bytes,
+  ) async {
     final file = _file(key);
     final part = File('${file.path}.part');
     await _folder.create(recursive: true);
     // Written aside, then renamed: a file cut short is never read.
     await part.writeAsBytes(bytes, flush: true);
     await part.rename(file.path);
-    final size = (_size ??= await _index.size()) - replaced + bytes.length;
-    await _index.keep(key, url, bytes.length, _clock.now());
+    final now = _clock.now();
+    await _index.keep(key, url, bytes.length, now);
+    final size = _sizeOf(index) - (index[key]?.bytes ?? 0) + bytes.length;
+    index[key] = (url: url, bytes: bytes.length, usedAt: now);
     _size = size;
     if (size > capacity) {
       // A tenth below the cap, so that it is not reached again at once.
       final gone = await _index.shrinkTo(capacity - capacity ~/ 10);
+      gone.forEach(index.remove);
+      _size = null;
       await _delete(gone);
-      _size = await _index.size();
     }
   }
 
+  int _sizeOf(Map<String, KeptPicture> index) =>
+      _size ??= index.values.fold<int>(0, (size, kept) => size + kept.bytes);
+
   /// Deletes every picture kept: « Vider le cache des images ».
   Future<void> clear() async {
+    await settled();
     await _delete(await _index.clear());
+    (await _kept)?.clear();
     _size = 0;
   }
 
@@ -211,7 +273,8 @@ final class PictureCache {
     if (_queue.isEmpty) {
       _downloading--;
     } else {
-      _queue.removeFirst().complete();
+      // The last asked first: the remote moved on from the others.
+      _queue.removeLast().complete();
     }
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
+import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
 
@@ -258,7 +259,7 @@ class _PickAction extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
     onTap: onTap,
-    child: AnimatedScale(
+    child: SmoothScale(
       scale: lit ? ScreenOneScale.pickAction : 1,
       duration: ScreenOneMotion.pickAction,
       curve: ScreenOneMotion.curve,

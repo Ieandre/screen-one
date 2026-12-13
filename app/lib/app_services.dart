@@ -6,6 +6,7 @@ import 'package:screen_one/device/data/device_network.dart';
 import 'package:screen_one/pictures/data/picture_cache.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
+import 'package:screen_one_metadata/screen_one_metadata.dart';
 import 'package:screen_one_player/screen_one_player.dart';
 
 part 'app_services.g.dart';
@@ -118,4 +119,48 @@ Future<PictureCache> pictureCache(Ref ref) async {
   );
   ref.onDispose(cache.close);
   return cache;
+}
+
+/// The movies and the series of the catalogs, grouped into works.
+@Riverpod(keepAlive: true)
+Future<WorkRepository> workRepository(Ref ref) async {
+  ref.watch(catalogRevisionProvider);
+  return WorkStore(await ref.watch(localDatabaseProvider.future));
+}
+
+/// What the device keeps of the metadata source and of the provider's
+/// detailed pages.
+@Riverpod(keepAlive: true)
+Future<MetadataCache> metadataCache(Ref ref) async =>
+    MetadataStore(await ref.watch(localDatabaseProvider.future));
+
+/// How far each movie and episode has been watched.
+@Riverpod(keepAlive: true)
+Future<WatchRepository> watchRepository(Ref ref) async =>
+    WatchStore(await ref.watch(localDatabaseProvider.future));
+
+/// « Ma liste » of each source.
+@Riverpod(keepAlive: true)
+Future<MyListRepository> myListRepository(Ref ref) async =>
+    MyListStore(await ref.watch(localDatabaseProvider.future));
+
+/// What the user chose for each work: version, delay of the subtitles.
+@Riverpod(keepAlive: true)
+Future<TitleChoiceRepository> titleChoiceRepository(Ref ref) async =>
+    TitleChoiceStore(await ref.watch(localDatabaseProvider.future));
+
+/// The key of TMDB. It is not in the public repository: the official builds
+/// are given it with `--dart-define=TMDB_API_KEY=…` (DECISIONS.md, point 5).
+/// Without it, the pages show what the provider gives.
+const tmdbApiKey = String.fromEnvironment('TMDB_API_KEY');
+
+/// The metadata of movies and series: TMDB, behind its interface.
+@Riverpod(keepAlive: true)
+MetadataService metadataService(Ref ref) {
+  final service = TmdbMetadataService(
+    apiKey: tmdbApiKey,
+    redactor: ref.watch(redactorProvider),
+  );
+  ref.onDispose(service.close);
+  return service;
 }

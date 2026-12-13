@@ -358,6 +358,8 @@ void main() {
       await player.selectSubtitles('3:0');
       await player.setFrameRateMatching(enabled: false);
       await player.setPictureFit(PictureFit.fill);
+      await player.setSpeed(1.25);
+      await player.setSubtitleDelay(const Duration(milliseconds: -400));
 
       expect(
         [
@@ -386,9 +388,29 @@ void main() {
             'pictureFit',
             {'fit': 'fill'},
           ],
+          [
+            'speed',
+            {'speed': 1.25},
+          ],
+          [
+            'subtitleDelay',
+            {'ms': -400},
+          ],
         ],
       );
       expect(player.state.position, const Duration(seconds: 90));
+    });
+
+    test('the speed applied holds from one stream to the next', () async {
+      await openFilm();
+      await send({'type': 'speed', 'speed': 1.5});
+      expect(player.state.speed, 1.5);
+
+      await openFilm();
+      expect(player.state.speed, 1.5);
+      expect(player.state.phase, PlaybackPhase.opening);
+      await player.stop();
+      expect(player.state.speed, 1.5);
     });
 
     test('stop goes back to idle, and drops the late messages', () async {

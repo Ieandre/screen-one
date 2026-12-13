@@ -464,6 +464,95 @@ abstract final class ScreenOneListText {
   );
 }
 
+/// Text of the showcase screens: the home, Films and Séries
+/// (`DirectionB.dc.html`, `Catalogue.dc.html`).
+abstract final class ScreenOneShowcaseText {
+  static const _package = 'screen_one_design_system';
+
+  /// The name of a title without a logo, in the banner.
+  static const heroTitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 76,
+    height: 84 / 76,
+    letterSpacing: 76 * -0.025,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The line of the banner after the rating: « 2026 · Drame · 2 h 30 ».
+  static const heroInfo = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 23,
+    height: 28 / 23,
+    color: ScreenOneColors.heroInfo,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The summary in the banner, on three lines.
+  static const heroOverview = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 24,
+    height: 1.5,
+    color: ScreenOneColors.heroOverview,
+    shadows: [
+      Shadow(color: Color(0x8C000000), offset: Offset(0, 2), blurRadius: 14),
+    ],
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// After the progress bar of the banner: « S2 · É4 · Il reste 23 min ».
+  static const heroProgress = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 21,
+    height: 26 / 21,
+    color: ScreenOneColors.heroProgress,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The name of a title without a logo, on its card.
+  static const cardTitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 30,
+    height: 34 / 30,
+    letterSpacing: 30 * -0.015,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// What a grid with nothing in it says: « Ma liste est vide ».
+  static const emptyTitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 48,
+    height: 56 / 48,
+    letterSpacing: 48 * -0.02,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Under [emptyTitle]: how to fill the grid.
+  static const emptyText = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 24,
+    height: 34 / 24,
+    color: ScreenOneColors.textSecondary,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+}
+
 /// The families of the three fonts, as `pubspec.yaml` declares them.
 abstract final class ScreenOneFonts {
   /// Inter Tight, for titles.

@@ -119,6 +119,19 @@ abstract interface class MediaPlayer {
   /// otherwise. It holds from one stream to the next.
   Future<void> setPictureFit(PictureFit fit);
 
+  /// How fast the stream plays: 1 until told otherwise, 0.75 to 1.5 in the
+  /// app. It holds from one stream to the next; [PlaybackState.speed] tells
+  /// the speed applied.
+  Future<void> setSpeed(double speed);
+
+  /// How much later than the stream says the subtitles are shown; earlier
+  /// when negative. Zero until told otherwise; it holds from one stream to
+  /// the next.
+  ///
+  /// Subtitles shown earlier must be read ahead: an engine shows them as
+  /// early as the data it has already received allows.
+  Future<void> setSubtitleDelay(Duration delay);
+
   /// Stops playing and closes the stream: the player goes back to
   /// [PlaybackPhase.idle], and the screen to its own frame rate.
   Future<void> stop();

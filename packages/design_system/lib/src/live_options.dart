@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
+import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
 
@@ -104,7 +105,7 @@ class LiveOptionRow extends StatelessWidget {
     final value = this.value;
     return GestureDetector(
       onTap: onPressed,
-      child: AnimatedScale(
+      child: SmoothScale(
         scale: selected ? ScreenOneScale.option : 1,
         duration: ScreenOneMotion.grow,
         curve: ScreenOneMotion.curve,

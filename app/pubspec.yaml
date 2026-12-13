@@ -24,6 +24,7 @@ dependencies:
   screen_one_core: any
   screen_one_database: any
   screen_one_design_system: any
+  screen_one_metadata: any
   screen_one_player: any
   screen_one_sorting: any
   screen_one_sources: any

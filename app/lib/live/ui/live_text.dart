@@ -268,7 +268,14 @@ extension LiveWording on AppLocalizations {
   }
 
   /// What an audio track is made of: « AAC 2.0 · Français ».
-  String audioText(MediaTrack track, {required int number}) {
+  String audioText(MediaTrack track, {required int number}) => [
+    audioFormatOf(track),
+    trackName(track, number: number),
+  ].where((part) => part.isNotEmpty).join(' · ');
+
+  /// The format of an audio track: « Dolby Digital 5.1 »; empty when the
+  /// stream does not tell.
+  String audioFormatOf(MediaTrack track) {
     final channels = track.channels;
     final layout = switch (channels) {
       null => '',
@@ -277,14 +284,10 @@ extension LiveWording on AppLocalizations {
         null => audioChannels(channels),
       },
     };
-    final format = [
+    return [
       audioCodecName(_audioCodecs[track.codec] ?? ''),
       layout,
     ].where((part) => part.isNotEmpty).join(' ');
-    return [
-      format,
-      trackName(track, number: number),
-    ].where((part) => part.isNotEmpty).join(' · ');
   }
 
   /// ISO 639-2 codes, and the other codes of Norwegian, by the ISO 639-1

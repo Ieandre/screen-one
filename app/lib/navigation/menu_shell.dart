@@ -42,6 +42,25 @@ class _MenuShellState extends ConsumerState<MenuShell> {
   /// A page opened from the menu takes the selection once it is shown.
   var _toPageOnceShown = false;
 
+  /// What went down in a page, and the page of the menu it is in: the hint
+  /// « ⌃ Menu » hides meanwhile, as it would lie over it.
+  (int, BuildContext)? _away;
+
+  bool get _atTop => switch (_away) {
+    (final page, final away) => page != _current || !away.mounted,
+    null => true,
+  };
+
+  bool _onPageTop(PageTopNotification notification) {
+    final away = _away;
+    if (!notification.atTop) {
+      setState(() => _away = (_current, notification.page));
+    } else if (away != null && away.$2 == notification.page) {
+      setState(() => _away = null);
+    }
+    return true;
+  }
+
   int get _current => widget.shell.currentIndex;
 
   @override
@@ -119,7 +138,7 @@ class _MenuShellState extends ConsumerState<MenuShell> {
           },
           child: MenuLayout(
             menuShown: _inMenu,
-            hintShown: !_inMenu,
+            hintShown: !_inMenu && _atTop,
             hint: UpHint(text.menuHint),
             menu: Actions(
               actions: {DirectionalFocusIntent: _MenuMoves(onDown: _toPage)},
@@ -134,12 +153,15 @@ class _MenuShellState extends ConsumerState<MenuShell> {
                 ),
               ),
             ),
-            page: Actions(
-              actions: {DirectionalFocusIntent: _PageMoves(onTop: _toMenu)},
-              child: FocusScope(
-                node: _page,
-                autofocus: true,
-                child: widget.shell,
+            page: NotificationListener<PageTopNotification>(
+              onNotification: _onPageTop,
+              child: Actions(
+                actions: {DirectionalFocusIntent: _PageMoves(onTop: _toMenu)},
+                child: FocusScope(
+                  node: _page,
+                  autofocus: true,
+                  child: widget.shell,
+                ),
               ),
             ),
           ),

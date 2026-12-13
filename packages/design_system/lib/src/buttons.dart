@@ -19,6 +19,7 @@ class PrimaryButton extends StatelessWidget {
     this.icon = ScreenOneIcons.play,
     this.focusNode,
     this.autofocus = false,
+    this.selected,
     super.key,
   }) : progress = null,
        detail = null;
@@ -33,6 +34,7 @@ class PrimaryButton extends StatelessWidget {
     this.icon = ScreenOneIcons.play,
     this.focusNode,
     this.autofocus = false,
+    this.selected,
     super.key,
   });
 
@@ -57,6 +59,10 @@ class PrimaryButton extends StatelessWidget {
   /// Selected as soon as it is shown.
   final bool autofocus;
 
+  /// Selected or not whatever the focus, when given: see
+  /// [Selectable.selected].
+  final bool? selected;
+
   static const _height = 80.0;
   static const Color _ink = ScreenOneColors.onSelection;
   static const _detailInk = Color(0xA80B0B0E);
@@ -71,6 +77,7 @@ class PrimaryButton extends StatelessWidget {
     onPressed: onPressed,
     focusNode: focusNode,
     autofocus: autofocus,
+    selected: selected,
     builder: (context, selected) => Grows(
       selected: selected,
       scale: ScreenOneScale.mainButton,
@@ -210,6 +217,7 @@ class GlassButton extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.selected,
+    this.overVideo = false,
     super.key,
   }) : _discreet = false;
 
@@ -223,7 +231,8 @@ class GlassButton extends StatelessWidget {
     this.autofocus = false,
     this.selected,
     super.key,
-  }) : _discreet = true;
+  }) : _discreet = true,
+       overVideo = false;
 
   /// What it says.
   final String label;
@@ -243,6 +252,9 @@ class GlassButton extends StatelessWidget {
   /// Selected or not whatever the focus, when given: see
   /// [Selectable.selected].
   final bool? selected;
+
+  /// Laid over the video, in the player: tinted glass, never blurred.
+  final bool overVideo;
 
   final bool _discreet;
 
@@ -264,6 +276,7 @@ class GlassButton extends StatelessWidget {
           t: t,
           height: _height,
           glass: !_discreet,
+          overVideo: overVideo,
           ring: _discreet ? null : _ring,
           ink: Color.lerp(
             _discreet ? ScreenOneColors.textDiscreet : ScreenOneColors.text,
@@ -321,6 +334,8 @@ class RoundButton extends StatelessWidget {
     this.size = RoundButtonSize.page,
     this.focusNode,
     this.autofocus = false,
+    this.selected,
+    this.overVideo = false,
     super.key,
   });
 
@@ -342,6 +357,13 @@ class RoundButton extends StatelessWidget {
   /// Selected as soon as it is shown.
   final bool autofocus;
 
+  /// Selected or not whatever the focus, when given: on a screen that moves
+  /// the selection itself (see [Selectable.selected]).
+  final bool? selected;
+
+  /// Laid over the video, in the player: tinted glass, never blurred.
+  final bool overVideo;
+
   static const _ring = Color(0x2EFFFFFF);
   static const _light = Color(0x1FFFFFFF);
   static const _labelGap = 16.0;
@@ -353,6 +375,7 @@ class RoundButton extends StatelessWidget {
     focusNode: focusNode,
     autofocus: autofocus,
     label: label,
+    selected: selected,
     builder: (context, selected) => switch (size) {
       RoundButtonSize.page => _page(selected),
       RoundButtonSize.player => _player(selected),
@@ -433,6 +456,7 @@ class RoundButton extends StatelessWidget {
             t: t,
             height: diameter,
             glass: true,
+            overVideo: overVideo,
             tint: ScreenOneColors.roundButtonRest,
             ring: _ring,
             light: _light,
@@ -488,6 +512,7 @@ class _Pill extends StatelessWidget {
     required this.ink,
     required this.child,
     this.tint = ScreenOneColors.buttonRest,
+    this.overVideo = false,
     this.ring,
     this.light,
     this.shadows,
@@ -496,6 +521,9 @@ class _Pill extends StatelessWidget {
   final double t;
   final double height;
   final bool glass;
+
+  /// Over the video: the glass is a tint, never a blur.
+  final bool overVideo;
   final Color tint;
   final Color? ring;
   final Color? light;
@@ -519,7 +547,11 @@ class _Pill extends StatelessWidget {
           // Once white, the glass behind is hidden: it is not drawn.
           if (glass && t < 1)
             Positioned.fill(
-              child: Glass(borderRadius: radius, tint: tint),
+              child: Glass(
+                borderRadius: radius,
+                tint: tint,
+                overVideo: overVideo,
+              ),
             ),
           Positioned.fill(
             child: DecoratedBox(

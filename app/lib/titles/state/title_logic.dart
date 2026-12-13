@@ -1,0 +1,195 @@
+import 'package:screen_one_core/screen_one_core.dart';
+
+/// The fewest votes for a rating to be shown (DECISIONS.md, point 6).
+const int minimumVotes = 50;
+
+/// The index, in [versions] (best first), of the version recommended to
+/// someone who speaks [language] (ISO 639-1):
+/// 1. the best one that speaks it: dubbed in it, or with several tracks in
+///    a list of that language;
+/// 2. else the best one subtitled in it;
+/// 3. else the best one.
+///
+/// Copies recorded in a theatre (camera, telesync) come after every other
+/// one, in the same order.
+int recommendedVersion(List<WorkVersion> versions, String language) {
+  var best = 0;
+  int? bestRank;
+  for (final (index, version) in versions.indexed) {
+    final rank = _rank(version.tags, language);
+    if (bestRank == null || rank < bestRank) {
+      best = index;
+      bestRank = rank;
+    }
+  }
+  return best;
+}
+
+int _rank(VersionTags tags, String language) {
+  final speaks =
+      tags.language == language &&
+      (tags.audio == AudioVersion.dubbed || tags.audio == AudioVersion.multi);
+  final reads =
+      tags.subtitles == language ||
+      (tags.language == language && tags.audio == AudioVersion.subtitled);
+  final rank = speaks
+      ? 0
+      : reads
+      ? 1
+      : 2;
+  return tags.recording == RecordingQuality.normal ? rank : 3 + rank;
+}
+
+/// Orders seasons as they are watched: 1, 2, 3…, then the specials
+/// (season 0).
+int compareSeasons(int a, int b) {
+  if (a == b) return 0;
+  if (a == 0) return 1;
+  if (b == 0) return -1;
+  return a.compareTo(b);
+}
+
+/// The episodes of [series], in the order they are watched: season after
+/// season, the specials last.
+List<ProviderEpisode> episodesInOrder(SeriesInfo series) {
+  final episodes = [...series.episodes]
+    ..sort((a, b) {
+      final season = compareSeasons(a.season, b.season);
+      return season != 0 ? season : a.number.compareTo(b.number);
+    });
+  return episodes;
+}
+
+/// The seasons that hold [episodes], in the order of [compareSeasons].
+List<int> seasonsOf(List<ProviderEpisode> episodes) =>
+    {for (final episode in episodes) episode.season}.toList()
+      ..sort(compareSeasons);
+
+/// The key under which the progress of [episode] of the work [work] is
+/// kept.
+WatchKey episodeKey(WorkKey work, ProviderEpisode episode) => WatchKey(
+  kind: CatalogKind.series,
+  work: work,
+  season: episode.season,
+  episode: episode.number,
+);
+
+/// The progress of each episode, by its season and number.
+Map<(int, int), WatchProgress> progressByEpisode(List<WatchProgress> kept) => {
+  for (final progress in kept)
+    (progress.key.season, progress.key.episode): progress,
+};
+
+/// The progress of [episode] in [kept], if it was watched.
+WatchProgress? progressOf(
+  Map<(int, int), WatchProgress> kept,
+  ProviderEpisode episode,
+) => kept[(episode.season, episode.number)];
+
+/// Where a series resumes, as an index in [episodes] (in order): the
+/// episode watched last when it is not finished; the one after it when it
+/// is; the first one when none was watched, or when the last one watched
+/// ends the series.
+int resumeEpisode(List<ProviderEpisode> episodes, List<WatchProgress> kept) {
+  if (episodes.isEmpty) return 0;
+  final byEpisode = progressByEpisode(kept);
+  int? last;
+  WatchProgress? lastProgress;
+  for (final (index, episode) in episodes.indexed) {
+    final progress = progressOf(byEpisode, episode);
+    if (progress == null || !watchedAtAll(progress)) continue;
+    if (lastProgress == null ||
+        progress.modifiedAt.isAfter(lastProgress.modifiedAt)) {
+      last = index;
+      lastProgress = progress;
+    }
+  }
+  if (last == null || lastProgress == null) return 0;
+  if (!lastProgress.finished) return last;
+  return last + 1 < episodes.length ? last + 1 : 0;
+}
+
+/// Whether [progress] says something was watched: finished, or started.
+bool watchedAtAll(WatchProgress progress) =>
+    progress.finished || progress.position > Duration.zero;
+
+/// Whether [progress] can be resumed: started, and not finished.
+bool resumable(WatchProgress? progress) =>
+    progress != null && !progress.finished && progress.position > Duration.zero;
+
+/// How far [progress] went, from 0 to 1; null when its length is not known.
+double? shareWatched(WatchProgress progress) {
+  if (progress.finished) return 1;
+  final length = progress.duration.inMilliseconds;
+  if (length <= 0) return null;
+  return (progress.position.inMilliseconds / length).clamp(0, 1);
+}
+
+/// What is left to watch of [progress]; null when its length is not known.
+Duration? remainingOf(WatchProgress progress) {
+  if (progress.duration <= Duration.zero) return null;
+  final left = progress.duration - progress.position;
+  return left.isNegative ? Duration.zero : left;
+}
+
+/// The title of an episode as the provider writes it, without the name of
+/// the series and its number: « FR| Le Joyau - S01E01 - Le Départ » gives
+/// « Le Départ »; null when nothing is left.
+String? episodeTitleOf(String? name) {
+  final text = name?.trim();
+  if (text == null || text.isEmpty) return null;
+  final numbered = _episodeNumber.firstMatch(text);
+  final title = numbered == null ? text : text.substring(numbered.end);
+  final cleaned = title.replaceFirst(_leadingSeparators, '').trim();
+  return cleaned.isEmpty ? null : cleaned;
+}
+
+final RegExp _episodeNumber = RegExp(
+  r'\bS\d{1,3}\s*[-.]?\s*E\d{1,4}\b',
+  caseSensitive: false,
+);
+
+final RegExp _leadingSeparators = RegExp(r'^[\s\-–—:|·.]+');
+
+/// The kind of age limit a certification is: a number of years (« 12 »,
+/// « 12+ », « -12 »), for every age (« U », « TP », « 0 »), or something
+/// else (« PG-13 »), shown as it is.
+sealed class Certification {
+  const new();
+
+  /// Reads [text]; null when it says nothing.
+  static Certification? of(String? text) {
+    final value = text?.trim();
+    if (value == null || value.isEmpty) return null;
+    if (_everyAge.contains(value.toUpperCase())) return const EveryAge();
+    final age = int.tryParse(value.replaceAll(RegExp('[+-]'), ''));
+    if (age != null) return age == 0 ? const EveryAge() : MinimumAge(age);
+    return OtherCertification(value);
+  }
+
+  static const _everyAge = {'U', 'TP', 'ALL', 'G', 'TOUS PUBLICS'};
+}
+
+/// From [age] years.
+final class MinimumAge extends Certification {
+  /// From [age] years.
+  const new(this.age);
+
+  /// The age.
+  final int age;
+}
+
+/// For every age.
+final class EveryAge extends Certification {
+  /// For every age.
+  const new();
+}
+
+/// A certification of another kind, shown as it is.
+final class OtherCertification extends Certification {
+  /// The certification [text].
+  const new(this.text);
+
+  /// What it says: « PG-13 ».
+  final String text;
+}

@@ -142,9 +142,6 @@ abstract class TitleDetails with _$TitleDetails {
     /// without text.
     Uri? logo,
 
-    /// The names of its genres, in the language asked.
-    @Default(<String>[]) List<String> genreNames,
-
     /// The main cast, in the order of the credits.
     @Default(<CastMember>[]) List<CastMember> cast,
 

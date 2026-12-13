@@ -11,6 +11,7 @@ import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/router.dart';
 import 'package:screen_one/settings/state/app_language.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
+import 'package:screen_one/titles/state/title_upkeep.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// Root of the app: languages, title, and the screens.
@@ -25,8 +26,8 @@ class ScreenOneApp extends ConsumerStatefulWidget {
 class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
   final GoRouter _router = createRouter();
 
-  /// Whether a live channel is shown: the background is then clear, for
-  /// the video lies under the app on Android.
+  /// Whether a live channel or the player is shown: the background is then
+  /// clear, for the video lies under the app on Android.
   var _video = false;
 
   @override
@@ -46,6 +47,10 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
               .keepUpToDate(resuming: start == StartScreen.home),
         );
         if (start == StartScreen.home) unawaited(_checkAccount());
+        // Movies and series: their versions grouped, and matched with the
+        // metadata source, in the background; after the first import, for
+        // a first launch.
+        unawaited(ref.read(titleUpkeepProvider.notifier).start());
       }
     }, fireImmediately: true);
   }
@@ -63,8 +68,11 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
   /// The router tells while it builds the screens: the background changes
   /// at the next frame.
   void _routeChanged() {
+    final shown = _router.routerDelegate.currentConfiguration;
+    // The player is pushed over a page: the address stays the page's.
     final video =
-        _router.routerDelegate.currentConfiguration.uri.path == watchPath;
+        shown.uri.path == watchPath ||
+        shown.lastOrNull?.matchedLocation == playerPath;
     if (video == _video) return;
     SchedulerBinding.instance
       ..addPostFrameCallback((_) {

@@ -6844,6 +6844,39 @@ class $WorksTable extends Works with TableInfo<$WorksTable, WorkRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _rankPopularityMeta = const VerificationMeta(
+    'rankPopularity',
+  );
+  @override
+  late final GeneratedColumn<int> rankPopularity = GeneratedColumn<int>(
+    'rank_popularity',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rankRatingMeta = const VerificationMeta(
+    'rankRating',
+  );
+  @override
+  late final GeneratedColumn<int> rankRating = GeneratedColumn<int>(
+    'rank_rating',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rankReleasedMeta = const VerificationMeta(
+    'rankReleased',
+  );
+  @override
+  late final GeneratedColumn<int> rankReleased = GeneratedColumn<int>(
+    'rank_released',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6861,6 +6894,9 @@ class $WorksTable extends Works with TableInfo<$WorksTable, WorkRow> {
     genres,
     plot,
     versions,
+    rankPopularity,
+    rankRating,
+    rankReleased,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6969,6 +7005,30 @@ class $WorksTable extends Works with TableInfo<$WorksTable, WorkRow> {
     } else if (isInserting) {
       context.missing(_versionsMeta);
     }
+    if (data.containsKey('rank_popularity')) {
+      context.handle(
+        _rankPopularityMeta,
+        rankPopularity.isAcceptableOrUnknown(
+          data['rank_popularity']!,
+          _rankPopularityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('rank_rating')) {
+      context.handle(
+        _rankRatingMeta,
+        rankRating.isAcceptableOrUnknown(data['rank_rating']!, _rankRatingMeta),
+      );
+    }
+    if (data.containsKey('rank_released')) {
+      context.handle(
+        _rankReleasedMeta,
+        rankReleased.isAcceptableOrUnknown(
+          data['rank_released']!,
+          _rankReleasedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -7040,6 +7100,18 @@ class $WorksTable extends Works with TableInfo<$WorksTable, WorkRow> {
         DriftSqlType.string,
         data['${effectivePrefix}versions'],
       )!,
+      rankPopularity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rank_popularity'],
+      ),
+      rankRating: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rank_rating'],
+      ),
+      rankReleased: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rank_released'],
+      ),
     );
   }
 
@@ -7099,6 +7171,20 @@ class WorkRow extends DataClass implements Insertable<WorkRow> {
 
   /// The versions, as a JSON list of `WorkVersion`.
   final String versions;
+
+  /// The popularity of its match in the metadata source, in thousandths;
+  /// null when it has none. Copied from [TitleSummaries], so that a page
+  /// in this order reads an index instead of sorting the whole catalog.
+  final int? rankPopularity;
+
+  /// Its place in « Mieux notés »: the rating of its match, ahead when
+  /// enough people voted, the number of votes breaking ties; null without
+  /// a rating. Copied from [TitleSummaries].
+  final int? rankRating;
+
+  /// When it came out, in seconds since 1970, UTC: the date of its match,
+  /// else [releasedAt]. Copied from [TitleSummaries].
+  final int? rankReleased;
   const WorkRow({
     required this.id,
     required this.source,
@@ -7115,6 +7201,9 @@ class WorkRow extends DataClass implements Insertable<WorkRow> {
     required this.genres,
     this.plot,
     required this.versions,
+    this.rankPopularity,
+    this.rankRating,
+    this.rankReleased,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7148,6 +7237,15 @@ class WorkRow extends DataClass implements Insertable<WorkRow> {
       map['plot'] = Variable<String>(plot);
     }
     map['versions'] = Variable<String>(versions);
+    if (!nullToAbsent || rankPopularity != null) {
+      map['rank_popularity'] = Variable<int>(rankPopularity);
+    }
+    if (!nullToAbsent || rankRating != null) {
+      map['rank_rating'] = Variable<int>(rankRating);
+    }
+    if (!nullToAbsent || rankReleased != null) {
+      map['rank_released'] = Variable<int>(rankReleased);
+    }
     return map;
   }
 
@@ -7176,6 +7274,15 @@ class WorkRow extends DataClass implements Insertable<WorkRow> {
       genres: Value(genres),
       plot: plot == null && nullToAbsent ? const Value.absent() : Value(plot),
       versions: Value(versions),
+      rankPopularity: rankPopularity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rankPopularity),
+      rankRating: rankRating == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rankRating),
+      rankReleased: rankReleased == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rankReleased),
     );
   }
 
@@ -7202,6 +7309,9 @@ class WorkRow extends DataClass implements Insertable<WorkRow> {
       genres: serializer.fromJson<String>(json['genres']),
       plot: serializer.fromJson<String?>(json['plot']),
       versions: serializer.fromJson<String>(json['versions']),
+      rankPopularity: serializer.fromJson<int?>(json['rankPopularity']),
+      rankRating: serializer.fromJson<int?>(json['rankRating']),
+      rankReleased: serializer.fromJson<int?>(json['rankReleased']),
     );
   }
   @override
@@ -7223,6 +7333,9 @@ class WorkRow extends DataClass implements Insertable<WorkRow> {
       'genres': serializer.toJson<String>(genres),
       'plot': serializer.toJson<String?>(plot),
       'versions': serializer.toJson<String>(versions),
+      'rankPopularity': serializer.toJson<int?>(rankPopularity),
+      'rankRating': serializer.toJson<int?>(rankRating),
+      'rankReleased': serializer.toJson<int?>(rankReleased),
     };
   }
 
@@ -7242,6 +7355,9 @@ class WorkRow extends DataClass implements Insertable<WorkRow> {
     String? genres,
     Value<String?> plot = const Value.absent(),
     String? versions,
+    Value<int?> rankPopularity = const Value.absent(),
+    Value<int?> rankRating = const Value.absent(),
+    Value<int?> rankReleased = const Value.absent(),
   }) => WorkRow(
     id: id ?? this.id,
     source: source ?? this.source,
@@ -7258,6 +7374,11 @@ class WorkRow extends DataClass implements Insertable<WorkRow> {
     genres: genres ?? this.genres,
     plot: plot.present ? plot.value : this.plot,
     versions: versions ?? this.versions,
+    rankPopularity: rankPopularity.present
+        ? rankPopularity.value
+        : this.rankPopularity,
+    rankRating: rankRating.present ? rankRating.value : this.rankRating,
+    rankReleased: rankReleased.present ? rankReleased.value : this.rankReleased,
   );
   WorkRow copyWithCompanion(WorksCompanion data) {
     return WorkRow(
@@ -7278,6 +7399,15 @@ class WorkRow extends DataClass implements Insertable<WorkRow> {
       genres: data.genres.present ? data.genres.value : this.genres,
       plot: data.plot.present ? data.plot.value : this.plot,
       versions: data.versions.present ? data.versions.value : this.versions,
+      rankPopularity: data.rankPopularity.present
+          ? data.rankPopularity.value
+          : this.rankPopularity,
+      rankRating: data.rankRating.present
+          ? data.rankRating.value
+          : this.rankRating,
+      rankReleased: data.rankReleased.present
+          ? data.rankReleased.value
+          : this.rankReleased,
     );
   }
 
@@ -7298,7 +7428,10 @@ class WorkRow extends DataClass implements Insertable<WorkRow> {
           ..write('languages: $languages, ')
           ..write('genres: $genres, ')
           ..write('plot: $plot, ')
-          ..write('versions: $versions')
+          ..write('versions: $versions, ')
+          ..write('rankPopularity: $rankPopularity, ')
+          ..write('rankRating: $rankRating, ')
+          ..write('rankReleased: $rankReleased')
           ..write(')'))
         .toString();
   }
@@ -7320,6 +7453,9 @@ class WorkRow extends DataClass implements Insertable<WorkRow> {
     genres,
     plot,
     versions,
+    rankPopularity,
+    rankRating,
+    rankReleased,
   );
   @override
   bool operator ==(Object other) =>
@@ -7339,7 +7475,10 @@ class WorkRow extends DataClass implements Insertable<WorkRow> {
           other.languages == this.languages &&
           other.genres == this.genres &&
           other.plot == this.plot &&
-          other.versions == this.versions);
+          other.versions == this.versions &&
+          other.rankPopularity == this.rankPopularity &&
+          other.rankRating == this.rankRating &&
+          other.rankReleased == this.rankReleased);
 }
 
 class WorksCompanion extends UpdateCompanion<WorkRow> {
@@ -7358,6 +7497,9 @@ class WorksCompanion extends UpdateCompanion<WorkRow> {
   final Value<String> genres;
   final Value<String?> plot;
   final Value<String> versions;
+  final Value<int?> rankPopularity;
+  final Value<int?> rankRating;
+  final Value<int?> rankReleased;
   const WorksCompanion({
     this.id = const Value.absent(),
     this.source = const Value.absent(),
@@ -7374,6 +7516,9 @@ class WorksCompanion extends UpdateCompanion<WorkRow> {
     this.genres = const Value.absent(),
     this.plot = const Value.absent(),
     this.versions = const Value.absent(),
+    this.rankPopularity = const Value.absent(),
+    this.rankRating = const Value.absent(),
+    this.rankReleased = const Value.absent(),
   });
   WorksCompanion.insert({
     this.id = const Value.absent(),
@@ -7391,6 +7536,9 @@ class WorksCompanion extends UpdateCompanion<WorkRow> {
     required String genres,
     this.plot = const Value.absent(),
     required String versions,
+    this.rankPopularity = const Value.absent(),
+    this.rankRating = const Value.absent(),
+    this.rankReleased = const Value.absent(),
   }) : source = Value(source),
        kind = Value(kind),
        key = Value(key),
@@ -7415,6 +7563,9 @@ class WorksCompanion extends UpdateCompanion<WorkRow> {
     Expression<String>? genres,
     Expression<String>? plot,
     Expression<String>? versions,
+    Expression<int>? rankPopularity,
+    Expression<int>? rankRating,
+    Expression<int>? rankReleased,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -7432,6 +7583,9 @@ class WorksCompanion extends UpdateCompanion<WorkRow> {
       if (genres != null) 'genres': genres,
       if (plot != null) 'plot': plot,
       if (versions != null) 'versions': versions,
+      if (rankPopularity != null) 'rank_popularity': rankPopularity,
+      if (rankRating != null) 'rank_rating': rankRating,
+      if (rankReleased != null) 'rank_released': rankReleased,
     });
   }
 
@@ -7451,6 +7605,9 @@ class WorksCompanion extends UpdateCompanion<WorkRow> {
     Value<String>? genres,
     Value<String?>? plot,
     Value<String>? versions,
+    Value<int?>? rankPopularity,
+    Value<int?>? rankRating,
+    Value<int?>? rankReleased,
   }) {
     return WorksCompanion(
       id: id ?? this.id,
@@ -7468,6 +7625,9 @@ class WorksCompanion extends UpdateCompanion<WorkRow> {
       genres: genres ?? this.genres,
       plot: plot ?? this.plot,
       versions: versions ?? this.versions,
+      rankPopularity: rankPopularity ?? this.rankPopularity,
+      rankRating: rankRating ?? this.rankRating,
+      rankReleased: rankReleased ?? this.rankReleased,
     );
   }
 
@@ -7519,6 +7679,15 @@ class WorksCompanion extends UpdateCompanion<WorkRow> {
     if (versions.present) {
       map['versions'] = Variable<String>(versions.value);
     }
+    if (rankPopularity.present) {
+      map['rank_popularity'] = Variable<int>(rankPopularity.value);
+    }
+    if (rankRating.present) {
+      map['rank_rating'] = Variable<int>(rankRating.value);
+    }
+    if (rankReleased.present) {
+      map['rank_released'] = Variable<int>(rankReleased.value);
+    }
     return map;
   }
 
@@ -7539,7 +7708,10 @@ class WorksCompanion extends UpdateCompanion<WorkRow> {
           ..write('languages: $languages, ')
           ..write('genres: $genres, ')
           ..write('plot: $plot, ')
-          ..write('versions: $versions')
+          ..write('versions: $versions, ')
+          ..write('rankPopularity: $rankPopularity, ')
+          ..write('rankRating: $rankRating, ')
+          ..write('rankReleased: $rankReleased')
           ..write(')'))
         .toString();
   }
@@ -10690,6 +10862,22 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     'works_title',
     'CREATE INDEX works_title ON works (source, kind, title_key)',
   );
+  late final Index worksPopular = Index(
+    'works_popular',
+    'CREATE INDEX works_popular ON works (source, kind, rank_popularity, added_at)',
+  );
+  late final Index worksRating = Index(
+    'works_rating',
+    'CREATE INDEX works_rating ON works (source, kind, rank_rating)',
+  );
+  late final Index worksReleased = Index(
+    'works_released',
+    'CREATE INDEX works_released ON works (source, kind, rank_released)',
+  );
+  late final Index workMatchesOffered = Index(
+    'work_matches_offered',
+    'CREATE INDEX work_matches_offered ON work_matches (kind, metadata_id) WHERE method = 0',
+  );
   late final Index watchProgressesByTime = Index(
     'watch_progresses_by_time',
     'CREATE INDEX watch_progresses_by_time ON watch_progresses (source_id, modified_at)',
@@ -10728,6 +10916,10 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     worksKey,
     worksAdded,
     worksTitle,
+    worksPopular,
+    worksRating,
+    worksReleased,
+    workMatchesOffered,
     watchProgressesByTime,
   ];
 }
@@ -14328,6 +14520,9 @@ typedef $$WorksTableCreateCompanionBuilder = WorksCompanion Function({
   required String genres,
   Value<String?> plot,
   required String versions,
+  Value<int?> rankPopularity,
+  Value<int?> rankRating,
+  Value<int?> rankReleased,
 });
 typedef $$WorksTableUpdateCompanionBuilder = WorksCompanion Function({
   Value<int> id,
@@ -14345,6 +14540,9 @@ typedef $$WorksTableUpdateCompanionBuilder = WorksCompanion Function({
   Value<String> genres,
   Value<String?> plot,
   Value<String> versions,
+  Value<int?> rankPopularity,
+  Value<int?> rankRating,
+  Value<int?> rankReleased,
 });
 
 class $$WorksTableFilterComposer
@@ -14429,6 +14627,21 @@ class $$WorksTableFilterComposer
 
   ColumnFilters<String> get versions => $composableBuilder(
     column: $table.versions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rankPopularity => $composableBuilder(
+    column: $table.rankPopularity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rankRating => $composableBuilder(
+    column: $table.rankRating,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rankReleased => $composableBuilder(
+    column: $table.rankReleased,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -14516,6 +14729,21 @@ class $$WorksTableOrderingComposer
     column: $table.versions,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get rankPopularity => $composableBuilder(
+    column: $table.rankPopularity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rankRating => $composableBuilder(
+    column: $table.rankRating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rankReleased => $composableBuilder(
+    column: $table.rankReleased,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WorksTableAnnotationComposer
@@ -14573,6 +14801,21 @@ class $$WorksTableAnnotationComposer
 
   GeneratedColumn<String> get versions =>
       $composableBuilder(column: $table.versions, builder: (column) => column);
+
+  GeneratedColumn<int> get rankPopularity => $composableBuilder(
+    column: $table.rankPopularity,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rankRating => $composableBuilder(
+    column: $table.rankRating,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rankReleased => $composableBuilder(
+    column: $table.rankReleased,
+    builder: (column) => column,
+  );
 }
 
 class $$WorksTableTableManager
@@ -14618,6 +14861,9 @@ class $$WorksTableTableManager
                 Value<String> genres = const Value.absent(),
                 Value<String?> plot = const Value.absent(),
                 Value<String> versions = const Value.absent(),
+                Value<int?> rankPopularity = const Value.absent(),
+                Value<int?> rankRating = const Value.absent(),
+                Value<int?> rankReleased = const Value.absent(),
               }) => WorksCompanion(
                 id: id,
                 source: source,
@@ -14634,6 +14880,9 @@ class $$WorksTableTableManager
                 genres: genres,
                 plot: plot,
                 versions: versions,
+                rankPopularity: rankPopularity,
+                rankRating: rankRating,
+                rankReleased: rankReleased,
               ),
           createCompanionCallback:
               ({
@@ -14652,6 +14901,9 @@ class $$WorksTableTableManager
                 required String genres,
                 Value<String?> plot = const Value.absent(),
                 required String versions,
+                Value<int?> rankPopularity = const Value.absent(),
+                Value<int?> rankRating = const Value.absent(),
+                Value<int?> rankReleased = const Value.absent(),
               }) => WorksCompanion.insert(
                 id: id,
                 source: source,
@@ -14668,6 +14920,9 @@ class $$WorksTableTableManager
                 genres: genres,
                 plot: plot,
                 versions: versions,
+                rankPopularity: rankPopularity,
+                rankRating: rankRating,
+                rankReleased: rankReleased,
               ),
           withReferenceMapper: (p0) => p0
               .map(
