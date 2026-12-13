@@ -13,3 +13,4 @@ DECISIONS.md text eol=crlf
 *.ttf binary
 *.otf binary
 *.jar binary
+*.ico binary

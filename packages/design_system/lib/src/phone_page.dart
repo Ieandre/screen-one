@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
+import 'package:screen_one_design_system/src/logo_art.dart';
 
 /// The page the phone opens to send a subscription to the TV
 /// (`SaisieTelephone.dc.html`): its style and its icons, for the phone's
@@ -23,17 +24,7 @@ button { font-family: inherit; cursor: pointer }
 button:focus-visible, .box:focus-within {
   outline: 2px solid ${_css(ScreenOneColors.champagne)}; outline-offset: 2px;
 }
-.brand { display: flex; align-items: center; gap: 10px }
-.mark {
-  width: 29px; height: 12px; border-radius: 3px;
-  background: linear-gradient(180deg, ${_css(_markTop)} 0%,
-    ${_css(_markBottom)} 100%);
-  box-shadow: inset 0 1px 0 ${_css(_markGlint)};
-}
-.brand span:last-child {
-  font-family: $_display; font-weight: 600; font-size: 18px;
-  letter-spacing: -.02em;
-}
+.brand svg { display: block }
 section {
   margin-top: 28px; display: flex; flex-direction: column;
   animation: in 400ms ease;
@@ -134,6 +125,21 @@ h1 {
 @keyframes spin { to { transform: rotate(360deg) } }
 ''';
 
+  /// The logo of the app, at the top of the page: the 1 in plain champagne at
+  /// this size, as for every logo under 48 px.
+  static final String logo =
+      '<svg aria-hidden="true" width="$_logoWidth" height="$_logoHeight" '
+      'viewBox="0 0 ${LogoArt.width} ${LogoArt.height}"> '
+      '<path fill="${_css(ScreenOneColors.text)}" d="${LogoArt.lettersData}"/> '
+      '<path fill="${_css(ScreenOneColors.champagne)}" '
+      'd="${LogoArt.oneData}"/></svg>';
+
+  // The smallest height that keeps the logo 120 px wide, as the brand guide
+  // asks.
+  static const _logoHeight = 21;
+  static final String _logoWidth =
+      (_logoHeight * LogoArt.width / LogoArt.height).toStringAsFixed(2);
+
   /// A padlock, before the line that says the page stays on the Wi-Fi.
   static const lockIcon = '''
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -175,9 +181,6 @@ h1 {
   static const _button = Color(0x1AFFFFFF);
   static const _alertText = Color(0xFFFF8A84);
   static const _toast = Color(0xF528282E);
-  static const _markTop = Color(0xFFF3DCAA);
-  static const _markBottom = Color(0xFFD6B06C);
-  static const _markGlint = Color(0x8CFFFFFF);
   static const _sendGlint = Color(0x6BFFFFFF);
   static const _sendShade = Color(0x24000000);
   static const _shadow = Color(0x66000000);

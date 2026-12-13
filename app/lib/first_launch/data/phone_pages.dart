@@ -116,7 +116,7 @@ final class PhonePages {
 </head>
 <body>
 <main>
-<div class="brand"><span class="mark"></span><span>${_e(text.appTitle)}</span></div>
+<div class="brand" role="img" aria-label="${_e(text.appTitle)}">${ScreenOnePhonePage.logo}</div>
 $body
 </main>
 ${script == null ? '' : '<script nonce="$nonce">$script</script>'}

@@ -1,60 +1,69 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
+import 'package:screen_one_design_system/src/logo_art.dart';
 
 import 'helpers.dart';
 
 void main() {
-  group('the mark of the app', () {
-    Size bar(WidgetTester tester) => tester.getSize(
+  group('the logo of the app', () {
+    RenderObject drawing(WidgetTester tester) => tester.renderObject(
       find.descendant(
         of: find.byType(ScreenOneLogo),
-        matching: find.byType(DecoratedBox),
+        matching: find.byType(CustomPaint),
       ),
     );
-    List<BoxShadow>? glow(WidgetTester tester) =>
-        (tester
-                    .widget<DecoratedBox>(
-                      find.descendant(
-                        of: find.byType(ScreenOneLogo),
-                        matching: find.byType(DecoratedBox),
-                      ),
-                    )
-                    .decoration
-                as BoxDecoration)
-            .boxShadow;
+    bool shaded(Symbol method, List<dynamic> arguments) =>
+        method == #drawPath && (arguments[1] as Paint).shader != null;
 
-    testWidgets('is large on « Bienvenue », and glows', (tester) async {
+    testWidgets('is large on « Bienvenue », its 1 in champagne material', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
       await show(tester, const ScreenOneLogo.large('Screen One'));
 
-      expect(bar(tester), const Size(112, 47));
-      expect(find.text('Screen One'), findsOneWidget);
+      final size = tester.getSize(find.byType(ScreenOneLogo));
+      expect(size.height, ScreenOneLogo.largeHeight);
+      expect(size.width, closeTo(718.8, 0.1));
       expect(
-        tester.widget<Text>(find.text('Screen One')).style,
-        ScreenOneFirstLaunchText.logoLarge,
+        drawing(tester),
+        paints
+          ..path(color: ScreenOneColors.text)
+          ..something(shaded),
       );
-      expect(glow(tester), ScreenOneShadows.logoGlow);
+      expect(find.bySemanticsLabel('Screen One'), findsOneWidget);
+      semantics.dispose();
     });
 
-    testWidgets('does not glow with light effects', (tester) async {
-      await show(
-        tester,
-        const ScreenOneLogo.large('Screen One'),
-        level: EffectsLevel.light,
-      );
-
-      expect(glow(tester), isNull);
-    });
-
-    testWidgets('is small on the next screens, without a glow', (tester) async {
+    testWidgets('is small on the next screens, its 1 in plain champagne', (
+      tester,
+    ) async {
       await show(tester, const ScreenOneLogo.small('Screen One'));
 
-      expect(bar(tester), const Size(46, 19));
+      final size = tester.getSize(find.byType(ScreenOneLogo));
+      expect(size.height, ScreenOneLogo.smallHeight);
+      expect(size.width, closeTo(172.3, 0.1));
       expect(
-        tester.widget<Text>(find.text('Screen One')).style,
-        ScreenOneFirstLaunchText.logoSmall,
+        drawing(tester),
+        paints
+          ..path(color: ScreenOneColors.text)
+          ..path(color: ScreenOneColors.champagne)
+          ..everything((method, arguments) => !shaded(method, arguments)),
       );
-      expect(glow(tester), isNull);
+    });
+
+    test('is drawn in the box of its ink', () {
+      const box = Rect.fromLTWH(0, 0, LogoArt.width, LogoArt.height);
+
+      expect(
+        LogoArt.letters.getBounds(),
+        rectMoreOrLessEquals(box, epsilon: 0.001),
+      );
+      // The 1 is half as tall as the S, and lines up with its top.
+      final one = LogoArt.one.getBounds();
+      expect(one.top, 0);
+      expect(one.height, closeTo(75, 0.01));
+      expect(box.contains(one.topLeft) && box.contains(one.bottomRight), true);
     });
   });
 
