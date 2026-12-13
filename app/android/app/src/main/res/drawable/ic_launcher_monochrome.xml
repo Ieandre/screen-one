@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The S¹ in one color, for the themed icons of Android 13 and later:
+     design/logo/03-icones-app/android/source/ic_launcher_monochrome.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="432"
+    android:viewportHeight="432">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M200.31 277.68
+            C230.96 277.68 248.87 262.27 248.87 239.71
+            C248.87 217.32 230.19 207.42 211.16 202.85
+            L199.19 199.75
+            C188.77 197.17 177.32 192.87 177.32 182.1
+            C177.32 172.37 186.1 165.23 200.57 165.23
+            C214.43 165.23 223.73 171.6 224.85 182.53
+            H247.15
+            C246.55 161.09 228.29 145.68 200.91 145.68
+            C174.05 145.68 154.07 160.84 154.07 183.48
+            C154.07 201.56 166.73 212.41 188.17 217.92
+            L202.72 221.71
+            C216.58 225.33 225.88 229.55 225.88 239.54
+            C225.88 250.56 215.29 258.05 200.14 258.05
+            C185.67 258.05 174.22 251.5 173.19 237.99
+            H150.54
+            C151.57 263.3 170.43 277.68 200.31 277.68
+            Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M281.47 145.68
+            H268.73
+            L254.65 155.76
+            V166.69
+            L269.63 155.93
+            H270.06
+            V209.83
+            H281.47
+            Z" />
+</vector>

@@ -13,12 +13,27 @@ void main() {
     expect(ScreenOnePhonePage.checkIcon, contains(champagne));
   });
 
+  test('shows the logo, its 1 in plain champagne', () {
+    const white = 'rgba(245, 245, 247, 1.0)';
+    const champagne = 'rgba(227, 192, 126, 1.0)';
+    final logo = ScreenOnePhonePage.logo;
+
+    expect(logo, startsWith('<svg aria-hidden="true"'));
+    expect(logo, contains('fill="$white"'));
+    expect(logo, contains('fill="$champagne"'));
+    expect(logo, isNot(contains('Gradient')));
+    // The brand guide wants the logo at least 120 px wide.
+    final width = RegExp('width="([0-9.]+)"').firstMatch(logo)![1]!;
+    expect(double.parse(width), greaterThanOrEqualTo(120));
+  });
+
   test('loads nothing from the Internet', () {
     for (final part in [
       ScreenOnePhonePage.style,
       ScreenOnePhonePage.lockIcon,
       ScreenOnePhonePage.eyeIcon,
       ScreenOnePhonePage.checkIcon,
+      ScreenOnePhonePage.logo,
     ]) {
       expect(part, isNot(contains('url(')));
       expect(part, isNot(contains('@import')));

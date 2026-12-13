@@ -106,7 +106,10 @@ void main() {
 
       // The language of the tests: English.
       expect(find.byType(WelcomePage), findsOneWidget);
-      expect(find.text(english.appTitle), findsOneWidget);
+      expect(
+        tester.widget<ScreenOneLogo>(find.byType(ScreenOneLogo)).name,
+        english.appTitle,
+      );
       expect(find.text(english.welcomeLegal), findsOneWidget);
       expect(
         Focus.of(tester.element(find.text(english.welcomeStart))).hasFocus,
