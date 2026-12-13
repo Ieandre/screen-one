@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
+import 'package:screen_one_design_system/src/launch_curtain.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
@@ -1031,6 +1032,9 @@ class _LoadedPictureState extends State<LoadedPicture> {
   ImageInfo? _picture;
   var _failed = false;
 
+  /// Keeps the opening of the app until the picture shows.
+  CurtainHold? _opening;
+
   late final _listener = ImageStreamListener(_loaded, onError: _failedWith);
 
   @override
@@ -1056,10 +1060,17 @@ class _LoadedPictureState extends State<LoadedPicture> {
     _picture?.dispose();
     _picture = null;
     _failed = false;
+    // Held before listening: a picture already in memory comes at once.
+    _opening?.release();
+    _opening = stream == null
+        ? null
+        : LaunchCurtain.hold(context, picture: true);
     _stream = stream?..addListener(_listener);
   }
 
   void _loaded(ImageInfo picture, bool synchronousCall) {
+    _opening?.release();
+    _opening = null;
     setState(() {
       _picture?.dispose();
       _picture = picture;
@@ -1067,6 +1078,8 @@ class _LoadedPictureState extends State<LoadedPicture> {
   }
 
   void _failedWith(Object error, StackTrace? stack) {
+    _opening?.release();
+    _opening = null;
     FlutterError.reportError(
       FlutterErrorDetails(
         exception: error,
@@ -1080,6 +1093,7 @@ class _LoadedPictureState extends State<LoadedPicture> {
 
   @override
   void dispose() {
+    _opening?.release();
     _stream?.removeListener(_listener);
     _picture?.dispose();
     super.dispose();

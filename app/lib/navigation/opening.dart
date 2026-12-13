@@ -1,0 +1,119 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:screen_one/first_launch/state/start_screen.dart';
+import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one/navigation/opening_page.dart';
+import 'package:screen_one/titles/state/title_upkeep.dart';
+import 'package:screen_one_design_system/screen_one_design_system.dart';
+
+part 'opening.g.dart';
+
+/// Whether the app opens behind its curtain (`Ouverture.dc.html`): the
+/// tests of the screens open without it, on the screen at once.
+@Riverpod(keepAlive: true)
+bool showsOpening(Ref ref) => true;
+
+/// How long the opening waits to know whether the movies and series must
+/// be grouped: the database answers within a moment, unless something is
+/// wrong, and the app then opens anyway.
+const Duration groupingCheckPatience = Duration(seconds: 3);
+
+/// The opening of the app over its [screens] (`Ouverture.dc.html`): the
+/// logo alone, as Android left it, until the first screen is ready, then
+/// the logo glides to that screen's own.
+///
+/// [start] is the first screen, once its route is built: null before. The
+/// home waits for the movies and series, grouped after an update of the
+/// app; the opening then says so, with how much is done.
+class Opening extends ConsumerStatefulWidget {
+  /// The opening of [screens], whose first one is [start].
+  const new({required this.start, required this.screens, super.key});
+
+  /// The first screen, once built.
+  final StartScreen? start;
+
+  /// The screens of the app.
+  final Widget screens;
+
+  @override
+  ConsumerState<Opening> createState() => _OpeningState();
+}
+
+class _OpeningState extends ConsumerState<Opening> {
+  /// Whether the movies and series must be grouped is waited for no longer.
+  var _checkWaited = false;
+  late final Timer _checkPatience;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkPatience = Timer(groupingCheckPatience, () {
+      if (mounted) setState(() => _checkWaited = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _checkPatience.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final start = widget.start;
+    final screens = widget.screens;
+    if (!ref.watch(showsOpeningProvider)) return screens;
+    final page = ref.watch(openingPageProvider);
+    final grouping = ref.watch(worksGroupingProvider);
+    final showsWorks =
+        start == StartScreen.home &&
+        page != MenuPage.live &&
+        page != MenuPage.settings;
+    final grouped =
+        !showsWorks || grouping == 1 || (grouping == null && _checkWaited);
+    return LaunchCurtain(
+      name: AppLocalizations.of(context).appTitle,
+      landing: start == StartScreen.welcome
+          ? CurtainLanding.welcome
+          : _landingOn(page),
+      ready: start != null && grouped,
+      markHeight: _markHeight(context),
+      wait: showsWorks && grouping != null && grouping < 1
+          ? CurtainWait(
+              label: AppLocalizations.of(context).openingUpdate,
+              progress: grouping,
+            )
+          : null,
+      child: screens,
+    );
+  }
+
+  /// Where [page] shows the logo.
+  static CurtainLanding _landingOn(MenuPage page) => switch (page) {
+    MenuPage.home ||
+    MenuPage.films ||
+    MenuPage.series ||
+    MenuPage.live => CurtainLanding.top,
+    MenuPage.search ||
+    MenuPage.myList ||
+    MenuPage.settings => CurtainLanding.none,
+  };
+
+  /// How tall the S is at first: on Android, as its launch screen drew it,
+  /// on a screen as wide as the device's; elsewhere, as large as on
+  /// « Bienvenue ».
+  static double _markHeight(BuildContext context) {
+    final view = View.maybeOf(context);
+    final width = view == null
+        ? 0.0
+        : view.physicalSize.width / view.devicePixelRatio;
+    return defaultTargetPlatform == TargetPlatform.android && width > 0
+        ? LaunchCurtain.markHeightFor(width)
+        : ScreenOneLogo.largeHeight;
+  }
+}

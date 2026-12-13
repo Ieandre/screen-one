@@ -1,6 +1,7 @@
 {
   "@@locale": "fr",
   "appTitle": "Screen One",
+  "openingUpdate": "Mise à jour de Screen One",
   "menuSearch": "Recherche",
   "menuHome": "Accueil",
   "menuFilms": "Films",

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:screen_one/first_launch/state/start_screen.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/account_check.dart';
+import 'package:screen_one/navigation/opening.dart';
 import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/router.dart';
 import 'package:screen_one/settings/state/app_language.dart';
@@ -30,6 +31,12 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
   /// clear, for the video lies under the app on Android.
   var _video = false;
 
+  /// The first screen, once the app knows it.
+  StartScreen? _start;
+
+  /// The first screen, once its route is built: the opening may end.
+  StartScreen? _shown;
+
   @override
   void initState() {
     super.initState();
@@ -38,6 +45,7 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
     ref.listenManual(startScreenProvider, (previous, next) {
       if (previous?.value != null) return;
       if (next.value case final start?) {
+        _start = start;
         _router.go(startPath(start, ref.read(openingPageProvider)));
         // In the background: what the first import missed, if the app was
         // closed during it, then the update of the catalogs every night.
@@ -73,10 +81,16 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
     final video =
         shown.uri.path == watchPath ||
         shown.lastOrNull?.matchedLocation == playerPath;
-    if (video == _video) return;
+    final start = shown.uri.path == openingPath ? null : _start;
+    if (video == _video && (_shown != null || start == null)) return;
     SchedulerBinding.instance
       ..addPostFrameCallback((_) {
-        if (mounted) setState(() => _video = video);
+        if (mounted) {
+          setState(() {
+            _video = video;
+            _shown ??= start;
+          });
+        }
       })
       ..ensureVisualUpdate();
   }
@@ -100,12 +114,18 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
       textStyle: ScreenOneText.body,
       // Every screen is laid out on the board, 1920 units wide, over the
       // background the glass is frosted with; clear under a live channel.
+      // The opening covers them until the first one is ready.
       builder: (context, screens) => DesignCanvas(
-        child: GlassBackdrop(
-          background: ColoredBox(
-            color: _video ? ScreenOneColors.clear : ScreenOneColors.background,
+        child: Opening(
+          start: _shown,
+          screens: GlassBackdrop(
+            background: ColoredBox(
+              color: _video
+                  ? ScreenOneColors.clear
+                  : ScreenOneColors.background,
+            ),
+            child: screens ?? const SizedBox.shrink(),
           ),
-          child: screens ?? const SizedBox.shrink(),
         ),
       ),
     );

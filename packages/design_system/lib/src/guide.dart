@@ -1419,7 +1419,6 @@ class GuideLayout extends StatelessWidget {
 
   static const _margin = 120.0;
   static const _backdrop = Offset(1080, 120);
-  static const _logoTop = 52.0;
   static const _clockTop = 46.0;
   static const _clockGap = 2.0;
   static const _heroTop = 140.0;
@@ -1441,7 +1440,7 @@ class GuideLayout extends StatelessWidget {
       children: [
         Positioned(left: _backdrop.dx, top: _backdrop.dy, child: backdrop),
         const Positioned.fill(child: IgnorePointer(child: GuideVeils())),
-        Positioned(left: _margin, top: _logoTop, child: logo),
+        Positioned(left: _margin, top: ScreenOneSpace.logoTop, child: logo),
         Positioned(
           right: _margin,
           top: _clockTop,

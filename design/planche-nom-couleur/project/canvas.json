@@ -237,6 +237,33 @@
       "x": 2000,
       "y": 1400,
       "title": "Listes, volets et messages"
+    },
+    "Ouverture.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "ouverture",
+      "w": 1920,
+      "x": 0,
+      "y": 0,
+      "title": "Ouverture — vers l’accueil"
+    },
+    "OuverturePremiere.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "ouverture",
+      "w": 1920,
+      "x": 2000,
+      "y": 0,
+      "title": "Toute première ouverture — vers Bienvenue"
+    },
+    "OuvertureLongue.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "ouverture",
+      "w": 1920,
+      "x": 4000,
+      "y": 0,
+      "title": "Attente longue — après une mise à jour de l’appli"
     }
   },
   "createdOnFiles": {
@@ -249,6 +276,8 @@
     "view": "canvas"
   },
   "noteOrder": [
+    "ouverture-titre",
+    "ouverture-mode-emploi",
     "composants-titre",
     "composants-mode-emploi",
     "erreurs-titre",
@@ -440,6 +469,23 @@
       "x": 4000,
       "y": 1400,
       "text": "La référence pour coder l'appli : chaque élément qui revient d'un écran à l'autre, au repos et à la sélection, avec ses couleurs, ses tailles, ses arrondis et ses durées d'animation.\n\nLes valeurs sont relevées dans les maquettes validées ; en cas d'écart, c'est cette planche qui fait foi.\n\nRien à cliquer : les petites animations de « Formes, espaces et mouvement » tournent seules."
+    },
+    "ouverture-titre": {
+      "kind": "title1",
+      "maxW": 5840,
+      "page": "ouverture",
+      "w": 240,
+      "x": 0,
+      "y": -320,
+      "text": "Ouverture de l’appli — du logo à l’écran d’arrivée"
+    },
+    "ouverture-mode-emploi": {
+      "fill": "orange",
+      "page": "ouverture",
+      "w": 480,
+      "x": 6000,
+      "y": 0,
+      "text": "Mode d’emploi : chaque écran se joue tout seul quand il s’affiche. Cliquez dedans, puis Entrée pour rejouer, ↓ pour rejouer au ralenti (×4). Les boutons en pointillés font de même à la souris.\n\nCe qui se passe :\n1. Dès l’appui sur l’icône, Android affiche S¹ au centre, sur le fond de l’appli : c’est l’écran du système, posé avant même que l’appli démarre.\n2. Vers 1 s, l’appli prend le relais avec la même image, au pixel près, puis « Screen One » se déroule depuis le 1.\n3. Dès que l’écran d’arrivée est prêt (fond et premières images déjà décodés), le logo glisse à sa place pendant que l’image s’allume et que la rangée monte. La télécommande répond dès ce moment : un appui termine l’animation.\n\nRègles :\n- La durée suit le vrai chargement, elle n’est jamais allongée pour le spectacle (2,5 s sur la box).\n- Toute première ouverture : le logo glisse jusqu’à sa place sur Bienvenue, sans changer de taille.\n- « Qui regarde ? » (deux profils ou plus) : cet écran n’a pas de logo, le logo s’efface en fondu.\n- Au-delà de 3 s : un filet champagne avance sous le logo. « Mise à jour de Screen One » seulement après une nouvelle version de l’appli (45 s en vrai, accéléré ici).\n- Sans son. Ni lueur, ni particules, ni roue qui tourne.\n- Niveau d’effets allégé : mêmes étapes, sans le léger recul du fond."
     }
   },
   "order": [
@@ -469,12 +515,19 @@
     "CompFormes.dc.html",
     "CompBoutons.dc.html",
     "CompAffiches.dc.html",
-    "CompListes.dc.html"
+    "CompListes.dc.html",
+    "Ouverture.dc.html",
+    "OuverturePremiere.dc.html",
+    "OuvertureLongue.dc.html"
   ],
   "pages": [
     {
       "id": "composants",
       "name": "Composants"
+    },
+    {
+      "id": "ouverture",
+      "name": "Ouverture"
     },
     {
       "id": "erreurs",

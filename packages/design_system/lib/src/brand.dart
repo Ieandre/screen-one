@@ -1,7 +1,5 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/widgets.dart';
-import 'package:screen_one_design_system/src/colors.dart';
+import 'package:screen_one_design_system/src/launch_curtain.dart';
 import 'package:screen_one_design_system/src/logo_art.dart';
 
 /// The logo of the app: S¹, then « Screen One » (`design/logo/`).
@@ -40,7 +38,11 @@ class ScreenOneLogo extends StatelessWidget {
     child: SizedBox(
       width: _height * LogoArt.width / LogoArt.height,
       height: _height,
-      child: const CustomPaint(painter: _LogoPainter()),
+      // At the opening, the logo of the curtain takes this place: this one
+      // shows once it has.
+      child: LaunchCurtain.coversLogo(context)
+          ? null
+          : const CustomPaint(painter: _LogoPainter()),
     ),
   );
 }
@@ -49,27 +51,11 @@ class _LogoPainter extends CustomPainter {
   const new();
 
   @override
-  void paint(Canvas canvas, Size size) {
-    canvas
-      ..save()
-      ..scale(size.height / LogoArt.height)
-      ..drawPath(LogoArt.letters, Paint()..color = ScreenOneColors.text);
-    final one = LogoArt.one.getBounds();
-    final material = size.height >= ScreenOneLogo.materialMinHeight;
-    canvas
-      ..drawPath(
-        LogoArt.one,
-        Paint()
-          ..color = ScreenOneColors.champagne
-          ..shader = material
-              ? ui.Gradient.linear(one.topCenter, one.bottomCenter, const [
-                  ScreenOneColors.champagneTop,
-                  ScreenOneColors.champagneBottom,
-                ])
-              : null,
-      )
-      ..restore();
-  }
+  void paint(Canvas canvas, Size size) => paintLogo(
+    canvas,
+    size.height,
+    material: size.height >= ScreenOneLogo.materialMinHeight,
+  );
 
   @override
   bool shouldRepaint(_LogoPainter oldDelegate) => false;

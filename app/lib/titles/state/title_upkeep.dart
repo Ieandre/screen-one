@@ -24,6 +24,22 @@ class TitleRevision extends _$TitleRevision {
   void changed() => state++;
 }
 
+/// How far the versions kept are grouped into works, from 0 to 1, as the
+/// app opens (`TitleUpkeep`): null until the app knows whether they need
+/// to be, 1 once they are, or need not be. Grouping them takes a while,
+/// once, after an update of the app: the opening waits for it, and says so.
+@Riverpod(keepAlive: true)
+class WorksGrouping extends _$WorksGrouping {
+  @override
+  double? build() => null;
+
+  /// The grouping is [done] so far, from 0 to 1.
+  void progress(double done) => state = done.clamp(0, 1);
+
+  /// The works are ready: grouped, or needing it not.
+  void over() => state = 1;
+}
+
 /// The languages whose movies and series are shown: the language of the
 /// interface (DECISIONS.md, findings « Films et séries »). All of them when
 /// no list of the catalog is in it: a provider may not say the language of
@@ -110,6 +126,7 @@ class TitleUpkeep extends _$TitleUpkeep {
     } finally {
       _running = false;
       if (ref.mounted) state = false;
+      _groupingOver();
     }
   }
 
@@ -117,7 +134,11 @@ class TitleUpkeep extends _$TitleUpkeep {
   Future<Duration?> _round() async {
     final source = await ref.read(titleSourceProvider.future);
     if (source == null || !ref.mounted) return null;
-    await _groupIfMissing(source.id);
+    try {
+      await _groupIfMissing(source.id);
+    } finally {
+      _groupingOver();
+    }
     final matcher = await ref.read(titleMatcherProvider.future);
     var done = 0;
     var shown = 0;
@@ -190,7 +211,23 @@ class TitleUpkeep extends _$TitleUpkeep {
     }
     final file = await ref.read(databaseFileProvider.future);
     _log.info('Grouping the versions of the catalog kept.');
-    await Isolate.run(groupStoredWorksJob(file, source));
+    final grouping = ref.read(worksGroupingProvider.notifier)..progress(0);
+    final progress = ReceivePort();
+    final told = progress.listen((done) {
+      if (ref.mounted && done is double) grouping.progress(done);
+    });
+    try {
+      await Isolate.run(groupStoredWorksJob(file, source, progress.sendPort));
+    } finally {
+      await told.cancel();
+      progress.close();
+    }
     if (ref.mounted) ref.read(catalogRevisionProvider.notifier).changed();
+  }
+
+  /// The works are ready, or will not be for now: the opening no longer
+  /// waits for them.
+  void _groupingOver() {
+    if (ref.mounted) ref.read(worksGroupingProvider.notifier).over();
   }
 }

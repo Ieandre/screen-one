@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S¹ alone, as the opening of the app starts (Ouverture.dc.html): the S is
+     60.5dp tall (CurtainMetrics.markDp in packages/design_system), so that
+     Flutter takes over with the same drawing at the same place. The paths
+     are LogoArt.sData and LogoArt.oneData; the 1 in the champagne material
+     of the main button (design/logo/). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="60.01dp"
+    android:height="60.5dp"
+    android:viewportWidth="153.07"
+    android:viewportHeight="154.33">
+    <path
+        android:fillColor="#FFF5F5F7"
+        android:pathData="M58.19 154.33
+            C94.03 154.33 114.97 136.31 114.97 109.93
+            C114.97 83.76 93.12 72.18 70.87 66.85
+            L56.88 63.22
+            C44.7 60.2 31.31 55.17 31.31 42.58
+            C31.31 31.21 41.58 22.85 58.49 22.85
+            C74.7 22.85 85.57 30.3 86.88 43.09
+            H112.95
+            C112.25 18.02 90.91 0 58.89 0
+            C27.48 0 4.13 17.72 4.13 44.19
+            C4.13 65.34 18.93 78.02 43.99 84.46
+            L61.01 88.89
+            C77.21 93.12 88.09 98.05 88.09 109.73
+            C88.09 122.62 75.7 131.38 57.99 131.38
+            C41.07 131.38 27.68 123.72 26.48 107.92
+            H0
+            C1.21 137.52 23.26 154.33 58.19 154.33
+            Z" />
+    <path android:pathData="M153.07 0
+            H138.17
+            L121.71 11.78
+            V24.57
+            L139.22 11.98
+            H139.73
+            V75
+            H153.07
+            Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#FFDBB572"
+                android:endX="0"
+                android:endY="75"
+                android:startColor="#FFE8C98C"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+</vector>

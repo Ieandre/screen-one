@@ -17,12 +17,15 @@ final class WorkStore implements WorkRepository {
 
   final ScreenOneDatabase _database;
 
+  /// [written] is told, as they are, how many works are written so far:
+  /// writing the works of a large catalog takes a while.
   @override
   Future<void> replace(
     SourceId source,
     CatalogKind kind,
-    List<Work> works,
-  ) async {
+    List<Work> works, {
+    void Function(int written)? written,
+  }) async {
     await _database.customStatement(
       'INSERT OR IGNORE INTO sources (source_id) VALUES (?)',
       [source.value],
@@ -46,6 +49,7 @@ final class WorkStore implements WorkRepository {
               _row(first + start + index, key, kind, work),
           ]);
         });
+        written?.call(start + chunk.length);
       }
       // The matches outlive the imports: their ranks come back with them.
       await _database.customUpdate(

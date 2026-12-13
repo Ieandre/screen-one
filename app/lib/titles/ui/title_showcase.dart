@@ -130,6 +130,10 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
   /// The rows read wait for those above them, until it ends.
   Timer? _patience;
 
+  /// Keeps the opening of the app until the rows are read, or the patience
+  /// ends.
+  CurtainHold? _opening;
+
   List<TitleShelf> get _shelves {
     final waiting = _patience?.isActive ?? true;
     return [
@@ -144,8 +148,25 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
   void initState() {
     super.initState();
     _patience = Timer(rowsPatience, () {
+      _openingMayEnd();
       if (mounted) setState(() {});
     });
+    _opening = LaunchCurtain.hold(context);
+    _openingMayEnd();
+  }
+
+  @override
+  void didUpdateWidget(TitleShowcase oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _openingMayEnd();
+  }
+
+  /// The rows are read, or are waited for no longer: the opening may end.
+  void _openingMayEnd() {
+    final waiting = _patience?.isActive ?? false;
+    if (waiting && widget.shelves.any((shelf) => !shelf.isRead)) return;
+    _opening?.release();
+    _opening = null;
   }
 
   int _rowOf(List<TitleShelf> shelves) {
@@ -158,6 +179,7 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
 
   @override
   void dispose() {
+    _opening?.release();
     _settle?.cancel();
     _patience?.cancel();
     super.dispose();
@@ -292,6 +314,7 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
         onFocusChange: _focusChanged,
         child: ShowcaseLayout(
           backdrop: TitleBackdrop(image: picture(shown?.backdrop)),
+          logo: ScreenOneLogo.small(text.appTitle),
           hero: shown == null
               ? const SizedBox.shrink()
               : ShowcaseHeroSwitch(

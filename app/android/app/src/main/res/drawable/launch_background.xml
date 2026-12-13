@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Shown while the app starts, until Flutter draws its first frame, before
+     Android 12: S¹ alone in the middle, where the opening of the app takes
+     over (Ouverture.dc.html). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/background" />
+    <item
+        android:drawable="@drawable/splash_mark"
+        android:gravity="center" />
 </layer-list>

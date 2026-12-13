@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/svg_path.dart';
 
 /// The drawing of the logo, S¹ then « Screen One », from the brand kit
@@ -14,8 +15,14 @@ abstract final class LogoArt {
   /// bottom.
   static const height = 154.33;
 
-  /// The S and the name.
-  static const lettersData =
+  /// The width of the symbol, S¹, alone: to the right of the 1.
+  static const symbolWidth = 153.07;
+
+  /// From the left of the drawing to the name.
+  static const nameLeft = 214.45;
+
+  /// The S.
+  static const sData =
       'M58.19 154.33C94.03 154.33 114.97 136.31 114.97 109.93 '
       'C114.97 83.76 93.12 72.18 70.87 66.85L56.88 63.22 '
       'C44.7 60.2 31.31 55.17 31.31 42.58C31.31 31.21 41.58 22.85 58.49 22.85 '
@@ -24,7 +31,11 @@ abstract final class LogoArt {
       'L61.01 88.89C77.21 93.12 88.09 98.05 88.09 109.73 '
       'C88.09 122.62 75.7 131.38 57.99 131.38 '
       'C41.07 131.38 27.68 123.72 26.48 107.92H0 '
-      'C1.21 137.52 23.26 154.33 58.19 154.33ZM253.24 153.56 '
+      'C1.21 137.52 23.26 154.33 58.19 154.33Z';
+
+  /// The name: « Screen One ».
+  static const nameData =
+      'M253.24 153.56 '
       'C277.13 153.56 291.09 141.55 291.09 123.96 '
       'C291.09 106.51 276.53 98.8 261.7 95.24L252.37 92.82 '
       'C244.25 90.81 235.32 87.45 235.32 79.06 '
@@ -90,6 +101,9 @@ abstract final class LogoArt {
       'C865.48 97.52 871.92 89.73 882.6 89.73 '
       'C893 89.73 898.84 96.78 899.84 107.52Z';
 
+  /// The S and the name.
+  static const String lettersData = sData + nameData;
+
   /// The 1.
   static const oneData =
       'M153.07 0H138.17L121.71 11.78V24.57L139.22 11.98H139.73V75H153.07Z';
@@ -99,4 +113,83 @@ abstract final class LogoArt {
 
   /// [oneData], as a path.
   static final Path one = svgPath(oneData);
+
+  /// [sData], as a path.
+  static final Path s = svgPath(sData);
+
+  /// [nameData], as a path.
+  static final Path name = svgPath(nameData);
 }
+
+/// Paints the logo [height] tall, its top left at the origin of [canvas]:
+/// the S and the name in white, the 1 in champagne, in the material of the
+/// main button if [material] (the brand guide: from 48 px up).
+///
+/// At the opening of the app (`LaunchCurtain`), the name comes out from
+/// behind the 1: [nameOut] says how far, from 0 to 1, and [nameOpacity] how
+/// much it shows. The whole logo shows as much as [opacity] says.
+void paintLogo(
+  Canvas canvas,
+  double height, {
+  required bool material,
+  double nameOut = 1,
+  double nameOpacity = 1,
+  double opacity = 1,
+}) {
+  canvas
+    ..save()
+    ..scale(height / LogoArt.height);
+  final letters = Paint()
+    ..color = ScreenOneColors.text.withValues(alpha: opacity);
+  if (nameOut >= 1 && nameOpacity >= 1) {
+    canvas.drawPath(LogoArt.letters, letters);
+  } else {
+    canvas.drawPath(LogoArt.s, letters);
+    if (nameOut > 0 && nameOpacity > 0) {
+      // The name is hidden behind the 1, then slides out from under it.
+      canvas
+        ..save()
+        ..clipRect(
+          Rect.fromLTRB(
+            _nameHidden,
+            -_nameMargin,
+            lerpDouble(_nameHidden, LogoArt.width + _nameMargin, nameOut)!,
+            LogoArt.height + _nameMargin,
+          ),
+        )
+        ..translate(-_nameShift * (1 - nameOut), 0)
+        ..drawPath(
+          LogoArt.name,
+          Paint()
+            ..color = ScreenOneColors.text.withValues(
+              alpha: opacity * nameOpacity,
+            ),
+        )
+        ..restore();
+    }
+  }
+  final one = LogoArt.one.getBounds();
+  canvas
+    ..drawPath(
+      LogoArt.one,
+      Paint()
+        ..color = ScreenOneColors.champagne.withValues(alpha: opacity)
+        ..shader = material
+            ? Gradient.linear(one.topCenter, one.bottomCenter, const [
+                ScreenOneColors.champagneTop,
+                ScreenOneColors.champagneBottom,
+              ])
+            : null,
+    )
+    ..restore();
+}
+
+/// Where the name is hidden, between the 1 and the name, in the units of
+/// the drawing.
+const double _nameHidden = 170;
+
+/// How far behind its place the name starts, as it comes out.
+const double _nameShift = 48;
+
+/// Room left around the name, for its curves.
+const double _nameMargin = 10;

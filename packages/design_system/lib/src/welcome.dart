@@ -29,7 +29,9 @@ class WelcomeLayout extends StatelessWidget {
   /// The title of the picture behind, if any.
   final String? caption;
 
-  static const _logoTop = 660.0;
+  /// From the top of the screen to the large logo.
+  static const logoTop = 660.0;
+
   static const _actionsTop = 820.0;
   static const _legalTop = 986.0;
   static const _legalWidth = 1240.0;
@@ -42,7 +44,7 @@ class WelcomeLayout extends StatelessWidget {
       children: [
         Positioned(
           left: left,
-          top: _logoTop,
+          top: logoTop,
           child: Semantics(container: true, header: true, child: logo),
         ),
         Positioned(left: left, top: _actionsTop, child: actions),

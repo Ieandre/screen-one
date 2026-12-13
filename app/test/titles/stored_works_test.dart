@@ -65,6 +65,22 @@ void main() {
     expect([for (final work in series) work.title], ['Les Revenants']);
   });
 
+  test('tells how far it is: each entry read, then written', () async {
+    await importCatalog();
+    final progress = <double>[];
+
+    await groupWorksOf(database, source, progress: progress.add);
+
+    // Three movies, then one series: each counts once read, once written.
+    expect(progress, [3 / 8, 6 / 8, 7 / 8, 1, 1]);
+  });
+
+  test('tells only the end of an empty catalog', () async {
+    final progress = <double>[];
+    await groupWorksOf(database, source, progress: progress.add);
+    expect(progress, [1]);
+  });
+
   test('groups them again from scratch', () async {
     await importCatalog();
     await groupWorksOf(database, source);
