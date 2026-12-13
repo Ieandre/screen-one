@@ -789,6 +789,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
   - **Cartes qui grandissent** : l'image n'est lissée que pendant l'animation, ce qui soulage le processeur graphique.
   - **Ouverture à froid** : premier affichage en 1,0 à 1,1 s, accueil complet en 2,5 s environ (8 s avant). La première ouverture après une installation prend 3 s.
   - **Mémoire** : 149 Mo après avoir parcouru l'accueil et la page Films (budget : 350 Mo).
+  - **Journal** : chaque échec d'une donnée lue par un écran est écrit dans le journal, avec le même masquage, une seule fois par erreur. Avant, un écran qui n'en lisait que la valeur perdait l'erreur sans trace. C'est ainsi qu'une longue série s'ouvrait sans saisons ni épisodes : sa page, lue sur un autre fil, emportait le client du fournisseur et ses connexions ouvertes, et l'envoi échouait.
   - Restent ouverts :
     - fluidité des rangées de l'accueil, pour un budget de 1 % d'images en retard (appuis espacés de 0,6 s, images déjà chargées) : 1,2 à 1,8 % au niveau d'effets complet, 0,8 à 1,7 % au niveau allégé ; 2,4 % juste après l'ouverture, pendant que les images arrivent.
       - Ce que montrent les traces : le dessin suit le rythme de l'écran, avec des pointes. À chaque sélection, le fond change en fondu pendant 0,95 s, avec son zoom continu, et ce fondu chevauche l'animation des cartes de l'appui suivant.
