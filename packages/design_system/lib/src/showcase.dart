@@ -7,6 +7,7 @@ import 'package:screen_one_design_system/src/badges.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
+import 'package:screen_one_design_system/src/launch_curtain.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
@@ -145,6 +146,9 @@ class _TitleBackdropState extends State<TitleBackdrop>
   /// lie under the text of another title.
   Timer? _late;
 
+  /// Keeps the opening of the app until the first picture shows.
+  CurtainHold? _opening;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -160,6 +164,7 @@ class _TitleBackdropState extends State<TitleBackdrop>
 
   @override
   void dispose() {
+    _opening?.release();
     _stopListening();
     for (final layer in _layers) {
       layer.dispose();
@@ -228,6 +233,9 @@ class _TitleBackdropState extends State<TitleBackdrop>
     );
     _stream = stream..addListener(listener);
     _listener = listener;
+    if (!arrived && _layers.every((layer) => layer.image == null)) {
+      _opening ??= LaunchCurtain.hold(context, picture: true);
+    }
     if (!arrived && (_layers.lastOrNull?.image != null)) {
       _late = Timer(ScreenOneMotion.backdropWait, () {
         if (_asked == image) _show(null);
@@ -262,6 +270,8 @@ class _TitleBackdropState extends State<TitleBackdrop>
   /// Puts [image] in front, fading in; the layers it covers go once it is
   /// in.
   void _show(ui.Image? image) {
+    _opening?.release();
+    _opening = null;
     if (!mounted) {
       image?.dispose();
       return;
@@ -791,12 +801,13 @@ class _Row extends StatelessWidget {
 }
 
 /// A screen of the showcase, on the whole screen: the [backdrop] of the
-/// title selected, its banner [hero] at the top left, and the [rows] of
-/// cards under it.
+/// title selected, the small [logo] of the app at the top left, the banner
+/// [hero] of the title under it, and the [rows] of cards under the banner.
 class ShowcaseLayout extends StatelessWidget {
   /// The showcase of [hero] over [backdrop], above [rows].
   const new({
     required this.backdrop,
+    required this.logo,
     required this.hero,
     required this.rows,
     super.key,
@@ -804,6 +815,9 @@ class ShowcaseLayout extends StatelessWidget {
 
   /// The backdrop: a [TitleBackdrop].
   final Widget backdrop;
+
+  /// A `ScreenOneLogo.small`.
+  final Widget logo;
 
   /// The banner of the title selected: a [ShowcaseHeroSwitch].
   final Widget hero;
@@ -816,6 +830,11 @@ class ShowcaseLayout extends StatelessWidget {
     fit: StackFit.expand,
     children: [
       backdrop,
+      Positioned(
+        top: ScreenOneSpace.logoTop,
+        left: ScreenOneSpace.screenMargin,
+        child: ExcludeSemantics(child: logo),
+      ),
       Positioned(
         top: ShowcaseMetrics.heroTop,
         left: ScreenOneSpace.screenMargin,

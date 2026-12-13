@@ -25,6 +25,7 @@ export 'src/guide.dart';
 export 'src/icons/icons.dart';
 export 'src/import.dart';
 export 'src/keys.dart';
+export 'src/launch_curtain.dart';
 export 'src/licenses.dart';
 export 'src/lists.dart';
 export 'src/live.dart';

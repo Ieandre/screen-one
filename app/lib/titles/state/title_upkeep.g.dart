@@ -70,6 +70,76 @@ abstract class _$TitleRevision extends $Notifier<int> {
   }
 }
 
+/// How far the versions kept are grouped into works, from 0 to 1, as the
+/// app opens (`TitleUpkeep`): null until the app knows whether they need
+/// to be, 1 once they are, or need not be. Grouping them takes a while,
+/// once, after an update of the app: the opening waits for it, and says so.
+
+@ProviderFor(WorksGrouping)
+final worksGroupingProvider = WorksGroupingProvider._();
+
+/// How far the versions kept are grouped into works, from 0 to 1, as the
+/// app opens (`TitleUpkeep`): null until the app knows whether they need
+/// to be, 1 once they are, or need not be. Grouping them takes a while,
+/// once, after an update of the app: the opening waits for it, and says so.
+final class WorksGroupingProvider
+    extends $NotifierProvider<WorksGrouping, double?> {
+  /// How far the versions kept are grouped into works, from 0 to 1, as the
+  /// app opens (`TitleUpkeep`): null until the app knows whether they need
+  /// to be, 1 once they are, or need not be. Grouping them takes a while,
+  /// once, after an update of the app: the opening waits for it, and says so.
+  WorksGroupingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'worksGroupingProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$worksGroupingHash();
+
+  @$internal
+  @override
+  WorksGrouping create() => WorksGrouping();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(double? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<double?>(value),
+    );
+  }
+}
+
+String _$worksGroupingHash() => r'11506c3793fc1b5f7d0aabc22ada98a05f4ba7c6';
+
+/// How far the versions kept are grouped into works, from 0 to 1, as the
+/// app opens (`TitleUpkeep`): null until the app knows whether they need
+/// to be, 1 once they are, or need not be. Grouping them takes a while,
+/// once, after an update of the app: the opening waits for it, and says so.
+
+abstract class _$WorksGrouping extends $Notifier<double?> {
+  double? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<double?, double?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<double?, double?>,
+              double?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The languages whose movies and series are shown: the language of the
 /// interface (DECISIONS.md, findings « Films et séries »). All of them when
 /// no list of the catalog is in it: a provider may not say the language of
@@ -257,7 +327,7 @@ final class TitleUpkeepProvider extends $NotifierProvider<TitleUpkeep, bool> {
   }
 }
 
-String _$titleUpkeepHash() => r'd356ad217433b2bcc25212e546d39fa2fd89fe22';
+String _$titleUpkeepHash() => r'151a89f78594f83284e92394d699de6b832ba4f7';
 
 /// Keeps the movies and series ready while the app runs: their versions
 /// grouped, if the catalog was imported before the works existed, then

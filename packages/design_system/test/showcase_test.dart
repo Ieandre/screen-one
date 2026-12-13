@@ -366,15 +366,20 @@ void main() {
     });
   });
 
-  testWidgets('the showcase lays its banner over the backdrop, above the '
-      'rows', (tester) async {
+  testWidgets('the showcase lays the logo and its banner over the backdrop, '
+      'above the rows', (tester) async {
     await onScreen(
       tester,
       const ShowcaseLayout(
         backdrop: SizedBox.expand(key: ValueKey('backdrop')),
+        logo: SizedBox(key: ValueKey('logo'), width: 10, height: 10),
         hero: SizedBox(key: ValueKey('hero'), width: 10, height: 10),
         rows: SizedBox.expand(key: ValueKey('rows')),
       ),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('logo'))),
+      const Offset(ScreenOneSpace.screenMargin, ScreenOneSpace.logoTop),
     );
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('hero'))),

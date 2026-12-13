@@ -32,6 +32,10 @@ abstract final class ScreenOneSpace {
 
   /// From the top of the screen to the hint « ⌃ Menu ».
   static const menuHintTop = 30.0;
+
+  /// From the top of the screen to the small logo of the main screens, at
+  /// [screenMargin] from the left.
+  static const logoTop = 52.0;
 }
 
 /// Radii of the component board. Buttons, the menu and notifications are
@@ -182,6 +186,42 @@ abstract final class ScreenOneMotion {
   /// The row of pills of the guide, its ruler and its programmes, as they
   /// slide.
   static const pillRow = Duration(milliseconds: 450);
+
+  /// The name coming out from behind the 1, at the opening of the app
+  /// (`Ouverture.dc.html`), with [curve].
+  static const curtainName = Duration(milliseconds: 650);
+
+  /// The name of the app fading in as it comes out, with [ease].
+  static const curtainNameFade = Duration(milliseconds: 400);
+
+  /// The curtain of the opening going up, from the logo leaving the middle
+  /// to the first screen settled in place.
+  static const curtainLift = Duration(milliseconds: 1600);
+
+  /// The logo of the opening gliding to its place on the first screen,
+  /// with [curtainGlideCurve].
+  static const curtainGlide = Duration(milliseconds: 950);
+
+  /// The pace of the logo gliding to its place: slow away, fast across,
+  /// slow into place.
+  static const curtainGlideCurve = Cubic(0.65, 0, 0.25, 1);
+
+  /// The first screen lighting up under the curtain, with [ease].
+  static const curtainVeil = Duration(milliseconds: 1000);
+
+  /// How long the opening waits for the pictures of the first screen,
+  /// once the rest of it is ready.
+  static const curtainPictureWait = Duration(milliseconds: 1200);
+
+  /// How long the opening lasts before it says why it takes long, if it
+  /// knows: the app was updated, and prepares what it keeps.
+  static const curtainLate = Duration(seconds: 2);
+
+  /// What the opening says when it takes long, fading in with [ease].
+  static const curtainLateFade = Duration(milliseconds: 500);
+
+  /// The line under the logo, as it fills with what is done.
+  static const curtainProgress = Duration(milliseconds: 400);
 
   /// The backdrop of a title, from one title to the next.
   static const titleBackdrop = Duration(milliseconds: 950);

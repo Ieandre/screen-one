@@ -125,6 +125,15 @@ void main() {
     expect(title.metadata, isNull);
   });
 
+  test('tells how many works are written, as they are', () async {
+    final written = <int>[];
+    await works.replace(_source, CatalogKind.movie, [
+      for (var index = 0; index < 4500; index++) _movie('Film $index'),
+    ], written: written.add);
+
+    expect(written, [2000, 4000, 4500]);
+  });
+
   test('keeps of each version its number, extension and tags', () {
     final versions = [
       const WorkVersion(

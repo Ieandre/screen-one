@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.android.RenderMode
@@ -15,9 +17,19 @@ import io.flutter.plugin.common.MethodChannel
  * Draws Flutter on a transparent surface: the picture of the player lies under it, on a surface of its own, at the
  * definition of the stream (screen_one_player, DECISIONS.md, point 9). The screens paint their own background.
  *
- * It also tells the app what the system knows of the network (`DeviceNetwork`).
+ * It also tells the app what the system knows of the network (`DeviceNetwork`), and hands the launch screen of the
+ * system over to the opening of the app without a fade.
  */
 class MainActivity : FlutterActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // The first frame of Flutter shows the same S¹ at the same place (Ouverture.dc.html): the launch screen of
+            // the system goes at once, rather than fading over it.
+            splashScreen.setOnExitAnimationListener { it.remove() }
+        }
+        super.onCreate(savedInstanceState)
+    }
+
     override fun getRenderMode() = RenderMode.surface
 
     override fun getTransparencyMode() = TransparencyMode.transparent

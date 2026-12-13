@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one/app.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one/navigation/opening.dart';
 import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -76,6 +77,9 @@ final class MemoryVault implements SubscriptionVault {
 /// The catalog has every part imported, unless told otherwise. The
 /// provider says what [account] tells of the subscription: that it works,
 /// unless told; the notices given are kept in [notices].
+///
+/// The app opens without its curtain, unless [curtain]: its tests are
+/// `opening_test.dart`.
 Future<void> openApp(
   WidgetTester tester,
   SubscriptionVault vault, {
@@ -85,9 +89,11 @@ Future<void> openApp(
   MenuPage opening = MenuPage.home,
   FakeAccount? account,
   NoticeRepository? notices,
+  bool curtain = false,
 }) => tester.pumpWidget(
   ProviderScope(
     overrides: [
+      showsOpeningProvider.overrideWithValue(curtain),
       subscriptionVaultProvider.overrideWithValue(vault),
       openingPageProvider.overrideWithValue(opening),
       accountOverride(account ?? FakeAccount()),

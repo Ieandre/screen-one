@@ -4,6 +4,10 @@
   "@appTitle": {
     "description": "Name of the app, shown in the window title and in the task switcher."
   },
+  "openingUpdate": "Updating Screen One",
+  "@openingUpdate": {
+    "description": "Under the logo, at the opening, when it takes long after an update of the app (Ouverture.dc.html)."
+  },
   "menuSearch": "Search",
   "@menuSearch": {
     "description": "Menu at the top: the search page, shown as a magnifier."
