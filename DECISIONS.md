@@ -523,6 +523,14 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
   - un seul code parental pour l'appareil, pas de code par profil ;
   - pas de réglage de démarrage direct sur un profil en V1 : « Qui regarde ? » s'affiche dès deux profils.
 
+**Maquette de l'ouverture** (même canevas, page « Ouverture » ; 2026-12-13) : ✅ **validée** telle que montrée (« go implémente », 2026-12-13)
+- Trois tableaux : l'ouverture vers l'accueil, la toute première ouverture vers Bienvenue, et l'attente longue après une mise à jour de l'appli. Les boutons en pointillés « ▶ Démo » rejouent l'ouverture, ou la montrent au ralenti.
+- L'appli prend le relais de l'écran de lancement d'Android sans saut : **S¹ seul au milieu**, à la même taille et à la même place. Le nom sort ensuite de derrière le 1 (0,65 s), et le logo attend là que le premier écran soit prêt.
+- Une fois l'écran prêt, le logo **glisse jusqu'à sa place sur cet écran** (0,95 s) : en petit en haut à gauche de l'accueil, ou en grand en bas à gauche de Bienvenue. Pendant ce temps, l'écran s'allume sous lui et se pose (il passe de 104 % à 100 %).
+- Attente longue : après 2 s, une fine ligne champagne sous le logo se remplit, avec « Mise à jour de Screen One ». Elle ne s'affiche que si l'appli sait pourquoi l'attente est longue et où elle en est.
+- Pas de son.
+- Trois questions restaient ouvertes ; elles sont tranchées comme dans la maquette, sans réponse explicite du porteur du projet : le logo glisse jusqu'à sa place (plutôt qu'un fondu), la mention de la mise à jour s'affiche, et l'ouverture est muette.
+
 **Planche de choix** (`design/planche-nom-couleur/`) : simple banc d'essai du nom et de la couleur, volontairement plat (pas d'images réelles, pas d'animations, pas de profondeur). **Elle ne représente pas le rendu final.**
 
 **Nom**
@@ -742,6 +750,18 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
   - Reportés : la recherche d'un pays (étape 4, avec la recherche) et les boutons à la souris du bandeau sous Windows.
 
 **Étape 3 — Films et séries** : rapprochement TMDB, accueil B, fiches, regroupement des versions, lecteur complet (reprise, pistes automatiques, épisode suivant).
+- ⏳ (2026-12-13, à valider par le porteur du projet) **L'ouverture**, construite d'après sa maquette (point 6) :
+  - **Relais d'Android** : avant Android 12 (Fire TV), le fond de lancement montre S¹ seul au milieu, à 60,5 dp de haut ; à partir d'Android 12 (la box), l'écran de lancement du système montre le même S¹ et disparaît sans fondu quand l'appli dessine sa première image. Flutter reprend alors le même dessin au même endroit.
+  - **Ce que l'ouverture attend** avant de se lever :
+    - le premier écran, construit ;
+    - sur l'accueil, Films et Séries : les rangées lues, 1,5 s au plus (la patience déjà en place pour les rangées), puis les images visibles, 1,2 s de plus au plus ;
+    - les films et séries regroupés, quand ils doivent l'être après une mise à jour de l'appli : environ 45 s sur la box, une seule fois. La ligne et « Mise à jour de Screen One » suivent alors le vrai avancement ;
+    - pour savoir s'ils doivent l'être, l'appli attend 3 s au plus, puis s'ouvre quand même : une base qui ne répond pas ne doit pas bloquer l'ouverture.
+  - **Télécommande** : sans effet tant que l'ouverture couvre l'écran, qu'on ne voit pas encore. Pendant que l'ouverture se lève, l'écran répond, et un appui termine aussitôt le mouvement.
+  - **Petit logo en haut à gauche de l'accueil, de Films et de Séries**, comme dans les maquettes B et Catalogue : le logo de l'ouverture s'y pose. Il manquait jusqu'ici.
+  - **Niveaux d'effets** : au niveau allégé, l'écran ne se pose pas (pas de zoom). Si l'appareil demande de réduire les animations, l'ouverture se fait en simple fondu, sans glissement.
+  - **Durée** : la sortie du nom dure 0,65 s ; sur un appareil rapide, où l'accueil serait prêt plus tôt, elle peut retarder l'accueil d'autant au plus.
+  - À mesurer sur la box : raccord sans saut avec l'écran de lancement d'Android, fluidité du glissement, et ouverture à froid jusqu'à l'accueil complet (budget de 3 s).
 - ⏳ (2026-12-11, à valider par le porteur du projet) Choix faits pendant l'étape 3 (pull requests #41 à #46) :
   - **Regroupement des versions et rapprochement avec TMDB** :
     - une œuvre par titre propre et par année, deux années de suite au plus ; dans le doute, deux fiches pour un titre plutôt qu'une fiche pour deux titres ; les entrées adultes sont écartées ;
