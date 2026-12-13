@@ -180,7 +180,12 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
 **Langage visuel** ✅ (2026-12-08, appliqué à toutes les maquettes)
 - Retour du porteur du projet : le premier lancement et le premier rangement faisaient « cheap, trop générés par IA, génériques ». En cause, des codes devenus banals : petits sur-titres en capitales espacées (« ÉTAPE 1 SUR 3 »), pastilles numérotées, carré « S1 » qui brille, faisceau et poussières animés, cartes grises à bord fin, coches dorées dans des ronds, tuiles de chiffres dorés, squelettes qui scintillent.
 - **Typographie** : titres en Inter Tight 600, grands, interlettrage serré ; texte courant en Inter. Plus de Manrope ni de capitales espacées : les petits libellés sont en minuscules.
-- **Logo** : un petit écran au format cinéma (2,39:1) en champagne, suivi de « Screen One » en blanc. Le monogramme « S1 » est abandonné.
+- **Logo** ✅ (2026-12-13, kit fourni par le porteur du projet) : **S¹**, un S blanc et un 1 champagne en exposant, suivi de « Screen One » en blanc, en Inter Tight 600. Il remplace le petit écran au format cinéma (2,39:1) retenu le 2026-12-08.
+  - Sources SVG et règles d'usage dans `design/logo/` : le 1 fait la moitié de la hauteur du S, aligné en haut ; le S fait 1,5 fois la hauteur des capitales du nom ; zone de protection égale à la hauteur du 1 ; ni lueur, ni ombre, ni contour.
+  - Le 1 prend la matière champagne du bouton principal (`#E8C98C` vers `#DBB572`) ; sous 48 px, il passe en aplat `#E3C07E`. En dessous de 120 px de large, on n'utilise que le symbole.
+  - Dans l'appli, le logo est dessiné à partir des tracés du kit (`ScreenOneLogo`, dans `design_system`), et non tapé en texte : il est identique partout.
+  - Icônes : icône adaptative Android avec sa couche monochrome (icônes à thème d'Android 13), icônes PNG pour Android 7, bannière du lanceur Android TV (elle manquait), icône Windows de 16 à 256 px.
+  - Point ouvert : les lettres du kit sont construites à partir d'Inter resserré ; elles seront refaites avec le fichier Inter Tight de l'appli.
 - **Matière** : pas de cartes à bordure ni de halos dorés ; des filets fins pour séparer ; du verre dépoli pour les panneaux et les boutons secondaires. La sélection est blanche et s'avance ; un choix fait (pays coché, onglet actif) se signale par une teinte champagne ou un trait, jamais par une case dorée.
 - **Boutons** : principal en matière champagne (celui des fiches) ; secondaire en verre, blanc à la sélection ; les boutons « ▶ Démo » des maquettes en pointillés discrets.
 - **Textes** : un titre court et affirmatif ; une phrase seulement si elle sert à agir ; aucune explication du fonctionnement à l'écran (les annotations des maquettes vont dans les modes d'emploi du canevas) ; pas de sous-titre qui répète un libellé.
@@ -528,7 +533,7 @@ Critères fixés par le porteur du projet :
 
 **Nom retenu : Screen One** ✅ (2026-12-08, après la vérification faite par le porteur du projet)
 - « Screen » = l'écran de la TV autant que celui du cinéma ; « One » = tout au même endroit (direct, séries, films), ou l'écran numéro un.
-- Prononçable dans les deux langues. Logo : un petit écran au format cinéma suivi du nom (2026-12-08) ; le monogramme « S1 » envisagé d'abord est abandonné.
+- Prononçable dans les deux langues. Logo : S¹ suivi du nom (2026-12-13, point 6), à la place du petit écran au format cinéma retenu le 2026-12-08.
 - Points qui restaient à vérifier (vérifiés par le porteur du projet le 2026-12-08) : marque (mots courants, donc protection plus faible : l'identité reposera aussi sur le logo), ancienne collection de téléfilms de la BBC portant ce nom, disponibilité du nom de domaine (`.app`, `.tv`).
 
 - 1re série rejetée (trop abstraite) : Kinora, Soirée, Nocturne, Obscura.
