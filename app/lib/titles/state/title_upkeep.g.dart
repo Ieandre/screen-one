@@ -115,7 +115,7 @@ final class WorksGroupingProvider
   }
 }
 
-String _$worksGroupingHash() => r'11506c3793fc1b5f7d0aabc22ada98a05f4ba7c6';
+String _$worksGroupingHash() => r'bd19bd7f780613101a1e0504d141fc0804d21ec7';
 
 /// How far the versions kept are grouped into works, from 0 to 1, as the
 /// app opens (`TitleUpkeep`): null until the app knows whether they need
