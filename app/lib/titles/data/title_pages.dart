@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:isolate';
 
@@ -12,7 +13,9 @@ final _log = Logger('TitlePages');
 /// opens at once the second time, and without the network.
 ///
 /// What is kept is used again until it is older than its age limit. When the
-/// network fails, what was kept is used whatever its age.
+/// network fails, what was kept is used whatever its age. The trends kept
+/// are shown at once whatever their age, and renewed meanwhile for the next
+/// time: the first row of a screen never waits for the network.
 final class TitlePages {
   /// Reads the metadata source and the provider through the cache.
   new({required this._metadata, required this._cache, required this._clock});
@@ -21,11 +24,15 @@ final class TitlePages {
   final MetadataCache _cache;
   final Clock _clock;
 
+  /// The keys of the texts being renewed, and when they are done.
+  final _renewing = <String, Future<void>>{};
+
   /// How long the details of a title are used again: its cast and its
   /// pictures change little.
   static const detailsAge = Duration(days: 7);
 
-  /// How long the trends are used again: they change every day.
+  /// How long the trends are used before they are renewed: they change
+  /// every day.
   static const trendsAge = Duration(hours: 12);
 
   /// How long the provider's page of a movie is used again.
@@ -105,6 +112,7 @@ final class TitlePages {
         for (final title in jsonDecode(text) as List<Object?>)
           TitleSummary.fromJson(title! as Map<String, Object?>),
       ],
+      renewLater: true,
     );
     return trends ?? const [];
   }
@@ -148,15 +156,26 @@ final class TitlePages {
         : await Isolate.run(() => _series(info));
   }
 
+  /// The texts being renewed in the background are done.
+  Future<void> renewed() => Future.wait(_renewing.values);
+
+  /// The text [key] read by [read]: the one kept, unless it is older than
+  /// [age], else the one [ask] gives. With [renewLater], an old text kept is
+  /// given at once, and renewed in the background for the next time.
   Future<T?> _metadataText<T>(
     String key,
     Duration age,
     Future<String> Function() ask,
-    T Function(String text) read,
-  ) async {
+    T Function(String text) read, {
+    bool renewLater = false,
+  }) async {
     final kept = await _cache.read(key);
     if (kept != null && !_old(kept, age)) return read(kept.text);
     if (!_metadata.isAvailable) return kept == null ? null : read(kept.text);
+    if (kept != null && renewLater) {
+      _renewing[key] ??= _renew(key, ask);
+      return read(kept.text);
+    }
     try {
       final text = await ask();
       await _cache.write(key, text, at: _clock.now());
@@ -164,6 +183,17 @@ final class TitlePages {
     } on MetadataFailure catch (failure) {
       _log.warning('The metadata source did not answer: $failure');
       return kept == null ? null : read(kept.text);
+    }
+  }
+
+  Future<void> _renew(String key, Future<String> Function() ask) async {
+    try {
+      await _cache.write(key, await ask(), at: _clock.now());
+    } on MetadataFailure catch (failure) {
+      _log.warning('The metadata source did not answer: $failure');
+    } finally {
+      // The renewal taken off is this one, which ends here.
+      unawaited(_renewing.remove(key));
     }
   }
 

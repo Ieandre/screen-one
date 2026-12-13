@@ -9,7 +9,8 @@ import 'package:screen_one/titles/ui/title_showcase.dart';
 /// to watch, a title at a time, in rows.
 ///
 /// A row shows once read, and only with something in it: before the
-/// catalog is imported, the home is empty.
+/// catalog is imported, the home is empty. Rows do not come above the one
+/// selected: a row still being read holds those under it a moment.
 class HomePage extends ConsumerWidget {
   /// The home.
   const new({super.key});
@@ -20,8 +21,12 @@ class HomePage extends ConsumerWidget {
     return TitleShowcase(
       shelves: [
         for (final row in HomeRow.values)
-          if (ref.watch(homeRowProvider(row)).value case final titles?)
-            TitleShelf(id: row, title: _titleOf(text, row), titles: titles),
+          ?shelfOf(
+            row,
+            ref.watch(homeRowProvider(row)),
+            (titles) =>
+                TitleShelf(id: row, title: _titleOf(text, row), titles: titles),
+          ),
       ],
       // Back from a page or from the player: what was watched, and My
       // list, may have changed. My list is read again at its source: the

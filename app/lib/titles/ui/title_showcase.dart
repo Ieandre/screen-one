@@ -26,10 +26,21 @@ final class TitleShelf {
     required this.title,
     required this.titles,
     this.onSeeAll,
-  });
+  }) : isRead = true;
+
+  /// The row [id], still being read: it shows nothing yet, and holds the
+  /// rows under it for a moment.
+  const new reading(this.id)
+    : title = '',
+      titles = const [],
+      onSeeAll = null,
+      isRead = false;
 
   /// What tells it from the other rows of its screen.
   final Object id;
+
+  /// Whether its titles are read.
+  final bool isRead;
 
   /// Its title: « Nouveautés films ».
   final String title;
@@ -43,6 +54,20 @@ final class TitleShelf {
   /// How many cards it shows.
   int get count => titles.length + (onSeeAll == null ? 0 : 1);
 }
+
+/// The row [id] as [value] gives it: still being read, left out if it could
+/// not be read, else the row [shelf] makes of what was read.
+TitleShelf? shelfOf<T>(
+  Object id,
+  AsyncValue<T> value,
+  TitleShelf Function(T read) shelf,
+) => value.hasValue
+    ? shelf(value.requireValue)
+    : (value.hasError ? null : TitleShelf.reading(id));
+
+/// How long the rows already read wait for a row above them still being
+/// read: a row that comes later above would move the one selected.
+const Duration rowsPatience = Duration(milliseconds: 1500);
 
 /// The keys that press what is selected.
 final Set<LogicalKeyboardKey> _okKeys = {
@@ -70,7 +95,9 @@ class TitleShowcase extends ConsumerStatefulWidget {
   /// selected again, after another screen.
   const new({required this.shelves, this.onReturn, super.key});
 
-  /// The rows, from the top; empty ones are left out.
+  /// The rows, from the top; empty ones are left out. A row still being
+  /// read holds the rows under it, for [rowsPatience] at most: rows do not
+  /// come above the one selected.
   final List<TitleShelf> shelves;
 
   /// Called when the page is selected again: what was watched, and My
@@ -100,10 +127,26 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
   /// The page had the selection once: the next time is a return.
   var _wasIn = false;
 
-  List<TitleShelf> get _shelves => [
-    for (final shelf in widget.shelves)
-      if (shelf.count > 0) shelf,
-  ];
+  /// The rows read wait for those above them, until it ends.
+  Timer? _patience;
+
+  List<TitleShelf> get _shelves {
+    final waiting = _patience?.isActive ?? true;
+    return [
+      for (final shelf in widget.shelves.takeWhile(
+        (shelf) => shelf.isRead || !waiting,
+      ))
+        if (shelf.count > 0) shelf,
+    ];
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _patience = Timer(rowsPatience, () {
+      if (mounted) setState(() {});
+    });
+  }
 
   int _rowOf(List<TitleShelf> shelves) {
     final index = shelves.indexWhere((shelf) => shelf.id == _rowId);
@@ -116,6 +159,7 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
   @override
   void dispose() {
     _settle?.cancel();
+    _patience?.cancel();
     super.dispose();
   }
 

@@ -31,16 +31,26 @@ class CatalogPage extends ConsumerWidget {
     final text = AppLocalizations.of(context);
     return TitleShowcase(
       shelves: [
-        if (ref.watch(trendingTitlesProvider(kind)).value case final titles?)
-          TitleShelf(id: #trends, title: text.catalogTrends, titles: titles),
-        if (ref.watch(newestTitlesProvider(kind)).value case final titles?)
-          TitleShelf(id: #newest, title: text.catalogNew, titles: titles),
+        ?shelfOf(
+          #trends,
+          ref.watch(trendingTitlesProvider(kind)),
+          (titles) => TitleShelf(
+            id: #trends,
+            title: text.catalogTrends,
+            titles: titles,
+          ),
+        ),
+        ?shelfOf(
+          #newest,
+          ref.watch(newestTitlesProvider(kind)),
+          (titles) =>
+              TitleShelf(id: #newest, title: text.catalogNew, titles: titles),
+        ),
         for (final genre in catalogGenres(kind))
-          if (ref
-                  .watch(gridPageProvider(kind, genre, WorkOrder.popular, 0))
-                  .value
-              case final found?)
-            TitleShelf(
+          ?shelfOf(
+            genre,
+            ref.watch(gridPageProvider(kind, genre, WorkOrder.popular, 0)),
+            (found) => TitleShelf(
               id: genre,
               title: text.genreRowOf(kind, genre),
               titles: [
@@ -54,6 +64,7 @@ class CatalogPage extends ConsumerWidget {
                   ? null
                   : () => context.go(genreLocation(path, genre)),
             ),
+          ),
       ],
     );
   }

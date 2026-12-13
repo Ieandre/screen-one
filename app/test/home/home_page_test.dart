@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/home/state/home_rows.dart';
@@ -8,6 +11,8 @@ import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/titles/state/title_rows.dart';
+import 'package:screen_one/titles/ui/title_showcase.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -31,7 +36,11 @@ void main() {
 
   /// Shows the home of [world], under a router that opens the pages of
   /// the titles.
-  Future<GoRouter> showHome(WidgetTester tester, TitleWorld world) async {
+  Future<GoRouter> showHome(
+    WidgetTester tester,
+    TitleWorld world, {
+    List<Override> overrides = const [],
+  }) async {
     tester.view
       ..physicalSize = const Size(1920, 1080)
       ..devicePixelRatio = 1;
@@ -58,7 +67,7 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: world.overrides,
+        overrides: [...world.overrides, ...overrides],
         child: WidgetsApp.router(
           routerConfig: router,
           locale: const Locale('fr'),
@@ -143,6 +152,49 @@ void main() {
         'Les Voisins',
         'La Route',
       ]);
+    });
+
+    testWidgets('do not come above the one selected: a row being read holds '
+        'those under it', (tester) async {
+      final tonight = Completer<List<RowTitle>>();
+      await showHome(
+        tester,
+        aWorld(),
+        overrides: [
+          homeRowProvider(HomeRow.tonight)
+              .overrideWith((ref) => tonight.future),
+        ],
+      );
+      expect(rowTitles(tester), isEmpty);
+
+      tonight.complete([RowTitle(CatalogTitle(work: voyage2))]);
+      await tester.pumpAndSettle();
+      expect(rowTitles(tester), [
+        'À la une ce soir',
+        'Nouveautés films',
+        'Nouveautés séries',
+        'Séries à dévorer',
+      ]);
+    });
+
+    testWidgets('read show after a moment, when a row above is long to '
+        'read', (tester) async {
+      final tonight = Completer<List<RowTitle>>();
+      await showHome(
+        tester,
+        aWorld(),
+        overrides: [
+          homeRowProvider(HomeRow.tonight)
+              .overrideWith((ref) => tonight.future),
+        ],
+      );
+      await tester.pump(rowsPatience);
+      await tester.pumpAndSettle();
+      expect(rowTitles(tester).first, 'Nouveautés films');
+
+      tonight.complete(const []);
+      await tester.pumpAndSettle();
+      expect(rowTitles(tester).first, 'Nouveautés films');
     });
 
     testWidgets('resume what was started, and the banner says where', (
