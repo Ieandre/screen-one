@@ -938,6 +938,7 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
 
 **Langue du code**
 - Anglais pour le code, les commentaires, les noms de fichiers, les messages de commit et la documentation technique du dépôt (README, CONTRIBUTING) : projet open source international.
+  - ✅ (2026-12-14, choix du porteur du projet) **README** : une bannière aux couleurs et à la typographie de l'appli, puis de vraies captures de l'appli sur la box, en français, avec son abonnement, et une image animée de l'accueil. Les affiches et les images TMDB qui y paraissent sont admises, par exception à la règle qui garde les images TMDB hors du dépôt (celles des maquettes restent exclues). Avant de garder une capture : aucune adresse de serveur, aucun identifiant ni nom de fournisseur à l'écran ; la section « Abonnements » des paramètres montre l'adresse du serveur et n'est jamais capturée. Sources des images et fabrication dans `docs/readme/`.
 - Français pour `DECISIONS.md` et les échanges avec le porteur du projet. L'appli reste en français et en anglais.
 
 **Versions de référence** (relevées le 2026-12-08)

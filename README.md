@@ -1,18 +1,179 @@
-# Screen One
+<p align="center">
+  <img src="docs/readme/banner.webp" alt="Screen One. IPTV, the way it should look. A free and open-source player for your TV. Bring your own subscription." width="100%">
+</p>
 
-Free and open-source IPTV player for Android TV, Google TV, Fire TV and Windows, built with Flutter.
+<p align="center">
+  <a href="https://github.com/Ieandre/screen-one/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Ieandre/screen-one/ci.yml?branch=main&style=flat-square&label=CI&labelColor=16161A"></a>
+  <a href="LICENSE"><img alt="License: MPL-2.0" src="https://img.shields.io/badge/license-MPL--2.0-E3C07E?style=flat-square&labelColor=16161A"></a>
+  <a href="https://flutter.dev"><img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-E3C07E?style=flat-square&logo=flutter&logoColor=F5F5F7&labelColor=16161A"></a>
+  <img alt="Android TV, Google TV, Fire TV, Windows" src="https://img.shields.io/badge/Android%20TV%20%C2%B7%20Google%20TV%20%C2%B7%20Fire%20TV%20%C2%B7%20Windows-E3C07E?style=flat-square&labelColor=16161A&label=runs%20on">
+  <img alt="English and French" src="https://img.shields.io/badge/English%20%C2%B7%20Fran%C3%A7ais-E3C07E?style=flat-square&labelColor=16161A&label=speaks">
+</p>
 
-Screen One is an empty player: it ships no content and no channel list. Each user adds their own subscription (Xtream Codes, M3U playlist, XMLTV guide).
+<p align="center">
+  <strong>Screen One</strong> is a free and open-source IPTV player for Android TV, Google TV, Fire TV and Windows.<br>
+  It gives your own subscription the finish of the great streaming services.
+</p>
 
-> **Status:** early development. There is nothing to install yet.
+<p align="center">
+  <a href="#screens">Screens</a> ·
+  <a href="#highlights">Highlights</a> ·
+  <a href="#smooth-on-modest-hardware">Performance</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#building-from-source">Building</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
+
+<br>
+
+> [!NOTE]
+> **Screen One ships no content.** It is an empty player: you add your own subscription, as Xtream Codes, an M3U playlist or an XMLTV guide. It does not provide, sell or promote any channel or provider.
+
+> [!IMPORTANT]
+> Screen One is in active development and has no release yet. The [roadmap](#roadmap) shows where it stands.
+
+## Screens
+
+<p align="center">
+  <img src="docs/readme/screenshots/home-motion.webp" alt="Moving along a row of the home screen with the remote: the artwork of each selected title fills the screen" width="100%">
+</p>
+
+### A home like a cinema
+
+The artwork of the selected title fills the screen, and the room goes dark around it. One row at a time: tonight's picks, continue watching, new arrivals, your list, and this week's trends that your subscription actually has.
+
+### Every film and series on its own page
+
+Rating, cast, seasons and episodes, similar titles. The versions your provider lists apart (4K, dubbed, subtitled) come together on a single page.
+
+<p align="center">
+  <img src="docs/readme/screenshots/title.webp" alt="The page of a film" width="49%">
+  <img src="docs/readme/screenshots/series.webp" alt="The episodes of a series" width="49%">
+</p>
+
+### Films and series, genre by genre
+
+Films and Series each have their own page, with a row per genre. At the end of a row, the whole genre opens as a grid, sorted by popularity, date, rating or title.
+
+<p align="center">
+  <img src="docs/readme/screenshots/films.webp" alt="The Films page" width="49%">
+  <img src="docs/readme/screenshots/grid.webp" alt="All the action films, as a grid" width="49%">
+</p>
+
+### A player that steps aside
+
+Controls that fade away fast. Playback resumes where you stopped, picks the audio and subtitles of your language, and counts down to the next episode.
+
+<p align="center">
+  <img src="docs/readme/screenshots/player.webp" alt="The controls of the player, over a film" width="100%">
+</p>
+
+### One search, simple settings
+
+Films, series, actors, channels and tonight's programs in a single search that forgives typos and accents. The settings fit in two columns, each choice one press away.
+
+<p align="center">
+  <img src="docs/readme/screenshots/search.webp" alt="The search, with the on-screen keyboard" width="49%">
+  <img src="docs/readme/screenshots/settings.webp" alt="The playback settings" width="49%">
+</p>
+
+## Highlights
+
+- **Live TV, sorted for you.** Thousands of channels are sorted by country as soon as they are imported. Keep your own numbered list, zap with the remote, and open the TV guide or the mini guide over the picture.
+- **A profile for everyone.** Each profile keeps its own list and progress. A kids profile shows only what suits its age, behind a parental code.
+- **No jargon.** The screens never say "stream", "EPG" or "M3U". Provider tags such as `FR|`, `[4K]` or `VOSTFR` leave the titles and become discreet badges.
+- **Set up from your phone.** Scan the QR code on the TV and type your subscription on your phone, over your home network. Or use the remote.
+- **Never a broken picture.** Artwork comes from TMDB; when there is none, the app draws a typographic card.
+- **Instant.** The app opens on the home screen from its local catalog, and updates it in the background.
+- **Errors in plain words.** "Your subscription's server is not responding", with something to do about it. Never "HTTP 403".
+- **Made for the remote.** Every screen is designed for the D-pad first.
+- **Huge catalogs.** Hundreds of thousands of titles, paged from a local database, never loaded into memory at once.
+- **Private.** No account to create, no Screen One server. Your subscription details are encrypted on the device and only ever sent to your provider.
+
+## Smooth on modest hardware
+
+Screen One is measured on a mid-range TV box with a 32-bit system and less than 1 GB of free memory. It must hold these budgets there with margin, and missing one is a blocking bug, like a crash.
+
+| | Budget |
+|---|---|
+| Navigation with the remote | 60 frames per second, at most 1 late frame in 100 |
+| Cold start | 1.5 s to the first frame, 3 s to the full home screen |
+| Memory outside playback | 350 MB, pictures included |
+| Search | under 50 ms per key |
+| Android app, 32-bit | 35 MB |
+
+Each costly effect, such as blur, shadows or continuous motion, has a lighter version for weaker devices. On Android, ExoPlayer plays in tunnel mode on its own hardware plane, for true 4K and HDR; Windows uses media_kit.
 
 ## Platforms
 
-- Android TV and Google TV: Android 7.0 (API 24) or later, 32 and 64 bits
-- Fire TV: Fire OS 6 or later
-- Windows 10 and 11, 64 bits
+| Platform | Requires |
+|---|---|
+| Android TV, Google TV | Android 7.0 (API 24) or later, 32 or 64-bit |
+| Fire TV | Fire OS 6 or later (Fire TV devices on Vega OS do not run Android apps) |
+| Windows | Windows 10 or 11, 64-bit |
 
-## Repository layout
+The app speaks English and French. Films and series details come in the same language, from [TMDB](https://www.themoviedb.org).
+
+## Roadmap
+
+Each step ends on an exit criterion rather than a date, and the riskiest work comes first.
+
+| Step | What it brings | Status |
+|:---:|---|---|
+| 0 | Technical trials on the reference box: playback, smoothness, import, phone setup | Done |
+| 1 | Foundation: workspace, modules, CI, design system | Done |
+| 2 | Live TV: first launch, import, channel sorting, TV guide, playback | Done |
+| 3 | Films and series: TMDB matching, home, title pages, full player | Done |
+| 4 | Profiles, kids profile and parental code, search, settings | Done |
+| 5 | Polish and release: smoothness pass, built-in updates, beta on more devices, then the stores | Next |
+
+**Later:** replay, program reminders, trailers, skip intro, external subtitles, Dolby and DTS passthrough, voice search, MAG and Stalker portals, sync between devices.
+
+## Building from source
+
+Flutter **3.50.2** is required; the version is pinned in the root `pubspec.yaml`.
+
+```sh
+git clone https://github.com/Ieandre/screen-one.git
+cd screen-one
+flutter pub get                 # once, at the root: one lock file for the whole workspace
+cd app && flutter run
+```
+
+Films and series details need a [TMDB API key](https://developer.themoviedb.org/docs/getting-started). Pass it with `--dart-define-from-file=<file>`, a JSON file that holds `TMDB_API_KEY` and stays out of the repository.
+
+To build the Android apps, 32 and 64-bit:
+
+```sh
+cd app && flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
+```
+
+The Windows version is built by the CI.
+
+## Architecture
+
+The repository is a Dart pub workspace. Each module has one job, depends on `core` alone, and only `app` assembles them.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#16161A", "primaryTextColor": "#F5F5F7", "primaryBorderColor": "#E3C07E", "lineColor": "#9C7838", "fontFamily": "Inter, sans-serif"}}}%%
+flowchart TD
+  app["app: screens, navigation, translations"]
+  sources["sources: Xtream Codes, M3U, XMLTV"]
+  sorting["sorting: channels, clean titles, badges"]
+  metadata["metadata: TMDB"]
+  database["database: local catalog, search"]
+  player["player: ExoPlayer, media_kit"]
+  design["design_system: components, visual values"]
+  core["core: models, interfaces, errors, redaction, clock"]
+  app --> sources & sorting & metadata & database & player & design
+  sources & sorting & metadata & database & player --> core
+  app --> core
+```
+
+<details>
+<summary><strong>Repository layout</strong></summary>
+
+<br>
 
 | Path | Content |
 |---|---|
@@ -21,27 +182,29 @@ Screen One is an empty player: it ships no content and no channel list. Each use
 | `packages/sources` | Xtream Codes, M3U and XMLTV. Pure Dart. |
 | `packages/sorting` | Channel sorting, clean titles, badges. Pure Dart. |
 | `packages/metadata` | TMDB metadata. Pure Dart. |
-| `packages/database` | Local database and search. |
+| `packages/database` | Local database and search, on SQLite. |
+| `packages/player` | The player interface: ExoPlayer (Media3) on Android, media_kit on Windows. |
 | `packages/design_system` | Components and visual values of the design board. |
 | `tool/` | Repository checks: coverage, licenses. |
-| `design/` | Sources of the design board. |
+| `design/` | Sources of the design board and of the logo. |
+| `docs/readme/` | The pictures of this page, and how to make them again. |
 | `outils/` | Python prototypes and the secret leak check. |
 | `essais/` | Throwaway trial apps of step 0, outside the workspace. |
 | `DECISIONS.md` | Every decision, in French. It is the source of truth. |
 
-Modules depend on `core` only, never on each other; only `app` assembles them.
+</details>
 
-## Building
+## Contributing
 
-Flutter 3.50.2 is required: the version is pinned in the root `pubspec.yaml`.
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) lists the checks every change must pass and the rules the tools do not check. Every product, design and technical decision is written down, in French, in [DECISIONS.md](DECISIONS.md).
 
-```sh
-flutter pub get          # once, at the repository root: one lock file for the whole workspace
-cd app && flutter run
-```
+## Acknowledgments
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks every change must pass.
+- Films and series details and artwork come from [TMDB](https://www.themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB.
+- The screenshots show the app in French, with a real subscription. Artwork and titles belong to their owners.
+- Playback relies on [ExoPlayer](https://github.com/androidx/media) (Jetpack Media3) and [media_kit](https://github.com/media-kit/media-kit).
+- Type is set in [Inter and Inter Tight](https://rsms.me/inter/), under the SIL Open Font License.
 
 ## License
 
-[Mozilla Public License 2.0](LICENSE).
+Screen One is under the [Mozilla Public License 2.0](LICENSE). The license grants no rights to the Screen One name or the S¹ logo (section 2.3).
