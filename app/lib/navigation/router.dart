@@ -17,7 +17,6 @@ import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/ui/account_page.dart';
 import 'package:screen_one/live/ui/guide_page.dart';
 import 'package:screen_one/live/ui/live_page.dart';
-import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/menu_shell.dart';
@@ -26,6 +25,7 @@ import 'package:screen_one/player/ui/player_page.dart';
 import 'package:screen_one/profiles/ui/profile_editor_page.dart';
 import 'package:screen_one/profiles/ui/profiles_page.dart';
 import 'package:screen_one/profiles/ui/who_is_watching_page.dart';
+import 'package:screen_one/search/ui/search_page.dart';
 import 'package:screen_one/settings/ui/licenses_page.dart';
 import 'package:screen_one/settings/ui/settings_entry_page.dart';
 import 'package:screen_one/settings/ui/settings_page.dart';
@@ -188,8 +188,8 @@ GoRouter createRouter() => GoRouter(
                   ),
                   MenuPage.live => const GuidePage(),
                   MenuPage.myList => const MyListPage(),
+                  MenuPage.search => const SearchPage(),
                   MenuPage.settings => const SettingsPage(),
-                  _ => const EmptyPage(),
                 },
                 routes: [
                   if (_kindOf(page) case final kind?)

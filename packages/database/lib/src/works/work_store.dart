@@ -5,6 +5,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/src/catalog/rows.dart';
 import 'package:screen_one_database/src/database.dart';
 import 'package:screen_one_database/src/works/ranks.dart';
+import 'package:screen_one_database/src/works/search_index.dart';
 
 /// Rows written at once: enough to be quick, few enough to keep the memory
 /// low.
@@ -33,6 +34,8 @@ final class WorkStore implements WorkRepository {
     final key = (await _database.sourceKey(source))!;
     final table = _database.works;
     await _database.transaction(() async {
+      // Their row numbers will not come back: out of the search index.
+      await _database.customStatement(unindexWorks, [key, kind.index]);
       await (_database.delete(
         table,
       )..where((w) => w.source.equals(key) & w.kind.equalsValue(kind))).go();
@@ -65,7 +68,111 @@ final class WorkStore implements WorkRepository {
         ],
         updates: {table},
       );
+      await _database.customStatement(indexWorks('source = ? AND kind = ?'), [
+        key,
+        kind.index,
+      ]);
     });
+    await _database.customStatement(optimizeWorkSearch);
+  }
+
+  /// The works of [kind] whose row numbers are [ids], by their row numbers;
+  /// those no longer kept are left out. For the search
+  /// (`TitleSearchStore`).
+  Future<Map<int, CatalogTitle>> titlesWithIds(
+    SourceId source,
+    CatalogKind kind,
+    List<int> ids, {
+    required MetadataLanguage metadata,
+  }) async {
+    final found = <int, CatalogTitle>{};
+    for (var start = 0; start < ids.length; start += 500) {
+      final chunk = ids.skip(start).take(500).toList();
+      // Read by their row numbers: the works of the source and kind are
+      // not gone through.
+      final rows = await _database
+          .customSelect(
+            'SELECT w.id AS w_id, $_workColumns, $_summaryColumns FROM works w '
+            'LEFT JOIN work_matches m ON m.source_id = ? '
+            'AND m.kind = w.kind AND m.work = w."key" '
+            'LEFT JOIN title_summaries t ON t.kind = w.kind '
+            'AND t.id = m.metadata_id AND t.language = ? '
+            'WHERE w.id IN (${List.filled(chunk.length, '?').join(', ')}) '
+            'AND +w.kind = ?',
+            variables: [
+              Variable(source.value),
+              Variable(languageTag(metadata)),
+              for (final id in chunk) Variable(id),
+              Variable(kind.index),
+            ],
+            readsFrom: {
+              _database.works,
+              _database.workMatches,
+              _database.titleSummaries,
+            },
+          )
+          .get();
+      for (final row in rows) {
+        found[row.read<int>('w_id')] = CatalogTitle(
+          work: _work(row, kind),
+          metadata: _summary(row, kind),
+        );
+      }
+    }
+    return found;
+  }
+
+  /// The works of [kind] matched with the titles [ids] of the metadata
+  /// source, held by a list in one of [languages] (all when empty), the
+  /// most popular first: the titles of a person, for the search.
+  Future<List<CatalogTitle>> titlesMatched(
+    SourceId source,
+    CatalogKind kind,
+    Set<int> ids, {
+    required Set<String> languages,
+    required MetadataLanguage metadata,
+  }) async {
+    if (ids.isEmpty) return const [];
+    final titles = <CatalogTitle>[];
+    final all = ids.toList();
+    for (var start = 0; start < all.length; start += 500) {
+      final chunk = all.skip(start).take(500).toList();
+      final where = StringBuffer();
+      final variables = <Variable<Object>>[];
+      _languagesFilter(where, variables, languages);
+      final asked = List.filled(chunk.length, '?').join(', ');
+      // From the matches to their works, along the index of their keys.
+      final rows = await _database
+          .customSelect(
+            'SELECT $_workColumns, $_summaryColumns FROM work_matches m '
+            'CROSS JOIN works w ON w.source = '
+            '(SELECT "key" FROM sources WHERE source_id = m.source_id) '
+            'AND w.kind = m.kind AND w."key" = m.work '
+            'LEFT JOIN title_summaries t ON t.kind = w.kind '
+            'AND t.id = m.metadata_id AND t.language = ? '
+            'WHERE m.source_id = ? AND m.kind = ? '
+            'AND m.metadata_id IN ($asked)$where ORDER BY '
+            ' ${_orders[WorkOrder.popular]}',
+            variables: [
+              Variable(languageTag(metadata)),
+              Variable(source.value),
+              Variable(kind.index),
+              for (final id in chunk) Variable(id),
+              ...variables,
+            ],
+            readsFrom: {
+              _database.works,
+              _database.workMatches,
+              _database.titleSummaries,
+            },
+          )
+          .get();
+      titles.addAll([
+        for (final row in rows)
+          CatalogTitle(work: _work(row, kind), metadata: _summary(row, kind)),
+      ]);
+    }
+    return titles;
   }
 
   @override

@@ -5,6 +5,8 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 import 'package:test/test.dart';
 
+import 'support/versions.dart';
+
 final DateTime _monday = DateTime.utc(2026, 12, 7, 20);
 final DateTime _tuesday = DateTime.utc(2026, 12, 8, 21);
 const _profile = ProfileId('profile-1');
@@ -61,7 +63,8 @@ void main() {
     final folder = await Directory.systemTemp.createTemp('settings');
     addTearDown(() => folder.delete(recursive: true));
     final file = File('${folder.path}${Platform.pathSeparator}screen_one.db');
-    // A database of version 13, with something kept: without the settings.
+    // A database of version 13, with something kept: without the settings,
+    // nor the search that comes after them.
     final before = ScreenOneDatabase.openHere(file);
     await MyListStore(before, profile: _profile).add(
       const SourceId('source-1'),
@@ -69,6 +72,9 @@ void main() {
       const WorkKey('dune|2021'),
       at: _monday,
     );
+    for (final statement in dropTablesOfVersion15) {
+      await before.customStatement(statement);
+    }
     await before.customStatement('DROP TABLE setting_values');
     await before.customStatement('PRAGMA user_version = 13');
     await before.close();

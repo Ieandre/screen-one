@@ -138,6 +138,18 @@ final class _Silent implements MetadataService {
   bool get isAvailable => true;
 
   @override
+  Future<List<PersonSummary>> searchPeople(
+    String name, {
+    required MetadataLanguage language,
+  }) => Future.error(const MetadataFailure.unreachable());
+
+  @override
+  Future<List<PersonCredit>> credits(
+    int personId, {
+    required MetadataLanguage language,
+  }) => Future.error(const MetadataFailure.unreachable());
+
+  @override
   Future<List<TitleSummary>> search(
     CatalogKind kind,
     String title, {

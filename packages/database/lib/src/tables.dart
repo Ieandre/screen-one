@@ -831,3 +831,26 @@ class SettingValues extends Table {
   @override
   Set<Column<Object>> get primaryKey => {key};
 }
+
+/// « Recherches récentes » (`RecentSearchesRepository`): the searches made
+/// lately, on the device.
+///
+/// Personal data: each is kept under a stable identifier, what was typed as
+/// the search compares it, with when it was last made. It belongs to the
+/// device until the profiles exist.
+@DataClassName('RecentSearchRow')
+class RecentSearches extends Table {
+  /// What was typed, as the search compares it (`searchKeyOf`): the same
+  /// search typed again, accents or case aside, is the same row.
+  TextColumn get searchKey => text()();
+
+  /// What was typed, as it was typed the last time.
+  TextColumn get query => text()();
+
+  /// When it was last made, in seconds since 1970, UTC: when the row was
+  /// last modified.
+  IntColumn get modifiedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {searchKey};
+}

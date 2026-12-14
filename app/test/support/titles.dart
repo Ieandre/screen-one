@@ -560,6 +560,15 @@ final class FakeMetadata implements MetadataService {
   /// The searches asked: the title and the year.
   final searches = <(String, int?)>[];
 
+  /// The people every search of people finds.
+  List<PersonSummary> people = const [];
+
+  /// The titles of each person, by their identifier.
+  final credited = <int, List<PersonCredit>>{};
+
+  /// The searches of people asked.
+  final peopleAsked = <String>[];
+
   /// The age ratings, by kind, identifier and country.
   final certifications = <(CatalogKind, int, String), String>{};
 
@@ -571,6 +580,21 @@ final class FakeMetadata implements MetadataService {
 
   @override
   bool get isAvailable => true;
+
+  @override
+  Future<List<PersonSummary>> searchPeople(
+    String name, {
+    required MetadataLanguage language,
+  }) async {
+    peopleAsked.add(name);
+    return people;
+  }
+
+  @override
+  Future<List<PersonCredit>> credits(
+    int personId, {
+    required MetadataLanguage language,
+  }) async => credited[personId] ?? const [];
 
   @override
   Future<String?> certification(
@@ -911,6 +935,24 @@ final class ScriptedMetadata implements MetadataService {
 
   @override
   bool get isAvailable => available;
+
+  @override
+  Future<List<PersonSummary>> searchPeople(
+    String name, {
+    required MetadataLanguage language,
+  }) async {
+    _ask('people $name');
+    return const [];
+  }
+
+  @override
+  Future<List<PersonCredit>> credits(
+    int personId, {
+    required MetadataLanguage language,
+  }) async {
+    _ask('credits $personId');
+    return const [];
+  }
 
   @override
   Future<List<TitleSummary>> search(

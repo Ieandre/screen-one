@@ -314,6 +314,7 @@ void main() {
     Future<void> version12(List<String> kept) async {
       final before = ScreenOneDatabase.openHere(file);
       for (final statement in [
+        ...dropTablesOfVersion15,
         ...dropTablesOfVersion13,
         ...createPersonalTablesOfVersion12,
         ...kept,

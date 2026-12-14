@@ -13,17 +13,22 @@ class OnScreenKey extends StatelessWidget {
     String character, {
     required this.onPressed,
     this.focusNode,
+    this.selected,
     super.key,
   }) : label = character,
        width = _characterWidth,
+       icon = null,
        _character = true;
 
-  /// A key [width] units wide that says [label].
+  /// A key [width] units wide that says [label], after [icon] if given
+  /// (« ⌫ Effacer »).
   const new wide(
     this.label, {
     required this.width,
     required this.onPressed,
+    this.icon,
     this.focusNode,
+    this.selected,
     super.key,
   }) : _character = false;
 
@@ -39,21 +44,45 @@ class OnScreenKey extends StatelessWidget {
   /// Its focus.
   final FocusNode? focusNode;
 
+  /// What a wide key draws before its [label].
+  final IconShape? icon;
+
+  /// Selected or not whatever the focus, on a screen that moves the
+  /// selection itself (see [Selectable.selected]).
+  final bool? selected;
+
   final bool _character;
 
   static const _characterWidth = 88.0;
   static const _height = 74.0;
+  static const _icon = 24.0;
+  static const _iconGap = 10.0;
 
   @override
-  Widget build(BuildContext context) => _Key(
-    width: width,
-    height: _height,
-    radius: ScreenOneRadius.key,
-    style: _character ? ScreenOneText.key : ScreenOneText.buttonSmall,
-    onPressed: onPressed,
-    focusNode: focusNode,
-    child: Text(_character ? label.toUpperCase() : label),
-  );
+  Widget build(BuildContext context) {
+    final icon = this.icon;
+    final text = Text(_character ? label.toUpperCase() : label);
+    return _Key(
+      width: width,
+      height: _height,
+      radius: ScreenOneRadius.key,
+      style: _character ? ScreenOneText.key : ScreenOneText.buttonSmall,
+      onPressed: onPressed,
+      focusNode: focusNode,
+      selected: selected,
+      semanticLabel: icon == null ? null : label,
+      child: icon == null
+          ? text
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: _iconGap,
+              children: [
+                ScreenOneIcon(icon, size: _icon),
+                ExcludeSemantics(child: text),
+              ],
+            ),
+    );
+  }
 }
 
 /// A key of the keyboard of addresses (`PremierLancement.dc.html`): smaller
@@ -257,9 +286,11 @@ class _Key extends StatelessWidget {
     required this.child,
     this.on = false,
     this.semanticLabel,
+    this.selected,
   });
 
   final bool on;
+  final bool? selected;
   final String? semanticLabel;
   final double width;
   final double height;
@@ -274,6 +305,7 @@ class _Key extends StatelessWidget {
     onPressed: onPressed,
     focusNode: focusNode,
     label: semanticLabel,
+    selected: selected,
     builder: (context, selected) => Grows(
       selected: selected,
       scale: ScreenOneScale.mainButton,

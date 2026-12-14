@@ -179,6 +179,21 @@ Future<ProfileRepository> profileRepository(Ref ref) async =>
 Future<AgeRatingRepository> ageRatingRepository(Ref ref) async =>
     AgeRatingStore(await ref.watch(localDatabaseProvider.future));
 
+// ---------- The search (step 4).
+
+/// The search of the movies and series of the catalogs, through their
+/// index.
+@Riverpod(keepAlive: true)
+Future<TitleSearchRepository> titleSearchRepository(Ref ref) async {
+  ref.watch(catalogRevisionProvider);
+  return TitleSearchStore(await ref.watch(localDatabaseProvider.future));
+}
+
+/// « Recherches récentes », kept for the device until profiles keep theirs.
+@Riverpod(keepAlive: true)
+Future<RecentSearchesRepository> recentSearchesRepository(Ref ref) async =>
+    RecentSearchesStore(await ref.watch(localDatabaseProvider.future));
+
 /// The key of TMDB. It is not in the public repository: the official builds
 /// are given it with `--dart-define=TMDB_API_KEY=…` (DECISIONS.md, point 5).
 /// Without it, the pages show what the provider gives.

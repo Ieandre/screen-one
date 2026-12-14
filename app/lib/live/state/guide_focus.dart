@@ -228,6 +228,28 @@ class GuideNavigator extends _$GuideNavigator {
     );
   }
 
+  /// Goes to [row] of [list], which has [rows], in the grid, on the
+  /// programme at [at]: one to come tonight, that the search opened.
+  void showAt(
+    LiveList list,
+    int row, {
+    required int rows,
+    required DateTime at,
+  }) {
+    final now = ref.read(clockProvider).now();
+    final moved = state._with(gridStart: GuideTimes.gridStartAt(now));
+    state = moved._with(
+      list: list,
+      window: moved._windowAt(GuideFocus._floor(moved._minutesOf(at))),
+      zone: GuideZone.grid,
+      opened: null,
+      row: row,
+      topRow: moved._topFor(row, rows, from: 0),
+      at: at,
+      onChannel: false,
+    );
+  }
+
   /// Follows now again, unless the viewer went to another time.
   void follow(DateTime now) {
     final focus = state;
