@@ -252,10 +252,14 @@ class EmptyGrid extends StatelessWidget {
 /// is worked out once.
 class AmbientBackground extends StatefulWidget {
   /// The color of [image]; the color at rest without one.
-  const new({required this.image, super.key});
+  const new({required this.image, this.clearRight = false, super.key});
 
   /// The picture that gives its color.
   final ImageProvider? image;
+
+  /// The veil clears toward the top right, as in the search
+  /// (`Recherche.dc.html`), rather than toward the top left.
+  final bool clearRight;
 
   /// The color for a picture whose colors average to [average]: its hue,
   /// at most fairly saturated, and dark.
@@ -387,10 +391,12 @@ class _AmbientBackgroundState extends State<AmbientBackground> {
     curve: ScreenOneMotion.ease,
     builder: (context, color, child) =>
         ColoredBox(color: color ?? _color, child: child),
-    child: const RepaintBoundary(
+    child: RepaintBoundary(
       child: DecoratedBox(
-        decoration: BoxDecoration(gradient: _veil),
-        child: SizedBox.expand(),
+        decoration: BoxDecoration(
+          gradient: widget.clearRight ? _veilRight : _veil,
+        ),
+        child: const SizedBox.expand(),
       ),
     ),
   );
@@ -408,23 +414,42 @@ class _AmbientBackgroundState extends State<AmbientBackground> {
     stops: [0, 0.46, 0.76],
     transform: _Widened(),
   );
+
+  /// The veil of the search: from above the top right corner, a little
+  /// narrower.
+  static const _veilRight = RadialGradient(
+    center: Alignment(0.76, -1.24),
+    radius: 0.9,
+    colors: [
+      ScreenOneColors.ambientVeilClear,
+      ScreenOneColors.ambientVeilMiddle,
+      ScreenOneColors.ambientVeilDark,
+    ],
+    stops: [0, 0.46, 0.76],
+    transform: _Widened(left: 0.88, across: 1.1),
+  );
 }
 
 /// Widens a round gradient into the ellipse of the mockup: 115 % of the
 /// width across, 90 % of the height down.
 class _Widened extends GradientTransform {
-  const new();
+  const new({this.left = 0.1, this.across = 1.15});
 
-  static const _across = 1.15;
+  /// Where its heart is, across the width.
+  final double left;
+
+  /// How wide it is, against the width.
+  final double across;
+
   static const _down = 0.9;
 
   @override
   Matrix4 transform(Rect bounds, {TextDirection? textDirection}) {
     final center = Offset(
-      bounds.left + bounds.width * 0.1,
+      bounds.left + bounds.width * left,
       bounds.top - bounds.height * 0.12,
     );
-    final widen = (bounds.width * _across) / (bounds.height * _down);
+    final widen = (bounds.width * across) / (bounds.height * _down);
     return Matrix4.identity()
       ..translateByDouble(center.dx, center.dy, 0, 1)
       ..scaleByDouble(widen, 1, 1, 1)
