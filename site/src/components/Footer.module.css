@@ -22,7 +22,18 @@
 }
 
 .tmdb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
   color: var(--text-hint);
+}
+
+/* TMDB's own logo, in its own colors, smaller than ours. */
+.tmdbLogo {
+  display: block;
+  width: auto;
+  height: 12px;
 }
 
 .links {
