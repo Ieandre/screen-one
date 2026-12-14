@@ -8,6 +8,7 @@ import 'package:screen_one/live/state/guide_focus.dart';
 import 'package:screen_one/live/state/guide_grid.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
+import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/search/data/people_search.dart';
 import 'package:screen_one/search/data/search_worker.dart';
 import 'package:screen_one/search/state/search_session.dart';
@@ -18,6 +19,7 @@ import 'package:screen_one/titles/state/title_upkeep.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 
+import '../support/profiles.dart';
 import '../support/search.dart';
 import '../support/sorting.dart';
 import '../support/titles.dart';
@@ -44,26 +46,28 @@ void main() {
     matched = MatchedTitles();
   });
 
-  ProviderContainer container({List<Override> overrides = const []}) =>
-      ProviderContainer.test(
-        overrides: [
-          clockProvider.overrideWithValue(ManualClock(_now)),
-          searchBackendProvider.overrideWith((ref) async => search),
-          peopleSearchProvider.overrideWith(
-            (ref) async => PeopleSearch(metadata, matched),
-          ),
-          titleSourceProvider.overrideWith((ref) async => titleSource),
-          liveSourceProvider.overrideWith((ref) async => titleSource),
-          liveCountriesProvider.overrideWith((ref) async => {'FR'}),
-          liveCountryCountsProvider.overrideWith(
-            (ref) async => {'FR': 3, 'BR': 1},
-          ),
-          myNumbersProvider.overrideWith((ref) async => {tf1.key: 1}),
-          shownLanguagesProvider.overrideWith((ref, kind) async => {'fr'}),
-          metadataLanguageProvider.overrideWithValue(french),
-          ...overrides,
-        ],
-      );
+  ProviderContainer container({
+    List<Override> overrides = const [],
+    KidLimit kid = KidLimit.none,
+  }) => ProviderContainer.test(
+    overrides: [
+      clockProvider.overrideWithValue(ManualClock(_now)),
+      currentKidLimitProvider.overrideWith((ref) async => kid),
+      parentalVaultProvider.overrideWithValue(MemoryParentalVault()),
+      searchBackendProvider.overrideWith((ref) async => search),
+      peopleSearchProvider.overrideWith(
+        (ref) async => PeopleSearch(metadata, matched),
+      ),
+      titleSourceProvider.overrideWith((ref) async => titleSource),
+      liveSourceProvider.overrideWith((ref) async => titleSource),
+      liveCountriesProvider.overrideWith((ref) async => {'FR'}),
+      liveCountryCountsProvider.overrideWith((ref) async => {'FR': 3, 'BR': 1}),
+      myNumbersProvider.overrideWith((ref) async => {tf1.key: 1}),
+      shownLanguagesProvider.overrideWith((ref, kind) async => {'fr'}),
+      metadataLanguageProvider.overrideWithValue(french),
+      ...overrides,
+    ],
+  );
 
   test('searches what is typed, then the people once typing pauses', () async {
     final scope = container();
@@ -113,6 +117,32 @@ void main() {
     results = scope.read(searchSessionProvider);
     expect(results.hasQuery, isFalse);
     expect(results.findings, isNull);
+  });
+
+  test(
+    'looks everywhere for a grown-up, but at the channels for adults',
+    () async {
+      final scope = container();
+      final session = scope.read(searchSessionProvider.notifier);
+
+      await session.search('dune', countryName: (code) => code);
+
+      final where = search.scopes.last;
+      expect(where.ages, isNull);
+      expect(where.kidsOnly, isFalse);
+      expect(where.countryNames, isNotEmpty);
+    },
+  );
+
+  test('looks only at what a child up to 10 may see', () async {
+    final scope = container(kid: KidLimit.upTo10);
+    final session = scope.read(searchSessionProvider.notifier);
+
+    await session.search('dune', countryName: (code) => code);
+
+    final where = search.scopes.last;
+    expect(where.ages, const AgeLimit(maxAge: 10, country: 'FR'));
+    expect(where.kidsOnly, isTrue);
   });
 
   test('prepares the search with where to look', () async {
@@ -248,6 +278,8 @@ void main() {
     final file = File('${folder.path}/s.db');
     final database = ScreenOneDatabase.openHere(file);
     addTearDown(database.close);
+    // The searches kept are those of the profile watching.
+    await ProfileStore(database).save(camille);
     final scope = ProviderContainer.test(
       overrides: [
         databaseFileProvider.overrideWith((ref) async => file),

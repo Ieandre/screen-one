@@ -60,6 +60,7 @@ class Avatar extends StatelessWidget {
     this.diameter = 124,
     this.focusNode,
     this.autofocus = false,
+    this.selected,
     super.key,
   });
 
@@ -70,6 +71,7 @@ class Avatar extends StatelessWidget {
     this.diameter = 124,
     this.focusNode,
     this.autofocus = false,
+    this.selected,
     super.key,
   }) : name = label,
        color = null,
@@ -95,6 +97,10 @@ class Avatar extends StatelessWidget {
 
   /// Selected as soon as it is shown.
   final bool autofocus;
+
+  /// Selected or not whatever the focus, when given: on a screen that moves
+  /// the selection itself (`Selectable.selected`).
+  final bool? selected;
 
   /// The column, for an avatar 124 units wide: 150 units.
   static const double _widthRatio = 150 / 124;
@@ -123,6 +129,7 @@ class Avatar extends StatelessWidget {
     onPressed: onPressed,
     focusNode: focusNode,
     autofocus: autofocus,
+    selected: selected,
     label: detail == null ? name : '$name, $detail',
     builder: (context, selected) => ExcludeSemantics(
       child: SizedBox(

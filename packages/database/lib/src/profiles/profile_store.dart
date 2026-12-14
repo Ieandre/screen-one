@@ -65,6 +65,9 @@ final class ProfileStore implements ProfileRepository {
       database.recentChannels,
     )..where((row) => row.profileId.equals(id.value))).go();
     await (database.delete(
+      database.recentSearches,
+    )..where((row) => row.profileId.equals(id.value))).go();
+    await (database.delete(
       _table,
     )..where((row) => row.id.equals(id.value))).go();
   });

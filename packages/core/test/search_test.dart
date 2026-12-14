@@ -64,6 +64,9 @@ final class _Index implements TitleSearchRepository {
   final List<CatalogTitle> kept;
   final asked = <TitleQuery>[];
 
+  /// The age limits each question was asked with.
+  final agesAsked = <AgeLimit?>[];
+
   /// Left the catalog after they were found.
   final gone = <int>{};
   int vocabularyReads = 0;
@@ -75,9 +78,11 @@ final class _Index implements TitleSearchRepository {
     TitleQuery query, {
     required Set<String> languages,
     required MetadataLanguage metadata,
+    AgeLimit? ages,
     int limit = 40,
   }) async {
     asked.add(query);
+    agesAsked.add(ages);
     bool holds(CatalogTitle title) {
       final names = titleNamesOf(_candidate(title));
       return switch (query) {
@@ -126,6 +131,7 @@ final class _Index implements TitleSearchRepository {
     Set<int> ids, {
     required Set<String> languages,
     required MetadataLanguage metadata,
+    AgeLimit? ages,
   }) async => const [];
 
   @override
@@ -767,6 +773,61 @@ void main() {
       // Found, then gone from the catalog before it was read.
       index.gone.add(1);
       expect((await search.find(SearchText('dune'), scope)).films, isEmpty);
+    });
+
+    test('asks for the titles a child may see', () async {
+      final index = _Index(titles);
+      final search = LocalSearch(
+        titles: index,
+        vocabulary: () async => SearchVocabulary(await index.vocabulary()),
+      );
+      const ages = AgeLimit(maxAge: 10, country: 'FR');
+      await search.find(
+        SearchText('dune'),
+        SearchScope(now: scope.now, source: source, ages: ages),
+      );
+      expect(index.agesAsked, isNotEmpty);
+      expect(index.agesAsked, everyElement(ages));
+    });
+
+    test('finds only the channels of Jeunesse for a child up to 10, and no '
+        'country', () async {
+      final index = _Index(titles);
+      final search = LocalSearch(
+        titles: index,
+        vocabulary: () async => SearchVocabulary(await index.vocabulary()),
+      );
+      final kids = _channel('Belle Jeunesse', genre: ChannelGenre.kids);
+      final news = _channel('Belle Info', genre: ChannelGenre.news);
+      final kidsOnly = SearchScope(
+        now: scope.now,
+        source: source,
+        countryNames: const {'BE': 'Belgique'},
+        kidsOnly: true,
+      );
+      final found = await search.find(
+        SearchText('belle'),
+        kidsOnly,
+        channels: [SearchChannel(kids), SearchChannel(news)],
+        programs: [
+          for (final channel in [kids, news])
+            TonightProgram(
+              channel: channel,
+              title: 'Belle histoire',
+              start: DateTime(2026, 12, 13, 21),
+            ),
+        ],
+      );
+      expect(
+        [for (final c in found.channels) c.channel.name],
+        ['Belle Jeunesse'],
+      );
+      expect(
+        [for (final p in found.programs) p.program.channel.name],
+        ['Belle Jeunesse'],
+      );
+      final country = await search.find(SearchText('belg'), kidsOnly);
+      expect(country.countries, isEmpty);
     });
   });
 }

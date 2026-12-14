@@ -180,6 +180,10 @@ abstract final class SettingsItems {
   /// A [SettingsNote].
   static SettingsItem note(SettingsNote note) => (child: note, extent: 110);
 
+  /// The [SettingsProfiles].
+  static SettingsItem profiles(SettingsProfiles profiles) =>
+      (child: profiles, extent: 262);
+
   /// Room between two groups of rows.
   static const SettingsItem gap = (child: SizedBox.shrink(), extent: 24);
 }
@@ -310,6 +314,35 @@ class SubscriptionHeader extends StatelessWidget {
           child: Text(facts, style: ScreenOneListText.subscriptionFacts),
         ),
       ],
+    ),
+  );
+}
+
+/// The profiles of the device, at the top of « Profils »: their [avatars],
+/// side by side, the one that adds a profile last. As many as a device
+/// holds fit: they shrink when they would not.
+class SettingsProfiles extends StatelessWidget {
+  /// The [avatars], each an `Avatar` 124 units wide.
+  const new(this.avatars, {super.key});
+
+  /// The `Avatar`s.
+  final List<Widget> avatars;
+
+  static const _top = 22.0;
+  static const _side = 28.0;
+  static const _gap = 40.0;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(_side, _top, _side, 0),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.topLeft,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: _gap,
+        children: avatars,
+      ),
     ),
   );
 }

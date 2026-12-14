@@ -750,7 +750,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
   - Reportés : la recherche d'un pays (étape 4, avec la recherche) et les boutons à la souris du bandeau sous Windows.
 
 **Étape 3 — Films et séries** : rapprochement TMDB, accueil B, fiches, regroupement des versions, lecteur complet (reprise, pistes automatiques, épisode suivant).
-- ⏳ (2026-12-13, à valider par le porteur du projet) **L'ouverture**, construite d'après sa maquette (point 6) :
+- ✅ (2026-12-14, validé par le porteur du projet) **L'ouverture**, construite d'après sa maquette (point 6) :
   - **Relais d'Android** : avant Android 12 (Fire TV), le fond de lancement montre S¹ seul au milieu, à 60,5 dp de haut ; à partir d'Android 12 (la box), l'écran de lancement du système montre le même S¹ et disparaît sans fondu quand l'appli dessine sa première image. Flutter reprend alors le même dessin au même endroit.
   - **Ce que l'ouverture attend** avant de se lever :
     - le premier écran, construit ;
@@ -762,7 +762,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
   - **Niveaux d'effets** : au niveau allégé, l'écran ne se pose pas (pas de zoom). Si l'appareil demande de réduire les animations, l'ouverture se fait en simple fondu, sans glissement.
   - **Durée** : la sortie du nom dure 0,65 s ; sur un appareil rapide, où l'accueil serait prêt plus tôt, elle peut retarder l'accueil d'autant au plus.
   - À mesurer sur la box : raccord sans saut avec l'écran de lancement d'Android, fluidité du glissement, et ouverture à froid jusqu'à l'accueil complet (budget de 3 s).
-- ⏳ (2026-12-11, à valider par le porteur du projet) Choix faits pendant l'étape 3 (pull requests #41 à #46) :
+- ✅ (2026-12-14, validé par le porteur du projet) Choix faits pendant l'étape 3 (pull requests #41 à #46) :
   - **Regroupement des versions et rapprochement avec TMDB** :
     - une œuvre par titre propre et par année, deux années de suite au plus ; dans le doute, deux fiches pour un titre plutôt qu'une fiche pour deux titres ; les entrées adultes sont écartées ;
     - le rapprochement demande une confiance de 0,8 au moins ; si deux candidats sont trop proches, il n'y a pas de rapprochement : une fiche sobre plutôt qu'une fiche fausse ;
@@ -794,7 +794,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - la grille est lue par pages de 48 titres, quatre lignes en avance ;
     - la couleur derrière la grille est la teinte moyenne de l'affiche sélectionnée, assombrie.
   - **Ma liste** : le dernier ajouté d'abord ; onglets Tout, Films, Séries ; vide, elle dit « Ma liste est vide », sans onglets ; sous chaque affiche, l'année puis « Film » ou « Série ».
-- ⏳ (2026-12-11 et 2026-12-13, à valider par le porteur du projet) Passe d'essais sur la box (pull request #46) :
+- ✅ (2026-12-14, validé par le porteur du projet) Passe d'essais sur la box (pull request #46) :
   - **Grilles et rangées** : l'ordre de chaque œuvre (popularité, note, date de sortie) est gardé dans la base, avec un index par ordre. Une page de grille se lit en 0,05 à 0,2 s sur la box, au lieu de 0,3 à 11 s.
   - **Versions d'une œuvre** : gardées sous une forme compacte (55 Mo → 9 Mo pour la liste de test). La mise à jour de la base (version 12) regroupe une fois les œuvres : environ 45 s sur la box, une seule fois, pendant lesquelles l'accueil reste vide.
   - **Images** :
@@ -825,7 +825,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - après la mise à jour, le fichier de la base garde sa taille (263 Mo sur la box) tant qu'il n'est pas compacté.
 
 **Étape 4 — Profils et recherche** : profils, profil enfant et code parental, « Qui regarde ? », recherche unique.
-- ⏳ (2026-12-13, à valider par le porteur du projet) **Profils**, construits d'après les maquettes « Profils » et « Qui regarde ? » (point 6) :
+- ✅ (2026-12-14, validé par le porteur du projet) **Profils**, construits d'après les maquettes « Profils » et « Qui regarde ? » (point 6) :
   - **Ce que chaque profil garde à part** : la progression (« Reprendre la lecture », épisodes vus), Ma liste, les choix faits sur une fiche (version, fiche corrigée, décalage des sous-titres) et les chaînes « Récentes » du direct. **Commun à l'appareil** : l'abonnement, Mes chaînes, les pays choisis, les messages déjà vus, le cache des images, le réglage des contenus pour adultes et le code parental (un seul code pour tout l'appareil).
   - **Données** : chaque profil a un identifiant stable, tiré au hasard, et sa date de modification (point 7). Supprimer un profil efface aussi ce qu'il gardait. Six profils au plus, un nom de 14 caractères au plus, huit couleurs d'avatar.
   - **Mise à jour de la base (version 13)** : ce qui était déjà gardé (progression, Ma liste, choix, Récentes) passe à un premier profil « Principal » (« Main » en anglais), sans rien perdre. Ce profil n'est créé que s'il y avait quelque chose à garder ; sinon, l'appli le crée à l'ouverture suivante.
@@ -842,13 +842,13 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
   - **Contenus pour adultes** : masqués par défaut (catégories du fournisseur et chaînes rangées en Adultes). « Contenus pour adultes » dans « Gérer les profils » demande le code, ou le fait créer, puis propose « Masqués » ou « Visibles ». Le réglage vaut pour tout l'appareil, sauf les profils enfants.
   - **Code parental** : quatre chiffres, saisis au pavé à l'écran ou aux chiffres de la télécommande. Gardé chiffré par le système (Keystore sur Android, comme l'abonnement), jamais en clair. Il n'est pas haché : avec 10 000 codes possibles, un hachage ne protège rien, et il demanderait une nouvelle dépendance. Si le système ne peut plus le lire, l'appli fait créer un nouveau code au lieu de planter. « Changer le code parental » demande l'ancien.
   - **Réutilisables par les Paramètres** : les panneaux du code parental et des contenus pour adultes sont des composants à part.
-  - Hors de ce travail : le filtre enfant de la recherche (une autre branche).
+  - Le filtre enfant de la recherche et la section « Profils » des Paramètres : voir « Liens entre profils, paramètres et recherche », plus bas.
   - À mesurer sur la box : fluidité de « Qui regarde ? », de la gestion des profils et du clavier ; temps de lecture des rangées pour un profil enfant ; temps des demandes de classification en arrière-plan.
 
-- ⏳ (2026-12-13, à valider par le porteur du projet) **Paramètres**, construits d'après leur maquette (`Parametres.dc.html`) :
+- ✅ (2026-12-14, validé par le porteur du projet) **Paramètres**, construits d'après leur maquette (`Parametres.dc.html`) :
   - **L'écran** : deux colonnes, les sections à gauche, leurs réglages à droite. Un choix s'ouvre dans un panneau sur le côté, avec la coche champagne sur la valeur en cours ; un interrupteur bascule tout de suite. Les rangées n'ont pas de fond, seule la sélection est blanche.
     - Télécommande : ↑ et ↓ passent d'une section à l'autre, → ou OK va à ses réglages, ← et Retour reviennent ; ↑ depuis le haut va au menu. Retour ferme d'abord le panneau.
-    - La section « Profils » est laissée à l'autre branche (profils), sans place vide à l'écran.
+    - La section « Profils » : voir « Liens entre profils, paramètres et recherche », plus bas.
   - **Où ils sont gardés** : ce sont des réglages de l'appareil, dans la base (table `setting_values`, version 14 de la base, après celle des profils). Chaque réglage a une clé stable et sa date de modification (point 7).
   - **Plusieurs abonnements** :
     - un seul est utilisé à la fois, noté dans les réglages. Sans choix, c'est le premier abonnement Xtream, sinon le premier. L'abonnement déjà gardé devient donc celui utilisé, sans migration ni perte : ses données étaient déjà rangées par abonnement ;
@@ -886,7 +886,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - « Confidentialité » montre un court texte vrai : identifiants chiffrés sur l'appareil, ni compte ni serveur, l'appli ne parle qu'au fournisseur et à TMDB. La politique complète vient à l'étape 5 ;
     - pas de « Rechercher une mise à jour » : la mise à jour intégrée vient à l'étape 5.
   - **À mesurer sur la box** : fluidité de la page (budget de 1 % d'images en retard), ouverture sur la dernière chaîne, effet réel de la qualité, du décodage matériel, de la réserve et de la fréquence de l'écran, vidage du cache, 32 bits.
-- ⏳ (2026-12-13, à valider par le porteur du projet) **Recherche**, construite d'après sa maquette (point 6) :
+- ✅ (2026-12-14, validé par le porteur du projet) **Recherche**, construite d'après sa maquette (point 6) :
   - **Où elle tourne** : la recherche a son propre fil, à part de l'interface, avec sa propre connexion à la base. Elle garde en mémoire les mots des titres, les chaînes et les programmes de ce soir. Quand on tape vite, seule la dernière lettre est cherchée.
   - **Index des titres** : un nouvel index des œuvres, rempli à chaque import et à chaque rapprochement : le titre du fournisseur, les titres TMDB dans toutes les langues gardées et le titre original. L'ancien index du catalogue (environ 17 Mo) ne sert plus à l'appli ; il pourra être supprimé pour gagner de la place (voir la taille de la base, étape 3).
   - **Comment elle cherche** :
@@ -897,7 +897,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
   - **Mêmes langues que Films et Séries** : la recherche ne montre que les titres des langues affichées. Les titres pour adultes sont exclus.
   - **Champ** : texte en 44 px, comme le champ de la planche des composants (la maquette dit 54 px ; la planche fait foi).
   - **Acteurs et réalisateurs** : la recherche TMDB part dès 3 lettres, une fois qu'on arrête de taper (0,4 s). Les 8 personnes les plus connues sont regardées ; le rôle affiché vient des titres disponibles ; les apparitions « dans son propre rôle » ne comptent pas. Sans réseau, la rangée n'apparaît pas.
-  - **Recherches récentes** : les 8 dernières, gardées sur l'appareil. Une recherche est gardée quand on ouvre un de ses résultats. Elles ont un identifiant stable et leur date (point 7) ; elles seront rattachées aux profils quand ceux-ci existeront.
+  - **Recherches récentes** : les 8 dernières, gardées sur l'appareil. Une recherche est gardée quand on ouvre un de ses résultats. Elles ont un identifiant stable et leur date (point 7) ; chaque profil a les siennes (voir « Liens entre profils, paramètres et recherche », plus bas).
   - **Tendances** : les tendances de la semaine que la liste contient, un film puis une série.
   - **Entrée** :
     - une chaîne de Mes chaînes se lance dans Mes chaînes, une autre dans son genre ; une chaîne étrangère lance la visite de son pays ;
@@ -906,8 +906,22 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
   - **Base** : la version 15 (nouvel index, recherches récentes), après celles des profils (13) et des paramètres (14).
   - Restent ouverts :
     - vitesse sur la box (budget : moins de 50 ms par touche). Sur le PC, avec une liste inventée de 226 000 titres : 7 à 23 ms par touche ;
-    - taille de l'index sur la vraie liste (25 Mo avec la liste inventée) ;
-    - le filtrage du profil enfant, qui viendra avec les profils.
+    - taille de l'index sur la vraie liste (25 Mo avec la liste inventée).
+- ✅ (2026-12-14, validé par le porteur du projet) **Liens entre profils, paramètres et recherche**, une fois les trois branches réunies :
+  - **Section « Profils » des Paramètres**, entre « Abonnements » et « Lecture », comme la maquette :
+    - les avatars côte à côte, puis « Ajouter » tant qu'il reste de la place. À six profils, ils rétrécissent pour tenir dans la colonne ;
+    - ← et → passent d'un avatar à l'autre, ← depuis le premier revient aux sections. OK ouvre la modification du profil, ou la création ; Retour revient sur le même avatar ;
+    - puis « Contenus pour adultes » et « Changer le code parental », derrière le code (cadenas), comme dans « Gérer les profils ». Les deux choix des contenus pour adultes s'ouvrent dans le panneau des Paramètres ;
+    - depuis un profil enfant, modifier un profil demande le code, une fois par visite des Paramètres ;
+    - « Gérer les profils » reste ouvert depuis « Qui regarde ? ».
+  - **Recherche d'un profil enfant** :
+    - films et séries : seuls les titres classés pour son âge, comme partout ailleurs (un titre dont la classification n'est pas connue ne s'affiche pas), y compris ceux d'un acteur ou d'un réalisateur. Les tendances l'étaient déjà ;
+    - « Jusqu'à 10 ans » : seules les chaînes Jeunesse et leurs programmes de ce soir, et aucun pays à visiter ;
+    - « Jusqu'à 12 ans » : les chaînes comme pour un adulte. Les chaînes pour adultes restent hors de la recherche pour tous les profils.
+  - **Recherches récentes par profil** : chaque profil garde ses 8 dernières.
+    - Version 16 de la base : celles déjà gardées passent au dernier profil choisi ; sans profil, elles sont effacées.
+    - Supprimer un profil efface aussi ses recherches.
+  - À mesurer sur la box : fluidité de la section « Profils » ; vitesse de la recherche d'un profil enfant (le filtre d'âge s'ajoute à chaque recherche de titres).
 
 **Étape 5 — Finition et sortie** : passe de fluidité sur la box, erreurs en clair partout, rapports de plantage avec consentement, mise à jour intégrée de l'APK, politique de confidentialité en français et en anglais, mention TMDB, bêta sur d'autres appareils (dont une Fire TV sous Fire OS), puis stores.
 

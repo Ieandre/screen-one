@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,9 @@ import 'package:screen_one/live/state/live_trouble.dart';
 import 'package:screen_one/live/ui/guide_text.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/profiles/state/profile_list.dart';
+import 'package:screen_one/profiles/ui/parental_code_panel.dart';
+import 'package:screen_one/profiles/ui/profile_looks.dart';
 import 'package:screen_one/settings/data/app_version.dart';
 import 'package:screen_one/settings/state/app_language.dart';
 import 'package:screen_one/settings/state/app_settings.dart';
@@ -35,11 +39,13 @@ final Set<LogicalKeyboardKey> _okKeys = {
   LogicalKeyboardKey.gameButtonA,
 };
 
-/// The sections of the settings, in order. « Profils » comes with the
-/// profiles.
+/// The sections of the settings, in order.
 enum SettingsSection {
   /// « Abonnements ».
   subscriptions,
+
+  /// « Profils ».
+  profiles,
 
   /// « Lecture ».
   playback,
@@ -91,7 +97,14 @@ sealed class _Line {
   const new();
 }
 
-final class _Row extends _Line {
+/// A line that can be selected, and pressed.
+sealed class _Pressable extends _Line {
+  const new();
+
+  VoidCallback get onPressed;
+}
+
+final class _Row extends _Pressable {
   const new(
     this.label, {
     required this.onPressed,
@@ -104,6 +117,8 @@ final class _Row extends _Line {
   final String? value;
   final SettingEnd end;
   final bool danger;
+
+  @override
   final VoidCallback onPressed;
 }
 
@@ -111,6 +126,34 @@ final class _Shown extends _Line {
   const new(this.item);
 
   final SettingsItem item;
+}
+
+/// The avatars of the [profiles], then the one that adds a profile while
+/// there is room: ← and → go from one to the other, OK presses the one
+/// selected.
+final class _Faces extends _Pressable {
+  const new(this.profiles, {required this.onPressed});
+
+  final List<Profile> profiles;
+
+  @override
+  final VoidCallback onPressed;
+
+  /// The avatars, the one that adds a profile included.
+  int get count =>
+      profiles.length < maxProfiles ? profiles.length + 1 : profiles.length;
+}
+
+/// What a parental code typed in the settings leads to.
+enum _Locked {
+  /// A profile edited, from a child's profile.
+  face,
+
+  /// « Contenus pour adultes ».
+  adults,
+
+  /// « Changer le code parental ».
+  code,
 }
 
 /// « Paramètres » (`Parametres.dc.html`): the sections on the left, the
@@ -128,17 +171,28 @@ class SettingsPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
+  final _focus = FocusNode(debugLabel: 'Settings');
   SettingsSection _section = SettingsSection.subscriptions;
   var _inRows = false;
   var _row = 0;
+
+  /// The avatar selected in « Profils ».
+  var _face = 0;
   _Sheet? _sheet;
+
+  /// The parental code asked, and what it leads to.
+  CodeTask? _codeTask;
+  _Locked? _locked;
+
+  /// The code was typed, from a child's profile: its profiles are edited.
+  var _unlocked = false;
 
   /// The last panel opened: it stays while it slides away.
   _Sheet? _shownSheet;
   var _choice = 0;
 
   /// The rows of the section shown, as last built.
-  List<_Row> _rows = const <_Row>[];
+  List<_Pressable> _rows = const <_Pressable>[];
 
   String _message = '';
   var _messageShown = false;
@@ -147,6 +201,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   @override
   void dispose() {
     _hideMessage?.cancel();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -235,7 +290,21 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     };
   }
 
-  VoidCallback? _onRows(LogicalKeyboardKey key) => switch (key) {
+  VoidCallback? _onRows(LogicalKeyboardKey key) {
+    if (_row < _rows.length) {
+      if (_rows[_row] case _Faces(:final count)) {
+        switch (key) {
+          case LogicalKeyboardKey.arrowLeft when _face > 0:
+            return () => setState(() => _face--);
+          case LogicalKeyboardKey.arrowRight:
+            return () => setState(() => _face = min(_face + 1, count - 1));
+        }
+      }
+    }
+    return _onLines(key);
+  }
+
+  VoidCallback? _onLines(LogicalKeyboardKey key) => switch (key) {
     LogicalKeyboardKey.arrowUp when _row == 0 => null,
     LogicalKeyboardKey.arrowUp => () => setState(() => _row--),
     LogicalKeyboardKey.arrowDown => () => setState(
@@ -277,6 +346,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   void _showSection(SettingsSection section) => setState(() {
     _section = section;
     _row = 0;
+    _face = 0;
   });
 
   void _toRows() {
@@ -290,6 +360,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   /// Back closes the panel, then leaves the settings of the section, then
   /// goes to the menu.
   bool _back() {
+    if (_codeTask != null) {
+      _closeCode();
+      return true;
+    }
     if (_sheet != null) {
       _close();
       return true;
@@ -308,13 +382,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final text = AppLocalizations.of(context);
     final lines = switch (_section) {
       SettingsSection.subscriptions => _subscriptions(text),
+      SettingsSection.profiles => _profiles(text),
       SettingsSection.playback => _playback(text),
       SettingsSection.live => _live(text),
       SettingsSection.language => _languages(text),
       SettingsSection.advanced => _advanced(text),
       SettingsSection.about => _about(text),
     };
-    _rows = lines.whereType<_Row>().toList();
+    _rows = lines.whereType<_Pressable>().toList();
     if (_row >= _rows.length) _row = _rows.isEmpty ? 0 : _rows.length - 1;
     if (_rows.isEmpty) _inRows = false;
     final items = <SettingsItem>[];
@@ -324,6 +399,39 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       switch (line) {
         case _Shown(:final item):
           items.add(item);
+        case _Faces(:final profiles):
+          final row = index++;
+          final on = _inRows && row == _row;
+          if (on) selected = items.length;
+          void press(int face) {
+            setState(() {
+              _inRows = true;
+              _row = row;
+              _face = face;
+            });
+            line.onPressed();
+          }
+
+          items.add(
+            SettingsItems.profiles(
+              SettingsProfiles([
+                for (final (face, profile) in profiles.indexed)
+                  Avatar(
+                    name: profile.name,
+                    color: avatarColorOf(profile),
+                    detail: kidDetailOf(text, profile.kid),
+                    selected: on && face == _face,
+                    onPressed: () => press(face),
+                  ),
+                if (profiles.length < maxProfiles)
+                  Avatar.add(
+                    label: text.profileAdd,
+                    selected: on && _face == profiles.length,
+                    onPressed: () => press(profiles.length),
+                  ),
+              ]),
+            ),
+          );
         case _Row():
           final row = index++;
           final on = _inRows && row == _row;
@@ -349,6 +457,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       }
     }
     final sheet = _shownSheet;
+    final coded = _codeTask != null;
     return Actions(
       actions: {
         GoBackIntent: CallbackAction<GoBackIntent>(
@@ -360,72 +469,103 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           },
         ),
       },
-      child: Focus(
-        autofocus: true,
-        onKeyEvent: _onKey,
-        child: PageTop(
-          atTop: _sheet == null && (_inRows ? _row == 0 : _section.index == 0),
-          child: SettingsLayout(
-            logo: ScreenOneLogo.small(text.appTitle),
-            title: text.menuSettings,
-            sections: [
-              for (final section in SettingsSection.values)
-                SettingsSectionTab(
-                  _sectionName(text, section),
-                  current: section == _section,
-                  selected: !_inRows && _sheet == null && section == _section,
-                  onPressed: () {
-                    if (section == _section && !_inRows) {
-                      _toRows();
-                    } else {
-                      setState(() {
-                        _section = section;
-                        _inRows = false;
-                        _row = 0;
-                      });
-                    }
-                  },
-                ),
-            ],
-            panel: SettingsList(
-              key: ValueKey(_section),
-              items: items,
-              selected: selected,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ExcludeFocus(
+              excluding: coded,
+              child: _screen(text, items, selected, sheet, coded: coded),
             ),
-            sheet: sheet == null
-                ? null
-                : SidePanel(
-                    open: _sheet != null,
-                    title: sheet.title,
-                    text: sheet.text,
-                    choices: [
-                      if (sheet.info.isNotEmpty) InfoLines(sheet.info),
-                      for (final (index, choice) in sheet.choices.indexed)
-                        PanelChoice(
-                          label: choice,
-                          current: index == sheet.current,
-                          danger: index == sheet.danger,
-                          selected: _sheet != null && index == _choice,
-                          onPressed: () {
-                            if (_choice == index) {
-                              _choose(index);
-                            } else {
-                              setState(() => _choice = index);
-                            }
-                          },
-                        ),
-                    ],
-                  ),
-            notification: NotificationToast(_message, visible: _messageShown),
           ),
-        ),
+          Positioned.fill(
+            child: ParentalCodePanel(
+              task: _codeTask,
+              onDone: _codeDone,
+              onClose: _closeCode,
+            ),
+          ),
+        ],
       ),
     );
   }
 
+  Widget _screen(
+    AppLocalizations text,
+    List<SettingsItem> items,
+    int? selected,
+    _Sheet? sheet, {
+    required bool coded,
+  }) => Focus(
+    focusNode: _focus,
+    autofocus: true,
+    onKeyEvent: _onKey,
+    child: PageTop(
+      atTop:
+          !coded &&
+          _sheet == null &&
+          (_inRows ? _row == 0 : _section.index == 0),
+      child: SettingsLayout(
+        logo: ScreenOneLogo.small(text.appTitle),
+        title: text.menuSettings,
+        sections: [
+          for (final section in SettingsSection.values)
+            SettingsSectionTab(
+              _sectionName(text, section),
+              current: section == _section,
+              selected:
+                  !_inRows && _sheet == null && !coded && section == _section,
+              onPressed: () {
+                if (section == _section && !_inRows) {
+                  _toRows();
+                } else {
+                  setState(() {
+                    _section = section;
+                    _inRows = false;
+                    _row = 0;
+                    _face = 0;
+                  });
+                }
+              },
+            ),
+        ],
+        panel: SettingsList(
+          key: ValueKey(_section),
+          items: items,
+          selected: selected,
+        ),
+        sheet: sheet == null
+            ? null
+            : SidePanel(
+                open: _sheet != null,
+                title: sheet.title,
+                text: sheet.text,
+                choices: [
+                  if (sheet.info.isNotEmpty) InfoLines(sheet.info),
+                  for (final (index, choice) in sheet.choices.indexed)
+                    PanelChoice(
+                      label: choice,
+                      current: index == sheet.current,
+                      danger: index == sheet.danger,
+                      selected: _sheet != null && index == _choice,
+                      onPressed: () {
+                        if (_choice == index) {
+                          _choose(index);
+                        } else {
+                          setState(() => _choice = index);
+                        }
+                      },
+                    ),
+                ],
+              ),
+        notification: NotificationToast(_message, visible: _messageShown),
+      ),
+    ),
+  );
+
   static String _sectionName(AppLocalizations text, SettingsSection section) =>
       switch (section) {
         SettingsSection.subscriptions => text.settingsSectionSubscriptions,
+        SettingsSection.profiles => text.settingsSectionProfiles,
         SettingsSection.playback => text.settingsSectionPlayback,
         SettingsSection.live => text.settingsSectionLive,
         SettingsSection.language => text.settingsSectionLanguage,
@@ -438,6 +578,115 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   /// The language of the interface, as the app speaks it.
   String get _language => ref.watch(titleLanguageProvider);
+
+  // ---------- Profils
+
+  List<_Line> _profiles(AppLocalizations text) {
+    final profiles = ref.watch(profileListProvider).value ?? const <Profile>[];
+    final adults = ref.watch(adultContentProvider).value ?? false;
+    return [
+      _Faces(profiles, onPressed: () => unawaited(_editFace())),
+      const _Shown(SettingsItems.gap),
+      _Row(
+        text.profileAdultContent,
+        value: adults ? text.profileAdultShown : text.profileAdultHidden,
+        end: SettingEnd.lock,
+        onPressed: () => unawaited(_unlock(_Locked.adults)),
+      ),
+      _Row(
+        text.profileChangeCode,
+        end: SettingEnd.lock,
+        onPressed: () => unawaited(_unlock(_Locked.code)),
+      ),
+    ];
+  }
+
+  /// Edits the profile selected, or adds one; from a child's profile, once
+  /// the parental code is typed.
+  Future<void> _editFace() async {
+    if (!_unlocked) {
+      final kid = await ref.read(currentKidLimitProvider.future);
+      final hasCode = await ref.read(parentalCodeProvider.future);
+      if (!mounted) return;
+      if (kid.isKid && hasCode) {
+        _ask(_Locked.face, CodeTask.check);
+        return;
+      }
+    }
+    final profiles = ref.read(profileListProvider).value ?? const <Profile>[];
+    final id = _face < profiles.length ? profiles[_face].id : null;
+    final message = await context.push<String>(profileEditorLocation(id));
+    if (!mounted) return;
+    if (message != null) _say(message);
+    final count = ref.read(profileListProvider).value?.length ?? 0;
+    // Back on the profile, or on « Ajouter » after one is made.
+    setState(
+      () => _face = _face.clamp(0, count < maxProfiles ? count : count - 1),
+    );
+    selectOnceBuilt(_focus);
+  }
+
+  /// Behind the padlock: the code, or made first when there is none.
+  Future<void> _unlock(_Locked locked) async {
+    final hasCode = await ref.read(parentalCodeProvider.future);
+    if (!mounted) return;
+    _ask(locked, switch ((locked, hasCode)) {
+      (_, false) => CodeTask.create,
+      (_Locked.code, true) => CodeTask.change,
+      (_, true) => CodeTask.check,
+    });
+  }
+
+  void _ask(_Locked locked, CodeTask task) => setState(() {
+    _locked = locked;
+    _codeTask = task;
+  });
+
+  void _codeDone() {
+    final locked = _locked;
+    _endCode();
+    switch (locked) {
+      case _Locked.face:
+        // The settings are selected again once the profile is edited.
+        _unlocked = true;
+        unawaited(_editFace());
+      case _Locked.adults:
+        selectOnceBuilt(_focus);
+        _openAdults();
+      case _Locked.code:
+        selectOnceBuilt(_focus);
+        _say(_text.profileCodeChanged);
+      case null:
+        selectOnceBuilt(_focus);
+    }
+  }
+
+  void _closeCode() {
+    _endCode();
+    selectOnceBuilt(_focus);
+  }
+
+  void _endCode() => setState(() {
+    _codeTask = null;
+    _locked = null;
+  });
+
+  /// « Contenus pour adultes »: hidden, or shown but on the children's
+  /// profiles.
+  void _openAdults() {
+    final text = _text;
+    final shown = ref.read(adultContentProvider).value ?? false;
+    _open(
+      _Sheet(
+        title: text.profileAdultContent,
+        choices: [text.profileAdultHidden, text.profileAdultShown],
+        current: shown ? 1 : 0,
+        onChoose: (index) => unawaited(
+          ref.read(adultContentProvider.notifier).show(shown: index == 1),
+        ),
+      ),
+    );
+  }
 
   // ---------- Abonnements
 

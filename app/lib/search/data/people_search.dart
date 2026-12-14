@@ -82,6 +82,7 @@ final class PeopleSearch {
           ids,
           languages: scope.languages[kind] ?? const {},
           metadata: scope.metadata,
+          ages: scope.ages,
         );
         // A title held twice by the catalog: its most popular work.
         final byId = matched[kind] = {};

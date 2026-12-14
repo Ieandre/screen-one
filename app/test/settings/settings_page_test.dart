@@ -206,6 +206,8 @@ void main() {
     await showSettings(tester);
 
     await press(tester, LogicalKeyboardKey.arrowDown);
+    expect(tab(tester, text.settingsSectionProfiles).selected, isTrue);
+    await press(tester, LogicalKeyboardKey.arrowDown);
     expect(tab(tester, text.settingsSectionPlayback).selected, isTrue);
     expect(row(tester, text.settingsAudio), isNotNull);
     expect(selectedRow(tester), isNull);
@@ -226,7 +228,7 @@ void main() {
     await pressTimes(tester, LogicalKeyboardKey.arrowDown, 10);
     expect(tab(tester, text.settingsSectionAbout).selected, isTrue);
 
-    await pressTimes(tester, LogicalKeyboardKey.arrowUp, 5);
+    await pressTimes(tester, LogicalKeyboardKey.arrowUp, 6);
     expect(tab(tester, text.settingsSectionSubscriptions).selected, isTrue);
     await press(tester, LogicalKeyboardKey.arrowUp);
     expect(selectedItem(), MenuPage.settings);
@@ -236,7 +238,7 @@ void main() {
     tester,
   ) async {
     await showSettings(tester);
-    await openSection(tester, 1);
+    await openSection(tester, 2);
     await pressTimes(tester, LogicalKeyboardKey.arrowDown, 3);
     expect(selectedRow(tester), text.settingsSubtitlesSize);
     expect(
@@ -268,7 +270,7 @@ void main() {
 
   testWidgets('a switch turns at once', (tester) async {
     await showSettings(tester);
-    await openSection(tester, 1);
+    await openSection(tester, 2);
     await pressTimes(tester, LogicalKeyboardKey.arrowDown, 5);
     expect(selectedRow(tester), text.settingsAutoNext);
     expect(row(tester, text.settingsAutoNext).end, SettingEnd.switchOn);
@@ -285,7 +287,7 @@ void main() {
   testWidgets('Back closes the panel, leaves the settings of the section, '
       'then goes to the menu', (tester) async {
     await showSettings(tester);
-    await openSection(tester, 1);
+    await openSection(tester, 2);
     await press(tester, LogicalKeyboardKey.enter);
     expect(panelOpen(tester), isTrue);
 
@@ -305,7 +307,7 @@ void main() {
     tester,
   ) async {
     await showSettings(tester);
-    await openSection(tester, 1);
+    await openSection(tester, 2);
     await press(tester, LogicalKeyboardKey.enter);
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.arrowLeft);
@@ -513,7 +515,7 @@ void main() {
       tab(tester, text.settingsSectionLanguage).label,
       'Langue · Language',
     );
-    await openSection(tester, 3);
+    await openSection(tester, 4);
     expect(row(tester, text.settingsInterfaceLanguage).value, 'English');
     await press(tester, LogicalKeyboardKey.enter);
     expect(currentChoice(tester), 'English');
@@ -536,7 +538,7 @@ void main() {
     tester,
   ) async {
     await showSettings(tester);
-    await openSection(tester, 4);
+    await openSection(tester, 5);
     await pressTimes(tester, LogicalKeyboardKey.arrowDown, 3);
     expect(selectedRow(tester), text.settingsTmdbKey);
     expect(row(tester, text.settingsTmdbKey).value, text.settingsTmdbKeyUnused);
@@ -584,7 +586,7 @@ void main() {
     );
     addTearDown(pictures.close);
     await showSettings(tester, pictures: pictures);
-    await openSection(tester, 4);
+    await openSection(tester, 5);
     await press(tester, LogicalKeyboardKey.enter);
     expect(settings.values[SettingKeys.hardwareDecoding], 'false');
 
@@ -638,7 +640,7 @@ void main() {
     tester,
   ) async {
     await showSettings(tester);
-    await openSection(tester, 5);
+    await openSection(tester, 6);
     expect(find.byType(AboutHeader), findsOneWidget);
     expect(find.text(text.settingsTmdbNotice), findsOneWidget);
     expect(find.text(text.settingsLegal), findsOneWidget);
@@ -668,7 +670,7 @@ void main() {
   testWidgets('« Live and TV guide » leads to « My channels » and the '
       'countries, then back', (tester) async {
     await showSettings(tester);
-    await openSection(tester, 2);
+    await openSection(tester, 3);
     expect(
       [for (final it in rows(tester)) it.label],
       [

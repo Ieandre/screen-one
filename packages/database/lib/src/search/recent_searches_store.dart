@@ -3,12 +3,15 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/src/catalog/rows.dart';
 import 'package:screen_one_database/src/database.dart';
 
-/// « Recherches récentes », kept in the local database.
+/// « Recherches récentes » of a profile, kept in the local database.
 final class RecentSearchesStore implements RecentSearchesRepository {
-  /// The searches kept in [_database].
-  const new(this._database);
+  /// The searches of [profile] kept in [_database].
+  const new(this._database, {required this.profile});
 
   final ScreenOneDatabase _database;
+
+  /// The profile whose searches they are.
+  final ProfileId profile;
 
   $RecentSearchesTable get _searches => _database.recentSearches;
 
@@ -16,6 +19,7 @@ final class RecentSearchesStore implements RecentSearchesRepository {
   Future<List<RecentSearch>> recent() async {
     final rows =
         await (_database.select(_searches)
+              ..where((s) => s.profileId.equals(profile.value))
               ..orderBy([
                 (s) => OrderingTerm.desc(s.modifiedAt),
                 (s) => OrderingTerm.asc(s.searchKey),
@@ -37,6 +41,7 @@ final class RecentSearchesStore implements RecentSearchesRepository {
           .into(_searches)
           .insertOnConflictUpdate(
             RecentSearchesCompanion.insert(
+              profileId: profile.value,
               searchKey: key,
               query: query.trim(),
               modifiedAt: toSeconds(at)!,
@@ -46,6 +51,7 @@ final class RecentSearchesStore implements RecentSearchesRepository {
       final kept =
           await (_database.selectOnly(_searches)
                 ..addColumns([_searches.searchKey])
+                ..where(_searches.profileId.equals(profile.value))
                 ..orderBy([
                   OrderingTerm.desc(_searches.modifiedAt),
                   OrderingTerm.asc(_searches.searchKey),
@@ -53,9 +59,11 @@ final class RecentSearchesStore implements RecentSearchesRepository {
                 ..limit(recentSearchesKept))
               .map((row) => row.read(_searches.searchKey)!)
               .get();
-      await (_database.delete(
-        _searches,
-      )..where((s) => s.searchKey.isNotIn(kept))).go();
+      await (_database.delete(_searches)..where(
+            (s) =>
+                s.profileId.equals(profile.value) & s.searchKey.isNotIn(kept),
+          ))
+          .go();
     });
   }
 }

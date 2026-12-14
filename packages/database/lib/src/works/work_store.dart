@@ -131,6 +131,7 @@ final class WorkStore implements WorkRepository {
     Set<int> ids, {
     required Set<String> languages,
     required MetadataLanguage metadata,
+    AgeLimit? ages,
   }) async {
     if (ids.isEmpty) return const [];
     final titles = <CatalogTitle>[];
@@ -140,6 +141,7 @@ final class WorkStore implements WorkRepository {
       final where = StringBuffer();
       final variables = <Variable<Object>>[];
       _languagesFilter(where, variables, languages);
+      _agesFilter(where, variables, ages);
       final asked = List.filled(chunk.length, '?').join(', ');
       // From the matches to their works, along the index of their keys.
       final rows = await _database
@@ -164,6 +166,7 @@ final class WorkStore implements WorkRepository {
               _database.works,
               _database.workMatches,
               _database.titleSummaries,
+              _database.ageRatings,
             },
           )
           .get();

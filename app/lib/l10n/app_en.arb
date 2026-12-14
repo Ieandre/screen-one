@@ -3359,6 +3359,10 @@
   "@settingsSectionSubscriptions": {
     "description": "Settings, section: the subscriptions."
   },
+  "settingsSectionProfiles": "Profiles",
+  "@settingsSectionProfiles": {
+    "description": "Settings, section: the profiles of the device."
+  },
   "settingsSectionPlayback": "Playback",
   "@settingsSectionPlayback": {
     "description": "Settings, section: playback."

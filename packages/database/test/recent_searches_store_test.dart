@@ -3,6 +3,8 @@ import 'package:screen_one_database/screen_one_database.dart';
 import 'package:test/test.dart';
 
 final DateTime _now = DateTime.utc(2026, 12, 13, 21);
+const _camille = ProfileId('camille');
+const _leo = ProfileId('leo');
 
 void main() {
   late ScreenOneDatabase database;
@@ -10,10 +12,28 @@ void main() {
 
   setUp(() {
     database = ScreenOneDatabase.inMemory();
-    searches = RecentSearchesStore(database);
+    searches = RecentSearchesStore(database, profile: _camille);
   });
 
   tearDown(() => database.close());
+
+  test('keeps the searches of each profile apart', () async {
+    final leo = RecentSearchesStore(database, profile: _leo);
+    await searches.searched('dune', at: _now);
+    for (var minute = 1; minute <= recentSearchesKept; minute++) {
+      await leo.searched(
+        'coco $minute',
+        at: _now.add(Duration(minutes: minute)),
+      );
+    }
+
+    expect(
+      [for (final search in await searches.recent()) search.query],
+      ['dune'],
+    );
+    expect(await leo.recent(), hasLength(recentSearchesKept));
+    expect((await leo.recent()).last.query, 'coco 1');
+  });
 
   test('keeps the searches, the last one first', () async {
     expect(await searches.recent(), isEmpty);

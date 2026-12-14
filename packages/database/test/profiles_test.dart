@@ -129,6 +129,10 @@ void main() {
           database,
           profile: profile,
         ).watched(_source, 'FR/TF1', list: 'mine', at: _monday);
+        await RecentSearchesStore(
+          database,
+          profile: profile,
+        ).searched('dune', at: _monday);
       }
 
       await store.delete(camille);
@@ -139,6 +143,7 @@ void main() {
         'my_list_entries',
         'title_choices',
         'recent_channels',
+        'recent_searches',
       ]) {
         final rows = await database
             .customSelect('SELECT profile_id FROM $table')

@@ -30,22 +30,24 @@ final class TitleSearchStore implements TitleSearchRepository {
     TitleQuery query, {
     required Set<String> languages,
     required MetadataLanguage metadata,
+    AgeLimit? ages,
     int limit = 40,
   }) async {
     final key = await _database.sourceKey(source);
     if (key == null) return const [];
+    final shown = _shownFilter(source, languages, ages);
     final best = switch (query) {
       TitleStart(key: final start) when start.isNotEmpty => await _starting(
         key,
         kind,
         start,
-        languages,
+        shown,
       ),
       TitleTerms(:final clauses) when clauses.isNotEmpty => await _matching(
         key,
         kind,
         workSearchMatch(clauses),
-        languages,
+        shown,
       ),
       _ => null,
     };
@@ -72,6 +74,7 @@ final class TitleSearchStore implements TitleSearchRepository {
             _database.works,
             _database.workMatches,
             _database.titleSummaries,
+            _database.ageRatings,
           },
         )
         .get();
@@ -103,12 +106,14 @@ final class TitleSearchStore implements TitleSearchRepository {
     Set<int> ids, {
     required Set<String> languages,
     required MetadataLanguage metadata,
+    AgeLimit? ages,
   }) => _works.titlesMatched(
     source,
     kind,
     ids,
     languages: languages,
     metadata: metadata,
+    ages: ages,
   );
 
   @override
@@ -125,7 +130,7 @@ final class TitleSearchStore implements TitleSearchRepository {
     int source,
     CatalogKind kind,
     String start,
-    Set<String> languages,
+    (String, List<Variable<Object>>) shown,
   ) async {
     final last = start.codeUnitAt(start.length - 1);
     final end =
@@ -142,7 +147,7 @@ final class TitleSearchStore implements TitleSearchRepository {
       'WHERE w.source = ? AND w.kind = ? AND $range',
       values,
     );
-    final (filter, languageValues) = _languagesFilter(languages);
+    final (filter, languageValues) = shown;
     return (
       count <= _sortedMatches
           ? 'SELECT w.id AS id FROM works w INDEXED BY works_title '
@@ -161,13 +166,13 @@ final class TitleSearchStore implements TitleSearchRepository {
     int source,
     CatalogKind kind,
     String match,
-    Set<String> languages,
+    (String, List<Variable<Object>>) shown,
   ) async {
     final count = await _count(
       'SELECT 1 FROM work_search WHERE work_search MATCH ?',
       [Variable(match)],
     );
-    final (filter, languageValues) = _languagesFilter(languages);
+    final (filter, languageValues) = shown;
     if (count <= _sortedMatches) {
       // CROSS JOIN makes SQLite start from the matches.
       return (
@@ -211,14 +216,36 @@ final class TitleSearchStore implements TitleSearchRepository {
     return row.read<int>('found');
   }
 
-  static (String, List<Variable<Object>>) _languagesFilter(
+  /// What the works found must be, besides found: in one of [languages]
+  /// (any when empty), and for a child's profile, matched with a title
+  /// rated [ages] allows; a title whose rating is not known does not show.
+  static (String, List<Variable<Object>>) _shownFilter(
+    SourceId source,
     Set<String> languages,
+    AgeLimit? ages,
   ) {
-    if (languages.isEmpty) return ('', const []);
-    final tests = List.filled(languages.length, 'w.languages LIKE ?');
-    return (
-      ' AND (${tests.join(' OR ')})',
-      [for (final language in languages) Variable('%,$language,%')],
-    );
+    final where = StringBuffer();
+    final values = <Variable<Object>>[];
+    if (languages.isNotEmpty) {
+      final tests = List.filled(languages.length, 'w.languages LIKE ?');
+      where.write(' AND (${tests.join(' OR ')})');
+      values.addAll([
+        for (final language in languages) Variable('%,$language,%'),
+      ]);
+    }
+    if (ages != null) {
+      where.write(
+        ' AND EXISTS (SELECT 1 FROM work_matches m '
+        'CROSS JOIN age_ratings r ON r.kind = m.kind AND r.id = m.metadata_id '
+        'WHERE m.source_id = ? AND m.kind = w.kind AND m.work = w."key" '
+        'AND r.country = ? AND r.age <= ?)',
+      );
+      values.addAll([
+        Variable(source.value),
+        Variable(ages.country.toUpperCase()),
+        Variable(ages.maxAge),
+      ]);
+    }
+    return (where.toString(), values);
   }
 }

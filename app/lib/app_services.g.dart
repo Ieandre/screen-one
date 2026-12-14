@@ -1104,12 +1104,12 @@ final class TitleSearchRepositoryProvider
 String _$titleSearchRepositoryHash() =>
     r'7244faae38874faf0dca6bd4d293d914af9d516a';
 
-/// « Recherches récentes », kept for the device until profiles keep theirs.
+/// « Recherches récentes » of the profile watching.
 
 @ProviderFor(recentSearchesRepository)
 final recentSearchesRepositoryProvider = RecentSearchesRepositoryProvider._();
 
-/// « Recherches récentes », kept for the device until profiles keep theirs.
+/// « Recherches récentes » of the profile watching.
 
 final class RecentSearchesRepositoryProvider
     extends
@@ -1121,7 +1121,7 @@ final class RecentSearchesRepositoryProvider
     with
         $FutureModifier<RecentSearchesRepository>,
         $FutureProvider<RecentSearchesRepository> {
-  /// « Recherches récentes », kept for the device until profiles keep theirs.
+  /// « Recherches récentes » of the profile watching.
   RecentSearchesRepositoryProvider._()
     : super(
         from: null,
@@ -1149,7 +1149,7 @@ final class RecentSearchesRepositoryProvider
 }
 
 String _$recentSearchesRepositoryHash() =>
-    r'2652ddbde6b723a113a2d8c906585089b42ff3ab';
+    r'2b219c7c319cdfa714a356a753941115f48b8b39';
 
 /// The metadata of movies and series: TMDB, behind its interface, with the
 /// user's own key when one is kept (Paramètres › Avancé).
