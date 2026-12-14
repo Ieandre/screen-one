@@ -825,6 +825,28 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - après la mise à jour, le fichier de la base garde sa taille (263 Mo sur la box) tant qu'il n'est pas compacté.
 
 **Étape 4 — Profils et recherche** : profils, profil enfant et code parental, « Qui regarde ? », recherche unique.
+- ⏳ (2026-12-13, à valider par le porteur du projet) **Recherche**, construite d'après sa maquette (point 6) :
+  - **Où elle tourne** : la recherche a son propre fil, à part de l'interface, avec sa propre connexion à la base. Elle garde en mémoire les mots des titres, les chaînes et les programmes de ce soir. Quand on tape vite, seule la dernière lettre est cherchée.
+  - **Index des titres** : un nouvel index des œuvres, rempli à chaque import et à chaque rapprochement : le titre du fournisseur, les titres TMDB dans toutes les langues gardées et le titre original. L'ancien index du catalogue (environ 17 Mo) ne sert plus à l'appli ; il pourra être supprimé pour gagner de la place (voir la taille de la base, étape 3).
+  - **Comment elle cherche** :
+    - 1 lettre : les titres qui commencent par elle ; 2 lettres : le début du titre, mots collés ; dès 3 lettres : le début du titre et le début de chaque mot ;
+    - à l'intérieur d'un mot dès 4 lettres, et les fautes de frappe (1 dès 4 lettres, 2 dès 6) seulement quand rien ne correspond exactement, comme prévu ;
+    - la recherche s'arrête dès que 12 titres répondent mieux que ce qui reste à essayer ;
+    - les accents des lettres latines sont ignorés ; ceux du grec ou du cyrillique sont gardés.
+  - **Mêmes langues que Films et Séries** : la recherche ne montre que les titres des langues affichées. Les titres pour adultes sont exclus.
+  - **Champ** : texte en 44 px, comme le champ de la planche des composants (la maquette dit 54 px ; la planche fait foi).
+  - **Acteurs et réalisateurs** : la recherche TMDB part dès 3 lettres, une fois qu'on arrête de taper (0,4 s). Les 8 personnes les plus connues sont regardées ; le rôle affiché vient des titres disponibles ; les apparitions « dans son propre rôle » ne comptent pas. Sans réseau, la rangée n'apparaît pas.
+  - **Recherches récentes** : les 8 dernières, gardées sur l'appareil. Une recherche est gardée quand on ouvre un de ses résultats. Elles ont un identifiant stable et leur date (point 7) ; elles seront rattachées aux profils quand ceux-ci existeront.
+  - **Tendances** : les tendances de la semaine que la liste contient, un film puis une série.
+  - **Entrée** :
+    - une chaîne de Mes chaînes se lance dans Mes chaînes, une autre dans son genre ; une chaîne étrangère lance la visite de son pays ;
+    - un programme à venir ouvre le guide TV sur sa chaîne, à son heure ; un pays ouvre sa visite dans le guide.
+  - **Cartes des chaînes** : la barre de progression de la planche, plutôt que le trait de 4 px de la maquette.
+  - **Base** : la version passe de 12 à 13 (nouvel index, recherches récentes). Si une autre branche change aussi la base, le numéro sera à ajuster à la fusion.
+  - Restent ouverts :
+    - vitesse sur la box (budget : moins de 50 ms par touche). Sur le PC, avec une liste inventée de 226 000 titres : 7 à 23 ms par touche ;
+    - taille de l'index sur la vraie liste (25 Mo avec la liste inventée) ;
+    - le filtrage du profil enfant, qui viendra avec les profils.
 
 **Étape 5 — Finition et sortie** : passe de fluidité sur la box, erreurs en clair partout, rapports de plantage avec consentement, mise à jour intégrée de l'APK, politique de confidentialité en français et en anglais, mention TMDB, bêta sur d'autres appareils (dont une Fire TV sous Fire OS), puis stores.
 
