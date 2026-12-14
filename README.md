@@ -150,6 +150,8 @@ cd app && flutter build apk --release --split-per-abi --target-platform android-
 
 The Windows version is built by the CI.
 
+Built this way, the APKs are signed with your debug key, unless `app/android/key.properties` names a release key. Published versions are built and signed by `.github/workflows/release.yml`, from a `vX.Y.Z` tag on `main`, with the release key of the project, kept out of the repository; the [website](site/) offers the latest one.
+
 ## Architecture
 
 The repository is a Dart pub workspace. Each module has one job, depends on `core` alone, and only `app` assembles them.

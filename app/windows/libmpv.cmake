@@ -7,6 +7,9 @@
 # mpv-winbuild keeps its builds about a month: the archive is copied in a
 # release of this repository. It is read from SCREEN_ONE_LIBMPV_ARCHIVE when
 # set (the CI downloads it first), else downloaded from that release.
+# That release is never marked as the latest (gh release create --latest=false):
+# the latest release is the app's, whose screen-one.apk the website and the
+# Downloader code lead to (DECISIONS.md, point 2).
 #
 # media_kit_libs_windows_video and media_kit_video both use
 # ${CMAKE_BINARY_DIR}/libmpv. Filled here, before the plugins, it keeps the
