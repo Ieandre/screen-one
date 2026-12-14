@@ -115,6 +115,11 @@ abstract interface class MediaPlayer {
   /// (DECISIONS.md, point 8).
   Future<void> setFrameRateMatching({required bool enabled});
 
+  /// How the engine plays the streams: [PlaybackSetup]'s defaults until
+  /// told otherwise. It holds from one stream to the next, from the next
+  /// [open].
+  Future<void> setPlaybackSetup(PlaybackSetup setup);
+
   /// How the picture fills the screen: [PictureFit.original] until told
   /// otherwise. It holds from one stream to the next.
   Future<void> setPictureFit(PictureFit fit);
