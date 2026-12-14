@@ -14,6 +14,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import '../support/kept.dart';
+import '../support/settings.dart';
 
 void main() {
   final english = lookupAppLocalizations(const Locale('en'));
@@ -22,7 +23,10 @@ void main() {
   group('where the app opens', () {
     ProviderContainer containerWith(SubscriptionVault vault) =>
         ProviderContainer.test(
-          overrides: [subscriptionVaultProvider.overrideWithValue(vault)],
+          overrides: [
+            ...settingsOverrides(),
+            subscriptionVaultProvider.overrideWithValue(vault),
+          ],
         );
 
     test('on « Bienvenue », with no subscription kept', () async {

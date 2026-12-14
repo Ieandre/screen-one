@@ -7,12 +7,15 @@ import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/state/live_session.dart';
 import 'package:screen_one/live/state/live_trouble.dart';
+import 'package:screen_one/settings/state/playback_settings.dart';
 import 'package:screen_one/subscriptions/state/subscription_vault.dart';
+import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_player/screen_one_player.dart';
 
 import '../support/kept.dart';
 import '../support/live.dart';
+import '../support/settings.dart';
 import '../support/sorting.dart';
 
 /// A French channel named [name], whose streams are [streams], the best
@@ -43,9 +46,11 @@ void main() {
   late FakeAccount account;
   late MemoryMyChannels mine;
   late MemoryRecentChannels recent;
+  late MemorySettings settings;
   late ProviderContainer container;
 
   setUp(() {
+    settings = MemorySettings();
     player = FakePlayer();
     network = FakeNetwork();
     account = FakeAccount();
@@ -60,6 +65,8 @@ void main() {
     };
     container = ProviderContainer(
       overrides: [
+        ...settingsOverrides(settings: settings),
+        titleLanguageProvider.overrideWithValue('fr'),
         subscriptionVaultProvider.overrideWithValue(
           MemoryVault([aSubscription]),
         ),
@@ -124,6 +131,8 @@ void main() {
 
     test('are empty without a subscription', () async {
       container.updateOverrides([
+        ...settingsOverrides(),
+        titleLanguageProvider.overrideWithValue('fr'),
         subscriptionVaultProvider.overrideWithValue(MemoryVault()),
         ...sorted(SortedSource()),
         myChannelsRepositoryProvider.overrideWith((ref) => mine),
@@ -154,6 +163,74 @@ void main() {
 
     test('show the countries chosen, or those by default', () async {
       expect(await container.read(liveCountriesProvider.future), {'FR', 'INT'});
+    });
+  });
+
+  group('the settings', () {
+    test('set the player up before the first channel', () async {
+      settings.values.addAll({
+        SettingKeys.hardwareDecoding: 'false',
+        SettingKeys.reserve: 'long',
+        SettingKeys.frameRateMatching: 'false',
+      });
+      await watch(const MineList(), channel: france2.key);
+
+      expect(player.setup.hardwareDecoding, isFalse);
+      expect(player.setup.reserve, PlaybackReserve.long);
+      expect(player.frameRateMatching, isFalse);
+    });
+
+    test('try first the versions of the quality chosen', () async {
+      settings.values[SettingKeys.quality] = 'hd';
+      await watch(const MineList(), channel: tf1.key);
+      await settle();
+
+      expect(player.streamId, 12);
+      expect(player.setup.maxHeight, hdLines);
+    });
+
+    test('choose the sound and the subtitles once a version plays', () async {
+      settings.values.addAll({
+        SettingKeys.audioLanguage: 'en',
+        SettingKeys.subtitles: 'always',
+      });
+      await watch(const MineList(), channel: france2.key);
+      const playing = PlaybackState(
+        phase: PlaybackPhase.ready,
+        playWhenReady: true,
+        hasPicture: true,
+        audioTracks: [
+          MediaTrack(id: 'a-fr', language: 'fr', isSelected: true),
+          MediaTrack(id: 'a-en', language: 'en'),
+        ],
+        subtitleTracks: [MediaTrack(id: 's-fr', language: 'fr')],
+      );
+      player.emit(playing);
+      await settle();
+      expect(player.audioChosen, ['a-en']);
+      expect(player.subtitlesChosen, ['s-fr']);
+
+      // Once per version.
+      player.emit(playing);
+      await settle();
+      expect(player.audioChosen, hasLength(1));
+    });
+
+    test('keep the sound of the channel by default', () async {
+      await watch(const MineList(), channel: france2.key);
+      player.emit(
+        const PlaybackState(
+          phase: PlaybackPhase.ready,
+          playWhenReady: true,
+          hasPicture: true,
+          audioTracks: [
+            MediaTrack(id: 'a-de', language: 'de', isSelected: true),
+            MediaTrack(id: 'a-fr', language: 'fr'),
+          ],
+        ),
+      );
+      await settle();
+      expect(player.audioChosen, isEmpty);
     });
   });
 

@@ -32,10 +32,18 @@ const Duration groupingCheckPatience = Duration(seconds: 3);
 /// app; the opening then says so, with how much is done.
 class Opening extends ConsumerStatefulWidget {
   /// The opening of [screens], whose first one is [start].
-  const new({required this.start, required this.screens, super.key});
+  const new({
+    required this.start,
+    required this.screens,
+    this.onChannel = false,
+    super.key,
+  });
 
   /// The first screen, once built.
   final StartScreen? start;
+
+  /// The first screen is the last channel watched, which shows no logo.
+  final bool onChannel;
 
   /// The screens of the app.
   final Widget screens;
@@ -70,8 +78,10 @@ class _OpeningState extends ConsumerState<Opening> {
     if (!ref.watch(showsOpeningProvider)) return screens;
     final page = ref.watch(openingPageProvider);
     final grouping = ref.watch(worksGroupingProvider);
+    final onChannel = widget.onChannel;
     final showsWorks =
         start == StartScreen.home &&
+        !onChannel &&
         page != MenuPage.live &&
         page != MenuPage.settings;
     final grouped =
@@ -80,6 +90,8 @@ class _OpeningState extends ConsumerState<Opening> {
       name: AppLocalizations.of(context).appTitle,
       landing: start == StartScreen.welcome
           ? CurtainLanding.welcome
+          : onChannel
+          ? CurtainLanding.none
           : _landingOn(page),
       ready: start != null && grouped,
       markHeight: _markHeight(context),

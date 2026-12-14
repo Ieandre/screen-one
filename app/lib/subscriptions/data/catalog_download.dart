@@ -75,7 +75,8 @@ final class PartFailed extends ImportNews {
 /// - A part that the provider does not give is told failed, and the next
 ///   one begins. Any other error stops the import, and is thrown.
 /// - The guide keeps the programs of the channels received, when they were
-///   received now.
+///   received now. It is read from [guideLinks], the user's own guide,
+///   when there are any, else from the provider.
 ///
 /// Heavy work: it runs away from the interface (see `CatalogImporter`).
 Future<void> downloadCatalog(
@@ -87,6 +88,7 @@ Future<void> downloadCatalog(
   required void Function(ImportNews news) tell,
   ReferenceChannels? references,
   Set<ImportPart> parts = const {...ImportPart.values},
+  List<Uri> guideLinks = const [],
 }) async {
   Future<void> run(ImportPart part, Future<int> Function() import) async {
     if (!parts.contains(part)) return;
@@ -216,7 +218,10 @@ Future<void> downloadCatalog(
     );
     try {
       final count = await import.add(
-        guides.read(client.guideUrls, keepChannel: channels?.contains),
+        guides.read(
+          guideLinks.isEmpty ? client.guideUrls : guideLinks,
+          keepChannel: channels?.contains,
+        ),
       );
       await import.commit();
       return count;

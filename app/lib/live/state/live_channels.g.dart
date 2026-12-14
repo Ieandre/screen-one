@@ -50,7 +50,7 @@ final class LiveSourceProvider
   }
 }
 
-String _$liveSourceHash() => r'2db4e0e7934c4376b447c8be7db23c66a284f4a1';
+String _$liveSourceHash() => r'7473dc5760839a67a8066c80b89a8fadbf3b5653';
 
 /// The countries and regions the viewer shows: a channel of another one
 /// is foreign, and the banner says its country.

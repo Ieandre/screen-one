@@ -5,8 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/settings/state/app_settings.dart';
 import 'package:screen_one/subscriptions/data/catalog_importer.dart';
-import 'package:screen_one/subscriptions/state/subscription_vault.dart';
+import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 export 'package:screen_one/subscriptions/data/catalog_importer.dart'
@@ -138,6 +139,17 @@ bool updateDue(DateTime importedAt, DateTime now) {
 class CatalogImport extends _$CatalogImport {
   Timer? _checks;
 
+  /// The subscriptions imported again since the app was launched, for
+  /// [CatalogUpdate.everyLaunch].
+  final _updatedThisLaunch = <SourceId>{};
+
+  /// The import that runs, if any.
+  Completer<void>? _running;
+
+  /// Completes once no import runs: what a deleted subscription leaves is
+  /// erased after its import.
+  Future<void> idle() => _running?.future ?? Future.value();
+
   @override
   ImportProgress? build() {
     ref.onDispose(() => _checks?.cancel());
@@ -152,6 +164,7 @@ class CatalogImport extends _$CatalogImport {
   }) async {
     if (state case final progress? when !progress.ended) return false;
     state = ImportProgress.starting(parts);
+    final running = _running = Completer<void>();
     // Hidden from the logs of this isolate too.
     final source = subscription.source;
     final redactor = ref.read(redactorProvider)
@@ -169,15 +182,18 @@ class CatalogImport extends _$CatalogImport {
       // Not a part the provider did not give: the database, or the device.
       _log.severe(redactor.redact('The import stopped: $error'), null, stack);
       state = state!.stopped();
+    } finally {
+      _running = null;
+      running.complete();
     }
     // What reads the catalogs reads them again, the first import included.
     _changed();
     return true;
   }
 
-  /// Keeps the catalogs of the subscriptions kept up to date while the app
+  /// Keeps the catalog of the subscription in use up to date while the app
   /// runs: imports what is missing, when [resuming], then looks now and
-  /// every [updateCheckEvery] whether one is due ([update]). What reads the
+  /// every [updateCheckEvery] whether it is due ([update]). What reads the
   /// catalogs reads them again after each import ([CatalogRevision]).
   Future<void> keepUpToDate({required bool resuming}) async {
     if (_checks != null) return;
@@ -190,30 +206,52 @@ class CatalogImport extends _$CatalogImport {
     if (ref.mounted) ref.read(catalogRevisionProvider.notifier).changed();
   }
 
-  /// Imports what is missing of the catalog of the subscriptions kept: the
-  /// app was closed during their first import. Tells whether it imported.
+  /// Imports what is missing of the catalog of the subscription in use:
+  /// the app was closed during its first import. Tells whether it
+  /// imported.
   Future<bool> resume() => _withKept((subscription, imported) async {
     final missing = missingParts(imported);
     // One import at a time: the next one at the next launch.
     return missing.isNotEmpty && await start(subscription, parts: missing);
   });
 
-  /// Imports again the whole catalog of a subscription kept, once a night
-  /// went by since its channels were imported ([updateDue]). Tells whether
-  /// it imported.
+  /// Imports again the whole catalog of the subscription in use, when it
+  /// is due: as the settings say ([CatalogUpdate]), once a night went by
+  /// since its channels were imported ([updateDue]) by default. Tells
+  /// whether it imported.
   ///
   /// The import replaces what it receives, and keeps the rest: what the
   /// user chose stays, as « Mes chaînes » and the countries shown.
   Future<bool> update() => _withKept((subscription, imported) async {
     final channels = imported[CatalogKind.live];
     if (channels == null) return false;
-    if (!updateDue(channels, ref.read(clockProvider).now())) return false;
-    return await start(subscription);
+    final settings = await ref.read(appSettingsProvider.future);
+    final due = switch (settings.updateOf(subscription.id)) {
+      CatalogUpdate.nightly => updateDue(
+        channels,
+        ref.read(clockProvider).now(),
+      ),
+      CatalogUpdate.everyLaunch => !_updatedThisLaunch.contains(
+        subscription.id,
+      ),
+      CatalogUpdate.onDemand => false,
+    };
+    return due && await _startOnce(subscription);
   });
 
-  /// Gives [visit] each Xtream subscription kept, with when each part of its
-  /// catalog was imported, until it tells it imported: one import at a time.
-  /// Tells whether one did.
+  /// Imports again the whole catalog of the subscription in use, now:
+  /// « Mettre à jour maintenant ». Tells whether it imported; not while
+  /// another import runs.
+  Future<bool> updateNow() =>
+      _withKept((subscription, imported) => _startOnce(subscription));
+
+  Future<bool> _startOnce(XtreamSubscription subscription) {
+    _updatedThisLaunch.add(subscription.id);
+    return start(subscription);
+  }
+
+  /// Gives [visit] the Xtream subscription in use, with when each part of
+  /// its catalog was imported. Tells whether it imported.
   Future<bool> _withKept(
     Future<bool> Function(
       XtreamSubscription subscription,
@@ -221,17 +259,12 @@ class CatalogImport extends _$CatalogImport {
     )
     visit,
   ) async {
+    final redactor = ref.read(redactorProvider);
     try {
-      final kept = await ref.read(subscriptionVaultProvider).read();
+      final active = await ref.read(activeSubscriptionProvider.future);
+      if (active is! XtreamSubscription) return false;
       final catalog = await ref.read(catalogRepositoryProvider.future);
-      for (final subscription in kept.whereType<XtreamSubscription>()) {
-        if (await visit(
-          subscription,
-          await catalog.importedAt(subscription.id),
-        )) {
-          return true;
-        }
-      }
+      return await visit(active, await catalog.importedAt(active.id));
     } on VaultFailure catch (failure) {
       // The opening of the app deals with it: « Bienvenue » again.
       _log.warning('The subscriptions could not be read: $failure');
@@ -239,9 +272,7 @@ class CatalogImport extends _$CatalogImport {
       // The database could not be opened: tried again at the next check,
       // or the next launch.
       _log.severe(
-        ref
-            .read(redactorProvider)
-            .redact('The catalog could not be read: $error'),
+        redactor.redact('The catalog could not be read: $error'),
         null,
         stack,
       );

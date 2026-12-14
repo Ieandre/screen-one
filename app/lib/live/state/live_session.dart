@@ -8,6 +8,10 @@ import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/state/live_trouble.dart';
 import 'package:screen_one/live/state/read_once.dart';
+import 'package:screen_one/player/state/player_rules.dart';
+import 'package:screen_one/settings/state/app_settings.dart';
+import 'package:screen_one/settings/state/playback_settings.dart';
+import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_player/screen_one_player.dart';
 
@@ -195,13 +199,22 @@ class LiveSession extends _$LiveSession {
   /// The app is out of sight: nothing plays, nothing is tried again.
   var _suspended = false;
 
+  /// The settings of playback, read once for the session.
+  var _settings = const DeviceSettings();
+
+  /// The tracks of the stream played were chosen.
+  var _tracksChosen = false;
+
   MediaPlayer get _player => ref.read(mediaPlayerProvider);
 
   @override
   Future<LiveTuning?> build(LiveStart start) async {
     final source = await ref.once(liveSourceProvider.future);
     if (source == null) return null;
-    final channels = await ref.once(liveChannelsProvider(start.list).future);
+    _settings = await ref.read(appSettingsProvider.future);
+    final channels = _underQuality(
+      await ref.once(liveChannelsProvider(start.list).future),
+    );
     if (channels.isEmpty) return null;
     _source = source;
     final streams = _streams = LiveStreams(
@@ -210,6 +223,9 @@ class LiveSession extends _$LiveSession {
       clock: ref.read(clockProvider),
     );
     final player = _player;
+    // The settings hold for each stream opened while watching.
+    await setUpPlayer(player, _settings);
+    if (!ref.mounted) return null;
     _states = player.states.listen(_onPlayback);
     listenSelf((_, next) {
       // A subscription that stopped is checked again each hour.
@@ -364,24 +380,30 @@ class LiveSession extends _$LiveSession {
   }
 
   void _tune(
-    LiveChannel channel, {
+    LiveChannel wanted, {
     LiveList? list,
     List<LiveChannel>? channels,
   }) {
     final tuning = state.value;
     if (tuning == null) return;
+    final [channel] = _underQuality([wanted]);
     _retried = null;
     final same = channel.channel.key == tuning.channel.channel.key;
     if (same && !tuning.failed) {
       // Already on air: only the list may change.
-      state = AsyncData(tuning._with(list: list, channels: channels));
+      state = AsyncData(
+        tuning._with(
+          list: list,
+          channels: channels == null ? null : _underQuality(channels),
+        ),
+      );
       return;
     }
     // Another channel, or this one again after none of its versions
     // answered: from its first version.
     final next = LiveTuning(
       list: list ?? tuning.list,
-      channels: channels ?? tuning.channels,
+      channels: channels == null ? tuning.channels : _underQuality(channels),
       channel: channel,
       previous: same ? tuning.previous : tuning.channel,
     );
@@ -392,6 +414,7 @@ class LiveSession extends _$LiveSession {
   Future<void> _play(LiveTuning tuning, {required bool watched}) async {
     final streams = _streams;
     if (streams == null) return;
+    _tracksChosen = false;
     await _player.open(streams.request(tuning.playing));
     final source = _source;
     if (!watched || source == null || !ref.mounted) return;
@@ -410,6 +433,10 @@ class LiveSession extends _$LiveSession {
   void _onPlayback(PlaybackState playback) {
     final tuning = state.value;
     if (tuning == null) return;
+    if (playback.phase == PlaybackPhase.ready && !_tracksChosen) {
+      _tracksChosen = true;
+      unawaited(_chooseTracks(playback));
+    }
     final retried = _retried;
     if (playback.phase == PlaybackPhase.ready && retried != null) {
       _retried = null;
@@ -424,6 +451,45 @@ class LiveSession extends _$LiveSession {
         playback.failure ?? const PlaybackFailure.other('no reason given'),
       ),
     );
+  }
+
+  /// [channels] with their versions in the order the quality chosen in the
+  /// settings tries them.
+  List<LiveChannel> _underQuality(List<LiveChannel> channels) =>
+      _settings.quality == QualityCap.best
+      ? channels
+      : [
+          for (final (:channel, :number) in channels)
+            (channel: underQuality(channel, _settings.quality), number: number),
+        ];
+
+  /// Chooses the sound and the subtitles of the channel, as the settings
+  /// say (see [chooseTracks]).
+  /// Chooses the sound and the subtitles of the settings, once a version
+  /// plays. A channel keeps the sound it broadcasts unless the viewer chose
+  /// a language of the sound in the settings.
+  Future<void> _chooseTracks(PlaybackState playback) async {
+    final choice = chooseTracks(
+      audio: playback.audioTracks,
+      subtitles: playback.subtitleTracks,
+      language: ref.read(titleLanguageProvider),
+      soundLanguage: _settings.audioLanguage ?? originalAudio,
+      textLanguage: _settings.subtitlesLanguage,
+      subtitlesMode: _settings.subtitles,
+    );
+    final player = _player;
+    final heard = playback.audioTracks
+        .where((track) => track.isSelected)
+        .firstOrNull;
+    if (choice.audio case final audio? when audio != heard?.id) {
+      await player.selectAudio(audio);
+    }
+    final shown = playback.subtitleTracks
+        .where((track) => track.isSelected)
+        .firstOrNull;
+    if (choice.subtitles != shown?.id) {
+      await player.selectSubtitles(choice.subtitles);
+    }
   }
 
   /// Finds out where [failure] comes from: the next version plays when it

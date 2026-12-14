@@ -21,6 +21,8 @@ import 'package:screen_one/live/ui/number_typing.dart';
 import 'package:screen_one/live/ui/trouble_text.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
+import 'package:screen_one/settings/state/playback_settings.dart';
+import 'package:screen_one/settings/ui/subtitle_size.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 import 'package:screen_one_player/screen_one_player.dart';
@@ -173,6 +175,12 @@ class _LivePageState extends ConsumerState<LivePage> {
     _session.zap(step);
     _showBanner();
   }
+
+  /// Where ↑ zaps: to the next number, unless the settings say otherwise.
+  int get _upStep => switch (ref.read(zapDirectionProvider)) {
+    ZapDirection.upIsHigher => 1,
+    ZapDirection.upIsLower => -1,
+  };
 
   /// Back, Escape: forgets the number typed; in the mini-guide, goes back
   /// from its left column, or closes it; closes the options; else hides the
@@ -486,10 +494,11 @@ class _LivePageState extends ConsumerState<LivePage> {
       _ when focus != null => _inMiniGuide(focus, key),
       _ when option != null => _inOptions(option, key),
       _ when trouble != null => trouble,
-      LogicalKeyboardKey.arrowUp ||
+      // The settings may turn ↑ and ↓ round; never the keys of channels.
+      LogicalKeyboardKey.arrowUp => () => _zap(_upStep),
+      LogicalKeyboardKey.arrowDown => () => _zap(-_upStep),
       LogicalKeyboardKey.pageUp ||
       LogicalKeyboardKey.channelUp => () => _zap(1),
-      LogicalKeyboardKey.arrowDown ||
       LogicalKeyboardKey.pageDown ||
       LogicalKeyboardKey.channelDown => () => _zap(-1),
       LogicalKeyboardKey.arrowLeft => () {
@@ -598,6 +607,7 @@ class _LivePageState extends ConsumerState<LivePage> {
       subtitles: trouble != null
           ? const []
           : ref.watch(liveSubtitlesProvider).value ?? const [],
+      subtitleSize: subtitleSizeOf(ref.watch(subtitlesSizeProvider)),
       technical: _technical && trouble == null
           ? LiveTechCard(
               title: text.liveTechTitle,

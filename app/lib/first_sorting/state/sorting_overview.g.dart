@@ -56,4 +56,4 @@ final class SortingOverviewProvider
   }
 }
 
-String _$sortingOverviewHash() => r'e33b2c47b5c7c7a2090330ede837ce0ce5670d5b';
+String _$sortingOverviewHash() => r'4136f36eb318c16e48bf8ea46417eb72169785f5';

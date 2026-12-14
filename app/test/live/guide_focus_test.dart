@@ -11,6 +11,7 @@ import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 import '../support/kept.dart';
+import '../support/settings.dart';
 import '../support/sorting.dart';
 
 const _france2 = SortedChannel(
@@ -51,6 +52,7 @@ void main() {
     mine.kept[aSubscription.id] = {tf1.key: 1, 'FR/Arte': 7};
     container = ProviderContainer(
       overrides: [
+        ...settingsOverrides(),
         subscriptionVaultProvider.overrideWithValue(
           MemoryVault([aSubscription]),
         ),

@@ -6,7 +6,9 @@ import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_launch/data/entry_reading.dart';
 import 'package:screen_one/first_launch/data/subscription_checker.dart';
 import 'package:screen_one/first_launch/data/subscription_entry.dart';
-import 'package:screen_one/subscriptions/state/subscription_vault.dart';
+import 'package:screen_one/settings/state/app_settings.dart';
+import 'package:screen_one/subscriptions/state/active_subscription.dart';
+import 'package:screen_one/subscriptions/state/subscription_editing.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -185,20 +187,32 @@ class SubscriptionCheck extends _$SubscriptionCheck {
     ..invalidate(subscriptionCheckerProvider)
     ..invalidateSelf();
 
-  /// Keeps the subscription checked, encrypted, and gives it.
+  /// Keeps the subscription checked, encrypted, and gives it: in place of
+  /// the one being edited ([SubscriptionEditing]), else as a new one. It
+  /// becomes the subscription in use.
   ///
-  /// Throws [VaultUnwritable] when the vault cannot be written.
+  /// Throws [VaultFailure] when the vault cannot be read or written.
   Future<Subscription> keep() async {
     final plan = state.reading;
     if (plan is! CheckPlan || !state.recognized) {
       throw StateError('Only a subscription recognized can be kept.');
     }
-    final subscription = subscriptionOf(
-      plan,
-      newSourceId(),
-      ref.read(clockProvider).now(),
-    );
-    await ref.read(subscriptionVaultProvider).keep(subscription);
+    final now = ref.read(clockProvider).now();
+    final editing = ref.read(subscriptionEditingProvider);
+    final before = editing == null
+        ? null
+        : (await ref.read(keptSubscriptionsProvider.future))
+              .where((it) => it.id == editing)
+              .firstOrNull;
+    final subscription = before == null
+        ? subscriptionOf(plan, newSourceId(), now)
+        : editedSubscription(before, plan, now);
+    final kept = ref.read(keptSubscriptionsProvider.notifier);
+    await kept.keep(subscription);
+    ref.read(subscriptionEditingProvider.notifier).add();
+    await ref
+        .read(appSettingsProvider.notifier)
+        .change((settings) => settings.copyWith(activeSource: subscription.id));
     return subscription;
   }
 

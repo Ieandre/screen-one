@@ -273,6 +273,73 @@ void main() {
       );
     });
 
+    test('follow the settings: the sound, then the subtitles', () {
+      final audio = [track('fr', 'fr', selected: true), track('en', 'en')];
+      final subtitles = [
+        track('s-fr', 'fr'),
+        track('s-en', 'en'),
+        track('s-en-f', 'en', forced: true),
+      ];
+      expect(
+        chooseTracks(
+          audio: audio,
+          subtitles: subtitles,
+          language: 'fr',
+          soundLanguage: 'en',
+        ),
+        (audio: 'en', subtitles: 's-fr'),
+      );
+      // The original sound: the one the stream plays first.
+      expect(
+        chooseTracks(
+          audio: audio,
+          subtitles: subtitles,
+          language: 'en',
+          soundLanguage: originalAudio,
+        ),
+        (audio: null, subtitles: 's-en'),
+      );
+      // In another language than the interface's.
+      expect(
+        chooseTracks(
+          audio: audio,
+          subtitles: subtitles,
+          language: 'fr',
+          textLanguage: 'en',
+        ),
+        (audio: null, subtitles: 's-en'),
+      );
+      expect(
+        chooseTracks(
+          audio: audio,
+          subtitles: subtitles,
+          language: 'fr',
+          subtitlesMode: SubtitlesMode.always,
+        ),
+        (audio: null, subtitles: 's-fr'),
+      );
+      expect(
+        chooseTracks(
+          audio: [track('en', 'en', selected: true)],
+          subtitles: subtitles,
+          language: 'fr',
+          subtitlesMode: SubtitlesMode.never,
+        ),
+        (audio: null, subtitles: null),
+      );
+      // What the viewer chose in an episode before still wins.
+      expect(
+        chooseTracks(
+          audio: audio,
+          subtitles: subtitles,
+          language: 'fr',
+          subtitlesLanguage: '',
+          subtitlesMode: SubtitlesMode.always,
+        ),
+        (audio: null, subtitles: null),
+      );
+    });
+
     test('keep what plays when nothing is in the language', () {
       expect(
         chooseTracks(

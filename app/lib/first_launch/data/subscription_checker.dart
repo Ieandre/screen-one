@@ -108,6 +108,32 @@ SourceId newSourceId([Random? random]) {
   );
 }
 
+/// [before], edited as [plan] checked it, modified [at]: same id, so that
+/// what was kept under it stays. An Xtream subscription keeps its backup
+/// servers, its User-Agent and its TV guide links.
+Subscription editedSubscription(
+  Subscription before,
+  CheckPlan plan,
+  DateTime at,
+) => switch ((before, plan)) {
+  (
+    XtreamSubscription(:final source),
+    XtreamPlan(:final server, :final username, :final password),
+  ) =>
+    Subscription.xtream(
+      source.copyWith(
+        servers: [
+          server,
+          ...source.servers.skip(1).where((it) => it != server),
+        ],
+        username: username,
+        password: password,
+      ),
+      modifiedAt: at,
+    ),
+  _ => subscriptionOf(plan, before.id, at),
+};
+
 /// The subscription that [plan] checked, to keep, with its new [id],
 /// modified [at].
 Subscription subscriptionOf(CheckPlan plan, SourceId id, DateTime at) =>

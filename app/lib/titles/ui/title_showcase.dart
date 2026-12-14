@@ -380,10 +380,7 @@ class _ShowcaseBanner extends ConsumerWidget {
     final versions = work.versions;
     final version = versions.isEmpty
         ? null
-        : versions[recommendedVersion(
-            versions,
-            ref.watch(titleLanguageProvider),
-          )];
+        : versions[recommendedAs(versions, ref.watch(versionChoiceProvider))];
     final progress = title.progress;
     return ShowcaseHero(
       title: title.name,

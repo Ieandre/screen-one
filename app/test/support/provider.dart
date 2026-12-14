@@ -14,7 +14,8 @@ final DateTime providerNow = DateTime(2026, 12, 9, 12);
 /// entries), a movie, a series, and a guide of three channels.
 ///
 /// [failing] lists the actions it answers with a server error, such as
-/// `get_vod_streams`, and `xmltv.php` for the guide.
+/// `get_vod_streams`, and `xmltv.php` for the guide. It also gives the
+/// guide at [ownGuidePath], as a guide of the user's own would be.
 final class FakeProvider {
   new _(this._server);
 
@@ -31,6 +32,9 @@ final class FakeProvider {
   }
 
   final HttpServer _server;
+
+  /// Where it gives the guide, as another address would.
+  static const ownGuidePath = 'my-guide.xml';
 
   /// The actions answered with a server error.
   final Set<String> failing = {};
@@ -52,12 +56,13 @@ final class FakeProvider {
           as XtreamSubscription;
 
   Response _answer(Request request) {
-    final action = request.url.path == 'xmltv.php'
-        ? 'xmltv.php'
-        : request.url.queryParameters['action'] ?? 'account';
+    final action = switch (request.url.path) {
+      final path && ('xmltv.php' || ownGuidePath) => path,
+      _ => request.url.queryParameters['action'] ?? 'account',
+    };
     asked.add(action);
     if (failing.contains(action)) return Response.internalServerError();
-    if (action == 'xmltv.php') {
+    if (action case 'xmltv.php' || ownGuidePath) {
       return Response.ok(_guide, headers: {'content-type': 'text/xml'});
     }
     return Response.ok(

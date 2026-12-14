@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
-import 'package:screen_one/subscriptions/state/subscription_vault.dart';
+import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 part 'country_picker.g.dart';
@@ -125,8 +125,7 @@ class CountryPicker extends _$CountryPicker {
 
   @override
   Future<CountryPicking?> build() async {
-    final kept = await ref.watch(subscriptionVaultProvider).read();
-    final source = kept.whereType<XtreamSubscription>().firstOrNull?.id;
+    final source = (await ref.watch(activeXtreamSourceProvider.future))?.id;
     _source = source;
     if (source == null) return null;
     final channels = await ref.watch(channelRepositoryProvider.future);
