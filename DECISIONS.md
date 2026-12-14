@@ -92,6 +92,7 @@ Toute décision est jugée à cette aune : **l'utilisateur ne doit jamais avoir 
   - Page de téléchargement (validée le 2026-12-14) : un site React dans `site/`, hébergé par GitHub Pages (https://ieandre.github.io/screen-one/). Il se met en ligne seul, mais seulement quand une version publiée porte `screen-one.apk` et que le code Downloader existe : le site ne propose jamais un téléchargement qui n'existe pas.
   - Sur la TV : le **code Downloader `4682690`** (raccourcisseur gratuit d'AFTVnews, l'éditeur de Downloader), qui mène au dernier APK publié, validé et créé le 2026-12-14. Il reste le même à chaque nouvelle version. Le site l'affiche en grand.
   - **Signature** (validée le 2026-12-14) : une seule clé pour tous les APK publiés, créée le 2026-12-14 (RSA 4096, valable jusqu'en 2054, alias `screen-one`). Android n'accepte une mise à jour que si elle porte la même signature : la perdre empêcherait toute mise à jour. Elle n'est jamais versionnée. Elle est rangée sur le poste du porteur du projet, hors du dépôt, avec une copie de secours à sa charge. Sur GitHub, une copie est dans les secrets de l'environnement `release`, réservé aux étiquettes `v*`. Sans elle (pull requests, versions d'essai), l'APK est signé avec la clé de debug.
+  - **Publication d'une version** (validée le 2026-12-14) : le porteur du projet pousse une étiquette `vX.Y.Z` sur un commit de `main`, égale à la version de `app/pubspec.yaml`. La compilation automatique (`.github/workflows/release.yml`) fabrique alors **un seul APK pour tous les appareils** (32 et 64 bits), signé avec la clé, vérifie sa signature, le publie sur GitHub sous le nom `screen-one.apk` comme dernière version, puis met le site à jour. Les autres publications du dépôt (moteur libmpv de la version Windows) ne sont jamais marquées « dernière version » : l'adresse du dernier APK, celle du site et du code Downloader, n'en dépend pas.
 - Google Play (Android TV / Google TV).
 - Amazon Appstore (Fire TV).
 - Windows : installeur signé, Microsoft Store à confirmer.
@@ -995,6 +996,7 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
   - Mise en couches sur Android : l'activité dessine Flutter sur une surface transparente, au-dessus de la surface vidéo. Pas de « platform view ».
 - Aucune dépendance aux services Google : les Fire TV n'en ont pas.
 - ✅ (2026-12-09, validé par le porteur du projet) **Pas de Material** : depuis Flutter 3.50, les composants Material sont un paquet à part (`material_ui`). Le design de l'appli est entièrement sur mesure (`design_system`) : l'appli s'appuie sur les briques de base de Flutter (`WidgetsApp`) et n'ajoute pas ce paquet.
+- ✅ (2026-12-14, validé par le porteur du projet) **Site de téléchargement** (`site/`, à part de l'appli) : **React** et TypeScript, compilés par **Vite** (licences MIT) ; défilement fluide par **Lenis** (MIT) ; polices Inter, Inter Tight et JetBrains Mono hébergées avec le site par **Fontsource** (OFL-1.1). Pas de bibliothèque d'animation : les mouvements sont écrits à la main. Toutes ses dépendances, outils compris, sont comparées à la liste autorisée par `npm run licenses`, qui admet aussi ISC (une variante courte de MIT).
 
 **Écartés**
 - Bloc : beaucoup plus de code pour le même résultat, et son analyse ne tourne qu'en ligne de commande.
@@ -1040,7 +1042,7 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
   - écrans : parcours à la télécommande simulés (flèches, OK, retour) ;
   - parcours complets : `integration_test` sur un émulateur Android TV dans GitHub (64 bits seulement) ; la version 32 bits se vérifie sur la box avant chaque sortie ;
   - doublures de test : `mocktail`.
-- Compilation automatique (GitHub Actions) à chaque pull request : mise en forme, analyse, tests et couverture, images de référence, licences de toutes les dépendances (indirectes comprises) comparées à une liste autorisée (MIT, BSD, Apache-2.0, MPL-2.0, Zlib, OFL pour les polices…), APK `armeabi-v7a` et `arm64-v8a`, version Windows, site de téléchargement (analyse, compilation, licences). Si un point échoue, la modification n'entre pas.
+- Compilation automatique (GitHub Actions) à chaque pull request : mise en forme, analyse, tests et couverture, images de référence, licences de toutes les dépendances (indirectes comprises) comparées à une liste autorisée (MIT, ISC, BSD, Apache-2.0, MPL-2.0, Zlib, OFL pour les polices…), APK `armeabi-v7a` et `arm64-v8a`, version Windows, site de téléchargement (analyse, compilation, licences). Si un point échoue, la modification n'entre pas.
 - Contrôle des fuites (`outils/check_secrets.py`) lancé automatiquement avant chaque commit, sur le poste : le `.env` n'existe que là.
 - Fluidité : chaque écran est mesuré en mode profil sur la box (voir « Performance » ci-dessus).
 - Pour Claude : mise en forme et analyse lancées automatiquement après chaque fichier modifié.
