@@ -88,13 +88,17 @@ Future<void> main() async {
       children: [
         GoldenTestScenario(
           name: 'typed in',
-          child: const SizedBox(
-            width: 600,
-            child: TypedField.name(
-              label: 'Nom',
-              value: 'Camille',
-              active: true,
-              onPressed: _none,
+          // Still, for the picture: the caret blinks in the app.
+          child: const TickerMode(
+            enabled: false,
+            child: SizedBox(
+              width: 600,
+              child: TypedField.name(
+                label: 'Nom',
+                value: 'Camille',
+                active: true,
+                onPressed: _none,
+              ),
             ),
           ),
         ),
