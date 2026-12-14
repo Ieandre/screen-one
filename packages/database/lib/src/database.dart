@@ -54,6 +54,7 @@ CREATE VIRTUAL TABLE catalog_search USING fts5(
     WatchProgresses,
     MyListEntries,
     TitleChoices,
+    SettingValues,
   ],
 )
 final class ScreenOneDatabase extends _$ScreenOneDatabase {
@@ -83,9 +84,10 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
   /// countries shown. 7: « Mes chaînes ». 8: « Récentes ». 9: the notices
   /// given. 10: the works, their metadata, progress, My list and choices.
   /// 11: the ranks of the works, to read a page in an order at once. 12:
-  /// their versions kept in a few bytes each.
+  /// their versions kept in a few bytes each. 13: the settings of the
+  /// device.
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   /// The key of [source] in the catalog tables, or null when it has none
   /// yet.
@@ -154,6 +156,8 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
         // the new form; what is kept about them refers to their keys.
         await customStatement('DELETE FROM works');
       }
+      // Version 13: the settings of the device (Paramètres).
+      if (from < 13) await migrator.createTable(settingValues);
     },
   );
 

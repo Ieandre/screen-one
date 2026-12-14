@@ -10802,6 +10802,279 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
   }
 }
 
+class $SettingValuesTable extends SettingValues
+    with TableInfo<$SettingValuesTable, SettingValueRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SettingValuesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _modifiedAtMeta = const VerificationMeta(
+    'modifiedAt',
+  );
+  @override
+  late final GeneratedColumn<int> modifiedAt = GeneratedColumn<int>(
+    'modified_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, value, modifiedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'setting_values';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SettingValueRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    }
+    if (data.containsKey('modified_at')) {
+      context.handle(
+        _modifiedAtMeta,
+        modifiedAt.isAcceptableOrUnknown(data['modified_at']!, _modifiedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modifiedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  SettingValueRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SettingValueRow(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      ),
+      modifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}modified_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SettingValuesTable createAlias(String alias) {
+    return $SettingValuesTable(attachedDatabase, alias);
+  }
+}
+
+class SettingValueRow extends DataClass implements Insertable<SettingValueRow> {
+  /// The stable key of the setting, as `playback.quality`.
+  final String key;
+
+  /// Its value; null once it went back to its default, to keep when.
+  final String? value;
+
+  /// When it was last changed, in seconds since 1970, UTC.
+  final int modifiedAt;
+  const SettingValueRow({
+    required this.key,
+    this.value,
+    required this.modifiedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    if (!nullToAbsent || value != null) {
+      map['value'] = Variable<String>(value);
+    }
+    map['modified_at'] = Variable<int>(modifiedAt);
+    return map;
+  }
+
+  SettingValuesCompanion toCompanion(bool nullToAbsent) {
+    return SettingValuesCompanion(
+      key: Value(key),
+      value: value == null && nullToAbsent
+          ? const Value.absent()
+          : Value(value),
+      modifiedAt: Value(modifiedAt),
+    );
+  }
+
+  factory SettingValueRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SettingValueRow(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String?>(json['value']),
+      modifiedAt: serializer.fromJson<int>(json['modifiedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String?>(value),
+      'modifiedAt': serializer.toJson<int>(modifiedAt),
+    };
+  }
+
+  SettingValueRow copyWith({
+    String? key,
+    Value<String?> value = const Value.absent(),
+    int? modifiedAt,
+  }) => SettingValueRow(
+    key: key ?? this.key,
+    value: value.present ? value.value : this.value,
+    modifiedAt: modifiedAt ?? this.modifiedAt,
+  );
+  SettingValueRow copyWithCompanion(SettingValuesCompanion data) {
+    return SettingValueRow(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+      modifiedAt: data.modifiedAt.present
+          ? data.modifiedAt.value
+          : this.modifiedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingValueRow(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('modifiedAt: $modifiedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value, modifiedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SettingValueRow &&
+          other.key == this.key &&
+          other.value == this.value &&
+          other.modifiedAt == this.modifiedAt);
+}
+
+class SettingValuesCompanion extends UpdateCompanion<SettingValueRow> {
+  final Value<String> key;
+  final Value<String?> value;
+  final Value<int> modifiedAt;
+  final Value<int> rowid;
+  const SettingValuesCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.modifiedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SettingValuesCompanion.insert({
+    required String key,
+    this.value = const Value.absent(),
+    required int modifiedAt,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       modifiedAt = Value(modifiedAt);
+  static Insertable<SettingValueRow> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? modifiedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (modifiedAt != null) 'modified_at': modifiedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SettingValuesCompanion copyWith({
+    Value<String>? key,
+    Value<String?>? value,
+    Value<int>? modifiedAt,
+    Value<int>? rowid,
+  }) {
+    return SettingValuesCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      modifiedAt: modifiedAt ?? this.modifiedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (modifiedAt.present) {
+      map['modified_at'] = Variable<int>(modifiedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingValuesCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   _$ScreenOneDatabase(QueryExecutor e) : super(e);
   $ScreenOneDatabaseManager get managers => $ScreenOneDatabaseManager(this);
@@ -10830,6 +11103,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   );
   late final $MyListEntriesTable myListEntries = $MyListEntriesTable(this);
   late final $TitleChoicesTable titleChoices = $TitleChoicesTable(this);
+  late final $SettingValuesTable settingValues = $SettingValuesTable(this);
   late final Index catalogItemsKey = Index(
     'catalog_items_key',
     'CREATE UNIQUE INDEX catalog_items_key ON catalog_items (source, kind, item_id)',
@@ -10908,6 +11182,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     watchProgresses,
     myListEntries,
     titleChoices,
+    settingValues,
     catalogItemsKey,
     catalogItemsCategory,
     catalogItemsAdded,
@@ -16562,6 +16837,189 @@ typedef $$TitleChoicesTableProcessedTableManager =
       TitleChoiceRow,
       PrefetchHooks Function()
     >;
+typedef $$SettingValuesTableCreateCompanionBuilder =
+    SettingValuesCompanion Function({
+      required String key,
+      Value<String?> value,
+      required int modifiedAt,
+      Value<int> rowid,
+    });
+typedef $$SettingValuesTableUpdateCompanionBuilder =
+    SettingValuesCompanion Function({
+      Value<String> key,
+      Value<String?> value,
+      Value<int> modifiedAt,
+      Value<int> rowid,
+    });
+
+class $$SettingValuesTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $SettingValuesTable> {
+  $$SettingValuesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SettingValuesTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $SettingValuesTable> {
+  $$SettingValuesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SettingValuesTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $SettingValuesTable> {
+  $$SettingValuesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$SettingValuesTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $SettingValuesTable,
+          SettingValueRow,
+          $$SettingValuesTableFilterComposer,
+          $$SettingValuesTableOrderingComposer,
+          $$SettingValuesTableAnnotationComposer,
+          $$SettingValuesTableCreateCompanionBuilder,
+          $$SettingValuesTableUpdateCompanionBuilder,
+          (
+            SettingValueRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $SettingValuesTable,
+              SettingValueRow
+            >,
+          ),
+          SettingValueRow,
+          PrefetchHooks Function()
+        > {
+  $$SettingValuesTableTableManager(
+    _$ScreenOneDatabase db,
+    $SettingValuesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SettingValuesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SettingValuesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SettingValuesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String?> value = const Value.absent(),
+                Value<int> modifiedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SettingValuesCompanion(
+                key: key,
+                value: value,
+                modifiedAt: modifiedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String key,
+                Value<String?> value = const Value.absent(),
+                required int modifiedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SettingValuesCompanion.insert(
+                key: key,
+                value: value,
+                modifiedAt: modifiedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SettingValuesTable, SettingValueRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $SettingValuesTable,
+                    SettingValueRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SettingValuesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $SettingValuesTable,
+      SettingValueRow,
+      $$SettingValuesTableFilterComposer,
+      $$SettingValuesTableOrderingComposer,
+      $$SettingValuesTableAnnotationComposer,
+      $$SettingValuesTableCreateCompanionBuilder,
+      $$SettingValuesTableUpdateCompanionBuilder,
+      (
+        SettingValueRow,
+        BaseReferences<
+          _$ScreenOneDatabase,
+          $SettingValuesTable,
+          SettingValueRow
+        >,
+      ),
+      SettingValueRow,
+      PrefetchHooks Function()
+    >;
 
 class $ScreenOneDatabaseManager {
   final _$ScreenOneDatabase _db;
@@ -16608,4 +17066,6 @@ class $ScreenOneDatabaseManager {
       $$MyListEntriesTableTableManager(_db, _db.myListEntries);
   $$TitleChoicesTableTableManager get titleChoices =>
       $$TitleChoicesTableTableManager(_db, _db.titleChoices);
+  $$SettingValuesTableTableManager get settingValues =>
+      $$SettingValuesTableTableManager(_db, _db.settingValues);
 }

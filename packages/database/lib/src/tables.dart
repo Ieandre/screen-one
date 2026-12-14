@@ -737,3 +737,20 @@ class TitleChoices extends Table {
   @override
   Set<Column<Object>> get primaryKey => {sourceId, kind, work};
 }
+
+/// The settings of the device (`SettingsRepository`), each under a stable
+/// key, with when it was last changed (DECISIONS.md, point 7).
+@DataClassName('SettingValueRow')
+class SettingValues extends Table {
+  /// The stable key of the setting, as `playback.quality`.
+  TextColumn get key => text()();
+
+  /// Its value; null once it went back to its default, to keep when.
+  TextColumn get value => text().nullable()();
+
+  /// When it was last changed, in seconds since 1970, UTC.
+  IntColumn get modifiedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
