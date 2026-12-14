@@ -1,32 +1,28 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { ButtonLink } from '../components/Button'
-import { APK_URL, SHORT_ADDRESS } from '../config'
+import { APK_URL, DOWNLOADER_CODE } from '../config'
 import { useI18n } from '../i18n/context'
 import { useReducedMotion, useSeenOnce } from '../lib/hooks'
 import styles from './Install.module.css'
 
+/** A digit, the eraser or the key that sends the code. */
 type Key = string
 
-/**
- * The keys of the on-screen keyboard of the app, six to a line, then the
- * signs of an address, the space and the eraser, two places wide.
- */
-const keys: readonly { key: Key; wide: boolean }[] = [
-  ...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-'].map((key) => ({ key, wide: false })),
-  { key: 'space', wide: true },
-  { key: 'erase', wide: true },
-]
+/** The keypad of a remote: three to a line, the eraser and Go around the 0. */
+const keys: readonly Key[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'erase', '0', 'go']
 
-const keyOf = (char: string): Key => (char === ' ' ? 'space' : char.toUpperCase())
+/** Downloader codes are a few digits long. */
+const longestCode = 8
 
 /** The pace of the remote: the selection moves, then the key is pressed. */
-const pace = { start: 450, move: 190, press: 110, release: 110 }
+const pace = { start: 450, move: 230, press: 120, release: 130 }
 
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))
 
 /**
- * How to install the app. The on-screen keyboard of the app types the short
- * address by itself, key after key, as the remote will on the TV.
+ * How to install the app. On the TV, the Downloader code types itself on a
+ * keypad, key after key, as the remote will; on a computer, the APK is one
+ * button away.
  */
 export function Install() {
   const { t } = useI18n()
@@ -42,28 +38,35 @@ export function Install() {
   const [played, setPlayed] = useState(false)
 
   useEffect(() => {
-    if (!boardSeen || played) return
+    if (!boardSeen || played || DOWNLOADER_CODE === null) return
+    const code = DOWNLOADER_CODE
     let cancelled = false
+
+    const tap = async (key: Key) => {
+      setSelected(key)
+      await wait(pace.move)
+      if (cancelled) return false
+      setPressed(true)
+      await wait(pace.press)
+      if (cancelled) return false
+      setPressed(false)
+      return true
+    }
 
     const play = async () => {
       setTyped('')
       if (!reduced) {
         await wait(pace.start)
-        for (const char of SHORT_ADDRESS) {
-          if (cancelled) return
-          setSelected(keyOf(char))
-          await wait(pace.move)
-          if (cancelled) return
-          setPressed(true)
-          await wait(pace.press)
-          if (cancelled) return
-          setPressed(false)
-          setTyped((text) => text + char)
+        for (const digit of code) {
+          if (cancelled || !(await tap(digit))) return
+          setTyped((text) => text + digit)
           await wait(pace.release)
         }
+        if (cancelled || !(await tap('go'))) return
+        await wait(pace.release)
       }
       if (cancelled) return
-      setTyped(SHORT_ADDRESS)
+      setTyped(code)
       setSelected(null)
       setPlayed(true)
     }
@@ -77,23 +80,24 @@ export function Install() {
   const press = (key: Key) => {
     if (!played) return
     setSelected(key)
+    if (key === 'go') return
     setTyped((text) => {
       if (key === 'erase') return text.slice(0, -1)
-      if (text.length >= 28) return text
-      return text + (key === 'space' ? ' ' : key.toLowerCase())
+      if (text.length >= longestCode) return text
+      return text + key
     })
   }
 
-  const keyClass = (key: Key, wide = false) =>
+  const keyClass = (key: Key) =>
     [
       styles.key,
-      wide ? styles.wide : '',
+      key === 'erase' || key === 'go' ? styles.word : '',
       selected === key ? styles.selected : '',
       selected === key && pressed ? styles.pressed : '',
     ].join(' ')
 
   const label = (key: Key) =>
-    key === 'space' ? t.install.space : key === 'erase' ? t.install.erase : key
+    key === 'erase' ? t.install.erase : key === 'go' ? t.install.go : key
 
   return (
     <section
@@ -120,13 +124,13 @@ export function Install() {
       </div>
 
       <div ref={boardRef} className={styles.tv}>
-        <div className={styles.keyboard} aria-hidden="true">
-          {keys.map(({ key, wide }, order) => (
+        <div className={styles.keypad} aria-hidden="true">
+          {keys.map((key, order) => (
             <button
               key={key}
               type="button"
               tabIndex={-1}
-              className={keyClass(key, wide)}
+              className={keyClass(key)}
               style={{ '--order': order } as CSSProperties}
               onClick={() => press(key)}
             >
@@ -136,8 +140,13 @@ export function Install() {
         </div>
 
         <div className={styles.side}>
+          <p className={styles.codeLabel}>{t.install.codeLabel}</p>
           <div className={styles.field} aria-hidden="true">
-            <span className={styles.typed}>{typed}</span>
+            {DOWNLOADER_CODE === null ? (
+              <span className={styles.missing}>—</span>
+            ) : (
+              <span className={styles.typed}>{typed}</span>
+            )}
             <span className={styles.caret} />
           </div>
           <ol className={styles.tips}>

@@ -72,13 +72,14 @@
   margin-top: clamp(64px, 12svh, 140px);
 }
 
-/* The on-screen keyboard of the app (search, parental code). */
-.keyboard {
-  --key: clamp(44px, 4vw, 70px);
+/* The keypad of a remote, drawn as the keys of the app's on-screen
+   keyboard. */
+.keypad {
+  --key: clamp(64px, 6vw, 108px);
   display: grid;
-  grid-template-columns: repeat(6, var(--key));
+  grid-template-columns: repeat(3, var(--key));
   grid-auto-rows: var(--key);
-  gap: 8px;
+  gap: 10px;
 }
 
 .key {
@@ -86,8 +87,9 @@
   place-items: center;
   border-radius: var(--radius-key);
   background: var(--key-rest);
-  font-size: clamp(16px, 1.25vw, 23px);
+  font-size: clamp(22px, 1.9vw, 36px);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
   opacity: 0;
   transition:
@@ -99,11 +101,11 @@
 /* Backwards only: once in, the key is free to step forward when selected. */
 .seen .key {
   opacity: 1;
-  animation: key-in 700ms var(--curve) calc(240ms + var(--order) * 14ms) backwards;
+  animation: key-in 700ms var(--curve) calc(240ms + var(--order) * 32ms) backwards;
 }
 
-.wide {
-  grid-column: span 2;
+/* Effacer and OK: words, smaller than the digits. */
+.word {
   font-size: clamp(14px, 1vw, 18px);
 }
 
@@ -132,6 +134,14 @@
 
 /* ---------------------------------------------------------------- side */
 
+.codeLabel {
+  margin-bottom: clamp(8px, 1svh, 14px);
+  font-size: clamp(15px, 1vw, 19px);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* The code, as large as the title: the one thing to remember. */
 .field {
   display: flex;
   align-items: center;
@@ -140,15 +150,20 @@
   border-bottom: 2px solid var(--champagne);
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(34px, 4.2vw, 88px);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  font-size: clamp(64px, 8.4vw, 176px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   overflow: hidden;
 }
 
 .typed {
   overflow: hidden;
+}
+
+.missing {
+  color: var(--text-hint);
 }
 
 .caret {
@@ -223,8 +238,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .keyboard {
-    --key: min(13vw, 64px);
+  .keypad {
+    --key: min(22vw, 92px);
     order: 2;
   }
 

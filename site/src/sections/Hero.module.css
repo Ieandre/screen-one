@@ -311,6 +311,24 @@
   margin-top: clamp(28px, 3vw, 44px);
 }
 
+/* The Downloader code, on a line of its own under the buttons. */
+.tvCode {
+  flex-basis: 100%;
+  margin-top: 8px;
+  font-size: clamp(15px, 1vw, 18px);
+  color: var(--text-body);
+}
+
+.tvCodeDigits {
+  margin-left: 0.2em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.3em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  color: var(--text);
+}
+
 .staticCopy {
   padding: 12svh var(--gutter);
 }

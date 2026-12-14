@@ -58,6 +58,8 @@ export interface Dictionary {
     readonly body: string
     readonly download: string
     readonly source: string
+    /** Before the Downloader code, under the buttons. */
+    readonly tvCode: string
     readonly screenAlt: string
   }
   readonly manifesto: { readonly text: string; readonly accent: string }
@@ -80,8 +82,9 @@ export interface Dictionary {
     readonly download: string
     readonly requirements: string
     readonly windows: string
-    readonly space: string
+    readonly codeLabel: string
     readonly erase: string
+    readonly go: string
     readonly tips: readonly Tip[]
   }
   readonly footer: {

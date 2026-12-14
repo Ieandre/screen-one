@@ -1,4 +1,4 @@
-import { SHORT_ADDRESS } from '../config'
+import { DOWNLOADER_CODE } from '../config'
 import type { Dictionary } from './types'
 
 /** Les textes du site en français. L'interface vouvoie, comme l'appli. */
@@ -19,6 +19,7 @@ export const fr: Dictionary = {
     body: 'Le direct, les films et les séries, enfin beaux. Gratuit, open source, sans publicité.',
     download: 'Télécharger',
     source: 'Code source',
+    tvCode: 'Sur la TV, dans Downloader, tapez',
     screenAlt:
       'L’accueil de Screen One sur une TV : un film en plein écran, puis une rangée de titres.',
   },
@@ -99,11 +100,12 @@ export const fr: Dictionary = {
     download: 'Télécharger l’APK',
     requirements: 'Android TV, Google TV et Fire TV · Android 7 ou plus récent',
     windows: 'Windows : bientôt',
-    space: 'Espace',
+    codeLabel: 'Code Downloader',
     erase: 'Effacer',
+    go: 'OK',
     tips: [
       { keys: 'Downloader', title: 'Installez Downloader', text: 'Depuis le store de votre TV. Il est gratuit.' },
-      { keys: SHORT_ADDRESS, title: 'Tapez l’adresse', text: 'Le téléchargement commence aussitôt.' },
+      { keys: DOWNLOADER_CODE ?? '—', title: 'Tapez le code', text: 'Le téléchargement commence aussitôt.' },
       { keys: 'Installer', title: 'Autorisez l’installation', text: 'Une seule fois, quand la TV le demande.' },
     ],
   },

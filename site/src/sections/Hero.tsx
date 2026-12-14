@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import moving from '../../../docs/readme/screenshots/home-motion.webp'
 import still from '../../../docs/readme/source/banner-shot.webp'
 import { ButtonLink } from '../components/Button'
-import { REPOSITORY_URL } from '../config'
+import { DOWNLOADER_CODE, REPOSITORY_URL } from '../config'
 import { useI18n } from '../i18n/context'
 import { useReducedMotion } from '../lib/hooks'
 import { useLightsOn } from '../lib/lights'
@@ -246,6 +246,11 @@ function HeroCopy({
         <ButtonLink href={REPOSITORY_URL} variant="glass" icon="code" external>
           {t.hero.source}
         </ButtonLink>
+        {DOWNLOADER_CODE !== null && (
+          <p className={styles.tvCode}>
+            {t.hero.tvCode} <span className={styles.tvCodeDigits}>{DOWNLOADER_CODE}</span>
+          </p>
+        )}
       </div>
     </>
   )

@@ -25,7 +25,8 @@ npm run licenses      # every dependency against the allowed licenses
 GitHub Pages serves the site at <https://ieandre.github.io/screen-one/>.
 `.github/workflows/site.yml` builds and deploys it at each change of `main`
 that touches it, at each release, or by hand. It deploys only once a release
-carries `screen-one.apk`: the site never offers a download that does not
+carries `screen-one.apk` and the Downloader code that leads to it is known
+(`scripts/check-online.mjs`): the site never offers a download that does not
 exist.
 
 ## How it is made
@@ -36,8 +37,11 @@ exist.
   browser and can be switched; the choice is kept in `localStorage`.
 - `src/lib/`: the scroll (Lenis), the curves of the app's design system, and
   small hooks.
-- `src/config.ts`: the addresses of the repository, of the APK and the short
-  address typed into Downloader.
+- `src/release.json`, read through `src/config.ts`: the repository, the name
+  of the APK and the Downloader code, the few digits typed on a TV in
+  Downloader. The code is made with the AFTVnews URL shortener and leads to
+  the APK of the latest release; while it is `null`, the site shows a dash
+  and stays offline.
 
 Motion follows the scroll, written by hand: each section reads its progress
 and sets `transform` and `opacity` directly, without a re-render. Colors,

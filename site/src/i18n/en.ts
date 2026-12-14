@@ -1,4 +1,4 @@
-import { SHORT_ADDRESS } from '../config'
+import { DOWNLOADER_CODE } from '../config'
 import type { Dictionary } from './types'
 
 /** The texts of the site in English. Its channels are British ones. */
@@ -19,6 +19,7 @@ export const en: Dictionary = {
     body: 'Live TV, films and series, beautiful at last. Free, open source, no ads.',
     download: 'Download',
     source: 'Source code',
+    tvCode: 'On the TV, in Downloader, type',
     screenAlt: 'The home screen of Screen One on a TV: a film full screen, then a row of titles.',
   },
   manifesto: {
@@ -98,11 +99,12 @@ export const en: Dictionary = {
     download: 'Download the APK',
     requirements: 'Android TV, Google TV and Fire TV · Android 7 or later',
     windows: 'Windows: coming soon',
-    space: 'Space',
+    codeLabel: 'Downloader code',
     erase: 'Delete',
+    go: 'Go',
     tips: [
       { keys: 'Downloader', title: 'Install Downloader', text: 'From your TV’s app store. It is free.' },
-      { keys: SHORT_ADDRESS, title: 'Type the address', text: 'The download starts right away.' },
+      { keys: DOWNLOADER_CODE ?? '—', title: 'Type the code', text: 'The download starts right away.' },
       { keys: 'Install', title: 'Allow the install', text: 'Just once, when your TV asks.' },
     ],
   },
