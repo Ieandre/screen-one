@@ -8,6 +8,8 @@ import 'support/versions.dart';
 
 const _source = SourceId('source-1');
 const _other = SourceId('source-2');
+const _profile = ProfileId('profile-1');
+const _otherProfile = ProfileId('profile-2');
 final DateTime _monday = DateTime.utc(2026, 12, 7, 20);
 
 void main() {
@@ -16,7 +18,7 @@ void main() {
 
   setUp(() {
     database = ScreenOneDatabase.inMemory();
-    store = RecentChannelsStore(database);
+    store = RecentChannelsStore(database, profile: _profile);
   });
 
   tearDown(() => database.close());
@@ -96,6 +98,25 @@ void main() {
     );
   });
 
+  test('keeps the channels of each profile apart', () async {
+    final other = RecentChannelsStore(database, profile: _otherProfile);
+    await store.watched(_source, 'FR/TF1', list: 'mine', at: _monday);
+    for (var i = 0; i < recentChannelsKept + 1; i++) {
+      await other.watched(
+        _source,
+        'FR/channel $i',
+        list: 'mine',
+        at: _monday.add(Duration(minutes: i)),
+      );
+    }
+
+    // The other profile's channels push none of the first one's out.
+    expect(await store.recent(_source), [
+      (channel: 'FR/TF1', list: 'mine', watchedAt: _monday),
+    ]);
+    expect(await other.recent(_source), hasLength(recentChannelsKept));
+  });
+
   test('is added to a database made before it', () async {
     final folder = await Directory.systemTemp.createTemp('recent_channels');
     addTearDown(() => folder.delete(recursive: true));
@@ -111,7 +132,7 @@ void main() {
 
     final after = ScreenOneDatabase.openHere(file);
     addTearDown(after.close);
-    final upgraded = RecentChannelsStore(after);
+    final upgraded = RecentChannelsStore(after, profile: _profile);
     expect(await upgraded.recent(_source), isEmpty);
     await upgraded.watched(_source, 'FR/TF1', list: 'mine', at: _monday);
 

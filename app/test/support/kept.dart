@@ -11,6 +11,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 
 import 'importing.dart';
 import 'live.dart';
+import 'profiles.dart';
 
 /// A subscription, invented for the tests.
 final Subscription aSubscription = Subscription.xtream(
@@ -78,6 +79,9 @@ final class MemoryVault implements SubscriptionVault {
 /// provider says what [account] tells of the subscription: that it works,
 /// unless told; the notices given are kept in [notices].
 ///
+/// The device has the [profiles] given, Camille's alone unless told, and
+/// the parental code in [parental], none unless told.
+///
 /// The app opens without its curtain, unless [curtain]: its tests are
 /// `opening_test.dart`.
 Future<void> openApp(
@@ -89,6 +93,8 @@ Future<void> openApp(
   MenuPage opening = MenuPage.home,
   FakeAccount? account,
   NoticeRepository? notices,
+  MemoryProfiles? profiles,
+  MemoryParentalVault? parental,
   bool curtain = false,
 }) => tester.pumpWidget(
   ProviderScope(
@@ -101,6 +107,7 @@ Future<void> openApp(
         (ref) => notices ?? MemoryNotices(),
       ),
       ...importing(importer ?? FakeImporter(), catalog: catalog),
+      ...profiled(profiles: profiles, vault: parental),
       ...overrides,
     ],
     child: const ScreenOneApp(),

@@ -244,6 +244,29 @@ void main() {
       ]);
     });
 
+    test('lists the adult channels too once they show', () async {
+      expect(
+        await store.providerCategories(
+          _source,
+          countries: {'FR'},
+          adults: true,
+        ),
+        contains((id: '1', name: 'FR | GENERALE', channels: 3, entries: 105)),
+      );
+      expect(
+        [
+          for (final channel in await store.channelsOfCategory(
+            _source,
+            '1',
+            countries: {'FR'},
+            adults: true,
+          ))
+            channel.name,
+        ],
+        ['TF1', 'M6', 'Hidden'],
+      );
+    });
+
     test('lists none without countries, or channels', () async {
       expect(
         await store.providerCategories(_source, countries: const {}),

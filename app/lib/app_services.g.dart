@@ -190,7 +190,7 @@ final class LocalDatabaseProvider
   }
 }
 
-String _$localDatabaseHash() => r'06d3b2cbdba976b1079694169f2df2b6b4747393';
+String _$localDatabaseHash() => r'e0dda20cf860372b0d44dbbf0bd2a306c5340249';
 
 /// How many times the catalogs were imported again while the app runs.
 ///
@@ -452,12 +452,12 @@ final class MyChannelsRepositoryProvider
 String _$myChannelsRepositoryHash() =>
     r'b49cc397fee8661216aa0526fafe7cdec6a6bbfb';
 
-/// « Récentes » of each source.
+/// « Récentes » of each source, for the profile watching.
 
 @ProviderFor(recentChannelsRepository)
 final recentChannelsRepositoryProvider = RecentChannelsRepositoryProvider._();
 
-/// « Récentes » of each source.
+/// « Récentes » of each source, for the profile watching.
 
 final class RecentChannelsRepositoryProvider
     extends
@@ -469,7 +469,7 @@ final class RecentChannelsRepositoryProvider
     with
         $FutureModifier<RecentChannelsRepository>,
         $FutureProvider<RecentChannelsRepository> {
-  /// « Récentes » of each source.
+  /// « Récentes » of each source, for the profile watching.
   RecentChannelsRepositoryProvider._()
     : super(
         from: null,
@@ -497,7 +497,7 @@ final class RecentChannelsRepositoryProvider
 }
 
 String _$recentChannelsRepositoryHash() =>
-    r'eb3d61fd9bbcc84133d53f55136815218ac3b2e5';
+    r'9cfc85383eb941b28395ffc4a5b3b87b42001599';
 
 /// The notices given now and then, for each source.
 
@@ -820,12 +820,14 @@ final class MetadataCacheProvider
 
 String _$metadataCacheHash() => r'f7d46bbc9684c50aaaea77f6c0a4e7de6cd1554a';
 
-/// How far each movie and episode has been watched.
+/// How far each movie and episode has been watched, by the profile
+/// watching.
 
 @ProviderFor(watchRepository)
 final watchRepositoryProvider = WatchRepositoryProvider._();
 
-/// How far each movie and episode has been watched.
+/// How far each movie and episode has been watched, by the profile
+/// watching.
 
 final class WatchRepositoryProvider
     extends
@@ -835,7 +837,8 @@ final class WatchRepositoryProvider
           FutureOr<WatchRepository>
         >
     with $FutureModifier<WatchRepository>, $FutureProvider<WatchRepository> {
-  /// How far each movie and episode has been watched.
+  /// How far each movie and episode has been watched, by the profile
+  /// watching.
   WatchRepositoryProvider._()
     : super(
         from: null,
@@ -862,14 +865,14 @@ final class WatchRepositoryProvider
   }
 }
 
-String _$watchRepositoryHash() => r'06bc018f744b6ea530b60b0551cee788ff062e31';
+String _$watchRepositoryHash() => r'cc27c955e1864e7eee85bd6085523af2f1bce304';
 
-/// « Ma liste » of each source.
+/// « Ma liste » of each source, of the profile watching.
 
 @ProviderFor(myListRepository)
 final myListRepositoryProvider = MyListRepositoryProvider._();
 
-/// « Ma liste » of each source.
+/// « Ma liste » of each source, of the profile watching.
 
 final class MyListRepositoryProvider
     extends
@@ -879,7 +882,7 @@ final class MyListRepositoryProvider
           FutureOr<MyListRepository>
         >
     with $FutureModifier<MyListRepository>, $FutureProvider<MyListRepository> {
-  /// « Ma liste » of each source.
+  /// « Ma liste » of each source, of the profile watching.
   MyListRepositoryProvider._()
     : super(
         from: null,
@@ -906,14 +909,16 @@ final class MyListRepositoryProvider
   }
 }
 
-String _$myListRepositoryHash() => r'91c71296e89299e96bf9a642de40689c06677bbe';
+String _$myListRepositoryHash() => r'7851d3f74a373d929acfd16eabccb4c4082b6b4a';
 
-/// What the user chose for each work: version, delay of the subtitles.
+/// What the profile watching chose for each work: version, delay of the
+/// subtitles.
 
 @ProviderFor(titleChoiceRepository)
 final titleChoiceRepositoryProvider = TitleChoiceRepositoryProvider._();
 
-/// What the user chose for each work: version, delay of the subtitles.
+/// What the profile watching chose for each work: version, delay of the
+/// subtitles.
 
 final class TitleChoiceRepositoryProvider
     extends
@@ -925,7 +930,8 @@ final class TitleChoiceRepositoryProvider
     with
         $FutureModifier<TitleChoiceRepository>,
         $FutureProvider<TitleChoiceRepository> {
-  /// What the user chose for each work: version, delay of the subtitles.
+  /// What the profile watching chose for each work: version, delay of the
+  /// subtitles.
   TitleChoiceRepositoryProvider._()
     : super(
         from: null,
@@ -953,7 +959,100 @@ final class TitleChoiceRepositoryProvider
 }
 
 String _$titleChoiceRepositoryHash() =>
-    r'aba099d11eb7a44b39404a3b898ed702b938cc2d';
+    r'16a11751e5f762211befc280d9b06f30601358a1';
+
+/// The profiles of the device.
+
+@ProviderFor(profileRepository)
+final profileRepositoryProvider = ProfileRepositoryProvider._();
+
+/// The profiles of the device.
+
+final class ProfileRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ProfileRepository>,
+          ProfileRepository,
+          FutureOr<ProfileRepository>
+        >
+    with
+        $FutureModifier<ProfileRepository>,
+        $FutureProvider<ProfileRepository> {
+  /// The profiles of the device.
+  ProfileRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'profileRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$profileRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<ProfileRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ProfileRepository> create(Ref ref) {
+    return profileRepository(ref);
+  }
+}
+
+String _$profileRepositoryHash() => r'5b1232cf1ec391818193ab356bdbf149ed356815';
+
+/// The age ratings of the titles, for the children's profiles.
+
+@ProviderFor(ageRatingRepository)
+final ageRatingRepositoryProvider = AgeRatingRepositoryProvider._();
+
+/// The age ratings of the titles, for the children's profiles.
+
+final class AgeRatingRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<AgeRatingRepository>,
+          AgeRatingRepository,
+          FutureOr<AgeRatingRepository>
+        >
+    with
+        $FutureModifier<AgeRatingRepository>,
+        $FutureProvider<AgeRatingRepository> {
+  /// The age ratings of the titles, for the children's profiles.
+  AgeRatingRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'ageRatingRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$ageRatingRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<AgeRatingRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<AgeRatingRepository> create(Ref ref) {
+    return ageRatingRepository(ref);
+  }
+}
+
+String _$ageRatingRepositoryHash() =>
+    r'544cad14011f598ed7e01ec892317fdcd7645e41';
 
 /// The metadata of movies and series: TMDB, behind its interface.
 

@@ -97,17 +97,20 @@ abstract interface class ChannelRepository {
 
   /// The provider's categories of live channels of [source] that hold
   /// channels of [countries], in the provider's order, with the channels
-  /// of [countries] they hold; adult channels left out.
+  /// of [countries] they hold; adult channels left out, unless [adults].
   Future<List<ProviderCategory>> providerCategories(
     SourceId source, {
     required Set<String> countries,
+    bool adults = false,
   });
 
   /// The channels of [countries] in the provider's category [categoryId] of
-  /// [source], in the provider's order; adult channels left out.
+  /// [source], in the provider's order; adult channels left out, unless
+  /// [adults].
   Future<List<SortedChannel>> channelsOfCategory(
     SourceId source,
     String categoryId, {
     required Set<String> countries,
+    bool adults = false,
   });
 }

@@ -10,6 +10,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 
 import '../support/kept.dart';
 import '../support/live.dart';
+import '../support/profiles.dart';
 import '../support/sorting.dart';
 
 SortedChannel _channel(
@@ -79,6 +80,7 @@ void main() {
     choices = MemoryCountryChoices();
     container = ProviderContainer(
       overrides: [
+        ...profiled(),
         subscriptionVaultProvider.overrideWithValue(
           MemoryVault([aSubscription]),
         ),
@@ -241,6 +243,7 @@ void main() {
   test('without a subscription, the countries cannot change', () async {
     final empty = ProviderContainer(
       overrides: [
+        ...profiled(),
         subscriptionVaultProvider.overrideWithValue(MemoryVault()),
         ...sorted(SortedSource(), countries: choices),
       ],

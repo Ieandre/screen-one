@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/titles/state/catalog_rows.dart';
 import 'package:screen_one/titles/state/title_logic.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
@@ -63,6 +64,7 @@ Future<List<RowTitle>> homeRow(Ref ref, HomeRow row) async {
       final metadata = ref.watch(metadataLanguageProvider);
       final works = await ref.watch(workRepositoryProvider.future);
       final watched = await ref.watch(watchRepositoryProvider.future);
+      final ages = await ref.watch(ageLimitProvider.future);
       final started = [
         for (final progress in await watched.latest(source, limit: 40))
           if (resumable(progress)) progress,
@@ -77,6 +79,7 @@ Future<List<RowTitle>> homeRow(Ref ref, HomeRow row) async {
           source,
           at.keys.toList(),
           metadata: metadata,
+          ages: ages,
         ))
           RowTitle(title, progress: at[(title.work.kind, title.work.key)]),
       ];

@@ -21,6 +21,8 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 import 'package:screen_one_sources/screen_one_sources.dart';
 
+import 'profiles.dart';
+
 /// The source of the tests: an invented server.
 final XtreamSource titleSource = XtreamSource(
   id: const SourceId('test'),
@@ -234,6 +236,17 @@ final class MemoryWorks implements WorkRepository {
   /// Where the matches and the summaries are kept.
   final MemoryMetadataCache cache;
 
+  /// The age ratings of the titles, by kind, identifier and country.
+  final ratings = <(CatalogKind, int, String), int>{};
+
+  /// Whether [work] is rated for [ages], when given.
+  bool _rated(Work work, AgeLimit? ages) {
+    if (ages == null) return true;
+    final id = cache.matches[(work.kind, work.key)]?.metadataId;
+    final age = id == null ? null : ratings[(work.kind, id, ages.country)];
+    return age != null && age <= ages.maxAge;
+  }
+
   CatalogTitle _title(Work work, MetadataLanguage language) {
     final id = cache.matches[(work.kind, work.key)]?.metadataId;
     return CatalogTitle(
@@ -250,10 +263,12 @@ final class MemoryWorks implements WorkRepository {
     CatalogKind kind,
     List<WorkKey> keys, {
     required MetadataLanguage metadata,
+    AgeLimit? ages,
   }) async => [
     for (final key in keys)
       for (final work in works)
-        if (work.kind == kind && work.key == key) _title(work, metadata),
+        if (work.kind == kind && work.key == key && _rated(work, ages))
+          _title(work, metadata),
   ];
 
   @override
@@ -263,9 +278,12 @@ final class MemoryWorks implements WorkRepository {
     Set<String> titleKeys, {
     required Set<String> languages,
     required MetadataLanguage metadata,
+    AgeLimit? ages,
   }) async => [
     for (final work in works)
-      if (work.kind == kind && titleKeys.contains(work.titleKey))
+      if (work.kind == kind &&
+          titleKeys.contains(work.titleKey) &&
+          _rated(work, ages))
         _title(work, metadata),
   ];
 
@@ -281,13 +299,15 @@ final class MemoryWorks implements WorkRepository {
     required MetadataLanguage metadata,
     WorkOrder order = WorkOrder.added,
     Genre? genre,
+    AgeLimit? ages,
     int offset = 0,
     int limit = 40,
   }) async {
     final found = [
       for (final work in works)
         if (work.kind == kind &&
-            (languages.isEmpty || work.languages.any(languages.contains)))
+            (languages.isEmpty || work.languages.any(languages.contains)) &&
+            _rated(work, ages))
           _title(work, metadata),
     ];
     final shown = [
@@ -540,8 +560,28 @@ final class FakeMetadata implements MetadataService {
   /// The searches asked: the title and the year.
   final searches = <(String, int?)>[];
 
+  /// The age ratings, by kind, identifier and country.
+  final certifications = <(CatalogKind, int, String), String>{};
+
+  /// The age ratings asked: the kind, the identifier and the country.
+  final certificationsAsked = <(CatalogKind, int, String)>[];
+
+  /// What asking for an age rating fails with, if anything.
+  MetadataFailure? certificationFailure;
+
   @override
   bool get isAvailable => true;
+
+  @override
+  Future<String?> certification(
+    CatalogKind kind,
+    int id, {
+    required String country,
+  }) async {
+    certificationsAsked.add((kind, id, country));
+    if (certificationFailure case final failure?) throw failure;
+    return certifications[(kind, id, country)];
+  }
 
   @override
   Future<TitleDetails> details(
@@ -723,7 +763,7 @@ Future<GoRouter> showTitle(
   addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: world.overrides,
+      overrides: [...world.overrides, ...profiled()],
       child: WidgetsApp.router(
         routerConfig: router,
         locale: const Locale('fr'),
@@ -861,6 +901,13 @@ final class ScriptedMetadata implements MetadataService {
       throw failure;
     }
   }
+
+  @override
+  Future<String?> certification(
+    CatalogKind kind,
+    int id, {
+    required String country,
+  }) async => null;
 
   @override
   bool get isAvailable => available;

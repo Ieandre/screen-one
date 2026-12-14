@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -42,9 +43,14 @@ class _ImportPageState extends ConsumerState<ImportPage> {
     });
   }
 
-  // The profiles come next, then the first sorting: the first sorting
-  // until then.
-  void _goOn() => context.go(lastStepPath);
+  /// The profiles come next, then the first sorting.
+  void _createProfiles() => context.go(profilesPath);
+
+  /// The first sorting comes next, with a first profile, « Principal ».
+  Future<void> _later() async {
+    await ref.read(profileListProvider.notifier).makeFirst();
+    if (mounted) context.go(lastStepPath);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -110,9 +116,12 @@ class _ImportPageState extends ConsumerState<ImportPage> {
                     label: text.importCreateProfiles,
                     icon: null,
                     autofocus: true,
-                    onPressed: _goOn,
+                    onPressed: _createProfiles,
                   ),
-                  GlassButton(label: text.importLater, onPressed: _goOn),
+                  GlassButton(
+                    label: text.importLater,
+                    onPressed: () => unawaited(_later()),
+                  ),
                 ],
               ),
               notification: NotificationToast(

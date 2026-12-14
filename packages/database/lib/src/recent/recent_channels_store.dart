@@ -3,12 +3,15 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/src/catalog/rows.dart';
 import 'package:screen_one_database/src/database.dart';
 
-/// « Récentes » of each source, kept in the local database.
+/// « Récentes » of a profile, for each source, kept in the local database.
 final class RecentChannelsStore implements RecentChannelsRepository {
-  /// The lists kept in [_database].
-  const new(this._database);
+  /// The lists of [profile] kept in [_database].
+  const new(this._database, {required this.profile});
 
   final ScreenOneDatabase _database;
+
+  /// The profile whose lists they are.
+  final ProfileId profile;
 
   $RecentChannelsTable get _channels => _database.recentChannels;
 
@@ -16,7 +19,11 @@ final class RecentChannelsStore implements RecentChannelsRepository {
   Future<List<RecentChannel>> recent(SourceId source) async {
     final rows =
         await (_database.select(_channels)
-              ..where((c) => c.sourceId.equals(source.value))
+              ..where(
+                (c) =>
+                    c.profileId.equals(profile.value) &
+                    c.sourceId.equals(source.value),
+              )
               ..orderBy([
                 (c) => OrderingTerm.desc(c.modifiedAt),
                 (c) => OrderingTerm.asc(c.channel),
@@ -44,6 +51,7 @@ final class RecentChannelsStore implements RecentChannelsRepository {
         .into(_channels)
         .insertOnConflictUpdate(
           RecentChannelsCompanion.insert(
+            profileId: profile.value,
             sourceId: source.value,
             channel: channel,
             list: list,
@@ -54,6 +62,7 @@ final class RecentChannelsStore implements RecentChannelsRepository {
     final kept = await recent(source);
     await (_database.delete(_channels)..where(
           (c) =>
+              c.profileId.equals(profile.value) &
               c.sourceId.equals(source.value) &
               c.channel.isNotIn([for (final row in kept) row.channel]),
         ))

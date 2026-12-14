@@ -50,4 +50,4 @@ final class StartScreenProvider
   }
 }
 
-String _$startScreenHash() => r'4ea67ad4d93c8519d55ef736ff35e514574284c7';
+String _$startScreenHash() => r'cea04b7f97cb2b6b945d2f7fd5d64244e1fc1957';

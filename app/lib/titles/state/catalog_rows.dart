@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
 import 'package:screen_one/titles/state/title_services.dart';
 import 'package:screen_one/titles/state/title_source.dart';
@@ -59,13 +60,25 @@ Future<List<RowTitle>> trendingTitles(Ref ref, CatalogKind kind) async {
   final metadata = ref.watch(metadataLanguageProvider);
   final pages = await ref.watch(titlePagesProvider.future);
   final matcher = await ref.watch(titleMatcherProvider.future);
-  final found = await matcher.findTrends(
+  final ages = await ref.watch(ageLimitProvider.future);
+  var found = await matcher.findTrends(
     source,
     kind,
     await pages.trending(kind, metadata),
     languages: await ref.watch(shownLanguagesProvider(kind).future),
     language: metadata,
   );
+  // For a child's profile, those rated for its age: found first, as
+  // finding them matches them.
+  if (ages != null) {
+    found = await titlesInOrder(
+      await ref.watch(workRepositoryProvider.future),
+      source,
+      [for (final title in found) (kind, title.work.key)],
+      metadata: metadata,
+      ages: ages,
+    );
+  }
   return [for (final title in found.take(catalogRowLength)) RowTitle(title)];
 }
 
@@ -108,6 +121,7 @@ Future<List<CatalogTitle>> gridPage(
     kind,
     languages: await ref.watch(shownLanguagesProvider(kind).future),
     metadata: metadata,
+    ages: await ref.watch(ageLimitProvider.future),
     order: order,
     genre: genre,
     offset: page * gridPageLength,
@@ -139,11 +153,16 @@ Future<List<RowTitle>> myListTitles(Ref ref, CatalogKind? kind) async {
   final metadata = ref.watch(metadataLanguageProvider);
   final works = await ref.watch(workRepositoryProvider.future);
   final list = await ref.watch(myListRepositoryProvider.future);
+  final ages = await ref.watch(ageLimitProvider.future);
   final entries = await list.entries(source, kind: kind);
   return [
-    for (final title in await titlesInOrder(works, source, [
-      for (final entry in entries) (entry.kind, entry.work),
-    ], metadata: metadata))
+    for (final title in await titlesInOrder(
+      works,
+      source,
+      [for (final entry in entries) (entry.kind, entry.work)],
+      metadata: metadata,
+      ages: ages,
+    ))
       RowTitle(title),
   ];
 }

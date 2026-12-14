@@ -13,6 +13,8 @@ export 'src/my_channels/my_channels_store.dart';
 export 'src/notices/notice_store.dart';
 export 'src/personal/personal_stores.dart';
 export 'src/pictures/picture_index.dart';
+export 'src/profiles/profile_store.dart';
 export 'src/recent/recent_channels_store.dart';
+export 'src/works/age_rating_store.dart';
 export 'src/works/metadata_store.dart';
 export 'src/works/work_store.dart' show WorkStore;

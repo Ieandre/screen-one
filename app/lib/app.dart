@@ -10,6 +10,7 @@ import 'package:screen_one/live/state/account_check.dart';
 import 'package:screen_one/navigation/opening.dart';
 import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/router.dart';
+import 'package:screen_one/profiles/state/age_rating_upkeep.dart';
 import 'package:screen_one/settings/state/app_language.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one/titles/state/title_upkeep.dart';
@@ -52,13 +53,15 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
         unawaited(
           ref
               .read(catalogImportProvider.notifier)
-              .keepUpToDate(resuming: start == StartScreen.home),
+              .keepUpToDate(resuming: start != StartScreen.welcome),
         );
-        if (start == StartScreen.home) unawaited(_checkAccount());
+        if (start != StartScreen.welcome) unawaited(_checkAccount());
         // Movies and series: their versions grouped, and matched with the
         // metadata source, in the background; after the first import, for
         // a first launch.
         unawaited(ref.read(titleUpkeepProvider.notifier).start());
+        // The age ratings, for the children's profiles.
+        unawaited(ref.read(ageRatingUpkeepProvider.notifier).start());
       }
     }, fireImmediately: true);
   }

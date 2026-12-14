@@ -4,6 +4,8 @@ import 'package:test/test.dart';
 
 const _source = SourceId('source-1');
 const _other = SourceId('source-2');
+const _profile = ProfileId('profile-1');
+const _otherProfile = ProfileId('profile-2');
 const _movie = WorkKey('odyssee|2026');
 const _series = WorkKey('anneaux de pouvoir|');
 final DateTime _monday = DateTime.utc(2026, 12, 7, 20);
@@ -31,7 +33,7 @@ void main() {
 
   group('WatchStore', () {
     late WatchStore store;
-    setUp(() => store = WatchStore(database));
+    setUp(() => store = WatchStore(database, profile: _profile));
 
     const film = WatchKey(kind: CatalogKind.movie, work: _movie);
     const episode1 = WatchKey(
@@ -87,11 +89,23 @@ void main() {
         expect(await store.latest(_source, limit: 1), hasLength(1));
       },
     );
+
+    test('keeps the progress of each profile apart', () async {
+      final other = WatchStore(database, profile: _otherProfile);
+      await store.save(_source, _progress(film, 10, _monday));
+      await other.save(_source, _progress(film, 50, _tuesday));
+
+      expect(await store.progress(_source, film), _progress(film, 10, _monday));
+      expect(await other.latest(_source), [_progress(film, 50, _tuesday)]);
+      expect(await other.ofWork(_source, CatalogKind.movie, _movie), [
+        _progress(film, 50, _tuesday),
+      ]);
+    });
   });
 
   group('MyListStore', () {
     late MyListStore store;
-    setUp(() => store = MyListStore(database));
+    setUp(() => store = MyListStore(database, profile: _profile));
 
     test('adds and removes works, the last added first', () async {
       await store.add(_source, CatalogKind.movie, _movie, at: _monday);
@@ -118,11 +132,19 @@ void main() {
         _wednesday.millisecondsSinceEpoch ~/ 1000,
       );
     });
+
+    test('keeps the list of each profile apart', () async {
+      final other = MyListStore(database, profile: _otherProfile);
+      await store.add(_source, CatalogKind.movie, _movie, at: _monday);
+
+      expect(await other.contains(_source, CatalogKind.movie, _movie), false);
+      expect(await other.entries(_source), isEmpty);
+    });
   });
 
   group('TitleChoiceStore', () {
     late TitleChoiceStore store;
-    setUp(() => store = TitleChoiceStore(database));
+    setUp(() => store = TitleChoiceStore(database, profile: _profile));
 
     test('keeps the version and the delay of the subtitles apart', () async {
       expect(await store.choice(_source, CatalogKind.movie, _movie), isNull);
