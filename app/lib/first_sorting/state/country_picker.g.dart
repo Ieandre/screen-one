@@ -39,7 +39,7 @@ final class CountryPickerProvider
   CountryPicker create() => CountryPicker();
 }
 
-String _$countryPickerHash() => r'0a4aa265445bc98f29d787cca2d3875c1c46246c';
+String _$countryPickerHash() => r'5f3fb00ea3cdb8deff63242cbaae81693be442ea';
 
 /// The countries of the subscription kept, to tick, as the second step of
 /// the first sorting: null without an Xtream subscription.

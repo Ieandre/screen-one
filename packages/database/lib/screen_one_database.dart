@@ -15,6 +15,8 @@ export 'src/personal/personal_stores.dart';
 export 'src/pictures/picture_index.dart';
 export 'src/profiles/profile_store.dart';
 export 'src/recent/recent_channels_store.dart';
+export 'src/settings/settings_store.dart';
+export 'src/sources/source_data_eraser.dart';
 export 'src/works/age_rating_store.dart';
 export 'src/works/metadata_store.dart';
 export 'src/works/work_store.dart' show WorkStore;

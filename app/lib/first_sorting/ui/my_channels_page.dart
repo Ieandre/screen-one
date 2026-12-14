@@ -19,8 +19,12 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 /// la télé » (`Organisation.dc.html`): the TNT under its numbers, then
 /// channels to add from 26.
 class MyChannelsPage extends ConsumerStatefulWidget {
-  /// The screen of « Mes chaînes ».
-  const new({super.key});
+  /// The screen of « Mes chaînes », [fromSettings] or not.
+  const new({this.fromSettings = false, super.key});
+
+  /// Opened from the settings: it keeps « Mes chaînes » and goes back to
+  /// them, with a single button.
+  final bool fromSettings;
 
   @override
   ConsumerState<MyChannelsPage> createState() => _MyChannelsPageState();
@@ -68,10 +72,15 @@ class _MyChannelsPageState extends ConsumerState<MyChannelsPage> {
     });
   }
 
-  /// Keeps « Mes chaînes », then goes to [path].
+  /// Keeps « Mes chaînes », then goes to [path], or back to the settings.
   Future<void> _leave(String path) async {
     await ref.read(myChannelsPickerProvider.notifier).save();
-    if (mounted) context.go(path);
+    if (!mounted) return;
+    if (widget.fromSettings) {
+      context.pop();
+    } else {
+      context.go(path);
+    }
   }
 
   void _finish() => unawaited(_leave(goodShowPath));
@@ -150,12 +159,15 @@ class _MyChannelsPageState extends ConsumerState<MyChannelsPage> {
               actions: ButtonRow(
                 children: [
                   PrimaryButton(
-                    label: text.myChannelsDone,
+                    label: widget.fromSettings
+                        ? text.settingsDone
+                        : text.myChannelsDone,
                     icon: null,
                     autofocus: true,
                     onPressed: _finish,
                   ),
-                  GlassButton(label: text.myChannelsBack, onPressed: _back),
+                  if (!widget.fromSettings)
+                    GlassButton(label: text.myChannelsBack, onPressed: _back),
                 ],
               ),
               summary: switch (picking?.addedCount ?? 0) {

@@ -184,6 +184,8 @@ void main() {
     await cache.bytes(server.url('logo.png'));
     await cache.bytes(server.url('other.png'));
     await cache.settled();
+    expect(await cache.size(), await index.size());
+    expect(await cache.size(), greaterThan(0));
     // The system emptied part of the folder.
     File('${folder.path}/${pictureKey(server.url('other.png'))}').deleteSync();
 
@@ -191,6 +193,7 @@ void main() {
 
     expect(folder.listSync(), isEmpty);
     expect(await index.size(), 0);
+    expect(await cache.size(), 0);
   });
 
   test('downloads at most so many pictures at once', () async {

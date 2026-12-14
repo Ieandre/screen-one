@@ -14,8 +14,12 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 /// The second step of the first sorting, « Quels pays regardez-vous ? »
 /// (`Organisation.dc.html`): the countries whose channels the genres show.
 class CountriesPage extends ConsumerStatefulWidget {
-  /// The screen of the countries to show.
-  const new({super.key});
+  /// The screen of the countries to show, [fromSettings] or not.
+  const new({this.fromSettings = false, super.key});
+
+  /// Opened from the settings: it keeps the countries and goes back to
+  /// them, with a single button.
+  final bool fromSettings;
 
   @override
   ConsumerState<CountriesPage> createState() => _CountriesPageState();
@@ -62,10 +66,16 @@ class _CountriesPageState extends ConsumerState<CountriesPage> {
     }
   }
 
-  /// Keeps the countries ticked, then goes to [path].
+  /// Keeps the countries ticked, then goes to [path], or back to the
+  /// settings.
   Future<void> _leave(String path) async {
     await ref.read(countryPickerProvider.notifier).save();
-    if (mounted) context.go(path);
+    if (!mounted) return;
+    if (widget.fromSettings) {
+      context.pop();
+    } else {
+      context.go(path);
+    }
   }
 
   void _goOn() => unawaited(_leave(myChannelsPath));
@@ -134,12 +144,15 @@ class _CountriesPageState extends ConsumerState<CountriesPage> {
               actions: ButtonRow(
                 children: [
                   PrimaryButton(
-                    label: text.countriesContinue,
+                    label: widget.fromSettings
+                        ? text.settingsDone
+                        : text.countriesContinue,
                     icon: null,
                     autofocus: true,
                     onPressed: _goOn,
                   ),
-                  GlassButton(label: text.countriesBack, onPressed: _back),
+                  if (!widget.fromSettings)
+                    GlassButton(label: text.countriesBack, onPressed: _back),
                 ],
               ),
               summary: picking == null

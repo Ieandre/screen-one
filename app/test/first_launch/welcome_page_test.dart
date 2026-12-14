@@ -15,6 +15,7 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import '../support/kept.dart';
 import '../support/profiles.dart';
+import '../support/settings.dart';
 
 void main() {
   final english = lookupAppLocalizations(const Locale('en'));
@@ -26,6 +27,7 @@ void main() {
       MemoryProfiles? profiles,
     }) => ProviderContainer.test(
       overrides: [
+        ...settingsOverrides(),
         subscriptionVaultProvider.overrideWithValue(vault),
         ...profiled(profiles: profiles),
       ],

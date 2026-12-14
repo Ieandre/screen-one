@@ -25,6 +25,8 @@ import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import kotlin.math.roundToInt
@@ -42,10 +44,39 @@ internal data class OpenRequest(
     val audioLanguages: List<String>,
     val subtitleLanguages: List<String>,
     val tunneling: Boolean,
+    val engine: EngineSetup,
+    /** The tallest picture chosen among the renditions of the stream, in lines; null for no limit. */
+    val maxHeight: Int?,
 ) {
     /** Never shows the address or the headers: they hold the credentials of the source. */
     override fun toString() = "OpenRequest(session=$session, live=$live, hls=$hls)"
 }
+
+/** How much of a stream ExoPlayer receives before it plays, at its start and after it waited for data. */
+@OptIn(UnstableApi::class)
+internal enum class Reserve(val startMs: Int, val restartMs: Int) {
+    /** Half the default: the stream starts sooner. */
+    SHORT(500, 1_000),
+
+    /** The default of ExoPlayer. */
+    NORMAL(DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS, DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS),
+
+    /** Four times the default, for an unsteady connection. */
+    LONG(4_000, 8_000),
+    ;
+
+    companion object {
+        /** The reserve named [name] on the Dart side. */
+        fun named(name: String): Reserve = valueOf(name.uppercase())
+    }
+}
+
+/** What an ExoPlayer is built with: changing it makes a new one, at the next stream. */
+internal data class EngineSetup(
+    /** Whether the chip decodes the picture; else the processor does, when it can. */
+    val hardwareDecoding: Boolean,
+    val reserve: Reserve,
+)
 
 /**
  * Plays the streams with ExoPlayer, one at a time, and tells the Dart side what happens through [emit].
@@ -57,6 +88,7 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
     private val gate = ConnectionGate()
     private val main = Handler(Looper.getMainLooper())
     private var player: ExoPlayer? = null
+    private var builtWith: EngineSetup? = null
     private var trackSelector: DefaultTrackSelector? = null
     private var textRenderers = emptyList<ReadAheadTextRenderer>()
     private var host: VideoHost? = null
@@ -103,7 +135,8 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
     }
 
     fun open(request: OpenRequest) {
-        val player = player ?: build()
+        if (player != null && builtWith != request.engine) release()
+        val player = player ?: build(request.engine)
         val trackSelector = trackSelector!!
         session = request.session
         playing = true
@@ -114,10 +147,15 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
         trackSelector.parameters = trackSelector.buildUponParameters()
             .clearOverrides()
             // In tunnel mode the chip plays the sound at its own pace: another speed needs the tunnel off.
-            .setTunnelingEnabled(request.tunneling && speed == 1f)
+            // The decoders of the processor never play in tunnel mode.
+            .setTunnelingEnabled(request.tunneling && request.engine.hardwareDecoding && speed == 1f)
             .setPreferredAudioLanguages(*request.audioLanguages.toTypedArray())
             .setPreferredTextLanguages(*request.subtitleLanguages.toTypedArray())
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, request.subtitleLanguages.isEmpty())
+            .apply {
+                val maxHeight = request.maxHeight
+                if (maxHeight == null) clearVideoSizeConstraints() else setMaxVideoSize(Int.MAX_VALUE, maxHeight)
+            }
             .build()
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
@@ -224,17 +262,28 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
         host?.detach(player)
         player.release()
         this.player = null
+        builtWith = null
         trackSelector = null
         textRenderers = emptyList()
     }
 
-    private fun build(): ExoPlayer {
+    private fun build(setup: EngineSetup): ExoPlayer {
         val trackSelector = DefaultTrackSelector(context)
         val renderers = ReadAheadRenderersFactory(context)
         renderers.setEnableDecoderFallback(true)
+        if (!setup.hardwareDecoding) renderers.setMediaCodecSelector(SoftwareFirst)
+        val loadControl = DefaultLoadControl.Builder()
+            .setTargetBufferBytes(TARGET_BUFFER_BYTES)
+            .setBufferDurationsMs(
+                DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
+                DefaultLoadControl.DEFAULT_MAX_BUFFER_MS,
+                setup.reserve.startMs,
+                setup.reserve.restartMs,
+            )
+            .build()
         val player = ExoPlayer.Builder(context, renderers)
             .setTrackSelector(trackSelector)
-            .setLoadControl(DefaultLoadControl.Builder().setTargetBufferBytes(TARGET_BUFFER_BYTES).build())
+            .setLoadControl(loadControl)
             .build()
         player.setAudioAttributes(
             AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
@@ -244,6 +293,7 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
         player.addAnalyticsListener(analytics)
         host?.attach(player)
         this.player = player
+        builtWith = setup
         this.trackSelector = trackSelector
         textRenderers = renderers.textRenderers.toList()
         for (renderer in textRenderers) renderer.readAheadUs = subtitles.readAheadUs
@@ -393,6 +443,25 @@ internal class Playback(private val context: Context, private val emit: (Map<Str
         const val TARGET_BUFFER_BYTES = 64 * 1024 * 1024
     }
 }
+
+/**
+ * The decoders of the processor first, then those of the chip, for the streams the processor cannot decode: the
+ * chip of some devices decodes some streams badly.
+ */
+@OptIn(UnstableApi::class)
+internal object SoftwareFirst : MediaCodecSelector {
+    override fun getDecoderInfos(
+        mimeType: String,
+        requiresSecureDecoder: Boolean,
+        requiresTunnelingDecoder: Boolean,
+    ): List<MediaCodecInfo> = softwareFirst(
+        MediaCodecSelector.DEFAULT.getDecoderInfos(mimeType, requiresSecureDecoder, requiresTunnelingDecoder),
+    ) { it.softwareOnly }
+}
+
+/** [decoders] with those that [isSoftware] first, each group in its order. */
+internal fun <T> softwareFirst(decoders: List<T>, isSoftware: (T) -> Boolean): List<T> =
+    decoders.sortedBy { if (isSoftware(it)) 0 else 1 }
 
 /** What the Dart side receives about the stream, as maps (see `exo_events.dart`). */
 @OptIn(UnstableApi::class)

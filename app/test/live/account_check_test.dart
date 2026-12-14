@@ -10,6 +10,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 
 import '../support/kept.dart';
 import '../support/live.dart';
+import '../support/settings.dart';
 
 void main() {
   late FakeAccount account;
@@ -25,6 +26,7 @@ void main() {
   ProviderContainer containerWith({List<Subscription>? kept}) =>
       ProviderContainer.test(
         overrides: [
+          ...settingsOverrides(),
           subscriptionVaultProvider.overrideWithValue(
             MemoryVault(kept ?? [aSubscription]),
           ),

@@ -6,6 +6,7 @@ import 'package:screen_one/device/data/device_network.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/pictures/data/picture_cache.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
+import 'package:screen_one/settings/state/own_api_key.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
@@ -183,11 +184,12 @@ Future<AgeRatingRepository> ageRatingRepository(Ref ref) async =>
 /// Without it, the pages show what the provider gives.
 const tmdbApiKey = String.fromEnvironment('TMDB_API_KEY');
 
-/// The metadata of movies and series: TMDB, behind its interface.
+/// The metadata of movies and series: TMDB, behind its interface, with the
+/// user's own key when one is kept (Paramètres › Avancé).
 @Riverpod(keepAlive: true)
 MetadataService metadataService(Ref ref) {
   final service = TmdbMetadataService(
-    apiKey: tmdbApiKey,
+    apiKey: ref.watch(ownApiKeyProvider).value ?? tmdbApiKey,
     redactor: ref.watch(redactorProvider),
   );
   ref.onDispose(service.close);

@@ -14,12 +14,14 @@ import 'package:screen_one/pictures/data/network_picture.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/profiles/ui/parental_code_panel.dart';
 import 'package:screen_one/profiles/ui/profile_looks.dart';
+import 'package:screen_one/settings/state/opening_channel.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// « Qui regarde ? » (`PremierLancement.dc.html`): the app opens on it from
 /// two profiles up, and the avatar of the menu opens it. Pressing a
-/// profile opens the page the app opens on, as that profile; leaving a
+/// profile opens the page the app opens on, as that profile, or at the
+/// opening the last channel it watched, when the settings say so; leaving a
 /// child's profile takes the parental code.
 ///
 /// Behind the profiles, the first title of « À la une ce soir », blurred
@@ -70,7 +72,23 @@ class _WhoIsWatchingPageState extends ConsumerState<WhoIsWatchingPage> {
 
   Future<void> _watchAs(ProfileId id) async {
     await ref.read(profileListProvider.notifier).choose(id);
-    if (mounted) context.go(ref.read(openingPageProvider).path);
+    if (!mounted) return;
+    // At the opening, nothing is under it: the app opens on the last channel
+    // the profile watched, when the settings say so.
+    final channel = context.canPop() ? null : await _openingChannel();
+    if (mounted) context.go(channel ?? ref.read(openingPageProvider).path);
+  }
+
+  /// The last channel watched by the profile chosen, to open on, if any:
+  /// see [openingChannel].
+  Future<String?> _openingChannel() async {
+    // Kept alive until it comes: nothing else listens to it.
+    final reading = ref.listenManual(openingChannelProvider, (_, _) {});
+    try {
+      return await ref.read(openingChannelProvider.future);
+    } finally {
+      reading.close();
+    }
   }
 
   void _codeDone() {

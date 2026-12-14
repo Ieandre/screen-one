@@ -117,6 +117,12 @@ final class FakePlayer implements MediaPlayer {
   /// How many times it was asked to pause.
   int pauseCount = 0;
 
+  /// How its engine was last set up.
+  PlaybackSetup setup = const PlaybackSetup();
+
+  /// Whether the screen takes the frame rate of the video, as last asked.
+  bool? frameRateMatching;
+
   final _states = StreamController<PlaybackState>.broadcast();
   final _subtitles = StreamController<Subtitles>.broadcast();
   PlaybackState _state = const PlaybackState();
@@ -254,7 +260,12 @@ final class FakePlayer implements MediaPlayer {
   Future<void> setPictureFit(PictureFit fit) async => this.fit = fit;
 
   @override
-  Future<void> setFrameRateMatching({required bool enabled}) async {}
+  Future<void> setFrameRateMatching({required bool enabled}) async =>
+      frameRateMatching = enabled;
+
+  @override
+  Future<void> setPlaybackSetup(PlaybackSetup setup) async =>
+      this.setup = setup;
 
   @override
   Future<void> stop() async {

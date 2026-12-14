@@ -307,6 +307,30 @@ void main() {
     expect(mpv.properties['sub-delay'], '-1.500');
   });
 
+  test('decodes and waits for data as set', () async {
+    await play();
+
+    await player.setPlaybackSetup(
+      const PlaybackSetup(
+        hardwareDecoding: false,
+        reserve: PlaybackReserve.long,
+      ),
+    );
+    expect(mpv.properties['hwdec'], 'no');
+    expect(mpv.properties['cache-pause-initial'], 'yes');
+    expect(mpv.properties['cache-pause-wait'], '5');
+
+    await player.setPlaybackSetup(
+      const PlaybackSetup(reserve: PlaybackReserve.short),
+    );
+    expect(mpv.properties['hwdec'], 'auto');
+    expect(mpv.properties['cache-pause-initial'], 'no');
+    expect(mpv.properties['cache-pause-wait'], '0.5');
+
+    await player.setPlaybackSetup(const PlaybackSetup());
+    expect(mpv.properties['cache-pause-wait'], '1');
+  });
+
   test('plays faster or slower, from one stream to the next', () async {
     await play();
 

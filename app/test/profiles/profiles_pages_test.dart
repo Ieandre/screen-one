@@ -8,11 +8,11 @@ import 'package:screen_one/first_launch/ui/import_page.dart';
 import 'package:screen_one/first_launch/ui/welcome_page.dart';
 import 'package:screen_one/first_sorting/ui/last_step_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
-import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/profiles/ui/profiles_page.dart';
 import 'package:screen_one/profiles/ui/who_is_watching_page.dart';
+import 'package:screen_one/settings/ui/settings_page.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -46,7 +46,7 @@ void main() {
     }
   }
 
-  /// Opens the app with a subscription, and [profiles], on an empty page,
+  /// Opens the app with a subscription, and [profiles], on the settings,
   /// or on « Qui regarde ? » from two profiles.
   Future<void> open(
     WidgetTester tester,
@@ -125,7 +125,7 @@ void main() {
       await press(tester, LogicalKeyboardKey.arrowRight);
       await press(tester, LogicalKeyboardKey.select);
 
-      expect(find.byType(EmptyPage), findsOneWidget);
+      expect(find.byType(SettingsPage), findsOneWidget);
       expect(profiles.kept.last.chosenAt, isNotNull);
       expect(profiles.kept.first.chosenAt, isNull);
     });
@@ -147,7 +147,7 @@ void main() {
       expect(find.byType(WhoIsWatchingPage), findsOneWidget);
 
       await typeCode(tester, '1234');
-      expect(find.byType(EmptyPage), findsOneWidget);
+      expect(find.byType(SettingsPage), findsOneWidget);
       expect(profiles.kept.first.chosenAt, isNotNull);
     });
 
@@ -184,7 +184,7 @@ void main() {
 
       await press(tester, LogicalKeyboardKey.escape);
       expect(find.byType(WhoIsWatchingPage), findsNothing);
-      expect(find.byType(EmptyPage), findsOneWidget);
+      expect(find.byType(SettingsPage), findsOneWidget);
     });
 
     testWidgets('down from the avatar goes back to the page', (tester) async {
@@ -525,7 +525,7 @@ void main() {
       await press(tester, LogicalKeyboardKey.escape);
 
       expect(find.byType(ProfilesPage), findsNothing);
-      expect(find.byType(EmptyPage), findsOneWidget);
+      expect(find.byType(SettingsPage), findsOneWidget);
     });
   });
 }

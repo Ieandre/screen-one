@@ -74,10 +74,7 @@ WorkVersion? titleShownVersion(Ref ref, CatalogKind kind, WorkKey work) {
   for (final version in versions) {
     if (version.id == chosen) return version;
   }
-  return versions[recommendedVersion(
-    versions,
-    ref.watch(titleLanguageProvider),
-  )];
+  return versions[recommendedAs(versions, ref.watch(versionChoiceProvider))];
 }
 
 /// The provider's page of the movie [streamId]: its details, its sound and

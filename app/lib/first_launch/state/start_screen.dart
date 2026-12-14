@@ -1,5 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
+import 'package:screen_one/settings/state/app_settings.dart';
+import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
@@ -18,10 +20,12 @@ enum StartScreen {
   whoIsWatching,
 }
 
-/// The screen the app opens on, once the kept subscriptions are read.
+/// The screen the app opens on, once the kept subscriptions are read, and
+/// the settings: the first screen speaks the language chosen.
 @riverpod
 Future<StartScreen> startScreen(Ref ref) async {
   final vault = ref.watch(subscriptionVaultProvider);
+  await ref.read(appSettingsProvider.future);
   try {
     final kept = await vault.read();
     if (kept.isEmpty) return StartScreen.welcome;
@@ -36,6 +40,7 @@ Future<StartScreen> startScreen(Ref ref) async {
     // is added again, rather than the app failing.
     try {
       await vault.clear();
+      ref.invalidate(keptSubscriptionsProvider);
     } on VaultUnwritable {
       // Not even emptied: keeping the new subscription will fail too, and
       // the check of the subscription says so.

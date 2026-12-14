@@ -74,6 +74,7 @@ final class SecureSubscriptionVault implements SubscriptionVault {
           'username': source.username,
           'password': source.password,
           'userAgent': source.userAgent,
+          'guides': [for (final link in source.guides) '$link'],
           'modifiedAt': modifiedAt.toUtc().toIso8601String(),
         },
         PlaylistSubscription(:final source, :final modifiedAt) => {
@@ -107,6 +108,12 @@ final class SecureSubscriptionVault implements SubscriptionVault {
           username: username,
           password: password,
           userAgent: userAgent,
+          // Kept since the settings: none before.
+          guides: switch (json['guides']) {
+            null => const [],
+            final List<Object?> guides => _addresses(guides),
+            _ => throw const FormatException('Not addresses'),
+          },
         ),
         modifiedAt: DateTime.parse(modifiedAt),
       ),

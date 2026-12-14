@@ -3355,6 +3355,612 @@
   "@myListEmptyHint": {
     "description": "Under « Ma liste est vide »: how to fill it."
   },
+  "settingsSectionSubscriptions": "Subscriptions",
+  "@settingsSectionSubscriptions": {
+    "description": "Settings, section: the subscriptions."
+  },
+  "settingsSectionPlayback": "Playback",
+  "@settingsSectionPlayback": {
+    "description": "Settings, section: playback."
+  },
+  "settingsSectionLive": "Live and TV guide",
+  "@settingsSectionLive": {
+    "description": "Settings, section: live channels and the TV guide."
+  },
+  "settingsSectionLanguage": "Langue · Language",
+  "@settingsSectionLanguage": {
+    "description": "Settings, section: the language, written in both languages so that anyone finds it."
+  },
+  "settingsSectionAdvanced": "Advanced",
+  "@settingsSectionAdvanced": {
+    "description": "Settings, section: advanced settings."
+  },
+  "settingsSectionAbout": "About",
+  "@settingsSectionAbout": {
+    "description": "Settings, section: about the app."
+  },
+  "settingsSubscriptionYours": "Your subscription",
+  "@settingsSubscriptionYours": {
+    "description": "Settings, title of the subscription, when the device keeps one."
+  },
+  "settingsSubscriptionInUse": "Subscription in use",
+  "@settingsSubscriptionInUse": {
+    "description": "Settings, title of the subscription in use, when the device keeps several."
+  },
+  "settingsUpdating": "Updating",
+  "@settingsUpdating": {
+    "description": "Settings, about the subscription: its list is being imported again."
+  },
+  "settingsNeverUpdated": "Not imported yet",
+  "@settingsNeverUpdated": {
+    "description": "Settings, about the subscription: its list was never imported."
+  },
+  "settingsUpdatedNow": "Updated just now",
+  "@settingsUpdatedNow": {
+    "description": "Settings, about the subscription: its list was imported less than a minute ago."
+  },
+  "settingsUpdatedMinutes": "Updated {count} min ago",
+  "@settingsUpdatedMinutes": {
+    "description": "Settings, about the subscription: when its list was imported, in minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsUpdatedHours": "Updated {count} h ago",
+  "@settingsUpdatedHours": {
+    "description": "Settings, about the subscription: when its list was imported, in hours.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsUpdatedDays": "{count, plural, =1{Updated yesterday} other{Updated {count} days ago}}",
+  "@settingsUpdatedDays": {
+    "description": "Settings, about the subscription: when its list was imported, in days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsUpdateNow": "Update now",
+  "@settingsUpdateNow": {
+    "description": "Settings, row: imports the list of the subscription again, now."
+  },
+  "settingsUpdateStarted": "Update started",
+  "@settingsUpdateStarted": {
+    "description": "Notification: the update of the list started."
+  },
+  "settingsUpdateDone": "List updated",
+  "@settingsUpdateDone": {
+    "description": "Notification: the update of the list ended."
+  },
+  "settingsUpdateFailed": "The list could not be fully updated",
+  "@settingsUpdateFailed": {
+    "description": "Notification: a part of the list could not be imported."
+  },
+  "settingsUpdateBusy": "An update is already running",
+  "@settingsUpdateBusy": {
+    "description": "Notification: another import runs already."
+  },
+  "settingsAutoUpdate": "Automatic update",
+  "@settingsAutoUpdate": {
+    "description": "Settings, row: when the list is imported again on its own."
+  },
+  "settingsAutoUpdateTitle": "List update",
+  "@settingsAutoUpdateTitle": {
+    "description": "Settings, title of the panel of the automatic update."
+  },
+  "settingsUpdateNightly": "Every night",
+  "@settingsUpdateNightly": {
+    "description": "Settings, choice: the list is imported again each night."
+  },
+  "settingsUpdateEveryLaunch": "At every launch",
+  "@settingsUpdateEveryLaunch": {
+    "description": "Settings, choice: the list is imported again at each launch."
+  },
+  "settingsUpdateOnDemand": "Only on demand",
+  "@settingsUpdateOnDemand": {
+    "description": "Settings, choice: the list is imported again only when asked."
+  },
+  "settingsGuide": "TV guide",
+  "@settingsGuide": {
+    "description": "Settings, row: where the TV guide comes from."
+  },
+  "settingsGuideText": "The guide of your subscription, or the one at another address (XMLTV).",
+  "@settingsGuideText": {
+    "description": "Settings, text of the panel of the TV guide."
+  },
+  "settingsGuideProvided": "Provided by the subscription",
+  "@settingsGuideProvided": {
+    "description": "Settings, choice and value: the TV guide of the subscription."
+  },
+  "settingsGuideOther": "Another address",
+  "@settingsGuideOther": {
+    "description": "Settings, choice: a TV guide at another address."
+  },
+  "settingsGuideEntry": "TV guide address",
+  "@settingsGuideEntry": {
+    "description": "Settings, title of the screen where the address of a TV guide is typed."
+  },
+  "settingsBackups": "Backup addresses",
+  "@settingsBackups": {
+    "description": "Settings, row: the backup servers of the subscription."
+  },
+  "settingsBackupsCount": "{count, plural, =0{None} =1{1 address} other{{count} addresses}}",
+  "@settingsBackupsCount": {
+    "description": "Settings, value: how many backup servers the subscription has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsBackupsText": "Tried in order when the main address does not answer.",
+  "@settingsBackupsText": {
+    "description": "Settings, text of the panel of the backup servers."
+  },
+  "settingsBackupAdd": "Add an address",
+  "@settingsBackupAdd": {
+    "description": "Settings, choice: adds a backup server."
+  },
+  "settingsBackupEntry": "Backup address",
+  "@settingsBackupEntry": {
+    "description": "Settings, title of the screen where a backup server is typed."
+  },
+  "settingsBackupRemoveTitle": "Remove {host}?",
+  "@settingsBackupRemoveTitle": {
+    "description": "Settings, title of the panel that removes a backup server.",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBackupRemove": "Remove",
+  "@settingsBackupRemove": {
+    "description": "Settings, choice: removes the backup server."
+  },
+  "settingsBackupAdded": "Address added",
+  "@settingsBackupAdded": {
+    "description": "Notification: a backup server was added."
+  },
+  "settingsBackupRemoved": "Address removed",
+  "@settingsBackupRemoved": {
+    "description": "Notification: a backup server was removed."
+  },
+  "settingsCancel": "Cancel",
+  "@settingsCancel": {
+    "description": "Settings, choice: changes nothing."
+  },
+  "settingsEdit": "Edit the subscription",
+  "@settingsEdit": {
+    "description": "Settings, row: enters the subscription again, keeping what was kept under it."
+  },
+  "settingsDelete": "Delete the subscription",
+  "@settingsDelete": {
+    "description": "Settings, row: deletes the subscription."
+  },
+  "settingsDeleteTitle": "Delete this subscription?",
+  "@settingsDeleteTitle": {
+    "description": "Settings, title of the confirmation of a deletion."
+  },
+  "settingsDeleteText": "Its channels, movies and series will leave this device, with My channels, My List and what you watched.",
+  "@settingsDeleteText": {
+    "description": "Settings, text of the confirmation of a deletion."
+  },
+  "settingsDeleteConfirm": "Delete",
+  "@settingsDeleteConfirm": {
+    "description": "Settings, choice: deletes the subscription."
+  },
+  "settingsDeleted": "Subscription deleted",
+  "@settingsDeleted": {
+    "description": "Notification: the subscription was deleted."
+  },
+  "settingsSwitch": "Switch subscription",
+  "@settingsSwitch": {
+    "description": "Settings, row and title of its panel: chooses the subscription in use."
+  },
+  "settingsAdd": "Add a subscription",
+  "@settingsAdd": {
+    "description": "Settings, row: adds a subscription, as at the first launch."
+  },
+  "settingsNotKept": "This device could not save the change",
+  "@settingsNotKept": {
+    "description": "Notification: the encrypted storage of the device failed."
+  },
+  "settingsAudio": "Audio language",
+  "@settingsAudio": {
+    "description": "Settings, row: the language the sound is chosen in."
+  },
+  "settingsAudioOriginal": "Original version",
+  "@settingsAudioOriginal": {
+    "description": "Settings, choice: the sound the film was made with."
+  },
+  "settingsLanguageName": "{code, select, fr{French} en{English} other{{code}}}",
+  "@settingsLanguageName": {
+    "description": "Settings, the name of a language, from its code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSubtitles": "Subtitles",
+  "@settingsSubtitles": {
+    "description": "Settings, row: when subtitles show."
+  },
+  "settingsSubtitlesNever": "Never",
+  "@settingsSubtitlesNever": {
+    "description": "Settings, choice: subtitles never show, but those of lines in a foreign language."
+  },
+  "settingsSubtitlesForeign": "{code, select, fr{When the audio is not in French} en{When the audio is not in English} other{When the audio is in another language}}",
+  "@settingsSubtitlesForeign": {
+    "description": "Settings, choice: subtitles show when the sound is not in their language, given by its code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSubtitlesAlways": "Always",
+  "@settingsSubtitlesAlways": {
+    "description": "Settings, choice: subtitles always show."
+  },
+  "settingsSubtitlesLanguage": "Subtitle language",
+  "@settingsSubtitlesLanguage": {
+    "description": "Settings, row: the language of the subtitles."
+  },
+  "settingsSubtitlesSize": "Subtitle size",
+  "@settingsSubtitlesSize": {
+    "description": "Settings, row: how large subtitles are drawn."
+  },
+  "settingsSizeSmall": "Small",
+  "@settingsSizeSmall": {
+    "description": "Settings, choice: small subtitles."
+  },
+  "settingsSizeMedium": "Medium",
+  "@settingsSizeMedium": {
+    "description": "Settings, choice: subtitles of the usual size."
+  },
+  "settingsSizeLarge": "Large",
+  "@settingsSizeLarge": {
+    "description": "Settings, choice: large subtitles."
+  },
+  "settingsQuality": "Quality",
+  "@settingsQuality": {
+    "description": "Settings, row: the best picture chosen."
+  },
+  "settingsQualityBest": "The best possible",
+  "@settingsQualityBest": {
+    "description": "Settings, choice: the best picture."
+  },
+  "settingsQualityHd": "HD at most",
+  "@settingsQualityHd": {
+    "description": "Settings, choice: the picture in HD at most."
+  },
+  "settingsQualitySd": "SD at most",
+  "@settingsQualitySd": {
+    "description": "Settings, choice: the picture in SD at most."
+  },
+  "settingsAutoNext": "Next episode automatically",
+  "@settingsAutoNext": {
+    "description": "Settings, switch: the next episode starts on its own."
+  },
+  "settingsEnding": "End-of-episode screen",
+  "@settingsEnding": {
+    "description": "Settings, row and title of its panel: when the next episode is offered."
+  },
+  "settingsEndingOneMinute": "1 min before the end",
+  "@settingsEndingOneMinute": {
+    "description": "Settings, choice: the end of an episode shows 1 minute before its end."
+  },
+  "settingsEndingOneForty": "1 min 40 before the end",
+  "@settingsEndingOneForty": {
+    "description": "Settings, choice: the end of an episode shows 1 min 40 before its end."
+  },
+  "settingsEndingTwoThirty": "2 min 30 before the end",
+  "@settingsEndingTwoThirty": {
+    "description": "Settings, choice: the end of an episode shows 2 min 30 before its end."
+  },
+  "settingsEndingOff": "Off",
+  "@settingsEndingOff": {
+    "description": "Settings, choice: the end of an episode never shows."
+  },
+  "settingsFrameRate": "Match the screen’s refresh rate",
+  "@settingsFrameRate": {
+    "description": "Settings, switch: the screen takes the frame rate of the film."
+  },
+  "settingsMyChannels": "My channels",
+  "@settingsMyChannels": {
+    "description": "Settings, row: opens « Mes chaînes »."
+  },
+  "settingsChannels": "{count, plural, =0{None} =1{1 channel} other{{count} channels}}",
+  "@settingsChannels": {
+    "description": "Settings, value: how many channels « Mes chaînes » holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCountries": "Countries and regions",
+  "@settingsCountries": {
+    "description": "Settings, row: opens the countries and regions shown."
+  },
+  "settingsZapping": "Zapping direction",
+  "@settingsZapping": {
+    "description": "Settings, row and title of its panel: which way ↑ zaps."
+  },
+  "settingsZapHigher": "↑ higher number",
+  "@settingsZapHigher": {
+    "description": "Settings, choice: ↑ goes to the next number."
+  },
+  "settingsZapLower": "↑ lower number",
+  "@settingsZapLower": {
+    "description": "Settings, choice: ↑ goes to the number before."
+  },
+  "settingsOpenOn": "Open Screen One on",
+  "@settingsOpenOn": {
+    "description": "Settings, row and title of its panel: the screen the app opens on."
+  },
+  "settingsOpenHome": "Home",
+  "@settingsOpenHome": {
+    "description": "Settings, choice: the app opens on Home."
+  },
+  "settingsOpenLastChannel": "The last channel watched",
+  "@settingsOpenLastChannel": {
+    "description": "Settings, choice: the app opens on the last channel watched."
+  },
+  "settingsRedoSorting": "Sort the channels again",
+  "@settingsRedoSorting": {
+    "description": "Settings, row: goes through the first sorting again."
+  },
+  "settingsInterfaceLanguage": "Interface language",
+  "@settingsInterfaceLanguage": {
+    "description": "Settings, row and title of its panel: the language of the app."
+  },
+  "settingsLanguageFrench": "Français",
+  "@settingsLanguageFrench": {
+    "description": "Settings, choice: French, written in French in every language."
+  },
+  "settingsLanguageEnglish": "English",
+  "@settingsLanguageEnglish": {
+    "description": "Settings, choice: English, written in English in every language."
+  },
+  "settingsHardwareDecoding": "Hardware decoding",
+  "@settingsHardwareDecoding": {
+    "description": "Settings, switch: the chip of the device decodes the picture."
+  },
+  "settingsReserve": "Buffer before playback",
+  "@settingsReserve": {
+    "description": "Settings, row and title of its panel: how much of a stream is received before it plays."
+  },
+  "settingsReserveShort": "Short",
+  "@settingsReserveShort": {
+    "description": "Settings, value: a short buffer."
+  },
+  "settingsReserveNormal": "Normal",
+  "@settingsReserveNormal": {
+    "description": "Settings, value and choice: the usual buffer."
+  },
+  "settingsReserveLong": "Long",
+  "@settingsReserveLong": {
+    "description": "Settings, value: a long buffer."
+  },
+  "settingsReserveShortChoice": "Short: starts sooner",
+  "@settingsReserveShortChoice": {
+    "description": "Settings, choice: a short buffer."
+  },
+  "settingsReserveLongChoice": "Long: unsteady connection",
+  "@settingsReserveLongChoice": {
+    "description": "Settings, choice: a long buffer."
+  },
+  "settingsUserAgent": "User-Agent",
+  "@settingsUserAgent": {
+    "description": "Settings, row and title of its panel: the name the app gives the provider."
+  },
+  "settingsUserAgentText": "The name Screen One gives your provider. Some only accept that of a given player.",
+  "@settingsUserAgentText": {
+    "description": "Settings, text of the panel of the User-Agent."
+  },
+  "settingsUserAgentDefault": "Default",
+  "@settingsUserAgentDefault": {
+    "description": "Settings, choice and value: the usual User-Agent."
+  },
+  "settingsUserAgentCustom": "Custom",
+  "@settingsUserAgentCustom": {
+    "description": "Settings, choice: a User-Agent typed by the user."
+  },
+  "settingsUserAgentEntry": "User-Agent of the subscription",
+  "@settingsUserAgentEntry": {
+    "description": "Settings, title of the screen where the User-Agent is typed."
+  },
+  "settingsTmdbKey": "My own TMDB key",
+  "@settingsTmdbKey": {
+    "description": "Settings, row and title of its panel: the user's own key of TMDB."
+  },
+  "settingsTmdbKeyText": "The pages of movies and series come from TMDB. You can use your own API key for them.",
+  "@settingsTmdbKeyText": {
+    "description": "Settings, text of the panel of the key of TMDB."
+  },
+  "settingsTmdbKeyUnused": "Not used",
+  "@settingsTmdbKeyUnused": {
+    "description": "Settings, value: the user's own key is not used."
+  },
+  "settingsTmdbKeyUsed": "In use",
+  "@settingsTmdbKeyUsed": {
+    "description": "Settings, value: the user's own key is used."
+  },
+  "settingsTmdbKeyApp": "The app’s key",
+  "@settingsTmdbKeyApp": {
+    "description": "Settings, choice: the key that comes with the app."
+  },
+  "settingsTmdbKeyNone": "No key",
+  "@settingsTmdbKeyNone": {
+    "description": "Settings, choice: no key, when the app comes without one."
+  },
+  "settingsTmdbKeyMine": "My key",
+  "@settingsTmdbKeyMine": {
+    "description": "Settings, choice: the user's own key."
+  },
+  "settingsTmdbKeyEntry": "Your TMDB API key",
+  "@settingsTmdbKeyEntry": {
+    "description": "Settings, title of the screen where the key is typed."
+  },
+  "settingsTmdbKeyInvalid": "A TMDB key has 32 characters: digits and the letters a to f",
+  "@settingsTmdbKeyInvalid": {
+    "description": "Notification: what was typed is not a key of TMDB."
+  },
+  "settingsClearCache": "Clear the image cache",
+  "@settingsClearCache": {
+    "description": "Settings, row: empties the pictures kept on the device."
+  },
+  "settingsCacheEmpty": "Empty",
+  "@settingsCacheEmpty": {
+    "description": "Settings, value: no picture is kept."
+  },
+  "settingsMegabytes": "{size} MB",
+  "@settingsMegabytes": {
+    "description": "Settings, a size in megabytes.",
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCacheCleared": "Image cache cleared",
+  "@settingsCacheCleared": {
+    "description": "Notification: the pictures kept were deleted."
+  },
+  "settingsTechnical": "Technical information",
+  "@settingsTechnical": {
+    "description": "Settings, row and title of its panel."
+  },
+  "settingsTechVersion": "Version",
+  "@settingsTechVersion": {
+    "description": "Technical information: the version of the app."
+  },
+  "settingsTechSystem": "System",
+  "@settingsTechSystem": {
+    "description": "Technical information: the system of the device."
+  },
+  "settingsSystemName": "{name, select, android{Android} windows{Windows} other{{name}}}",
+  "@settingsSystemName": {
+    "description": "Technical information: the name of a system.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTechPlayer": "Video player",
+  "@settingsTechPlayer": {
+    "description": "Technical information: the engine of the player."
+  },
+  "settingsPlayerName": "{engine, select, exo{ExoPlayer (Media3)} other{mpv (media_kit)}}",
+  "@settingsPlayerName": {
+    "description": "Technical information: the name of the engine of the player.",
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTechEffects": "Effects level",
+  "@settingsTechEffects": {
+    "description": "Technical information: the level of the effects."
+  },
+  "settingsEffects": "{level, select, full{Full} other{Light}}",
+  "@settingsEffects": {
+    "description": "Technical information: the level of the effects, full or light.",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTechDatabase": "Local database",
+  "@settingsTechDatabase": {
+    "description": "Technical information: the size of the database of the device."
+  },
+  "settingsTechCache": "Image cache",
+  "@settingsTechCache": {
+    "description": "Technical information: the size of the pictures kept."
+  },
+  "settingsVersion": "Version {version}",
+  "@settingsVersion": {
+    "description": "About: the version of the app.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLegal": "Free and open-source player. Screen One provides no channel and no content.",
+  "@settingsLegal": {
+    "description": "About: what the app is."
+  },
+  "settingsLicense": "License",
+  "@settingsLicense": {
+    "description": "About, row and title of its panel: the license of the app."
+  },
+  "settingsLicenseName": "MPL-2.0",
+  "@settingsLicenseName": {
+    "description": "About, value: the short name of the license."
+  },
+  "settingsLicenseText": "Screen One is free software, under the Mozilla Public License 2.0 (MPL-2.0): anyone may read its code, change it and share it.",
+  "@settingsLicenseText": {
+    "description": "About, text of the panel of the license."
+  },
+  "settingsSoftware": "Software used",
+  "@settingsSoftware": {
+    "description": "About, row, and title of its screen: the software the app is built with, and their licenses."
+  },
+  "settingsSoftwareCount": "{count, plural, =1{1 package} other{{count} packages}}",
+  "@settingsSoftwareCount": {
+    "description": "About, value: how many packages the app uses.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSoftwareEmpty": "No license to show",
+  "@settingsSoftwareEmpty": {
+    "description": "Software used: nothing to show."
+  },
+  "settingsPrivacy": "Privacy",
+  "@settingsPrivacy": {
+    "description": "About, row and title of its panel."
+  },
+  "settingsPrivacyValue": "Credentials kept on the device",
+  "@settingsPrivacyValue": {
+    "description": "About, value of the privacy row."
+  },
+  "settingsPrivacyText": "Your credentials stay encrypted on this device. Screen One has no account and no server: the app only talks to your provider and, for the pages of movies and series, to TMDB.",
+  "@settingsPrivacyText": {
+    "description": "About, text of the privacy panel."
+  },
+  "settingsTmdbNotice": "Movies and series: information and images provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+  "@settingsTmdbNotice": {
+    "description": "About: the mention TMDB asks for."
+  },
+  "settingsSave": "Save",
+  "@settingsSave": {
+    "description": "Typing screen of the settings: keeps what was typed."
+  },
+  "settingsSpace": "Space",
+  "@settingsSpace": {
+    "description": "Typing screen of the settings: the key that types a space."
+  },
+  "settingsDone": "Done",
+  "@settingsDone": {
+    "description": "From the settings, on « Mes chaînes » and the countries: keeps the choices and goes back."
+  },
   "profileMain": "Main",
   "@profileMain": {
     "description": "The name of the profile « Plus tard » makes, and of the one that keeps what was kept before the profiles."

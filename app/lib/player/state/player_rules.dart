@@ -195,6 +195,10 @@ List<MediaTrack> textSubtitles(List<MediaTrack> tracks) => [
 /// in it; else none but the forced ones, which tell the lines in a foreign
 /// language.
 ///
+/// The settings may say otherwise (Paramètres › Lecture): the sound in
+/// [soundLanguage], or the stream's own for [originalAudio]; the subtitles
+/// in [textLanguage], shown as [subtitlesMode] says. Null for [language].
+///
 /// [audioLanguage] and [subtitlesLanguage], when given, are what the
 /// viewer chose in an episode before: they win. [subtitlesLanguage] `''`
 /// means none.
@@ -204,6 +208,9 @@ TrackChoice chooseTracks({
   required String language,
   String? audioLanguage,
   String? subtitlesLanguage,
+  String? soundLanguage,
+  String? textLanguage,
+  SubtitlesMode subtitlesMode = SubtitlesMode.foreignAudio,
 }) {
   bool inLanguage(MediaTrack track, String language) =>
       languageOfTrack(track) == language;
@@ -216,9 +223,10 @@ TrackChoice chooseTracks({
           .where((it) => inLanguage(it, language) && !it.isAudioDescription)
           .firstOrNull ??
       playable.where((it) => inLanguage(it, language)).firstOrNull;
+  final wanted = soundLanguage ?? language;
   final sound =
       (audioLanguage == null ? null : soundIn(audioLanguage)) ??
-      soundIn(language);
+      (wanted == originalAudio ? null : soundIn(wanted));
   final playing =
       sound ??
       playable.where((it) => it.isSelected).firstOrNull ??
@@ -228,15 +236,20 @@ TrackChoice chooseTracks({
       shown.where((it) => inLanguage(it, language) && !it.isForced).firstOrNull;
   MediaTrack? forced(String language) =>
       shown.where((it) => inLanguage(it, language) && it.isForced).firstOrNull;
+  final read = textLanguage ?? language;
+  final heard = playing != null && inLanguage(playing, read);
   final MediaTrack? text;
   if (subtitlesLanguage != null) {
     text = subtitlesLanguage.isEmpty
         ? null
         : full(subtitlesLanguage) ?? forced(subtitlesLanguage);
-  } else if (playing != null && inLanguage(playing, language)) {
-    text = forced(language);
   } else {
-    text = full(language) ?? forced(language);
+    text = switch (subtitlesMode) {
+      SubtitlesMode.always => full(read) ?? forced(read),
+      SubtitlesMode.foreignAudio when !heard => full(read) ?? forced(read),
+      SubtitlesMode.foreignAudio ||
+      SubtitlesMode.never => heard ? forced(read) : null,
+    };
   }
   return (
     audio: sound != null && !sound.isSelected ? sound.id : null,

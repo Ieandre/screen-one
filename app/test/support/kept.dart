@@ -12,6 +12,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'importing.dart';
 import 'live.dart';
 import 'profiles.dart';
+import 'settings.dart';
 
 /// A subscription, invented for the tests.
 final Subscription aSubscription = Subscription.xtream(
@@ -83,7 +84,8 @@ final class MemoryVault implements SubscriptionVault {
 /// the parental code in [parental], none unless told.
 ///
 /// The app opens without its curtain, unless [curtain]: its tests are
-/// `opening_test.dart`.
+/// `opening_test.dart`. Its settings are kept in [settings], the own key
+/// of TMDB in [keys], and [eraser] notes what is erased: in memory.
 Future<void> openApp(
   WidgetTester tester,
   SubscriptionVault vault, {
@@ -96,6 +98,9 @@ Future<void> openApp(
   MemoryProfiles? profiles,
   MemoryParentalVault? parental,
   bool curtain = false,
+  MemorySettings? settings,
+  MemoryKeyVault? keys,
+  RecordingEraser? eraser,
 }) => tester.pumpWidget(
   ProviderScope(
     overrides: [
@@ -107,6 +112,7 @@ Future<void> openApp(
         (ref) => notices ?? MemoryNotices(),
       ),
       ...importing(importer ?? FakeImporter(), catalog: catalog),
+      ...settingsOverrides(settings: settings, keys: keys, eraser: eraser),
       ...profiled(profiles: profiles, vault: parental),
       ...overrides,
     ],

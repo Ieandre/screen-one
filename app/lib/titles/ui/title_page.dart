@@ -966,7 +966,7 @@ final class _TitleView {
       versionIndex: version == null ? 0 : max(0, versions.indexOf(version)),
       recommended: versions.isEmpty
           ? 0
-          : recommendedVersion(versions, ref.watch(titleLanguageProvider)),
+          : recommendedAs(versions, ref.watch(versionChoiceProvider)),
       metadataId: metadataId,
       details: details,
       movie: movie,

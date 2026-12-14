@@ -7,6 +7,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 
 import '../support/kept.dart';
 import '../support/live.dart';
+import '../support/settings.dart';
 
 final _at = DateTime.utc(2026, 12, 10, 20, 30);
 
@@ -33,6 +34,7 @@ void main() {
     guide = MemoryGuide();
     container = ProviderContainer(
       overrides: [
+        ...settingsOverrides(),
         subscriptionVaultProvider.overrideWithValue(
           MemoryVault([aSubscription]),
         ),
@@ -97,6 +99,7 @@ void main() {
 
   test('has nothing without a subscription', () async {
     container.updateOverrides([
+      ...settingsOverrides(),
       subscriptionVaultProvider.overrideWithValue(MemoryVault()),
       guideRepositoryProvider.overrideWith((ref) => guide),
       clockProvider.overrideWithValue(ManualClock(_at)),

@@ -40,6 +40,7 @@ final class ExoMediaPlayer implements MediaPlayer {
   final _states = StreamController<PlaybackState>.broadcast();
   final _subtitles = StreamController<Subtitles>.broadcast();
   var _state = const PlaybackState();
+  var _setup = const PlaybackSetup();
   var _subtitlesShown = false;
   var _disposed = false;
 
@@ -87,6 +88,9 @@ final class ExoMediaPlayer implements MediaPlayer {
       'audioLanguages': request.audioLanguages,
       'subtitleLanguages': request.subtitleLanguages,
       'tunneling': _tunneling,
+      'hardwareDecoding': _setup.hardwareDecoding,
+      'reserve': _setup.reserve.name,
+      'maxHeight': _setup.maxHeight,
     });
   }
 
@@ -115,6 +119,14 @@ final class ExoMediaPlayer implements MediaPlayer {
   @override
   Future<void> setFrameRateMatching({required bool enabled}) =>
       _call('frameRateMatching', {'enabled': enabled});
+
+  /// The Kotlin side receives it with each stream: a new decoding or
+  /// reserve makes a new ExoPlayer.
+  @override
+  Future<void> setPlaybackSetup(PlaybackSetup setup) async {
+    _checkAlive();
+    _setup = setup;
+  }
 
   @override
   Future<void> setPictureFit(PictureFit fit) =>

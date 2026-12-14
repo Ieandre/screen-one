@@ -16,6 +16,8 @@ import 'package:screen_one/player/state/playback_plan.dart';
 import 'package:screen_one/player/state/player_rules.dart';
 import 'package:screen_one/player/state/player_session.dart';
 import 'package:screen_one/player/ui/player_text.dart';
+import 'package:screen_one/settings/state/playback_settings.dart';
+import 'package:screen_one/settings/ui/subtitle_size.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 import 'package:screen_one_player/screen_one_player.dart';
 
@@ -1182,8 +1184,10 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       title: next.episodeTitle ?? next.title,
       overview: next.overview ?? '',
       playLabel: text.playerPlayNow,
-      count: text.playerCountdown(view.countdown),
-      countdown: 1 - view.countdown / PlayerRules.countdown,
+      count: view.automatic ? text.playerCountdown(view.countdown) : null,
+      countdown: view.automatic
+          ? 1 - view.countdown / PlayerRules.countdown
+          : 0,
       creditsLabel: text.playerWatchCredits,
       selected: _endButton,
       onPlay: () => _pressEnding(0),
@@ -1314,6 +1318,7 @@ class _SubtitlesView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lines = ref.watch(playerSubtitlesProvider).value ?? const [];
+    final size = ref.watch(subtitlesSizeProvider);
     return AnimatedPositioned(
       left: 0,
       right: 0,
@@ -1323,7 +1328,7 @@ class _SubtitlesView extends ConsumerWidget {
       child: IgnorePointer(
         child: Center(
           child: shown && lines.isNotEmpty
-              ? SubtitleLines(lines)
+              ? SubtitleLines(lines, size: subtitleSizeOf(size))
               : const SizedBox.shrink(),
         ),
       ),

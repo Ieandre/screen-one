@@ -27,6 +27,7 @@ void main() {
   /// Imports [parts] from the provider; gives what was told.
   Future<List<String>> download({
     Set<ImportPart> parts = const {...ImportPart.values},
+    List<Uri> guideLinks = const [],
   }) async {
     final clock = ManualClock(providerNow);
     final redactor = Redactor();
@@ -47,6 +48,7 @@ void main() {
       clock: clock,
       tell: (news) => told.add(_said(news)),
       parts: parts,
+      guideLinks: guideLinks,
     );
     return told;
   }
@@ -138,6 +140,17 @@ void main() {
 
     expect((await download()).last, 'guide failed: ServerUnreachable');
     expect(await GuideStore(database).coverage(source), isNull);
+  });
+
+  test("reads the user's own guide instead of the provider's", () async {
+    provider.failing.add('xmltv.php');
+    final own = provider.source.servers.single.replace(
+      path: FakeProvider.ownGuidePath,
+    );
+
+    expect(await download(guideLinks: [own]), contains('guide 2'));
+    expect(provider.asked, isNot(contains('xmltv.php')));
+    expect((await GuideStore(database).coverage(source))!.programs, 2);
   });
 
   test('imports only the parts asked', () async {

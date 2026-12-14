@@ -90,6 +90,11 @@ class ScreenOnePlayerPlugin : FlutterPlugin, ActivityAware, MethodChannel.Method
         audioLanguages = call.argument<List<String>>("audioLanguages")!!,
         subtitleLanguages = call.argument<List<String>>("subtitleLanguages")!!,
         tunneling = call.argument<Boolean>("tunneling")!!,
+        engine = EngineSetup(
+            hardwareDecoding = call.argument<Boolean>("hardwareDecoding")!!,
+            reserve = Reserve.named(call.argument<String>("reserve")!!),
+        ),
+        maxHeight = call.argument<Int>("maxHeight"),
     )
 
     private companion object {

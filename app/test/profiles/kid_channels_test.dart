@@ -9,6 +9,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 
 import '../support/kept.dart';
 import '../support/profiles.dart';
+import '../support/settings.dart';
 import '../support/sorting.dart';
 
 SortedChannel _channel(String name, ChannelGenre genre) => SortedChannel(
@@ -25,6 +26,7 @@ void main() {
   ProviderContainer containerFor(Profile profile, {bool adults = false}) {
     final container = ProviderContainer.test(
       overrides: [
+        ...settingsOverrides(),
         ...profiled(
           profiles: MemoryProfiles([profile]),
           vault: MemoryParentalVault(code: '1234', adults: adults),

@@ -57,6 +57,7 @@ CREATE VIRTUAL TABLE catalog_search USING fts5(
     TitleChoices,
     Profiles,
     AgeRatings,
+    SettingValues,
   ],
 )
 final class ScreenOneDatabase extends _$ScreenOneDatabase {
@@ -118,9 +119,9 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
   /// given. 10: the works, their metadata, progress, My list and choices.
   /// 11: the ranks of the works, to read a page in an order at once. 12:
   /// their versions kept in a few bytes each. 13: the profiles, and the
-  /// age ratings of the titles.
+  /// age ratings of the titles. 14: the settings of the device.
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   /// The key of [source] in the catalog tables, or null when it has none
   /// yet.
@@ -191,6 +192,8 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
       }
       // 13: the profiles. What was kept before goes to a first profile.
       if (from < 13) await _addProfiles(migrator, from);
+      // 14: the settings of the device (Paramètres).
+      if (from < 14) await migrator.createTable(settingValues);
     },
   );
 

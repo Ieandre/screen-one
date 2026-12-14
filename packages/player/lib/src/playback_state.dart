@@ -140,3 +140,21 @@ abstract class Subtitles with _$Subtitles {
   /// Creates the subtitles on screen; no line clears them.
   const factory(List<String> lines) = _Subtitles;
 }
+
+/// How the engine plays the streams (Paramètres › Avancé and Lecture).
+@freezed
+abstract class PlaybackSetup with _$PlaybackSetup {
+  /// Creates a setup, each value the usual one unless given.
+  const factory({
+    /// Whether the chip of the device decodes the picture. Without it, the
+    /// processor does, slower but sometimes surer.
+    @Default(true) bool hardwareDecoding,
+
+    /// How much of a stream is received before it plays.
+    @Default(PlaybackReserve.normal) PlaybackReserve reserve,
+
+    /// The tallest picture chosen among the renditions of a stream, in
+    /// lines (720 for HD); null for the best the device plays.
+    int? maxHeight,
+  }) = _PlaybackSetup;
+}

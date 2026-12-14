@@ -181,6 +181,17 @@ final class MpvMediaPlayer implements MediaPlayer {
     _checkAlive();
   }
 
+  /// mpv takes the decoding and the reserve at once, for the stream that
+  /// plays and the next ones. It chooses the rendition of an HLS stream by
+  /// its bitrate only: [PlaybackSetup.maxHeight] is left to the choice of
+  /// the version, by the app.
+  @override
+  Future<void> setPlaybackSetup(PlaybackSetup setup) async {
+    for (final MapEntry(:key, :value) in setupOptions(setup).entries) {
+      await _set(key, value);
+    }
+  }
+
   @override
   Future<void> setPictureFit(PictureFit fit) async {
     _checkAlive();

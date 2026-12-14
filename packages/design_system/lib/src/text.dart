@@ -462,6 +462,112 @@ abstract final class ScreenOneListText {
     color: ScreenOneColors.text,
     leadingDistribution: TextLeadingDistribution.even,
   );
+
+  /// A section of the settings, at rest: « Lecture ».
+  static const section = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 27,
+    height: 34 / 27,
+    color: ScreenOneColors.sectionRest,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// A section of the settings, current or selected.
+  static const sectionMade = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 27,
+    height: 34 / 27,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The title of the subscription in use: « Votre abonnement ».
+  static const subscriptionTitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 34,
+    height: 42 / 34,
+    letterSpacing: 34 * -0.015,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The name of its server.
+  static const subscriptionAddress = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.code,
+    fontWeight: FontWeight.w400,
+    fontSize: 20,
+    height: 28 / 20,
+    color: ScreenOneColors.textHint,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// What is known of it: « Actif jusqu'au 14 mars 2027 ».
+  static const subscriptionFacts = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 22,
+    height: 30 / 22,
+    color: ScreenOneColors.textMenu,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// « Version 1.0.0 », in « À propos ».
+  static const TextStyle aboutVersion = subscriptionFacts;
+
+  /// What the app is, in « À propos ».
+  static const aboutLegal = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 20,
+    height: 28 / 20,
+    color: ScreenOneColors.textHint,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// A note under the settings: the mention of TMDB.
+  static const settingsNote = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 20,
+    height: 30 / 20,
+    color: ScreenOneColors.textHint,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The text of a license, in « Logiciels utilisés ».
+  static const licenseText = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.code,
+    fontWeight: FontWeight.w400,
+    fontSize: 18,
+    height: 28 / 18,
+    color: ScreenOneColors.textBody,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The label of a line of information: « Lecteur ».
+  static const TextStyle infoLabel = aboutLegal;
+
+  /// Its value: « ExoPlayer ».
+  static const infoValue = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 23,
+    height: 30 / 23,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 }
 
 /// Text of the showcase screens: the home, Films and Séries

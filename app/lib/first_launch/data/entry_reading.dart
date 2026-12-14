@@ -197,6 +197,22 @@ EntryReading _link(String playlist, String guide) {
   );
 }
 
+/// The address of a server typed alone, as a backup server in the
+/// settings: as the server of the credentials. Null when it is not one.
+Uri? readServerAddress(String typed) {
+  final address = parseServerAddress(typed);
+  return address == null || !_looksLikeHost(address.host) ? null : address;
+}
+
+/// A link typed alone, as a TV guide in the settings: an `http` or
+/// `https` address, the scheme added when it is missing. Null when it is
+/// not one.
+Uri? readLink(String typed) {
+  final text = typed.trim();
+  if (text.isEmpty) return null;
+  return _address(_hasScheme(text) ? text : 'http://$text');
+}
+
 final _scheme = RegExp(r'^[a-z][a-z0-9+.\-]*://', caseSensitive: false);
 
 bool _hasScheme(String text) => _scheme.hasMatch(text);

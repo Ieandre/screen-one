@@ -1054,18 +1054,21 @@ final class AgeRatingRepositoryProvider
 String _$ageRatingRepositoryHash() =>
     r'544cad14011f598ed7e01ec892317fdcd7645e41';
 
-/// The metadata of movies and series: TMDB, behind its interface.
+/// The metadata of movies and series: TMDB, behind its interface, with the
+/// user's own key when one is kept (Paramètres › Avancé).
 
 @ProviderFor(metadataService)
 final metadataServiceProvider = MetadataServiceProvider._();
 
-/// The metadata of movies and series: TMDB, behind its interface.
+/// The metadata of movies and series: TMDB, behind its interface, with the
+/// user's own key when one is kept (Paramètres › Avancé).
 
 final class MetadataServiceProvider
     extends
         $FunctionalProvider<MetadataService, MetadataService, MetadataService>
     with $Provider<MetadataService> {
-  /// The metadata of movies and series: TMDB, behind its interface.
+  /// The metadata of movies and series: TMDB, behind its interface, with the
+  /// user's own key when one is kept (Paramètres › Avancé).
   MetadataServiceProvider._()
     : super(
         from: null,
@@ -1099,4 +1102,4 @@ final class MetadataServiceProvider
   }
 }
 
-String _$metadataServiceHash() => r'65301cab35fd71ba963d0de7b84c4242a78e6dcf';
+String _$metadataServiceHash() => r'c9de09d47bd0b2752d94bee489363aa0b183a3fe';

@@ -127,6 +127,7 @@ Future<void> _import(
       tell: port.send,
       references: references == null ? null : readReferences(references),
       parts: parts,
+      guideLinks: source.guides,
     );
   } finally {
     client.close();

@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
-import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 part 'sorting_overview.g.dart';
@@ -113,8 +113,7 @@ Future<SortingOverview?> sortingOverview(Ref ref) async {
       (progress) => progress?.parts[ImportPart.channels],
     ),
   );
-  final kept = await ref.watch(subscriptionVaultProvider).read();
-  final subscription = kept.whereType<XtreamSubscription>().firstOrNull;
+  final subscription = await ref.watch(activeXtreamSourceProvider.future);
   if (subscription == null) return null;
   final overview = await overviewOf(
     await ref.watch(channelRepositoryProvider.future),

@@ -6,17 +6,15 @@ import 'package:screen_one/first_sorting/state/country_picker.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/state/read_once.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
-import 'package:screen_one/subscriptions/state/subscription_vault.dart';
+import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 part 'live_channels.g.dart';
 
 /// The subscription whose channels the screens show; null without one.
 @riverpod
-Future<XtreamSource?> liveSource(Ref ref) async {
-  final kept = await ref.watch(subscriptionVaultProvider).read();
-  return kept.whereType<XtreamSubscription>().firstOrNull?.source;
-}
+Future<XtreamSource?> liveSource(Ref ref) =>
+    ref.watch(activeXtreamSourceProvider.future);
 
 /// The countries and regions the viewer shows: a channel of another one
 /// is foreign, and the banner says its country.

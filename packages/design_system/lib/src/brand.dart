@@ -16,6 +16,9 @@ class ScreenOneLogo extends StatelessWidget {
   /// The small logo at the top of the next screens.
   const new small(this.name, {super.key}) : _height = smallHeight;
 
+  /// The logo of « À propos », in the settings.
+  const new about(this.name, {super.key}) : _height = aboutHeight;
+
   /// The name of the app, read out in place of the drawing.
   final String name;
 
@@ -28,6 +31,9 @@ class ScreenOneLogo extends StatelessWidget {
   /// The height of the small logo: the capitals of the name are as tall as
   /// those of Inter Tight at 26 px.
   static const smallHeight = 29.0;
+
+  /// The height of the logo of « À propos ».
+  static const aboutHeight = 63.0;
 
   /// Under this height, the 1 is plain champagne.
   static const materialMinHeight = 48.0;

@@ -119,3 +119,15 @@ const checkFrom = 'from';
 
 /// [checkFrom] for an entry typed with the remote.
 const checkFromRemote = 'remote';
+
+/// Typing a setting with the remote: an address, a key (Paramètres). It is
+/// given what to type, as the `extra` of the route, and gives back what
+/// was typed.
+const settingsEntryPath = '/settings-entry';
+
+/// « Logiciels utilisés », and their licenses (Paramètres › À propos).
+const licensesPath = '/software';
+
+/// [countriesPath] and [myChannelsPath] opened from the settings: they
+/// keep the choices and go back to them.
+const fromSettings = '?from=settings';

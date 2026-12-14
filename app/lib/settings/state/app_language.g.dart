@@ -8,15 +8,18 @@ part of 'app_language.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The language of the app: the device's own, until one is chosen.
+/// The language of the app: the device's own, until one is chosen, in
+/// « Bienvenue » or in the settings. The device keeps it.
 
 @ProviderFor(AppLanguage)
 final appLanguageProvider = AppLanguageProvider._();
 
-/// The language of the app: the device's own, until one is chosen.
+/// The language of the app: the device's own, until one is chosen, in
+/// « Bienvenue » or in the settings. The device keeps it.
 final class AppLanguageProvider
     extends $NotifierProvider<AppLanguage, Locale?> {
-  /// The language of the app: the device's own, until one is chosen.
+  /// The language of the app: the device's own, until one is chosen, in
+  /// « Bienvenue » or in the settings. The device keeps it.
   AppLanguageProvider._()
     : super(
         from: null,
@@ -44,9 +47,10 @@ final class AppLanguageProvider
   }
 }
 
-String _$appLanguageHash() => r'2e1fc0cc7931c3331ddcb46691d79a9ed7ab53b4';
+String _$appLanguageHash() => r'e9b154b0f7db30079fd3945c1bb6e34f03a01f84';
 
-/// The language of the app: the device's own, until one is chosen.
+/// The language of the app: the device's own, until one is chosen, in
+/// « Bienvenue » or in the settings. The device keeps it.
 
 abstract class _$AppLanguage extends $Notifier<Locale?> {
   Locale? build();

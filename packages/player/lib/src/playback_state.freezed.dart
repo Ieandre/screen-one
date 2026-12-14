@@ -731,4 +731,155 @@ as List<String>,
 
 }
 
+/// @nodoc
+mixin _$PlaybackSetup {
+
+/// Whether the chip of the device decodes the picture. Without it, the
+/// processor does, slower but sometimes surer.
+ bool get hardwareDecoding;/// How much of a stream is received before it plays.
+ PlaybackReserve get reserve;/// The tallest picture chosen among the renditions of a stream, in
+/// lines (720 for HD); null for the best the device plays.
+ int? get maxHeight;
+/// Create a copy of PlaybackSetup
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PlaybackSetupCopyWith<PlaybackSetup> get copyWith => _$PlaybackSetupCopyWithImpl<PlaybackSetup>(this as PlaybackSetup, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as PlaybackSetup;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackSetup&&(identical(other.hardwareDecoding, _this.hardwareDecoding) || other.hardwareDecoding == _this.hardwareDecoding)&&(identical(other.reserve, _this.reserve) || other.reserve == _this.reserve)&&(identical(other.maxHeight, _this.maxHeight) || other.maxHeight == _this.maxHeight));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as PlaybackSetup;
+  return Object.hash(runtimeType,_this.hardwareDecoding,_this.reserve,_this.maxHeight);
+}
+
+@override
+String toString() {
+  final _this = this as PlaybackSetup;
+  return 'PlaybackSetup(hardwareDecoding: ${_this.hardwareDecoding}, reserve: ${_this.reserve}, maxHeight: ${_this.maxHeight})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PlaybackSetupCopyWith<$Res>  {
+  factory $PlaybackSetupCopyWith(PlaybackSetup value, $Res Function(PlaybackSetup) _then) = _$PlaybackSetupCopyWithImpl;
+@useResult
+$Res call({
+ bool hardwareDecoding, PlaybackReserve reserve, int? maxHeight
+});
+
+
+
+
+}
+/// @nodoc
+class _$PlaybackSetupCopyWithImpl<$Res>
+    implements $PlaybackSetupCopyWith<$Res> {
+  _$PlaybackSetupCopyWithImpl(this._self, this._then);
+
+  final PlaybackSetup _self;
+  final $Res Function(PlaybackSetup) _then;
+
+/// Create a copy of PlaybackSetup
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? hardwareDecoding = null,Object? reserve = null,Object? maxHeight = freezed,}) {
+  return _then(PlaybackSetup(
+hardwareDecoding: null == hardwareDecoding ? _self.hardwareDecoding : hardwareDecoding // ignore: cast_nullable_to_non_nullable
+as bool,reserve: null == reserve ? _self.reserve : reserve // ignore: cast_nullable_to_non_nullable
+as PlaybackReserve,maxHeight: freezed == maxHeight ? _self.maxHeight : maxHeight // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
+}
+
+
+
+/// @nodoc
+
+
+class _PlaybackSetup implements PlaybackSetup {
+  const _PlaybackSetup({this.hardwareDecoding = true, this.reserve = PlaybackReserve.normal, this.maxHeight});
+  
+
+/// Whether the chip of the device decodes the picture. Without it, the
+/// processor does, slower but sometimes surer.
+@override@JsonKey() final  bool hardwareDecoding;
+/// How much of a stream is received before it plays.
+@override@JsonKey() final  PlaybackReserve reserve;
+/// The tallest picture chosen among the renditions of a stream, in
+/// lines (720 for HD); null for the best the device plays.
+@override final  int? maxHeight;
+
+/// Create a copy of PlaybackSetup
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PlaybackSetupCopyWith<_PlaybackSetup> get copyWith => __$PlaybackSetupCopyWithImpl<_PlaybackSetup>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackSetup&&(identical(other.hardwareDecoding, hardwareDecoding) || other.hardwareDecoding == hardwareDecoding)&&(identical(other.reserve, reserve) || other.reserve == reserve)&&(identical(other.maxHeight, maxHeight) || other.maxHeight == maxHeight));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,hardwareDecoding,reserve,maxHeight);
+}
+
+@override
+String toString() {
+    return 'PlaybackSetup(hardwareDecoding: $hardwareDecoding, reserve: $reserve, maxHeight: $maxHeight)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PlaybackSetupCopyWith<$Res> implements $PlaybackSetupCopyWith<$Res> {
+  factory _$PlaybackSetupCopyWith(_PlaybackSetup value, $Res Function(_PlaybackSetup) _then) = __$PlaybackSetupCopyWithImpl;
+@override @useResult
+$Res call({
+ bool hardwareDecoding, PlaybackReserve reserve, int? maxHeight
+});
+
+
+
+
+}
+/// @nodoc
+class __$PlaybackSetupCopyWithImpl<$Res>
+    implements _$PlaybackSetupCopyWith<$Res> {
+  __$PlaybackSetupCopyWithImpl(this._self, this._then);
+
+  final _PlaybackSetup _self;
+  final $Res Function(_PlaybackSetup) _then;
+
+/// Create a copy of PlaybackSetup
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? hardwareDecoding = null,Object? reserve = null,Object? maxHeight = freezed,}) {
+  return _then(_PlaybackSetup(
+hardwareDecoding: null == hardwareDecoding ? _self.hardwareDecoding : hardwareDecoding // ignore: cast_nullable_to_non_nullable
+as bool,reserve: null == reserve ? _self.reserve : reserve // ignore: cast_nullable_to_non_nullable
+as PlaybackReserve,maxHeight: freezed == maxHeight ? _self.maxHeight : maxHeight // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
+
+}
+
 // dart format on

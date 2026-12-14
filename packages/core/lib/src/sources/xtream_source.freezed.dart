@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 mixin _$XtreamSource {
 
  SourceId get id; List<Uri> get servers; String get username; String get password;/// The User-Agent sent to the provider, when it requires a given one.
- String? get userAgent;
+ String? get userAgent;/// TV guide links (XMLTV) given by the user, read instead of the
+/// provider's guide; none to read the provider's.
+ List<Uri> get guides;
 /// Create a copy of XtreamSource
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,14 +30,14 @@ $XtreamSourceCopyWith<XtreamSource> get copyWith => _$XtreamSourceCopyWithImpl<X
 @override
 bool operator ==(Object other) {
   final _this = this as XtreamSource;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is XtreamSource&&(identical(other.id, _this.id) || other.id == _this.id)&&const DeepCollectionEquality().equals(other.servers, _this.servers)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.userAgent, _this.userAgent) || other.userAgent == _this.userAgent));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is XtreamSource&&(identical(other.id, _this.id) || other.id == _this.id)&&const DeepCollectionEquality().equals(other.servers, _this.servers)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.userAgent, _this.userAgent) || other.userAgent == _this.userAgent)&&const DeepCollectionEquality().equals(other.guides, _this.guides));
 }
 
 
 @override
 int get hashCode {
   final _this = this as XtreamSource;
-  return Object.hash(runtimeType,_this.id,const DeepCollectionEquality().hash(_this.servers),_this.username,_this.password,_this.userAgent);
+  return Object.hash(runtimeType,_this.id,const DeepCollectionEquality().hash(_this.servers),_this.username,_this.password,_this.userAgent,const DeepCollectionEquality().hash(_this.guides));
 }
 
 
@@ -47,7 +49,7 @@ abstract mixin class $XtreamSourceCopyWith<$Res>  {
   factory $XtreamSourceCopyWith(XtreamSource value, $Res Function(XtreamSource) _then) = _$XtreamSourceCopyWithImpl;
 @useResult
 $Res call({
- SourceId id, List<Uri> servers, String username, String password, String? userAgent
+ SourceId id, List<Uri> servers, String username, String password, String? userAgent, List<Uri> guides
 });
 
 
@@ -64,14 +66,15 @@ class _$XtreamSourceCopyWithImpl<$Res>
 
 /// Create a copy of XtreamSource
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? servers = null,Object? username = null,Object? password = null,Object? userAgent = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? servers = null,Object? username = null,Object? password = null,Object? userAgent = freezed,Object? guides = null,}) {
   return _then(XtreamSource(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as SourceId,servers: null == servers ? _self.servers : servers // ignore: cast_nullable_to_non_nullable
 as List<Uri>,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
 as String,userAgent: freezed == userAgent ? _self.userAgent : userAgent // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,guides: null == guides ? _self.guides : guides // ignore: cast_nullable_to_non_nullable
+as List<Uri>,
   ));
 }
 
@@ -83,7 +86,7 @@ as String?,
 
 
 class _XtreamSource implements XtreamSource {
-  const _XtreamSource({required this.id, required  List<Uri> servers, required this.username, required this.password, this.userAgent}): _servers = servers;
+  const _XtreamSource({required this.id, required  List<Uri> servers, required this.username, required this.password, this.userAgent,  List<Uri> guides = const <Uri>[]}): _servers = servers,_guides = guides;
   
 
 @override final  SourceId id;
@@ -98,6 +101,17 @@ class _XtreamSource implements XtreamSource {
 @override final  String password;
 /// The User-Agent sent to the provider, when it requires a given one.
 @override final  String? userAgent;
+/// TV guide links (XMLTV) given by the user, read instead of the
+/// provider's guide; none to read the provider's.
+ final  List<Uri> _guides;
+/// TV guide links (XMLTV) given by the user, read instead of the
+/// provider's guide; none to read the provider's.
+@override@JsonKey() List<Uri> get guides {
+  if (_guides is EqualUnmodifiableListView) return _guides;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_guides);
+}
+
 
 /// Create a copy of XtreamSource
 /// with the given fields replaced by the non-null parameter values.
@@ -109,13 +123,13 @@ _$XtreamSourceCopyWith<_XtreamSource> get copyWith => __$XtreamSourceCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _XtreamSource&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.servers, _servers)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.userAgent, userAgent) || other.userAgent == userAgent));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _XtreamSource&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.servers, _servers)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.userAgent, userAgent) || other.userAgent == userAgent)&&const DeepCollectionEquality().equals(other.guides, _guides));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,const DeepCollectionEquality().hash(_servers),username,password,userAgent);
+    return Object.hash(runtimeType,id,const DeepCollectionEquality().hash(_servers),username,password,userAgent,const DeepCollectionEquality().hash(_guides));
 }
 
 
@@ -127,7 +141,7 @@ abstract mixin class _$XtreamSourceCopyWith<$Res> implements $XtreamSourceCopyWi
   factory _$XtreamSourceCopyWith(_XtreamSource value, $Res Function(_XtreamSource) _then) = __$XtreamSourceCopyWithImpl;
 @override @useResult
 $Res call({
- SourceId id, List<Uri> servers, String username, String password, String? userAgent
+ SourceId id, List<Uri> servers, String username, String password, String? userAgent, List<Uri> guides
 });
 
 
@@ -144,14 +158,15 @@ class __$XtreamSourceCopyWithImpl<$Res>
 
 /// Create a copy of XtreamSource
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? servers = null,Object? username = null,Object? password = null,Object? userAgent = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? servers = null,Object? username = null,Object? password = null,Object? userAgent = freezed,Object? guides = null,}) {
   return _then(_XtreamSource(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as SourceId,servers: null == servers ? _self._servers : servers // ignore: cast_nullable_to_non_nullable
 as List<Uri>,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
 as String,userAgent: freezed == userAgent ? _self.userAgent : userAgent // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,guides: null == guides ? _self._guides : guides // ignore: cast_nullable_to_non_nullable
+as List<Uri>,
   ));
 }
 

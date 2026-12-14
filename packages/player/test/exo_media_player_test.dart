@@ -85,6 +85,9 @@ void main() {
         'audioLanguages': ['fr', 'en'],
         'subtitleLanguages': ['fr'],
         'tunneling': true,
+        'hardwareDecoding': true,
+        'reserve': 'normal',
+        'maxHeight': null,
       });
       expect(player.state.phase, PlaybackPhase.opening);
       expect(player.state.playWhenReady, isTrue);
@@ -98,6 +101,23 @@ void main() {
 
       expect(request.toString(), isNot(contains('example')));
       expect(request.toString(), isNot(contains('secret')));
+    });
+
+    test('sends the setup of the engine with the next stream', () async {
+      await player.setPlaybackSetup(
+        const PlaybackSetup(
+          hardwareDecoding: false,
+          reserve: PlaybackReserve.long,
+          maxHeight: 720,
+        ),
+      );
+      expect(calls, isEmpty);
+
+      await openFilm();
+
+      expect(calls.last.arguments, containsPair('hardwareDecoding', false));
+      expect(calls.last.arguments, containsPair('reserve', 'long'));
+      expect(calls.last.arguments, containsPair('maxHeight', 720));
     });
 
     test('can leave the tunnel mode out', () async {

@@ -121,6 +121,12 @@ abstract final class ScreenOneColors {
   /// The value of a setting, on the white selection.
   static const settingValueOnSelection = Color(0xFF52525B);
 
+  /// A section of the settings, current but not selected: white, 8 %.
+  static const sectionCurrent = Color(0x14FFFFFF);
+
+  /// A section of the settings, at rest: 58 %.
+  static const sectionRest = Color(0x94F5F5F7);
+
   /// The track of a switch that is off, on the white selection: black, 16 %.
   static const switchOffOnSelection = Color(0x29000000);
 

@@ -10,6 +10,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 
 import '../support/checking.dart';
 import '../support/kept.dart';
+import '../support/settings.dart';
 
 const _credentials = EnteredCredentials(
   server: 'tv.example.net:8080',
@@ -31,6 +32,7 @@ void main() {
   (ProviderContainer, List<CheckProgress>) check(SubscriptionEntry entry) {
     final container = ProviderContainer.test(
       overrides: [
+        ...settingsOverrides(),
         ...checking(checker),
         subscriptionVaultProvider.overrideWithValue(vault),
       ],

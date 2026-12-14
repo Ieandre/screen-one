@@ -12,6 +12,7 @@ import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/router.dart';
 import 'package:screen_one/profiles/state/age_rating_upkeep.dart';
 import 'package:screen_one/settings/state/app_language.dart';
+import 'package:screen_one/settings/state/opening_channel.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one/titles/state/title_upkeep.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -38,6 +39,9 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
   /// The first screen, once its route is built: the opening may end.
   StartScreen? _shown;
 
+  /// The app opens on the last channel watched (« Ouvrir Screen One sur »).
+  var _onChannel = false;
+
   @override
   void initState() {
     super.initState();
@@ -47,7 +51,7 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
       if (previous?.value != null) return;
       if (next.value case final start?) {
         _start = start;
-        _router.go(startPath(start, ref.read(openingPageProvider)));
+        unawaited(_open(start));
         // In the background: what the first import missed, if the app was
         // closed during it, then the update of the catalogs every night.
         unawaited(
@@ -64,6 +68,24 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
         unawaited(ref.read(ageRatingUpkeepProvider.notifier).start());
       }
     }, fireImmediately: true);
+  }
+
+  /// Goes to the first screen: the last channel watched, when the settings
+  /// say so and there is one, else [startPath].
+  Future<void> _open(StartScreen start) async {
+    String? channel;
+    if (start == StartScreen.home) {
+      // Kept alive until it comes: nothing else listens to it.
+      final reading = ref.listenManual(openingChannelProvider, (_, _) {});
+      try {
+        channel = await ref.read(openingChannelProvider.future);
+      } finally {
+        reading.close();
+      }
+    }
+    if (!mounted) return;
+    _onChannel = channel != null;
+    _router.go(channel ?? startPath(start, ref.read(openingPageProvider)));
   }
 
   /// Checks the subscription at the opening: stopped, its screen shows,
@@ -121,6 +143,7 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
       builder: (context, screens) => DesignCanvas(
         child: Opening(
           start: _shown,
+          onChannel: _onChannel,
           screens: GlassBackdrop(
             background: ColoredBox(
               color: _video
