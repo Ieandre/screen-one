@@ -12,6 +12,8 @@ import 'package:screen_one/first_sorting/ui/my_channels_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/pictures/data/picture_cache.dart';
+import 'package:screen_one/settings/data/app_version.dart';
+import 'package:screen_one/settings/data/privacy_policy.dart';
 import 'package:screen_one/settings/ui/licenses_page.dart';
 import 'package:screen_one/settings/ui/settings_entry_page.dart';
 import 'package:screen_one/settings/ui/settings_page.dart';
@@ -629,7 +631,7 @@ void main() {
     await press(tester, LogicalKeyboardKey.enter);
     expect(panel(tester).title, text.settingsTechnical);
     final lines = tester.widget<InfoLines>(find.byType(InfoLines)).lines;
-    expect(lines.first, (label: text.settingsTechVersion, value: '0.1.0'));
+    expect(lines.first, (label: text.settingsTechVersion, value: appVersion));
     expect(
       lines.map((it) => it.label),
       containsAll([text.settingsTechSystem, text.settingsTechPlayer]),
@@ -665,6 +667,13 @@ void main() {
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.enter);
     expect(panel(tester).text, text.settingsPrivacyText);
+    // The full policy, on the website, in the language of the app.
+    final link = tester.widget<PanelQrLink>(find.byType(PanelQrLink));
+    expect(link.address, privacyPolicyAddress);
+    expect(
+      Uri.parse(link.link),
+      Uri.parse('https://ieandre.github.io/screen-one/privacy/?lang=en'),
+    );
   });
 
   testWidgets('« Live and TV guide » leads to « My channels » and the '
