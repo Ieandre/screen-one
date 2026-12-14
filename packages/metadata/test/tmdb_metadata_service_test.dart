@@ -229,6 +229,8 @@ void main() {
         () => tmdb.details(CatalogKind.movie, 501, language: _french),
         () => tmdb.season(802, 1, language: _french),
         () => tmdb.trending(CatalogKind.series, language: _french),
+        () => tmdb.searchPeople('Maren', language: _french),
+        () => tmdb.credits(9001, language: _french),
       ]) {
         await expectLater(call(), throwsA(isA<MetadataUnavailable>()));
       }
@@ -727,6 +729,103 @@ void main() {
           ),
         ),
       );
+    });
+  });
+
+  group('people', () {
+    test('are searched by their name, adults left out', () async {
+      network.answer = (request) => jsonAnswer(
+        listJson([
+          personJson(),
+          personJson(id: 9002, name: 'Tor Lund', gender: 2),
+          personJson(id: 9003, name: 'Sam Vik', gender: 3),
+          personJson(id: 9004, name: 'Kai Berg', gender: null),
+          personJson(id: 9005, adult: true),
+          personJson(id: 9006, name: null),
+          'not an object',
+        ]),
+      );
+
+      final people = await service().searchPeople(' Maren ', language: _french);
+
+      final url = network.requests.single.uri;
+      expect(url.path, '/3/search/person');
+      expect(url.queryParameters, {
+        'api_key': _key,
+        'query': 'Maren',
+        'include_adult': 'false',
+        'language': 'fr-FR',
+      });
+      expect(people, [
+        (
+          id: 9001,
+          name: 'Maren Ostby',
+          photo: _image('w185', '/maren.jpg'),
+          gender: PersonGender.female,
+          popularity: 31.5,
+        ),
+        (
+          id: 9002,
+          name: 'Tor Lund',
+          photo: _image('w185', '/maren.jpg'),
+          gender: PersonGender.male,
+          popularity: 31.5,
+        ),
+        (
+          id: 9003,
+          name: 'Sam Vik',
+          photo: _image('w185', '/maren.jpg'),
+          gender: PersonGender.unknown,
+          popularity: 31.5,
+        ),
+        (
+          id: 9004,
+          name: 'Kai Berg',
+          photo: _image('w185', '/maren.jpg'),
+          gender: PersonGender.unknown,
+          popularity: 31.5,
+        ),
+      ]);
+    });
+
+    test('are not searched without a name', () async {
+      expect(await service().searchPeople('  ', language: _french), isEmpty);
+      expect(network.requests, isEmpty);
+    });
+
+    test('without results are unreadable', () async {
+      network.answer = (request) => jsonAnswer({'page': 1});
+
+      expect(
+        await failureOf(service().searchPeople('Maren', language: _french)),
+        isA<MetadataUnreadable>(),
+      );
+    });
+
+    test('have the titles they played in, directed or created', () async {
+      network.answer = (request) => jsonAnswer(creditsJson());
+
+      final credits = await service().credits(9001, language: _french);
+
+      final url = network.requests.single.uri;
+      expect(url.path, '/3/person/9001/combined_credits');
+      expect(url.queryParameters, {'api_key': _key, 'language': 'fr-FR'});
+      expect(
+        credits,
+        unorderedEquals(<PersonCredit>[
+          (kind: CatalogKind.movie, id: 502, role: PersonRole.directing),
+          (kind: CatalogKind.series, id: 802, role: PersonRole.creating),
+          (kind: CatalogKind.series, id: 804, role: PersonRole.directing),
+          (kind: CatalogKind.movie, id: 501, role: PersonRole.acting),
+          (kind: CatalogKind.series, id: 802, role: PersonRole.acting),
+        ]),
+      );
+    });
+
+    test('have no titles when TMDB gives none', () async {
+      network.answer = (request) => jsonAnswer({'id': 9001});
+
+      expect(await service().credits(9001, language: _french), isEmpty);
     });
   });
 

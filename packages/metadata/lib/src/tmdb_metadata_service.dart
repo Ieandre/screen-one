@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:logging/logging.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_metadata/src/tmdb_parsers.dart';
+import 'package:screen_one_metadata/src/tmdb_people.dart';
 
 final _log = Logger('TmdbMetadataService');
 
@@ -127,6 +128,34 @@ final class TmdbMetadataService implements MetadataService {
       'page': '$page',
     });
     return parseTitleList(json, kind, 'trending');
+  }
+
+  @override
+  Future<List<PersonSummary>> searchPeople(
+    String name, {
+    required MetadataLanguage language,
+  }) async {
+    _checkAvailable();
+    final query = name.trim();
+    if (query.isEmpty) return const [];
+    final json = await _get('/search/person', {
+      'query': query,
+      'include_adult': 'false',
+      'language': _languageTag(language),
+    });
+    return parsePeople(json);
+  }
+
+  @override
+  Future<List<PersonCredit>> credits(
+    int personId, {
+    required MetadataLanguage language,
+  }) async {
+    _checkAvailable();
+    final json = await _get('/person/$personId/combined_credits', {
+      'language': _languageTag(language),
+    });
+    return parseCredits(json);
   }
 
   /// Closes the network connections. The service cannot be used afterwards.

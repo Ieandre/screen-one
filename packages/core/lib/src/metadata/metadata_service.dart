@@ -1,4 +1,5 @@
 import 'package:screen_one_core/src/catalog/catalog_entries.dart';
+import 'package:screen_one_core/src/metadata/people.dart';
 import 'package:screen_one_core/src/metadata/title_metadata.dart';
 
 /// The source of the metadata of movies and series (TMDB, DECISIONS.md,
@@ -40,5 +41,19 @@ abstract interface class MetadataService {
     CatalogKind kind, {
     required MetadataLanguage language,
     int page = 1,
+  });
+
+  /// The people whose name answers [name], the most known first: for the
+  /// search, adults left out.
+  Future<List<PersonSummary>> searchPeople(
+    String name, {
+    required MetadataLanguage language,
+  });
+
+  /// The movies and series the person [personId] played in, directed or
+  /// created, adults left out.
+  Future<List<PersonCredit>> credits(
+    int personId, {
+    required MetadataLanguage language,
   });
 }

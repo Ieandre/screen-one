@@ -230,3 +230,43 @@ Map<String, Object?> seasonJson() => {
   'name': 'Saison 1',
   'season_number': 1,
 };
+
+/// A person, as a search of people gives it.
+Map<String, Object?> personJson({
+  int id = 9001,
+  String? name = 'Maren Ostby',
+  Object? gender = 1,
+  bool adult = false,
+}) => {
+  'adult': adult,
+  'gender': gender,
+  'id': id,
+  'known_for_department': 'Acting',
+  'name': name,
+  'popularity': 31.5,
+  'profile_path': '/maren.jpg',
+};
+
+/// The movies and series of a person, as `combined_credits` gives them.
+Map<String, Object?> creditsJson() => {
+  'id': 9001,
+  'cast': [
+    {...movieJson(), 'media_type': 'movie', 'character': 'Ada'},
+    {...seriesJson(), 'media_type': 'tv', 'character': 'Ingrid'},
+    // Twice in the same series, as two characters.
+    {...seriesJson(), 'media_type': 'tv', 'character': 'Ingrid (voice)'},
+    // As herself: not a role.
+    {...seriesJson(id: 803), 'media_type': 'tv', 'character': 'Self - Guest'},
+    {...movieJson(id: 504), 'media_type': 'movie', 'character': 'Herself'},
+    {...movieJson(id: 505), 'media_type': 'movie', 'adult': true},
+    {'media_type': 'movie', 'character': 'No id'},
+    {...movieJson(id: 506), 'media_type': 'person'},
+    'not an object',
+  ],
+  'crew': [
+    {...movieJson(id: 502), 'media_type': 'movie', 'job': 'Director'},
+    {...seriesJson(), 'media_type': 'tv', 'job': 'Creator'},
+    {...seriesJson(id: 804), 'media_type': 'tv', 'job': 'Director'},
+    {...movieJson(id: 503), 'media_type': 'movie', 'job': 'Screenplay'},
+  ],
+};
