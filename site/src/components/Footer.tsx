@@ -7,8 +7,11 @@ import { useSeenOnce } from '../lib/hooks'
 import styles from './Footer.module.css'
 import { LanguageSwitch } from './LanguageSwitch'
 
-/** What Screen One is not, the credit to TMDB, and the name, as large as the page. */
-export function Footer() {
+/**
+ * What Screen One is not, the credit to TMDB, and the name, as large as the
+ * page. On the home page, or on the privacy policy ([home] false).
+ */
+export function Footer({ home = false }: { readonly home?: boolean }) {
   const { t } = useI18n()
   const ref = useRef<HTMLElement>(null)
   const seen = useSeenOnce(ref, 0.2)
@@ -32,6 +35,9 @@ export function Footer() {
           </a>
           <a href={LICENSE_URL} target="_blank" rel="noreferrer">
             {t.footer.license}
+          </a>
+          <a href={home ? 'privacy/' : './'} aria-current={home ? undefined : 'page'}>
+            {t.footer.privacy}
           </a>
           <LanguageSwitch />
         </div>

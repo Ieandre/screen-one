@@ -1,11 +1,11 @@
 # Screen One website
 
-The page people download Screen One from. React and TypeScript, built by
-Vite into static files that any host can serve.
+The page people download Screen One from, and its privacy policy. React and
+TypeScript, built by Vite into static files that any host can serve.
 
-It brings no picture of its own: the screenshots, the banner and the logo are
-read from the rest of the repository (`docs/readme/`, `design/logo/`), so the
-site always shows the app as it is.
+Its only picture of its own is TMDB's logo (`src/assets/`): the screenshots,
+the banner and the logo are read from the rest of the repository
+(`docs/readme/`, `design/logo/`), so the site always shows the app as it is.
 
 ## Commands
 
@@ -37,6 +37,10 @@ exist.
   browser and can be switched; the choice is kept in `localStorage`.
 - `src/lib/`: the scroll (Lenis), the curves of the app's design system, and
   small hooks.
+- `privacy/index.html` and `src/privacy/`: the privacy policy, a second page
+  (`privacy/`), in French and in English. `?lang=fr` or `?lang=en` picks its
+  language for the visit, as the QR code of the app does. It tells what the
+  app really does: change it with the code, and its date with it.
 - `src/release.json`, read through `src/config.ts`: the repository, the name
   of the APK and the Downloader code, the few digits typed on a TV in
   Downloader. The code is made with the AFTVnews URL shortener and leads to

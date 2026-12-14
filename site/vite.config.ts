@@ -10,6 +10,11 @@ export default defineConfig({
   // Relative paths: the site works from any address, a domain of its own
   // or a sub-folder of GitHub Pages.
   base: './',
+  // Two pages: the home page and the privacy policy, at privacy/.
+  input: {
+    main: fileURLToPath(new URL('index.html', import.meta.url)),
+    privacy: fileURLToPath(new URL('privacy/index.html', import.meta.url)),
+  },
   plugins: [react()],
   server: {
     fs: { allow: [repositoryRoot] },

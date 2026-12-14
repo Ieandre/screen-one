@@ -1,17 +1,4 @@
-import '@fontsource-variable/inter'
-import '@fontsource-variable/inter-tight'
-import '@fontsource-variable/jetbrains-mono'
-import 'lenis/dist/lenis.css'
-import './styles/global.css'
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { mount } from './setup'
 
-const root = document.getElementById('root')
-if (!root) throw new Error('The page has no #root element')
-
-createRoot(root).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+mount(<App />)

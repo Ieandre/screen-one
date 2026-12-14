@@ -1,4 +1,5 @@
 import { DOWNLOADER_CODE } from '../config'
+import { policy } from '../privacy/policy.fr'
 import type { Dictionary } from './types'
 
 /** Les textes du site en français. L'interface vouvoie, comme l'appli. */
@@ -11,7 +12,11 @@ export const fr: Dictionary = {
   },
   skipToDownload: 'Aller au téléchargement',
   languageSwitch: { label: 'Read in English', other: 'en' },
-  nav: { home: 'Screen One, retour en haut', download: 'Télécharger' },
+  nav: {
+    home: 'Screen One, retour en haut',
+    homePage: 'Screen One, accueil',
+    download: 'Télécharger',
+  },
   hero: {
     tagline: 'Le lecteur IPTV gratuit et open source pour votre TV.',
     scroll: 'Défiler',
@@ -114,5 +119,7 @@ export const fr: Dictionary = {
     tmdb: 'Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.',
     source: 'Code source',
     license: 'Licence MPL-2.0',
+    privacy: 'Confidentialité',
   },
+  privacy: policy,
 }
