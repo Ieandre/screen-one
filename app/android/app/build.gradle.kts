@@ -1,8 +1,25 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The release key (DECISIONS.md, point 2), never versioned. On a developer's computer,
+// key.properties names the keystore and the file holding its password; in GitHub Actions,
+// the environment gives them. Without either, release builds are signed with the debug key:
+// enough for the CI APKs, never for an APK people download.
+val keyProperties =
+    Properties().apply {
+        val file = rootProject.file("key.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
+val releaseStoreFile: String? =
+    keyProperties.getProperty("storeFile") ?: System.getenv("SCREEN_ONE_KEYSTORE_FILE")
+val releasePassword: String? =
+    keyProperties.getProperty("passwordFile")?.let { file(it).readText().trim() }
+        ?: System.getenv("SCREEN_ONE_KEYSTORE_PASSWORD")
 
 android {
     namespace = "org.screenone.app"
@@ -28,11 +45,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseStoreFile != null && releasePassword != null) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = releasePassword
+                keyAlias = "screen-one"
+                keyPassword = releasePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // The release key comes at step 5 (stores). Until then, release builds are signed
-            // with the debug key, so that the CI APKs install on a device.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig =
+                signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 }
