@@ -296,6 +296,13 @@ abstract final class ScreenOneMotion {
 
   /// The color behind a grid of posters, from one poster to the next.
   static const ambient = Duration(milliseconds: 900);
+
+  /// The dots of the parental code shaking, at a wrong code.
+  static const pinShake = Duration(milliseconds: 420);
+
+  /// The four digits of the parental code shown filled, before they are
+  /// checked.
+  static const pinCheck = Duration(milliseconds: 260);
 }
 
 /// How much the selection steps forward: ×1.05 to ×1.10 on the board.
@@ -335,6 +342,12 @@ abstract final class ScreenOneScale {
 
   /// A place of « Mes chaînes », selected.
   static const channelTile = 1.08;
+
+  /// The avatar at the top right of the main screens, selected.
+  static const menuAvatar = 1.08;
+
+  /// A color of the editor of a profile, selected.
+  static const swatch = 1.16;
 }
 
 /// Shadows of the component board, converted from their CSS values.

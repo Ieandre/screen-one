@@ -99,6 +99,10 @@ class Avatar extends StatelessWidget {
   /// The column, for an avatar 124 units wide: 150 units.
   static const double _widthRatio = 150 / 124;
 
+  /// The width of the column of an avatar [diameter] units wide: its name
+  /// may be a little wider than it.
+  static double widthFor(double diameter) => diameter * _widthRatio;
+
   /// Between the avatar and its name, and the name and its detail.
   static const _gap = 16.0;
   static const _detailGap = 8.0;
@@ -248,4 +252,248 @@ class Avatar extends StatelessWidget {
   /// The first letter of the name, in capitals.
   String get _initial =>
       name.characters.isEmpty ? '' : name.characters.first.toUpperCase();
+}
+
+/// The face of a profile alone, without its name: its color, lit from the
+/// top left, and its initial, [diameter] units wide. The profile being
+/// edited shows it (`PremierLancement.dc.html`).
+class AvatarFace extends StatelessWidget {
+  /// The face of the profile [name], in [color].
+  const new({
+    required this.name,
+    required this.color,
+    this.diameter = 124,
+    super.key,
+  });
+
+  /// Its name: the face shows its initial.
+  final String name;
+
+  /// Its color.
+  final AvatarColor color;
+
+  /// Its width and height.
+  final double diameter;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: _Face(
+      color: color,
+      diameter: diameter,
+      initial: _initialOf(name),
+      shadows: Effects.of(context) == EffectsLevel.full
+          ? ScreenOneShadows.avatar
+          : const [],
+    ),
+  );
+}
+
+/// The avatar of the profile watching, at the top right of the main
+/// screens (`Parametres.dc.html`): it opens « Qui regarde ? ». Selected, it
+/// grows a little in a white ring.
+class MenuAvatar extends StatelessWidget {
+  /// The avatar of the profile [name], in [color]; [label] says what it
+  /// does to screen readers (« Changer de profil »).
+  const new({
+    required this.name,
+    required this.color,
+    required this.label,
+    required this.onPressed,
+    this.focusNode,
+    super.key,
+  });
+
+  /// The name of the profile watching.
+  final String name;
+
+  /// Its color.
+  final AvatarColor color;
+
+  /// What it does, for screen readers.
+  final String label;
+
+  /// What pressing does.
+  final VoidCallback? onPressed;
+
+  /// Its focus.
+  final FocusNode? focusNode;
+
+  /// Its width and height.
+  static const diameter = 52.0;
+
+  static const _ringGap = 4.0;
+  static const _ringWidth = 3.0;
+
+  @override
+  Widget build(BuildContext context) => Selectable(
+    onPressed: onPressed,
+    focusNode: focusNode,
+    label: label,
+    builder: (context, selected) => Grows(
+      selected: selected,
+      scale: ScreenOneScale.menuAvatar,
+      child: SelectionColors(
+        selected: selected,
+        // The initial says nothing more than the label.
+        builder: (context, t) => ExcludeSemantics(
+          child: _Face(
+            color: color,
+            diameter: diameter,
+            initial: _initialOf(name),
+            ring: _ring(t, gap: _ringGap, width: _ringWidth),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A color the avatar of a profile can take, in the editor of a profile
+/// (`PremierLancement.dc.html`): the one [chosen] has a soft ring; the one
+/// selected grows in a white ring.
+class AvatarSwatch extends StatelessWidget {
+  /// The swatch of [color], [chosen] or not; [label] names the color for
+  /// screen readers.
+  const new({
+    required this.color,
+    required this.label,
+    required this.onPressed,
+    this.chosen = false,
+    this.focusNode,
+    super.key,
+  });
+
+  /// Its color.
+  final AvatarColor color;
+
+  /// The name of the color, for screen readers.
+  final String label;
+
+  /// The color of the profile.
+  final bool chosen;
+
+  /// What pressing does: choose it.
+  final VoidCallback? onPressed;
+
+  /// Its focus.
+  final FocusNode? focusNode;
+
+  /// Its width and height.
+  static const diameter = 66.0;
+
+  static const _ringGap = 4.0;
+  static const _ringWidth = 3.0;
+  static const _chosenWidth = 2.0;
+  static const _chosenRing = Color(0xB3F5F5F7);
+
+  @override
+  Widget build(BuildContext context) => Selectable(
+    onPressed: onPressed,
+    focusNode: focusNode,
+    label: label,
+    builder: (context, selected) => Semantics(
+      checked: chosen,
+      child: Grows(
+        selected: selected,
+        scale: ScreenOneScale.swatch,
+        child: SelectionColors(
+          selected: selected,
+          builder: (context, t) => _Face(
+            color: color,
+            diameter: diameter,
+            ring: [
+              if (chosen && t < 1)
+                ..._ring(
+                  1 - t,
+                  gap: _ringGap,
+                  width: _chosenWidth,
+                  color: _chosenRing,
+                ),
+              ..._ring(t, gap: _ringGap, width: _ringWidth),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The ring of a face, as strong as [t]: a dark [gap], then [width] units
+/// of [color].
+List<BoxShadow> _ring(
+  double t, {
+  required double gap,
+  required double width,
+  Color color = ScreenOneColors.selection,
+}) => t <= 0
+    ? const []
+    : [
+        BoxShadow(
+          color: color.withValues(alpha: color.a * t),
+          spreadRadius: gap + width,
+        ),
+        BoxShadow(
+          color: ScreenOneColors.background.withValues(alpha: t),
+          spreadRadius: gap,
+        ),
+      ];
+
+/// The first letter of [name], in capitals.
+String _initialOf(String name) =>
+    name.characters.isEmpty ? '' : name.characters.first.toUpperCase();
+
+/// A face: [color] lit from the top left as on [Avatar], [initial] at its
+/// center, under [shadows] and a [ring].
+class _Face extends StatelessWidget {
+  const new({
+    required this.color,
+    required this.diameter,
+    this.initial,
+    this.shadows = const [],
+    this.ring = const [],
+  });
+
+  final AvatarColor color;
+  final double diameter;
+  final String? initial;
+  final List<BoxShadow> shadows;
+  final List<BoxShadow> ring;
+
+  @override
+  Widget build(BuildContext context) {
+    final initial = this.initial;
+    return Container(
+      width: diameter,
+      height: diameter,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          center: Avatar._lightAt,
+          radius: Avatar._lightReach,
+          colors: [color.light, color.deep],
+          stops: Avatar._lightStops,
+        ),
+        boxShadow: [...shadows, ...ring],
+      ),
+      child: CustomPaint(
+        size: Size.square(diameter),
+        painter: InsetEdges(
+          borderRadius: BorderRadius.circular(diameter / 2),
+          top: ScreenOneColors.avatarLight,
+        ),
+        child: initial == null
+            ? null
+            : Center(
+                child: Text(
+                  initial,
+                  style: ScreenOnePictureText.initial.copyWith(
+                    fontSize:
+                        ScreenOnePictureText.initial.fontSize! * diameter / 124,
+                    color: color.initial,
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
 }
