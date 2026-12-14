@@ -90,7 +90,7 @@ Toute décision est jugée à cette aune : **l'utilisateur ne doit jamais avoir 
 **Canaux de distribution**
 - APK direct (socle) avec mise à jour intégrée à l'application : indépendant des stores.
   - Page de téléchargement (validée le 2026-12-14) : un site React dans `site/`, hébergé par GitHub Pages (https://ieandre.github.io/screen-one/). Il se met en ligne seul, mais seulement quand une version publiée porte `screen-one.apk` et que le code Downloader existe : le site ne propose jamais un téléchargement qui n'existe pas.
-  - Sur la TV : un **code Downloader** (raccourcisseur gratuit d'AFTVnews, l'éditeur de Downloader) qui mène au dernier APK publié, validé le 2026-12-14. Il reste le même à chaque nouvelle version. Le site l'affiche en grand.
+  - Sur la TV : le **code Downloader `4682690`** (raccourcisseur gratuit d'AFTVnews, l'éditeur de Downloader), qui mène au dernier APK publié, validé et créé le 2026-12-14. Il reste le même à chaque nouvelle version. Le site l'affiche en grand.
   - **Signature** (validée le 2026-12-14) : une seule clé pour tous les APK publiés, créée le 2026-12-14 (RSA 4096, valable jusqu'en 2054, alias `screen-one`). Android n'accepte une mise à jour que si elle porte la même signature : la perdre empêcherait toute mise à jour. Elle n'est jamais versionnée. Elle est rangée sur le poste du porteur du projet, hors du dépôt, avec une copie de secours à sa charge. Sur GitHub, une copie est dans les secrets de l'environnement `release`, réservé aux étiquettes `v*`. Sans elle (pull requests, versions d'essai), l'APK est signé avec la clé de debug.
 - Google Play (Android TV / Google TV).
 - Amazon Appstore (Fire TV).
