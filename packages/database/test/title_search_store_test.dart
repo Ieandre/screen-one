@@ -420,7 +420,137 @@ void main() {
       metadata: _french,
     );
     expect([for (final title in found) title.title], ['Dune']);
-    await RecentSearchesStore(after).searched('dune', at: _now);
-    expect(await RecentSearchesStore(after).recent(), hasLength(1));
+    final recent = RecentSearchesStore(
+      after,
+      profile: const ProfileId('camille'),
+    );
+    await recent.searched('dune', at: _now);
+    expect(await recent.recent(), hasLength(1));
+  });
+
+  test('finds only the titles a child may see', () async {
+    const ages = AgeLimit(maxAge: 10, country: 'fr');
+    await works.replace(_source, CatalogKind.movie, [
+      _work('Coco'),
+      _work('Cocoon'),
+      _work('Cocorico'),
+      _work('Coconut'),
+    ]);
+    await match('Coco', _summary(354912, 'Coco', popularity: 90));
+    await match('Cocoon', _summary(10328, 'Cocoon', popularity: 80));
+    await match('Cocorico', _summary(1, 'Cocorico', popularity: 70));
+    final ratings = AgeRatingStore(database);
+    await ratings.save(CatalogKind.movie, 354912, 'FR', age: 0, at: _now);
+    await ratings.save(CatalogKind.movie, 10328, 'FR', age: 12, at: _now);
+    // Rated elsewhere only: not known here.
+    await ratings.save(CatalogKind.movie, 1, 'US', age: 0, at: _now);
+
+    Future<List<String>> forChild(TitleQuery query) async => [
+      for (final title in await search.find(
+        _source,
+        CatalogKind.movie,
+        query,
+        languages: const {'fr'},
+        metadata: _french,
+        ages: ages,
+      ))
+        title.title,
+    ];
+
+    expect(await forChild(const TitleStart('coco')), ['Coco']);
+    expect(
+      await forChild(
+        TitleTerms([
+          _words(['coco']),
+        ]),
+      ),
+      ['Coco'],
+    );
+    expect(await find(const TitleStart('coco')), hasLength(4));
+    final matched = await search.matched(
+      _source,
+      CatalogKind.movie,
+      {354912, 10328, 1},
+      languages: const {},
+      metadata: _french,
+      ages: ages,
+    );
+    expect([for (final title in matched) title.work.title], ['Coco']);
+  });
+
+  group('the update to version 16', () {
+    late Directory folder;
+    late File file;
+
+    setUp(() async {
+      folder = await Directory.systemTemp.createTemp('searches');
+      file = File('${folder.path}${Platform.pathSeparator}screen_one.db');
+    });
+    tearDown(() => folder.delete(recursive: true));
+
+    /// Makes a database of version 15, its searches without profiles,
+    /// holding [profiles], each chosen at the time given.
+    Future<void> version15(Map<String, DateTime?> profiles) async {
+      final before = ScreenOneDatabase.openHere(file);
+      final store = ProfileStore(before);
+      for (final MapEntry(key: id, value: chosen) in profiles.entries) {
+        await store.save(
+          Profile(
+            id: ProfileId(id),
+            name: id,
+            color: 0,
+            createdAt: _now,
+            modifiedAt: _now,
+          ),
+        );
+        if (chosen != null) await store.chosen(ProfileId(id), at: chosen);
+      }
+      // The table of version 15, without the profiles.
+      const table =
+          'CREATE TABLE recent_searches (search_key TEXT NOT NULL, '
+          'query TEXT NOT NULL, modified_at INTEGER NOT NULL, '
+          'PRIMARY KEY (search_key))';
+      for (final statement in [
+        'DROP TABLE recent_searches',
+        table,
+        "INSERT INTO recent_searches VALUES ('dune', 'Dune', 1765659600)",
+        'PRAGMA user_version = 15',
+      ]) {
+        await before.customStatement(statement);
+      }
+      await before.close();
+    }
+
+    test('gives the searches kept to the profile chosen last', () async {
+      await version15({
+        'camille': _now,
+        'leo': _now.add(const Duration(hours: 1)),
+        'sam': null,
+      });
+
+      final after = ScreenOneDatabase.openHere(file);
+      addTearDown(after.close);
+      Future<List<String>> of(String profile) async => [
+        for (final search in await RecentSearchesStore(
+          after,
+          profile: ProfileId(profile),
+        ).recent())
+          search.query,
+      ];
+      expect(await of('leo'), ['Dune']);
+      expect(await of('camille'), isEmpty);
+      expect(await of('sam'), isEmpty);
+    });
+
+    test('lets them go without a profile', () async {
+      await version15(const {});
+
+      final after = ScreenOneDatabase.openHere(file);
+      addTearDown(after.close);
+      final rows = await after
+          .customSelect('SELECT * FROM recent_searches')
+          .get();
+      expect(rows, isEmpty);
+    });
   });
 }

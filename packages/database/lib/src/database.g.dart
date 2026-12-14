@@ -12128,6 +12128,17 @@ class $RecentSearchesTable extends RecentSearches
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $RecentSearchesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _searchKeyMeta = const VerificationMeta(
     'searchKey',
   );
@@ -12160,7 +12171,12 @@ class $RecentSearchesTable extends RecentSearches
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [searchKey, query, modifiedAt];
+  List<GeneratedColumn> get $columns => [
+    profileId,
+    searchKey,
+    query,
+    modifiedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -12173,6 +12189,14 @@ class $RecentSearchesTable extends RecentSearches
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
     if (data.containsKey('search_key')) {
       context.handle(
         _searchKeyMeta,
@@ -12201,11 +12225,15 @@ class $RecentSearchesTable extends RecentSearches
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {searchKey};
+  Set<GeneratedColumn> get $primaryKey => {profileId, searchKey};
   @override
   RecentSearchRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return RecentSearchRow(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
       searchKey: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}search_key'],
@@ -12228,6 +12256,9 @@ class $RecentSearchesTable extends RecentSearches
 }
 
 class RecentSearchRow extends DataClass implements Insertable<RecentSearchRow> {
+  /// The profile that made it.
+  final String profileId;
+
   /// What was typed, as the search compares it (`searchKeyOf`): the same
   /// search typed again, accents or case aside, is the same row.
   final String searchKey;
@@ -12239,6 +12270,7 @@ class RecentSearchRow extends DataClass implements Insertable<RecentSearchRow> {
   /// last modified.
   final int modifiedAt;
   const RecentSearchRow({
+    required this.profileId,
     required this.searchKey,
     required this.query,
     required this.modifiedAt,
@@ -12246,6 +12278,7 @@ class RecentSearchRow extends DataClass implements Insertable<RecentSearchRow> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
     map['search_key'] = Variable<String>(searchKey);
     map['query'] = Variable<String>(query);
     map['modified_at'] = Variable<int>(modifiedAt);
@@ -12254,6 +12287,7 @@ class RecentSearchRow extends DataClass implements Insertable<RecentSearchRow> {
 
   RecentSearchesCompanion toCompanion(bool nullToAbsent) {
     return RecentSearchesCompanion(
+      profileId: Value(profileId),
       searchKey: Value(searchKey),
       query: Value(query),
       modifiedAt: Value(modifiedAt),
@@ -12266,6 +12300,7 @@ class RecentSearchRow extends DataClass implements Insertable<RecentSearchRow> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return RecentSearchRow(
+      profileId: serializer.fromJson<String>(json['profileId']),
       searchKey: serializer.fromJson<String>(json['searchKey']),
       query: serializer.fromJson<String>(json['query']),
       modifiedAt: serializer.fromJson<int>(json['modifiedAt']),
@@ -12275,6 +12310,7 @@ class RecentSearchRow extends DataClass implements Insertable<RecentSearchRow> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
       'searchKey': serializer.toJson<String>(searchKey),
       'query': serializer.toJson<String>(query),
       'modifiedAt': serializer.toJson<int>(modifiedAt),
@@ -12282,16 +12318,19 @@ class RecentSearchRow extends DataClass implements Insertable<RecentSearchRow> {
   }
 
   RecentSearchRow copyWith({
+    String? profileId,
     String? searchKey,
     String? query,
     int? modifiedAt,
   }) => RecentSearchRow(
+    profileId: profileId ?? this.profileId,
     searchKey: searchKey ?? this.searchKey,
     query: query ?? this.query,
     modifiedAt: modifiedAt ?? this.modifiedAt,
   );
   RecentSearchRow copyWithCompanion(RecentSearchesCompanion data) {
     return RecentSearchRow(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
       searchKey: data.searchKey.present ? data.searchKey.value : this.searchKey,
       query: data.query.present ? data.query.value : this.query,
       modifiedAt: data.modifiedAt.present
@@ -12303,6 +12342,7 @@ class RecentSearchRow extends DataClass implements Insertable<RecentSearchRow> {
   @override
   String toString() {
     return (StringBuffer('RecentSearchRow(')
+          ..write('profileId: $profileId, ')
           ..write('searchKey: $searchKey, ')
           ..write('query: $query, ')
           ..write('modifiedAt: $modifiedAt')
@@ -12311,42 +12351,49 @@ class RecentSearchRow extends DataClass implements Insertable<RecentSearchRow> {
   }
 
   @override
-  int get hashCode => Object.hash(searchKey, query, modifiedAt);
+  int get hashCode => Object.hash(profileId, searchKey, query, modifiedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is RecentSearchRow &&
+          other.profileId == this.profileId &&
           other.searchKey == this.searchKey &&
           other.query == this.query &&
           other.modifiedAt == this.modifiedAt);
 }
 
 class RecentSearchesCompanion extends UpdateCompanion<RecentSearchRow> {
+  final Value<String> profileId;
   final Value<String> searchKey;
   final Value<String> query;
   final Value<int> modifiedAt;
   final Value<int> rowid;
   const RecentSearchesCompanion({
+    this.profileId = const Value.absent(),
     this.searchKey = const Value.absent(),
     this.query = const Value.absent(),
     this.modifiedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RecentSearchesCompanion.insert({
+    required String profileId,
     required String searchKey,
     required String query,
     required int modifiedAt,
     this.rowid = const Value.absent(),
-  }) : searchKey = Value(searchKey),
+  }) : profileId = Value(profileId),
+       searchKey = Value(searchKey),
        query = Value(query),
        modifiedAt = Value(modifiedAt);
   static Insertable<RecentSearchRow> custom({
+    Expression<String>? profileId,
     Expression<String>? searchKey,
     Expression<String>? query,
     Expression<int>? modifiedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
       if (searchKey != null) 'search_key': searchKey,
       if (query != null) 'query': query,
       if (modifiedAt != null) 'modified_at': modifiedAt,
@@ -12355,12 +12402,14 @@ class RecentSearchesCompanion extends UpdateCompanion<RecentSearchRow> {
   }
 
   RecentSearchesCompanion copyWith({
+    Value<String>? profileId,
     Value<String>? searchKey,
     Value<String>? query,
     Value<int>? modifiedAt,
     Value<int>? rowid,
   }) {
     return RecentSearchesCompanion(
+      profileId: profileId ?? this.profileId,
       searchKey: searchKey ?? this.searchKey,
       query: query ?? this.query,
       modifiedAt: modifiedAt ?? this.modifiedAt,
@@ -12371,6 +12420,9 @@ class RecentSearchesCompanion extends UpdateCompanion<RecentSearchRow> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
     if (searchKey.present) {
       map['search_key'] = Variable<String>(searchKey.value);
     }
@@ -12389,6 +12441,7 @@ class RecentSearchesCompanion extends UpdateCompanion<RecentSearchRow> {
   @override
   String toString() {
     return (StringBuffer('RecentSearchesCompanion(')
+          ..write('profileId: $profileId, ')
           ..write('searchKey: $searchKey, ')
           ..write('query: $query, ')
           ..write('modifiedAt: $modifiedAt, ')
@@ -18883,6 +18936,7 @@ typedef $$SettingValuesTableProcessedTableManager =
     >;
 typedef $$RecentSearchesTableCreateCompanionBuilder =
     RecentSearchesCompanion Function({
+      required String profileId,
       required String searchKey,
       required String query,
       required int modifiedAt,
@@ -18890,6 +18944,7 @@ typedef $$RecentSearchesTableCreateCompanionBuilder =
     });
 typedef $$RecentSearchesTableUpdateCompanionBuilder =
     RecentSearchesCompanion Function({
+      Value<String> profileId,
       Value<String> searchKey,
       Value<String> query,
       Value<int> modifiedAt,
@@ -18905,6 +18960,11 @@ class $$RecentSearchesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get searchKey => $composableBuilder(
     column: $table.searchKey,
     builder: (column) => ColumnFilters(column),
@@ -18930,6 +18990,11 @@ class $$RecentSearchesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get searchKey => $composableBuilder(
     column: $table.searchKey,
     builder: (column) => ColumnOrderings(column),
@@ -18955,6 +19020,9 @@ class $$RecentSearchesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
   GeneratedColumn<String> get searchKey =>
       $composableBuilder(column: $table.searchKey, builder: (column) => column);
 
@@ -19004,11 +19072,13 @@ class $$RecentSearchesTableTableManager
               $$RecentSearchesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> profileId = const Value.absent(),
                 Value<String> searchKey = const Value.absent(),
                 Value<String> query = const Value.absent(),
                 Value<int> modifiedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecentSearchesCompanion(
+                profileId: profileId,
                 searchKey: searchKey,
                 query: query,
                 modifiedAt: modifiedAt,
@@ -19016,11 +19086,13 @@ class $$RecentSearchesTableTableManager
               ),
           createCompanionCallback:
               ({
+                required String profileId,
                 required String searchKey,
                 required String query,
                 required int modifiedAt,
                 Value<int> rowid = const Value.absent(),
               }) => RecentSearchesCompanion.insert(
+                profileId: profileId,
                 searchKey: searchKey,
                 query: query,
                 modifiedAt: modifiedAt,

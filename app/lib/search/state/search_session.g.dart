@@ -240,7 +240,7 @@ final class SearchSessionProvider
   }
 }
 
-String _$searchSessionHash() => r'fe60545bb5eaff7ce72c5d30014d1846145f798d';
+String _$searchSessionHash() => r'c0d5e37c8e0fa1ec95f5b8306e43058aff8187ae';
 
 /// The search, while the app runs: what was typed, and what it found.
 ///

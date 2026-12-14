@@ -99,12 +99,60 @@ Future<void> main() async {
           ),
         ),
         GoldenTestScenario(
-          name: '« Lecture », a choice open',
+          name: '« Profils », an avatar selected',
           child: _Screen(
             SettingsLayout(
               logo: const ScreenOneLogo.small('Screen One'),
               title: 'Paramètres',
               sections: _sections(current: 1),
+              panel: SettingsList(
+                selected: 0,
+                items: [
+                  SettingsItems.profiles(
+                    const SettingsProfiles([
+                      Avatar(
+                        name: 'Camille',
+                        color: AvatarColor.gold,
+                        selected: false,
+                        onPressed: _none,
+                      ),
+                      Avatar(
+                        name: 'Sam',
+                        color: AvatarColor.blue,
+                        selected: true,
+                        onPressed: _none,
+                      ),
+                      Avatar(
+                        name: 'Léo',
+                        color: AvatarColor.teal,
+                        detail: 'Enfant, jusqu’à 10 ans',
+                        selected: false,
+                        onPressed: _none,
+                      ),
+                      Avatar.add(
+                        label: 'Ajouter',
+                        selected: false,
+                        onPressed: _none,
+                      ),
+                    ]),
+                  ),
+                  SettingsItems.gap,
+                  ..._rows([
+                    ('Contenus pour adultes', 'Masqués', SettingEnd.lock),
+                    ('Changer le code parental', null, SettingEnd.lock),
+                  ]),
+                ],
+              ),
+            ),
+          ),
+        ),
+        GoldenTestScenario(
+          name: '« Lecture », a choice open',
+          child: _Screen(
+            SettingsLayout(
+              logo: const ScreenOneLogo.small('Screen One'),
+              title: 'Paramètres',
+              sections: _sections(current: 2),
               panel: SettingsList(
                 selected: 3,
                 items: _rows([
@@ -149,7 +197,7 @@ Future<void> main() async {
             SettingsLayout(
               logo: const ScreenOneLogo.small('Screen One'),
               title: 'Paramètres',
-              sections: _sections(current: 5),
+              sections: _sections(current: 6),
               panel: SettingsList(
                 items: [
                   SettingsItems.about(
@@ -183,7 +231,7 @@ Future<void> main() async {
             SettingsLayout(
               logo: const ScreenOneLogo.small('Screen One'),
               title: 'Paramètres',
-              sections: _sections(current: 4),
+              sections: _sections(current: 5),
               panel: SettingsList(items: _rows(const [])),
               sheet: const SidePanel(
                 open: true,
@@ -254,6 +302,7 @@ void _none() {}
 List<Widget> _sections({required int current, int? selected}) => [
   for (final (index, label) in [
     'Abonnements',
+    'Profils',
     'Lecture',
     'Direct et guide TV',
     'Langue · Language',

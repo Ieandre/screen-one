@@ -189,10 +189,13 @@ Future<TitleSearchRepository> titleSearchRepository(Ref ref) async {
   return TitleSearchStore(await ref.watch(localDatabaseProvider.future));
 }
 
-/// « Recherches récentes », kept for the device until profiles keep theirs.
+/// « Recherches récentes » of the profile watching.
 @Riverpod(keepAlive: true)
 Future<RecentSearchesRepository> recentSearchesRepository(Ref ref) async =>
-    RecentSearchesStore(await ref.watch(localDatabaseProvider.future));
+    RecentSearchesStore(
+      await ref.watch(localDatabaseProvider.future),
+      profile: await ref.watch(currentProfileIdProvider.future),
+    );
 
 /// The key of TMDB. It is not in the public repository: the official builds
 /// are given it with `--dart-define=TMDB_API_KEY=…` (DECISIONS.md, point 5).

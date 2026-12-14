@@ -1,5 +1,6 @@
 import 'package:screen_one_core/src/catalog/catalog_entries.dart';
 import 'package:screen_one_core/src/metadata/title_metadata.dart';
+import 'package:screen_one_core/src/profiles/age_rating.dart';
 import 'package:screen_one_core/src/sources/xtream_source.dart';
 import 'package:screen_one_core/src/titles/watching.dart';
 
@@ -64,13 +65,14 @@ abstract interface class TitleSearchRepository {
   /// The titles of [kind] of [source] that [query] finds, the most popular
   /// first, [limit] at most; those in [languages] only, unless it is empty.
   /// Their names from the metadata source are those in [metadata], when
-  /// known.
+  /// known. For a child's profile, only the titles rated [ages] allows.
   Future<List<TitleCandidate>> find(
     SourceId source,
     CatalogKind kind,
     TitleQuery query, {
     required Set<String> languages,
     required MetadataLanguage metadata,
+    AgeLimit? ages,
     int limit = 40,
   });
 
@@ -85,13 +87,15 @@ abstract interface class TitleSearchRepository {
 
   /// The titles of [kind] of [source] matched with the titles [ids] of the
   /// metadata source, the most popular first: those of a person; those in
-  /// [languages] only, unless it is empty.
+  /// [languages] only, unless it is empty; for a child's profile, only
+  /// those rated [ages] allows.
   Future<List<CatalogTitle>> matched(
     SourceId source,
     CatalogKind kind,
     Set<int> ids, {
     required Set<String> languages,
     required MetadataLanguage metadata,
+    AgeLimit? ages,
   });
 
   /// Every word of the names of the titles, once each, as `searchWords`

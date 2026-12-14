@@ -9,6 +9,7 @@ import 'package:screen_one/live/state/guide_focus.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/state/read_once.dart';
+import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/search/data/people_search.dart';
 import 'package:screen_one/search/data/search_engine.dart';
 import 'package:screen_one/search/data/search_worker.dart';
@@ -193,6 +194,7 @@ class SearchSession extends _$SearchSession {
   Future<SearchScope> _scope(String Function(String code) countryName) async {
     final source = (await ref.once(titleSourceProvider.future))?.id;
     final counts = await ref.once(liveCountryCountsProvider.future);
+    final access = await ref.once(channelAccessProvider.future);
     return SearchScope(
       now: ref.read(clockProvider).now(),
       source: source,
@@ -205,6 +207,8 @@ class SearchSession extends _$SearchSession {
       countries: await ref.once(liveCountriesProvider.future),
       countryNames: {for (final code in counts.keys) code: countryName(code)},
       countryChannels: counts,
+      ages: await ref.once(ageLimitProvider.future),
+      kidsOnly: access == ChannelAccess.kidsOnly,
     );
   }
 

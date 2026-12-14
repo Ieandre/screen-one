@@ -26,6 +26,9 @@ final class ScriptedSearch implements SearchBackend {
   /// The queries asked, joined.
   final List<String> asked = [];
 
+  /// Where each was looked for.
+  final List<SearchScope> scopes = [];
+
   /// How many times the search was prepared.
   int prepared = 0;
 
@@ -36,6 +39,7 @@ final class ScriptedSearch implements SearchBackend {
   Future<LocalFindings?> find(SearchRequest request) async {
     final query = request.query;
     asked.add(query.joined);
+    scopes.add(request.scope);
     return answers[query.joined]?.call(query) ?? LocalFindings(query: query);
   }
 
@@ -54,6 +58,9 @@ final class MatchedTitles implements TitleSearchRepository {
   /// The identifiers of the metadata source asked about, by kind.
   final List<(CatalogKind, Set<int>)> asked = [];
 
+  /// The age limits they were asked with.
+  final List<AgeLimit?> agesAsked = [];
+
   @override
   Future<List<CatalogTitle>> matched(
     SourceId source,
@@ -61,8 +68,10 @@ final class MatchedTitles implements TitleSearchRepository {
     Set<int> ids, {
     required Set<String> languages,
     required MetadataLanguage metadata,
+    AgeLimit? ages,
   }) async {
     asked.add((kind, ids));
+    agesAsked.add(ages);
     return [
       for (final title in kept)
         if (title.work.kind == kind && ids.contains(title.metadata?.id)) title,
@@ -76,6 +85,7 @@ final class MatchedTitles implements TitleSearchRepository {
     TitleQuery query, {
     required Set<String> languages,
     required MetadataLanguage metadata,
+    AgeLimit? ages,
     int limit = 40,
   }) async => const [];
 

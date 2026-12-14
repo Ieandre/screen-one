@@ -25,6 +25,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import '../support/live.dart';
+import '../support/profiles.dart';
 import '../support/search.dart';
 import '../support/sorting.dart';
 import '../support/titles.dart';
@@ -185,6 +186,7 @@ void main() {
           pictureCacheProvider.overrideWith(
             (ref) => Completer<PictureCache>().future,
           ),
+          ...profiled(),
         ],
         child: WidgetsApp.router(
           routerConfig: router,

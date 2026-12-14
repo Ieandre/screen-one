@@ -122,9 +122,10 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
   /// 11: the ranks of the works, to read a page in an order at once. 12:
   /// their versions kept in a few bytes each. 13: the profiles, and the
   /// age ratings of the titles. 14: the settings of the device. 15: the
-  /// search index of the works, and « Recherches récentes ».
+  /// search index of the works, and « Recherches récentes ». 16: those of
+  /// each profile.
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   /// The key of [source] in the catalog tables, or null when it has none
   /// yet.
@@ -209,8 +210,30 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
         await customStatement(indexWorks('1'));
         await customStatement(optimizeWorkSearch);
       }
+      // 16: « Recherches récentes » of each profile.
+      if (from < 16) await _searchesOfProfiles(migrator, from);
     },
   );
+
+  /// Gives the searches kept to the profile chosen last; without a profile,
+  /// they go. The table made above for an older version has the profiles
+  /// already.
+  Future<void> _searchesOfProfiles(Migrator migrator, int from) async {
+    if (from < 15) return;
+    final last = await customSelect(
+      'SELECT id FROM profiles '
+      'ORDER BY chosen_at IS NULL, chosen_at DESC, created_at, id LIMIT 1',
+    ).getSingleOrNull();
+    final profile = last?.read<String>('id');
+    if (profile == null) await customStatement('DELETE FROM recent_searches');
+    await migrator.alterTable(
+      TableMigration(
+        recentSearches,
+        columnTransformer: {recentSearches.profileId: Constant(profile ?? '')},
+        newColumns: [recentSearches.profileId],
+      ),
+    );
+  }
 
   /// Adds the profiles to a database of version [from]: progress, « Ma
   /// liste », choices and « Récentes » kept until then go to a first

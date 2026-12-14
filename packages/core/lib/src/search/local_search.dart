@@ -1,6 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart' show immutable;
 import 'package:screen_one_core/src/catalog/catalog_entries.dart';
+import 'package:screen_one_core/src/channels/sorted_channel.dart';
 import 'package:screen_one_core/src/metadata/title_metadata.dart';
+import 'package:screen_one_core/src/profiles/age_rating.dart';
 import 'package:screen_one_core/src/repositories/title_search_repository.dart';
 import 'package:screen_one_core/src/search/live_search.dart';
 import 'package:screen_one_core/src/search/search_score.dart';
@@ -22,6 +24,8 @@ final class SearchScope {
     this.countries = const {},
     this.countryNames = const {},
     this.countryChannels = const {},
+    this.ages,
+    this.kidsOnly = false,
   });
 
   /// The time of the search: programmes on air, or to come tonight.
@@ -49,6 +53,14 @@ final class SearchScope {
 
   /// How many channels each country or region has, by its code.
   final Map<String, int> countryChannels;
+
+  /// For a child's profile, the movies and series it sees: those rated
+  /// this allows.
+  final AgeLimit? ages;
+
+  /// For a child's profile up to 10: the channels of Jeunesse only, and
+  /// their programmes; no country to visit.
+  final bool kidsOnly;
 }
 
 /// What the search found on the device, row by row (`Recherche.dc.html`).
@@ -133,11 +145,23 @@ final class LocalSearch {
     List<TonightProgram> programs = const [],
   }) async {
     if (query.isEmpty) return LocalFindings(query: query);
-    final exact = await _run(query, scope, channels, programs, typos: false);
+    final (seen, aired) = scope.kidsOnly
+        ? (
+            [
+              for (final entry in channels)
+                if (entry.channel.genre == ChannelGenre.kids) entry,
+            ],
+            [
+              for (final program in programs)
+                if (program.channel.genre == ChannelGenre.kids) program,
+            ],
+          )
+        : (channels, programs);
+    final exact = await _run(query, scope, seen, aired, typos: false);
     if (!exact.isEmpty || query.joined.length < SearchScore.longQuery) {
       return exact;
     }
-    return await _run(query, scope, channels, programs, typos: true);
+    return await _run(query, scope, seen, aired, typos: true);
   }
 
   Future<LocalFindings> _run(
@@ -169,6 +193,7 @@ final class LocalSearch {
             question.query,
             languages: scope.languages[kind] ?? const {},
             metadata: scope.metadata,
+            ages: scope.ages,
           ),
         );
         ranked = rankTitles(query, found, typos: typos);
@@ -206,13 +231,15 @@ final class LocalSearch {
         countries: scope.countries,
       ),
       programs: rankPrograms(query, programs, typos: typos, now: scope.now),
-      countries: rankCountries(
-        query,
-        scope.countryNames,
-        typos: typos,
-        shown: scope.countries,
-        channels: scope.countryChannels,
-      ),
+      countries: scope.kidsOnly
+          ? const []
+          : rankCountries(
+              query,
+              scope.countryNames,
+              typos: typos,
+              shown: scope.countries,
+              channels: scope.countryChannels,
+            ),
     );
   }
 }
