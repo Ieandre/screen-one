@@ -645,7 +645,13 @@ void main() {
 
     await press(tester, LogicalKeyboardKey.enter);
     expect(panel(tester).text, text.settingsLicenseText);
-    await press(tester, LogicalKeyboardKey.escape);
+    // Nothing to choose: the arrows stay, OK closes.
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    expect(panelOpen(tester), isTrue);
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(panelOpen(tester), isFalse);
+    expect(selectedRow(tester), text.settingsLicense);
 
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.enter);

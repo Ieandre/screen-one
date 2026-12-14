@@ -249,6 +249,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   VoidCallback? _onSheet(LogicalKeyboardKey key) {
     final count = _sheet!.choices.length;
+    // A panel that only tells something: OK closes it, as ←.
+    if (count == 0) {
+      return switch (key) {
+        LogicalKeyboardKey.arrowLeft => _close,
+        _ when _okKeys.contains(key) => _close,
+        LogicalKeyboardKey.arrowUp ||
+        LogicalKeyboardKey.arrowDown ||
+        LogicalKeyboardKey.arrowRight => () {},
+        _ => null,
+      };
+    }
     return switch (key) {
       LogicalKeyboardKey.arrowUp => () => setState(
         () => _choice = (_choice - 1).clamp(0, count - 1),
