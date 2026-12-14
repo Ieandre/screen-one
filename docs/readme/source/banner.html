@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!--
+  The banner at the top of the README: the S¹ logo, the promise, and the home
+  screen fading into the dark, as the room goes dark before a film
+  (DECISIONS.md, point 6, « La salle s'éteint »).
+  Rendered to ../banner.webp and ../social-preview.png by build_images.py.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Screen One — README banner</title>
+<style>
+  @font-face {
+    font-family: "Inter Tight";
+    src: url("../../../packages/design_system/fonts/InterTight.ttf");
+    font-weight: 100 900;
+  }
+  @font-face {
+    font-family: "Inter";
+    src: url("../../../packages/design_system/fonts/Inter.ttf");
+    font-weight: 100 900;
+  }
+
+  /* Colors from ScreenOneColors (packages/design_system/lib/src/colors.dart). */
+  :root {
+    --background: #050507;
+    --text: #f5f5f7;
+    --text-body: rgba(245, 245, 247, 0.74);
+    --text-hint: rgba(245, 245, 247, 0.5);
+    --champagne: #e3c07e;
+  }
+
+  html, body { margin: 0; background: var(--background); }
+
+  .banner {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--background);
+  }
+
+  /* The right half of the home screen: the artwork and the row. Its left
+     half, with the title and the summary, stays under the dark. */
+  .shot {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 89%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .veil {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg,
+        var(--background) 0%,
+        var(--background) 51%,
+        rgba(5, 5, 7, 0.9) 58%,
+        rgba(5, 5, 7, 0.5) 67%,
+        rgba(5, 5, 7, 0.14) 80%,
+        rgba(5, 5, 7, 0) 100%),
+      linear-gradient(0deg, rgba(5, 5, 7, 0.85) 0%, rgba(5, 5, 7, 0) 30%),
+      linear-gradient(180deg, rgba(5, 5, 7, 0.45) 0%, rgba(5, 5, 7, 0) 22%);
+  }
+
+  .copy {
+    position: absolute;
+    left: 88px;
+    top: 0;
+    bottom: 0;
+    width: 560px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .logo { height: 52px; align-self: flex-start; }
+
+  h1 {
+    margin: 52px 0 0;
+    font: 600 60px/1.04 "Inter Tight", sans-serif;
+    letter-spacing: -0.032em;
+    color: var(--text);
+  }
+
+  .promise {
+    margin: 22px 0 0;
+    font: 400 21px/1.45 "Inter", sans-serif;
+    color: var(--text-body);
+  }
+
+  .rule {
+    width: 48px;
+    height: 2px;
+    margin: 34px 0 0;
+    background: var(--champagne);
+  }
+
+  .platforms {
+    margin: 18px 0 0;
+    font: 500 16px/1 "Inter", sans-serif;
+    color: var(--text-hint);
+  }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <img class="shot" src="banner-shot.webp" alt="">
+    <div class="veil"></div>
+    <div class="copy">
+      <img class="logo" src="../../../design/logo/02-logo/horizontal-fond-sombre.svg" alt="Screen One">
+      <h1>IPTV, the way<br>it should look.</h1>
+      <p class="promise">A free and open-source player for your TV.<br>Bring your own subscription.</p>
+      <div class="rule"></div>
+      <div class="platforms">Android TV · Google TV · Fire TV · Windows</div>
+    </div>
+  </div>
+</body>
+</html>
