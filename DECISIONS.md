@@ -310,6 +310,9 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
   - en haut à gauche, le logo de la série et « S3 · É2 · titre » ; en haut à droite, l'heure et « Fin à 22:27 » (tient compte de la vitesse) ;
   - en bas, la barre de progression (partie déjà chargée en gris clair, partie lue en champagne), le temps écoulé et le temps restant ;
   - en dessous, à gauche, lecture/pause, reculer, avancer ; à droite, Épisodes, Audio et sous-titres, Épisode suivant, Options. Même famille que les boutons des fiches : ronds en verre dépoli, qui s'élargissent à la sélection pour afficher leur libellé.
+    - ✅ (2026-12-14, validé par le porteur du projet) **dans le lecteur, le bouton choisi s'élargit d'un coup** : il prend sa taille de sélection (agrandi de 8 %, son libellé affiché) dès l'image qui suit l'appui, sans glisser ni grossir peu à peu ; seule sa couleur passe au blanc, en 0,2 s. Les boutons des fiches gardent leur animation.
+      - Pourquoi : pendant la lecture, la télé suit la cadence du film, 24 images/s (fréquence de l'écran adaptée au film, point 8). Le bouton qui grossissait et s'élargissait en 0,32 s poussait ses voisins par à-coups : le porteur du projet trouvait la navigation pas fluide.
+      - Mesuré sur la box (épisode de série, appuis ← → toutes les 0,6 s) : le calcul d'une image prend 9 ms en médiane, pour 42 ms disponibles ; la lenteur ne venait pas du code. Couper l'adaptation de la fréquence ne résout rien : à 60 Hz, pendant le décodage de la vidéo, 9 % des images sont en retard.
 - Télécommande :
   - commandes masquées : une flèche les rappelle sans déplacer la lecture ; Entrée met en pause ;
   - sur la barre : gauche/droite pour reculer/avancer, avec des pas qui grandissent si on appuie plusieurs fois de suite (10 s, puis 30 s, 1 min, 2 min, 5 min) ; une bulle au-dessus du curseur affiche le temps visé et le saut (« +1 min ») ; bas pour atteindre les boutons ;

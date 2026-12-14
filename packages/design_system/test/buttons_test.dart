@@ -219,6 +219,7 @@ void main() {
         ),
       );
       expect(tester.getSize(find.byType(RoundButton)), const Size.square(64));
+      expect(find.text('Audio et sous-titres'), findsNothing);
 
       node.requestFocus();
       await tester.pumpAndSettle();
@@ -226,6 +227,72 @@ void main() {
       final size = tester.getSize(find.byType(RoundButton));
       expect(size.height, 64);
       expect(size.width, greaterThan(64 + 12 + 9));
+    });
+
+    testWidgets('widens and narrows at once in the player, at any pace', (
+      tester,
+    ) async {
+      // While a film plays, the screen shows 24 frames a second: a button
+      // that moved over several frames moved by jolts. The player moves the
+      // selection itself, as here.
+      Future<void> select(String? button) => show(
+        tester,
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RoundButton(
+              key: const Key('subtitles'),
+              icon: ScreenOneIcons.subtitles,
+              label: 'Audio et sous-titres',
+              size: RoundButtonSize.player,
+              overVideo: true,
+              selected: button == 'subtitles',
+              onPressed: () {},
+            ),
+            RoundButton(
+              key: const Key('next'),
+              icon: ScreenOneIcons.next,
+              label: 'Épisode suivant',
+              size: RoundButtonSize.player,
+              overVideo: true,
+              selected: button == 'next',
+              onPressed: () {},
+            ),
+          ],
+        ),
+      );
+      // A pill, as drawn on the screen: grown when selected.
+      Size drawn(String button) => tester
+          .getRect(
+            find.descendant(
+              of: find.byKey(Key(button)),
+              matching: find.byWidgetPredicate(
+                (widget) => widget is SizedBox && widget.height == 64,
+              ),
+            ),
+          )
+          .size;
+      const rest = Size.square(64);
+      const grown = 64 * ScreenOneScale.playerButton;
+
+      await select(null);
+      expect(drawn('subtitles'), rest);
+      expect(drawn('next'), rest);
+
+      // The very first frame shows the button as it stays.
+      await select('subtitles');
+      final open = drawn('subtitles');
+      expect(find.text('Audio et sous-titres'), findsOneWidget);
+      expect(open.width, greaterThan(grown));
+      expect(open.height, closeTo(grown, 0.001));
+      await tester.pumpAndSettle();
+      expect(drawn('subtitles'), open);
+
+      await select('next');
+      expect(drawn('subtitles'), rest);
+      expect(find.text('Audio et sous-titres'), findsNothing);
+      expect(drawn('next').width, greaterThan(grown));
+      expect(find.text('Épisode suivant'), findsOneWidget);
     });
   });
 }
