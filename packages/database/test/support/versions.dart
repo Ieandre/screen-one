@@ -10,7 +10,22 @@ const tablesOfVersion10 = [
   'title_choices',
 ];
 
-/// The statements that drop [tablesOfVersion10].
+/// The tables added by version 13: the search index of the works, the list
+/// of its words, and « Recherches récentes ».
+const tablesOfVersion13 = [
+  'work_search_terms',
+  'work_search',
+  'recent_searches',
+];
+
+/// The statements that drop [tablesOfVersion13].
+final List<String> dropTablesOfVersion13 = [
+  for (final table in tablesOfVersion13) 'DROP TABLE $table',
+];
+
+/// The statements that drop [tablesOfVersion10], and those added after
+/// them.
 final List<String> dropTablesOfVersion10 = [
+  ...dropTablesOfVersion13,
   for (final table in tablesOfVersion10) 'DROP TABLE $table',
 ];

@@ -3,6 +3,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/src/catalog/rows.dart';
 import 'package:screen_one_database/src/database.dart';
 import 'package:screen_one_database/src/works/ranks.dart';
+import 'package:screen_one_database/src/works/search_index.dart';
 import 'package:screen_one_database/src/works/work_store.dart';
 
 /// What the device keeps of the metadata source and of the provider's
@@ -56,18 +57,21 @@ final class MetadataStore implements MetadataCache {
             matchedAt: toSeconds(match.matchedAt)!,
           ),
         );
-    await _database.customUpdate(
-      rankWorks(
+    const where =
         'source = (SELECT "key" FROM sources WHERE source_id = ?) '
-        'AND kind = ? AND "key" = ?',
-      ),
-      variables: [
-        Variable(source.value),
-        Variable(kind.index),
-        Variable(work.value),
-      ],
+        'AND kind = ? AND "key" = ?';
+    final variables = [
+      Variable<Object>(source.value),
+      Variable<Object>(kind.index),
+      Variable<Object>(work.value),
+    ];
+    await _database.customUpdate(
+      rankWorks(where),
+      variables: variables,
       updates: {_database.works},
     );
+    // Its names, as the metadata source writes them, for the search.
+    await _database.customUpdate(indexWorks(where), variables: variables);
   });
 
   @override
@@ -111,18 +115,23 @@ final class MetadataStore implements MetadataCache {
       // SQLite takes up to 999 values in a query.
       for (var start = 0; start < all.length; start += 500) {
         final ids = all.skip(start).take(500).toList();
-        await _database.customUpdate(
-          rankWorks(
+        final where =
             'EXISTS (SELECT 1 FROM work_matches m '
             'JOIN sources s ON s.source_id = m.source_id '
             'WHERE m.method = ${MatchMethod.provider.index} AND m.kind = ? '
             'AND m.metadata_id IN (${List.filled(ids.length, '?').join(', ')}) '
             'AND s."key" = works.source AND m.kind = works.kind '
-            'AND m.work = works."key")',
-          ),
-          variables: [Variable(kind.index), for (final id in ids) Variable(id)],
+            'AND m.work = works."key")';
+        final variables = [
+          Variable<Object>(kind.index),
+          for (final id in ids) Variable<Object>(id),
+        ];
+        await _database.customUpdate(
+          rankWorks(where),
+          variables: variables,
           updates: {_database.works},
         );
+        await _database.customUpdate(indexWorks(where), variables: variables);
       }
     }
   }

@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/src/engine.dart';
 import 'package:screen_one_database/src/tables.dart';
+import 'package:screen_one_database/src/works/search_index.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 part 'database.g.dart';
@@ -54,6 +55,7 @@ CREATE VIRTUAL TABLE catalog_search USING fts5(
     WatchProgresses,
     MyListEntries,
     TitleChoices,
+    RecentSearches,
   ],
 )
 final class ScreenOneDatabase extends _$ScreenOneDatabase {
@@ -83,9 +85,10 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
   /// countries shown. 7: « Mes chaînes ». 8: « Récentes ». 9: the notices
   /// given. 10: the works, their metadata, progress, My list and choices.
   /// 11: the ranks of the works, to read a page in an order at once. 12:
-  /// their versions kept in a few bytes each.
+  /// their versions kept in a few bytes each. 13: the search index of the
+  /// works, and « Recherches récentes ».
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   /// The key of [source] in the catalog tables, or null when it has none
   /// yet.
@@ -101,6 +104,8 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
     onCreate: (migrator) async {
       await migrator.createAll();
       await customStatement(_createSearchIndex);
+      await customStatement(createWorkSearch);
+      await customStatement(createWorkSearchTerms);
     },
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
@@ -154,6 +159,16 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
         // the new form; what is kept about them refers to their keys.
         await customStatement('DELETE FROM works');
       }
+      // ---------- 13: the search (step 4).
+      if (from < 13) {
+        await migrator.createTable(recentSearches);
+        await customStatement(createWorkSearch);
+        await customStatement(createWorkSearchTerms);
+        // The works kept, and their names as the metadata source writes
+        // them: the search finds them at once.
+        await customStatement(indexWorks('1'));
+        await customStatement(optimizeWorkSearch);
+      }
     },
   );
 
@@ -175,8 +190,10 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
 /// - A write waits up to 10 s for another one to end.
 /// - The log is cut back to 8 MB after each checkpoint, as an import can
 ///   make it grow to the size of the catalog.
+/// - The functions the search index is written with.
 void _setUpConnection(Database database) {
   checkEngine(database);
+  registerSearchFunctions(database);
   database
     ..execute('PRAGMA journal_mode = WAL')
     ..execute('PRAGMA synchronous = NORMAL')
