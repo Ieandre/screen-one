@@ -301,13 +301,14 @@ final class ChannelStore implements ChannelRepository {
   Future<List<ProviderCategory>> providerCategories(
     SourceId source, {
     required Set<String> countries,
+    bool adults = false,
   }) async {
     final key = await _database.sourceKey(source);
     if (key == null || countries.isEmpty) return const [];
     final held =
         await (_database.selectOnly(_channels)
               ..addColumns([_channels.categoryIds])
-              ..where(_shownIn(key, countries)))
+              ..where(_shownIn(key, countries, adults: adults)))
             .get();
     final channels = <String, int>{};
     for (final row in held) {
@@ -340,6 +341,7 @@ final class ChannelStore implements ChannelRepository {
     SourceId source,
     String categoryId, {
     required Set<String> countries,
+    bool adults = false,
   }) async {
     final key = await _database.sourceKey(source);
     if (key == null || countries.isEmpty) return const [];
@@ -355,7 +357,7 @@ final class ChannelStore implements ChannelRepository {
     );
     final rows =
         await (_database.select(_channels)
-              ..where((c) => _shownIn(key, countries))
+              ..where((c) => _shownIn(key, countries, adults: adults))
               ..where(
                 (c) => lines.like(
                   '%$_newLine$escaped$_newLine%',
@@ -368,11 +370,18 @@ final class ChannelStore implements ChannelRepository {
   }
 
   /// The channels of [countries] of the source whose key is [key], adult
-  /// channels left out.
-  Expression<bool> _shownIn(int key, Set<String> countries) =>
-      _channels.source.equals(key) &
-      _channels.country.isIn(countries) &
-      _channels.genre.equals(ChannelGenre.adult.name).not();
+  /// channels left out, unless [adults].
+  Expression<bool> _shownIn(
+    int key,
+    Set<String> countries, {
+    required bool adults,
+  }) {
+    final shown =
+        _channels.source.equals(key) & _channels.country.isIn(countries);
+    return adults
+        ? shown
+        : shown & _channels.genre.equals(ChannelGenre.adult.name).not();
+  }
 
   static const _newLine = '\n';
   static const _likeEscape = '!';

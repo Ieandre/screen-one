@@ -3,12 +3,16 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/src/catalog/rows.dart';
 import 'package:screen_one_database/src/database.dart';
 
-/// How far each movie and episode was watched, kept in the local database.
+/// How far each movie and episode was watched by a profile, kept in the
+/// local database.
 final class WatchStore implements WatchRepository {
-  /// The progress kept in [_database].
-  const new(this._database);
+  /// The progress of [profile] kept in [_database].
+  const new(this._database, {required this.profile});
 
   final ScreenOneDatabase _database;
+
+  /// The profile whose progress it is.
+  final ProfileId profile;
 
   $WatchProgressesTable get _table => _database.watchProgresses;
 
@@ -19,6 +23,7 @@ final class WatchStore implements WatchRepository {
         .into(_table)
         .insertOnConflictUpdate(
           WatchProgressesCompanion.insert(
+            profileId: profile.value,
             sourceId: source.value,
             kind: key.kind,
             work: key.work.value,
@@ -37,6 +42,7 @@ final class WatchStore implements WatchRepository {
     final row =
         await (_database.select(_table)..where(
               (p) =>
+                  p.profileId.equals(profile.value) &
                   p.sourceId.equals(source.value) &
                   p.kind.equalsValue(key.kind) &
                   p.work.equals(key.work.value) &
@@ -57,6 +63,7 @@ final class WatchStore implements WatchRepository {
         await (_database.select(_table)
               ..where(
                 (p) =>
+                    p.profileId.equals(profile.value) &
                     p.sourceId.equals(source.value) &
                     p.kind.equalsValue(kind) &
                     p.work.equals(work.value),
@@ -77,9 +84,13 @@ final class WatchStore implements WatchRepository {
         .customSelect(
           'SELECT kind, work, season, episode, position, duration, finished, '
           'MAX(modified_at) AS modified_at FROM watch_progresses '
-          'WHERE source_id = ? GROUP BY kind, work '
+          'WHERE profile_id = ? AND source_id = ? GROUP BY kind, work '
           'ORDER BY modified_at DESC LIMIT ?',
-          variables: [Variable(source.value), Variable(limit)],
+          variables: [
+            Variable(profile.value),
+            Variable(source.value),
+            Variable(limit),
+          ],
           readsFrom: {_table},
         )
         .get();
@@ -114,12 +125,15 @@ final class WatchStore implements WatchRepository {
   );
 }
 
-/// « Ma liste » of each source, kept in the local database.
+/// « Ma liste » of a profile, for each source, kept in the local database.
 final class MyListStore implements MyListRepository {
-  /// The lists kept in [_database].
-  const new(this._database);
+  /// The lists of [profile] kept in [_database].
+  const new(this._database, {required this.profile});
 
   final ScreenOneDatabase _database;
+
+  /// The profile whose lists they are.
+  final ProfileId profile;
 
   $MyListEntriesTable get _table => _database.myListEntries;
 
@@ -144,6 +158,7 @@ final class MyListStore implements MyListRepository {
     final row =
         await (_database.select(_table)..where(
               (e) =>
+                  e.profileId.equals(profile.value) &
                   e.sourceId.equals(source.value) &
                   e.kind.equalsValue(kind) &
                   e.work.equals(work.value),
@@ -161,6 +176,7 @@ final class MyListStore implements MyListRepository {
         await (_database.select(_table)
               ..where(
                 (e) =>
+                    e.profileId.equals(profile.value) &
                     e.sourceId.equals(source.value) &
                     e.removed.equals(false) &
                     (kind == null
@@ -194,6 +210,7 @@ final class MyListStore implements MyListRepository {
       .into(_table)
       .insertOnConflictUpdate(
         MyListEntriesCompanion.insert(
+          profileId: profile.value,
           sourceId: source.value,
           kind: kind,
           work: work.value,
@@ -203,12 +220,15 @@ final class MyListStore implements MyListRepository {
       );
 }
 
-/// What the user chose for each work, kept in the local database.
+/// What a profile chose for each work, kept in the local database.
 final class TitleChoiceStore implements TitleChoiceRepository {
-  /// The choices kept in [_database].
-  const new(this._database);
+  /// The choices of [profile] kept in [_database].
+  const new(this._database, {required this.profile});
 
   final ScreenOneDatabase _database;
+
+  /// The profile whose choices they are.
+  final ProfileId profile;
 
   $TitleChoicesTable get _table => _database.titleChoices;
 
@@ -272,6 +292,7 @@ final class TitleChoiceStore implements TitleChoiceRepository {
   ) =>
       (_database.select(_table)..where(
             (c) =>
+                c.profileId.equals(profile.value) &
                 c.sourceId.equals(source.value) &
                 c.kind.equalsValue(kind) &
                 c.work.equals(work.value),
@@ -289,6 +310,7 @@ final class TitleChoiceStore implements TitleChoiceRepository {
       .into(_table)
       .insertOnConflictUpdate(
         TitleChoicesCompanion.insert(
+          profileId: profile.value,
           sourceId: source.value,
           kind: kind,
           work: work.value,

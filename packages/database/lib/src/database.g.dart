@@ -6105,6 +6105,17 @@ class $RecentChannelsTable extends RecentChannels
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $RecentChannelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _sourceIdMeta = const VerificationMeta(
     'sourceId',
   );
@@ -6148,7 +6159,13 @@ class $RecentChannelsTable extends RecentChannels
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [sourceId, channel, list, modifiedAt];
+  List<GeneratedColumn> get $columns => [
+    profileId,
+    sourceId,
+    channel,
+    list,
+    modifiedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -6161,6 +6178,14 @@ class $RecentChannelsTable extends RecentChannels
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
     if (data.containsKey('source_id')) {
       context.handle(
         _sourceIdMeta,
@@ -6197,11 +6222,15 @@ class $RecentChannelsTable extends RecentChannels
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {sourceId, channel};
+  Set<GeneratedColumn> get $primaryKey => {profileId, sourceId, channel};
   @override
   RecentChannelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return RecentChannelRow(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
       sourceId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}source_id'],
@@ -6229,6 +6258,9 @@ class $RecentChannelsTable extends RecentChannels
 
 class RecentChannelRow extends DataClass
     implements Insertable<RecentChannelRow> {
+  /// The profile it belongs to.
+  final String profileId;
+
   /// The identifier of the source.
   final String sourceId;
 
@@ -6242,6 +6274,7 @@ class RecentChannelRow extends DataClass
   /// was last modified.
   final int modifiedAt;
   const RecentChannelRow({
+    required this.profileId,
     required this.sourceId,
     required this.channel,
     required this.list,
@@ -6250,6 +6283,7 @@ class RecentChannelRow extends DataClass
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
     map['source_id'] = Variable<String>(sourceId);
     map['channel'] = Variable<String>(channel);
     map['list'] = Variable<String>(list);
@@ -6259,6 +6293,7 @@ class RecentChannelRow extends DataClass
 
   RecentChannelsCompanion toCompanion(bool nullToAbsent) {
     return RecentChannelsCompanion(
+      profileId: Value(profileId),
       sourceId: Value(sourceId),
       channel: Value(channel),
       list: Value(list),
@@ -6272,6 +6307,7 @@ class RecentChannelRow extends DataClass
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return RecentChannelRow(
+      profileId: serializer.fromJson<String>(json['profileId']),
       sourceId: serializer.fromJson<String>(json['sourceId']),
       channel: serializer.fromJson<String>(json['channel']),
       list: serializer.fromJson<String>(json['list']),
@@ -6282,6 +6318,7 @@ class RecentChannelRow extends DataClass
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
       'sourceId': serializer.toJson<String>(sourceId),
       'channel': serializer.toJson<String>(channel),
       'list': serializer.toJson<String>(list),
@@ -6290,11 +6327,13 @@ class RecentChannelRow extends DataClass
   }
 
   RecentChannelRow copyWith({
+    String? profileId,
     String? sourceId,
     String? channel,
     String? list,
     int? modifiedAt,
   }) => RecentChannelRow(
+    profileId: profileId ?? this.profileId,
     sourceId: sourceId ?? this.sourceId,
     channel: channel ?? this.channel,
     list: list ?? this.list,
@@ -6302,6 +6341,7 @@ class RecentChannelRow extends DataClass
   );
   RecentChannelRow copyWithCompanion(RecentChannelsCompanion data) {
     return RecentChannelRow(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
       sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
       channel: data.channel.present ? data.channel.value : this.channel,
       list: data.list.present ? data.list.value : this.list,
@@ -6314,6 +6354,7 @@ class RecentChannelRow extends DataClass
   @override
   String toString() {
     return (StringBuffer('RecentChannelRow(')
+          ..write('profileId: $profileId, ')
           ..write('sourceId: $sourceId, ')
           ..write('channel: $channel, ')
           ..write('list: $list, ')
@@ -6323,11 +6364,13 @@ class RecentChannelRow extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(sourceId, channel, list, modifiedAt);
+  int get hashCode =>
+      Object.hash(profileId, sourceId, channel, list, modifiedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is RecentChannelRow &&
+          other.profileId == this.profileId &&
           other.sourceId == this.sourceId &&
           other.channel == this.channel &&
           other.list == this.list &&
@@ -6335,12 +6378,14 @@ class RecentChannelRow extends DataClass
 }
 
 class RecentChannelsCompanion extends UpdateCompanion<RecentChannelRow> {
+  final Value<String> profileId;
   final Value<String> sourceId;
   final Value<String> channel;
   final Value<String> list;
   final Value<int> modifiedAt;
   final Value<int> rowid;
   const RecentChannelsCompanion({
+    this.profileId = const Value.absent(),
     this.sourceId = const Value.absent(),
     this.channel = const Value.absent(),
     this.list = const Value.absent(),
@@ -6348,16 +6393,19 @@ class RecentChannelsCompanion extends UpdateCompanion<RecentChannelRow> {
     this.rowid = const Value.absent(),
   });
   RecentChannelsCompanion.insert({
+    required String profileId,
     required String sourceId,
     required String channel,
     required String list,
     required int modifiedAt,
     this.rowid = const Value.absent(),
-  }) : sourceId = Value(sourceId),
+  }) : profileId = Value(profileId),
+       sourceId = Value(sourceId),
        channel = Value(channel),
        list = Value(list),
        modifiedAt = Value(modifiedAt);
   static Insertable<RecentChannelRow> custom({
+    Expression<String>? profileId,
     Expression<String>? sourceId,
     Expression<String>? channel,
     Expression<String>? list,
@@ -6365,6 +6413,7 @@ class RecentChannelsCompanion extends UpdateCompanion<RecentChannelRow> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
       if (sourceId != null) 'source_id': sourceId,
       if (channel != null) 'channel': channel,
       if (list != null) 'list': list,
@@ -6374,6 +6423,7 @@ class RecentChannelsCompanion extends UpdateCompanion<RecentChannelRow> {
   }
 
   RecentChannelsCompanion copyWith({
+    Value<String>? profileId,
     Value<String>? sourceId,
     Value<String>? channel,
     Value<String>? list,
@@ -6381,6 +6431,7 @@ class RecentChannelsCompanion extends UpdateCompanion<RecentChannelRow> {
     Value<int>? rowid,
   }) {
     return RecentChannelsCompanion(
+      profileId: profileId ?? this.profileId,
       sourceId: sourceId ?? this.sourceId,
       channel: channel ?? this.channel,
       list: list ?? this.list,
@@ -6392,6 +6443,9 @@ class RecentChannelsCompanion extends UpdateCompanion<RecentChannelRow> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
     if (sourceId.present) {
       map['source_id'] = Variable<String>(sourceId.value);
     }
@@ -6413,6 +6467,7 @@ class RecentChannelsCompanion extends UpdateCompanion<RecentChannelRow> {
   @override
   String toString() {
     return (StringBuffer('RecentChannelsCompanion(')
+          ..write('profileId: $profileId, ')
           ..write('sourceId: $sourceId, ')
           ..write('channel: $channel, ')
           ..write('list: $list, ')
@@ -9389,6 +9444,17 @@ class $WatchProgressesTable extends WatchProgresses
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $WatchProgressesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _sourceIdMeta = const VerificationMeta(
     'sourceId',
   );
@@ -9487,6 +9553,7 @@ class $WatchProgressesTable extends WatchProgresses
   );
   @override
   List<GeneratedColumn> get $columns => [
+    profileId,
     sourceId,
     kind,
     work,
@@ -9509,6 +9576,14 @@ class $WatchProgressesTable extends WatchProgresses
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
     if (data.containsKey('source_id')) {
       context.handle(
         _sourceIdMeta,
@@ -9578,6 +9653,7 @@ class $WatchProgressesTable extends WatchProgresses
 
   @override
   Set<GeneratedColumn> get $primaryKey => {
+    profileId,
     sourceId,
     kind,
     work,
@@ -9588,6 +9664,10 @@ class $WatchProgressesTable extends WatchProgresses
   WatchProgressRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return WatchProgressRow(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
       sourceId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}source_id'],
@@ -9640,6 +9720,9 @@ class $WatchProgressesTable extends WatchProgresses
 
 class WatchProgressRow extends DataClass
     implements Insertable<WatchProgressRow> {
+  /// The profile it belongs to.
+  final String profileId;
+
   /// The identifier of the source.
   final String sourceId;
 
@@ -9668,6 +9751,7 @@ class WatchProgressRow extends DataClass
   /// the row was last modified.
   final int modifiedAt;
   const WatchProgressRow({
+    required this.profileId,
     required this.sourceId,
     required this.kind,
     required this.work,
@@ -9681,6 +9765,7 @@ class WatchProgressRow extends DataClass
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
     map['source_id'] = Variable<String>(sourceId);
     {
       map['kind'] = Variable<int>(
@@ -9699,6 +9784,7 @@ class WatchProgressRow extends DataClass
 
   WatchProgressesCompanion toCompanion(bool nullToAbsent) {
     return WatchProgressesCompanion(
+      profileId: Value(profileId),
       sourceId: Value(sourceId),
       kind: Value(kind),
       work: Value(work),
@@ -9717,6 +9803,7 @@ class WatchProgressRow extends DataClass
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return WatchProgressRow(
+      profileId: serializer.fromJson<String>(json['profileId']),
       sourceId: serializer.fromJson<String>(json['sourceId']),
       kind: $WatchProgressesTable.$converterkind.fromJson(
         serializer.fromJson<int>(json['kind']),
@@ -9734,6 +9821,7 @@ class WatchProgressRow extends DataClass
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
       'sourceId': serializer.toJson<String>(sourceId),
       'kind': serializer.toJson<int>(
         $WatchProgressesTable.$converterkind.toJson(kind),
@@ -9749,6 +9837,7 @@ class WatchProgressRow extends DataClass
   }
 
   WatchProgressRow copyWith({
+    String? profileId,
     String? sourceId,
     CatalogKind? kind,
     String? work,
@@ -9759,6 +9848,7 @@ class WatchProgressRow extends DataClass
     bool? finished,
     int? modifiedAt,
   }) => WatchProgressRow(
+    profileId: profileId ?? this.profileId,
     sourceId: sourceId ?? this.sourceId,
     kind: kind ?? this.kind,
     work: work ?? this.work,
@@ -9771,6 +9861,7 @@ class WatchProgressRow extends DataClass
   );
   WatchProgressRow copyWithCompanion(WatchProgressesCompanion data) {
     return WatchProgressRow(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
       sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
       kind: data.kind.present ? data.kind.value : this.kind,
       work: data.work.present ? data.work.value : this.work,
@@ -9788,6 +9879,7 @@ class WatchProgressRow extends DataClass
   @override
   String toString() {
     return (StringBuffer('WatchProgressRow(')
+          ..write('profileId: $profileId, ')
           ..write('sourceId: $sourceId, ')
           ..write('kind: $kind, ')
           ..write('work: $work, ')
@@ -9803,6 +9895,7 @@ class WatchProgressRow extends DataClass
 
   @override
   int get hashCode => Object.hash(
+    profileId,
     sourceId,
     kind,
     work,
@@ -9817,6 +9910,7 @@ class WatchProgressRow extends DataClass
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is WatchProgressRow &&
+          other.profileId == this.profileId &&
           other.sourceId == this.sourceId &&
           other.kind == this.kind &&
           other.work == this.work &&
@@ -9829,6 +9923,7 @@ class WatchProgressRow extends DataClass
 }
 
 class WatchProgressesCompanion extends UpdateCompanion<WatchProgressRow> {
+  final Value<String> profileId;
   final Value<String> sourceId;
   final Value<CatalogKind> kind;
   final Value<String> work;
@@ -9840,6 +9935,7 @@ class WatchProgressesCompanion extends UpdateCompanion<WatchProgressRow> {
   final Value<int> modifiedAt;
   final Value<int> rowid;
   const WatchProgressesCompanion({
+    this.profileId = const Value.absent(),
     this.sourceId = const Value.absent(),
     this.kind = const Value.absent(),
     this.work = const Value.absent(),
@@ -9852,6 +9948,7 @@ class WatchProgressesCompanion extends UpdateCompanion<WatchProgressRow> {
     this.rowid = const Value.absent(),
   });
   WatchProgressesCompanion.insert({
+    required String profileId,
     required String sourceId,
     required CatalogKind kind,
     required String work,
@@ -9862,7 +9959,8 @@ class WatchProgressesCompanion extends UpdateCompanion<WatchProgressRow> {
     required bool finished,
     required int modifiedAt,
     this.rowid = const Value.absent(),
-  }) : sourceId = Value(sourceId),
+  }) : profileId = Value(profileId),
+       sourceId = Value(sourceId),
        kind = Value(kind),
        work = Value(work),
        season = Value(season),
@@ -9872,6 +9970,7 @@ class WatchProgressesCompanion extends UpdateCompanion<WatchProgressRow> {
        finished = Value(finished),
        modifiedAt = Value(modifiedAt);
   static Insertable<WatchProgressRow> custom({
+    Expression<String>? profileId,
     Expression<String>? sourceId,
     Expression<int>? kind,
     Expression<String>? work,
@@ -9884,6 +9983,7 @@ class WatchProgressesCompanion extends UpdateCompanion<WatchProgressRow> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
       if (sourceId != null) 'source_id': sourceId,
       if (kind != null) 'kind': kind,
       if (work != null) 'work': work,
@@ -9898,6 +9998,7 @@ class WatchProgressesCompanion extends UpdateCompanion<WatchProgressRow> {
   }
 
   WatchProgressesCompanion copyWith({
+    Value<String>? profileId,
     Value<String>? sourceId,
     Value<CatalogKind>? kind,
     Value<String>? work,
@@ -9910,6 +10011,7 @@ class WatchProgressesCompanion extends UpdateCompanion<WatchProgressRow> {
     Value<int>? rowid,
   }) {
     return WatchProgressesCompanion(
+      profileId: profileId ?? this.profileId,
       sourceId: sourceId ?? this.sourceId,
       kind: kind ?? this.kind,
       work: work ?? this.work,
@@ -9926,6 +10028,9 @@ class WatchProgressesCompanion extends UpdateCompanion<WatchProgressRow> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
     if (sourceId.present) {
       map['source_id'] = Variable<String>(sourceId.value);
     }
@@ -9964,6 +10069,7 @@ class WatchProgressesCompanion extends UpdateCompanion<WatchProgressRow> {
   @override
   String toString() {
     return (StringBuffer('WatchProgressesCompanion(')
+          ..write('profileId: $profileId, ')
           ..write('sourceId: $sourceId, ')
           ..write('kind: $kind, ')
           ..write('work: $work, ')
@@ -9985,6 +10091,17 @@ class $MyListEntriesTable extends MyListEntries
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $MyListEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _sourceIdMeta = const VerificationMeta(
     'sourceId',
   );
@@ -10041,6 +10158,7 @@ class $MyListEntriesTable extends MyListEntries
   );
   @override
   List<GeneratedColumn> get $columns => [
+    profileId,
     sourceId,
     kind,
     work,
@@ -10059,6 +10177,14 @@ class $MyListEntriesTable extends MyListEntries
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
     if (data.containsKey('source_id')) {
       context.handle(
         _sourceIdMeta,
@@ -10095,11 +10221,15 @@ class $MyListEntriesTable extends MyListEntries
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {sourceId, kind, work};
+  Set<GeneratedColumn> get $primaryKey => {profileId, sourceId, kind, work};
   @override
   MyListRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MyListRow(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
       sourceId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}source_id'],
@@ -10135,6 +10265,9 @@ class $MyListEntriesTable extends MyListEntries
 }
 
 class MyListRow extends DataClass implements Insertable<MyListRow> {
+  /// The profile it belongs to.
+  final String profileId;
+
   /// The identifier of the source.
   final String sourceId;
 
@@ -10151,6 +10284,7 @@ class MyListRow extends DataClass implements Insertable<MyListRow> {
   /// row was last modified.
   final int modifiedAt;
   const MyListRow({
+    required this.profileId,
     required this.sourceId,
     required this.kind,
     required this.work,
@@ -10160,6 +10294,7 @@ class MyListRow extends DataClass implements Insertable<MyListRow> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
     map['source_id'] = Variable<String>(sourceId);
     {
       map['kind'] = Variable<int>(
@@ -10174,6 +10309,7 @@ class MyListRow extends DataClass implements Insertable<MyListRow> {
 
   MyListEntriesCompanion toCompanion(bool nullToAbsent) {
     return MyListEntriesCompanion(
+      profileId: Value(profileId),
       sourceId: Value(sourceId),
       kind: Value(kind),
       work: Value(work),
@@ -10188,6 +10324,7 @@ class MyListRow extends DataClass implements Insertable<MyListRow> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return MyListRow(
+      profileId: serializer.fromJson<String>(json['profileId']),
       sourceId: serializer.fromJson<String>(json['sourceId']),
       kind: $MyListEntriesTable.$converterkind.fromJson(
         serializer.fromJson<int>(json['kind']),
@@ -10201,6 +10338,7 @@ class MyListRow extends DataClass implements Insertable<MyListRow> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
       'sourceId': serializer.toJson<String>(sourceId),
       'kind': serializer.toJson<int>(
         $MyListEntriesTable.$converterkind.toJson(kind),
@@ -10212,12 +10350,14 @@ class MyListRow extends DataClass implements Insertable<MyListRow> {
   }
 
   MyListRow copyWith({
+    String? profileId,
     String? sourceId,
     CatalogKind? kind,
     String? work,
     bool? removed,
     int? modifiedAt,
   }) => MyListRow(
+    profileId: profileId ?? this.profileId,
     sourceId: sourceId ?? this.sourceId,
     kind: kind ?? this.kind,
     work: work ?? this.work,
@@ -10226,6 +10366,7 @@ class MyListRow extends DataClass implements Insertable<MyListRow> {
   );
   MyListRow copyWithCompanion(MyListEntriesCompanion data) {
     return MyListRow(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
       sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
       kind: data.kind.present ? data.kind.value : this.kind,
       work: data.work.present ? data.work.value : this.work,
@@ -10239,6 +10380,7 @@ class MyListRow extends DataClass implements Insertable<MyListRow> {
   @override
   String toString() {
     return (StringBuffer('MyListRow(')
+          ..write('profileId: $profileId, ')
           ..write('sourceId: $sourceId, ')
           ..write('kind: $kind, ')
           ..write('work: $work, ')
@@ -10249,11 +10391,13 @@ class MyListRow extends DataClass implements Insertable<MyListRow> {
   }
 
   @override
-  int get hashCode => Object.hash(sourceId, kind, work, removed, modifiedAt);
+  int get hashCode =>
+      Object.hash(profileId, sourceId, kind, work, removed, modifiedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is MyListRow &&
+          other.profileId == this.profileId &&
           other.sourceId == this.sourceId &&
           other.kind == this.kind &&
           other.work == this.work &&
@@ -10262,6 +10406,7 @@ class MyListRow extends DataClass implements Insertable<MyListRow> {
 }
 
 class MyListEntriesCompanion extends UpdateCompanion<MyListRow> {
+  final Value<String> profileId;
   final Value<String> sourceId;
   final Value<CatalogKind> kind;
   final Value<String> work;
@@ -10269,6 +10414,7 @@ class MyListEntriesCompanion extends UpdateCompanion<MyListRow> {
   final Value<int> modifiedAt;
   final Value<int> rowid;
   const MyListEntriesCompanion({
+    this.profileId = const Value.absent(),
     this.sourceId = const Value.absent(),
     this.kind = const Value.absent(),
     this.work = const Value.absent(),
@@ -10277,18 +10423,21 @@ class MyListEntriesCompanion extends UpdateCompanion<MyListRow> {
     this.rowid = const Value.absent(),
   });
   MyListEntriesCompanion.insert({
+    required String profileId,
     required String sourceId,
     required CatalogKind kind,
     required String work,
     required bool removed,
     required int modifiedAt,
     this.rowid = const Value.absent(),
-  }) : sourceId = Value(sourceId),
+  }) : profileId = Value(profileId),
+       sourceId = Value(sourceId),
        kind = Value(kind),
        work = Value(work),
        removed = Value(removed),
        modifiedAt = Value(modifiedAt);
   static Insertable<MyListRow> custom({
+    Expression<String>? profileId,
     Expression<String>? sourceId,
     Expression<int>? kind,
     Expression<String>? work,
@@ -10297,6 +10446,7 @@ class MyListEntriesCompanion extends UpdateCompanion<MyListRow> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
       if (sourceId != null) 'source_id': sourceId,
       if (kind != null) 'kind': kind,
       if (work != null) 'work': work,
@@ -10307,6 +10457,7 @@ class MyListEntriesCompanion extends UpdateCompanion<MyListRow> {
   }
 
   MyListEntriesCompanion copyWith({
+    Value<String>? profileId,
     Value<String>? sourceId,
     Value<CatalogKind>? kind,
     Value<String>? work,
@@ -10315,6 +10466,7 @@ class MyListEntriesCompanion extends UpdateCompanion<MyListRow> {
     Value<int>? rowid,
   }) {
     return MyListEntriesCompanion(
+      profileId: profileId ?? this.profileId,
       sourceId: sourceId ?? this.sourceId,
       kind: kind ?? this.kind,
       work: work ?? this.work,
@@ -10327,6 +10479,9 @@ class MyListEntriesCompanion extends UpdateCompanion<MyListRow> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
     if (sourceId.present) {
       map['source_id'] = Variable<String>(sourceId.value);
     }
@@ -10353,6 +10508,7 @@ class MyListEntriesCompanion extends UpdateCompanion<MyListRow> {
   @override
   String toString() {
     return (StringBuffer('MyListEntriesCompanion(')
+          ..write('profileId: $profileId, ')
           ..write('sourceId: $sourceId, ')
           ..write('kind: $kind, ')
           ..write('work: $work, ')
@@ -10370,6 +10526,17 @@ class $TitleChoicesTable extends TitleChoices
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $TitleChoicesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _sourceIdMeta = const VerificationMeta(
     'sourceId',
   );
@@ -10434,6 +10601,7 @@ class $TitleChoicesTable extends TitleChoices
   );
   @override
   List<GeneratedColumn> get $columns => [
+    profileId,
     sourceId,
     kind,
     work,
@@ -10453,6 +10621,14 @@ class $TitleChoicesTable extends TitleChoices
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
     if (data.containsKey('source_id')) {
       context.handle(
         _sourceIdMeta,
@@ -10498,11 +10674,15 @@ class $TitleChoicesTable extends TitleChoices
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {sourceId, kind, work};
+  Set<GeneratedColumn> get $primaryKey => {profileId, sourceId, kind, work};
   @override
   TitleChoiceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return TitleChoiceRow(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
       sourceId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}source_id'],
@@ -10542,6 +10722,9 @@ class $TitleChoicesTable extends TitleChoices
 }
 
 class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
+  /// The profile it belongs to.
+  final String profileId;
+
   /// The identifier of the source.
   final String sourceId;
 
@@ -10561,6 +10744,7 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
   /// was last modified.
   final int modifiedAt;
   const TitleChoiceRow({
+    required this.profileId,
     required this.sourceId,
     required this.kind,
     required this.work,
@@ -10571,6 +10755,7 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
     map['source_id'] = Variable<String>(sourceId);
     {
       map['kind'] = Variable<int>(
@@ -10588,6 +10773,7 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
 
   TitleChoicesCompanion toCompanion(bool nullToAbsent) {
     return TitleChoicesCompanion(
+      profileId: Value(profileId),
       sourceId: Value(sourceId),
       kind: Value(kind),
       work: Value(work),
@@ -10605,6 +10791,7 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TitleChoiceRow(
+      profileId: serializer.fromJson<String>(json['profileId']),
       sourceId: serializer.fromJson<String>(json['sourceId']),
       kind: $TitleChoicesTable.$converterkind.fromJson(
         serializer.fromJson<int>(json['kind']),
@@ -10619,6 +10806,7 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
       'sourceId': serializer.toJson<String>(sourceId),
       'kind': serializer.toJson<int>(
         $TitleChoicesTable.$converterkind.toJson(kind),
@@ -10631,6 +10819,7 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
   }
 
   TitleChoiceRow copyWith({
+    String? profileId,
     String? sourceId,
     CatalogKind? kind,
     String? work,
@@ -10638,6 +10827,7 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
     int? subtitleDelay,
     int? modifiedAt,
   }) => TitleChoiceRow(
+    profileId: profileId ?? this.profileId,
     sourceId: sourceId ?? this.sourceId,
     kind: kind ?? this.kind,
     work: work ?? this.work,
@@ -10647,6 +10837,7 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
   );
   TitleChoiceRow copyWithCompanion(TitleChoicesCompanion data) {
     return TitleChoiceRow(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
       sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
       kind: data.kind.present ? data.kind.value : this.kind,
       work: data.work.present ? data.work.value : this.work,
@@ -10663,6 +10854,7 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
   @override
   String toString() {
     return (StringBuffer('TitleChoiceRow(')
+          ..write('profileId: $profileId, ')
           ..write('sourceId: $sourceId, ')
           ..write('kind: $kind, ')
           ..write('work: $work, ')
@@ -10674,12 +10866,20 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(sourceId, kind, work, version, subtitleDelay, modifiedAt);
+  int get hashCode => Object.hash(
+    profileId,
+    sourceId,
+    kind,
+    work,
+    version,
+    subtitleDelay,
+    modifiedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is TitleChoiceRow &&
+          other.profileId == this.profileId &&
           other.sourceId == this.sourceId &&
           other.kind == this.kind &&
           other.work == this.work &&
@@ -10689,6 +10889,7 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
 }
 
 class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
+  final Value<String> profileId;
   final Value<String> sourceId;
   final Value<CatalogKind> kind;
   final Value<String> work;
@@ -10697,6 +10898,7 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
   final Value<int> modifiedAt;
   final Value<int> rowid;
   const TitleChoicesCompanion({
+    this.profileId = const Value.absent(),
     this.sourceId = const Value.absent(),
     this.kind = const Value.absent(),
     this.work = const Value.absent(),
@@ -10706,6 +10908,7 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
     this.rowid = const Value.absent(),
   });
   TitleChoicesCompanion.insert({
+    required String profileId,
     required String sourceId,
     required CatalogKind kind,
     required String work,
@@ -10713,12 +10916,14 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
     required int subtitleDelay,
     required int modifiedAt,
     this.rowid = const Value.absent(),
-  }) : sourceId = Value(sourceId),
+  }) : profileId = Value(profileId),
+       sourceId = Value(sourceId),
        kind = Value(kind),
        work = Value(work),
        subtitleDelay = Value(subtitleDelay),
        modifiedAt = Value(modifiedAt);
   static Insertable<TitleChoiceRow> custom({
+    Expression<String>? profileId,
     Expression<String>? sourceId,
     Expression<int>? kind,
     Expression<String>? work,
@@ -10728,6 +10933,7 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
       if (sourceId != null) 'source_id': sourceId,
       if (kind != null) 'kind': kind,
       if (work != null) 'work': work,
@@ -10739,6 +10945,7 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
   }
 
   TitleChoicesCompanion copyWith({
+    Value<String>? profileId,
     Value<String>? sourceId,
     Value<CatalogKind>? kind,
     Value<String>? work,
@@ -10748,6 +10955,7 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
     Value<int>? rowid,
   }) {
     return TitleChoicesCompanion(
+      profileId: profileId ?? this.profileId,
       sourceId: sourceId ?? this.sourceId,
       kind: kind ?? this.kind,
       work: work ?? this.work,
@@ -10761,6 +10969,9 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
     if (sourceId.present) {
       map['source_id'] = Variable<String>(sourceId.value);
     }
@@ -10790,12 +11001,848 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
   @override
   String toString() {
     return (StringBuffer('TitleChoicesCompanion(')
+          ..write('profileId: $profileId, ')
           ..write('sourceId: $sourceId, ')
           ..write('kind: $kind, ')
           ..write('work: $work, ')
           ..write('version: $version, ')
           ..write('subtitleDelay: $subtitleDelay, ')
           ..write('modifiedAt: $modifiedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProfilesTable extends Profiles
+    with TableInfo<$ProfilesTable, ProfileRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<int> color = GeneratedColumn<int>(
+    'color',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<KidLimit, int> kid =
+      GeneratedColumn<int>(
+        'kid',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<KidLimit>($ProfilesTable.$converterkid);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _modifiedAtMeta = const VerificationMeta(
+    'modifiedAt',
+  );
+  @override
+  late final GeneratedColumn<int> modifiedAt = GeneratedColumn<int>(
+    'modified_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _chosenAtMeta = const VerificationMeta(
+    'chosenAt',
+  );
+  @override
+  late final GeneratedColumn<int> chosenAt = GeneratedColumn<int>(
+    'chosen_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    color,
+    kid,
+    createdAt,
+    modifiedAt,
+    chosenAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'profiles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProfileRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colorMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('modified_at')) {
+      context.handle(
+        _modifiedAtMeta,
+        modifiedAt.isAcceptableOrUnknown(data['modified_at']!, _modifiedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modifiedAtMeta);
+    }
+    if (data.containsKey('chosen_at')) {
+      context.handle(
+        _chosenAtMeta,
+        chosenAt.isAcceptableOrUnknown(data['chosen_at']!, _chosenAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProfileRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProfileRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color'],
+      )!,
+      kid: $ProfilesTable.$converterkid.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kid'],
+        )!,
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      modifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}modified_at'],
+      )!,
+      chosenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}chosen_at'],
+      ),
+    );
+  }
+
+  @override
+  $ProfilesTable createAlias(String alias) {
+    return $ProfilesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<KidLimit, int, int> $converterkid =
+      const EnumIndexConverter<KidLimit>(KidLimit.values);
+}
+
+class ProfileRow extends DataClass implements Insertable<ProfileRow> {
+  /// Its stable identifier.
+  final String id;
+
+  /// Its name.
+  final String name;
+
+  /// The index of the color of its avatar.
+  final int color;
+
+  /// What it shows, for a child.
+  final KidLimit kid;
+
+  /// When it was created, in seconds since 1970, UTC.
+  final int createdAt;
+
+  /// When its name, color or limit last changed, in seconds since 1970,
+  /// UTC: when the row was last modified.
+  final int modifiedAt;
+
+  /// When it was last chosen, in seconds since 1970, UTC.
+  final int? chosenAt;
+  const ProfileRow({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.kid,
+    required this.createdAt,
+    required this.modifiedAt,
+    this.chosenAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['color'] = Variable<int>(color);
+    {
+      map['kid'] = Variable<int>($ProfilesTable.$converterkid.toSql(kid));
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['modified_at'] = Variable<int>(modifiedAt);
+    if (!nullToAbsent || chosenAt != null) {
+      map['chosen_at'] = Variable<int>(chosenAt);
+    }
+    return map;
+  }
+
+  ProfilesCompanion toCompanion(bool nullToAbsent) {
+    return ProfilesCompanion(
+      id: Value(id),
+      name: Value(name),
+      color: Value(color),
+      kid: Value(kid),
+      createdAt: Value(createdAt),
+      modifiedAt: Value(modifiedAt),
+      chosenAt: chosenAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(chosenAt),
+    );
+  }
+
+  factory ProfileRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProfileRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      color: serializer.fromJson<int>(json['color']),
+      kid: $ProfilesTable.$converterkid.fromJson(
+        serializer.fromJson<int>(json['kid']),
+      ),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      modifiedAt: serializer.fromJson<int>(json['modifiedAt']),
+      chosenAt: serializer.fromJson<int?>(json['chosenAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'color': serializer.toJson<int>(color),
+      'kid': serializer.toJson<int>($ProfilesTable.$converterkid.toJson(kid)),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'modifiedAt': serializer.toJson<int>(modifiedAt),
+      'chosenAt': serializer.toJson<int?>(chosenAt),
+    };
+  }
+
+  ProfileRow copyWith({
+    String? id,
+    String? name,
+    int? color,
+    KidLimit? kid,
+    int? createdAt,
+    int? modifiedAt,
+    Value<int?> chosenAt = const Value.absent(),
+  }) => ProfileRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    color: color ?? this.color,
+    kid: kid ?? this.kid,
+    createdAt: createdAt ?? this.createdAt,
+    modifiedAt: modifiedAt ?? this.modifiedAt,
+    chosenAt: chosenAt.present ? chosenAt.value : this.chosenAt,
+  );
+  ProfileRow copyWithCompanion(ProfilesCompanion data) {
+    return ProfileRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      color: data.color.present ? data.color.value : this.color,
+      kid: data.kid.present ? data.kid.value : this.kid,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      modifiedAt: data.modifiedAt.present
+          ? data.modifiedAt.value
+          : this.modifiedAt,
+      chosenAt: data.chosenAt.present ? data.chosenAt.value : this.chosenAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfileRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('kid: $kid, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('chosenAt: $chosenAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, color, kid, createdAt, modifiedAt, chosenAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProfileRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.color == this.color &&
+          other.kid == this.kid &&
+          other.createdAt == this.createdAt &&
+          other.modifiedAt == this.modifiedAt &&
+          other.chosenAt == this.chosenAt);
+}
+
+class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<int> color;
+  final Value<KidLimit> kid;
+  final Value<int> createdAt;
+  final Value<int> modifiedAt;
+  final Value<int?> chosenAt;
+  final Value<int> rowid;
+  const ProfilesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.color = const Value.absent(),
+    this.kid = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.modifiedAt = const Value.absent(),
+    this.chosenAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProfilesCompanion.insert({
+    required String id,
+    required String name,
+    required int color,
+    required KidLimit kid,
+    required int createdAt,
+    required int modifiedAt,
+    this.chosenAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       color = Value(color),
+       kid = Value(kid),
+       createdAt = Value(createdAt),
+       modifiedAt = Value(modifiedAt);
+  static Insertable<ProfileRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<int>? color,
+    Expression<int>? kid,
+    Expression<int>? createdAt,
+    Expression<int>? modifiedAt,
+    Expression<int>? chosenAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (color != null) 'color': color,
+      if (kid != null) 'kid': kid,
+      if (createdAt != null) 'created_at': createdAt,
+      if (modifiedAt != null) 'modified_at': modifiedAt,
+      if (chosenAt != null) 'chosen_at': chosenAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProfilesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<int>? color,
+    Value<KidLimit>? kid,
+    Value<int>? createdAt,
+    Value<int>? modifiedAt,
+    Value<int?>? chosenAt,
+    Value<int>? rowid,
+  }) {
+    return ProfilesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      color: color ?? this.color,
+      kid: kid ?? this.kid,
+      createdAt: createdAt ?? this.createdAt,
+      modifiedAt: modifiedAt ?? this.modifiedAt,
+      chosenAt: chosenAt ?? this.chosenAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<int>(color.value);
+    }
+    if (kid.present) {
+      map['kid'] = Variable<int>($ProfilesTable.$converterkid.toSql(kid.value));
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (modifiedAt.present) {
+      map['modified_at'] = Variable<int>(modifiedAt.value);
+    }
+    if (chosenAt.present) {
+      map['chosen_at'] = Variable<int>(chosenAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfilesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('kid: $kid, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('chosenAt: $chosenAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AgeRatingsTable extends AgeRatings
+    with TableInfo<$AgeRatingsTable, AgeRatingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AgeRatingsTable(this.attachedDatabase, [this._alias]);
+  @override
+  late final GeneratedColumnWithTypeConverter<CatalogKind, int> kind =
+      GeneratedColumn<int>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<CatalogKind>($AgeRatingsTable.$converterkind);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countryMeta = const VerificationMeta(
+    'country',
+  );
+  @override
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ageMeta = const VerificationMeta('age');
+  @override
+  late final GeneratedColumn<int> age = GeneratedColumn<int>(
+    'age',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _checkedAtMeta = const VerificationMeta(
+    'checkedAt',
+  );
+  @override
+  late final GeneratedColumn<int> checkedAt = GeneratedColumn<int>(
+    'checked_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [kind, id, country, age, checkedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'age_ratings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AgeRatingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('country')) {
+      context.handle(
+        _countryMeta,
+        country.isAcceptableOrUnknown(data['country']!, _countryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countryMeta);
+    }
+    if (data.containsKey('age')) {
+      context.handle(
+        _ageMeta,
+        age.isAcceptableOrUnknown(data['age']!, _ageMeta),
+      );
+    }
+    if (data.containsKey('checked_at')) {
+      context.handle(
+        _checkedAtMeta,
+        checkedAt.isAcceptableOrUnknown(data['checked_at']!, _checkedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_checkedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kind, id, country};
+  @override
+  AgeRatingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AgeRatingRow(
+      kind: $AgeRatingsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      country: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}country'],
+      )!,
+      age: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}age'],
+      ),
+      checkedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}checked_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AgeRatingsTable createAlias(String alias) {
+    return $AgeRatingsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<CatalogKind, int, int> $converterkind =
+      const EnumIndexConverter<CatalogKind>(CatalogKind.values);
+}
+
+class AgeRatingRow extends DataClass implements Insertable<AgeRatingRow> {
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  final CatalogKind kind;
+
+  /// The identifier in the metadata source.
+  final int id;
+
+  /// The country of the rating (ISO 3166-1, in capitals).
+  final String country;
+
+  /// The age from which the title can be watched; null when the metadata
+  /// source has no rating for it.
+  final int? age;
+
+  /// When it was looked up, in seconds since 1970, UTC.
+  final int checkedAt;
+  const AgeRatingRow({
+    required this.kind,
+    required this.id,
+    required this.country,
+    this.age,
+    required this.checkedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    {
+      map['kind'] = Variable<int>($AgeRatingsTable.$converterkind.toSql(kind));
+    }
+    map['id'] = Variable<int>(id);
+    map['country'] = Variable<String>(country);
+    if (!nullToAbsent || age != null) {
+      map['age'] = Variable<int>(age);
+    }
+    map['checked_at'] = Variable<int>(checkedAt);
+    return map;
+  }
+
+  AgeRatingsCompanion toCompanion(bool nullToAbsent) {
+    return AgeRatingsCompanion(
+      kind: Value(kind),
+      id: Value(id),
+      country: Value(country),
+      age: age == null && nullToAbsent ? const Value.absent() : Value(age),
+      checkedAt: Value(checkedAt),
+    );
+  }
+
+  factory AgeRatingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AgeRatingRow(
+      kind: $AgeRatingsTable.$converterkind.fromJson(
+        serializer.fromJson<int>(json['kind']),
+      ),
+      id: serializer.fromJson<int>(json['id']),
+      country: serializer.fromJson<String>(json['country']),
+      age: serializer.fromJson<int?>(json['age']),
+      checkedAt: serializer.fromJson<int>(json['checkedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kind': serializer.toJson<int>(
+        $AgeRatingsTable.$converterkind.toJson(kind),
+      ),
+      'id': serializer.toJson<int>(id),
+      'country': serializer.toJson<String>(country),
+      'age': serializer.toJson<int?>(age),
+      'checkedAt': serializer.toJson<int>(checkedAt),
+    };
+  }
+
+  AgeRatingRow copyWith({
+    CatalogKind? kind,
+    int? id,
+    String? country,
+    Value<int?> age = const Value.absent(),
+    int? checkedAt,
+  }) => AgeRatingRow(
+    kind: kind ?? this.kind,
+    id: id ?? this.id,
+    country: country ?? this.country,
+    age: age.present ? age.value : this.age,
+    checkedAt: checkedAt ?? this.checkedAt,
+  );
+  AgeRatingRow copyWithCompanion(AgeRatingsCompanion data) {
+    return AgeRatingRow(
+      kind: data.kind.present ? data.kind.value : this.kind,
+      id: data.id.present ? data.id.value : this.id,
+      country: data.country.present ? data.country.value : this.country,
+      age: data.age.present ? data.age.value : this.age,
+      checkedAt: data.checkedAt.present ? data.checkedAt.value : this.checkedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AgeRatingRow(')
+          ..write('kind: $kind, ')
+          ..write('id: $id, ')
+          ..write('country: $country, ')
+          ..write('age: $age, ')
+          ..write('checkedAt: $checkedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(kind, id, country, age, checkedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AgeRatingRow &&
+          other.kind == this.kind &&
+          other.id == this.id &&
+          other.country == this.country &&
+          other.age == this.age &&
+          other.checkedAt == this.checkedAt);
+}
+
+class AgeRatingsCompanion extends UpdateCompanion<AgeRatingRow> {
+  final Value<CatalogKind> kind;
+  final Value<int> id;
+  final Value<String> country;
+  final Value<int?> age;
+  final Value<int> checkedAt;
+  final Value<int> rowid;
+  const AgeRatingsCompanion({
+    this.kind = const Value.absent(),
+    this.id = const Value.absent(),
+    this.country = const Value.absent(),
+    this.age = const Value.absent(),
+    this.checkedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AgeRatingsCompanion.insert({
+    required CatalogKind kind,
+    required int id,
+    required String country,
+    this.age = const Value.absent(),
+    required int checkedAt,
+    this.rowid = const Value.absent(),
+  }) : kind = Value(kind),
+       id = Value(id),
+       country = Value(country),
+       checkedAt = Value(checkedAt);
+  static Insertable<AgeRatingRow> custom({
+    Expression<int>? kind,
+    Expression<int>? id,
+    Expression<String>? country,
+    Expression<int>? age,
+    Expression<int>? checkedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (kind != null) 'kind': kind,
+      if (id != null) 'id': id,
+      if (country != null) 'country': country,
+      if (age != null) 'age': age,
+      if (checkedAt != null) 'checked_at': checkedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AgeRatingsCompanion copyWith({
+    Value<CatalogKind>? kind,
+    Value<int>? id,
+    Value<String>? country,
+    Value<int?>? age,
+    Value<int>? checkedAt,
+    Value<int>? rowid,
+  }) {
+    return AgeRatingsCompanion(
+      kind: kind ?? this.kind,
+      id: id ?? this.id,
+      country: country ?? this.country,
+      age: age ?? this.age,
+      checkedAt: checkedAt ?? this.checkedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kind.present) {
+      map['kind'] = Variable<int>(
+        $AgeRatingsTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (age.present) {
+      map['age'] = Variable<int>(age.value);
+    }
+    if (checkedAt.present) {
+      map['checked_at'] = Variable<int>(checkedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AgeRatingsCompanion(')
+          ..write('kind: $kind, ')
+          ..write('id: $id, ')
+          ..write('country: $country, ')
+          ..write('age: $age, ')
+          ..write('checkedAt: $checkedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10830,6 +11877,8 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   );
   late final $MyListEntriesTable myListEntries = $MyListEntriesTable(this);
   late final $TitleChoicesTable titleChoices = $TitleChoicesTable(this);
+  late final $ProfilesTable profiles = $ProfilesTable(this);
+  late final $AgeRatingsTable ageRatings = $AgeRatingsTable(this);
   late final Index catalogItemsKey = Index(
     'catalog_items_key',
     'CREATE UNIQUE INDEX catalog_items_key ON catalog_items (source, kind, item_id)',
@@ -10880,7 +11929,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   );
   late final Index watchProgressesByTime = Index(
     'watch_progresses_by_time',
-    'CREATE INDEX watch_progresses_by_time ON watch_progresses (source_id, modified_at)',
+    'CREATE INDEX watch_progresses_by_time ON watch_progresses (profile_id, source_id, modified_at)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -10908,6 +11957,8 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     watchProgresses,
     myListEntries,
     titleChoices,
+    profiles,
+    ageRatings,
     catalogItemsKey,
     catalogItemsCategory,
     catalogItemsAdded,
@@ -14127,6 +15178,7 @@ typedef $$MyChannelsTableProcessedTableManager =
     >;
 typedef $$RecentChannelsTableCreateCompanionBuilder =
     RecentChannelsCompanion Function({
+      required String profileId,
       required String sourceId,
       required String channel,
       required String list,
@@ -14135,6 +15187,7 @@ typedef $$RecentChannelsTableCreateCompanionBuilder =
     });
 typedef $$RecentChannelsTableUpdateCompanionBuilder =
     RecentChannelsCompanion Function({
+      Value<String> profileId,
       Value<String> sourceId,
       Value<String> channel,
       Value<String> list,
@@ -14151,6 +15204,11 @@ class $$RecentChannelsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get sourceId => $composableBuilder(
     column: $table.sourceId,
     builder: (column) => ColumnFilters(column),
@@ -14181,6 +15239,11 @@ class $$RecentChannelsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get sourceId => $composableBuilder(
     column: $table.sourceId,
     builder: (column) => ColumnOrderings(column),
@@ -14211,6 +15274,9 @@ class $$RecentChannelsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
   GeneratedColumn<String> get sourceId =>
       $composableBuilder(column: $table.sourceId, builder: (column) => column);
 
@@ -14263,12 +15329,14 @@ class $$RecentChannelsTableTableManager
               $$RecentChannelsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> profileId = const Value.absent(),
                 Value<String> sourceId = const Value.absent(),
                 Value<String> channel = const Value.absent(),
                 Value<String> list = const Value.absent(),
                 Value<int> modifiedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecentChannelsCompanion(
+                profileId: profileId,
                 sourceId: sourceId,
                 channel: channel,
                 list: list,
@@ -14277,12 +15345,14 @@ class $$RecentChannelsTableTableManager
               ),
           createCompanionCallback:
               ({
+                required String profileId,
                 required String sourceId,
                 required String channel,
                 required String list,
                 required int modifiedAt,
                 Value<int> rowid = const Value.absent(),
               }) => RecentChannelsCompanion.insert(
+                profileId: profileId,
                 sourceId: sourceId,
                 channel: channel,
                 list: list,
@@ -15813,6 +16883,7 @@ typedef $$CachedTextsTableProcessedTableManager =
     >;
 typedef $$WatchProgressesTableCreateCompanionBuilder =
     WatchProgressesCompanion Function({
+      required String profileId,
       required String sourceId,
       required CatalogKind kind,
       required String work,
@@ -15826,6 +16897,7 @@ typedef $$WatchProgressesTableCreateCompanionBuilder =
     });
 typedef $$WatchProgressesTableUpdateCompanionBuilder =
     WatchProgressesCompanion Function({
+      Value<String> profileId,
       Value<String> sourceId,
       Value<CatalogKind> kind,
       Value<String> work,
@@ -15847,6 +16919,11 @@ class $$WatchProgressesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get sourceId => $composableBuilder(
     column: $table.sourceId,
     builder: (column) => ColumnFilters(column),
@@ -15903,6 +16980,11 @@ class $$WatchProgressesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get sourceId => $composableBuilder(
     column: $table.sourceId,
     builder: (column) => ColumnOrderings(column),
@@ -15958,6 +17040,9 @@ class $$WatchProgressesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
   GeneratedColumn<String> get sourceId =>
       $composableBuilder(column: $table.sourceId, builder: (column) => column);
 
@@ -16025,6 +17110,7 @@ class $$WatchProgressesTableTableManager
               $$WatchProgressesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> profileId = const Value.absent(),
                 Value<String> sourceId = const Value.absent(),
                 Value<CatalogKind> kind = const Value.absent(),
                 Value<String> work = const Value.absent(),
@@ -16036,6 +17122,7 @@ class $$WatchProgressesTableTableManager
                 Value<int> modifiedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WatchProgressesCompanion(
+                profileId: profileId,
                 sourceId: sourceId,
                 kind: kind,
                 work: work,
@@ -16049,6 +17136,7 @@ class $$WatchProgressesTableTableManager
               ),
           createCompanionCallback:
               ({
+                required String profileId,
                 required String sourceId,
                 required CatalogKind kind,
                 required String work,
@@ -16060,6 +17148,7 @@ class $$WatchProgressesTableTableManager
                 required int modifiedAt,
                 Value<int> rowid = const Value.absent(),
               }) => WatchProgressesCompanion.insert(
+                profileId: profileId,
                 sourceId: sourceId,
                 kind: kind,
                 work: work,
@@ -16111,6 +17200,7 @@ typedef $$WatchProgressesTableProcessedTableManager =
     >;
 typedef $$MyListEntriesTableCreateCompanionBuilder =
     MyListEntriesCompanion Function({
+      required String profileId,
       required String sourceId,
       required CatalogKind kind,
       required String work,
@@ -16120,6 +17210,7 @@ typedef $$MyListEntriesTableCreateCompanionBuilder =
     });
 typedef $$MyListEntriesTableUpdateCompanionBuilder =
     MyListEntriesCompanion Function({
+      Value<String> profileId,
       Value<String> sourceId,
       Value<CatalogKind> kind,
       Value<String> work,
@@ -16137,6 +17228,11 @@ class $$MyListEntriesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get sourceId => $composableBuilder(
     column: $table.sourceId,
     builder: (column) => ColumnFilters(column),
@@ -16173,6 +17269,11 @@ class $$MyListEntriesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get sourceId => $composableBuilder(
     column: $table.sourceId,
     builder: (column) => ColumnOrderings(column),
@@ -16208,6 +17309,9 @@ class $$MyListEntriesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
   GeneratedColumn<String> get sourceId =>
       $composableBuilder(column: $table.sourceId, builder: (column) => column);
 
@@ -16259,6 +17363,7 @@ class $$MyListEntriesTableTableManager
               $$MyListEntriesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> profileId = const Value.absent(),
                 Value<String> sourceId = const Value.absent(),
                 Value<CatalogKind> kind = const Value.absent(),
                 Value<String> work = const Value.absent(),
@@ -16266,6 +17371,7 @@ class $$MyListEntriesTableTableManager
                 Value<int> modifiedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MyListEntriesCompanion(
+                profileId: profileId,
                 sourceId: sourceId,
                 kind: kind,
                 work: work,
@@ -16275,6 +17381,7 @@ class $$MyListEntriesTableTableManager
               ),
           createCompanionCallback:
               ({
+                required String profileId,
                 required String sourceId,
                 required CatalogKind kind,
                 required String work,
@@ -16282,6 +17389,7 @@ class $$MyListEntriesTableTableManager
                 required int modifiedAt,
                 Value<int> rowid = const Value.absent(),
               }) => MyListEntriesCompanion.insert(
+                profileId: profileId,
                 sourceId: sourceId,
                 kind: kind,
                 work: work,
@@ -16325,6 +17433,7 @@ typedef $$MyListEntriesTableProcessedTableManager =
     >;
 typedef $$TitleChoicesTableCreateCompanionBuilder =
     TitleChoicesCompanion Function({
+      required String profileId,
       required String sourceId,
       required CatalogKind kind,
       required String work,
@@ -16335,6 +17444,7 @@ typedef $$TitleChoicesTableCreateCompanionBuilder =
     });
 typedef $$TitleChoicesTableUpdateCompanionBuilder =
     TitleChoicesCompanion Function({
+      Value<String> profileId,
       Value<String> sourceId,
       Value<CatalogKind> kind,
       Value<String> work,
@@ -16353,6 +17463,11 @@ class $$TitleChoicesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get sourceId => $composableBuilder(
     column: $table.sourceId,
     builder: (column) => ColumnFilters(column),
@@ -16394,6 +17509,11 @@ class $$TitleChoicesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get sourceId => $composableBuilder(
     column: $table.sourceId,
     builder: (column) => ColumnOrderings(column),
@@ -16434,6 +17554,9 @@ class $$TitleChoicesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
+
   GeneratedColumn<String> get sourceId =>
       $composableBuilder(column: $table.sourceId, builder: (column) => column);
 
@@ -16494,6 +17617,7 @@ class $$TitleChoicesTableTableManager
               $$TitleChoicesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> profileId = const Value.absent(),
                 Value<String> sourceId = const Value.absent(),
                 Value<CatalogKind> kind = const Value.absent(),
                 Value<String> work = const Value.absent(),
@@ -16502,6 +17626,7 @@ class $$TitleChoicesTableTableManager
                 Value<int> modifiedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TitleChoicesCompanion(
+                profileId: profileId,
                 sourceId: sourceId,
                 kind: kind,
                 work: work,
@@ -16512,6 +17637,7 @@ class $$TitleChoicesTableTableManager
               ),
           createCompanionCallback:
               ({
+                required String profileId,
                 required String sourceId,
                 required CatalogKind kind,
                 required String work,
@@ -16520,6 +17646,7 @@ class $$TitleChoicesTableTableManager
                 required int modifiedAt,
                 Value<int> rowid = const Value.absent(),
               }) => TitleChoicesCompanion.insert(
+                profileId: profileId,
                 sourceId: sourceId,
                 kind: kind,
                 work: work,
@@ -16560,6 +17687,462 @@ typedef $$TitleChoicesTableProcessedTableManager =
         BaseReferences<_$ScreenOneDatabase, $TitleChoicesTable, TitleChoiceRow>,
       ),
       TitleChoiceRow,
+      PrefetchHooks Function()
+    >;
+typedef $$ProfilesTableCreateCompanionBuilder = ProfilesCompanion Function({
+  required String id,
+  required String name,
+  required int color,
+  required KidLimit kid,
+  required int createdAt,
+  required int modifiedAt,
+  Value<int?> chosenAt,
+  Value<int> rowid,
+});
+typedef $$ProfilesTableUpdateCompanionBuilder = ProfilesCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<int> color,
+  Value<KidLimit> kid,
+  Value<int> createdAt,
+  Value<int> modifiedAt,
+  Value<int?> chosenAt,
+  Value<int> rowid,
+});
+
+class $$ProfilesTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $ProfilesTable> {
+  $$ProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<KidLimit, KidLimit, int> get kid =>
+      $composableBuilder(
+        column: $table.kid,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get chosenAt => $composableBuilder(
+    column: $table.chosenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProfilesTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $ProfilesTable> {
+  $$ProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kid => $composableBuilder(
+    column: $table.kid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get chosenAt => $composableBuilder(
+    column: $table.chosenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProfilesTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $ProfilesTable> {
+  $$ProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<KidLimit, int> get kid =>
+      $composableBuilder(column: $table.kid, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get chosenAt =>
+      $composableBuilder(column: $table.chosenAt, builder: (column) => column);
+}
+
+class $$ProfilesTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $ProfilesTable,
+          ProfileRow,
+          $$ProfilesTableFilterComposer,
+          $$ProfilesTableOrderingComposer,
+          $$ProfilesTableAnnotationComposer,
+          $$ProfilesTableCreateCompanionBuilder,
+          $$ProfilesTableUpdateCompanionBuilder,
+          (
+            ProfileRow,
+            BaseReferences<_$ScreenOneDatabase, $ProfilesTable, ProfileRow>,
+          ),
+          ProfileRow,
+          PrefetchHooks Function()
+        > {
+  $$ProfilesTableTableManager(_$ScreenOneDatabase db, $ProfilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProfilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> color = const Value.absent(),
+                Value<KidLimit> kid = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> modifiedAt = const Value.absent(),
+                Value<int?> chosenAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProfilesCompanion(
+                id: id,
+                name: name,
+                color: color,
+                kid: kid,
+                createdAt: createdAt,
+                modifiedAt: modifiedAt,
+                chosenAt: chosenAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required int color,
+                required KidLimit kid,
+                required int createdAt,
+                required int modifiedAt,
+                Value<int?> chosenAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProfilesCompanion.insert(
+                id: id,
+                name: name,
+                color: color,
+                kid: kid,
+                createdAt: createdAt,
+                modifiedAt: modifiedAt,
+                chosenAt: chosenAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProfilesTable, ProfileRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $ProfilesTable,
+                    ProfileRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $ProfilesTable,
+      ProfileRow,
+      $$ProfilesTableFilterComposer,
+      $$ProfilesTableOrderingComposer,
+      $$ProfilesTableAnnotationComposer,
+      $$ProfilesTableCreateCompanionBuilder,
+      $$ProfilesTableUpdateCompanionBuilder,
+      (
+        ProfileRow,
+        BaseReferences<_$ScreenOneDatabase, $ProfilesTable, ProfileRow>,
+      ),
+      ProfileRow,
+      PrefetchHooks Function()
+    >;
+typedef $$AgeRatingsTableCreateCompanionBuilder = AgeRatingsCompanion Function({
+  required CatalogKind kind,
+  required int id,
+  required String country,
+  Value<int?> age,
+  required int checkedAt,
+  Value<int> rowid,
+});
+typedef $$AgeRatingsTableUpdateCompanionBuilder = AgeRatingsCompanion Function({
+  Value<CatalogKind> kind,
+  Value<int> id,
+  Value<String> country,
+  Value<int?> age,
+  Value<int> checkedAt,
+  Value<int> rowid,
+});
+
+class $$AgeRatingsTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $AgeRatingsTable> {
+  $$AgeRatingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<CatalogKind, CatalogKind, int> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get country => $composableBuilder(
+    column: $table.country,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get age => $composableBuilder(
+    column: $table.age,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get checkedAt => $composableBuilder(
+    column: $table.checkedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AgeRatingsTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $AgeRatingsTable> {
+  $$AgeRatingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get country => $composableBuilder(
+    column: $table.country,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get age => $composableBuilder(
+    column: $table.age,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get checkedAt => $composableBuilder(
+    column: $table.checkedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AgeRatingsTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $AgeRatingsTable> {
+  $$AgeRatingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<CatalogKind, int> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumn<int> get age =>
+      $composableBuilder(column: $table.age, builder: (column) => column);
+
+  GeneratedColumn<int> get checkedAt =>
+      $composableBuilder(column: $table.checkedAt, builder: (column) => column);
+}
+
+class $$AgeRatingsTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $AgeRatingsTable,
+          AgeRatingRow,
+          $$AgeRatingsTableFilterComposer,
+          $$AgeRatingsTableOrderingComposer,
+          $$AgeRatingsTableAnnotationComposer,
+          $$AgeRatingsTableCreateCompanionBuilder,
+          $$AgeRatingsTableUpdateCompanionBuilder,
+          (
+            AgeRatingRow,
+            BaseReferences<_$ScreenOneDatabase, $AgeRatingsTable, AgeRatingRow>,
+          ),
+          AgeRatingRow,
+          PrefetchHooks Function()
+        > {
+  $$AgeRatingsTableTableManager(_$ScreenOneDatabase db, $AgeRatingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AgeRatingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AgeRatingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AgeRatingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<CatalogKind> kind = const Value.absent(),
+                Value<int> id = const Value.absent(),
+                Value<String> country = const Value.absent(),
+                Value<int?> age = const Value.absent(),
+                Value<int> checkedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AgeRatingsCompanion(
+                kind: kind,
+                id: id,
+                country: country,
+                age: age,
+                checkedAt: checkedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required CatalogKind kind,
+                required int id,
+                required String country,
+                Value<int?> age = const Value.absent(),
+                required int checkedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => AgeRatingsCompanion.insert(
+                kind: kind,
+                id: id,
+                country: country,
+                age: age,
+                checkedAt: checkedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AgeRatingsTable, AgeRatingRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $AgeRatingsTable,
+                    AgeRatingRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AgeRatingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $AgeRatingsTable,
+      AgeRatingRow,
+      $$AgeRatingsTableFilterComposer,
+      $$AgeRatingsTableOrderingComposer,
+      $$AgeRatingsTableAnnotationComposer,
+      $$AgeRatingsTableCreateCompanionBuilder,
+      $$AgeRatingsTableUpdateCompanionBuilder,
+      (
+        AgeRatingRow,
+        BaseReferences<_$ScreenOneDatabase, $AgeRatingsTable, AgeRatingRow>,
+      ),
+      AgeRatingRow,
       PrefetchHooks Function()
     >;
 
@@ -16608,4 +18191,8 @@ class $ScreenOneDatabaseManager {
       $$MyListEntriesTableTableManager(_db, _db.myListEntries);
   $$TitleChoicesTableTableManager get titleChoices =>
       $$TitleChoicesTableTableManager(_db, _db.titleChoices);
+  $$ProfilesTableTableManager get profiles =>
+      $$ProfilesTableTableManager(_db, _db.profiles);
+  $$AgeRatingsTableTableManager get ageRatings =>
+      $$AgeRatingsTableTableManager(_db, _db.ageRatings);
 }

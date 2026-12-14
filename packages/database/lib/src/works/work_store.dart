@@ -78,10 +78,12 @@ final class WorkStore implements WorkRepository {
     Genre? genre,
     int offset = 0,
     int limit = 40,
+    AgeLimit? ages,
   }) {
     final where = StringBuffer();
     final variables = <Variable<Object>>[];
     _languagesFilter(where, variables, languages);
+    _agesFilter(where, variables, ages);
     if (genre != null) {
       where.write(' AND (w.genres LIKE ? OR t.genres LIKE ?)');
       final pattern = '%,${genre.name},%';
@@ -105,18 +107,26 @@ final class WorkStore implements WorkRepository {
     CatalogKind kind,
     List<WorkKey> keys, {
     required MetadataLanguage metadata,
+    AgeLimit? ages,
   }) async {
     if (keys.isEmpty) return const [];
     final found = <WorkKey, CatalogTitle>{};
     // SQLite takes up to 999 values in a query: a few hundred keys at once.
     for (var start = 0; start < keys.length; start += 500) {
       final chunk = keys.skip(start).take(500).toList();
+      final where = StringBuffer(
+        ' AND w."key" IN (${List.filled(chunk.length, '?').join(', ')})',
+      );
+      final variables = <Variable<Object>>[
+        for (final key in chunk) Variable(key.value),
+      ];
+      _agesFilter(where, variables, ages);
       final titles = await _select(
         source,
         kind,
         metadata,
-        where: ' AND w."key" IN (${List.filled(chunk.length, '?').join(', ')})',
-        variables: [for (final key in chunk) Variable(key.value)],
+        where: '$where',
+        variables: variables,
         orderBy: 'w.id',
       );
       for (final title in titles) {
@@ -133,6 +143,7 @@ final class WorkStore implements WorkRepository {
     Set<String> titleKeys, {
     required Set<String> languages,
     required MetadataLanguage metadata,
+    AgeLimit? ages,
   }) async {
     if (titleKeys.isEmpty) return const [];
     final titles = <CatalogTitle>[];
@@ -146,6 +157,7 @@ final class WorkStore implements WorkRepository {
         for (final key in chunk) Variable(key),
       ];
       _languagesFilter(where, variables, languages);
+      _agesFilter(where, variables, ages);
       titles.addAll(
         await _select(
           source,
@@ -222,6 +234,7 @@ final class WorkStore implements WorkRepository {
             _database.works,
             _database.workMatches,
             _database.titleSummaries,
+            _database.ageRatings,
           },
         )
         .get();
@@ -241,6 +254,24 @@ final class WorkStore implements WorkRepository {
     where.write(' AND (${tests.join(' OR ')})');
     variables.addAll([
       for (final language in languages) Variable('%,$language,%'),
+    ]);
+  }
+
+  /// Only the works matched with a title rated [ages] allows, for a
+  /// child's profile: a title whose rating is not known does not show.
+  static void _agesFilter(
+    StringBuffer where,
+    List<Variable<Object>> variables,
+    AgeLimit? ages,
+  ) {
+    if (ages == null) return;
+    where.write(
+      ' AND EXISTS (SELECT 1 FROM age_ratings r WHERE r.kind = w.kind '
+      'AND r.id = m.metadata_id AND r.country = ? AND r.age <= ?)',
+    );
+    variables.addAll([
+      Variable(ages.country.toUpperCase()),
+      Variable(ages.maxAge),
     ]);
   }
 
