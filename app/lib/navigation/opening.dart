@@ -70,17 +70,22 @@ class _OpeningState extends ConsumerState<Opening> {
     if (!ref.watch(showsOpeningProvider)) return screens;
     final page = ref.watch(openingPageProvider);
     final grouping = ref.watch(worksGroupingProvider);
+    // « Qui regarde ? » leads to the page of the menu: it waits for the
+    // works as the page would.
     final showsWorks =
-        start == StartScreen.home &&
+        (start == StartScreen.home || start == StartScreen.whoIsWatching) &&
         page != MenuPage.live &&
         page != MenuPage.settings;
     final grouped =
         !showsWorks || grouping == 1 || (grouping == null && _checkWaited);
     return LaunchCurtain(
       name: AppLocalizations.of(context).appTitle,
-      landing: start == StartScreen.welcome
-          ? CurtainLanding.welcome
-          : _landingOn(page),
+      landing: switch (start) {
+        StartScreen.welcome => CurtainLanding.welcome,
+        // « Qui regarde ? » has no logo: it fades out.
+        StartScreen.whoIsWatching => CurtainLanding.none,
+        StartScreen.home || null => _landingOn(page),
+      },
       ready: start != null && grouped,
       markHeight: _markHeight(context),
       wait: showsWorks && grouping != null && grouping < 1
