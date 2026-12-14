@@ -89,6 +89,9 @@ Toute décision est jugée à cette aune : **l'utilisateur ne doit jamais avoir 
 
 **Canaux de distribution**
 - APK direct (socle) avec mise à jour intégrée à l'application : indépendant des stores.
+  - Page de téléchargement (validée le 2026-12-14) : un site React dans `site/`, hébergé par GitHub Pages (https://ieandre.github.io/screen-one/). Il se met en ligne seul, mais seulement quand une version publiée porte `screen-one.apk` et que le code Downloader existe : le site ne propose jamais un téléchargement qui n'existe pas.
+  - Sur la TV : un **code Downloader** (raccourcisseur gratuit d'AFTVnews, l'éditeur de Downloader) qui mène au dernier APK publié, validé le 2026-12-14. Il reste le même à chaque nouvelle version. Le site l'affiche en grand.
+  - **Signature** (validée le 2026-12-14) : une seule clé pour tous les APK publiés, créée le 2026-12-14 (RSA 4096, valable jusqu'en 2054, alias `screen-one`). Android n'accepte une mise à jour que si elle porte la même signature : la perdre empêcherait toute mise à jour. Elle n'est jamais versionnée. Elle est rangée sur le poste du porteur du projet, hors du dépôt, avec une copie de secours à sa charge. Sur GitHub, une copie est dans les secrets de l'environnement `release`, réservé aux étiquettes `v*`. Sans elle (pull requests, versions d'essai), l'APK est signé avec la clé de debug.
 - Google Play (Android TV / Google TV).
 - Amazon Appstore (Fire TV).
 - Windows : installeur signé, Microsoft Store à confirmer.
@@ -1037,7 +1040,7 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
   - écrans : parcours à la télécommande simulés (flèches, OK, retour) ;
   - parcours complets : `integration_test` sur un émulateur Android TV dans GitHub (64 bits seulement) ; la version 32 bits se vérifie sur la box avant chaque sortie ;
   - doublures de test : `mocktail`.
-- Compilation automatique (GitHub Actions) à chaque pull request : mise en forme, analyse, tests et couverture, images de référence, licences de toutes les dépendances (indirectes comprises) comparées à une liste autorisée (MIT, BSD, Apache-2.0, MPL-2.0, Zlib, OFL pour les polices…), APK `armeabi-v7a` et `arm64-v8a`, version Windows. Si un point échoue, la modification n'entre pas.
+- Compilation automatique (GitHub Actions) à chaque pull request : mise en forme, analyse, tests et couverture, images de référence, licences de toutes les dépendances (indirectes comprises) comparées à une liste autorisée (MIT, BSD, Apache-2.0, MPL-2.0, Zlib, OFL pour les polices…), APK `armeabi-v7a` et `arm64-v8a`, version Windows, site de téléchargement (analyse, compilation, licences). Si un point échoue, la modification n'entre pas.
 - Contrôle des fuites (`outils/check_secrets.py`) lancé automatiquement avant chaque commit, sur le poste : le `.env` n'existe que là.
 - Fluidité : chaque écran est mesuré en mode profil sur la box (voir « Performance » ci-dessus).
 - Pour Claude : mise en forme et analyse lancées automatiquement après chaque fichier modifié.
