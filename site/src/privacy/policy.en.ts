@@ -1,0 +1,124 @@
+import type { Policy } from '../i18n/types'
+import { policyLinks } from './links'
+
+/**
+ * The privacy policy, in English. It tells what the app really does: change
+ * it with the code, and its date with it (`policy.fr.ts` too).
+ */
+export const policy: Policy = {
+  meta: {
+    title: 'Privacy — Screen One',
+    description:
+      'Screen One collects nothing about you: no account, no server, no ads, no analytics. What the app keeps stays on your device.',
+  },
+  title: 'Privacy',
+  updated: 'Updated on December 14, 2026',
+  lead: 'Screen One collects nothing about you.',
+  leadMore:
+    'The app has no account and no server, no ads and no analytics: we receive no data, ever.',
+  sections: [
+    {
+      title: 'What stays on your device',
+      blocks: [
+        'To work, the app keeps on your device, and only there:',
+        {
+          list: [
+            'your subscription: the server address, the username and the password, encrypted by the system;',
+            'the channels, movies, series and TV guide of your provider;',
+            'your profiles: their name, their color and their age limit;',
+            'what you watched and where you stopped, My list, My channels, recent channels and recent searches;',
+            'your settings, the pages of movies and series, and cached pictures.',
+          ],
+        },
+        'This data is sent to no one, neither to us nor anywhere else. Nor is it copied into the Android backup.',
+      ],
+    },
+    {
+      title: 'Who the app talks to',
+      blocks: [
+        'Screen One only connects to these services, and only to show you what you asked for:',
+        {
+          list: [
+            'your provider, to sign in with your credentials, load the channels, movies, series and TV guide, and play the videos. As with any app of this kind, it sees what you watch: its own policy applies;',
+            'the addresses your provider gives in its list, for channel logos and posters, and the TV guides or backup servers you add yourself;',
+            'TMDB, a database of movies and series, for their pages and pictures. The app sends it the title and year as your list gives them, and the language of the app; never your credentials nor the address of your provider.',
+          ],
+        },
+        'As with any website, each of these services sees the IP address of your connection.',
+      ],
+      links: [{ label: 'TMDB’s privacy policy', href: policyLinks.tmdb }],
+    },
+    {
+      title: 'The subscription sent from your phone',
+      blocks: [
+        'When you scan the QR code of the TV, your phone sends the subscription straight to the TV, over your Wi-Fi, without going through the internet. The TV only waits for it while the QR code is on screen.',
+      ],
+    },
+    {
+      title: 'What the app does not do',
+      blocks: [
+        {
+          list: [
+            'No account to create.',
+            'No ads.',
+            'No analytics or audience measurement.',
+            'No crash reports. If they come one day, they will only be sent with your consent, and this page will say so first.',
+            'No selling or sharing of data: we receive none.',
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Permissions',
+      blocks: [
+        'On Android, the app only asks for access to the internet and to the state of the connection, to reach the services above, and to keep the screen on during playback. It has no access to your files, microphone, camera or location.',
+      ],
+    },
+    {
+      title: 'Deleting your data',
+      blocks: [
+        'Everything is on your device: you decide.',
+        {
+          list: [
+            'Deleting a profile erases its progress, My list and its recent channels.',
+            'Deleting the subscription, in the settings, erases its channels, movies and series, with My channels, My list and what you watched.',
+            'Uninstalling the app erases everything.',
+          ],
+        },
+        'On our side, there is nothing to send you or to erase: we keep no data about you.',
+      ],
+    },
+    {
+      title: 'This website',
+      blocks: [
+        'This website is hosted by GitHub Pages, and the app is downloaded from GitHub. GitHub sees the IP address of visitors, for the security of its service; its own privacy statement applies.',
+        'The website sets no cookies and has no analytics and no ads. It loads nothing from elsewhere: its fonts and pictures are its own. It only keeps the language you choose, in your browser.',
+        'The Downloader code goes through the URL shortener of AFTVnews, the maker of Downloader, which leads to the app’s file on GitHub.',
+      ],
+      links: [{ label: 'GitHub’s privacy statement', href: policyLinks.github }],
+    },
+    {
+      title: 'Children',
+      blocks: [
+        'Screen One collects no data, children’s included. A child profile only limits what is shown.',
+      ],
+    },
+    {
+      title: 'Changes',
+      blocks: [
+        'If this policy changes, so does its date, at the top of the page. Every version of it can still be read on GitHub.',
+      ],
+      links: [{ label: 'The versions of this policy', href: policyLinks.history }],
+    },
+    {
+      title: 'Contact',
+      blocks: [
+        'A question? Open an issue on GitHub. Screen One is open source: anyone can read its code and check what this page says.',
+      ],
+      links: [
+        { label: 'Ask a question', href: policyLinks.issues },
+        { label: 'Read the source code', href: policyLinks.source },
+      ],
+    },
+  ],
+}

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
+import 'package:screen_one_design_system/src/pairing.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
@@ -439,6 +440,44 @@ class InfoLines extends StatelessWidget {
               Text(line.value, style: ScreenOneListText.infoValue),
             ],
           ),
+      ],
+    ),
+  );
+}
+
+/// A page to read on the phone, in a `SidePanel`: its QR code and, under
+/// it, its address, to type when the phone cannot scan (« Confidentialité »:
+/// the full privacy policy).
+class PanelQrLink extends StatelessWidget {
+  /// The QR code of [link], with [address] under it.
+  const new({
+    required this.link,
+    required this.address,
+    required this.semanticLabel,
+    super.key,
+  });
+
+  /// What the QR code holds: the whole address of the page.
+  final String link;
+
+  /// The address shown: as short as it can be typed.
+  final String address;
+
+  /// What a screen reader says of the QR code.
+  final String semanticLabel;
+
+  static const _side = 24.0;
+  static const _addressGap = 22.0;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: _side),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: _addressGap,
+      children: [
+        QrPlate(link, semanticLabel: semanticLabel),
+        Text(address, style: ScreenOneListText.infoValue),
       ],
     ),
   );

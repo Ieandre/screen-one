@@ -21,6 +21,14 @@ val releasePassword: String? =
     keyProperties.getProperty("passwordFile")?.let { file(it).readText().trim() }
         ?: System.getenv("SCREEN_ONE_KEYSTORE_PASSWORD")
 
+// Flutter packages its own libraries only for the ABIs asked for (--target-platform), but a
+// plugin may bring one for every ABI: with an x86_64 library and no Flutter beside it, an
+// Intel device would pick x86_64 and the app would not start. Only the ABIs asked for are
+// packaged; x86, which Flutter does not support, never is.
+val flutterAbis = mapOf("android-arm" to "armeabi-v7a", "android-arm64" to "arm64-v8a", "android-x64" to "x86_64")
+val targetPlatforms: List<String>? =
+    (findProperty("target-platform") as String?)?.split(",")?.map { it.trim() }
+
 android {
     namespace = "org.screenone.app"
     compileSdk = flutter.compileSdkVersion
@@ -43,6 +51,17 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    packaging {
+        jniLibs {
+            excludes += "**/x86/**"
+            if (targetPlatforms != null) {
+                flutterAbis.filterKeys { it !in targetPlatforms }.values.forEach { abi ->
+                    excludes += "**/$abi/**"
+                }
+            }
+        }
     }
 
     signingConfigs {

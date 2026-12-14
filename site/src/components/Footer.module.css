@@ -22,7 +22,18 @@
 }
 
 .tmdb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
   color: var(--text-hint);
+}
+
+/* TMDB's own logo, in its own colors, smaller than ours. */
+.tmdbLogo {
+  display: block;
+  width: auto;
+  height: 12px;
 }
 
 .links {
@@ -37,6 +48,13 @@
   color: var(--text-body);
   border-radius: 4px;
   transition: color var(--duration-color) var(--curve);
+}
+
+/* The page in sight: a champagne mark, as the language in use. */
+.links a[aria-current='page'] {
+  color: var(--text);
+  border-radius: 0;
+  box-shadow: 0 2px 0 var(--champagne);
 }
 
 @media (hover: hover) {

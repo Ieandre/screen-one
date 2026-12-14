@@ -1,0 +1,171 @@
+.policy {
+  padding: clamp(128px, 24svh, 260px) var(--gutter) clamp(48px, 10svh, 128px);
+}
+
+.head {
+  display: grid;
+  gap: clamp(18px, 3svh, 32px);
+  padding-bottom: clamp(56px, 13svh, 160px);
+}
+
+/* The title rises into its mask, as the words of the opening. */
+.title {
+  overflow: hidden;
+  margin: -0.08em -0.04em;
+  padding: 0.08em 0.04em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(40px, 13.5vw, 272px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.titleInner {
+  display: block;
+  animation: rise 1100ms var(--curve) 120ms both;
+}
+
+.updated {
+  font-size: 15px;
+  color: var(--text-hint);
+  animation: appear 900ms var(--curve) 420ms both;
+}
+
+/* The policy in one sentence, then the sentence after it, quieter. */
+.lead {
+  max-width: 21em;
+  margin-top: clamp(16px, 4svh, 48px);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(26px, 3.4vw, 60px);
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  animation: appear 1000ms var(--curve) 520ms both;
+}
+
+.leadMore {
+  color: var(--text-secondary);
+}
+
+/* A section: its title on the left, held while its text goes by. */
+.section {
+  display: grid;
+  gap: 20px 64px;
+  padding-block: clamp(36px, 6svh, 72px);
+  border-top: 1px solid var(--rule);
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+
+.seen {
+  animation: appear 900ms var(--curve) both;
+}
+
+.sectionTitle {
+  max-width: 14em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(24px, 2.2vw, 36px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.body {
+  display: grid;
+  gap: 20px;
+  max-width: 64ch;
+  font-size: clamp(17px, 1.15vw, 19px);
+  line-height: 1.65;
+  color: var(--text-body);
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+}
+
+.list li {
+  position: relative;
+  padding-left: 30px;
+}
+
+/* A short rule before each item, at the height of its first line. */
+.list li::before {
+  content: '';
+  position: absolute;
+  top: 0.82em;
+  left: 0;
+  width: 14px;
+  height: 1px;
+  background: var(--text-hint);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding-top: 4px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  color: var(--text);
+  transition: border-color var(--duration-color) var(--curve);
+}
+
+.arrow {
+  display: inline-block;
+  color: var(--text-hint);
+  transition:
+    transform var(--duration-grow) var(--curve),
+    color var(--duration-color) var(--curve);
+}
+
+@media (hover: hover) {
+  .links a:hover {
+    border-color: var(--champagne);
+  }
+
+  .links a:hover .arrow {
+    color: var(--champagne);
+    transform: translate3d(2px, -2px, 0);
+  }
+}
+
+@media (min-width: 900px) {
+  .section {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .sectionTitle {
+    position: sticky;
+    top: clamp(96px, 14svh, 140px);
+    align-self: start;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

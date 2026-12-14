@@ -19,7 +19,9 @@ Screen One : appli IPTV gratuite et open source (MPL-2.0). C'est un lecteur vide
 - La suite se fait sans la box. Sa fiche détaillée (écran, son, décodeurs, télécommande, mémoire) est dans `donnees-locales/box/`, sur le poste.
 - Les étapes 1 (socle) et 2 (le direct) sont dans `main` : espace de travail, modules, compilation automatique (`.github/workflows/ci.yml`), premier lancement, import, rangement, guide TV et lecture du direct. Les choix de l'étape 2 sont validés (`DECISIONS.md`, point 8).
 - Les étapes 3 (films et séries) et 4 (profils, recherche, paramètres) sont construites, et leurs choix sont validés (2026-12-14, `DECISIONS.md`, point 8).
-- La suite : les budgets encore dépassés sur la box (fluidité de l'accueil, taille de la base), puis l'étape 5 (finition et sortie).
+- La version 0.1.0 est publiée (2026-12-14). Le site de téléchargement est https://ieandre.github.io/screen-one/ (GitHub Pages, dossier `site/`) ; sur une TV, on tape le code `4682690` dans Downloader.
+- Une version se publie en poussant une étiquette `vX.Y.Z` sur `main`, égale à la version de `app/pubspec.yaml` (`DECISIONS.md`, point 2). Sa note, en anglais, est dans `docs/releases/`.
+- La suite : la taille de la base (à trancher), puis l'étape 5 (finition et sortie), en commençant par la mise à jour intégrée.
 - Le dossier est un dépôt git relié au dépôt GitHub `screen-one`, **public** depuis le 2026-12-11 (créé privé le 2026-12-09). Tout ce qui est envoyé est visible de tous : le contrôle des fuites passe avant chaque commit.
 - Nom technique de l'appli : `org.screenone.app` (définitif).
 - Les applis d'essai de `essais/` sont jetables : les règles de code ci-dessous ne s'y appliquent pas.
@@ -30,6 +32,7 @@ Screen One : appli IPTV gratuite et open source (MPL-2.0). C'est un lecteur vide
   - Il n'est jamais versionné ni affiché.
   - L'URL, le nom du fournisseur et les identifiants n'apparaissent nulle part : ni dans un fichier versionné, ni dans `DECISIONS.md`, une maquette publiée, un journal ou la sortie d'une commande.
   - Ne jamais afficher `info.json` ni une URL de flux.
+  - La clé qui signe les APK et son mot de passe ne sont jamais versionnés ni affichés. Ils sont sur le poste du porteur du projet, hors du dépôt, et sur GitHub dans l'environnement `release`, avec la clé TMDB des versions officielles.
   - Les noms réels de chaînes, de catégories et de matchs sont permis.
 - **Contrôle avant toute publication** (maquette, commit) : `python -I outils/check_secrets.py .env <fichiers…>` doit répondre « aucune fuite ». Le script ne montre jamais les valeurs et sort en code 1 s'il trouve une fuite.
 - **Source de test : métadonnées seulement.** N'ouvre jamais de flux : l'abonnement n'autorise qu'une connexion à la fois. C'est le porteur du projet qui lance la lecture sur sa box.

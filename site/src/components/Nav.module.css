@@ -15,6 +15,11 @@
   animation: nav-in 900ms var(--curve) 1600ms both;
 }
 
+/* A page without the opening: the bar is there from the start. */
+.shown {
+  opacity: 1;
+}
+
 /* A shade behind the bar once the page has moved, so it reads over
    anything; no blur. */
 .nav::before {

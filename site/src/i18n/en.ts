@@ -1,4 +1,5 @@
 import { DOWNLOADER_CODE } from '../config'
+import { policy } from '../privacy/policy.en'
 import type { Dictionary } from './types'
 
 /** The texts of the site in English. Its channels are British ones. */
@@ -11,7 +12,11 @@ export const en: Dictionary = {
   },
   skipToDownload: 'Skip to download',
   languageSwitch: { label: 'Lire en français', other: 'fr' },
-  nav: { home: 'Screen One, back to top', download: 'Download' },
+  nav: {
+    home: 'Screen One, back to top',
+    homePage: 'Screen One, home',
+    download: 'Download',
+  },
   hero: {
     tagline: 'The free and open-source IPTV player for your TV.',
     scroll: 'Scroll',
@@ -113,5 +118,7 @@ export const en: Dictionary = {
     tmdb: 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
     source: 'Source code',
     license: 'MPL-2.0 license',
+    privacy: 'Privacy',
   },
+  privacy: policy,
 }

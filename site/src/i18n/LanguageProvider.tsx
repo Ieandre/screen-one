@@ -1,11 +1,20 @@
 import { type ReactNode, useLayoutEffect, useMemo, useState } from 'react'
 import { dictionaries, LanguageContext } from './context'
-import type { Language } from './types'
+import type { Dictionary, Language, Meta } from './types'
 
 const storageKey = 'screen-one-language'
 
 const isLanguage = (value: unknown): value is Language =>
   value === 'fr' || value === 'en'
+
+/**
+ * The language a link asks for (`?lang=fr`), as the app's QR code does: it
+ * wins for this visit, without being kept.
+ */
+function linkLanguage(): Language | null {
+  const value = new URLSearchParams(window.location.search).get('lang')
+  return isLanguage(value) ? value : null
+}
 
 /** The language the visitor chose last time, if the browser lets us keep it. */
 function storedLanguage(): Language | null {
@@ -37,9 +46,18 @@ function browserLanguage(): Language {
   return 'en'
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
+const homeMeta = (t: Dictionary): Meta => t.meta
+
+export function LanguageProvider({
+  children,
+  meta = homeMeta,
+}: {
+  readonly children: ReactNode
+  /** The title and description of the page, in the language chosen. */
+  readonly meta?: (t: Dictionary) => Meta
+}) {
   const [language, setLanguageState] = useState<Language>(
-    () => storedLanguage() ?? browserLanguage(),
+    () => linkLanguage() ?? storedLanguage() ?? browserLanguage(),
   )
 
   const value = useMemo(
@@ -54,13 +72,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   )
 
   useLayoutEffect(() => {
-    const { meta } = dictionaries[language]
+    const { title, description } = meta(dictionaries[language])
     document.documentElement.lang = language
-    document.title = meta.title
+    document.title = title
     document
       .querySelector('meta[name="description"]')
-      ?.setAttribute('content', meta.description)
-  }, [language])
+      ?.setAttribute('content', description)
+  }, [language, meta])
 
   return <LanguageContext value={value}>{children}</LanguageContext>
 }

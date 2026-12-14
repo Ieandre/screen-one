@@ -44,13 +44,49 @@ export interface Tip {
   readonly text: string
 }
 
+/** The title and description of a page, for browsers and search engines. */
+export interface Meta {
+  readonly title: string
+  readonly description: string
+}
+
+/** A part of a section of the privacy policy: a paragraph, or a list. */
+export type PolicyBlock = string | { readonly list: readonly string[] }
+
+/** A section of the privacy policy. */
+export interface PolicySection {
+  readonly title: string
+  readonly blocks: readonly PolicyBlock[]
+  /** Where to read more, under the text. */
+  readonly links?: readonly { readonly label: string; readonly href: string }[]
+}
+
+/** The privacy policy, the page `privacy/`. */
+export interface Policy {
+  readonly meta: Meta
+  readonly title: string
+  /** When it last changed. */
+  readonly updated: string
+  /** What it says, in one sentence. */
+  readonly lead: string
+  /** The sentence after it. */
+  readonly leadMore: string
+  readonly sections: readonly PolicySection[]
+}
+
 /** Every text of the site, in one language. */
 export interface Dictionary {
   readonly language: Language
-  readonly meta: { readonly title: string; readonly description: string }
+  readonly meta: Meta
   readonly skipToDownload: string
   readonly languageSwitch: { readonly label: string; readonly other: Language }
-  readonly nav: { readonly home: string; readonly download: string }
+  readonly nav: {
+    /** The logo, on the home page: back to its top. */
+    readonly home: string
+    /** The logo, on another page: to the home page. */
+    readonly homePage: string
+    readonly download: string
+  }
   readonly hero: {
     readonly tagline: string
     readonly scroll: string
@@ -92,5 +128,7 @@ export interface Dictionary {
     readonly tmdb: string
     readonly source: string
     readonly license: string
+    readonly privacy: string
   }
+  readonly privacy: Policy
 }

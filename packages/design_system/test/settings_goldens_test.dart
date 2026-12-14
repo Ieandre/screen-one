@@ -281,6 +281,44 @@ Future<void> main() async {
   );
 
   await goldenTest(
+    'the privacy panel, with the QR code of the policy',
+    fileName: 'privacy_panel',
+    builder: () => GoldenTestGroup(
+      columns: 1,
+      children: [
+        GoldenTestScenario(
+          name: 'open',
+          child: _Screen(
+            SettingsLayout(
+              logo: const ScreenOneLogo.small('Screen One'),
+              title: 'Paramètres',
+              sections: _sections(current: 6),
+              panel: SettingsList(items: _rows(const [])),
+              sheet: const SidePanel(
+                open: true,
+                title: 'Confidentialité',
+                text:
+                    'Vos identifiants restent chiffrés sur cet appareil. '
+                    'Screen One n’a ni compte ni serveur : l’appli ne parle '
+                    'qu’à votre fournisseur et, pour les fiches des films et '
+                    'des séries, à TMDB. La politique complète est sur notre '
+                    'site : scannez ce code avec votre téléphone.',
+                choices: [
+                  PanelQrLink(
+                    link: 'https://example.org/screen-one/privacy/?lang=fr',
+                    address: 'example.org/screen-one/privacy',
+                    semanticLabel: 'QR code de la politique de confidentialité',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  await goldenTest(
     'the subtitles, at each size',
     fileName: 'subtitle_sizes',
     builder: () => GoldenTestGroup(

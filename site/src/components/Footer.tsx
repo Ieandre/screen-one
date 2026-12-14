@@ -1,13 +1,17 @@
 import { useRef } from 'react'
 import logo from '../../../design/logo/02-logo/horizontal-fond-sombre.svg'
+import tmdbLogo from '../assets/tmdb.svg'
 import { LICENSE_URL, REPOSITORY_URL } from '../config'
 import { useI18n } from '../i18n/context'
 import { useSeenOnce } from '../lib/hooks'
 import styles from './Footer.module.css'
 import { LanguageSwitch } from './LanguageSwitch'
 
-/** What Screen One is not, the credit to TMDB, and the name, as large as the page. */
-export function Footer() {
+/**
+ * What Screen One is not, the credit to TMDB, and the name, as large as the
+ * page. On the home page, or on the privacy policy ([home] false).
+ */
+export function Footer({ home = false }: { readonly home?: boolean }) {
   const { t } = useI18n()
   const ref = useRef<HTMLElement>(null)
   const seen = useSeenOnce(ref, 0.2)
@@ -17,7 +21,13 @@ export function Footer() {
       <div className={styles.row}>
         <div className={styles.legal}>
           <p>{t.footer.legal}</p>
-          <p className={styles.tmdb}>{t.footer.tmdb}</p>
+          {/* TMDB asks for its logo next to the notice (themoviedb.org/about/logos-attribution). */}
+          <p className={styles.tmdb}>
+            <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">
+              <img className={styles.tmdbLogo} src={tmdbLogo} alt="TMDB" width={92} height={12} />
+            </a>
+            <span>{t.footer.tmdb}</span>
+          </p>
         </div>
         <div className={styles.links}>
           <a href={REPOSITORY_URL} target="_blank" rel="noreferrer">
@@ -25,6 +35,9 @@ export function Footer() {
           </a>
           <a href={LICENSE_URL} target="_blank" rel="noreferrer">
             {t.footer.license}
+          </a>
+          <a href={home ? 'privacy/' : './'} aria-current={home ? undefined : 'page'}>
+            {t.footer.privacy}
           </a>
           <LanguageSwitch />
         </div>

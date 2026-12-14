@@ -8,19 +8,14 @@ import { Install } from './sections/Install'
 import { Manifesto } from './sections/Manifesto'
 import { Pairing } from './sections/Pairing'
 import { Screens } from './sections/Screens'
-
-/**
- * A weighted scroll; links to `#top` and `#download` glide there. Kept out
- * of the render: new options would make a new scroll.
- */
-const scrollOptions = { autoRaf: true, lerp: 0.085, anchors: true } as const
+import { scrollOptions } from './setup'
 
 export function App() {
   return (
     <LanguageProvider>
       <ReactLenis root options={scrollOptions} />
       <SkipLink />
-      <Nav />
+      <Nav home />
       <main>
         <Hero />
         <Manifesto />
@@ -28,7 +23,7 @@ export function App() {
         <Screens />
         <Install />
       </main>
-      <Footer />
+      <Footer home />
     </LanguageProvider>
   )
 }

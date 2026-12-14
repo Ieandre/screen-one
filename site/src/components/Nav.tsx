@@ -12,8 +12,11 @@ const hideAfter = 320
 /**
  * The bar at the top. It steps aside while the page goes down and comes
  * back as soon as it goes up, as the menu of the app.
+ *
+ * On the home page, it appears once the opening has played; on another
+ * page, at once, and its links lead back to the home page.
  */
-export function Nav() {
+export function Nav({ home = false }: { readonly home?: boolean }) {
   const { t } = useI18n()
   const [hidden, setHidden] = useState(false)
   const [shaded, setShaded] = useState(false)
@@ -27,16 +30,25 @@ export function Nav() {
 
   return (
     <header
-      className={[styles.nav, hidden ? styles.hidden : '', shaded ? styles.shaded : '']
+      className={[
+        styles.nav,
+        home ? '' : styles.shown,
+        hidden ? styles.hidden : '',
+        shaded ? styles.shaded : '',
+      ]
         .join(' ')
         .trim()}
     >
-      <a className={styles.home} href="#top" aria-label={t.nav.home}>
+      <a
+        className={styles.home}
+        href={home ? '#top' : '../'}
+        aria-label={home ? t.nav.home : t.nav.homePage}
+      >
         <img src={logo} alt="" width={163} height={30} />
       </a>
       <div className={styles.end}>
         <LanguageSwitch />
-        <ButtonLink href="#download" variant="glass" size="small">
+        <ButtonLink href={home ? '#download' : '../#download'} variant="glass" size="small">
           {t.nav.download}
         </ButtonLink>
       </div>
