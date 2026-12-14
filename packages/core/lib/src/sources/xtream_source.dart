@@ -27,5 +27,9 @@ abstract class XtreamSource with _$XtreamSource {
 
     /// The User-Agent sent to the provider, when it requires a given one.
     String? userAgent,
+
+    /// TV guide links (XMLTV) given by the user, read instead of the
+    /// provider's guide; none to read the provider's.
+    @Default(<Uri>[]) List<Uri> guides,
   }) = _XtreamSource;
 }
