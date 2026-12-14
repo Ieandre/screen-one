@@ -1,0 +1,85 @@
+# Puts the website (site/) online with GitHub Pages: at each change of main
+# that touches it, at each release, or by hand. The site goes online only once
+# the APK it offers can be downloaded: until a release carries
+# screen-one.apk, the build says so and nothing is deployed.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'docs/readme/**'
+      - 'design/logo/**'
+      - '.github/workflows/site.yml'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer one waits instead of cutting one short.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      ready: ${{ steps.apk.outputs.ready }}
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      # The address of APK_URL, in site/src/config.ts.
+      - name: The APK can be downloaded
+        id: apk
+        run: |
+          status=$(curl -sL -r 0-0 -o /dev/null -w '%{http_code}' \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/screen-one.apk")
+          if [ "$status" = 200 ] || [ "$status" = 206 ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No release carries screen-one.apk yet (HTTP $status): the site stays offline."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+        working-directory: .
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.apk.outputs.ready == 'true'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.apk.outputs.ready == 'true'
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install
+        if: steps.apk.outputs.ready == 'true'
+        run: npm ci
+      - name: Build
+        if: steps.apk.outputs.ready == 'true'
+        run: npm run build
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: steps.apk.outputs.ready == 'true'
+        with:
+          path: site/dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    if: needs.build.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

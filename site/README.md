@@ -20,6 +20,14 @@ npm run lint          # oxlint, no warning allowed
 npm run licenses      # every dependency against the allowed licenses
 ```
 
+## Online
+
+GitHub Pages serves the site at <https://ieandre.github.io/screen-one/>.
+`.github/workflows/site.yml` builds and deploys it at each change of `main`
+that touches it, at each release, or by hand. It deploys only once a release
+carries `screen-one.apk`: the site never offers a download that does not
+exist.
+
 ## How it is made
 
 - `src/sections/`: the parts of the page, top to bottom. Hero, Manifesto,
