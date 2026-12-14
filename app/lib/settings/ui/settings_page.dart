@@ -17,6 +17,7 @@ import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/profiles/ui/parental_code_panel.dart';
 import 'package:screen_one/profiles/ui/profile_looks.dart';
 import 'package:screen_one/settings/data/app_version.dart';
+import 'package:screen_one/settings/data/privacy_policy.dart';
 import 'package:screen_one/settings/state/app_language.dart';
 import 'package:screen_one/settings/state/app_settings.dart';
 import 'package:screen_one/settings/state/own_api_key.dart';
@@ -77,6 +78,7 @@ final class _Sheet {
     this.start,
     this.onChoose,
     this.info = const [],
+    this.link,
   });
 
   final String title;
@@ -90,6 +92,9 @@ final class _Sheet {
 
   final void Function(int index)? onChoose;
   final List<InfoLine> info;
+
+  /// A page to read on the phone, under the text.
+  final PanelQrLink? link;
 }
 
 /// A line of a section: a row that can be selected, or what is only shown.
@@ -541,6 +546,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 text: sheet.text,
                 choices: [
                   if (sheet.info.isNotEmpty) InfoLines(sheet.info),
+                  ?sheet.link,
                   for (final (index, choice) in sheet.choices.indexed)
                     PanelChoice(
                       label: choice,
@@ -1438,7 +1444,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       text.settingsPrivacy,
       value: text.settingsPrivacyValue,
       onPressed: () => _open(
-        _Sheet(title: text.settingsPrivacy, text: text.settingsPrivacyText),
+        _Sheet(
+          title: text.settingsPrivacy,
+          text: text.settingsPrivacyText,
+          link: PanelQrLink(
+            link: privacyPolicyLink(text.localeName).toString(),
+            address: privacyPolicyAddress,
+            semanticLabel: text.settingsPrivacyQr,
+          ),
+        ),
       ),
     ),
     _Shown(SettingsItems.note(SettingsNote(text.settingsTmdbNotice))),
