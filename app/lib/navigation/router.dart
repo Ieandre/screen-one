@@ -23,6 +23,7 @@ import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/menu_shell.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/player/ui/player_page.dart';
+import 'package:screen_one/search/ui/search_page.dart';
 import 'package:screen_one/titles/ui/catalog_page.dart';
 import 'package:screen_one/titles/ui/genre_grid_page.dart';
 import 'package:screen_one/titles/ui/my_list_page.dart';
@@ -145,6 +146,7 @@ GoRouter createRouter() => GoRouter(
                   ),
                   MenuPage.live => const GuidePage(),
                   MenuPage.myList => const MyListPage(),
+                  MenuPage.search => const SearchPage(),
                   _ => const EmptyPage(),
                 },
                 routes: [

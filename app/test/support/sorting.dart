@@ -111,7 +111,7 @@ final class SortedSource implements ChannelRepository {
     SourceId source, {
     int offset = 0,
     int limit = 100,
-  }) => throw UnimplementedError();
+  }) async => sortedChannels.skip(offset).take(limit).toList();
 
   @override
   Future<Map<String, int>> countries(SourceId source) async => countryCounts;

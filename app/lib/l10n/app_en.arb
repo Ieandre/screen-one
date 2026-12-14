@@ -3354,5 +3354,142 @@
   "myListEmptyHint": "Add a movie or a series with + on its page.",
   "@myListEmptyHint": {
     "description": "Under « Ma liste est vide »: how to fill it."
+  },
+  "searchPlaceholder": "Movie, show, channel or program",
+  "@searchPlaceholder": {
+    "description": "Search: what the empty field says can be searched."
+  },
+  "searchSpace": "Space",
+  "@searchSpace": {
+    "description": "Search, keyboard: the key that types a space."
+  },
+  "searchErase": "Erase",
+  "@searchErase": {
+    "description": "Search, keyboard: the key that erases the last letter."
+  },
+  "searchRecent": "Recent searches",
+  "@searchRecent": {
+    "description": "Search, before typing: the row of the last searches; OK on one searches it again."
+  },
+  "searchTrends": "Trending",
+  "@searchTrends": {
+    "description": "Search, before typing: the row of the movies and series trending this week."
+  },
+  "searchFilms": "Movies",
+  "@searchFilms": {
+    "description": "Search: the row of the movies found."
+  },
+  "searchSeries": "TV Shows",
+  "@searchSeries": {
+    "description": "Search: the row of the series found."
+  },
+  "searchPeople": "Cast and directors",
+  "@searchPeople": {
+    "description": "Search: the row of the actors and directors found, who have titles in the catalog."
+  },
+  "searchChannels": "Channels",
+  "@searchChannels": {
+    "description": "Search: the row of the channels found."
+  },
+  "searchTonight": "Tonight on TV",
+  "@searchTonight": {
+    "description": "Search: the row of the programmes of tonight found, on air or to come."
+  },
+  "searchCountries": "Countries and regions",
+  "@searchCountries": {
+    "description": "Search: the row of the countries and regions found; OK visits one in the TV guide."
+  },
+  "searchNoResult": "No results for “{query}”.",
+  "@searchNoResult": {
+    "description": "Search: nothing answers what was typed, quoted.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchFilm": "Movie",
+  "@searchFilm": {
+    "description": "Search, under a poster of « Tendances », after its year: it is a movie."
+  },
+  "searchOneSeries": "Series",
+  "@searchOneSeries": {
+    "description": "Search, under a poster of « Tendances », after its year: it is a series."
+  },
+  "searchForeign": "{country} · {program}",
+  "@searchForeign": {
+    "description": "Search, under the card of a channel of a country not shown: its country, then what it shows now.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      },
+      "program": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNoEventTonight": "No event tonight",
+  "@searchNoEventTonight": {
+    "description": "Search, under the card of an event channel: it announces no match tonight."
+  },
+  "searchOnAir": "{channel} · Live",
+  "@searchOnAir": {
+    "description": "Search, under the card of a programme of tonight on air: its channel.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "searchAt": "{channel} · {time}",
+  "@searchAt": {
+    "description": "Search, under the card of a programme of tonight to come: its channel and when it starts.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "searchDirecting": "{gender, select, female{Director} male{Director} other{Directing}}",
+  "@searchDirecting": {
+    "description": "Search, under a person: they directed titles of the catalog. Gendered, or neutral when the gender is unknown.",
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
+  "searchCreating": "{gender, select, female{Creator} male{Creator} other{Creation}}",
+  "@searchCreating": {
+    "description": "Search, under a person: they created series of the catalog. Gendered, or neutral when the gender is unknown.",
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
+  "searchActing": "{gender, select, female{Actress} male{Actor} other{Acting}}",
+  "@searchActing": {
+    "description": "Search, under a person: they acted in titles of the catalog. Gendered, or neutral when the gender is unknown.",
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
+  "searchRoles": "{first} and {last}",
+  "@searchRoles": {
+    "description": "Search, under a person: what they did, the last one after « and »; the first ones are separated by commas.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
   }
 }

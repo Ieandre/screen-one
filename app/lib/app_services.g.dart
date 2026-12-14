@@ -955,6 +955,103 @@ final class TitleChoiceRepositoryProvider
 String _$titleChoiceRepositoryHash() =>
     r'aba099d11eb7a44b39404a3b898ed702b938cc2d';
 
+/// The search of the movies and series of the catalogs, through their
+/// index.
+
+@ProviderFor(titleSearchRepository)
+final titleSearchRepositoryProvider = TitleSearchRepositoryProvider._();
+
+/// The search of the movies and series of the catalogs, through their
+/// index.
+
+final class TitleSearchRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<TitleSearchRepository>,
+          TitleSearchRepository,
+          FutureOr<TitleSearchRepository>
+        >
+    with
+        $FutureModifier<TitleSearchRepository>,
+        $FutureProvider<TitleSearchRepository> {
+  /// The search of the movies and series of the catalogs, through their
+  /// index.
+  TitleSearchRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'titleSearchRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$titleSearchRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<TitleSearchRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<TitleSearchRepository> create(Ref ref) {
+    return titleSearchRepository(ref);
+  }
+}
+
+String _$titleSearchRepositoryHash() =>
+    r'7244faae38874faf0dca6bd4d293d914af9d516a';
+
+/// « Recherches récentes », kept for the device until profiles keep theirs.
+
+@ProviderFor(recentSearchesRepository)
+final recentSearchesRepositoryProvider = RecentSearchesRepositoryProvider._();
+
+/// « Recherches récentes », kept for the device until profiles keep theirs.
+
+final class RecentSearchesRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<RecentSearchesRepository>,
+          RecentSearchesRepository,
+          FutureOr<RecentSearchesRepository>
+        >
+    with
+        $FutureModifier<RecentSearchesRepository>,
+        $FutureProvider<RecentSearchesRepository> {
+  /// « Recherches récentes », kept for the device until profiles keep theirs.
+  RecentSearchesRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'recentSearchesRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$recentSearchesRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<RecentSearchesRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<RecentSearchesRepository> create(Ref ref) {
+    return recentSearchesRepository(ref);
+  }
+}
+
+String _$recentSearchesRepositoryHash() =>
+    r'2652ddbde6b723a113a2d8c906585089b42ff3ab';
+
 /// The metadata of movies and series: TMDB, behind its interface.
 
 @ProviderFor(metadataService)

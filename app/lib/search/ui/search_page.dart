@@ -1,0 +1,758 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:screen_one/app_services.dart';
+import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/live/state/live_channels.dart';
+import 'package:screen_one/live/state/live_programs.dart';
+import 'package:screen_one/live/ui/live_text.dart';
+import 'package:screen_one/navigation/go_back.dart';
+import 'package:screen_one/navigation/menu_page.dart';
+import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/pictures/data/network_picture.dart';
+import 'package:screen_one/search/data/people_search.dart';
+import 'package:screen_one/search/state/search_session.dart';
+import 'package:screen_one/search/ui/search_wording.dart';
+import 'package:screen_one/titles/state/title_rows.dart';
+import 'package:screen_one/titles/ui/title_text.dart';
+import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_design_system/screen_one_design_system.dart';
+
+/// The keys of the remote, and of a keyboard, that act on what is selected.
+final Set<LogicalKeyboardKey> _okKeys = {
+  LogicalKeyboardKey.enter,
+  LogicalKeyboardKey.numpadEnter,
+  LogicalKeyboardKey.select,
+  LogicalKeyboardKey.gameButtonA,
+};
+
+/// The arrows, as directions.
+final Map<LogicalKeyboardKey, TraversalDirection> _directions = {
+  LogicalKeyboardKey.arrowUp: TraversalDirection.up,
+  LogicalKeyboardKey.arrowDown: TraversalDirection.down,
+  LogicalKeyboardKey.arrowLeft: TraversalDirection.left,
+  LogicalKeyboardKey.arrowRight: TraversalDirection.right,
+};
+
+/// What a keyboard of a computer types into the search: letters, digits,
+/// spaces, apostrophes and hyphens.
+final RegExp _typable = RegExp(r"^[\p{L}\p{N} '\-]$", unicode: true);
+
+/// Where the remote is in the search.
+enum _Area {
+  /// On the keyboard.
+  keyboard,
+
+  /// In the rows of results.
+  results,
+
+  /// In the titles of a person, the keyboard hidden.
+  person,
+}
+
+/// The rows of the search, to tell them apart while they come and go.
+enum _RowId {
+  recent,
+  trends,
+  films,
+  series,
+  people,
+  channels,
+  programs,
+  countries,
+  personFilms,
+  personSeries,
+}
+
+/// A row of the search, as the page shows it.
+final class _Line {
+  const new({
+    required this.id,
+    required this.title,
+    required this.kind,
+    required this.count,
+    required this.item,
+    required this.press,
+    this.posterOf,
+  });
+
+  final _RowId id;
+  final String title;
+  final SearchRowKind kind;
+  final int count;
+
+  /// Builds its card at an index: selected or not, and what a tap does.
+  final Widget Function(int index, bool selected, VoidCallback onTap) item;
+
+  /// What OK does on its card at an index.
+  final void Function(int index) press;
+
+  /// The poster of its card at an index, which colors the background.
+  final Uri? Function(int index)? posterOf;
+}
+
+/// The search (`Recherche.dc.html`): a field, an on-screen keyboard on the
+/// left, and rows of results on the right, the one that answers best
+/// first. A keyboard of a computer types too.
+///
+/// With the remote:
+/// - on the keyboard, OK types the key; right from its last column goes to
+///   the results, up from its first row to the menu;
+/// - in the results, OK opens the title, plays the channel or the
+///   programme on air, sets the guide on a programme to come or on a
+///   country, opens the titles of a person, or searches a recent search
+///   again; left from the first card goes back to the keyboard;
+/// - Back goes from the titles of a person to the results, from the
+///   results to the keyboard, then to the menu.
+class SearchPage extends ConsumerStatefulWidget {
+  /// The search.
+  const new({super.key});
+
+  @override
+  ConsumerState<SearchPage> createState() => _SearchPageState();
+}
+
+class _SearchPageState extends ConsumerState<SearchPage> {
+  _Area _area = _Area.keyboard;
+
+  /// The key of the keyboard selected.
+  var _key = 0;
+
+  /// The row selected, by its identifier.
+  _RowId? _rowId;
+
+  /// The card selected in each row.
+  final _columns = <_RowId, int>{};
+
+  /// The person whose titles show, and where the results were left.
+  PersonFound? _person;
+  ({_RowId? row, Map<_RowId, int> columns})? _leftAt;
+
+  /// The page has the selection, not the menu.
+  var _inPage = true;
+
+  /// The rows last shown: the remote moves through them.
+  List<_Line> _lines = const [];
+
+  /// The poster that colors the background, once the remote stopped.
+  Uri? _ambient;
+  Uri? _ambientNext;
+  Timer? _ambientWait;
+
+  SearchSession get _session => ref.read(searchSessionProvider.notifier);
+
+  String _countryName(String code) =>
+      AppLocalizations.of(context).countryName(code);
+
+  @override
+  void initState() {
+    super.initState();
+    // What the search keeps in memory is read before the first letter.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_session.prepare(countryName: _countryName));
+    });
+  }
+
+  @override
+  void dispose() {
+    _ambientWait?.cancel();
+    super.dispose();
+  }
+
+  /// Where the remote is: on the keyboard while there are no results.
+  _Area get _where =>
+      _area != _Area.keyboard && _lines.isEmpty ? _Area.keyboard : _area;
+
+  int get _row {
+    final index = _lines.indexWhere((line) => line.id == _rowId);
+    return index < 0 ? 0 : index;
+  }
+
+  int _columnOf(_Line line) =>
+      (_columns[line.id] ?? 0).clamp(0, line.count - 1);
+
+  // ---------- Typing
+
+  void _search(String typed) {
+    setState(() {
+      _rowId = null;
+      _columns.clear();
+      if (_where == _Area.person) {
+        _person = null;
+        _leftAt = null;
+        _area = _Area.keyboard;
+      }
+    });
+    unawaited(_session.search(typed, countryName: _countryName));
+  }
+
+  void _type(String character) {
+    final typed = ref.read(searchSessionProvider).typed;
+    if (character == ' ' && (typed.isEmpty || typed.endsWith(' '))) return;
+    if (typed.length >= searchQueryLength) return;
+    _search(typed + character);
+  }
+
+  void _erase() {
+    final typed = ref.read(searchSessionProvider).typed;
+    if (typed.isEmpty) return;
+    if (_where != _Area.keyboard) setState(() => _area = _Area.keyboard);
+    _search(typed.substring(0, typed.length - 1));
+  }
+
+  void _pressKey(int key) {
+    setState(() {
+      _area = _Area.keyboard;
+      _key = key;
+    });
+    switch (key) {
+      case SearchKeyboard.space:
+        _type(' ');
+      case SearchKeyboard.erase:
+        _erase();
+      default:
+        _type(SearchKeyboard.characters[key]);
+    }
+  }
+
+  // ---------- The remote
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.backspace) {
+      // Nothing to erase: Back.
+      if (ref.read(searchSessionProvider).typed.isEmpty) {
+        return KeyEventResult.ignored;
+      }
+      _erase();
+      return KeyEventResult.handled;
+    }
+    if (_okKeys.contains(key)) {
+      if (event is KeyDownEvent) _ok();
+      return KeyEventResult.handled;
+    }
+    final character = event.character;
+    if (character != null && _typable.hasMatch(character)) {
+      _type(character.toLowerCase());
+      return KeyEventResult.handled;
+    }
+    final direction = _directions[key];
+    if (direction == null) return KeyEventResult.ignored;
+    return _where == _Area.keyboard
+        ? _moveOnKeyboard(direction)
+        : _moveInResults(direction);
+  }
+
+  KeyEventResult _moveOnKeyboard(TraversalDirection direction) {
+    final next = SearchKeyboard.next(_key, direction);
+    if (next != null) {
+      setState(() {
+        _area = _Area.keyboard;
+        _key = next;
+      });
+      return KeyEventResult.handled;
+    }
+    // Up from the first row: the menu answers.
+    if (direction == TraversalDirection.up) return KeyEventResult.ignored;
+    if (_lines.isNotEmpty) setState(() => _area = _Area.results);
+    return KeyEventResult.handled;
+  }
+
+  KeyEventResult _moveInResults(TraversalDirection direction) {
+    final row = _row;
+    final line = _lines[row];
+    final column = _columnOf(line);
+    switch (direction) {
+      case TraversalDirection.up:
+        // Up from the first row: the menu answers.
+        if (row == 0) return KeyEventResult.ignored;
+        _select(_lines[row - 1]);
+      case TraversalDirection.down:
+        if (row + 1 < _lines.length) _select(_lines[row + 1]);
+      case TraversalDirection.left:
+        if (column > 0) {
+          _select(line, column - 1);
+        } else if (_where == _Area.results) {
+          setState(() => _area = _Area.keyboard);
+        }
+      case TraversalDirection.right:
+        if (column + 1 < line.count) _select(line, column + 1);
+    }
+    return KeyEventResult.handled;
+  }
+
+  void _select(_Line line, [int? column]) => setState(() {
+    if (_where == _Area.keyboard) _area = _Area.results;
+    _rowId = line.id;
+    _columns[line.id] = column ?? _columnOf(line);
+  });
+
+  void _ok() {
+    if (_where == _Area.keyboard) {
+      _pressKey(_key);
+      return;
+    }
+    final line = _lines[_row];
+    line.press(_columnOf(line));
+  }
+
+  void _tap(_Line line, int index) {
+    final selected =
+        _where != _Area.keyboard &&
+        _lines[_row].id == line.id &&
+        _columnOf(line) == index;
+    if (selected) {
+      line.press(index);
+    } else {
+      _select(line, index);
+    }
+  }
+
+  /// Back: from the titles of a person to the results, from the results to
+  /// the keyboard; from there, the menu answers.
+  void _back() {
+    switch (_where) {
+      case _Area.person:
+        final left = _leftAt;
+        setState(() {
+          _area = _Area.results;
+          _person = null;
+          _leftAt = null;
+          _rowId = left?.row;
+          _columns
+            ..clear()
+            ..addAll(left?.columns ?? const {});
+        });
+      case _Area.results:
+        setState(() => _area = _Area.keyboard);
+      case _Area.keyboard:
+        Actions.maybeInvoke(context, const GoBackIntent());
+    }
+  }
+
+  // ---------- What OK does
+
+  /// Keeps what was typed among « Recherches récentes »: one of its results
+  /// was opened.
+  void _keep() {
+    final typed = ref.read(searchSessionProvider).typed.trim();
+    if (typed.isNotEmpty) unawaited(_session.keep(typed));
+  }
+
+  void _openTitle(CatalogTitle title) {
+    _keep();
+    unawaited(context.push(titleLocation(title.work.kind, title.work.key)));
+  }
+
+  void _openPerson(PersonFound person) {
+    _keep();
+    setState(() {
+      _leftAt = (row: _rowId, columns: {..._columns});
+      _person = person;
+      _area = _Area.person;
+      _rowId = null;
+      _columns.clear();
+    });
+  }
+
+  Future<void> _watch(SortedChannel channel) async {
+    _keep();
+    final list = await _session.listOf(channel);
+    if (mounted) context.go(watchLocation(list: list.id, channel: channel.key));
+  }
+
+  Future<void> _openProgram(TonightProgram program) async {
+    if (program.isLiveAt(ref.read(clockProvider).now())) {
+      return await _watch(program.channel);
+    }
+    _keep();
+    await _session.showInGuide(program);
+    if (mounted) context.go(MenuPage.live.path);
+  }
+
+  Future<void> _visit(String country) async {
+    _keep();
+    await _session.visit(country);
+    if (mounted) context.go(MenuPage.live.path);
+  }
+
+  void _searchAgain(String query) {
+    _search(query);
+    setState(() => _area = _Area.results);
+  }
+
+  // ---------- The rows
+
+  List<_Line> _linesOf(
+    AppLocalizations text,
+    SearchResults results,
+    ImageProvider? Function(Uri?) picture,
+  ) {
+    final person = _person;
+    if (person != null) {
+      return [
+        if (person.films.isNotEmpty)
+          _posters(
+            _RowId.personFilms,
+            text.searchFilms,
+            person.films,
+            text,
+            picture,
+          ),
+        if (person.series.isNotEmpty)
+          _posters(
+            _RowId.personSeries,
+            text.searchSeries,
+            person.series,
+            text,
+            picture,
+          ),
+      ];
+    }
+    if (!results.hasQuery) {
+      final recent = ref.watch(recentSearchesProvider).value ?? const [];
+      final trends = ref.watch(searchTrendsProvider).value ?? const [];
+      return [
+        if (recent.isNotEmpty)
+          _Line(
+            id: _RowId.recent,
+            title: text.searchRecent,
+            kind: SearchRowKind.text,
+            count: recent.length,
+            item: (index, selected, onTap) => SearchPill(
+              recent[index].query,
+              recent: true,
+              selected: selected,
+              onPressed: onTap,
+            ),
+            press: (index) => _searchAgain(recent[index].query),
+          ),
+        if (trends.isNotEmpty)
+          _posters(
+            _RowId.trends,
+            text.searchTrends,
+            [for (final title in trends) title.title],
+            text,
+            picture,
+            withKind: true,
+          ),
+      ];
+    }
+    final findings = results.findings;
+    if (findings == null) return const [];
+    final people = results.people;
+    final groups = orderSearchGroups({
+      ...findings.best,
+      if (people.isNotEmpty) SearchGroup.people: people.first.score,
+    });
+    return [
+      for (final group in groups)
+        switch (group) {
+          SearchGroup.films => _posters(
+            _RowId.films,
+            text.searchFilms,
+            [for (final found in findings.films) found.title],
+            text,
+            picture,
+          ),
+          SearchGroup.series => _posters(
+            _RowId.series,
+            text.searchSeries,
+            [for (final found in findings.series) found.title],
+            text,
+            picture,
+          ),
+          SearchGroup.people => _people(text, people, picture),
+          SearchGroup.channels => _channels(text, findings.channels, picture),
+          SearchGroup.programs => _programs(text, findings.programs, picture),
+          SearchGroup.countries => _Line(
+            id: _RowId.countries,
+            title: text.searchCountries,
+            kind: SearchRowKind.text,
+            count: findings.countries.length,
+            item: (index, selected, onTap) => SearchPill(
+              text.countryName(findings.countries[index].country),
+              selected: selected,
+              onPressed: onTap,
+            ),
+            press: (index) =>
+                unawaited(_visit(findings.countries[index].country)),
+          ),
+        },
+    ];
+  }
+
+  _Line _posters(
+    _RowId id,
+    String title,
+    List<CatalogTitle> titles,
+    AppLocalizations text,
+    ImageProvider? Function(Uri?) picture, {
+    bool withKind = false,
+  }) {
+    final rows = [for (final title in titles) RowTitle(title)];
+    return _Line(
+      id: id,
+      title: title,
+      kind: SearchRowKind.poster,
+      count: rows.length,
+      item: (index, selected, onTap) {
+        final row = rows[index];
+        final year = row.work.year ?? row.title.metadata?.releaseDate?.year;
+        final detail = [
+          if (year != null) '$year',
+          if (withKind && row.work.kind == CatalogKind.series)
+            text.searchOneSeries
+          else if (withKind)
+            text.searchFilm,
+        ].join(' · ');
+        return Poster(
+          title: row.name,
+          image: picture(row.poster),
+          rating: text.ratingOf(row.title.metadata),
+          detail: detail.isEmpty ? null : detail,
+          selected: selected,
+          onPressed: onTap,
+        );
+      },
+      press: (index) => _openTitle(titles[index]),
+      posterOf: (index) => rows[index].poster,
+    );
+  }
+
+  _Line _people(
+    AppLocalizations text,
+    List<PersonFound> people,
+    ImageProvider? Function(Uri?) picture,
+  ) => _Line(
+    id: _RowId.people,
+    title: text.searchPeople,
+    kind: SearchRowKind.person,
+    count: people.length,
+    item: (index, selected, onTap) {
+      final (:person, :roles, films: _, series: _, score: _) = people[index];
+      return SearchPersonCard(
+        name: person.name,
+        role: text.rolesOf(person.gender, roles),
+        photo: picture(person.photo),
+        selected: selected,
+        onPressed: onTap,
+      );
+    },
+    press: (index) => _openPerson(people[index]),
+  );
+
+  _Line _channels(
+    AppLocalizations text,
+    List<FoundChannel> channels,
+    ImageProvider? Function(Uri?) picture,
+  ) {
+    final numbers = ref.watch(myNumbersProvider).value ?? const {};
+    final shown = ref.watch(liveCountriesProvider).value ?? const {};
+    return _Line(
+      id: _RowId.channels,
+      title: text.searchChannels,
+      kind: SearchRowKind.card,
+      count: channels.length,
+      item: (index, selected, onTap) {
+        final channel = channels[index].channel;
+        return _ChannelCard(
+          channel: channel,
+          number: numbers[channel.key],
+          foreign: !shown.contains(channel.country),
+          picture: picture,
+          selected: selected,
+          onTap: onTap,
+        );
+      },
+      press: (index) => unawaited(_watch(channels[index].channel)),
+    );
+  }
+
+  _Line _programs(
+    AppLocalizations text,
+    List<FoundProgram> programs,
+    ImageProvider? Function(Uri?) picture,
+  ) {
+    final numbers = ref.watch(myNumbersProvider).value ?? const {};
+    final now =
+        ref.watch(minuteProvider).value ?? ref.read(clockProvider).now();
+    return _Line(
+      id: _RowId.programs,
+      title: text.searchTonight,
+      kind: SearchRowKind.card,
+      count: programs.length,
+      item: (index, selected, onTap) {
+        final program = programs[index].program;
+        final channel = program.channel;
+        final live = program.isLiveAt(now);
+        return SearchChannelCard(
+          name: channel.name,
+          line: program.title,
+          detail: text.tonightDetailOf(program, now),
+          logo: picture(channel.logo),
+          image: picture(program.image),
+          number: numbers[channel.key],
+          progress: live ? text.shareOf(program.start, program.end, now) : null,
+          selected: selected,
+          onPressed: onTap,
+        );
+      },
+      press: (index) => unawaited(_openProgram(programs[index].program)),
+    );
+  }
+
+  /// The poster that colors the background: the one selected, or the
+  /// first one shown.
+  Uri? _posterIn(List<_Line> lines, _Area where) {
+    if (where != _Area.keyboard && lines.isNotEmpty) {
+      final line = lines[_row];
+      if (line.posterOf case final poster?) return poster(_columnOf(line));
+    }
+    for (final line in lines) {
+      if (line.posterOf case final poster?) return poster(_columnOf(line));
+    }
+    return null;
+  }
+
+  /// Behind the search, [poster], once the remote stops on it a while.
+  void _follow(Uri? poster) {
+    if (poster == _ambientNext) return;
+    _ambientNext = poster;
+    _ambientWait?.cancel();
+    if (_ambient == null) {
+      _ambient = poster;
+      return;
+    }
+    _ambientWait = Timer(ScreenOneMotion.backdropWait, () {
+      if (mounted) setState(() => _ambient = _ambientNext);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final cache = ref.watch(pictureCacheProvider.future);
+    ImageProvider? picture(Uri? url) =>
+        url == null ? null : NetworkPicture(url, cache: cache);
+    final results = ref.watch(searchSessionProvider);
+    final lines = _lines = _linesOf(text, results, picture);
+    final where = _where;
+    final active = _inPage && where != _Area.keyboard;
+    _follow(_posterIn(lines, where));
+    final findings = results.findings;
+    final nothing =
+        results.hasQuery &&
+        findings != null &&
+        findings.query == SearchText(results.typed) &&
+        findings.isEmpty &&
+        results.people.isEmpty;
+    final person = _person;
+    return Actions(
+      actions: {
+        GoBackIntent: CallbackAction<GoBackIntent>(
+          onInvoke: (_) {
+            _back();
+            return null;
+          },
+        ),
+      },
+      child: Focus(
+        autofocus: true,
+        onKeyEvent: _onKey,
+        onFocusChange: (inPage) => setState(() => _inPage = inPage),
+        child: SearchLayout(
+          background: AmbientBackground(
+            image: picture(_ambient),
+            clearRight: true,
+          ),
+          logo: ScreenOneLogo.small(text.appTitle),
+          field: SearchQueryBar(
+            query: results.typed,
+            placeholder: text.searchPlaceholder,
+          ),
+          keyboard: SearchKeyboard(
+            selected: _inPage && where == _Area.keyboard ? _key : null,
+            onPressed: _pressKey,
+            spaceLabel: text.searchSpace,
+            eraseLabel: text.searchErase,
+          ),
+          person: person == null
+              ? null
+              : SearchPersonHeader(
+                  name: person.person.name,
+                  role: text.rolesOf(person.person.gender, person.roles),
+                  photo: picture(person.person.photo),
+                ),
+          results: SearchRows(
+            selected: _row,
+            active: active,
+            rows: [
+              for (final line in lines)
+                SearchRow(
+                  title: line.title,
+                  kind: line.kind,
+                  count: line.count,
+                  column: _columnOf(line),
+                  item: (context, index, selected) =>
+                      line.item(index, selected, () => _tap(line, index)),
+                ),
+            ],
+          ),
+          empty: nothing
+              ? Text(
+                  text.searchNoResult(results.typed.trim()),
+                  style: ScreenOneSearchText.noResult,
+                )
+              : null,
+        ),
+      ),
+    );
+  }
+}
+
+/// The card of a channel found: what it shows now, as the minutes go by.
+class _ChannelCard extends ConsumerWidget {
+  const new({
+    required this.channel,
+    required this.number,
+    required this.foreign,
+    required this.picture,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final SortedChannel channel;
+  final int? number;
+  final bool foreign;
+  final ImageProvider? Function(Uri?) picture;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = AppLocalizations.of(context);
+    final programs = ref.watch(liveProgramsProvider(channel)).value;
+    final now =
+        ref.watch(minuteProvider).value ?? ref.read(clockProvider).now();
+    final current = programs?.now;
+    return SearchChannelCard(
+      name: channel.name,
+      line: channel.name,
+      detail: text.channelDetailOf(
+        channel,
+        current?.program.title,
+        foreign: foreign,
+      ),
+      logo: picture(channel.logo),
+      number: number,
+      progress: text.progressOf(current, now),
+      selected: selected,
+      onPressed: onTap,
+    );
+  }
+}
