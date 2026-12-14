@@ -826,6 +826,47 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
 
 **Étape 4 — Profils et recherche** : profils, profil enfant et code parental, « Qui regarde ? », recherche unique.
 
+- ⏳ (2026-12-13, à valider par le porteur du projet) **Paramètres**, construits d'après leur maquette (`Parametres.dc.html`) :
+  - **L'écran** : deux colonnes, les sections à gauche, leurs réglages à droite. Un choix s'ouvre dans un panneau sur le côté, avec la coche champagne sur la valeur en cours ; un interrupteur bascule tout de suite. Les rangées n'ont pas de fond, seule la sélection est blanche.
+    - Télécommande : ↑ et ↓ passent d'une section à l'autre, → ou OK va à ses réglages, ← et Retour reviennent ; ↑ depuis le haut va au menu. Retour ferme d'abord le panneau.
+    - La section « Profils » est laissée à l'autre branche (profils), sans place vide à l'écran.
+  - **Où ils sont gardés** : ce sont des réglages de l'appareil, dans la base (table `setting_values`, version 13 de la base, à renuméroter si une autre branche passe avant). Chaque réglage a une clé stable et sa date de modification (point 7).
+  - **Plusieurs abonnements** :
+    - un seul est utilisé à la fois, noté dans les réglages. Sans choix, c'est le premier abonnement Xtream, sinon le premier. L'abonnement déjà gardé devient donc celui utilisé, sans migration ni perte : ses données étaient déjà rangées par abonnement ;
+    - « Changer d'abonnement » (dès qu'il y en a deux) bascule tout de suite. Ce qui manque de son catalogue s'importe en arrière-plan, sinon il se met à jour s'il est dû ;
+    - « Ajouter un abonnement » reprend le parcours du premier lancement (saisie, vérification, import, premier rangement) ;
+    - « Modifier l'abonnement » reprend la même saisie et garde le même identifiant, les serveurs de secours, l'identifiant de navigateur et le guide : l'adresse change sans perte. La liste se réimporte en arrière-plan, puis on revient aux paramètres ;
+    - « Supprimer l'abonnement » demande confirmation, la sélection sur « Annuler ». Il efface l'abonnement et tout ce que l'appareil garde pour lui : catalogue, guide, chaînes, Mes chaînes, pays, Ma liste et ce qui a été regardé. Le texte de confirmation le dit : la maquette disait Mes chaînes gardées, mais elles appartiennent à l'abonnement. L'effacement attend la fin d'un import en cours. Sans abonnement restant, l'appli revient à « Bienvenue ».
+  - **L'abonnement utilisé** : son serveur sous « Votre abonnement » (jamais d'identifiants), sa fin, ses écrans simultanés et sa dernière mise à jour.
+    - « Mettre à jour maintenant » réimporte tout, avec un message au début et à la fin ;
+    - « Mise à jour automatique », par abonnement : chaque nuit (par défaut, comme avant), à chaque ouverture, ou seulement à la demande. Seul l'abonnement utilisé se met à jour ;
+    - « Guide TV » : celui du fournisseur, ou une adresse saisie, lue à sa place. Il se relit tout de suite ;
+    - « Serveurs de secours » : ajoutés après le serveur principal, retirés après confirmation. Ils servent quand le principal ne répond pas, comme les serveurs de l'abonnement jusqu'ici.
+  - **Lecture** : langue de l'audio (français, version originale, anglais), sous-titres (jamais, si l'audio n'est pas dans leur langue, toujours), leur langue, leur taille, qualité, épisode suivant automatique, écran de fin d'épisode (1 min, 1 min 40 par défaut, 2 min 30, ou jamais), adaptation de la fréquence de l'écran (activée par défaut ; montrée sur Android seulement, mpv l'ignore).
+    - Ils agissent sur le lecteur des films et des séries, et sur le direct. Sur une chaîne, le son diffusé reste, sauf si une langue de l'audio est choisie ; les sous-titres suivent le réglage dès que la chaîne joue.
+    - Taille des sous-titres : petite, moyenne et grande valent 0,8, 1 et 1,25 fois la taille de la planche, dans le lecteur comme sur une chaîne.
+    - La langue de l'audio oriente aussi la version recommandée d'un film : en version originale, la VO et la VOST passent d'abord.
+    - Qualité : « HD » vise 720 lignes au plus, « SD » 576. ExoPlayer plafonne la définition. Sur une chaîne, les versions dans la qualité passent d'abord et les autres restent en secours ; pour un film, les copies 4K passent après. mpv ne plafonne pas la définition d'un flux.
+    - Sans épisode suivant automatique, l'écran de fin reste, sans compte à rebours : OK lance l'épisode suivant.
+  - **Direct et guide TV** :
+    - « Mes chaînes » et « Pays et régions » ouvrent les écrans du premier rangement, avec un seul bouton « Terminé » ; Retour enregistre aussi et revient ;
+    - sens du zapping : seules les flèches s'inversent, les touches de chaîne de la télécommande ne changent pas ;
+    - ouvrir Screen One sur l'accueil (par défaut) ou sur la dernière chaîne regardée ;
+    - « Refaire le premier rangement ».
+  - **Langue · Language** : français ou anglais, appliqué tout de suite.
+  - **Avancé** :
+    - décodage matériel, activé par défaut. Désactivé, ExoPlayer prend d'abord les décodeurs logiciels, et mpv n'utilise plus la puce ;
+    - réserve avant lecture : courte (0,5 s avant de démarrer), normale (celle d'ExoPlayer) ou longue (4 s), pour une connexion instable ;
+    - identifiant de navigateur (User-Agent) de l'abonnement utilisé : celui de l'appli, ou un texte saisi ;
+    - « Ma propre clé TMDB » : gardée chiffrée, jamais réaffichée ; elle remplace celle de l'appli ;
+    - « Vider le cache des images », avec la place qu'il prend ;
+    - « Informations techniques » : version, système, lecteur, niveau d'effets, taille de la base et du cache ;
+    - pas de réglage des rapports de plantage : ils n'existent pas encore (étape 5), et un interrupteur qui ne fait rien n'est pas montré.
+  - **À propos** : logo, version, « ne fournit aucune chaîne ni aucun contenu », licence MPL-2.0, « Logiciels utilisés » (la licence de chaque dépendance, lue dans l'appli), « Confidentialité » et la mention TMDB complète.
+    - « Confidentialité » montre un court texte vrai : identifiants chiffrés sur l'appareil, ni compte ni serveur, l'appli ne parle qu'au fournisseur et à TMDB. La politique complète vient à l'étape 5 ;
+    - pas de « Rechercher une mise à jour » : la mise à jour intégrée vient à l'étape 5.
+  - **À mesurer sur la box** : fluidité de la page (budget de 1 % d'images en retard), ouverture sur la dernière chaîne, effet réel de la qualité, du décodage matériel, de la réserve et de la fréquence de l'écran, vidage du cache, 32 bits.
+
 **Étape 5 — Finition et sortie** : passe de fluidité sur la box, erreurs en clair partout, rapports de plantage avec consentement, mise à jour intégrée de l'APK, politique de confidentialité en français et en anglais, mention TMDB, bêta sur d'autres appareils (dont une Fire TV sous Fire OS), puis stores.
 
 **Poste de développement** (PC Windows du porteur du projet) : SDK Flutter, SDK Android en ligne de commande (sans Android Studio) et JDK 21 portable, installés dans un dossier d'outils local. Le `JAVA_HOME` du poste, utilisé par d'autres projets, n'est pas modifié : Flutter reçoit son JDK par `flutter config --jdk-dir`. Le poste n'a pas les droits d'administrateur : Visual Studio (charge « Développement Desktop en C++ ») et le mode développeur de Windows, nécessaires pour compiler la version Windows, n'y sont pas installables. La version Windows est donc compilée par GitHub Actions et seulement lancée sur le PC ; le développement courant se fait sur la box, avec le rechargement à chaud par le réseau.
