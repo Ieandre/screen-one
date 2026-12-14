@@ -1,0 +1,283 @@
+.install {
+  padding: clamp(96px, 18svh, 220px) var(--gutter) clamp(72px, 12svh, 160px);
+}
+
+/* ---------------------------------------------------------------- top */
+
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 48px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(44px, 6.6vw, 140px);
+  line-height: 1;
+  letter-spacing: -0.042em;
+}
+
+.titleLine {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.titleInner {
+  display: block;
+  transform: translate3d(0, 105%, 0);
+}
+
+.seen .titleInner {
+  animation: rise 1100ms var(--curve) both;
+}
+
+.seen .titleLine + .titleLine .titleInner {
+  animation-delay: 110ms;
+}
+
+.cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  opacity: 0;
+}
+
+.seen .cta {
+  animation: fade-up 900ms var(--curve) 320ms both;
+}
+
+.requirements {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.windows {
+  font-size: 15px;
+  color: var(--text-hint);
+}
+
+/* ---------------------------------------------------------------- tv */
+
+.tv {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 120px);
+  align-items: start;
+  margin-top: clamp(64px, 12svh, 140px);
+}
+
+/* The on-screen keyboard of the app (search, parental code). */
+.keyboard {
+  --key: clamp(44px, 4vw, 70px);
+  display: grid;
+  grid-template-columns: repeat(6, var(--key));
+  grid-auto-rows: var(--key);
+  gap: 8px;
+}
+
+.key {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-key);
+  background: var(--key-rest);
+  font-size: clamp(16px, 1.25vw, 23px);
+  font-weight: 500;
+  color: var(--text);
+  opacity: 0;
+  transition:
+    transform var(--duration-grow) var(--curve),
+    background-color var(--duration-color) var(--curve),
+    color var(--duration-color) var(--curve);
+}
+
+/* Backwards only: once in, the key is free to step forward when selected. */
+.seen .key {
+  opacity: 1;
+  animation: key-in 700ms var(--curve) calc(240ms + var(--order) * 14ms) backwards;
+}
+
+.wide {
+  grid-column: span 2;
+  font-size: clamp(14px, 1vw, 18px);
+}
+
+.selected {
+  position: relative;
+  z-index: 1;
+  background: var(--selection);
+  color: var(--on-selection);
+  transform: scale(1.1);
+}
+
+.pressed {
+  transform: scale(0.97);
+  transition-duration: 90ms;
+}
+
+@media (hover: hover) {
+  .key:hover {
+    background: rgb(255 255 255 / 0.16);
+  }
+
+  .selected:hover {
+    background: var(--selection);
+  }
+}
+
+/* ---------------------------------------------------------------- side */
+
+.field {
+  display: flex;
+  align-items: center;
+  min-height: 1.25em;
+  padding-bottom: 0.22em;
+  border-bottom: 2px solid var(--champagne);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(34px, 4.2vw, 88px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.typed {
+  overflow: hidden;
+}
+
+.caret {
+  width: 3px;
+  height: 0.95em;
+  margin-left: 0.06em;
+  border-radius: 2px;
+  background: var(--text);
+  animation: blink 1060ms steps(1, end) infinite;
+}
+
+.tips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: clamp(40px, 7svh, 80px);
+}
+
+/* The tips of « Bonne séance »: the keys, a title, a line of text, and a
+   rule between them. */
+.tip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 28px;
+  border-left: 1px solid rgb(245 245 247 / 0.14);
+  opacity: 0;
+}
+
+.tip:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.seen .tip {
+  animation: fade-up 900ms var(--curve) both;
+}
+
+.seen .tip:nth-child(1) {
+  animation-delay: 700ms;
+}
+
+.seen .tip:nth-child(2) {
+  animation-delay: 820ms;
+}
+
+.seen .tip:nth-child(3) {
+  animation-delay: 940ms;
+}
+
+.tipKeys {
+  font-size: clamp(19px, 1.45vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.tipTitle {
+  font-size: clamp(16px, 1.1vw, 21px);
+  font-weight: 600;
+}
+
+.tipText {
+  font-size: clamp(15px, 0.95vw, 18px);
+  line-height: 1.5;
+  color: var(--text-body);
+}
+
+/* ---------------------------------------------------------------- narrow */
+
+@media (max-width: 1000px) {
+  .tv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .keyboard {
+    --key: min(13vw, 64px);
+    order: 2;
+  }
+
+  .tips {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .tip,
+  .tip:first-child {
+    padding: 22px 0 0;
+    border-left: 0;
+    border-top: 1px solid rgb(245 245 247 / 0.14);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes key-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}

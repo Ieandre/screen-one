@@ -1,0 +1,43 @@
+.manifesto {
+  position: relative;
+  height: 260svh;
+}
+
+.reduced {
+  height: auto;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 100svh;
+  padding: 0 var(--gutter);
+}
+
+.reduced .stage {
+  position: relative;
+  height: auto;
+  padding-block: 18svh;
+}
+
+.text {
+  max-width: 15.5em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(38px, 6.4vw, 136px);
+  line-height: 1.02;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+}
+
+.word {
+  opacity: 0.14;
+  will-change: opacity;
+}
+
+/* The only word in champagne on the page: the promise kept. */
+.accent {
+  color: var(--champagne);
+}

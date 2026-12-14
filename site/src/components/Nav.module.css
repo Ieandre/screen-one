@@ -1,0 +1,62 @@
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(16px, 3.4svh, 36px) var(--gutter);
+  opacity: 0;
+  transition: transform var(--duration-menu) var(--curve);
+}
+
+:global(html[data-ready]) .nav {
+  animation: nav-in 900ms var(--curve) 1600ms both;
+}
+
+/* A shade behind the bar once the page has moved, so it reads over
+   anything; no blur. */
+.nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -40%;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(5 5 7 / 0.82), rgb(5 5 7 / 0));
+  opacity: 0;
+  transition: opacity var(--duration-menu) var(--curve);
+  pointer-events: none;
+}
+
+.shaded::before {
+  opacity: 1;
+}
+
+.hidden:not(:focus-within) {
+  transform: translate3d(0, -120%, 0);
+}
+
+.home {
+  display: block;
+  border-radius: 6px;
+}
+
+.home img {
+  width: auto;
+  height: clamp(24px, 2.6svh, 32px);
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+@keyframes nav-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

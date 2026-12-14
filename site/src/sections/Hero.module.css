@@ -1,0 +1,438 @@
+/* The opening scrolls over three screens: the screen grows over the first
+   half, the promise comes up over the second. */
+.hero {
+  position: relative;
+  height: 300svh;
+}
+
+.reduced {
+  height: auto;
+}
+
+.stage {
+  /* The place of the screen between the two words. */
+  --slot-width: min(40vw, calc(64svh * 16 / 9));
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.reduced .stage {
+  position: relative;
+}
+
+/* ---------------------------------------------------------------- name */
+
+.name {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr var(--slot-width) 1fr;
+  align-items: center;
+  column-gap: 2.2vw;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(52px, 8.2vw, 230px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.word {
+  display: block;
+  z-index: 2;
+  overflow: hidden;
+  padding: 0.08em 0.04em;
+  will-change: transform, opacity;
+}
+
+.first {
+  justify-self: end;
+}
+
+.second {
+  justify-self: start;
+}
+
+.wordInner {
+  display: block;
+  transform: translate3d(0, 110%, 0);
+}
+
+:global(html[data-ready]) .wordInner {
+  animation: rise 1100ms var(--curve) 1000ms both;
+}
+
+:global(html[data-ready]) .second .wordInner {
+  animation-delay: 1120ms;
+}
+
+.slot {
+  display: block;
+  width: var(--slot-width);
+  aspect-ratio: 16 / 9;
+}
+
+/* ---------------------------------------------------------------- screen */
+
+/* The line of light that opens into the screen. */
+.line {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: var(--slot-width);
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--text) 18%,
+    var(--text) 82%,
+    transparent
+  );
+  box-shadow: 0 0 18px 1px rgb(245 245 247 / 0.55);
+  transform: translate(-50%, -50%) scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+:global(html[data-ready]) .line {
+  animation: draw 1500ms var(--curve-glide) both;
+}
+
+.screen {
+  --radius: 22px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--edge);
+  clip-path: inset(50% 0 50% 0 round var(--radius));
+  will-change: transform;
+}
+
+:global(html[data-ready]) .screen {
+  animation: open 950ms var(--curve) 620ms both;
+}
+
+:global(html[data-ready]) .screen.opened {
+  animation: none;
+  clip-path: none;
+}
+
+.media {
+  position: absolute;
+  inset: 0;
+}
+
+:global(html[data-ready]) .media {
+  animation: power-on 1700ms var(--curve) 620ms both;
+}
+
+.media img,
+.movingLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.moving {
+  opacity: 0;
+  transition: opacity 900ms var(--curve);
+}
+
+.moving.loaded {
+  opacity: 1;
+}
+
+/* The screen lights the room: its colors on the walls, and its picture on
+   the floor. */
+.room {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--slot-width);
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.roomLight {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+:global(html[data-ready]) .roomLight {
+  animation: fade-in 1800ms var(--curve) 1300ms both;
+}
+
+.ambience {
+  position: absolute;
+  inset: -16%;
+  width: 132%;
+  max-width: none;
+  height: 132%;
+  object-fit: cover;
+  filter: blur(72px) saturate(1.5);
+  opacity: 0.38;
+}
+
+.reflection {
+  position: absolute;
+  top: calc(100% + 1.2vw);
+  left: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transform: scaleY(-1);
+  filter: blur(2px);
+  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0.2), transparent 40%);
+  mask-image: linear-gradient(to top, rgb(0 0 0 / 0.2), transparent 40%);
+}
+
+/* The dark of the room falls back over the left of the screen, where the
+   promise stands (README banner, « La salle s'éteint »). */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      var(--bg) 0%,
+      rgb(5 5 7 / 0.94) 30%,
+      rgb(5 5 7 / 0.6) 50%,
+      rgb(5 5 7 / 0.16) 72%,
+      rgb(5 5 7 / 0) 100%
+    ),
+    linear-gradient(0deg, var(--bg) 0%, rgb(5 5 7 / 0) 34%);
+}
+
+/* ---------------------------------------------------------------- caption */
+
+.caption {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(24px, 5svh, 56px);
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.tagline,
+.cue {
+  opacity: 0;
+}
+
+:global(html[data-ready]) .tagline,
+:global(html[data-ready]) .cue {
+  animation: fade-in 1000ms var(--curve) 1700ms both;
+}
+
+.tagline {
+  max-width: 30ch;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-hint);
+}
+
+.cue::after {
+  content: '';
+  width: 1px;
+  height: 52px;
+  background: linear-gradient(var(--text), var(--text)) no-repeat 0 0 / 100% 40%,
+    var(--rule);
+  animation: cue 2400ms var(--curve-glide) infinite;
+}
+
+/* ---------------------------------------------------------------- promise */
+
+.overlay {
+  position: absolute;
+  left: var(--gutter);
+  top: 50%;
+  z-index: 2;
+  width: min(52vw, 860px);
+  transform: translateY(-50%);
+}
+
+.overlay .headlineLine,
+.overlay .body,
+.overlay .actions {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.headline {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(42px, 5.6vw, 120px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.headlineLine {
+  display: block;
+}
+
+.body {
+  max-width: 34ch;
+  margin-top: clamp(20px, 2.2vw, 34px);
+  font-size: clamp(17px, 1.15vw, 21px);
+  line-height: 1.5;
+  color: var(--text-body);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: clamp(28px, 3vw, 44px);
+}
+
+.staticCopy {
+  padding: 12svh var(--gutter);
+}
+
+/* ---------------------------------------------------------------- portrait */
+
+@media (orientation: portrait) {
+  .stage {
+    --slot-width: 86vw;
+  }
+
+  .name {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto 1fr;
+    justify-items: center;
+    row-gap: 3vw;
+    font-size: min(22vw, 12svh);
+  }
+
+  .first {
+    align-self: end;
+    justify-self: center;
+  }
+
+  .second {
+    align-self: start;
+    justify-self: center;
+  }
+
+  .reflection {
+    display: none;
+  }
+
+  .caption {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .cue {
+    display: none;
+  }
+
+  .veil {
+    background: linear-gradient(
+      0deg,
+      var(--bg) 0%,
+      rgb(5 5 7 / 0.92) 38%,
+      rgb(5 5 7 / 0.4) 64%,
+      rgb(5 5 7 / 0.1) 100%
+    );
+  }
+
+  .overlay {
+    top: auto;
+    right: var(--gutter);
+    bottom: 9svh;
+    width: auto;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- motion */
+
+@keyframes rise {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes draw {
+  0% {
+    transform: translate(-50%, -50%) scaleX(0);
+    opacity: 1;
+  }
+  46% {
+    transform: translate(-50%, -50%) scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes open {
+  from {
+    clip-path: inset(50% 0 50% 0 round var(--radius));
+  }
+  to {
+    clip-path: inset(0 0 0 0 round var(--radius));
+  }
+}
+
+/* The screen comes on as a TV does: a burst of white light that settles. */
+@keyframes power-on {
+  from {
+    filter: brightness(2.4) saturate(0.2) contrast(0.85);
+    transform: scale(1.08);
+  }
+  to {
+    filter: none;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cue {
+  0% {
+    background-position: 0 -60%;
+  }
+  100% {
+    background-position: 0 260%;
+  }
+}

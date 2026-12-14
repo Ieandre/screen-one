@@ -1,0 +1,74 @@
+.footer {
+  padding: 0 var(--gutter) clamp(28px, 5svh, 64px);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px 64px;
+  flex-wrap: wrap;
+  padding-top: 32px;
+  border-top: 1px solid var(--rule);
+}
+
+.legal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 62ch;
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.tmdb {
+  color: var(--text-hint);
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+
+.links a {
+  color: var(--text-body);
+  border-radius: 4px;
+  transition: color var(--duration-color) var(--curve);
+}
+
+@media (hover: hover) {
+  .links a:hover {
+    color: var(--text);
+  }
+}
+
+/* The name, as wide as the page, rising into place. */
+.mark {
+  overflow: hidden;
+  margin-top: clamp(64px, 14svh, 180px);
+}
+
+.mark img {
+  width: 100%;
+  height: auto;
+  transform: translate3d(0, 60%, 0);
+  opacity: 0;
+}
+
+.seen .mark img {
+  animation: rise 1600ms var(--curve) 150ms both;
+}
+
+@keyframes rise {
+  from {
+    transform: translate3d(0, 60%, 0);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
