@@ -311,12 +311,16 @@ String _$browsedCountriesHash() => r'5c8c3370126affa991fb29c5a17c263908ed579a';
 
 /// The provider's lists that hold channels of the countries browsed, in
 /// the provider's order.
+///
+/// A child's profile up to 10 has none: they mix every genre.
 
 @ProviderFor(providerCategories)
 final providerCategoriesProvider = ProviderCategoriesProvider._();
 
 /// The provider's lists that hold channels of the countries browsed, in
 /// the provider's order.
+///
+/// A child's profile up to 10 has none: they mix every genre.
 
 final class ProviderCategoriesProvider
     extends
@@ -330,6 +334,8 @@ final class ProviderCategoriesProvider
         $FutureProvider<List<ProviderCategory>> {
   /// The provider's lists that hold channels of the countries browsed, in
   /// the provider's order.
+  ///
+  /// A child's profile up to 10 has none: they mix every genre.
   ProviderCategoriesProvider._()
     : super(
         from: null,
@@ -357,7 +363,7 @@ final class ProviderCategoriesProvider
 }
 
 String _$providerCategoriesHash() =>
-    r'f0da38d2015fdd5a7d1739a970cd1e1cf90eca34';
+    r'f8eac2a738a164caa2079f6e430b38633441704d';
 
 /// The number of each channel of « Mes chaînes », by the key of the
 /// channel.
@@ -501,7 +507,8 @@ final class GenreChannelsFamily extends $Family
 /// The channels of [list], in its order: by number for « Mes chaînes »,
 /// the last watched first for « Récentes », the provider's order for a
 /// genre and a list of the provider. A channel the list keeps that the
-/// source no longer has is left out.
+/// source no longer has is left out, and those the profile watching does
+/// not see.
 
 @ProviderFor(liveChannels)
 final liveChannelsProvider = LiveChannelsFamily._();
@@ -509,7 +516,8 @@ final liveChannelsProvider = LiveChannelsFamily._();
 /// The channels of [list], in its order: by number for « Mes chaînes »,
 /// the last watched first for « Récentes », the provider's order for a
 /// genre and a list of the provider. A channel the list keeps that the
-/// source no longer has is left out.
+/// source no longer has is left out, and those the profile watching does
+/// not see.
 
 final class LiveChannelsProvider
     extends
@@ -524,7 +532,8 @@ final class LiveChannelsProvider
   /// The channels of [list], in its order: by number for « Mes chaînes »,
   /// the last watched first for « Récentes », the provider's order for a
   /// genre and a list of the provider. A channel the list keeps that the
-  /// source no longer has is left out.
+  /// source no longer has is left out, and those the profile watching does
+  /// not see.
   LiveChannelsProvider._({
     required LiveChannelsFamily super.from,
     required LiveList super.argument,
@@ -569,12 +578,13 @@ final class LiveChannelsProvider
   }
 }
 
-String _$liveChannelsHash() => r'766bc6cb4cdc267611f183fae8aaaaead0884669';
+String _$liveChannelsHash() => r'ae74c4cff5279c5e4680a7f5c69fa6c9c4add95c';
 
 /// The channels of [list], in its order: by number for « Mes chaînes »,
 /// the last watched first for « Récentes », the provider's order for a
 /// genre and a list of the provider. A channel the list keeps that the
-/// source no longer has is left out.
+/// source no longer has is left out, and those the profile watching does
+/// not see.
 
 final class LiveChannelsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<LiveChannel>>, LiveList> {
@@ -590,11 +600,103 @@ final class LiveChannelsFamily extends $Family
   /// The channels of [list], in its order: by number for « Mes chaînes »,
   /// the last watched first for « Récentes », the provider's order for a
   /// genre and a list of the provider. A channel the list keeps that the
-  /// source no longer has is left out.
+  /// source no longer has is left out, and those the profile watching does
+  /// not see.
 
   LiveChannelsProvider call(LiveList list) =>
       LiveChannelsProvider._(argument: list, from: this);
 
   @override
   String toString() => r'liveChannelsProvider';
+}
+
+/// The channels of [list], before those the profile does not see are left
+/// out (`liveChannels`).
+
+@ProviderFor(_listedChannels)
+final _listedChannelsProvider = _ListedChannelsFamily._();
+
+/// The channels of [list], before those the profile does not see are left
+/// out (`liveChannels`).
+
+final class _ListedChannelsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<LiveChannel>>,
+          List<LiveChannel>,
+          FutureOr<List<LiveChannel>>
+        >
+    with
+        $FutureModifier<List<LiveChannel>>,
+        $FutureProvider<List<LiveChannel>> {
+  /// The channels of [list], before those the profile does not see are left
+  /// out (`liveChannels`).
+  _ListedChannelsProvider._({
+    required _ListedChannelsFamily super.from,
+    required LiveList super.argument,
+  }) : super(
+         retry: null,
+         name: r'_listedChannelsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$_listedChannelsHash();
+
+  @override
+  String toString() {
+    return r'_listedChannelsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<LiveChannel>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<LiveChannel>> create(Ref ref) {
+    final argument = this.argument as LiveList;
+    return _listedChannels(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is _ListedChannelsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$_listedChannelsHash() => r'7dc21c206e017b748ecc2829924fa23814facd9f';
+
+/// The channels of [list], before those the profile does not see are left
+/// out (`liveChannels`).
+
+final class _ListedChannelsFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<LiveChannel>>, LiveList> {
+  _ListedChannelsFamily._()
+    : super(
+        retry: null,
+        name: r'_listedChannelsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The channels of [list], before those the profile does not see are left
+  /// out (`liveChannels`).
+
+  _ListedChannelsProvider call(LiveList list) =>
+      _ListedChannelsProvider._(argument: list, from: this);
+
+  @override
+  String toString() => r'_listedChannelsProvider';
 }

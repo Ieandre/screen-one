@@ -127,7 +127,8 @@ void main() {
     expect(tester.widget<MenuLayout>(find.byType(MenuLayout)).hintShown, false);
   });
 
-  testWidgets('moves along the menu, stopping at its ends', (tester) async {
+  testWidgets('moves along the menu, stopping at its start, and on to '
+      'the avatar at its end', (tester) async {
     await start(tester);
     await press(tester, LogicalKeyboardKey.arrowUp);
 
@@ -136,7 +137,7 @@ void main() {
     await press(tester, LogicalKeyboardKey.arrowLeft);
     expect(selectedItem(), MenuPage.search);
 
-    for (final _ in MenuPage.values) {
+    for (final _ in MenuPage.values.skip(1)) {
       await press(tester, LogicalKeyboardKey.arrowRight);
     }
     expect(selectedItem(), MenuPage.settings);
@@ -144,6 +145,15 @@ void main() {
     await press(tester, LogicalKeyboardKey.arrowUp);
     expect(selectedItem(), MenuPage.settings);
     expect(current(tester), MenuPage.home);
+
+    // The avatar of the profile watching, and no further.
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    expect(selectedItem(), isNull);
+    expect(Focus.of(tester.element(find.text('C'))).hasFocus, isTrue);
+    expect(menuShown(tester), isTrue);
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    expect(selectedItem(), MenuPage.settings);
   });
 
   testWidgets('opens the page selected with OK, and selects it', (

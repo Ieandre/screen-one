@@ -1,5 +1,6 @@
 import 'package:screen_one_core/src/catalog/catalog_entries.dart';
 import 'package:screen_one_core/src/metadata/title_metadata.dart';
+import 'package:screen_one_core/src/profiles/age_rating.dart';
 import 'package:screen_one_core/src/sources/xtream_source.dart';
 import 'package:screen_one_core/src/titles/genre.dart';
 import 'package:screen_one_core/src/titles/watching.dart';
@@ -37,7 +38,8 @@ abstract interface class WorkRepository {
 
   /// A page of the works of [kind], in [order]: those held by a list in one
   /// of [languages] (all of them when empty), of [genre] when given, with
-  /// their metadata in [metadata].
+  /// their metadata in [metadata]; for a child's profile, only those
+  /// [ages] lets show.
   Future<List<CatalogTitle>> titles(
     SourceId source,
     CatalogKind kind, {
@@ -47,26 +49,30 @@ abstract interface class WorkRepository {
     Genre? genre,
     int offset = 0,
     int limit = 40,
+    AgeLimit? ages,
   });
 
   /// The works of [kind] with the keys [keys], in that order; the keys that
-  /// left the catalog are skipped.
+  /// left the catalog, or that [ages] does not let show, are skipped.
   Future<List<CatalogTitle>> titlesOf(
     SourceId source,
     CatalogKind kind,
     List<WorkKey> keys, {
     required MetadataLanguage metadata,
+    AgeLimit? ages,
   });
 
   /// The works of [kind] whose title key is one of [titleKeys], held by a
-  /// list in one of [languages] (all when empty): to find in the catalog
-  /// the titles of a list of the metadata source.
+  /// list in one of [languages] (all when empty), and that [ages] lets
+  /// show when given: to find in the catalog the titles of a list of the
+  /// metadata source.
   Future<List<CatalogTitle>> titled(
     SourceId source,
     CatalogKind kind,
     Set<String> titleKeys, {
     required Set<String> languages,
     required MetadataLanguage metadata,
+    AgeLimit? ages,
   });
 
   /// Works of [kind] held by a list in one of [languages] (all when empty)

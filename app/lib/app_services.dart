@@ -3,8 +3,11 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/device/data/device_network.dart';
+import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/pictures/data/picture_cache.dart';
+import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/settings/state/own_api_key.dart';
+import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 import 'package:screen_one_metadata/screen_one_metadata.dart';
@@ -35,6 +38,10 @@ Future<File> databaseFile(Ref ref) async {
 Future<ScreenOneDatabase> localDatabase(Ref ref) async {
   final database = ScreenOneDatabase.open(
     await ref.watch(databaseFileProvider.future),
+    // What was kept before the profiles goes to a first one.
+    firstProfile: lookupAppLocalizations(ref.read(interfaceLocaleProvider))
+        .profileMain,
+    clock: ref.watch(clockProvider),
   );
   ref.onDispose(database.close);
   return database;
@@ -78,10 +85,13 @@ Future<CountryChoiceRepository> countryChoiceRepository(Ref ref) async =>
 Future<MyChannelsRepository> myChannelsRepository(Ref ref) async =>
     MyChannelsStore(await ref.watch(localDatabaseProvider.future));
 
-/// « Récentes » of each source.
+/// « Récentes » of each source, for the profile watching.
 @Riverpod(keepAlive: true)
 Future<RecentChannelsRepository> recentChannelsRepository(Ref ref) async =>
-    RecentChannelsStore(await ref.watch(localDatabaseProvider.future));
+    RecentChannelsStore(
+      await ref.watch(localDatabaseProvider.future),
+      profile: await ref.watch(currentProfileIdProvider.future),
+    );
 
 /// The notices given now and then, for each source.
 @Riverpod(keepAlive: true)
@@ -135,20 +145,39 @@ Future<WorkRepository> workRepository(Ref ref) async {
 Future<MetadataCache> metadataCache(Ref ref) async =>
     MetadataStore(await ref.watch(localDatabaseProvider.future));
 
-/// How far each movie and episode has been watched.
+/// How far each movie and episode has been watched, by the profile
+/// watching.
 @Riverpod(keepAlive: true)
-Future<WatchRepository> watchRepository(Ref ref) async =>
-    WatchStore(await ref.watch(localDatabaseProvider.future));
+Future<WatchRepository> watchRepository(Ref ref) async => WatchStore(
+  await ref.watch(localDatabaseProvider.future),
+  profile: await ref.watch(currentProfileIdProvider.future),
+);
 
-/// « Ma liste » of each source.
+/// « Ma liste » of each source, of the profile watching.
 @Riverpod(keepAlive: true)
-Future<MyListRepository> myListRepository(Ref ref) async =>
-    MyListStore(await ref.watch(localDatabaseProvider.future));
+Future<MyListRepository> myListRepository(Ref ref) async => MyListStore(
+  await ref.watch(localDatabaseProvider.future),
+  profile: await ref.watch(currentProfileIdProvider.future),
+);
 
-/// What the user chose for each work: version, delay of the subtitles.
+/// What the profile watching chose for each work: version, delay of the
+/// subtitles.
 @Riverpod(keepAlive: true)
 Future<TitleChoiceRepository> titleChoiceRepository(Ref ref) async =>
-    TitleChoiceStore(await ref.watch(localDatabaseProvider.future));
+    TitleChoiceStore(
+      await ref.watch(localDatabaseProvider.future),
+      profile: await ref.watch(currentProfileIdProvider.future),
+    );
+
+/// The profiles of the device.
+@Riverpod(keepAlive: true)
+Future<ProfileRepository> profileRepository(Ref ref) async =>
+    ProfileStore(await ref.watch(localDatabaseProvider.future));
+
+/// The age ratings of the titles, for the children's profiles.
+@Riverpod(keepAlive: true)
+Future<AgeRatingRepository> ageRatingRepository(Ref ref) async =>
+    AgeRatingStore(await ref.watch(localDatabaseProvider.future));
 
 /// The key of TMDB. It is not in the public repository: the official builds
 /// are given it with `--dart-define=TMDB_API_KEY=…` (DECISIONS.md, point 5).

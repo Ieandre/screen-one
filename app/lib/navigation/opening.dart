@@ -79,8 +79,10 @@ class _OpeningState extends ConsumerState<Opening> {
     final page = ref.watch(openingPageProvider);
     final grouping = ref.watch(worksGroupingProvider);
     final onChannel = widget.onChannel;
+    // « Qui regarde ? » leads to the page of the menu: it waits for the
+    // works as the page would.
     final showsWorks =
-        start == StartScreen.home &&
+        (start == StartScreen.home || start == StartScreen.whoIsWatching) &&
         !onChannel &&
         page != MenuPage.live &&
         page != MenuPage.settings;
@@ -88,11 +90,14 @@ class _OpeningState extends ConsumerState<Opening> {
         !showsWorks || grouping == 1 || (grouping == null && _checkWaited);
     return LaunchCurtain(
       name: AppLocalizations.of(context).appTitle,
-      landing: start == StartScreen.welcome
-          ? CurtainLanding.welcome
-          : onChannel
-          ? CurtainLanding.none
-          : _landingOn(page),
+      landing: switch (start) {
+        StartScreen.welcome => CurtainLanding.welcome,
+        // « Qui regarde ? » and the last channel watched have no logo: they
+        // fade out.
+        StartScreen.whoIsWatching => CurtainLanding.none,
+        StartScreen.home ||
+        null => onChannel ? CurtainLanding.none : _landingOn(page),
+      },
       ready: start != null && grouped,
       markHeight: _markHeight(context),
       wait: showsWorks && grouping != null && grouping < 1

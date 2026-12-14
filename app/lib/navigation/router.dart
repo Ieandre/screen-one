@@ -23,6 +23,9 @@ import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/menu_shell.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/player/ui/player_page.dart';
+import 'package:screen_one/profiles/ui/profile_editor_page.dart';
+import 'package:screen_one/profiles/ui/profiles_page.dart';
+import 'package:screen_one/profiles/ui/who_is_watching_page.dart';
 import 'package:screen_one/settings/ui/licenses_page.dart';
 import 'package:screen_one/settings/ui/settings_entry_page.dart';
 import 'package:screen_one/settings/ui/settings_page.dart';
@@ -39,6 +42,7 @@ export 'package:screen_one/navigation/paths.dart';
 String startPath(StartScreen start, MenuPage opening) => switch (start) {
   StartScreen.welcome => welcomePath,
   StartScreen.home => opening.path,
+  StartScreen.whoIsWatching => whoIsWatchingPath,
 };
 
 /// The screens of the app, and the way between them.
@@ -124,6 +128,27 @@ GoRouter createRouter() => GoRouter(
     // Above the menu, on the whole screen: Back goes back to the page that
     // opened it.
     GoRoute(path: playerPath, builder: (context, state) => const PlayerPage()),
+    GoRoute(
+      path: profilesPath,
+      builder: (context, state) => const ProfilesPage(firstLaunch: true),
+    ),
+    GoRoute(
+      path: manageProfilesPath,
+      builder: (context, state) => const ProfilesPage(firstLaunch: false),
+    ),
+    GoRoute(
+      path: profileEditorPath,
+      builder: (context, state) => ProfileEditorPage(
+        id: switch (state.uri.queryParameters[profileId]) {
+          final id? => ProfileId(id),
+          null => null,
+        },
+      ),
+    ),
+    GoRoute(
+      path: whoIsWatchingPath,
+      builder: (context, state) => const WhoIsWatchingPage(),
+    ),
     GoRoute(
       path: titlePath,
       builder: (context, state) => titlePageOf(state.uri),

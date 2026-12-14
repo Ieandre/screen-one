@@ -3960,5 +3960,239 @@
   "settingsDone": "Done",
   "@settingsDone": {
     "description": "From the settings, on « Mes chaînes » and the countries: keeps the choices and goes back."
+  },
+  "profileMain": "Main",
+  "@profileMain": {
+    "description": "The name of the profile « Plus tard » makes, and of the one that keeps what was kept before the profiles."
+  },
+  "profileListTitle": "One profile per person",
+  "@profileListTitle": {
+    "description": "First launch: title of the screen of the profiles."
+  },
+  "profileManage": "Manage profiles",
+  "@profileManage": {
+    "description": "Button of « Qui regarde ? », and title of the screen it opens: the profiles, the adult content and the parental code."
+  },
+  "profileAdd": "Add",
+  "@profileAdd": {
+    "description": "Under the avatar that adds a profile."
+  },
+  "profileContinue": "Continue",
+  "@profileContinue": {
+    "description": "First launch, screen of the profiles: goes on to the last step."
+  },
+  "profileKidUpTo10Label": "Child, up to 10",
+  "@profileKidUpTo10Label": {
+    "description": "Under the avatar of a child’s profile that shows programs rated 10 and under."
+  },
+  "profileKidUpTo12Label": "Child, up to 12",
+  "@profileKidUpTo12Label": {
+    "description": "Under the avatar of a child’s profile that shows programs rated 12 and under."
+  },
+  "profileFirstTitle": "Your profile",
+  "@profileFirstTitle": {
+    "description": "Title of the editor of a profile, for the first profile."
+  },
+  "profileNewTitle": "New profile",
+  "@profileNewTitle": {
+    "description": "Title of the editor of a profile, for a new profile."
+  },
+  "profileEditTitle": "Edit profile",
+  "@profileEditTitle": {
+    "description": "Title of the editor of a profile, for a profile kept."
+  },
+  "profileName": "Name",
+  "@profileName": {
+    "description": "Editor of a profile: the field of its name."
+  },
+  "profileColor": "Color",
+  "@profileColor": {
+    "description": "Editor of a profile: above the colors of its avatar."
+  },
+  "profileKid": "Child profile",
+  "@profileKid": {
+    "description": "Editor of a profile: the row that says whether it is a child’s."
+  },
+  "profileKidNo": "No",
+  "@profileKidNo": {
+    "description": "Editor of a profile: not a child’s profile."
+  },
+  "profileKidUpTo10": "Up to 10",
+  "@profileKidUpTo10": {
+    "description": "Editor of a profile: a child’s profile that shows programs rated 10 and under."
+  },
+  "profileKidUpTo12": "Up to 12",
+  "@profileKidUpTo12": {
+    "description": "Editor of a profile: a child’s profile that shows programs rated 12 and under."
+  },
+  "profileKidUpTo10Text": "Programs rated 10 and under, and Kids channels. Parental code to leave this profile.",
+  "@profileKidUpTo10Text": {
+    "description": "Editor of a profile: what a child’s profile up to 10 shows."
+  },
+  "profileKidUpTo12Text": "Programs rated 12 and under. Parental code to leave this profile.",
+  "@profileKidUpTo12Text": {
+    "description": "Editor of a profile: what a child’s profile up to 12 shows."
+  },
+  "profileSave": "Save",
+  "@profileSave": {
+    "description": "Editor of a profile: keeps it."
+  },
+  "profileCancel": "Cancel",
+  "@profileCancel": {
+    "description": "Editor of a profile, and the question before deleting one: changes nothing."
+  },
+  "profileDelete": "Delete",
+  "@profileDelete": {
+    "description": "Editor of a profile, and the question before deleting it: deletes it."
+  },
+  "profileErase": "Erase",
+  "@profileErase": {
+    "description": "The key that erases the last character, or the last digit, for screen readers."
+  },
+  "profileCapitals": "Capitals",
+  "@profileCapitals": {
+    "description": "Keyboard of the name of a profile: the key of the capitals, for screen readers."
+  },
+  "profileSpace": "Space",
+  "@profileSpace": {
+    "description": "Keyboard of the name of a profile: the key that types a space."
+  },
+  "profileClearAll": "Clear all",
+  "@profileClearAll": {
+    "description": "Keyboard of the name of a profile: erases the whole name."
+  },
+  "profileNameMissing": "Give the profile a name",
+  "@profileNameMissing": {
+    "description": "Editor of a profile: saved without a name."
+  },
+  "profileNameTaken": "“{name}” already exists",
+  "@profileNameTaken": {
+    "description": "Editor of a profile: another profile has that name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Camille"
+      }
+    }
+  },
+  "profileNameTooLong": "{count} characters at most",
+  "@profileNameTooLong": {
+    "description": "Editor of a profile: the name is too long.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "profileCreated": "Profile “{name}” created",
+  "@profileCreated": {
+    "description": "Message once a profile is made.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Camille"
+      }
+    }
+  },
+  "profileEdited": "Profile “{name}” edited",
+  "@profileEdited": {
+    "description": "Message once a profile is changed.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Camille"
+      }
+    }
+  },
+  "profileDeleted": "Profile “{name}” deleted",
+  "@profileDeleted": {
+    "description": "Message once a profile is deleted.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Camille"
+      }
+    }
+  },
+  "profileDeleteTitle": "Delete “{name}”?",
+  "@profileDeleteTitle": {
+    "description": "The question before deleting a profile.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Camille"
+      }
+    }
+  },
+  "profileDeleteText": "Its progress, My List and recent channels will be deleted.",
+  "@profileDeleteText": {
+    "description": "Under the question before deleting a profile: what goes with it."
+  },
+  "profileWhoIsWatching": "Who’s watching?",
+  "@profileWhoIsWatching": {
+    "description": "Title of the screen where the profile watching is chosen."
+  },
+  "profileSwitch": "Switch profile",
+  "@profileSwitch": {
+    "description": "The avatar at the top right of the main screens, for screen readers: it opens « Qui regarde ? »."
+  },
+  "profileColorName": "{color, select, gold{Gold} red{Red} violet{Violet} blue{Blue} teal{Teal} green{Green} orange{Orange} slate{Slate} other{Color}}",
+  "@profileColorName": {
+    "description": "Editor of a profile: the name of a color of the avatars, for screen readers.",
+    "placeholders": {
+      "color": {
+        "type": "String",
+        "example": "gold"
+      }
+    }
+  },
+  "profileAdultContent": "Adult content",
+  "@profileAdultContent": {
+    "description": "The setting of the adult content, behind the parental code."
+  },
+  "profileAdultHidden": "Hidden",
+  "@profileAdultHidden": {
+    "description": "Adult content: hidden everywhere."
+  },
+  "profileAdultShown": "Shown, except on child profiles",
+  "@profileAdultShown": {
+    "description": "Adult content: shown, but never on a child’s profile."
+  },
+  "profileChangeCode": "Change the parental code",
+  "@profileChangeCode": {
+    "description": "The row that changes the parental code, behind it."
+  },
+  "profileCodeTitle": "Parental code",
+  "@profileCodeTitle": {
+    "description": "Title of the panel where the parental code is typed."
+  },
+  "profileNewCodeTitle": "New parental code",
+  "@profileNewCodeTitle": {
+    "description": "Title of the panel where a new parental code is typed."
+  },
+  "profileNewCodeText": "Four digits, typed twice on the same pad.",
+  "@profileNewCodeText": {
+    "description": "Under the title of the panel of a new parental code."
+  },
+  "profileConfirmCodeTitle": "Type it again",
+  "@profileConfirmCodeTitle": {
+    "description": "Title of the panel of a new parental code, typed a second time."
+  },
+  "profileWrongCode": "Wrong code",
+  "@profileWrongCode": {
+    "description": "Panel of the parental code: the code typed is not the one kept."
+  },
+  "profileCodesDiffer": "The two codes differ",
+  "@profileCodesDiffer": {
+    "description": "Panel of a new parental code: typed twice, differently."
+  },
+  "profileCodeNotKept": "The code could not be kept",
+  "@profileCodeNotKept": {
+    "description": "Panel of a new parental code: the device could not keep it."
+  },
+  "profileCodeChanged": "Parental code changed",
+  "@profileCodeChanged": {
+    "description": "Message once the parental code is changed."
   }
 }

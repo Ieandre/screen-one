@@ -4,6 +4,7 @@ import 'package:screen_one/app_services.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/state/read_once.dart';
+import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 part 'guide_lists.g.dart';
@@ -55,17 +56,19 @@ List<GenreListCount> listsOf(
 }
 
 /// The genres that have channels in the countries browsed, in the order of
-/// the screens; adult channels stay hidden.
+/// the screens, among those the profile watching sees: adult channels stay
+/// hidden until the parental code shows them.
 @riverpod
 Future<List<GuideGenre>> guideGenres(Ref ref) async {
   final source = await ref.watch(liveSourceProvider.future);
   if (source == null) return const [];
+  final access = await ref.watch(channelAccessProvider.future);
   final countries = await ref.watch(browsedCountriesProvider.future);
   final repository = await ref.watch(channelRepositoryProvider.future);
   final counts = await repository.genres(source.id, countries: countries);
   final genres = [
     for (final genre in ChannelGenre.values)
-      if (genre != ChannelGenre.adult && (counts[genre] ?? 0) > 0) genre,
+      if (access.shows(genre) && (counts[genre] ?? 0) > 0) genre,
   ];
   final channels = await Future.wait([
     for (final genre in genres) ref.watch(genreChannelsProvider(genre).future),

@@ -98,6 +98,23 @@ final class TmdbMetadataService implements MetadataService {
     return parseDetails(json, kind, language);
   }
 
+  /// Asks only the age ratings, of every country, which TMDB gives apart
+  /// from the details: a few hundred bytes.
+  @override
+  Future<String?> certification(
+    CatalogKind kind,
+    int id, {
+    required String country,
+  }) async {
+    _checkAvailable();
+    final type = tmdbType(kind);
+    final ratings = kind == CatalogKind.movie
+        ? 'release_dates'
+        : 'content_ratings';
+    final json = await _get('/$type/$id/$ratings', const {});
+    return parseCertification(json, kind, country);
+  }
+
   @override
   Future<SeasonDetails> season(
     int seriesId,

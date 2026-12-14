@@ -7,6 +7,7 @@ import 'package:test/test.dart';
 
 final DateTime _monday = DateTime.utc(2026, 12, 7, 20);
 final DateTime _tuesday = DateTime.utc(2026, 12, 8, 21);
+const _profile = ProfileId('profile-1');
 
 void main() {
   late ScreenOneDatabase database;
@@ -60,16 +61,16 @@ void main() {
     final folder = await Directory.systemTemp.createTemp('settings');
     addTearDown(() => folder.delete(recursive: true));
     final file = File('${folder.path}${Platform.pathSeparator}screen_one.db');
-    // A database of version 12, with something kept: without the settings.
+    // A database of version 13, with something kept: without the settings.
     final before = ScreenOneDatabase.openHere(file);
-    await MyListStore(before).add(
+    await MyListStore(before, profile: _profile).add(
       const SourceId('source-1'),
       CatalogKind.movie,
       const WorkKey('dune|2021'),
       at: _monday,
     );
     await before.customStatement('DROP TABLE setting_values');
-    await before.customStatement('PRAGMA user_version = 12');
+    await before.customStatement('PRAGMA user_version = 13');
     await before.close();
 
     final after = ScreenOneDatabase.openHere(file);
@@ -80,7 +81,7 @@ void main() {
 
     expect(await upgraded.read(), {'playback.quality': 'hd'});
     expect(
-      await MyListStore(after).contains(
+      await MyListStore(after, profile: _profile).contains(
         const SourceId('source-1'),
         CatalogKind.movie,
         const WorkKey('dune|2021'),

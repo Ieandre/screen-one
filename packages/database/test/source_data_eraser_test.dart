@@ -6,6 +6,8 @@ import 'support/catalog.dart';
 import 'support/guide.dart';
 
 const _other = SourceId('source-2');
+const _profile = ProfileId('profile-1');
+const _otherProfile = ProfileId('profile-2');
 const _dune = WorkKey('dune|2021');
 final DateTime _monday = DateTime.utc(2026, 12, 7, 20);
 
@@ -56,11 +58,20 @@ void main() {
     await WorkStore(database).replace(of, CatalogKind.movie, [_work]);
     await MyChannelsStore(database).keep(of, {'FR|TF1': 1}, at: _monday);
     await CountryChoiceStore(database).choose(of, {'FR'}, at: _monday);
-    await RecentChannelsStore(database)
-        .watched(of, 'FR|TF1', list: 'mine', at: _monday);
+    await RecentChannelsStore(
+      database,
+      profile: _profile,
+    ).watched(of, 'FR|TF1', list: 'mine', at: _monday);
     await NoticeStore(database).given(of, 'ends-soon', at: _monday);
-    await MyListStore(database).add(of, CatalogKind.movie, _dune, at: _monday);
-    await WatchStore(database).save(
+    await MyListStore(
+      database,
+      profile: _profile,
+    ).add(of, CatalogKind.movie, _dune, at: _monday);
+    await MyListStore(
+      database,
+      profile: _otherProfile,
+    ).add(of, CatalogKind.movie, _dune, at: _monday);
+    await WatchStore(database, profile: _profile).save(
       of,
       WatchProgress(
         key: const WatchKey(kind: CatalogKind.movie, work: _dune),
@@ -70,8 +81,10 @@ void main() {
         modifiedAt: _monday,
       ),
     );
-    await TitleChoiceStore(database)
-        .chooseVersion(of, CatalogKind.movie, _dune, 201, at: _monday);
+    await TitleChoiceStore(
+      database,
+      profile: _profile,
+    ).chooseVersion(of, CatalogKind.movie, _dune, 201, at: _monday);
   }
 
   /// What is stored for [of], part by part.
@@ -87,12 +100,21 @@ void main() {
           .unmatched(of, CatalogKind.movie, languages: const {}),
       'mine': await MyChannelsStore(database).numbers(of),
       'countries': await CountryChoiceStore(database).shown(of),
-      'recent': await RecentChannelsStore(database).recent(of),
+      'recent': await RecentChannelsStore(
+        database,
+        profile: _profile,
+      ).recent(of),
       'notice': await NoticeStore(database).givenAt(of, 'ends-soon'),
-      'list': await MyListStore(database).entries(of),
-      'progress': await WatchStore(database).latest(of),
-      'choice': await TitleChoiceStore(database)
-          .choice(of, CatalogKind.movie, _dune),
+      'list': await MyListStore(database, profile: _profile).entries(of),
+      'other list': await MyListStore(
+        database,
+        profile: _otherProfile,
+      ).entries(of),
+      'progress': await WatchStore(database, profile: _profile).latest(of),
+      'choice': await TitleChoiceStore(
+        database,
+        profile: _profile,
+      ).choice(of, CatalogKind.movie, _dune),
     };
   }
 
@@ -114,6 +136,7 @@ void main() {
       'recent': isEmpty,
       'notice': isNull,
       'list': isEmpty,
+      'other list': isEmpty,
       'progress': isEmpty,
       'choice': isNull,
     });
@@ -122,12 +145,17 @@ void main() {
   });
 
   test('erases the personal data of a source without a catalog', () async {
-    await MyListStore(database)
-        .add(source, CatalogKind.movie, _dune, at: _monday);
+    await MyListStore(
+      database,
+      profile: _profile,
+    ).add(source, CatalogKind.movie, _dune, at: _monday);
 
     await SourceDataEraser(database).erase(source);
 
-    expect(await MyListStore(database).entries(source), isEmpty);
+    expect(
+      await MyListStore(database, profile: _profile).entries(source),
+      isEmpty,
+    );
   });
 
   test('leaves a new import of another source searchable', () async {

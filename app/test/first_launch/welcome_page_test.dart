@@ -14,6 +14,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import '../support/kept.dart';
+import '../support/profiles.dart';
 import '../support/settings.dart';
 
 void main() {
@@ -21,13 +22,16 @@ void main() {
   final french = lookupAppLocalizations(const Locale('fr'));
 
   group('where the app opens', () {
-    ProviderContainer containerWith(SubscriptionVault vault) =>
-        ProviderContainer.test(
-          overrides: [
-            ...settingsOverrides(),
-            subscriptionVaultProvider.overrideWithValue(vault),
-          ],
-        );
+    ProviderContainer containerWith(
+      SubscriptionVault vault, {
+      MemoryProfiles? profiles,
+    }) => ProviderContainer.test(
+      overrides: [
+        ...settingsOverrides(),
+        subscriptionVaultProvider.overrideWithValue(vault),
+        ...profiled(profiles: profiles),
+      ],
+    );
 
     test('on « Bienvenue », with no subscription kept', () async {
       final container = containerWith(MemoryVault());
@@ -44,6 +48,18 @@ void main() {
       expect(
         await container.read(startScreenProvider.future),
         StartScreen.home,
+      );
+    });
+
+    test('on « Qui regarde ? », from two profiles', () async {
+      final container = containerWith(
+        MemoryVault([aSubscription]),
+        profiles: MemoryProfiles([camille, sam]),
+      );
+
+      expect(
+        await container.read(startScreenProvider.future),
+        StartScreen.whoIsWatching,
       );
     });
 

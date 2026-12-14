@@ -573,6 +573,18 @@ abstract final class ScreenOneFirstLaunchText {
     leadingDistribution: TextLeadingDistribution.even,
   );
 
+  /// The name typed in the field of a profile's name: « Camille ».
+  static const nameValue = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 48,
+    height: 56 / 48,
+    letterSpacing: 48 * -0.02,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
   /// Said in a field while nothing is typed: « Facultatif ».
   static const fieldPlaceholder = TextStyle(
     package: _package,

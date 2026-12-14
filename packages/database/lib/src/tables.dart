@@ -421,13 +421,16 @@ class MyChannels extends Table {
   Set<Column<Object>> get primaryKey => {sourceId, channel};
 }
 
-/// The channels watched lately, for each source: « Récentes ».
+/// The channels watched lately, for each profile and source: « Récentes ».
 ///
-/// Personal data: it is kept under the identifier of the source, which
-/// outlives its catalog, and each channel keeps when it was last watched
-/// (DECISIONS.md, point 7).
+/// Personal data: it is kept under the identifiers of the profile and of
+/// the source, which outlives its catalog, and each channel keeps when it
+/// was last watched (DECISIONS.md, point 7).
 @DataClassName('RecentChannelRow')
 class RecentChannels extends Table {
+  /// The profile it belongs to.
+  TextColumn get profileId => text()();
+
   /// The identifier of the source.
   TextColumn get sourceId => text()();
 
@@ -442,7 +445,7 @@ class RecentChannels extends Table {
   IntColumn get modifiedAt => integer()();
 
   @override
-  Set<Column<Object>> get primaryKey => {sourceId, channel};
+  Set<Column<Object>> get primaryKey => {profileId, sourceId, channel};
 }
 
 /// The notices given now and then, for each source: when each was last
@@ -652,10 +655,17 @@ class CachedTexts extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
-/// How far each movie and episode was watched (`WatchRepository`).
+/// How far each movie and episode was watched, for each profile
+/// (`WatchRepository`).
 @DataClassName('WatchProgressRow')
-@TableIndex(name: 'watch_progresses_by_time', columns: {#sourceId, #modifiedAt})
+@TableIndex(
+  name: 'watch_progresses_by_time',
+  columns: {#profileId, #sourceId, #modifiedAt},
+)
 class WatchProgresses extends Table {
+  /// The profile it belongs to.
+  TextColumn get profileId => text()();
+
   /// The identifier of the source.
   TextColumn get sourceId => text()();
 
@@ -685,13 +695,23 @@ class WatchProgresses extends Table {
   IntColumn get modifiedAt => integer()();
 
   @override
-  Set<Column<Object>> get primaryKey => {sourceId, kind, work, season, episode};
+  Set<Column<Object>> get primaryKey => {
+    profileId,
+    sourceId,
+    kind,
+    work,
+    season,
+    episode,
+  };
 }
 
-/// « Ma liste » of each source (`MyListRepository`). A work removed stays,
-/// marked [removed], with the time it was removed.
+/// « Ma liste » of each profile and source (`MyListRepository`). A work
+/// removed stays, marked [removed], with the time it was removed.
 @DataClassName('MyListRow')
 class MyListEntries extends Table {
+  /// The profile it belongs to.
+  TextColumn get profileId => text()();
+
   /// The identifier of the source.
   TextColumn get sourceId => text()();
 
@@ -709,12 +729,15 @@ class MyListEntries extends Table {
   IntColumn get modifiedAt => integer()();
 
   @override
-  Set<Column<Object>> get primaryKey => {sourceId, kind, work};
+  Set<Column<Object>> get primaryKey => {profileId, sourceId, kind, work};
 }
 
-/// What the user chose for each work (`TitleChoiceRepository`).
+/// What each profile chose for each work (`TitleChoiceRepository`).
 @DataClassName('TitleChoiceRow')
 class TitleChoices extends Table {
+  /// The profile it belongs to.
+  TextColumn get profileId => text()();
+
   /// The identifier of the source.
   TextColumn get sourceId => text()();
 
@@ -735,7 +758,61 @@ class TitleChoices extends Table {
   IntColumn get modifiedAt => integer()();
 
   @override
-  Set<Column<Object>> get primaryKey => {sourceId, kind, work};
+  Set<Column<Object>> get primaryKey => {profileId, sourceId, kind, work};
+}
+
+/// The profiles of the device (`ProfileRepository`): what is kept for a
+/// person refers to its [id].
+@DataClassName('ProfileRow')
+class Profiles extends Table {
+  /// Its stable identifier.
+  TextColumn get id => text()();
+
+  /// Its name.
+  TextColumn get name => text()();
+
+  /// The index of the color of its avatar.
+  IntColumn get color => integer()();
+
+  /// What it shows, for a child.
+  IntColumn get kid => intEnum<KidLimit>()();
+
+  /// When it was created, in seconds since 1970, UTC.
+  IntColumn get createdAt => integer()();
+
+  /// When its name, color or limit last changed, in seconds since 1970,
+  /// UTC: when the row was last modified.
+  IntColumn get modifiedAt => integer()();
+
+  /// When it was last chosen, in seconds since 1970, UTC.
+  IntColumn get chosenAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// The age ratings of the titles of the metadata source, in each country
+/// (`AgeRatingRepository`): shared by every source and profile.
+@DataClassName('AgeRatingRow')
+class AgeRatings extends Table {
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  IntColumn get kind => intEnum<CatalogKind>()();
+
+  /// The identifier in the metadata source.
+  IntColumn get id => integer()();
+
+  /// The country of the rating (ISO 3166-1, in capitals).
+  TextColumn get country => text()();
+
+  /// The age from which the title can be watched; null when the metadata
+  /// source has no rating for it.
+  IntColumn get age => integer().nullable()();
+
+  /// When it was looked up, in seconds since 1970, UTC.
+  IntColumn get checkedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kind, id, country};
 }
 
 /// The settings of the device (`SettingsRepository`), each under a stable

@@ -15,6 +15,7 @@ import 'package:screen_one_player/screen_one_player.dart';
 
 import '../support/kept.dart';
 import '../support/live.dart';
+import '../support/profiles.dart';
 import '../support/settings.dart';
 import '../support/sorting.dart';
 
@@ -67,6 +68,7 @@ void main() {
       overrides: [
         ...settingsOverrides(settings: settings),
         titleLanguageProvider.overrideWithValue('fr'),
+        ...profiled(),
         subscriptionVaultProvider.overrideWithValue(
           MemoryVault([aSubscription]),
         ),
@@ -133,6 +135,7 @@ void main() {
       container.updateOverrides([
         ...settingsOverrides(),
         titleLanguageProvider.overrideWithValue('fr'),
+        ...profiled(),
         subscriptionVaultProvider.overrideWithValue(MemoryVault()),
         ...sorted(SortedSource()),
         myChannelsRepositoryProvider.overrideWith((ref) => mine),

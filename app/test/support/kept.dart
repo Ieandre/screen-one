@@ -11,6 +11,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 
 import 'importing.dart';
 import 'live.dart';
+import 'profiles.dart';
 import 'settings.dart';
 
 /// A subscription, invented for the tests.
@@ -79,6 +80,9 @@ final class MemoryVault implements SubscriptionVault {
 /// provider says what [account] tells of the subscription: that it works,
 /// unless told; the notices given are kept in [notices].
 ///
+/// The device has the [profiles] given, Camille's alone unless told, and
+/// the parental code in [parental], none unless told.
+///
 /// The app opens without its curtain, unless [curtain]: its tests are
 /// `opening_test.dart`. Its settings are kept in [settings], the own key
 /// of TMDB in [keys], and [eraser] notes what is erased: in memory.
@@ -91,6 +95,8 @@ Future<void> openApp(
   MenuPage opening = MenuPage.home,
   FakeAccount? account,
   NoticeRepository? notices,
+  MemoryProfiles? profiles,
+  MemoryParentalVault? parental,
   bool curtain = false,
   MemorySettings? settings,
   MemoryKeyVault? keys,
@@ -107,6 +113,7 @@ Future<void> openApp(
       ),
       ...importing(importer ?? FakeImporter(), catalog: catalog),
       ...settingsOverrides(settings: settings, keys: keys, eraser: eraser),
+      ...profiled(profiles: profiles, vault: parental),
       ...overrides,
     ],
     child: const ScreenOneApp(),

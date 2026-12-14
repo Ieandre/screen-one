@@ -8,6 +8,9 @@ import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/opening_page.dart';
+import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/profiles/state/profile_list.dart';
+import 'package:screen_one/profiles/ui/profile_looks.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// The main screens: a page of the menu, with the menu at the top.
@@ -16,7 +19,8 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 /// - up, from the top of the page, selects the current page in the menu,
 ///   which shows;
 /// - in the menu, left and right move, down goes back to the page, and OK
-///   opens the page selected;
+///   opens the page selected; right from its last page selects the avatar
+///   of the profile watching, which opens « Qui regarde ? »;
 /// - Back goes from the page to the menu, then from the menu to the page the
 ///   app opens on, then from there out of the app.
 class MenuShell extends ConsumerStatefulWidget {
@@ -37,7 +41,14 @@ class _MenuShellState extends ConsumerState<MenuShell> {
     for (final page in MenuPage.values) FocusNode(debugLabel: page.name),
   ];
 
+  /// The avatar of the profile watching, at the top right, after the menu.
+  final _avatar = FocusNode(debugLabel: 'Avatar');
+
   var _inMenu = false;
+  var _onAvatar = false;
+
+  /// The menu shows while it, or the avatar, is selected.
+  bool get _menuShown => _inMenu || _onAvatar;
 
   /// A page opened from the menu takes the selection once it is shown.
   var _toPageOnceShown = false;
@@ -78,6 +89,7 @@ class _MenuShellState extends ConsumerState<MenuShell> {
   void dispose() {
     _menu.dispose();
     _page.dispose();
+    _avatar.dispose();
     for (final item in _items) {
       item.dispose();
     }
@@ -123,6 +135,32 @@ class _MenuShellState extends ConsumerState<MenuShell> {
     return true;
   }
 
+  /// The avatar of the profile watching, once there is one.
+  Widget? _corner(AppLocalizations text) {
+    final profile = ref.watch(currentProfileProvider).value;
+    if (profile == null) return null;
+    return Actions(
+      actions: {
+        DirectionalFocusIntent: _AvatarMoves(
+          onLeft: _items.last.requestFocus,
+          onDown: _toPage,
+        ),
+      },
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (onAvatar) => setState(() => _onAvatar = onAvatar),
+        child: MenuAvatar(
+          name: profile.name,
+          color: avatarColorOf(profile),
+          label: text.profileSwitch,
+          focusNode: _avatar,
+          onPressed: () => unawaited(context.push(whoIsWatchingPath)),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
@@ -137,11 +175,17 @@ class _MenuShellState extends ConsumerState<MenuShell> {
             ),
           },
           child: MenuLayout(
-            menuShown: _inMenu,
-            hintShown: !_inMenu && _atTop,
+            menuShown: _menuShown,
+            hintShown: !_menuShown && _atTop,
             hint: UpHint(text.menuHint),
+            corner: _corner(text),
             menu: Actions(
-              actions: {DirectionalFocusIntent: _MenuMoves(onDown: _toPage)},
+              actions: {
+                DirectionalFocusIntent: _MenuMoves(
+                  onDown: _toPage,
+                  onRightEnd: _avatar.requestFocus,
+                ),
+              },
               child: FocusScope(
                 node: _menu,
                 onFocusChange: (inMenu) => setState(() => _inMenu = inMenu),
@@ -220,20 +264,46 @@ class _PageMoves extends Action<DirectionalFocusIntent> {
 }
 
 /// The arrows in the menu: left and right move along it, stopping at its
-/// ends; down goes back to the page; up does nothing.
+/// start, and going on to the avatar at its end; down goes back to the
+/// page; up does nothing.
 class _MenuMoves extends Action<DirectionalFocusIntent> {
-  new({required this.onDown});
+  new({required this.onDown, required this.onRightEnd});
 
+  final VoidCallback onDown;
+  final VoidCallback onRightEnd;
+
+  @override
+  void invoke(DirectionalFocusIntent intent) {
+    switch (intent.direction) {
+      case TraversalDirection.left:
+        primaryFocus?.focusInDirection(intent.direction);
+      case TraversalDirection.right:
+        if (!(primaryFocus?.focusInDirection(intent.direction) ?? false)) {
+          onRightEnd();
+        }
+      case TraversalDirection.down:
+        onDown();
+      case TraversalDirection.up:
+        break;
+    }
+  }
+}
+
+/// The arrows on the avatar: left goes back to the menu, down to the page.
+class _AvatarMoves extends Action<DirectionalFocusIntent> {
+  new({required this.onLeft, required this.onDown});
+
+  final VoidCallback onLeft;
   final VoidCallback onDown;
 
   @override
   void invoke(DirectionalFocusIntent intent) {
     switch (intent.direction) {
       case TraversalDirection.left:
-      case TraversalDirection.right:
-        primaryFocus?.focusInDirection(intent.direction);
+        onLeft();
       case TraversalDirection.down:
         onDown();
+      case TraversalDirection.right:
       case TraversalDirection.up:
         break;
     }

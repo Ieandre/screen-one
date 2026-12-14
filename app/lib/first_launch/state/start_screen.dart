@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/settings/state/app_settings.dart';
 import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one/subscriptions/state/subscription_vault.dart';
@@ -13,6 +14,10 @@ enum StartScreen {
 
   /// The page of the menu the app opens on: a subscription is kept.
   home,
+
+  /// « Qui regarde ? », then the page of the menu the app opens on: a
+  /// subscription is kept, and the device has two profiles or more.
+  whoIsWatching,
 }
 
 /// The screen the app opens on, once the kept subscriptions are read, and
@@ -23,7 +28,12 @@ Future<StartScreen> startScreen(Ref ref) async {
   await ref.read(appSettingsProvider.future);
   try {
     final kept = await vault.read();
-    return kept.isEmpty ? StartScreen.welcome : StartScreen.home;
+    if (kept.isEmpty) return StartScreen.welcome;
+    // A first profile, if the first launch was left before one was made.
+    final list = ref.read(profileListProvider.notifier);
+    await list.makeFirst();
+    final profiles = await ref.read(profileListProvider.future);
+    return profiles.length >= 2 ? StartScreen.whoIsWatching : StartScreen.home;
   } on VaultUnreadable {
     // The keys of the device are lost, as happens with the Keystore of some
     // boxes: what can no longer be read is forgotten, and the subscription

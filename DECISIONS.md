@@ -825,12 +825,31 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - après la mise à jour, le fichier de la base garde sa taille (263 Mo sur la box) tant qu'il n'est pas compacté.
 
 **Étape 4 — Profils et recherche** : profils, profil enfant et code parental, « Qui regarde ? », recherche unique.
+- ⏳ (2026-12-13, à valider par le porteur du projet) **Profils**, construits d'après les maquettes « Profils » et « Qui regarde ? » (point 6) :
+  - **Ce que chaque profil garde à part** : la progression (« Reprendre la lecture », épisodes vus), Ma liste, les choix faits sur une fiche (version, fiche corrigée, décalage des sous-titres) et les chaînes « Récentes » du direct. **Commun à l'appareil** : l'abonnement, Mes chaînes, les pays choisis, les messages déjà vus, le cache des images, le réglage des contenus pour adultes et le code parental (un seul code pour tout l'appareil).
+  - **Données** : chaque profil a un identifiant stable, tiré au hasard, et sa date de modification (point 7). Supprimer un profil efface aussi ce qu'il gardait. Six profils au plus, un nom de 14 caractères au plus, huit couleurs d'avatar.
+  - **Mise à jour de la base (version 13)** : ce qui était déjà gardé (progression, Ma liste, choix, Récentes) passe à un premier profil « Principal » (« Main » en anglais), sans rien perdre. Ce profil n'est créé que s'il y avait quelque chose à garder ; sinon, l'appli le crée à l'ouverture suivante.
+  - **Premier lancement** : « Créer les profils » ouvre la création du premier profil, puis la liste, d'où l'on en ajoute d'autres avant « Continuer ». « Plus tard » crée « Principal » sans rien dire : l'écran suivant appartient au premier rangement. Si le premier lancement est quitté avant, « Principal » est créé à l'ouverture suivante.
+  - **« Qui regarde ? »** : à l'ouverture, à partir de deux profils. Le profil sélectionné au départ est le dernier choisi. L'ouverture (point 6) se termine par un fondu, sans poser le logo, puis « Qui regarde ? » s'affiche ; une fois le profil choisi, l'accueil se construit pour lui. Le fond est l'image de « À la une ce soir », floutée une seule fois. Retour y quitte l'appli.
+  - **Avatar du menu** : en haut à droite, après l'engrenage, atteint par → depuis l'engrenage ; OK ouvre « Qui regarde ? », ↓ revient à la page. Changer de profil relit les rangées et ce que garde le profil, sans redémarrer.
+  - **Gestion des profils** : « Gérer les profils » s'ouvre depuis « Qui regarde ? ». Ajouter, modifier (nom au clavier à l'écran, couleur, profil enfant) et supprimer. La suppression demande confirmation, la sélection sur « Annuler ». Le dernier profil ne peut pas être supprimé : le bouton n'apparaît pas.
+  - **Profil enfant** : « Non », « Jusqu'à 10 ans » ou « Jusqu'à 12 ans ».
+    - Films et séries : seuls les titres classés pour son âge s'affichent, partout (accueil, Films, Séries, grilles des genres, Ma liste, fiches, titres similaires, Reprendre la lecture). **Un titre dont la classification n'est pas connue ne s'affiche pas**, y compris un titre non rapproché de TMDB : mieux vaut un titre caché à tort qu'un titre montré à tort.
+    - La classification est celle du pays de l'appareil ; si l'appareil ne le dit pas, la France en français et les États-Unis en anglais.
+    - Les classifications sont demandées à TMDB en arrière-plan, seulement si l'appareil a un profil enfant, les titres les plus populaires d'abord ; les rangées se mettent à jour au fur et à mesure. Un titre sans classification est redemandé après 30 jours.
+    - Direct : « Jusqu'à 10 ans » ne montre que la famille Jeunesse, sans les listes du fournisseur ; « Jusqu'à 12 ans » montre tout sauf les chaînes pour adultes, qui restent cachées même déverrouillées.
+    - Quitter un profil enfant, ou gérer les profils depuis lui, demande le code parental. Créer un profil enfant sans code fait d'abord créer le code.
+  - **Contenus pour adultes** : masqués par défaut (catégories du fournisseur et chaînes rangées en Adultes). « Contenus pour adultes » dans « Gérer les profils » demande le code, ou le fait créer, puis propose « Masqués » ou « Visibles ». Le réglage vaut pour tout l'appareil, sauf les profils enfants.
+  - **Code parental** : quatre chiffres, saisis au pavé à l'écran ou aux chiffres de la télécommande. Gardé chiffré par le système (Keystore sur Android, comme l'abonnement), jamais en clair. Il n'est pas haché : avec 10 000 codes possibles, un hachage ne protège rien, et il demanderait une nouvelle dépendance. Si le système ne peut plus le lire, l'appli fait créer un nouveau code au lieu de planter. « Changer le code parental » demande l'ancien.
+  - **Réutilisables par les Paramètres** : les panneaux du code parental et des contenus pour adultes sont des composants à part.
+  - Hors de ce travail : le filtre enfant de la recherche (une autre branche).
+  - À mesurer sur la box : fluidité de « Qui regarde ? », de la gestion des profils et du clavier ; temps de lecture des rangées pour un profil enfant ; temps des demandes de classification en arrière-plan.
 
 - ⏳ (2026-12-13, à valider par le porteur du projet) **Paramètres**, construits d'après leur maquette (`Parametres.dc.html`) :
   - **L'écran** : deux colonnes, les sections à gauche, leurs réglages à droite. Un choix s'ouvre dans un panneau sur le côté, avec la coche champagne sur la valeur en cours ; un interrupteur bascule tout de suite. Les rangées n'ont pas de fond, seule la sélection est blanche.
     - Télécommande : ↑ et ↓ passent d'une section à l'autre, → ou OK va à ses réglages, ← et Retour reviennent ; ↑ depuis le haut va au menu. Retour ferme d'abord le panneau.
     - La section « Profils » est laissée à l'autre branche (profils), sans place vide à l'écran.
-  - **Où ils sont gardés** : ce sont des réglages de l'appareil, dans la base (table `setting_values`, version 13 de la base, à renuméroter si une autre branche passe avant). Chaque réglage a une clé stable et sa date de modification (point 7).
+  - **Où ils sont gardés** : ce sont des réglages de l'appareil, dans la base (table `setting_values`, version 14 de la base, après celle des profils). Chaque réglage a une clé stable et sa date de modification (point 7).
   - **Plusieurs abonnements** :
     - un seul est utilisé à la fois, noté dans les réglages. Sans choix, c'est le premier abonnement Xtream, sinon le premier. L'abonnement déjà gardé devient donc celui utilisé, sans migration ni perte : ses données étaient déjà rangées par abonnement ;
     - « Changer d'abonnement » (dès qu'il y en a deux) bascule tout de suite. Ce qui manque de son catalogue s'importe en arrière-plan, sinon il se met à jour s'il est dû ;
@@ -852,6 +871,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - « Mes chaînes » et « Pays et régions » ouvrent les écrans du premier rangement, avec un seul bouton « Terminé » ; Retour enregistre aussi et revient ;
     - sens du zapping : seules les flèches s'inversent, les touches de chaîne de la télécommande ne changent pas ;
     - ouvrir Screen One sur l'accueil (par défaut) ou sur la dernière chaîne regardée ;
+    - avec « Qui regarde ? » (deux profils ou plus), c'est la dernière chaîne regardée par le profil choisi qui s'ouvre ; quand « Qui regarde ? » est ouvert depuis l'avatar du menu, choisir un profil mène à la page d'ouverture, jamais à une chaîne ;
     - « Refaire le premier rangement ».
   - **Langue · Language** : français ou anglais, appliqué tout de suite.
   - **Avancé** :

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_database/src/catalog/rows.dart';
 import 'package:screen_one_database/src/engine.dart';
 import 'package:screen_one_database/src/tables.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -54,40 +55,73 @@ CREATE VIRTUAL TABLE catalog_search USING fts5(
     WatchProgresses,
     MyListEntries,
     TitleChoices,
+    Profiles,
+    AgeRatings,
     SettingValues,
   ],
 )
 final class ScreenOneDatabase extends _$ScreenOneDatabase {
   /// Opens the database stored in [file], on a background isolate: for the
   /// app, whose interface must never wait for SQLite.
-  new open(File file)
-    : this._(
-        NativeDatabase.createInBackground(file, setup: _setUpConnection),
-        file,
-      );
+  ///
+  /// What was kept before the profiles goes to a first profile, named
+  /// [firstProfile], made by the update at the time [clock] tells.
+  new open(
+    File file, {
+    String firstProfile = defaultFirstProfile,
+    Clock clock = const SystemClock(),
+  }) : this._(
+         NativeDatabase.createInBackground(file, setup: _setUpConnection),
+         file,
+         firstProfile,
+         clock,
+       );
 
   /// Opens the database stored in [file] in the current isolate: for heavy
   /// work that already runs away from the interface, such as an import.
-  new openHere(File file)
-    : this._(NativeDatabase(file, setup: _setUpConnection), file);
+  new openHere(
+    File file, {
+    String firstProfile = defaultFirstProfile,
+    Clock clock = const SystemClock(),
+  }) : this._(
+         NativeDatabase(file, setup: _setUpConnection),
+         file,
+         firstProfile,
+         clock,
+       );
 
   /// An empty database in memory, for tests.
-  new inMemory() : this._(NativeDatabase.memory(setup: _setUpConnection), null);
+  new inMemory()
+    : this._(
+        NativeDatabase.memory(setup: _setUpConnection),
+        null,
+        defaultFirstProfile,
+        const SystemClock(),
+      );
 
-  new _(super.e, this.file);
+  new _(super.e, this.file, this._firstProfile, this._clock);
 
   /// Where the database is stored; null when it is in memory.
   final File? file;
+
+  /// The name of the profile what was kept before the profiles goes to.
+  final String _firstProfile;
+
+  final Clock _clock;
+
+  /// The name of the first profile, unless told: the one « Plus tard » makes
+  /// (DECISIONS.md, point 6).
+  static const defaultFirstProfile = 'Principal';
 
   /// 1: the catalog. 2: the TV guide. 3: the channels, sorted. 4: the
   /// pictures kept on the disk. 5: examples of the sorting. 6: the
   /// countries shown. 7: « Mes chaînes ». 8: « Récentes ». 9: the notices
   /// given. 10: the works, their metadata, progress, My list and choices.
   /// 11: the ranks of the works, to read a page in an order at once. 12:
-  /// their versions kept in a few bytes each. 13: the settings of the
-  /// device.
+  /// their versions kept in a few bytes each. 13: the profiles, and the
+  /// age ratings of the titles. 14: the settings of the device.
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   /// The key of [source] in the catalog tables, or null when it has none
   /// yet.
@@ -156,10 +190,60 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
         // the new form; what is kept about them refers to their keys.
         await customStatement('DELETE FROM works');
       }
-      // Version 13: the settings of the device (Paramètres).
-      if (from < 13) await migrator.createTable(settingValues);
+      // 13: the profiles. What was kept before goes to a first profile.
+      if (from < 13) await _addProfiles(migrator, from);
+      // 14: the settings of the device (Paramètres).
+      if (from < 14) await migrator.createTable(settingValues);
     },
   );
+
+  /// Adds the profiles to a database of version [from]: progress, « Ma
+  /// liste », choices and « Récentes » kept until then go to a first
+  /// profile, made only if something was kept.
+  Future<void> _addProfiles(Migrator migrator, int from) async {
+    await migrator.createTable(profiles);
+    await migrator.createTable(ageRatings);
+    final first = newProfileId().value;
+    Future<void> keepFor(
+      TableInfo<Table, Object?> table,
+      GeneratedColumn<String> profile,
+    ) => migrator.alterTable(
+      TableMigration(
+        table,
+        columnTransformer: {profile: Constant(first)},
+        newColumns: [profile],
+      ),
+    );
+    // The tables made above for an older version have the profiles already.
+    if (from >= 8) await keepFor(recentChannels, recentChannels.profileId);
+    if (from >= 10) {
+      await keepFor(watchProgresses, watchProgresses.profileId);
+      await keepFor(myListEntries, myListEntries.profileId);
+      await keepFor(titleChoices, titleChoices.profileId);
+      // Remade by the copy as it was: remade for the profiles.
+      await customStatement('DROP INDEX IF EXISTS watch_progresses_by_time');
+      await migrator.createIndex(watchProgressesByTime);
+    }
+    final kept = await customSelect(
+      'SELECT EXISTS (SELECT 1 FROM watch_progresses) '
+      'OR EXISTS (SELECT 1 FROM my_list_entries) '
+      'OR EXISTS (SELECT 1 FROM title_choices) '
+      'OR EXISTS (SELECT 1 FROM recent_channels) AS kept',
+    ).getSingle();
+    if (!kept.read<bool>('kept')) return;
+    final now = toSeconds(_clock.now())!;
+    await into(profiles).insert(
+      ProfilesCompanion.insert(
+        id: first,
+        name: _firstProfile,
+        color: 0,
+        kid: KidLimit.none,
+        createdAt: now,
+        modifiedAt: now,
+        chosenAt: Value(now),
+      ),
+    );
+  }
 
   /// Tells the queries watched on this connection that the catalog has
   /// changed: an import on another connection does not tell them.
