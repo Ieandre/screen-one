@@ -30,7 +30,7 @@
 > **Screen One ships no content.** It is an empty player: you add your own subscription, as Xtream Codes, an M3U playlist or an XMLTV guide. It does not provide, sell or promote any channel or provider.
 
 > [!IMPORTANT]
-> Screen One is in active development and has no release yet. The [roadmap](#roadmap) shows where it stands.
+> Screen One is in active development. Its first public version, 0.1.0, is on the [website](https://ieandre.github.io/screen-one/): on a TV, type the code **4682690** in Downloader. The [roadmap](#roadmap) shows what comes next.
 
 ## Screens
 

@@ -65,16 +65,31 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/screen-one-release.jks"
           echo "SCREEN_ONE_KEYSTORE_FILE=$RUNNER_TEMP/screen-one-release.jks" >> "$GITHUB_ENV"
 
+      # The official builds carry the TMDB key (DECISIONS.md, point 5): it
+      # is in no file of the repository.
+      - name: TMDB key
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TMDB_API_KEY" ]; then
+            echo "::error::The release environment has no TMDB_API_KEY."
+            exit 1
+          fi
+          jq -n --arg key "$TMDB_API_KEY" '{TMDB_API_KEY: $key}' > "$RUNNER_TEMP/defines.json"
+
       # One APK for every device: no split per ABI.
       - name: Build
         working-directory: app
         env:
           SCREEN_ONE_KEYSTORE_PASSWORD: ${{ secrets.SCREEN_ONE_KEYSTORE_PASSWORD }}
-        run: flutter build apk --release --target-platform android-arm,android-arm64
+        run: |
+          flutter build apk --release --target-platform android-arm,android-arm64 \
+            --dart-define-from-file="$RUNNER_TEMP/defines.json"
 
-      - name: Forget the release key
+      - name: Forget the release key and the TMDB key
         if: always()
-        run: rm -f "$RUNNER_TEMP/screen-one-release.jks"
+        run: rm -f "$RUNNER_TEMP/screen-one-release.jks" "$RUNNER_TEMP/defines.json"
 
       # Without the key, Gradle would sign with the debug key: the certificate
       # must be the release one, whose fingerprint is public.
@@ -93,14 +108,21 @@ jobs:
           cp "$apk" "$RUNNER_TEMP/screen-one.apk"
 
       # The latest release: the one releases/latest/download/screen-one.apk
-      # serves. The libmpv releases are never marked latest.
+      # serves. The libmpv releases are never marked latest. Its notes are
+      # docs/releases/<tag>.md when written, else the list of pull requests.
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
+          notes="docs/releases/$GITHUB_REF_NAME.md"
+          if [ -f "$notes" ]; then
+            set -- --notes-file "$notes"
+          else
+            set -- --generate-notes
+          fi
           gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/screen-one.apk" \
-            --verify-tag --latest --generate-notes --title "Screen One $VERSION"
+            --verify-tag --latest --title "Screen One $VERSION" "$@"
 
       # A release made with this workflow's token starts no other workflow:
       # the website is asked by hand.
