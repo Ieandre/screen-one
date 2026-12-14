@@ -71,7 +71,7 @@ final class TrendingTitlesProvider
   }
 }
 
-String _$trendingTitlesHash() => r'ae3b3926d9bd45402fb91ca87f2be2d2643de0ed';
+String _$trendingTitlesHash() => r'c36f154a0650a08bfd5323d236ec6919923a2477';
 
 /// The trends of the week of [kind] on the metadata source that the
 /// catalog holds, in the languages shown: « Tendances de la semaine ».
@@ -254,7 +254,7 @@ final class GridPageProvider
   }
 }
 
-String _$gridPageHash() => r'9a717aa15fd61c92a4206fd262fdc97ed09ececb';
+String _$gridPageHash() => r'e5ff368ac8fe20bb64c17f81a2c3a8365d26b4b6';
 
 /// The page [page] of the works of [kind] in [order], of [genre] when
 /// given, in the languages shown: [gridPageLength] works at most. Read
@@ -463,7 +463,7 @@ final class MyListTitlesProvider
   }
 }
 
-String _$myListTitlesHash() => r'04bb37b8df5cc8f1eefd7836acb9607fa2373238';
+String _$myListTitlesHash() => r'3d2a149927bc434ba2481ca5ca00ab83ee61ad47';
 
 /// The works of « Ma liste », of [kind] when given, the last added first.
 
