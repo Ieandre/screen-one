@@ -235,17 +235,39 @@ class LiveTechCard extends StatelessWidget {
   );
 }
 
+/// How large the subtitles are drawn (Paramètres › Lecture).
+enum SubtitleSize {
+  /// Smaller than usual.
+  small(0.8),
+
+  /// The usual size.
+  medium(1),
+
+  /// Larger than usual, to read from far.
+  large(1.25);
+
+  new(this.scale);
+
+  /// Their size, against the usual one.
+  final double scale;
+}
+
 /// The subtitles of the stream, in white over the picture, centred: one
-/// line of [lines] under the other.
+/// line of [lines] under the other, at their [size].
 class SubtitleLines extends StatelessWidget {
   /// The subtitles on screen.
-  const new(this.lines, {super.key});
+  const new(this.lines, {this.size = SubtitleSize.medium, super.key});
 
   /// Their lines; none when nothing is said.
   final List<String> lines;
 
+  /// Their size.
+  final SubtitleSize size;
+
   /// Their widest.
   static const maxWidth = 1400.0;
+
+  static final double _fontSize = ScreenOneLiveOptionsText.subtitles.fontSize!;
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -253,7 +275,11 @@ class SubtitleLines extends StatelessWidget {
     child: Text(
       lines.join('\n'),
       textAlign: TextAlign.center,
-      style: ScreenOneLiveOptionsText.subtitles,
+      style: size == SubtitleSize.medium
+          ? ScreenOneLiveOptionsText.subtitles
+          : ScreenOneLiveOptionsText.subtitles.copyWith(
+              fontSize: _fontSize * size.scale,
+            ),
     ),
   );
 }

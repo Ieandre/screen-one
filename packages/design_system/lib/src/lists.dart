@@ -40,6 +40,7 @@ class SettingRow extends StatelessWidget {
     this.danger = false,
     this.focusNode,
     this.autofocus = false,
+    this.selected,
     super.key,
   });
 
@@ -64,6 +65,10 @@ class SettingRow extends StatelessWidget {
   /// Selected as soon as it is shown.
   final bool autofocus;
 
+  /// Selected or not whatever the focus, on a screen that moves the
+  /// selection itself (see [Selectable.selected]).
+  final bool? selected;
+
   static const _height = 80.0;
   static const _padding = 28.0;
   static const _gap = 24.0;
@@ -78,6 +83,7 @@ class SettingRow extends StatelessWidget {
     onPressed: onPressed,
     focusNode: focusNode,
     autofocus: autofocus,
+    selected: selected,
     builder: (context, selected) => SelectionColors(
       selected: selected,
       builder: (context, t) {
@@ -168,6 +174,7 @@ class PanelChoice extends StatelessWidget {
     this.danger = false,
     this.focusNode,
     this.autofocus = false,
+    this.selected,
     super.key,
   });
 
@@ -189,6 +196,10 @@ class PanelChoice extends StatelessWidget {
   /// Selected as soon as it is shown.
   final bool autofocus;
 
+  /// Selected or not whatever the focus, on a screen that moves the
+  /// selection itself (see [Selectable.selected]).
+  final bool? selected;
+
   static const _height = 76.0;
   static const _padding = 24.0;
   static const _gap = 18.0;
@@ -200,6 +211,7 @@ class PanelChoice extends StatelessWidget {
     onPressed: onPressed,
     focusNode: focusNode,
     autofocus: autofocus,
+    selected: selected,
     builder: (context, selected) => Semantics(
       checked: current,
       child: SelectionColors(

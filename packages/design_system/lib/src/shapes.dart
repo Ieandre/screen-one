@@ -113,6 +113,9 @@ abstract final class ScreenOneMotion {
   /// A side panel that slides in or out.
   static const panel = Duration(milliseconds: 460);
 
+  /// The settings of a section move to keep the one selected in sight.
+  static const settingsScroll = Duration(milliseconds: 420);
+
   /// The playback bar that thickens, and its knob that appears.
   static const bar = Duration(milliseconds: 260);
 

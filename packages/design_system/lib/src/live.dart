@@ -451,6 +451,7 @@ class LiveLayout extends StatelessWidget {
     this.fallback,
     this.loading,
     this.subtitles = const [],
+    this.subtitleSize = SubtitleSize.medium,
     this.technical,
     this.panel,
     this.options,
@@ -477,6 +478,9 @@ class LiveLayout extends StatelessWidget {
 
   /// The lines of the subtitles on screen; none when nothing is said.
   final List<String> subtitles;
+
+  /// How large the [subtitles] are drawn.
+  final SubtitleSize subtitleSize;
 
   /// A `LiveTechCard`, while it is asked for.
   final Widget? technical;
@@ -606,7 +610,7 @@ class LiveLayout extends StatelessWidget {
             child: Center(
               child: subtitles.isEmpty
                   ? const SizedBox.shrink()
-                  : SubtitleLines(subtitles),
+                  : SubtitleLines(subtitles, size: subtitleSize),
             ),
           ),
         ),

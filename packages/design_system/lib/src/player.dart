@@ -1083,8 +1083,8 @@ class NextEpisodeCard extends StatelessWidget {
   /// « Lire maintenant ».
   final String playLabel;
 
-  /// « 8 s ».
-  final String count;
+  /// « 8 s »; none when the next episode does not start by itself.
+  final String? count;
 
   /// How far the countdown went, from 0 to 1: the button fills.
   final double countdown;
@@ -1233,7 +1233,8 @@ class NextEpisodeCard extends StatelessWidget {
                                 style: ScreenOnePlayerText.nextPlay,
                               ),
                             ),
-                            Text(count, style: ScreenOnePlayerText.nextCount),
+                            if (count case final count?)
+                              Text(count, style: ScreenOnePlayerText.nextCount),
                           ],
                         ),
                       ),

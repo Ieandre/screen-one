@@ -42,6 +42,7 @@ export 'src/player.dart';
 export 'src/poster_grid.dart';
 export 'src/progress.dart';
 export 'src/selectable.dart' show Selectable, SelectedPreview, SmoothScale;
+export 'src/settings.dart';
 export 'src/shapes.dart';
 export 'src/showcase.dart';
 export 'src/sliding_panel.dart';
