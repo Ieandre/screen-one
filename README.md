@@ -196,6 +196,10 @@ flowchart TD
 
 </details>
 
+## Privacy
+
+Screen One collects nothing: no account, no server, no ads, no analytics. The [privacy policy](https://ieandre.github.io/screen-one/privacy/), in French and English, tells what stays on your device and who the app talks to.
+
 ## Contributing
 
 Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) lists the checks every change must pass and the rules the tools do not check. Every product, design and technical decision is written down, in French, in [DECISIONS.md](DECISIONS.md).

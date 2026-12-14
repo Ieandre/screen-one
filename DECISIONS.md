@@ -115,6 +115,7 @@ Les appareils sous **Vega OS** (Linux, non Android : Fire TV Stick 4K Select, Fi
 - Nom et identité visuelle sans ressemblance avec Netflix, Prime Video ou d'autres marques.
 - TMDB : logo + mention « non approuvé ni certifié par TMDB ».
 - Politique de confidentialité (RGPD, exigée par les stores). Rapports de plantage et statistiques uniquement avec consentement.
+  - ✅ (2026-12-14, validé par le porteur du projet) La politique complète, en français et en anglais, est une page du site : https://ieandre.github.io/screen-one/privacy/ (textes dans `site/src/privacy/`). Elle dit ce que l'appli fait vraiment : elle change avec le code, et sa date avec elle. Contact par une demande (issue) sur GitHub, sans adresse personnelle.
 - Les identifiants et URL des sources ne quittent jamais l'appareil (sauf vers le fournisseur lui-même).
 
 ---
@@ -890,7 +891,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - « Informations techniques » : version, système, lecteur, niveau d'effets, taille de la base et du cache ;
     - pas de réglage des rapports de plantage : ils n'existent pas encore (étape 5), et un interrupteur qui ne fait rien n'est pas montré.
   - **À propos** : logo, version, « ne fournit aucune chaîne ni aucun contenu », licence MPL-2.0, « Logiciels utilisés » (la licence de chaque dépendance, lue dans l'appli), « Confidentialité » et la mention TMDB complète.
-    - « Confidentialité » montre un court texte vrai : identifiants chiffrés sur l'appareil, ni compte ni serveur, l'appli ne parle qu'au fournisseur et à TMDB. La politique complète vient à l'étape 5 ;
+    - « Confidentialité » montre un court texte vrai : identifiants chiffrés sur l'appareil, ni compte ni serveur, l'appli ne parle qu'au fournisseur et à TMDB. Sous ce texte, un QR code et l'adresse du site mènent à la politique complète, dans la langue de l'appli (2026-12-14) ;
     - pas de « Rechercher une mise à jour » : la mise à jour intégrée vient à l'étape 5.
   - **À mesurer sur la box** : fluidité de la page (budget de 1 % d'images en retard), ouverture sur la dernière chaîne, effet réel de la qualité, du décodage matériel, de la réserve et de la fréquence de l'écran, vidage du cache, 32 bits.
 - ✅ (2026-12-14, validé par le porteur du projet) **Recherche**, construite d'après sa maquette (point 6) :
