@@ -179,6 +179,44 @@ void main() {
     );
   });
 
+  testWidgets('a QR link in a panel keeps its code square, its address '
+      'under it', (tester) async {
+    onTv(tester);
+    final semantics = tester.ensureSemantics();
+    await show(
+      tester,
+      const SizedBox(
+        width: 1920,
+        height: 1080,
+        child: SidePanel(
+          open: true,
+          title: 'Confidentialité',
+          text: 'Scannez ce code avec votre téléphone.',
+          choices: [
+            PanelQrLink(
+              link: 'https://example.org/privacy/?lang=fr',
+              address: 'example.org/privacy',
+              semanticLabel: 'QR code de la politique',
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final code = tester.getRect(find.byType(QrPlate));
+    expect(code.width, code.height);
+    expect(code.width, lessThan(SidePanel.width / 2 + 1));
+    final address = tester.getRect(find.text('example.org/privacy'));
+    expect(address.top, greaterThan(code.bottom));
+    expect(address.left, code.left);
+    expect(
+      find.bySemanticsLabel(RegExp('QR code de la politique')),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
   testWidgets('« À propos » shows the logo, the version and what the app is', (
     tester,
   ) async {
