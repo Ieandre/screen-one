@@ -13,6 +13,7 @@ import 'package:screen_one_player/screen_one_player.dart';
 
 import '../support/kept.dart';
 import '../support/live.dart';
+import '../support/profiles.dart';
 import '../support/sorting.dart';
 
 /// A French channel named [name], whose streams are [streams], the best
@@ -60,6 +61,7 @@ void main() {
     };
     container = ProviderContainer(
       overrides: [
+        ...profiled(),
         subscriptionVaultProvider.overrideWithValue(
           MemoryVault([aSubscription]),
         ),
@@ -124,6 +126,7 @@ void main() {
 
     test('are empty without a subscription', () async {
       container.updateOverrides([
+        ...profiled(),
         subscriptionVaultProvider.overrideWithValue(MemoryVault()),
         ...sorted(SortedSource()),
         myChannelsRepositoryProvider.overrideWith((ref) => mine),

@@ -176,9 +176,10 @@ final class SortedSource implements ChannelRepository {
   Future<List<ProviderCategory>> providerCategories(
     SourceId source, {
     required Set<String> countries,
+    bool adults = false,
   }) async {
     final counts = <String, int>{};
-    for (final channel in _shown(countries)) {
+    for (final channel in _shown(countries, adults: adults)) {
       for (final id in channel.categoryIds) {
         counts.update(id, (count) => count + 1, ifAbsent: () => 1);
       }
@@ -195,15 +196,19 @@ final class SortedSource implements ChannelRepository {
     SourceId source,
     String categoryId, {
     required Set<String> countries,
+    bool adults = false,
   }) async => [
-    for (final channel in _shown(countries))
+    for (final channel in _shown(countries, adults: adults))
       if (channel.categoryIds.contains(categoryId)) channel,
   ];
 
-  Iterable<SortedChannel> _shown(Set<String> countries) => sortedChannels.where(
+  Iterable<SortedChannel> _shown(
+    Set<String> countries, {
+    required bool adults,
+  }) => sortedChannels.where(
     (channel) =>
         countries.contains(channel.country) &&
-        channel.genre != ChannelGenre.adult,
+        (adults || channel.genre != ChannelGenre.adult),
   );
 
   @override
