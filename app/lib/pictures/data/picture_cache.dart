@@ -234,6 +234,9 @@ final class PictureCache {
   int _sizeOf(Map<String, KeptPicture> index) =>
       _size ??= index.values.fold<int>(0, (size, kept) => size + kept.bytes);
 
+  /// The bytes the pictures kept take on the disk.
+  Future<int> size() async => _sizeOf(await (_kept ??= _index.all()));
+
   /// Deletes every picture kept: « Vider le cache des images ».
   Future<void> clear() async {
     await settled();

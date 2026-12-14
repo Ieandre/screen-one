@@ -9,6 +9,7 @@ import 'package:screen_one/first_sorting/ui/last_step_page.dart';
 import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/profiles/ui/profiles_page.dart';
 import 'package:screen_one/subscriptions/data/catalog_importer.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -16,17 +17,28 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import '../support/importing.dart';
 import '../support/kept.dart';
+import '../support/profiles.dart';
 
 void main() {
   // The language of the tests: English.
   final text = lookupAppLocalizations(const Locale('en'));
   late FakeImporter importer;
+  late MemoryProfiles profiles;
 
-  setUp(() => importer = FakeImporter());
+  setUp(() {
+    importer = FakeImporter();
+    profiles = MemoryProfiles();
+  });
 
-  /// Opens the app on the import of [aSubscription], just begun.
+  /// Opens the app on the import of [aSubscription], just begun, with no
+  /// profile yet.
   Future<void> openImport(WidgetTester tester) async {
-    await openApp(tester, MemoryVault(), importer: importer);
+    await openApp(
+      tester,
+      MemoryVault(),
+      importer: importer,
+      profiles: profiles,
+    );
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(WelcomePage));
     final container = ProviderScope.containerOf(context);
@@ -130,28 +142,36 @@ void main() {
     );
   });
 
-  for (final button in [
-    (
-      name: 'profiles',
-      label: (AppLocalizations text) => text.importCreateProfiles,
-    ),
-    (name: 'later', label: (AppLocalizations text) => text.importLater),
-  ]) {
-    testWidgets('goes on with the import running: ${button.name}', (
-      tester,
-    ) async {
-      await openImport(tester);
-      importer.tell(const PartBegun(ImportPart.channels));
-      await settle(tester);
+  testWidgets('goes on to the profiles with the import running', (
+    tester,
+  ) async {
+    await openImport(tester);
+    importer.tell(const PartBegun(ImportPart.channels));
+    await settle(tester);
 
-      await tester.tap(find.text(button.label(text)));
-      await settle(tester);
+    await tester.tap(find.text(text.importCreateProfiles));
+    await settle(tester);
 
-      // « Dernière étape », before the first sorting.
-      expect(find.byType(LastStepPage), findsOneWidget);
-      expect(importer.runs, hasLength(1));
-    });
-  }
+    // The first profile, made in the editor.
+    expect(find.byType(ProfilesPage), findsOneWidget);
+    expect(find.text(text.profileFirstTitle), findsOneWidget);
+    expect(importer.runs, hasLength(1));
+  });
+
+  testWidgets('goes on with the import running, later, with a first '
+      'profile', (tester) async {
+    await openImport(tester);
+    importer.tell(const PartBegun(ImportPart.channels));
+    await settle(tester);
+
+    await tester.tap(find.text(text.importLater));
+    await settle(tester);
+
+    // « Dernière étape », before the first sorting.
+    expect(find.byType(LastStepPage), findsOneWidget);
+    expect(importer.runs, hasLength(1));
+    expect(profiles.kept.single.name, text.profileMain);
+  });
 
   testWidgets('imports at launch what was never imported', (tester) async {
     await openApp(

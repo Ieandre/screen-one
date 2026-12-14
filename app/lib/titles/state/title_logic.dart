@@ -10,13 +10,28 @@ const int minimumVotes = 50;
 /// 2. else the best one subtitled in it;
 /// 3. else the best one.
 ///
-/// Copies recorded in a theatre (camera, telesync) come after every other
-/// one, in the same order.
-int recommendedVersion(List<WorkVersion> versions, String language) {
+/// For someone who chose the [original] sound (Paramètres › Lecture), the
+/// best one in its original language subtitled in [language] comes first,
+/// then the best one in its original language.
+///
+/// 4K copies come after the others when [avoided4k], the quality being
+/// capped. Copies recorded in a theatre (camera, telesync) come
+/// after every other one, in the same order.
+int recommendedVersion(
+  List<WorkVersion> versions,
+  String language, {
+  bool original = false,
+  bool avoided4k = false,
+}) {
   var best = 0;
   int? bestRank;
   for (final (index, version) in versions.indexed) {
-    final rank = _rank(version.tags, language);
+    final rank = _rank(
+      version.tags,
+      language,
+      original: original,
+      avoided4k: avoided4k,
+    );
     if (bestRank == null || rank < bestRank) {
       best = index;
       bestRank = rank;
@@ -25,19 +40,36 @@ int recommendedVersion(List<WorkVersion> versions, String language) {
   return best;
 }
 
-int _rank(VersionTags tags, String language) {
+int _rank(
+  VersionTags tags,
+  String language, {
+  required bool original,
+  required bool avoided4k,
+}) {
   final speaks =
       tags.language == language &&
       (tags.audio == AudioVersion.dubbed || tags.audio == AudioVersion.multi);
   final reads =
       tags.subtitles == language ||
       (tags.language == language && tags.audio == AudioVersion.subtitled);
-  final rank = speaks
-      ? 0
-      : reads
-      ? 1
-      : 2;
-  return tags.recording == RecordingQuality.normal ? rank : 3 + rank;
+  final int rank;
+  if (original) {
+    final inOriginal = tags.audio != AudioVersion.dubbed;
+    rank = inOriginal && reads
+        ? 0
+        : inOriginal
+        ? 1
+        : 2;
+  } else {
+    rank = speaks
+        ? 0
+        : reads
+        ? 1
+        : 2;
+  }
+  final sharp = avoided4k && tags.uhd ? 3 : 0;
+  final recorded = tags.recording == RecordingQuality.normal ? 0 : 6;
+  return rank + sharp + recorded;
 }
 
 /// Orders seasons as they are watched: 1, 2, 3…, then the specials

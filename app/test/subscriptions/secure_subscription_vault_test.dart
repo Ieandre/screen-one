@@ -16,6 +16,7 @@ void main() {
       username: 'alice',
       password: 's3cret',
       userAgent: 'Box/1.0',
+      guides: [Uri.parse('http://guide.example.net/epg.xml')],
     ),
     modifiedAt: changed,
   );
@@ -69,6 +70,19 @@ void main() {
     expect(await vault.read(), isEmpty);
   });
 
+  test('reads a subscription kept before its guide links', () async {
+    FlutterSecureStorage.setMockInitialValues({
+      'subscription.s':
+          '{"format": 1, "kind": "xtream", "id": "s", "servers": '
+          '["http://tv.example.net"], "username": "alice", "password": '
+          '"s3cret", "userAgent": null, "modifiedAt": "2026-12-09T21:00:00Z"}',
+    });
+
+    final kept = await const SecureSubscriptionVault().read();
+
+    expect((kept.single as XtreamSubscription).source.guides, isEmpty);
+  });
+
   test('reads only the subscriptions among what is kept', () async {
     FlutterSecureStorage.setMockInitialValues({'other': 'value'});
 
@@ -79,8 +93,13 @@ void main() {
     const notAnAddress =
         '{"format": 1, "kind": "playlist", "id": "s", "playlists": [3], '
         '"guides": [], "userAgent": null, "modifiedAt": "2026-12-09"}';
+    const badGuides =
+        '{"format": 1, "kind": "xtream", "id": "s", "servers": [], '
+        '"username": "a", "password": "p", "userAgent": null, '
+        '"guides": "http://guide.example.net", "modifiedAt": "2026-12-09"}';
     for (final damaged in [
       'not json',
+      badGuides,
       '{"format": 1, "kind": "xtream"}',
       '{"format": 2, "kind": "xtream"}',
       notAnAddress,

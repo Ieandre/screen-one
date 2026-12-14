@@ -21,7 +21,20 @@ class TypedField extends StatelessWidget {
     this.autofocus = false,
     this.focusNode,
     super.key,
-  });
+  }) : _large = false;
+
+  /// The field of the name of a profile (`PremierLancement.dc.html`): what
+  /// is typed in it shows larger, in the font of the titles.
+  const new name({
+    required this.label,
+    required this.value,
+    required this.onPressed,
+    this.active = false,
+    this.autofocus = false,
+    this.focusNode,
+    super.key,
+  }) : placeholder = null,
+       _large = true;
 
   /// What to type: « Adresse du serveur ».
   final String label;
@@ -44,10 +57,14 @@ class TypedField extends StatelessWidget {
   /// Its focus.
   final FocusNode? focusNode;
 
+  final bool _large;
+
   static const _height = 112.0;
   static const _padding = EdgeInsets.fromLTRB(18, 14, 18, 0);
   static const _gap = 10.0;
+  static const _largeGap = 2.0;
   static const _valueHeight = 40.0;
+  static const _largeValueHeight = 56.0;
   static const _lineBottom = 12.0;
   static const _line = 2.0;
   static const _scale = 1.02;
@@ -57,6 +74,9 @@ class TypedField extends StatelessWidget {
 
   /// Characters shown at most: the end of a long address.
   static const _shown = 44;
+
+  static const _caret = 32.0;
+  static const _largeCaret = 46.0;
 
   @override
   Widget build(BuildContext context) => Selectable(
@@ -83,7 +103,7 @@ class TypedField extends StatelessWidget {
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: _gap,
+              spacing: _large ? _largeGap : _gap,
               children: [
                 Text(
                   label,
@@ -95,7 +115,10 @@ class TypedField extends StatelessWidget {
                         : _restLabel,
                   ),
                 ),
-                SizedBox(height: _valueHeight, child: _value()),
+                SizedBox(
+                  height: _large ? _largeValueHeight : _valueHeight,
+                  child: _value(),
+                ),
               ],
             ),
             Positioned(
@@ -136,10 +159,12 @@ class TypedField extends StatelessWidget {
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.clip,
-              style: ScreenOneFirstLaunchText.fieldValue,
+              style: _large
+                  ? ScreenOneFirstLaunchText.nameValue
+                  : ScreenOneFirstLaunchText.fieldValue,
             ),
           ),
-        if (active) const _Caret(),
+        if (active) _Caret(height: _large ? _largeCaret : _caret),
         if (shown.isEmpty && placeholder != null)
           Flexible(
             child: Padding(
@@ -160,7 +185,9 @@ class TypedField extends StatelessWidget {
 /// The caret of the field the keyboard types in: it blinks, or stays with
 /// light effects.
 class _Caret extends StatefulWidget {
-  const new();
+  const new({required this.height});
+
+  final double height;
 
   @override
   State<_Caret> createState() => _CaretState();
@@ -173,7 +200,6 @@ class _CaretState extends State<_Caret> with SingleTickerProviderStateMixin {
   );
 
   static const _width = 3.0;
-  static const _height = 32.0;
   static const _gap = 2.0;
 
   @override
@@ -202,10 +228,10 @@ class _CaretState extends State<_Caret> with SingleTickerProviderStateMixin {
       opacity: _blink
           .drive(CurveTween(curve: const Threshold(0.5)))
           .drive(Tween(begin: 1, end: 0)),
-      child: const SizedBox(
+      child: SizedBox(
         width: _width,
-        height: _height,
-        child: DecoratedBox(
+        height: widget.height,
+        child: const DecoratedBox(
           decoration: BoxDecoration(
             color: ScreenOneColors.champagne,
             borderRadius: BorderRadius.all(Radius.circular(2)),

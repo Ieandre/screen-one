@@ -16,6 +16,7 @@ import 'package:screen_one/titles/ui/title_showcase.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
+import '../support/profiles.dart';
 import '../support/titles.dart';
 
 // Every title below is invented.
@@ -67,7 +68,7 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [...world.overrides, ...overrides],
+        overrides: [...world.overrides, ...profiled(), ...overrides],
         child: WidgetsApp.router(
           routerConfig: router,
           locale: const Locale('fr'),

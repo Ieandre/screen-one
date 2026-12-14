@@ -17,13 +17,18 @@ import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/ui/account_page.dart';
 import 'package:screen_one/live/ui/guide_page.dart';
 import 'package:screen_one/live/ui/live_page.dart';
-import 'package:screen_one/navigation/empty_page.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/menu_shell.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/player/ui/player_page.dart';
+import 'package:screen_one/profiles/ui/profile_editor_page.dart';
+import 'package:screen_one/profiles/ui/profiles_page.dart';
+import 'package:screen_one/profiles/ui/who_is_watching_page.dart';
 import 'package:screen_one/search/ui/search_page.dart';
+import 'package:screen_one/settings/ui/licenses_page.dart';
+import 'package:screen_one/settings/ui/settings_entry_page.dart';
+import 'package:screen_one/settings/ui/settings_page.dart';
 import 'package:screen_one/titles/ui/catalog_page.dart';
 import 'package:screen_one/titles/ui/genre_grid_page.dart';
 import 'package:screen_one/titles/ui/my_list_page.dart';
@@ -37,6 +42,7 @@ export 'package:screen_one/navigation/paths.dart';
 String startPath(StartScreen start, MenuPage opening) => switch (start) {
   StartScreen.welcome => welcomePath,
   StartScreen.home => opening.path,
+  StartScreen.whoIsWatching => whoIsWatchingPath,
 };
 
 /// The screens of the app, and the way between them.
@@ -91,11 +97,13 @@ GoRouter createRouter() => GoRouter(
     GoRoute(path: sortedPath, builder: (context, state) => const SortedPage()),
     GoRoute(
       path: countriesPath,
-      builder: (context, state) => const CountriesPage(),
+      builder: (context, state) =>
+          CountriesPage(fromSettings: _fromSettings(state)),
     ),
     GoRoute(
       path: myChannelsPath,
-      builder: (context, state) => const MyChannelsPage(),
+      builder: (context, state) =>
+          MyChannelsPage(fromSettings: _fromSettings(state)),
     ),
     GoRoute(
       path: goodShowPath,
@@ -121,8 +129,42 @@ GoRouter createRouter() => GoRouter(
     // opened it.
     GoRoute(path: playerPath, builder: (context, state) => const PlayerPage()),
     GoRoute(
+      path: profilesPath,
+      builder: (context, state) => const ProfilesPage(firstLaunch: true),
+    ),
+    GoRoute(
+      path: manageProfilesPath,
+      builder: (context, state) => const ProfilesPage(firstLaunch: false),
+    ),
+    GoRoute(
+      path: profileEditorPath,
+      builder: (context, state) => ProfileEditorPage(
+        id: switch (state.uri.queryParameters[profileId]) {
+          final id? => ProfileId(id),
+          null => null,
+        },
+      ),
+    ),
+    GoRoute(
+      path: whoIsWatchingPath,
+      builder: (context, state) => const WhoIsWatchingPage(),
+    ),
+    GoRoute(
       path: titlePath,
       builder: (context, state) => titlePageOf(state.uri),
+    ),
+    GoRoute(
+      path: settingsEntryPath,
+      builder: (context, state) => switch (state.extra) {
+        final SettingsEntry entry => GoesBack(
+          child: SettingsEntryPage(entry: entry),
+        ),
+        _ => const GoesBack(child: SizedBox.expand()),
+      },
+    ),
+    GoRoute(
+      path: licensesPath,
+      builder: (context, state) => const GoesBack(child: LicensesPage()),
     ),
     StatefulShellRoute(
       builder: (context, state, shell) => MenuShell(shell: shell),
@@ -147,7 +189,7 @@ GoRouter createRouter() => GoRouter(
                   MenuPage.live => const GuidePage(),
                   MenuPage.myList => const MyListPage(),
                   MenuPage.search => const SearchPage(),
-                  _ => const EmptyPage(),
+                  MenuPage.settings => const SettingsPage(),
                 },
                 routes: [
                   if (_kindOf(page) case final kind?)
@@ -167,6 +209,10 @@ GoRouter createRouter() => GoRouter(
     ),
   ],
 );
+
+/// Whether the screen at [state] was opened from the settings.
+bool _fromSettings(GoRouterState state) =>
+    state.uri.query == fromSettings.substring(1);
 
 /// The kind of the titles of [page], for the pages Films and Séries.
 CatalogKind? _kindOf(MenuPage page) => switch (page) {

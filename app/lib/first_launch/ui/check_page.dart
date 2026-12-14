@@ -6,9 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:screen_one/first_launch/data/subscription_entry.dart';
 import 'package:screen_one/first_launch/state/subscription_check.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
+import 'package:screen_one/subscriptions/state/subscription_editing.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -79,9 +81,21 @@ class _CheckPageState extends ConsumerState<CheckPage> {
     if (_keeping) return;
     _keeping = true;
     try {
+      final editing = ref.read(subscriptionEditingProvider);
       final subscription = await ref.read(_check.notifier).keep();
       if (!mounted) return;
+      // Edited from the settings: kept under the same id.
+      final edited = subscription.id == editing;
       switch (subscription) {
+        case XtreamSubscription() when edited:
+          // Edited from the settings: its catalog again, in the background,
+          // and back to them.
+          unawaited(
+            ref.read(catalogImportProvider.notifier).start(subscription),
+          );
+          context.go(MenuPage.settings.path);
+        case PlaylistSubscription() when edited:
+          context.go(MenuPage.settings.path);
         case XtreamSubscription():
           // It runs on its own: the import screen only follows it.
           unawaited(

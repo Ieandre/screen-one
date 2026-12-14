@@ -18,6 +18,7 @@ import 'package:screen_one_player/screen_one_player.dart';
 
 import '../support/kept.dart';
 import '../support/live.dart';
+import '../support/settings.dart';
 import '../support/sorting.dart';
 
 const _france2 = SortedChannel(
@@ -86,10 +87,15 @@ void main() {
     }
   }
 
-  Future<GoRouter> watch(WidgetTester tester, {String? channel}) async {
+  Future<GoRouter> watch(
+    WidgetTester tester, {
+    String? channel,
+    MemorySettings? settings,
+  }) async {
     await openApp(
       tester,
       MemoryVault([aSubscription]),
+      settings: settings,
       overrides: <Override>[
         ...sorted(SortedSource(sortedChannels: [tf1, _france2, _m6, _arte])),
         myChannelsRepositoryProvider.overrideWith((ref) => mine),
@@ -225,6 +231,31 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowUp);
     await answer(tester);
     expect(player.opened, hasLength(opened + 1));
+  });
+
+  testWidgets('↑ zaps down when the settings say; the keys of the channels '
+      'stay', (tester) async {
+    await watch(
+      tester,
+      channel: _france2.key,
+      settings: MemorySettings({SettingKeys.zapping: 'upIsLower'}),
+    );
+
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    expect(player.streamId, tf1.versions.first.streamId);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    expect(player.streamId, 21);
+    await press(tester, LogicalKeyboardKey.channelUp);
+    expect(player.streamId, 61);
+  });
+
+  testWidgets('the subtitles are drawn at the size chosen', (tester) async {
+    await watch(
+      tester,
+      channel: _france2.key,
+      settings: MemorySettings({SettingKeys.subtitlesSize: 'small'}),
+    );
+    expect(layout(tester).subtitleSize, SubtitleSize.small);
   });
 
   testWidgets('goes to a number typed', (tester) async {

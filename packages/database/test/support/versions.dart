@@ -10,22 +10,71 @@ const tablesOfVersion10 = [
   'title_choices',
 ];
 
-/// The tables added by version 13: the search index of the works, the list
+/// The tables added by version 15: the search index of the works, the list
 /// of its words, and « Recherches récentes ».
-const tablesOfVersion13 = [
+const tablesOfVersion15 = [
   'work_search_terms',
   'work_search',
   'recent_searches',
 ];
 
-/// The statements that drop [tablesOfVersion13].
-final List<String> dropTablesOfVersion13 = [
-  for (final table in tablesOfVersion13) 'DROP TABLE $table',
+/// The statements that drop [tablesOfVersion15].
+final List<String> dropTablesOfVersion15 = [
+  for (final table in tablesOfVersion15) 'DROP TABLE $table',
 ];
 
 /// The statements that drop [tablesOfVersion10], and those added after
 /// them.
 final List<String> dropTablesOfVersion10 = [
-  ...dropTablesOfVersion13,
+  ...dropTablesOfVersion15,
   for (final table in tablesOfVersion10) 'DROP TABLE $table',
 ];
+
+/// The statements that drop what version 13 changed: the tables it added,
+/// and the personal tables it gave a profile to.
+const dropTablesOfVersion13 = [
+  'DROP TABLE profiles',
+  'DROP TABLE age_ratings',
+  'DROP TABLE watch_progresses',
+  'DROP TABLE my_list_entries',
+  'DROP TABLE title_choices',
+  'DROP TABLE recent_channels',
+];
+
+/// The personal tables as version 12 made them: without profiles.
+final List<String> createPersonalTablesOfVersion12 = [
+  _watchProgressesOfVersion12,
+  _watchProgressesByTimeOfVersion12,
+  _myListEntriesOfVersion12,
+  _titleChoicesOfVersion12,
+  _recentChannelsOfVersion12,
+];
+
+const _watchProgressesOfVersion12 =
+    'CREATE TABLE watch_progresses (source_id TEXT NOT NULL, '
+    'kind INTEGER NOT NULL, work TEXT NOT NULL, season INTEGER NOT NULL, '
+    'episode INTEGER NOT NULL, position INTEGER NOT NULL, '
+    'duration INTEGER NOT NULL, finished INTEGER NOT NULL '
+    'CHECK (finished IN (0, 1)), modified_at INTEGER NOT NULL, '
+    'PRIMARY KEY (source_id, kind, work, season, episode))';
+
+const _watchProgressesByTimeOfVersion12 =
+    'CREATE INDEX watch_progresses_by_time '
+    'ON watch_progresses (source_id, modified_at)';
+
+const _myListEntriesOfVersion12 =
+    'CREATE TABLE my_list_entries (source_id TEXT NOT NULL, '
+    'kind INTEGER NOT NULL, work TEXT NOT NULL, removed INTEGER NOT NULL '
+    'CHECK (removed IN (0, 1)), modified_at INTEGER NOT NULL, '
+    'PRIMARY KEY (source_id, kind, work))';
+
+const _titleChoicesOfVersion12 =
+    'CREATE TABLE title_choices (source_id TEXT NOT NULL, '
+    'kind INTEGER NOT NULL, work TEXT NOT NULL, version INTEGER NULL, '
+    'subtitle_delay INTEGER NOT NULL, modified_at INTEGER NOT NULL, '
+    'PRIMARY KEY (source_id, kind, work))';
+
+const _recentChannelsOfVersion12 =
+    'CREATE TABLE recent_channels (source_id TEXT NOT NULL, '
+    'channel TEXT NOT NULL, list TEXT NOT NULL, '
+    'modified_at INTEGER NOT NULL, PRIMARY KEY (source_id, channel))';

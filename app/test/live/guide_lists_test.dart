@@ -7,6 +7,8 @@ import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 import '../support/kept.dart';
+import '../support/profiles.dart';
+import '../support/settings.dart';
 import '../support/sorting.dart';
 
 SortedChannel _channel(
@@ -159,6 +161,8 @@ void main() {
       'channels left out', () async {
     final container = ProviderContainer(
       overrides: [
+        ...settingsOverrides(),
+        ...profiled(),
         subscriptionVaultProvider.overrideWithValue(
           MemoryVault([aSubscription]),
         ),

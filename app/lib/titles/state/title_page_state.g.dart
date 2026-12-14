@@ -9,13 +9,15 @@ part of 'title_page_state.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The work [work] of [kind], with what was kept of its metadata; null when
-/// it left the catalog, or before a subscription is added.
+/// it left the catalog, before a subscription is added, or when it is not
+/// rated for the age of a child's profile.
 
 @ProviderFor(titleWork)
 final titleWorkProvider = TitleWorkFamily._();
 
 /// The work [work] of [kind], with what was kept of its metadata; null when
-/// it left the catalog, or before a subscription is added.
+/// it left the catalog, before a subscription is added, or when it is not
+/// rated for the age of a child's profile.
 
 final class TitleWorkProvider
     extends
@@ -26,7 +28,8 @@ final class TitleWorkProvider
         >
     with $FutureModifier<CatalogTitle?>, $FutureProvider<CatalogTitle?> {
   /// The work [work] of [kind], with what was kept of its metadata; null when
-  /// it left the catalog, or before a subscription is added.
+  /// it left the catalog, before a subscription is added, or when it is not
+  /// rated for the age of a child's profile.
   TitleWorkProvider._({
     required TitleWorkFamily super.from,
     required (CatalogKind, WorkKey) super.argument,
@@ -71,10 +74,11 @@ final class TitleWorkProvider
   }
 }
 
-String _$titleWorkHash() => r'05f6101bd0c2b055536e16d44b00619d71a8cd48';
+String _$titleWorkHash() => r'32c00440217e5ec9151e409ce8c41adc3b1c56f3';
 
 /// The work [work] of [kind], with what was kept of its metadata; null when
-/// it left the catalog, or before a subscription is added.
+/// it left the catalog, before a subscription is added, or when it is not
+/// rated for the age of a child's profile.
 
 final class TitleWorkFamily extends $Family
     with
@@ -92,7 +96,8 @@ final class TitleWorkFamily extends $Family
       );
 
   /// The work [work] of [kind], with what was kept of its metadata; null when
-  /// it left the catalog, or before a subscription is added.
+  /// it left the catalog, before a subscription is added, or when it is not
+  /// rated for the age of a child's profile.
 
   TitleWorkProvider call(CatalogKind kind, WorkKey work) =>
       TitleWorkProvider._(argument: (kind, work), from: this);
@@ -275,7 +280,7 @@ final class TitleShownVersionProvider
   }
 }
 
-String _$titleShownVersionHash() => r'8becc585ab96225b02b89c8d19a3d0d6cff46269';
+String _$titleShownVersionHash() => r'0e04078a477c98fd41f1e9ecb97377b69467bb65';
 
 /// The version of the work [work] shown and played: the one chosen, else
 /// the one recommended in the language of the interface. Null until the
@@ -1196,7 +1201,7 @@ final class TitleSimilarProvider
   }
 }
 
-String _$titleSimilarHash() => r'b002362f517a12404cc143be2f33e69051813a93';
+String _$titleSimilarHash() => r'64e9dbf53acf844896553717f64fcf604a0e2b42';
 
 /// The titles of the catalog like the movie [work]: those the metadata
 /// source recommends that the catalog holds (title or original title, years

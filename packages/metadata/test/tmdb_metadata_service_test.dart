@@ -231,6 +231,7 @@ void main() {
         () => tmdb.trending(CatalogKind.series, language: _french),
         () => tmdb.searchPeople('Maren', language: _french),
         () => tmdb.credits(9001, language: _french),
+        () => tmdb.certification(CatalogKind.movie, 501, country: 'FR'),
       ]) {
         await expectLater(call(), throwsA(isA<MetadataUnavailable>()));
       }
@@ -826,6 +827,79 @@ void main() {
       network.answer = (request) => jsonAnswer({'id': 9001});
 
       expect(await service().credits(9001, language: _french), isEmpty);
+    });
+  });
+
+  group('age ratings', () {
+    test('of a movie: the one of its release in theaters', () async {
+      network.answer = (request) => jsonAnswer({
+        'id': 501,
+        'results': [
+          {
+            'iso_3166_1': 'US',
+            'release_dates': [
+              {'certification': 'PG-13', 'type': 3},
+            ],
+          },
+          {
+            'iso_3166_1': 'FR',
+            'release_dates': [
+              {'certification': '16', 'type': 4},
+              {'certification': '12', 'type': 3},
+            ],
+          },
+        ],
+      });
+
+      final rating = await service().certification(
+        CatalogKind.movie,
+        501,
+        country: 'FR',
+      );
+
+      expect(rating, '12');
+      final url = network.requests.single.uri;
+      expect(url.path, '/3/movie/501/release_dates');
+      expect(url.queryParameters, {'api_key': _key});
+    });
+
+    test('of a series', () async {
+      network.answer = (request) => jsonAnswer({
+        'id': 802,
+        'results': [
+          {'iso_3166_1': 'FR', 'rating': '10'},
+        ],
+      });
+
+      final rating = await service().certification(
+        CatalogKind.series,
+        802,
+        country: 'fr',
+      );
+
+      expect(rating, '10');
+      expect(network.requests.single.uri.path, '/3/tv/802/content_ratings');
+    });
+
+    test('none from another country', () async {
+      network.answer = (request) => jsonAnswer({
+        'id': 802,
+        'results': [
+          {'iso_3166_1': 'US', 'rating': 'TV-14'},
+        ],
+      });
+
+      expect(
+        await service().certification(CatalogKind.series, 802, country: 'FR'),
+        isNull,
+      );
+    });
+
+    test('refuse live channels, which TMDB does not have', () {
+      expect(
+        () => service().certification(CatalogKind.live, 1, country: 'FR'),
+        throwsArgumentError,
+      );
     });
   });
 

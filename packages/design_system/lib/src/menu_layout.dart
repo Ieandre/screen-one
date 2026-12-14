@@ -70,6 +70,7 @@ class MenuLayout extends StatelessWidget {
     required this.menuShown,
     required this.hint,
     required this.hintShown,
+    this.corner,
     super.key,
   });
 
@@ -88,6 +89,13 @@ class MenuLayout extends StatelessWidget {
   /// The hint in sight.
   final bool hintShown;
 
+  /// At the top right, shown and hidden with the menu: the `MenuAvatar` of
+  /// the profile watching.
+  final Widget? corner;
+
+  /// How far the corner lies below the top of the menu: centered on it.
+  static const _cornerDrop = 8.0;
+
   /// How far above its place the menu waits, out of sight.
   static const _menuRise = 24.0;
 
@@ -96,6 +104,12 @@ class MenuLayout extends StatelessWidget {
     fit: StackFit.expand,
     children: [
       page,
+      if (corner case final corner?)
+        Positioned(
+          top: ScreenOneSpace.menuTop + _cornerDrop,
+          right: ScreenOneSpace.screenMargin,
+          child: _Shown(shown: menuShown, rise: _menuRise, child: corner),
+        ),
       Positioned(
         top: ScreenOneSpace.menuHintTop,
         left: 0,
@@ -140,5 +154,35 @@ class MenuLayout extends StatelessWidget {
         ),
       ),
     ],
+  );
+}
+
+/// [child], in sight or not as the menu: it fades, and drops into place.
+class _Shown extends StatelessWidget {
+  const new({required this.shown, required this.rise, required this.child});
+
+  final bool shown;
+  final double rise;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    excluding: !shown,
+    child: IgnorePointer(
+      ignoring: !shown,
+      child: AnimatedOpacity(
+        opacity: shown ? 1 : 0,
+        duration: ScreenOneMotion.menuFade,
+        curve: ScreenOneMotion.ease,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: shown ? 0 : -rise),
+          duration: ScreenOneMotion.menuSlide,
+          curve: ScreenOneMotion.curve,
+          builder: (context, rise, child) =>
+              Transform.translate(offset: Offset(0, rise), child: child),
+          child: child,
+        ),
+      ),
+    ),
   );
 }

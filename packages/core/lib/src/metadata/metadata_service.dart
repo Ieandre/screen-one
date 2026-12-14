@@ -28,6 +28,14 @@ abstract interface class MetadataService {
     required MetadataLanguage language,
   });
 
+  /// The age rating of the movie or series [id] in [country] (ISO 3166-1),
+  /// as the country writes it (« 12 », « PG-13 »); null when it has none.
+  Future<String?> certification(
+    CatalogKind kind,
+    int id, {
+    required String country,
+  });
+
   /// The episodes of season [season] of the series [seriesId].
   Future<SeasonDetails> season(
     int seriesId,

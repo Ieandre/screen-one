@@ -9,13 +9,15 @@ part of 'guide_lists.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The genres that have channels in the countries browsed, in the order of
-/// the screens; adult channels stay hidden.
+/// the screens, among those the profile watching sees: adult channels stay
+/// hidden until the parental code shows them.
 
 @ProviderFor(guideGenres)
 final guideGenresProvider = GuideGenresProvider._();
 
 /// The genres that have channels in the countries browsed, in the order of
-/// the screens; adult channels stay hidden.
+/// the screens, among those the profile watching sees: adult channels stay
+/// hidden until the parental code shows them.
 
 final class GuideGenresProvider
     extends
@@ -26,7 +28,8 @@ final class GuideGenresProvider
         >
     with $FutureModifier<List<GuideGenre>>, $FutureProvider<List<GuideGenre>> {
   /// The genres that have channels in the countries browsed, in the order of
-  /// the screens; adult channels stay hidden.
+  /// the screens, among those the profile watching sees: adult channels stay
+  /// hidden until the parental code shows them.
   GuideGenresProvider._()
     : super(
         from: null,
@@ -53,7 +56,7 @@ final class GuideGenresProvider
   }
 }
 
-String _$guideGenresHash() => r'c4706f769cc481a9a2f3f36b07643439e623b4f9';
+String _$guideGenresHash() => r'11cc46f01487e59f1f3d8bccbf233ed35bf4bd11';
 
 /// What the lists of the guide and of the mini-guide are made of, as far
 /// as it is read.

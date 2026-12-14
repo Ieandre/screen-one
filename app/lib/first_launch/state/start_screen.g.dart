@@ -8,12 +8,14 @@ part of 'start_screen.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The screen the app opens on, once the kept subscriptions are read.
+/// The screen the app opens on, once the kept subscriptions are read, and
+/// the settings: the first screen speaks the language chosen.
 
 @ProviderFor(startScreen)
 final startScreenProvider = StartScreenProvider._();
 
-/// The screen the app opens on, once the kept subscriptions are read.
+/// The screen the app opens on, once the kept subscriptions are read, and
+/// the settings: the first screen speaks the language chosen.
 
 final class StartScreenProvider
     extends
@@ -23,7 +25,8 @@ final class StartScreenProvider
           FutureOr<StartScreen>
         >
     with $FutureModifier<StartScreen>, $FutureProvider<StartScreen> {
-  /// The screen the app opens on, once the kept subscriptions are read.
+  /// The screen the app opens on, once the kept subscriptions are read, and
+  /// the settings: the first screen speaks the language chosen.
   StartScreenProvider._()
     : super(
         from: null,
@@ -50,4 +53,4 @@ final class StartScreenProvider
   }
 }
 
-String _$startScreenHash() => r'4ea67ad4d93c8519d55ef736ff35e514574284c7';
+String _$startScreenHash() => r'02e7995277ddd88dfcf67094702c66fd70e2f542';

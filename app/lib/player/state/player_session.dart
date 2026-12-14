@@ -8,6 +8,8 @@ import 'package:screen_one/live/state/live_trouble.dart';
 import 'package:screen_one/live/state/read_once.dart';
 import 'package:screen_one/player/state/playback_plan.dart';
 import 'package:screen_one/player/state/player_rules.dart';
+import 'package:screen_one/settings/state/app_settings.dart';
+import 'package:screen_one/settings/state/playback_settings.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_player/screen_one_player.dart';
@@ -99,6 +101,7 @@ final class PlayerView {
     this.speed = 1,
     this.ending = false,
     this.countdown = PlayerRules.countdown,
+    this.automatic = true,
     this.creditsWatched = false,
     this.done = false,
     this.trouble,
@@ -126,6 +129,10 @@ final class PlayerView {
 
   /// The seconds before the next episode starts by itself.
   final int countdown;
+
+  /// The next episode starts by itself (Paramètres › Lecture): else the
+  /// end of an episode offers it, without counting down.
+  final bool automatic;
 
   /// The viewer chose to watch the credits: the end shows no more.
   final bool creditsWatched;
@@ -173,6 +180,7 @@ final class PlayerView {
     speed: speed ?? this.speed,
     ending: ending ?? this.ending,
     countdown: countdown ?? this.countdown,
+    automatic: automatic,
     creditsWatched: creditsWatched ?? this.creditsWatched,
     done: done ?? this.done,
     trouble: clearTrouble ? null : trouble ?? this.trouble,
@@ -239,6 +247,9 @@ class PlayerSession extends _$PlayerSession {
   /// The player, read once: it is shared, and kept alive.
   late MediaPlayer _player;
 
+  /// The settings of playback, read once for the session.
+  var _settings = const DeviceSettings();
+
   /// What plays, as last told: it is read as the session ends.
   PlayerView? _last;
 
@@ -254,6 +265,9 @@ class PlayerSession extends _$PlayerSession {
     _watched = watched;
     _choices = choices;
     _source = await ref.once(titleSourceProvider.future);
+    _settings = await ref.read(appSettingsProvider.future);
+    // The settings hold for each stream opened while watching.
+    await setUpPlayer(_player, _settings);
     final progress = {
       for (final kept in await watched.ofWork(
         plan.source,
@@ -290,6 +304,7 @@ class PlayerSession extends _$PlayerSession {
       plan: plan,
       index: start,
       delay: delay,
+      automatic: _settings.autoNextEpisode,
       progress: progress,
       notice: resume == null ? null : Resumed(resume),
     );
@@ -320,9 +335,13 @@ class PlayerSession extends _$PlayerSession {
         userAgent: request.userAgent,
         headers: request.headers,
         startAt: at,
-        audioLanguages: request.audioLanguages.isEmpty
-            ? [view.plan.language]
-            : request.audioLanguages,
+        audioLanguages: request.audioLanguages.isNotEmpty
+            ? request.audioLanguages
+            : switch (_settings.audioLanguage) {
+                originalAudio => const [],
+                null => [view.plan.language],
+                final language => [language],
+              },
         subtitleLanguages: request.subtitleLanguages,
       ),
     );
@@ -593,15 +612,17 @@ class PlayerSession extends _$PlayerSession {
   /// one; hides it when the viewer goes back.
   void _watchEnding(PlayerView view, PlaybackState playback) {
     final duration = playback.duration;
-    if (!view.isSeries ||
+    final lead = _settings.ending.lead;
+    if (lead == null ||
+        !view.isSeries ||
         view.next == null ||
         view.creditsWatched ||
         view.trouble != null ||
         duration == null ||
-        duration < PlayerRules.endingLead * 3) {
+        duration < lead * 3) {
       return;
     }
-    final inCredits = playback.position >= duration - PlayerRules.endingLead;
+    final inCredits = playback.position >= duration - lead;
     if (inCredits && !view.ending) {
       state = AsyncData(
         view._with(ending: true, countdown: PlayerRules.countdown),
@@ -609,6 +630,7 @@ class PlayerSession extends _$PlayerSession {
       // Reaching the end of an episode counts as watching it.
       unawaited(_save());
       _countdown?.cancel();
+      if (!view.automatic) return;
       _countdown = Timer.periodic(const Duration(seconds: 1), (_) {
         final current = state.value;
         if (current == null || !current.ending) {
@@ -632,7 +654,7 @@ class PlayerSession extends _$PlayerSession {
   /// The video ended: the next episode, or the player leaves.
   Future<void> _onEnded(PlayerView view) async {
     _countdown?.cancel();
-    if (view.isSeries && view.next != null) {
+    if (view.isSeries && view.next != null && view.automatic) {
       await playNext(automatic: true);
       return;
     }
@@ -649,6 +671,9 @@ class PlayerSession extends _$PlayerSession {
       language: view.plan.language,
       audioLanguage: _audioLanguage,
       subtitlesLanguage: _subtitlesLanguage,
+      soundLanguage: _settings.audioLanguage,
+      textLanguage: _settings.subtitlesLanguage,
+      subtitlesMode: _settings.subtitles,
     );
     final player = _player;
     if (choice.audio case final audio?) await player.selectAudio(audio);

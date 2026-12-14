@@ -5,17 +5,16 @@ import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_sorting/state/country_picker.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/state/read_once.dart';
-import 'package:screen_one/subscriptions/state/subscription_vault.dart';
+import 'package:screen_one/profiles/state/profile_list.dart';
+import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 part 'live_channels.g.dart';
 
 /// The subscription whose channels the screens show; null without one.
 @riverpod
-Future<XtreamSource?> liveSource(Ref ref) async {
-  final kept = await ref.watch(subscriptionVaultProvider).read();
-  return kept.whereType<XtreamSubscription>().firstOrNull?.source;
-}
+Future<XtreamSource?> liveSource(Ref ref) =>
+    ref.watch(activeXtreamSourceProvider.future);
 
 /// The countries and regions the viewer shows: a channel of another one
 /// is foreign, and the banner says its country.
@@ -92,13 +91,21 @@ Future<bool> chooseCountryOf(
 
 /// The provider's lists that hold channels of the countries browsed, in
 /// the provider's order.
+///
+/// A child's profile up to 10 has none: they mix every genre.
 @riverpod
 Future<List<ProviderCategory>> providerCategories(Ref ref) async {
   final source = await ref.watch(liveSourceProvider.future);
   if (source == null) return const [];
+  final access = await ref.watch(channelAccessProvider.future);
+  if (access == ChannelAccess.kidsOnly) return const [];
   final countries = await ref.watch(browsedCountriesProvider.future);
   final channels = await ref.watch(channelRepositoryProvider.future);
-  return await channels.providerCategories(source.id, countries: countries);
+  return await channels.providerCategories(
+    source.id,
+    countries: countries,
+    adults: access == ChannelAccess.withAdults,
+  );
 }
 
 /// The number of each channel of « Mes chaînes », by the key of the
@@ -145,9 +152,21 @@ Future<List<SortedChannel>> genreChannels(Ref ref, ChannelGenre genre) async {
 /// The channels of [list], in its order: by number for « Mes chaînes »,
 /// the last watched first for « Récentes », the provider's order for a
 /// genre and a list of the provider. A channel the list keeps that the
-/// source no longer has is left out.
+/// source no longer has is left out, and those the profile watching does
+/// not see.
 @riverpod
 Future<List<LiveChannel>> liveChannels(Ref ref, LiveList list) async {
+  final access = await ref.watch(channelAccessProvider.future);
+  return [
+    for (final channel in await ref.watch(_listedChannelsProvider(list).future))
+      if (access.shows(channel.channel.genre)) channel,
+  ];
+}
+
+/// The channels of [list], before those the profile does not see are left
+/// out (`liveChannels`).
+@riverpod
+Future<List<LiveChannel>> _listedChannels(Ref ref, LiveList list) async {
   final source = await ref.watch(liveSourceProvider.future);
   if (source == null) return const [];
   final numbers = await ref.watch(myNumbersProvider.future);
@@ -161,11 +180,13 @@ Future<List<LiveChannel>> liveChannels(Ref ref, LiveList list) async {
   final channels = await ref.watch(channelRepositoryProvider.future);
   if (list case ProviderList(:final categoryId)) {
     final countries = await ref.watch(browsedCountriesProvider.future);
+    final access = await ref.watch(channelAccessProvider.future);
     return [
       for (final channel in await channels.channelsOfCategory(
         source.id,
         categoryId,
         countries: countries,
+        adults: access == ChannelAccess.withAdults,
       ))
         (channel: channel, number: numbers[channel.key]),
     ];

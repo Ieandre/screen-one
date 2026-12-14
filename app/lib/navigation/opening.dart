@@ -32,10 +32,18 @@ const Duration groupingCheckPatience = Duration(seconds: 3);
 /// app; the opening then says so, with how much is done.
 class Opening extends ConsumerStatefulWidget {
   /// The opening of [screens], whose first one is [start].
-  const new({required this.start, required this.screens, super.key});
+  const new({
+    required this.start,
+    required this.screens,
+    this.onChannel = false,
+    super.key,
+  });
 
   /// The first screen, once built.
   final StartScreen? start;
+
+  /// The first screen is the last channel watched, which shows no logo.
+  final bool onChannel;
 
   /// The screens of the app.
   final Widget screens;
@@ -70,17 +78,26 @@ class _OpeningState extends ConsumerState<Opening> {
     if (!ref.watch(showsOpeningProvider)) return screens;
     final page = ref.watch(openingPageProvider);
     final grouping = ref.watch(worksGroupingProvider);
+    final onChannel = widget.onChannel;
+    // « Qui regarde ? » leads to the page of the menu: it waits for the
+    // works as the page would.
     final showsWorks =
-        start == StartScreen.home &&
+        (start == StartScreen.home || start == StartScreen.whoIsWatching) &&
+        !onChannel &&
         page != MenuPage.live &&
         page != MenuPage.settings;
     final grouped =
         !showsWorks || grouping == 1 || (grouping == null && _checkWaited);
     return LaunchCurtain(
       name: AppLocalizations.of(context).appTitle,
-      landing: start == StartScreen.welcome
-          ? CurtainLanding.welcome
-          : _landingOn(page),
+      landing: switch (start) {
+        StartScreen.welcome => CurtainLanding.welcome,
+        // « Qui regarde ? » and the last channel watched have no logo: they
+        // fade out.
+        StartScreen.whoIsWatching => CurtainLanding.none,
+        StartScreen.home ||
+        null => onChannel ? CurtainLanding.none : _landingOn(page),
+      },
       ready: start != null && grouped,
       markHeight: _markHeight(context),
       wait: showsWorks && grouping != null && grouping < 1

@@ -180,13 +180,26 @@ class TypingKeyboard extends StatelessWidget {
   );
 }
 
-/// A digit of the parental code.
+/// A digit of the parental code, or the key that erases the last one.
 class PinKey extends StatelessWidget {
   /// The key of [digit].
-  const new(this.digit, {required this.onPressed, this.focusNode, super.key});
+  const new(this.digit, {required this.onPressed, this.focusNode, super.key})
+    : label = null;
 
-  /// From 0 to 9.
-  final int digit;
+  /// The key that erases the last digit typed; [label] says so to screen
+  /// readers.
+  const new erase({
+    required String this.label,
+    required this.onPressed,
+    this.focusNode,
+    super.key,
+  }) : digit = null;
+
+  /// From 0 to 9; null for the key that erases.
+  final int? digit;
+
+  /// What the key that erases does, for screen readers.
+  final String? label;
 
   /// What pressing it does.
   final VoidCallback? onPressed;
@@ -194,16 +207,25 @@ class PinKey extends StatelessWidget {
   /// Its focus.
   final FocusNode? focusNode;
 
+  /// Its width and height.
+  static const size = Size(98, 82);
+
   @override
-  Widget build(BuildContext context) => _Key(
-    width: 98,
-    height: 82,
-    radius: ScreenOneRadius.choice,
-    style: ScreenOneText.digit,
-    onPressed: onPressed,
-    focusNode: focusNode,
-    child: Text('$digit'),
-  );
+  Widget build(BuildContext context) {
+    final digit = this.digit;
+    return _Key(
+      width: size.width,
+      height: size.height,
+      radius: ScreenOneRadius.choice,
+      style: ScreenOneText.digit,
+      onPressed: onPressed,
+      focusNode: focusNode,
+      semanticLabel: label,
+      child: digit == null
+          ? const ScreenOneIcon(ScreenOneIcons.backspace)
+          : Text('$digit'),
+    );
+  }
 }
 
 /// The four dots of the parental code, filled as digits are typed.

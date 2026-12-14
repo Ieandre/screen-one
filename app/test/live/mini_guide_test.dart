@@ -8,6 +8,8 @@ import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 import '../support/kept.dart';
+import '../support/profiles.dart';
+import '../support/settings.dart';
 import '../support/sorting.dart';
 
 const _bein = ChannelSubgroup.brand('beIN SPORTS');
@@ -63,6 +65,8 @@ void main() {
     mine.kept[aSubscription.id] = {tf1.key: 1, _france2.key: 2};
     container = ProviderContainer(
       overrides: [
+        ...settingsOverrides(),
+        ...profiled(),
         subscriptionVaultProvider.overrideWithValue(
           MemoryVault([aSubscription]),
         ),

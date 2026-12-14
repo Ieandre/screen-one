@@ -35,6 +35,30 @@ String loadOptions(MediaRequest request) {
   ].join(',');
 }
 
+/// The options of mpv for [setup].
+///
+/// - Decoding: by the chip of the computer when it can (`auto`), else by
+///   the processor.
+/// - Reserve: how many seconds are received before a stream plays, at its
+///   start and after it waited for data.
+Map<String, String> setupOptions(PlaybackSetup setup) => {
+  'hwdec': setup.hardwareDecoding ? 'auto' : 'no',
+  ...switch (setup.reserve) {
+    PlaybackReserve.short => {
+      'cache-pause-initial': 'no',
+      'cache-pause-wait': '0.5',
+    },
+    PlaybackReserve.normal => {
+      'cache-pause-initial': 'no',
+      'cache-pause-wait': '1',
+    },
+    PlaybackReserve.long => {
+      'cache-pause-initial': 'yes',
+      'cache-pause-wait': '5',
+    },
+  },
+};
+
 /// [duration] in seconds, as mpv reads it.
 String secondsOf(Duration duration) =>
     (duration.inMicroseconds / Duration.microsecondsPerSecond).toStringAsFixed(

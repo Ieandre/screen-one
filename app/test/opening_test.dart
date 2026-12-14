@@ -1,14 +1,24 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one/app.dart';
+import 'package:screen_one/app_services.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/live/state/live_list.dart';
+import 'package:screen_one/live/ui/live_page.dart';
 import 'package:screen_one/navigation/opening.dart';
+import 'package:screen_one/profiles/ui/who_is_watching_page.dart';
 import 'package:screen_one/titles/state/title_upkeep.dart';
 import 'package:screen_one/titles/ui/title_showcase.dart';
+import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import 'support/kept.dart';
+import 'support/live.dart';
+import 'support/profiles.dart';
+import 'support/settings.dart';
+import 'support/sorting.dart';
 
 void main() {
   final curtain = find.byKey(LaunchCurtain.logoKey);
@@ -79,6 +89,82 @@ void main() {
       tester.getTopLeft(find.byType(ScreenOneLogo)),
       CurtainLanding.welcome.rect!.topLeft,
     );
+  });
+
+  testWidgets('opens on the last channel watched, when the settings say', (
+    tester,
+  ) async {
+    onTv(tester);
+    final recent = MemoryRecentChannels();
+    await recent.watched(
+      aSubscription.id,
+      tf1.key,
+      list: MineList.key,
+      at: DateTime.utc(2026, 12, 13),
+    );
+    final player = FakePlayer();
+    await openApp(
+      tester,
+      MemoryVault([aSubscription]),
+      curtain: true,
+      settings: MemorySettings({SettingKeys.openOn: 'lastChannel'}),
+      overrides: [
+        ...sorted(SortedSource(sortedChannels: const [tf1])),
+        myChannelsRepositoryProvider.overrideWith(
+          (ref) => MemoryMyChannels()..kept[aSubscription.id] = {tf1.key: 1},
+        ),
+        recentChannelsRepositoryProvider.overrideWith((ref) => recent),
+        guideRepositoryProvider.overrideWith((ref) => MemoryGuide()),
+        mediaPlayerProvider.overrideWithValue(player),
+        networkStatusProvider.overrideWithValue(FakeNetwork()),
+      ],
+    );
+    await wait(tester, const Duration(seconds: 3));
+
+    expect(curtain, findsNothing);
+    expect(find.byType(LivePage), findsOneWidget);
+    expect(find.byType(ShowcaseLayout), findsNothing);
+    expect(player.streamId, tf1.versions.first.streamId);
+  });
+
+  testWidgets('opens on « Qui regarde ? », then on the last channel the '
+      'profile chosen watched, when the settings say', (tester) async {
+    onTv(tester);
+    final recent = MemoryRecentChannels();
+    await recent.watched(
+      aSubscription.id,
+      tf1.key,
+      list: MineList.key,
+      at: DateTime.utc(2026, 12, 13),
+    );
+    final player = FakePlayer();
+    final profiles = MemoryProfiles([camille, sam]);
+    await openApp(
+      tester,
+      MemoryVault([aSubscription]),
+      profiles: profiles,
+      settings: MemorySettings({SettingKeys.openOn: 'lastChannel'}),
+      overrides: [
+        ...sorted(SortedSource(sortedChannels: const [tf1])),
+        myChannelsRepositoryProvider.overrideWith(
+          (ref) => MemoryMyChannels()..kept[aSubscription.id] = {tf1.key: 1},
+        ),
+        recentChannelsRepositoryProvider.overrideWith((ref) => recent),
+        guideRepositoryProvider.overrideWith((ref) => MemoryGuide()),
+        mediaPlayerProvider.overrideWithValue(player),
+        networkStatusProvider.overrideWithValue(FakeNetwork()),
+      ],
+    );
+    await wait(tester, const Duration(seconds: 1));
+    expect(find.byType(WhoIsWatchingPage), findsOneWidget);
+    expect(player.opened, isEmpty);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await wait(tester, const Duration(seconds: 3));
+
+    expect(profiles.kept.first.chosenAt, isNotNull);
+    expect(find.byType(LivePage), findsOneWidget);
+    expect(player.streamId, tf1.versions.first.streamId);
   });
 
   testWidgets('waits for the movies and series grouped after an update, and '

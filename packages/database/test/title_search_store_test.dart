@@ -402,10 +402,10 @@ void main() {
     final before = ScreenOneDatabase.openHere(file);
     await WorkStore(before)
         .replace(_source, CatalogKind.movie, [_work('Dune')]);
-    for (final statement in dropTablesOfVersion13) {
+    for (final statement in dropTablesOfVersion15) {
       await before.customStatement(statement);
     }
-    await before.customStatement('PRAGMA user_version = 12');
+    await before.customStatement('PRAGMA user_version = 14');
     await before.close();
 
     final after = ScreenOneDatabase.openHere(file);

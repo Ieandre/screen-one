@@ -42,6 +42,28 @@ const myChannelsPath = '/first-sorting/channels';
 /// The end of the first sorting: « Bonne séance ».
 const goodShowPath = '/first-sorting/good-show';
 
+/// The profiles, at the first launch: « Un profil par personne ».
+const profilesPath = '/profiles';
+
+/// « Gérer les profils »: the profiles, the contents for adults and the
+/// parental code.
+const manageProfilesPath = '/profiles/manage';
+
+/// The editor of a profile: a new one, or the one named by [profileId].
+const profileEditorPath = '/profiles/edit';
+
+/// The parameter of [profileEditorPath] that names the profile to edit.
+const profileId = 'id';
+
+/// Where the profile [id] is edited; without [id], where one is made.
+String profileEditorLocation([ProfileId? id]) => Uri(
+  path: profileEditorPath,
+  queryParameters: {profileId: ?id?.value},
+).toString();
+
+/// « Qui regarde ? », where the profile watching is chosen.
+const whoIsWatchingPath = '/who-is-watching';
+
 /// A live channel, on the whole screen.
 const watchPath = '/watch';
 
@@ -97,3 +119,15 @@ const checkFrom = 'from';
 
 /// [checkFrom] for an entry typed with the remote.
 const checkFromRemote = 'remote';
+
+/// Typing a setting with the remote: an address, a key (Paramètres). It is
+/// given what to type, as the `extra` of the route, and gives back what
+/// was typed.
+const settingsEntryPath = '/settings-entry';
+
+/// « Logiciels utilisés », and their licenses (Paramètres › À propos).
+const licensesPath = '/software';
+
+/// [countriesPath] and [myChannelsPath] opened from the settings: they
+/// keep the choices and go back to them.
+const fromSettings = '?from=settings';

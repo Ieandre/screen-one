@@ -8,13 +8,13 @@ part of 'title_source.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The source whose movies and series are shown: the subscription kept.
+/// The source whose movies and series are shown: the subscription in use.
 /// Null before one is added; read again after each import.
 
 @ProviderFor(titleSource)
 final titleSourceProvider = TitleSourceProvider._();
 
-/// The source whose movies and series are shown: the subscription kept.
+/// The source whose movies and series are shown: the subscription in use.
 /// Null before one is added; read again after each import.
 
 final class TitleSourceProvider
@@ -25,7 +25,7 @@ final class TitleSourceProvider
           FutureOr<XtreamSource?>
         >
     with $FutureModifier<XtreamSource?>, $FutureProvider<XtreamSource?> {
-  /// The source whose movies and series are shown: the subscription kept.
+  /// The source whose movies and series are shown: the subscription in use.
   /// Null before one is added; read again after each import.
   TitleSourceProvider._()
     : super(
@@ -53,7 +53,7 @@ final class TitleSourceProvider
   }
 }
 
-String _$titleSourceHash() => r'4793c907b0e2dbd186673783892f662f0f0df19b';
+String _$titleSourceHash() => r'a8f18a4f9898b7c3b8fa0cf5e9d88a228a412a70';
 
 /// The language of the interface, as the app speaks it: the one chosen, or
 /// the device's own when the app speaks it.
@@ -152,6 +152,52 @@ final class TitleLanguageProvider
 }
 
 String _$titleLanguageHash() => r'967f788c3cb5325ddaa0dbdc9821fcbf3564435f';
+
+/// How the version of a title is recommended (see `recommendedVersion`).
+
+@ProviderFor(versionChoice)
+final versionChoiceProvider = VersionChoiceProvider._();
+
+/// How the version of a title is recommended (see `recommendedVersion`).
+
+final class VersionChoiceProvider
+    extends $FunctionalProvider<VersionChoice, VersionChoice, VersionChoice>
+    with $Provider<VersionChoice> {
+  /// How the version of a title is recommended (see `recommendedVersion`).
+  VersionChoiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'versionChoiceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$versionChoiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<VersionChoice> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  VersionChoice create(Ref ref) {
+    return versionChoice(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(VersionChoice value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<VersionChoice>(value),
+    );
+  }
+}
+
+String _$versionChoiceHash() => r'ab0712ae2d1998708547bb351ed7b18d466d33c5';
 
 /// The language of the texts and pictures asked of the metadata source:
 /// the one of the interface, with the country of the device when it speaks

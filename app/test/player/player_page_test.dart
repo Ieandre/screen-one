@@ -22,6 +22,7 @@ import 'package:screen_one_player/screen_one_player.dart';
 
 import '../support/kept.dart';
 import '../support/live.dart';
+import '../support/settings.dart';
 
 /// How far movies and episodes were watched, kept in memory.
 final class MemoryWatched implements WatchRepository {
@@ -199,10 +200,15 @@ void main() {
   }
 
   /// Opens the player on [plan], from an empty page.
-  Future<GoRouter> play(WidgetTester tester, PlaybackPlan? plan) async {
+  Future<GoRouter> play(
+    WidgetTester tester,
+    PlaybackPlan? plan, {
+    MemorySettings? settings,
+  }) async {
     await openApp(
       tester,
       MemoryVault([aSubscription]),
+      settings: settings,
       overrides: [
         mediaPlayerProvider.overrideWithValue(player),
         clockProvider.overrideWithValue(clock),
@@ -735,6 +741,43 @@ void main() {
       expect(player.streamId, 102);
     });
 
+    testWidgets('without the next episode at once, the card waits for OK', (
+      tester,
+    ) async {
+      await play(
+        tester,
+        _seriesPlan(episodes: 2),
+        settings: MemorySettings({SettingKeys.autoNextEpisode: 'false'}),
+      );
+      player.playsVideo();
+      await answer(tester);
+      player.reaches(const Duration(minutes: 50) - PlayerRules.endingLead);
+      await answer(tester);
+      final card = tester.widget<NextEpisodeCard>(find.byType(NextEpisodeCard));
+      expect(card.count, isNull);
+
+      await tester.pump(const Duration(seconds: 12));
+      await answer(tester);
+      expect(player.opened, hasLength(1));
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(player.streamId, 102);
+    });
+
+    testWidgets('the end screen shows when the settings say, or never', (
+      tester,
+    ) async {
+      await play(
+        tester,
+        _seriesPlan(episodes: 2),
+        settings: MemorySettings({SettingKeys.ending: 'off'}),
+      );
+      player.playsVideo();
+      await answer(tester);
+      player.reaches(const Duration(minutes: 49, seconds: 50));
+      await answer(tester);
+      expect(find.byType(NextEpisodeCard), findsNothing);
+    });
+
     testWidgets('the end of the last episode leaves the player', (
       tester,
     ) async {
@@ -773,6 +816,22 @@ void main() {
       await tester.pump(PlayerRules.controlsShown);
       await answer(tester);
       expect(bottom(), PlayerLayout.subtitlesBottom);
+    });
+
+    testWidgets('the subtitles are drawn at the size chosen', (tester) async {
+      await play(
+        tester,
+        _moviePlan(),
+        settings: MemorySettings({SettingKeys.subtitlesSize: 'large'}),
+      );
+      player.playsVideo();
+      await answer(tester);
+      player.says(['Where were you?']);
+      await answer(tester);
+      expect(
+        tester.widget<SubtitleLines>(find.byType(SubtitleLines)).size,
+        SubtitleSize.large,
+      );
     });
 
     testWidgets('play the sound in the language of the app', (tester) async {

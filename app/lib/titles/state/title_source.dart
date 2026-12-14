@@ -3,18 +3,19 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/settings/state/app_language.dart';
-import 'package:screen_one/subscriptions/state/subscription_vault.dart';
+import 'package:screen_one/settings/state/app_settings.dart';
+import 'package:screen_one/subscriptions/state/active_subscription.dart';
+import 'package:screen_one/titles/state/title_logic.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 part 'title_source.g.dart';
 
-/// The source whose movies and series are shown: the subscription kept.
+/// The source whose movies and series are shown: the subscription in use.
 /// Null before one is added; read again after each import.
 @Riverpod(keepAlive: true)
-Future<XtreamSource?> titleSource(Ref ref) async {
+Future<XtreamSource?> titleSource(Ref ref) {
   ref.watch(catalogRevisionProvider);
-  final kept = await ref.watch(subscriptionVaultProvider).read();
-  return kept.whereType<XtreamSubscription>().firstOrNull?.source;
+  return ref.watch(activeXtreamSourceProvider.future);
 }
 
 /// The language of the interface, as the app speaks it: the one chosen, or
@@ -34,6 +35,35 @@ Locale interfaceLocale(Ref ref) {
 @Riverpod(keepAlive: true)
 String titleLanguage(Ref ref) =>
     ref.watch(interfaceLocaleProvider).languageCode;
+
+/// How the version of a title is recommended: in the language of the
+/// sound chosen in the settings, else of the interface; in its original
+/// language, when chosen; 4K after the others, when the quality is capped.
+typedef VersionChoice = ({String language, bool original, bool avoided4k});
+
+/// How the version of a title is recommended (see `recommendedVersion`).
+@riverpod
+VersionChoice versionChoice(Ref ref) {
+  final settings = ref.watch(appSettingsProvider).value;
+  final sound = settings?.audioLanguage;
+  return (
+    language: sound == null || sound == originalAudio
+        ? ref.watch(titleLanguageProvider)
+        : sound,
+    original: sound == originalAudio,
+    avoided4k: (settings?.quality ?? QualityCap.best) != QualityCap.best,
+  );
+}
+
+/// The index, in [versions] (best first), of the version recommended as
+/// [how] says.
+int recommendedAs(List<WorkVersion> versions, VersionChoice how) =>
+    recommendedVersion(
+      versions,
+      how.language,
+      original: how.original,
+      avoided4k: how.avoided4k,
+    );
 
 /// The language of the texts and pictures asked of the metadata source:
 /// the one of the interface, with the country of the device when it speaks

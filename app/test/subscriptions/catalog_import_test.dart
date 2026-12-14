@@ -10,6 +10,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 
 import '../support/importing.dart';
 import '../support/kept.dart';
+import '../support/settings.dart';
 
 void main() {
   late FakeImporter importer;
@@ -29,8 +30,10 @@ void main() {
     List<Subscription> kept = const [],
     CatalogRepository? catalog,
     Clock clock = const SystemClock(),
+    MemorySettings? settings,
   }) => ProviderContainer.test(
     overrides: [
+      ...settingsOverrides(settings: settings),
       subscriptionVaultProvider.overrideWithValue(MemoryVault(kept)),
       clockProvider.overrideWithValue(clock),
       ...importing(importer, catalog: catalog),
@@ -284,6 +287,92 @@ void main() {
       expect(revision(), 2);
 
       container.dispose();
+    });
+  });
+
+  group('updates as the settings say', () {
+    final now = ManualClock(DateTime(2026, 12, 10, 21, 47));
+    MemorySettings updating(CatalogUpdate update) =>
+        MemorySettings({SettingKeys.update(xtream.id): update.name});
+
+    test('at each launch, once', () async {
+      final container = containerWith(
+        kept: [xtream],
+        catalog: importedAt(DateTime(2026, 12, 10, 21)),
+        clock: now,
+        settings: updating(CatalogUpdate.everyLaunch),
+      );
+      final notifier = container.read(catalogImportProvider.notifier);
+
+      final updated = notifier.update();
+      await pumpEventQueue();
+      expect(importer.runs.single.$2, ImportPart.values.toSet());
+      await endImport();
+      expect(await updated, isTrue);
+      expect(await notifier.update(), isFalse);
+      expect(importer.runs, hasLength(1));
+    });
+
+    test('only when asked', () async {
+      final container = containerWith(
+        kept: [xtream],
+        catalog: importedAt(DateTime(2026, 11, 2)),
+        clock: now,
+        settings: updating(CatalogUpdate.onDemand),
+      );
+      final notifier = container.read(catalogImportProvider.notifier);
+
+      expect(await notifier.update(), isFalse);
+      expect(importer.runs, isEmpty);
+
+      final asked = notifier.updateNow();
+      await pumpEventQueue();
+      expect(importer.runs.single.$2, ImportPart.values.toSet());
+      // Not twice at once.
+      expect(await notifier.updateNow(), isFalse);
+      await endImport();
+      expect(await asked, isTrue);
+    });
+
+    test('for the subscription in use only', () async {
+      final other = Subscription.xtream(
+        XtreamSource(
+          id: const SourceId('other'),
+          servers: [Uri.parse('http://other.example.net')],
+          username: 'bob',
+          password: 'pa55',
+        ),
+        modifiedAt: DateTime.utc(2026, 12, 9),
+      );
+      final container = containerWith(
+        kept: [xtream, other],
+        catalog: importedAt(DateTime(2026, 12, 9, 22)),
+        clock: now,
+        settings: MemorySettings({SettingKeys.activeSource: 'other'}),
+      );
+
+      final updated = container.read(catalogImportProvider.notifier).update();
+      await pumpEventQueue();
+      expect(importer.runs.single.$1, other);
+      await endImport();
+      expect(await updated, isTrue);
+    });
+
+    test('tells when no import runs any more', () async {
+      final container = containerWith(kept: [xtream]);
+      final notifier = container.read(catalogImportProvider.notifier);
+      await notifier.idle();
+
+      final started = notifier.start(xtream, parts: {ImportPart.guide});
+      await pumpEventQueue();
+      var idle = false;
+      unawaited(notifier.idle().then((_) => idle = true));
+      await pumpEventQueue();
+      expect(idle, isFalse);
+      await importer.end();
+      await started;
+      await pumpEventQueue();
+      expect(idle, isTrue);
     });
   });
 

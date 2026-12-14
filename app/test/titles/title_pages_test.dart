@@ -172,6 +172,13 @@ final class _Silent implements MetadataService {
   }) => Future.error(const MetadataFailure.unreachable());
 
   @override
+  Future<String?> certification(
+    CatalogKind kind,
+    int id, {
+    required String country,
+  }) => Future.error(const MetadataFailure.unreachable());
+
+  @override
   Future<List<TitleSummary>> trending(
     CatalogKind kind, {
     required MetadataLanguage language,

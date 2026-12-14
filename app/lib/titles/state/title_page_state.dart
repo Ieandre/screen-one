@@ -1,6 +1,7 @@
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/titles/state/title_logic.dart';
 import 'package:screen_one/titles/state/title_services.dart';
 import 'package:screen_one/titles/state/title_source.dart';
@@ -12,16 +13,21 @@ part 'title_page_state.g.dart';
 final _log = Logger('TitlePage');
 
 /// The work [work] of [kind], with what was kept of its metadata; null when
-/// it left the catalog, or before a subscription is added.
+/// it left the catalog, before a subscription is added, or when it is not
+/// rated for the age of a child's profile.
 @riverpod
 Future<CatalogTitle?> titleWork(Ref ref, CatalogKind kind, WorkKey work) async {
   final language = ref.watch(metadataLanguageProvider);
   final source = await ref.watch(titleSourceProvider.future);
   if (source == null) return null;
   final works = await ref.watch(workRepositoryProvider.future);
-  final titles = await works.titlesOf(source.id, kind, [
-    work,
-  ], metadata: language);
+  final titles = await works.titlesOf(
+    source.id,
+    kind,
+    [work],
+    metadata: language,
+    ages: await ref.watch(ageLimitProvider.future),
+  );
   return titles.firstOrNull;
 }
 
@@ -68,10 +74,7 @@ WorkVersion? titleShownVersion(Ref ref, CatalogKind kind, WorkKey work) {
   for (final version in versions) {
     if (version.id == chosen) return version;
   }
-  return versions[recommendedVersion(
-    versions,
-    ref.watch(titleLanguageProvider),
-  )];
+  return versions[recommendedAs(versions, ref.watch(versionChoiceProvider))];
 }
 
 /// The provider's page of the movie [streamId]: its details, its sound and
@@ -350,6 +353,7 @@ Future<List<CatalogTitle>> titleSimilar(Ref ref, WorkKey work) async {
     },
     languages: const {},
     metadata: language,
+    ages: await ref.watch(ageLimitProvider.future),
   );
   final shown = <WorkKey>{work};
   return [

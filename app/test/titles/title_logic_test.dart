@@ -115,6 +115,34 @@ void main() {
 
       expect(recommendedVersion(versions, 'fr'), 1);
     });
+
+    test('prefers the original sound when the settings ask it', () {
+      final versions = [
+        _version(1, dubbed),
+        _version(2, english),
+        _version(3, subtitled),
+      ];
+
+      expect(recommendedVersion(versions, 'fr', original: true), 2);
+      expect(
+        recommendedVersion(
+          [_version(1, dubbed), _version(2, english)],
+          'fr',
+          original: true,
+        ),
+        1,
+      );
+    });
+
+    test('puts 4K copies after the others under a capped quality', () {
+      final versions = [
+        _version(1, const VersionTags(language: 'fr', uhd: true)),
+        _version(2, dubbed),
+      ];
+
+      expect(recommendedVersion(versions, 'fr'), 0);
+      expect(recommendedVersion(versions, 'fr', avoided4k: true), 1);
+    });
   });
 
   group('the seasons', () {

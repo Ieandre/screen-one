@@ -124,6 +124,13 @@ final class _Failing implements MetadataService {
   }) => Future.error(const MetadataFailure.unreachable());
 
   @override
+  Future<String?> certification(
+    CatalogKind kind,
+    int id, {
+    required String country,
+  }) => Future.error(const MetadataFailure.unreachable());
+
+  @override
   Future<TitleDetails> details(
     CatalogKind kind,
     int id, {

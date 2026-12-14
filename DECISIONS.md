@@ -825,6 +825,67 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - après la mise à jour, le fichier de la base garde sa taille (263 Mo sur la box) tant qu'il n'est pas compacté.
 
 **Étape 4 — Profils et recherche** : profils, profil enfant et code parental, « Qui regarde ? », recherche unique.
+- ⏳ (2026-12-13, à valider par le porteur du projet) **Profils**, construits d'après les maquettes « Profils » et « Qui regarde ? » (point 6) :
+  - **Ce que chaque profil garde à part** : la progression (« Reprendre la lecture », épisodes vus), Ma liste, les choix faits sur une fiche (version, fiche corrigée, décalage des sous-titres) et les chaînes « Récentes » du direct. **Commun à l'appareil** : l'abonnement, Mes chaînes, les pays choisis, les messages déjà vus, le cache des images, le réglage des contenus pour adultes et le code parental (un seul code pour tout l'appareil).
+  - **Données** : chaque profil a un identifiant stable, tiré au hasard, et sa date de modification (point 7). Supprimer un profil efface aussi ce qu'il gardait. Six profils au plus, un nom de 14 caractères au plus, huit couleurs d'avatar.
+  - **Mise à jour de la base (version 13)** : ce qui était déjà gardé (progression, Ma liste, choix, Récentes) passe à un premier profil « Principal » (« Main » en anglais), sans rien perdre. Ce profil n'est créé que s'il y avait quelque chose à garder ; sinon, l'appli le crée à l'ouverture suivante.
+  - **Premier lancement** : « Créer les profils » ouvre la création du premier profil, puis la liste, d'où l'on en ajoute d'autres avant « Continuer ». « Plus tard » crée « Principal » sans rien dire : l'écran suivant appartient au premier rangement. Si le premier lancement est quitté avant, « Principal » est créé à l'ouverture suivante.
+  - **« Qui regarde ? »** : à l'ouverture, à partir de deux profils. Le profil sélectionné au départ est le dernier choisi. L'ouverture (point 6) se termine par un fondu, sans poser le logo, puis « Qui regarde ? » s'affiche ; une fois le profil choisi, l'accueil se construit pour lui. Le fond est l'image de « À la une ce soir », floutée une seule fois. Retour y quitte l'appli.
+  - **Avatar du menu** : en haut à droite, après l'engrenage, atteint par → depuis l'engrenage ; OK ouvre « Qui regarde ? », ↓ revient à la page. Changer de profil relit les rangées et ce que garde le profil, sans redémarrer.
+  - **Gestion des profils** : « Gérer les profils » s'ouvre depuis « Qui regarde ? ». Ajouter, modifier (nom au clavier à l'écran, couleur, profil enfant) et supprimer. La suppression demande confirmation, la sélection sur « Annuler ». Le dernier profil ne peut pas être supprimé : le bouton n'apparaît pas.
+  - **Profil enfant** : « Non », « Jusqu'à 10 ans » ou « Jusqu'à 12 ans ».
+    - Films et séries : seuls les titres classés pour son âge s'affichent, partout (accueil, Films, Séries, grilles des genres, Ma liste, fiches, titres similaires, Reprendre la lecture). **Un titre dont la classification n'est pas connue ne s'affiche pas**, y compris un titre non rapproché de TMDB : mieux vaut un titre caché à tort qu'un titre montré à tort.
+    - La classification est celle du pays de l'appareil ; si l'appareil ne le dit pas, la France en français et les États-Unis en anglais.
+    - Les classifications sont demandées à TMDB en arrière-plan, seulement si l'appareil a un profil enfant, les titres les plus populaires d'abord ; les rangées se mettent à jour au fur et à mesure. Un titre sans classification est redemandé après 30 jours.
+    - Direct : « Jusqu'à 10 ans » ne montre que la famille Jeunesse, sans les listes du fournisseur ; « Jusqu'à 12 ans » montre tout sauf les chaînes pour adultes, qui restent cachées même déverrouillées.
+    - Quitter un profil enfant, ou gérer les profils depuis lui, demande le code parental. Créer un profil enfant sans code fait d'abord créer le code.
+  - **Contenus pour adultes** : masqués par défaut (catégories du fournisseur et chaînes rangées en Adultes). « Contenus pour adultes » dans « Gérer les profils » demande le code, ou le fait créer, puis propose « Masqués » ou « Visibles ». Le réglage vaut pour tout l'appareil, sauf les profils enfants.
+  - **Code parental** : quatre chiffres, saisis au pavé à l'écran ou aux chiffres de la télécommande. Gardé chiffré par le système (Keystore sur Android, comme l'abonnement), jamais en clair. Il n'est pas haché : avec 10 000 codes possibles, un hachage ne protège rien, et il demanderait une nouvelle dépendance. Si le système ne peut plus le lire, l'appli fait créer un nouveau code au lieu de planter. « Changer le code parental » demande l'ancien.
+  - **Réutilisables par les Paramètres** : les panneaux du code parental et des contenus pour adultes sont des composants à part.
+  - Hors de ce travail : le filtre enfant de la recherche (une autre branche).
+  - À mesurer sur la box : fluidité de « Qui regarde ? », de la gestion des profils et du clavier ; temps de lecture des rangées pour un profil enfant ; temps des demandes de classification en arrière-plan.
+
+- ⏳ (2026-12-13, à valider par le porteur du projet) **Paramètres**, construits d'après leur maquette (`Parametres.dc.html`) :
+  - **L'écran** : deux colonnes, les sections à gauche, leurs réglages à droite. Un choix s'ouvre dans un panneau sur le côté, avec la coche champagne sur la valeur en cours ; un interrupteur bascule tout de suite. Les rangées n'ont pas de fond, seule la sélection est blanche.
+    - Télécommande : ↑ et ↓ passent d'une section à l'autre, → ou OK va à ses réglages, ← et Retour reviennent ; ↑ depuis le haut va au menu. Retour ferme d'abord le panneau.
+    - La section « Profils » est laissée à l'autre branche (profils), sans place vide à l'écran.
+  - **Où ils sont gardés** : ce sont des réglages de l'appareil, dans la base (table `setting_values`, version 14 de la base, après celle des profils). Chaque réglage a une clé stable et sa date de modification (point 7).
+  - **Plusieurs abonnements** :
+    - un seul est utilisé à la fois, noté dans les réglages. Sans choix, c'est le premier abonnement Xtream, sinon le premier. L'abonnement déjà gardé devient donc celui utilisé, sans migration ni perte : ses données étaient déjà rangées par abonnement ;
+    - « Changer d'abonnement » (dès qu'il y en a deux) bascule tout de suite. Ce qui manque de son catalogue s'importe en arrière-plan, sinon il se met à jour s'il est dû ;
+    - « Ajouter un abonnement » reprend le parcours du premier lancement (saisie, vérification, import, premier rangement) ;
+    - « Modifier l'abonnement » reprend la même saisie et garde le même identifiant, les serveurs de secours, l'identifiant de navigateur et le guide : l'adresse change sans perte. La liste se réimporte en arrière-plan, puis on revient aux paramètres ;
+    - « Supprimer l'abonnement » demande confirmation, la sélection sur « Annuler ». Il efface l'abonnement et tout ce que l'appareil garde pour lui : catalogue, guide, chaînes, Mes chaînes, pays, Ma liste et ce qui a été regardé. Le texte de confirmation le dit : la maquette disait Mes chaînes gardées, mais elles appartiennent à l'abonnement. L'effacement attend la fin d'un import en cours. Sans abonnement restant, l'appli revient à « Bienvenue ».
+  - **L'abonnement utilisé** : son serveur sous « Votre abonnement » (jamais d'identifiants), sa fin, ses écrans simultanés et sa dernière mise à jour.
+    - « Mettre à jour maintenant » réimporte tout, avec un message au début et à la fin ;
+    - « Mise à jour automatique », par abonnement : chaque nuit (par défaut, comme avant), à chaque ouverture, ou seulement à la demande. Seul l'abonnement utilisé se met à jour ;
+    - « Guide TV » : celui du fournisseur, ou une adresse saisie, lue à sa place. Il se relit tout de suite ;
+    - « Serveurs de secours » : ajoutés après le serveur principal, retirés après confirmation. Ils servent quand le principal ne répond pas, comme les serveurs de l'abonnement jusqu'ici.
+  - **Lecture** : langue de l'audio (français, version originale, anglais), sous-titres (jamais, si l'audio n'est pas dans leur langue, toujours), leur langue, leur taille, qualité, épisode suivant automatique, écran de fin d'épisode (1 min, 1 min 40 par défaut, 2 min 30, ou jamais), adaptation de la fréquence de l'écran (activée par défaut ; montrée sur Android seulement, mpv l'ignore).
+    - Ils agissent sur le lecteur des films et des séries, et sur le direct. Sur une chaîne, le son diffusé reste, sauf si une langue de l'audio est choisie ; les sous-titres suivent le réglage dès que la chaîne joue.
+    - Taille des sous-titres : petite, moyenne et grande valent 0,8, 1 et 1,25 fois la taille de la planche, dans le lecteur comme sur une chaîne.
+    - La langue de l'audio oriente aussi la version recommandée d'un film : en version originale, la VO et la VOST passent d'abord.
+    - Qualité : « HD » vise 720 lignes au plus, « SD » 576. ExoPlayer plafonne la définition. Sur une chaîne, les versions dans la qualité passent d'abord et les autres restent en secours ; pour un film, les copies 4K passent après. mpv ne plafonne pas la définition d'un flux.
+    - Sans épisode suivant automatique, l'écran de fin reste, sans compte à rebours : OK lance l'épisode suivant.
+  - **Direct et guide TV** :
+    - « Mes chaînes » et « Pays et régions » ouvrent les écrans du premier rangement, avec un seul bouton « Terminé » ; Retour enregistre aussi et revient ;
+    - sens du zapping : seules les flèches s'inversent, les touches de chaîne de la télécommande ne changent pas ;
+    - ouvrir Screen One sur l'accueil (par défaut) ou sur la dernière chaîne regardée ;
+    - avec « Qui regarde ? » (deux profils ou plus), c'est la dernière chaîne regardée par le profil choisi qui s'ouvre ; quand « Qui regarde ? » est ouvert depuis l'avatar du menu, choisir un profil mène à la page d'ouverture, jamais à une chaîne ;
+    - « Refaire le premier rangement ».
+  - **Langue · Language** : français ou anglais, appliqué tout de suite.
+  - **Avancé** :
+    - décodage matériel, activé par défaut. Désactivé, ExoPlayer prend d'abord les décodeurs logiciels, et mpv n'utilise plus la puce ;
+    - réserve avant lecture : courte (0,5 s avant de démarrer), normale (celle d'ExoPlayer) ou longue (4 s), pour une connexion instable ;
+    - identifiant de navigateur (User-Agent) de l'abonnement utilisé : celui de l'appli, ou un texte saisi ;
+    - « Ma propre clé TMDB » : gardée chiffrée, jamais réaffichée ; elle remplace celle de l'appli ;
+    - « Vider le cache des images », avec la place qu'il prend ;
+    - « Informations techniques » : version, système, lecteur, niveau d'effets, taille de la base et du cache ;
+    - pas de réglage des rapports de plantage : ils n'existent pas encore (étape 5), et un interrupteur qui ne fait rien n'est pas montré.
+  - **À propos** : logo, version, « ne fournit aucune chaîne ni aucun contenu », licence MPL-2.0, « Logiciels utilisés » (la licence de chaque dépendance, lue dans l'appli), « Confidentialité » et la mention TMDB complète.
+    - « Confidentialité » montre un court texte vrai : identifiants chiffrés sur l'appareil, ni compte ni serveur, l'appli ne parle qu'au fournisseur et à TMDB. La politique complète vient à l'étape 5 ;
+    - pas de « Rechercher une mise à jour » : la mise à jour intégrée vient à l'étape 5.
+  - **À mesurer sur la box** : fluidité de la page (budget de 1 % d'images en retard), ouverture sur la dernière chaîne, effet réel de la qualité, du décodage matériel, de la réserve et de la fréquence de l'écran, vidage du cache, 32 bits.
 - ⏳ (2026-12-13, à valider par le porteur du projet) **Recherche**, construite d'après sa maquette (point 6) :
   - **Où elle tourne** : la recherche a son propre fil, à part de l'interface, avec sa propre connexion à la base. Elle garde en mémoire les mots des titres, les chaînes et les programmes de ce soir. Quand on tape vite, seule la dernière lettre est cherchée.
   - **Index des titres** : un nouvel index des œuvres, rempli à chaque import et à chaque rapprochement : le titre du fournisseur, les titres TMDB dans toutes les langues gardées et le titre original. L'ancien index du catalogue (environ 17 Mo) ne sert plus à l'appli ; il pourra être supprimé pour gagner de la place (voir la taille de la base, étape 3).
@@ -842,7 +903,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - une chaîne de Mes chaînes se lance dans Mes chaînes, une autre dans son genre ; une chaîne étrangère lance la visite de son pays ;
     - un programme à venir ouvre le guide TV sur sa chaîne, à son heure ; un pays ouvre sa visite dans le guide.
   - **Cartes des chaînes** : la barre de progression de la planche, plutôt que le trait de 4 px de la maquette.
-  - **Base** : la version passe de 12 à 13 (nouvel index, recherches récentes). Si une autre branche change aussi la base, le numéro sera à ajuster à la fusion.
+  - **Base** : la version 15 (nouvel index, recherches récentes), après celles des profils (13) et des paramètres (14).
   - Restent ouverts :
     - vitesse sur la box (budget : moins de 50 ms par touche). Sur le PC, avec une liste inventée de 226 000 titres : 7 à 23 ms par touche ;
     - taille de l'index sur la vraie liste (25 Mo avec la liste inventée) ;

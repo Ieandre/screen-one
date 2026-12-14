@@ -52,12 +52,14 @@ Future<Uri?> keptLogo(Ref ref, CatalogKind kind, int id) async {
 }
 
 /// The titles of the works [keys] of [source], in their order: those that
-/// left the catalog are left out.
+/// left the catalog are left out, and those not rated for [ages] when
+/// given.
 Future<List<CatalogTitle>> titlesInOrder(
   WorkRepository works,
   SourceId source,
   List<(CatalogKind, WorkKey)> keys, {
   required MetadataLanguage metadata,
+  AgeLimit? ages,
 }) async {
   final found = <(CatalogKind, WorkKey), CatalogTitle>{};
   for (final kind in CatalogKind.values) {
@@ -71,6 +73,7 @@ Future<List<CatalogTitle>> titlesInOrder(
       kind,
       ofKind,
       metadata: metadata,
+      ages: ages,
     )) {
       found[(kind, title.work.key)] = title;
     }
