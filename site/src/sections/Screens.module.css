@@ -1,0 +1,308 @@
+.screens {
+  position: relative;
+  /* One screen to arrive, then a little more than half a screen for each
+     of the five glides. */
+  height: calc(100svh + 5 * 68svh);
+}
+
+.reduced {
+  height: auto;
+}
+
+.stage {
+  --item-width: min(58vw, 100svh);
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  /* One column as wide as the screen: the track is far wider, and must not
+     widen it. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(28px, 7svh, 96px) 0 clamp(24px, 5svh, 64px);
+}
+
+.reduced .stage {
+  position: relative;
+  height: auto;
+  gap: 6svh;
+  padding-block: 14svh;
+}
+
+/* ---------------------------------------------------------------- header */
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 0 var(--gutter);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(38px, 4.6vw, 96px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+.titleLine {
+  display: block;
+}
+
+/* The tip of « Bonne séance »: the keys, then what they do. */
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding-left: 28px;
+  border-left: 1px solid var(--rule);
+}
+
+.hintText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 19ch;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text-hint);
+}
+
+.keys {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.arrows {
+  display: flex;
+  gap: 10px;
+}
+
+/* The round button of the player: glass at rest, white once selected. */
+.round {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: var(--text);
+  transition:
+    transform var(--duration-grow) var(--curve),
+    background-color var(--duration-color) var(--curve),
+    color var(--duration-color) var(--curve),
+    opacity var(--duration-color) var(--curve);
+}
+
+.round svg {
+  width: 22px;
+  height: 22px;
+}
+
+.round:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .round:not(:disabled):hover {
+    background: var(--selection);
+    color: var(--on-selection);
+    transform: scale(1.08);
+  }
+}
+
+.round:focus-visible {
+  background: var(--selection);
+  color: var(--on-selection);
+  transform: scale(1.08);
+}
+
+/* ---------------------------------------------------------------- track */
+
+.viewport {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.track {
+  display: flex;
+  gap: 3vw;
+  will-change: transform;
+}
+
+.reduced .viewport {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 24px var(--gutter);
+  scrollbar-width: none;
+}
+
+.item {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: var(--item-width);
+  border-radius: 16px;
+  transform-origin: 50% 55%;
+  will-change: transform;
+  scroll-snap-align: center;
+}
+
+.frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--missing-image);
+}
+
+.frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The thin edge of a picture, brighter once selected. */
+.frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  transition: box-shadow var(--duration-lift) var(--curve);
+  pointer-events: none;
+}
+
+.active .frame::after {
+  box-shadow: inset 0 0 0 1px var(--edge-selected);
+}
+
+/* The shadow under the screen that steps forward. */
+.item::before {
+  content: '';
+  position: absolute;
+  inset: 8% 4% -6%;
+  z-index: -1;
+  border-radius: 24px;
+  background: rgb(0 0 0 / 0.9);
+  filter: blur(40px);
+  opacity: 0;
+  transition: opacity var(--duration-lift) var(--curve);
+}
+
+.active::before {
+  opacity: 1;
+}
+
+/* The glint that crosses a picture, once, as it is selected. */
+.glint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 36%,
+    var(--glint) 50%,
+    transparent 64%
+  );
+  transform: translate3d(-110%, 0, 0);
+  pointer-events: none;
+}
+
+.active .glint {
+  animation: glint var(--duration-glint) var(--curve-glint) var(--delay-glint) both;
+}
+
+.dim {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+.active .dim {
+  opacity: 0;
+}
+
+.reduced .dim {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- caption */
+
+.caption {
+  display: grid;
+  justify-items: center;
+  min-height: 88px;
+  padding: 0 var(--gutter);
+  text-align: center;
+}
+
+.captionInner {
+  animation: caption var(--duration-panel) var(--curve) both;
+}
+
+.captionTitle {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(22px, 1.7vw, 32px);
+  letter-spacing: -0.02em;
+}
+
+.captionText {
+  margin-top: 6px;
+  font-size: clamp(15px, 1.05vw, 19px);
+  color: var(--text-body);
+}
+
+/* ---------------------------------------------------------------- narrow */
+
+@media (max-width: 900px), (orientation: portrait) {
+  .stage {
+    --item-width: 84vw;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .hint {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .hintText {
+    display: none;
+  }
+}
+
+@keyframes glint {
+  from {
+    transform: translate3d(-110%, 0, 0);
+  }
+  to {
+    transform: translate3d(110%, 0, 0);
+  }
+}
+
+@keyframes caption {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

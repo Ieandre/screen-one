@@ -1,0 +1,661 @@
+.pairing {
+  position: relative;
+  height: 420svh;
+}
+
+.reduced {
+  height: auto;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: clamp(20px, 4svh, 56px);
+  padding: clamp(84px, 13svh, 150px) var(--gutter) clamp(24px, 6svh, 72px);
+}
+
+.reduced .stage {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+}
+
+/* ---------------------------------------------------------------- header */
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 64px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(38px, 4.6vw, 96px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+.titleLine {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.titleInner {
+  display: block;
+  transform: translate3d(0, 105%, 0);
+}
+
+.seen .titleInner {
+  animation: rise 1100ms var(--curve) both;
+}
+
+.seen .titleLine + .titleLine .titleInner {
+  animation-delay: 110ms;
+}
+
+.body {
+  max-width: 34ch;
+  font-size: clamp(16px, 1.1vw, 20px);
+  color: var(--text-body);
+  opacity: 0;
+}
+
+.seen .body {
+  animation: fade-up 900ms var(--curve) 260ms both;
+}
+
+/* ---------------------------------------------------------------- devices */
+
+.devices {
+  --tv-width: min(60vw, calc((100svh - 340px) * 16 / 9));
+  --phone-width: calc(var(--tv-width) * 0.25);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.5vw;
+  min-height: 0;
+}
+
+/* The TV: a thin dark bezel around the screen. */
+.tv {
+  flex: none;
+  width: var(--tv-width);
+  aspect-ratio: 16 / 9;
+  padding: 0.45%;
+  border-radius: 14px;
+  background: #111114;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.07),
+    0 50px 120px -40px rgb(0 0 0 / 0.95);
+}
+
+/* The screen, laid out as the app's at 1920 by 1080: 1cqw is 19.2 of the
+   app's pixels. */
+.tvScreen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  container-type: inline-size;
+}
+
+/* « La salle s'éteint »: the picture of a film stays behind the steps,
+   in the dark. */
+.tvPicture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.16;
+  filter: saturate(0.8);
+}
+
+.tvContent {
+  position: absolute;
+  inset: 0;
+  padding: 5.7cqw 6.25cqw 0;
+  background: linear-gradient(90deg, rgb(5 5 7 / 0.7), rgb(5 5 7 / 0.2));
+}
+
+.tvTitle {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 3.3cqw;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.tvLead {
+  margin-top: 0.8cqw;
+  font-size: 1.35cqw;
+  color: var(--text-body);
+}
+
+.tvRow {
+  display: grid;
+  grid-template-columns: 17.7cqw 18.5cqw minmax(0, 1fr);
+  gap: 4.2cqw;
+  align-items: start;
+  margin-top: 4.2cqw;
+}
+
+/* The QR code on its white plate. */
+.plate {
+  position: relative;
+  overflow: hidden;
+  width: 17.7cqw;
+  aspect-ratio: 1;
+  padding: 1.15cqw;
+  border-radius: 1.15cqw;
+  background: var(--selection);
+  box-shadow: 0 1.2cqw 3.6cqw rgb(0 0 0 / 0.5);
+}
+
+.qr {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* The line of light that reads the code, from the top of the plate to its
+   bottom. */
+.scan {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.scan::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -18%;
+  height: 18%;
+  background: linear-gradient(
+    180deg,
+    rgb(227 192 126 / 0),
+    rgb(227 192 126 / 0.28) 80%,
+    var(--champagne)
+  );
+}
+
+.phoneColumn {
+  padding-top: 0.6cqw;
+}
+
+/* Where the phone is: a dot that breathes until it is done. */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.62cqw;
+  font-size: 1.25cqw;
+  font-weight: 500;
+  color: rgb(245 245 247 / 0.72);
+}
+
+.dot {
+  flex: none;
+  width: 0.52cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(245 245 247 / 0.55);
+  animation: breathe 1600ms var(--curve-glide) infinite alternate;
+  transition: background-color var(--duration-color) var(--curve);
+}
+
+[data-step='connected'] .status,
+[data-step='received'] .status {
+  color: var(--text);
+}
+
+[data-step='connected'] .dot,
+[data-step='received'] .dot {
+  background: var(--champagne);
+}
+
+[data-step='received'] .dot {
+  animation: none;
+}
+
+.statusText {
+  animation: fade-up 450ms var(--curve) both;
+}
+
+.open {
+  margin-top: 2.6cqw;
+  font-size: 1.05cqw;
+  line-height: 1.5;
+  color: var(--text-hint);
+}
+
+.address {
+  color: var(--text-body);
+}
+
+.code {
+  margin-top: 0.5cqw;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2.5cqw;
+  letter-spacing: 0.12em;
+}
+
+/* « Reçu par la TV »: lines that fill as they come. */
+.received {
+  min-width: 0;
+}
+
+.receivedTitle {
+  font-size: 1.15cqw;
+  font-weight: 500;
+  color: var(--text-hint);
+}
+
+.receivedLine {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.32cqw;
+  height: 4.5cqw;
+  border-bottom: 1px solid rgb(245 245 247 / 0.1);
+}
+
+.receivedLabel {
+  font-size: 0.94cqw;
+  color: var(--text-hint);
+}
+
+.receivedSlot {
+  position: relative;
+  font-size: 1.35cqw;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.dash {
+  color: var(--text-hint);
+}
+
+.receivedValue {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+
+.privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6cqw;
+  margin-top: 1.7cqw;
+  font-size: 0.94cqw;
+  line-height: 1.45;
+  color: var(--text-hint);
+}
+
+.padlock {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  margin-top: 0.1em;
+}
+
+/* ---------------------------------------------------------------- phone */
+
+.phoneSlot {
+  flex: none;
+  width: var(--phone-width);
+  transform: translate3d(0, 4%, 0);
+}
+
+.phone {
+  aspect-ratio: 9 / 19.5;
+  padding: calc(var(--phone-width) * 0.032);
+  border-radius: calc(var(--phone-width) * 0.15);
+  background: #141418;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.04),
+    0 40px 90px -30px rgb(0 0 0 / 0.95);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* The page, laid out as the phone page of the app at 390 pixels wide:
+   1cqw is 3.9 of its pixels. */
+.phoneScreen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--phone-width) * 0.12);
+  background: var(--surface);
+  container-type: inline-size;
+}
+
+.island {
+  position: absolute;
+  left: 50%;
+  top: 3cqw;
+  z-index: 2;
+  width: 29cqw;
+  height: 8.4cqw;
+  border-radius: 99px;
+  background: #000;
+  transform: translateX(-50%);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translate3d(0, 3cqw, 0);
+  transition:
+    opacity var(--duration-panel) var(--curve),
+    transform var(--duration-panel) var(--curve);
+}
+
+[data-screen='camera'] .camera,
+[data-screen='form'] .page:not(.sent),
+[data-screen='sent'] .sent {
+  opacity: 1;
+  transform: none;
+}
+
+/* The camera, aimed at the TV. */
+.camera {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 46%, rgb(60 58 66 / 0.55), rgb(10 10 12) 70%),
+    #0b0b0e;
+}
+
+.viewfinder {
+  position: relative;
+  width: 66cqw;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.cameraPlate {
+  position: relative;
+  overflow: hidden;
+  width: 74%;
+  aspect-ratio: 1;
+  padding: 4.8%;
+  border-radius: 6%;
+  background: rgb(245 245 247 / 0.92);
+  transform: perspective(240px) rotateX(9deg) rotateY(-7deg);
+}
+
+/* The four corners of the viewfinder, white, champagne once read. */
+@property --corner-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(245 245 247 / 0.9);
+}
+
+.corners {
+  position: absolute;
+  inset: 0;
+  --corner: 13cqw;
+  --line: 0.9cqw;
+  --color: var(--corner-color);
+  transition: --corner-color var(--duration-color) var(--curve);
+  background:
+    linear-gradient(var(--color), var(--color)) 0 0 / var(--corner) var(--line),
+    linear-gradient(var(--color), var(--color)) 0 0 / var(--line) var(--corner),
+    linear-gradient(var(--color), var(--color)) 100% 0 / var(--corner) var(--line),
+    linear-gradient(var(--color), var(--color)) 100% 0 / var(--line) var(--corner),
+    linear-gradient(var(--color), var(--color)) 0 100% / var(--corner) var(--line),
+    linear-gradient(var(--color), var(--color)) 0 100% / var(--line) var(--corner),
+    linear-gradient(var(--color), var(--color)) 100% 100% / var(--corner) var(--line),
+    linear-gradient(var(--color), var(--color)) 100% 100% / var(--line) var(--corner);
+  background-repeat: no-repeat;
+  border-radius: 2cqw;
+}
+
+.viewfinder[data-read='true'] {
+  --corner-color: var(--champagne);
+}
+
+/* The page of the form. */
+.page {
+  padding: 15cqw 6.2cqw 0;
+}
+
+.phoneLogo {
+  height: 5.4cqw;
+  width: auto;
+}
+
+.phoneTitle {
+  margin-top: 7.2cqw;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 7.7cqw;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.phoneLead {
+  margin-top: 1.5cqw;
+  font-size: 3.85cqw;
+  line-height: 1.45;
+  color: rgb(245 245 247 / 0.6);
+}
+
+.tabs {
+  display: flex;
+  height: 10.8cqw;
+  margin-top: 4.6cqw;
+  padding: 1cqw;
+  border-radius: 3.1cqw;
+  background: rgb(255 255 255 / 0.07);
+}
+
+.tab,
+.tabOn {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 2.3cqw;
+  font-size: 3.85cqw;
+  font-weight: 600;
+  color: rgb(245 245 247 / 0.75);
+}
+
+.tabOn {
+  background: var(--selection);
+  color: var(--on-selection);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 3.1cqw;
+  margin-top: 4.1cqw;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqw;
+}
+
+.fieldLabel {
+  font-size: 3.6cqw;
+  font-weight: 500;
+  color: rgb(245 245 247 / 0.6);
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  height: 12.8cqw;
+  padding: 0 3.6cqw;
+  border-radius: 3.1cqw;
+  background: rgb(255 255 255 / 0.06);
+  font-family: var(--font-mono);
+  font-size: 3.85cqw;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.box[data-typing='true'] {
+  box-shadow: inset 0 0 0 0.5cqw var(--champagne);
+}
+
+.typed {
+  overflow: hidden;
+}
+
+.caret {
+  width: 0.5cqw;
+  height: 1.15em;
+  margin-left: 0.4cqw;
+  background: var(--text);
+  opacity: 0;
+}
+
+.box[data-typing='true'] .caret {
+  opacity: 1;
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  height: 13.8cqw;
+  margin-top: 5.6cqw;
+  border-radius: 3.6cqw;
+  background: linear-gradient(180deg, var(--champagne-top), var(--champagne-bottom));
+  color: var(--on-selection);
+  font-size: 4.36cqw;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.42),
+    0 2cqw 5.6cqw rgb(0 0 0 / 0.4);
+  transition: transform 120ms var(--curve);
+}
+
+.pressed {
+  transform: scale(0.96);
+  background: linear-gradient(
+    180deg,
+    var(--champagne-selected-top),
+    var(--champagne-selected-bottom)
+  );
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 2.6cqw;
+  margin-top: 4.1cqw;
+  font-size: 3.33cqw;
+  line-height: 1.45;
+  color: rgb(245 245 247 / 0.55);
+}
+
+/* « C'est envoyé ». */
+.sentTitle {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  margin-top: 9cqw;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 8.7cqw;
+  letter-spacing: -0.025em;
+}
+
+.check {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  color: var(--champagne);
+}
+
+.sentLead {
+  margin-top: 2.6cqw;
+  font-size: 4.1cqw;
+  line-height: 1.5;
+  color: rgb(245 245 247 / 0.7);
+}
+
+/* ---------------------------------------------------------------- narrow */
+
+@media (max-width: 900px), (orientation: portrait) {
+  .stage {
+    grid-template-rows: auto auto;
+    align-content: center;
+  }
+
+  .devices {
+    --tv-width: 100%;
+    --phone-width: 31vw;
+    display: block;
+    padding-bottom: 34vw;
+  }
+
+  .tv {
+    width: 100%;
+  }
+
+  .phoneSlot {
+    position: absolute;
+    right: 3vw;
+    top: 38%;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- motion */
+
+@keyframes rise {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.6em, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes breathe {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
