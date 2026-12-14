@@ -126,6 +126,16 @@ TitleDetails parseDetails(
   );
 }
 
+/// Reads the age rating in [country] of a movie (its `release_dates`) or of
+/// a series (its `content_ratings`), asked alone.
+String? parseCertification(
+  Map<String, Object?> json,
+  CatalogKind kind,
+  String country,
+) => kind == CatalogKind.movie
+    ? _movieCertification({'release_dates': json}, country)
+    : _seriesCertification({'content_ratings': json}, country);
+
 /// Reads the episodes of season [season] of a series.
 ///
 /// Throws [MetadataUnreadable] when the answer has no list of episodes.
