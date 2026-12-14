@@ -325,7 +325,7 @@ abstract final class ScreenOneScale {
   /// An action of a row of a panel of the guide, lit.
   static const pickAction = 1.04;
 
-  /// A round button of the player, which widens.
+  /// A round button of the player, which widens: at once, with no growth.
   static const playerButton = 1.08;
 
   /// A round button of a title's page.

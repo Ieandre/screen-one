@@ -312,7 +312,7 @@ enum RoundButtonSize {
   /// On the page of a title: 80 units.
   page(80),
 
-  /// In the player: 64 units. Selected, it widens to show its label.
+  /// In the player: 64 units. Selected, it widens at once to show its label.
   player(64);
 
   new(this.diameter);
@@ -440,57 +440,55 @@ class RoundButton extends StatelessWidget {
     );
   }
 
+  /// In the player, the button steps forward and widens at once: only its
+  /// color changes in [ScreenOneMotion.color].
+  ///
+  /// While a film plays, the screen follows its pace, 24 frames a second
+  /// (DECISIONS.md, point 8): a button that grew and widened over
+  /// [ScreenOneMotion.grow] moved by jolts, and pushed its neighbours by
+  /// jolts too. A change at once looks crisp at any pace.
   Widget _player(bool selected) {
     final diameter = size.diameter;
     final side = (diameter - _iconSize) / 2;
-    return Grows(
-      selected: selected,
-      scale: ScreenOneScale.playerButton,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(end: selected ? 1 : 0),
-        duration: ScreenOneMotion.grow,
-        curve: ScreenOneMotion.curve,
-        builder: (context, open, _) => SelectionColors(
-          selected: selected,
-          builder: (context, t) => _Pill(
-            t: t,
-            height: diameter,
-            glass: true,
-            overVideo: overVideo,
-            tint: ScreenOneColors.roundButtonRest,
-            ring: _ring,
-            light: _light,
-            ink: Color.lerp(
-              ScreenOneColors.text,
-              ScreenOneColors.onSelection,
-              t,
-            )!,
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: side,
-                end: side + (_playerEnd - side) * open,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ScreenOneIcon(icon),
-                  ClipRect(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      widthFactor: open,
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 12),
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: ScreenOneText.buttonSmall,
-                        ),
-                      ),
+    // Always a Transform, even at rest: the tree under it keeps its shape,
+    // and the color keeps fading when the selection moves.
+    return Transform.scale(
+      scale: selected ? ScreenOneScale.playerButton : 1,
+      child: SelectionColors(
+        selected: selected,
+        builder: (context, t) => _Pill(
+          t: t,
+          height: diameter,
+          glass: true,
+          overVideo: overVideo,
+          tint: ScreenOneColors.roundButtonRest,
+          ring: _ring,
+          light: _light,
+          ink: Color.lerp(
+            ScreenOneColors.text,
+            ScreenOneColors.onSelection,
+            t,
+          )!,
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: side,
+              end: selected ? _playerEnd : side,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ScreenOneIcon(icon),
+                if (selected)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 12),
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: ScreenOneText.buttonSmall,
                     ),
                   ),
-                ],
-              ),
+              ],
             ),
           ),
         ),
