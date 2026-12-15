@@ -13,7 +13,7 @@ export const policy: Policy = {
       'Screen One ne collecte rien sur vous : ni compte, ni serveur, ni publicité, ni statistiques. Ce que l’appli garde reste sur votre appareil.',
   },
   title: 'Confidentialité',
-  updated: 'Mise à jour le 14 décembre 2026',
+  updated: 'Mise à jour le 15 décembre 2026',
   lead: 'Screen One ne collecte rien sur vous.',
   leadMore:
     'L’appli n’a ni compte ni serveur, ni publicité ni statistiques : nous ne recevons aucune donnée, jamais.',
@@ -37,17 +37,21 @@ export const policy: Policy = {
     {
       title: 'À qui l’appli parle',
       blocks: [
-        'Screen One ne se connecte qu’à ces services, et seulement pour vous montrer ce que vous avez demandé :',
+        'Screen One ne se connecte qu’à ces services, et seulement pour ce qui est dit ici :',
         {
           list: [
             'votre fournisseur, pour se connecter avec vos identifiants, charger les chaînes, les films, les séries et le guide TV, et lire les vidéos. Comme avec toute appli de ce type, il voit ce que vous regardez : sa propre politique s’applique ;',
             'les adresses que votre fournisseur indique dans sa liste, pour les logos des chaînes et les affiches, et les guides TV ou les serveurs de secours que vous ajoutez vous-même ;',
-            'TMDB, une base de données de films et de séries, pour leurs fiches et leurs images. L’appli lui envoie le titre et l’année tels que votre liste les donne, et la langue de l’appli ; jamais vos identifiants ni l’adresse de votre fournisseur.',
+            'TMDB, une base de données de films et de séries, pour leurs fiches et leurs images. L’appli lui envoie le titre et l’année tels que votre liste les donne, et la langue de l’appli ; jamais vos identifiants ni l’adresse de votre fournisseur ;',
+            'GitHub, où sont publiées les versions de Screen One. Une fois par jour, et quand vous le demandez dans les paramètres, l’appli lui demande le numéro de la dernière version, sans rien envoyer d’autre. Si vous installez une nouvelle version, elle la télécharge depuis GitHub.',
           ],
         },
         'Comme pour tout site, chacun de ces services voit l’adresse IP de votre connexion.',
       ],
-      links: [{ label: 'La politique de confidentialité de TMDB', href: policyLinks.tmdb }],
+      links: [
+        { label: 'La politique de confidentialité de TMDB', href: policyLinks.tmdb },
+        { label: 'La déclaration de confidentialité de GitHub', href: policyLinks.github },
+      ],
     },
     {
       title: 'L’abonnement envoyé par le téléphone',
@@ -72,7 +76,7 @@ export const policy: Policy = {
     {
       title: 'Autorisations',
       blocks: [
-        'Sur Android, l’appli demande seulement l’accès à Internet et à l’état de la connexion, pour joindre les services ci-dessus, et de garder l’écran allumé pendant la lecture. Elle n’a accès ni à vos fichiers, ni au micro, ni à la caméra, ni à votre position.',
+        'Sur Android, l’appli demande seulement l’accès à Internet et à l’état de la connexion, pour joindre les services ci-dessus, de garder l’écran allumé pendant la lecture, et d’installer ses propres mises à jour, ce qu’Android vous demande toujours de confirmer. Elle n’a accès ni à vos fichiers, ni au micro, ni à la caméra, ni à votre position.',
       ],
     },
     {

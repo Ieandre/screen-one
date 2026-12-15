@@ -11,6 +11,7 @@ import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/profiles/ui/profile_looks.dart';
+import 'package:screen_one/update/state/app_update.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// The main screens: a page of the menu, with the menu at the top.
@@ -23,6 +24,8 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 ///   of the profile watching, which opens « Qui regarde ? »;
 /// - Back goes from the page to the menu, then from the menu to the page the
 ///   app opens on, then from there out of the app.
+///
+/// At the bottom, it says once that a newer version of the app is known.
 class MenuShell extends ConsumerStatefulWidget {
   /// The main screens, showing the page of [shell].
   const new({required this.shell, super.key});
@@ -57,6 +60,11 @@ class _MenuShellState extends ConsumerState<MenuShell> {
   /// « ⌃ Menu » hides meanwhile, as it would lie over it.
   (int, BuildContext)? _away;
 
+  /// What is said at the bottom of the pages.
+  String _message = '';
+  var _messageShown = false;
+  Timer? _hideMessage;
+
   bool get _atTop => switch (_away) {
     (final page, final away) => page != _current || !away.mounted,
     null => true,
@@ -87,6 +95,7 @@ class _MenuShellState extends ConsumerState<MenuShell> {
 
   @override
   void dispose() {
+    _hideMessage?.cancel();
     _menu.dispose();
     _page.dispose();
     _avatar.dispose();
@@ -97,6 +106,29 @@ class _MenuShellState extends ConsumerState<MenuShell> {
   }
 
   void _toMenu() => _items[_current].requestFocus();
+
+  /// Says, once, that a newer version of the app is known: not over a
+  /// screen above the pages, nor over the settings, whose « À propos »
+  /// says it.
+  void _announceUpdate() {
+    if (!mounted ||
+        _current == MenuPage.settings.index ||
+        !(ModalRoute.isCurrentOf(context) ?? true)) {
+      return;
+    }
+    final update = ref.read(appUpdateProvider.notifier);
+    final release = update.toAnnounce();
+    if (release == null) return;
+    update.announced(release);
+    setState(() {
+      _message = AppLocalizations.of(context).updateAnnounced(release.version);
+      _messageShown = true;
+    });
+    _hideMessage?.cancel();
+    _hideMessage = Timer(ScreenOneMotion.notification, () {
+      if (mounted) setState(() => _messageShown = false);
+    });
+  }
 
   void _toPage() => _page.requestFocus();
 
@@ -164,6 +196,19 @@ class _MenuShellState extends ConsumerState<MenuShell> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
+    // Built again when a newer version is known, when the page changes and
+    // when a screen above the pages goes: it may be said then.
+    ref.watch(
+      appUpdateProvider.select(
+        (update) => update is UpdateReady && update.failure == null
+            ? update.release.version
+            : null,
+      ),
+    );
+    if ((ModalRoute.isCurrentOf(context) ?? true) &&
+        ref.read(appUpdateProvider.notifier).toAnnounce() != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _announceUpdate());
+    }
     return BackButtonListener(
       onBackButtonPressed: _systemBack,
       child: Shortcuts(
@@ -179,6 +224,7 @@ class _MenuShellState extends ConsumerState<MenuShell> {
             hintShown: !_menuShown && _atTop,
             hint: UpHint(text.menuHint),
             corner: _corner(text),
+            notification: NotificationToast(_message, visible: _messageShown),
             menu: Actions(
               actions: {
                 DirectionalFocusIntent: _MenuMoves(

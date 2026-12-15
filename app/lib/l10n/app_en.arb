@@ -3945,7 +3945,7 @@
   "@settingsPrivacyValue": {
     "description": "About, value of the privacy row."
   },
-  "settingsPrivacyText": "Your credentials stay encrypted on this device. Screen One has no account and no server: the app only talks to your provider and, for the pages of movies and series, to TMDB. The full policy is on our website: scan this code with your phone.",
+  "settingsPrivacyText": "Your credentials stay encrypted on this device. Screen One has no account and no server: the app only talks to your provider, to TMDB for the pages of movies and series, and to GitHub, where its new versions are published. The full policy is on our website: scan this code with your phone.",
   "@settingsPrivacyText": {
     "description": "About, text of the privacy panel, over the QR code of the full policy."
   },
@@ -3956,6 +3956,136 @@
   "settingsTmdbNotice": "Movies and series: information and images provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
   "@settingsTmdbNotice": {
     "description": "About: the mention TMDB asks for."
+  },
+  "updateCheck": "Check for updates",
+  "@updateCheck": {
+    "description": "About, row: asks whether a newer version of the app is published."
+  },
+  "updateInstall": "Install the update",
+  "@updateInstall": {
+    "description": "About, row once a newer version is known; its value is the version."
+  },
+  "updateChecking": "Checking…",
+  "@updateChecking": {
+    "description": "About, value of the update row while the latest version is asked."
+  },
+  "updateDownloading": "Downloading · {percent}%",
+  "@updateDownloading": {
+    "description": "About, value of the update row while the new version downloads.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "updateInstalling": "Installing",
+  "@updateInstalling": {
+    "description": "About, value of the update row while Android installs the new version."
+  },
+  "updateUpToDate": "Screen One is up to date",
+  "@updateUpToDate": {
+    "description": "Notification: this version is the latest."
+  },
+  "updateFound": "Screen One {version} is available",
+  "@updateFound": {
+    "description": "Notification: a newer version is published, once asked in About.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAnnounced": "Screen One {version} is available: Settings › About",
+  "@updateAnnounced": {
+    "description": "Notification over the pages, once, when the app finds a newer version by itself.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateTitle": "Screen One {version}",
+  "@updateTitle": {
+    "description": "About, title of the panel of a newer version.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateText": "A new version of Screen One is available. It downloads ({size}), then Android asks you to confirm its installation. Your subscriptions, profiles and settings are kept.",
+  "@updateText": {
+    "description": "About, text of the panel of a newer version; size: « 44 MB ».",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownloadAndInstall": "Download and install",
+  "@updateDownloadAndInstall": {
+    "description": "About, panel of a newer version: its only choice."
+  },
+  "updateTryAgain": "Try again",
+  "@updateTryAgain": {
+    "description": "About, panel of a newer version: its only choice, after a failure."
+  },
+  "updateBusy": "The update is downloading",
+  "@updateBusy": {
+    "description": "Notification: the update row was pressed while the new version downloads or installs."
+  },
+  "updateCancelled": "Update cancelled",
+  "@updateCancelled": {
+    "description": "Notification: the installation was not confirmed."
+  },
+  "updateUnreachable": "The update server does not answer",
+  "@updateUnreachable": {
+    "description": "Notification: the latest version could not be asked, or downloaded."
+  },
+  "updateUnreachableText": "The update server does not answer. Check the connection of the device, then try again.",
+  "@updateUnreachableText": {
+    "description": "About, panel of a newer version, after this failure."
+  },
+  "updateDamaged": "The update arrived damaged",
+  "@updateDamaged": {
+    "description": "Notification: what was downloaded is not the version published."
+  },
+  "updateDamagedText": "The update arrived damaged. It downloads again when you try again.",
+  "@updateDamagedText": {
+    "description": "About, panel of a newer version, after this failure."
+  },
+  "updateNoRoom": "Not enough room for the update",
+  "@updateNoRoom": {
+    "description": "Notification: the device lacks room for the new version."
+  },
+  "updateNoRoomText": "Not enough room on the device for the update. Free some, for example by clearing the image cache (Settings › Advanced), then try again.",
+  "@updateNoRoomText": {
+    "description": "About, panel of a newer version, after this failure."
+  },
+  "updateRefused": "Android did not install the update",
+  "@updateRefused": {
+    "description": "Notification: the system refused the installation."
+  },
+  "updateRefusedText": "Android did not install the update. Install it from our website: scan this code with your phone, or type the code {code} in Downloader.",
+  "@updateRefusedText": {
+    "description": "About, panel of a newer version, after this failure, over the QR code of the website; code: the Downloader code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "updateUnofficial": "This copy cannot update itself",
+  "@updateUnofficial": {
+    "description": "Notification: this copy is not signed as the versions published."
+  },
+  "updateUnofficialText": "This copy of Screen One was not installed from our website: Android refuses to replace it with the new version. To get it, uninstall Screen One, then install it from the website; your subscriptions will have to be added again.",
+  "@updateUnofficialText": {
+    "description": "About, panel of a newer version, when this copy is not signed as the versions published, over the QR code of the website."
+  },
+  "updateWebsiteQr": "QR code of the Screen One website",
+  "@updateWebsiteQr": {
+    "description": "About, panel of a newer version: what a screen reader says of the QR code of the website."
   },
   "settingsSave": "Save",
   "@settingsSave": {

@@ -62,6 +62,8 @@ class _PageTopState extends State<PageTop> {
 ///
 /// Out of sight, the menu can still take the focus: going up gives it, and
 /// it shows. It cannot be pointed at, and screen readers skip it.
+///
+/// A [notification] says, at the bottom, what concerns all the pages.
 class MenuLayout extends StatelessWidget {
   /// The [page], with [menu] above it, shown or not.
   const new({
@@ -71,6 +73,7 @@ class MenuLayout extends StatelessWidget {
     required this.hint,
     required this.hintShown,
     this.corner,
+    this.notification,
     super.key,
   });
 
@@ -92,6 +95,10 @@ class MenuLayout extends StatelessWidget {
   /// At the top right, shown and hidden with the menu: the `MenuAvatar` of
   /// the profile watching.
   final Widget? corner;
+
+  /// At the bottom, over the page: a `NotificationToast` that concerns all
+  /// the pages, « Screen One 0.1.2 est disponible ».
+  final Widget? notification;
 
   /// How far the corner lies below the top of the menu: centered on it.
   static const _cornerDrop = 8.0;
@@ -153,6 +160,13 @@ class MenuLayout extends StatelessWidget {
           ),
         ),
       ),
+      if (notification case final notification?)
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: ScreenOneSpace.notificationBottom,
+          child: Center(child: notification),
+        ),
     ],
   );
 }
