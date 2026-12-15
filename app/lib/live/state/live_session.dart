@@ -472,7 +472,7 @@ class LiveSession extends _$LiveSession {
     final choice = chooseTracks(
       audio: playback.audioTracks,
       subtitles: playback.subtitleTracks,
-      language: ref.read(titleLanguageProvider),
+      language: ref.read(viewerLanguageProvider),
       soundLanguage: _settings.audioLanguage ?? originalAudio,
       textLanguage: _settings.subtitlesLanguage,
       subtitlesMode: _settings.subtitles,

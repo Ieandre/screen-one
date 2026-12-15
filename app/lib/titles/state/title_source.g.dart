@@ -104,20 +104,20 @@ final class InterfaceLocaleProvider
 
 String _$interfaceLocaleHash() => r'72b4f79e951b39dc1361c6daf0bde227b6f1ebd3';
 
-/// The language whose versions are shown, and whose tracks are chosen
-/// first: the one of the interface (ISO 639-1).
+/// The language of the interface (ISO 639-1): the texts and pictures of
+/// the metadata source are in it.
 
 @ProviderFor(titleLanguage)
 final titleLanguageProvider = TitleLanguageProvider._();
 
-/// The language whose versions are shown, and whose tracks are chosen
-/// first: the one of the interface (ISO 639-1).
+/// The language of the interface (ISO 639-1): the texts and pictures of
+/// the metadata source are in it.
 
 final class TitleLanguageProvider
     extends $FunctionalProvider<String, String, String>
     with $Provider<String> {
-  /// The language whose versions are shown, and whose tracks are chosen
-  /// first: the one of the interface (ISO 639-1).
+  /// The language of the interface (ISO 639-1): the texts and pictures of
+  /// the metadata source are in it.
   TitleLanguageProvider._()
     : super(
         from: null,
@@ -152,6 +152,116 @@ final class TitleLanguageProvider
 }
 
 String _$titleLanguageHash() => r'967f788c3cb5325ddaa0dbdc9821fcbf3564435f';
+
+/// The language of the viewer (ISO 639-1), whose tracks are chosen first:
+/// the device's own when the interface cannot speak it but the sound and
+/// the subtitles can (Spanish on a device in Spanish), else the language
+/// of the interface.
+
+@ProviderFor(viewerLanguage)
+final viewerLanguageProvider = ViewerLanguageProvider._();
+
+/// The language of the viewer (ISO 639-1), whose tracks are chosen first:
+/// the device's own when the interface cannot speak it but the sound and
+/// the subtitles can (Spanish on a device in Spanish), else the language
+/// of the interface.
+
+final class ViewerLanguageProvider
+    extends $FunctionalProvider<String, String, String>
+    with $Provider<String> {
+  /// The language of the viewer (ISO 639-1), whose tracks are chosen first:
+  /// the device's own when the interface cannot speak it but the sound and
+  /// the subtitles can (Spanish on a device in Spanish), else the language
+  /// of the interface.
+  ViewerLanguageProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'viewerLanguageProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$viewerLanguageHash();
+
+  @$internal
+  @override
+  $ProviderElement<String> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  String create(Ref ref) {
+    return viewerLanguage(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String>(value),
+    );
+  }
+}
+
+String _$viewerLanguageHash() => r'bce97eac4ce2c5d7ae7b8590a098bc0624c1ecaa';
+
+/// The language whose movies and series are shown, and whose versions are
+/// recommended (ISO 639-1): the language of the sound chosen in the
+/// settings, else the one of the viewer (DECISIONS.md, point 8, « Au-delà
+/// de la France »).
+
+@ProviderFor(preferredLanguage)
+final preferredLanguageProvider = PreferredLanguageProvider._();
+
+/// The language whose movies and series are shown, and whose versions are
+/// recommended (ISO 639-1): the language of the sound chosen in the
+/// settings, else the one of the viewer (DECISIONS.md, point 8, « Au-delà
+/// de la France »).
+
+final class PreferredLanguageProvider
+    extends $FunctionalProvider<String, String, String>
+    with $Provider<String> {
+  /// The language whose movies and series are shown, and whose versions are
+  /// recommended (ISO 639-1): the language of the sound chosen in the
+  /// settings, else the one of the viewer (DECISIONS.md, point 8, « Au-delà
+  /// de la France »).
+  PreferredLanguageProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'preferredLanguageProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$preferredLanguageHash();
+
+  @$internal
+  @override
+  $ProviderElement<String> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  String create(Ref ref) {
+    return preferredLanguage(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String>(value),
+    );
+  }
+}
+
+String _$preferredLanguageHash() => r'de885b7da1432ac5882caada8851040f76c8d193';
 
 /// How the version of a title is recommended (see `recommendedVersion`).
 
@@ -197,7 +307,7 @@ final class VersionChoiceProvider
   }
 }
 
-String _$versionChoiceHash() => r'ab0712ae2d1998708547bb351ed7b18d466d33c5';
+String _$versionChoiceHash() => r'6304db7dcc7a9008c280eed4a5bc61528c7c4ce6';
 
 /// The language of the texts and pictures asked of the metadata source:
 /// the one of the interface, with the country of the device when it speaks

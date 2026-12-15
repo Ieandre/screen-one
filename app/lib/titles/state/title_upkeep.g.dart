@@ -140,18 +140,20 @@ abstract class _$WorksGrouping extends $Notifier<double?> {
   }
 }
 
-/// The languages whose movies and series are shown: the language of the
-/// interface (DECISIONS.md, findings « Films et séries »). All of them when
-/// no list of the catalog is in it: a provider may not say the language of
-/// its lists.
+/// The languages whose movies and series are shown: the preferred one
+/// (`preferredLanguage`), else the language of the interface, if a list of
+/// the catalog is in it (DECISIONS.md, findings « Films et séries », and
+/// point 8, « Au-delà de la France »). All of them when no list is: a
+/// provider may not say the language of its lists.
 
 @ProviderFor(shownLanguages)
 final shownLanguagesProvider = ShownLanguagesFamily._();
 
-/// The languages whose movies and series are shown: the language of the
-/// interface (DECISIONS.md, findings « Films et séries »). All of them when
-/// no list of the catalog is in it: a provider may not say the language of
-/// its lists.
+/// The languages whose movies and series are shown: the preferred one
+/// (`preferredLanguage`), else the language of the interface, if a list of
+/// the catalog is in it (DECISIONS.md, findings « Films et séries », and
+/// point 8, « Au-delà de la France »). All of them when no list is: a
+/// provider may not say the language of its lists.
 
 final class ShownLanguagesProvider
     extends
@@ -161,10 +163,11 @@ final class ShownLanguagesProvider
           FutureOr<Set<String>>
         >
     with $FutureModifier<Set<String>>, $FutureProvider<Set<String>> {
-  /// The languages whose movies and series are shown: the language of the
-  /// interface (DECISIONS.md, findings « Films et séries »). All of them when
-  /// no list of the catalog is in it: a provider may not say the language of
-  /// its lists.
+  /// The languages whose movies and series are shown: the preferred one
+  /// (`preferredLanguage`), else the language of the interface, if a list of
+  /// the catalog is in it (DECISIONS.md, findings « Films et séries », and
+  /// point 8, « Au-delà de la France »). All of them when no list is: a
+  /// provider may not say the language of its lists.
   ShownLanguagesProvider._({
     required ShownLanguagesFamily super.from,
     required CatalogKind super.argument,
@@ -209,12 +212,13 @@ final class ShownLanguagesProvider
   }
 }
 
-String _$shownLanguagesHash() => r'afa2f715f93ec0c0cd49d99329ffe3181aa30958';
+String _$shownLanguagesHash() => r'c5d3907db03380168aac3b397ba239e0e0cf45a1';
 
-/// The languages whose movies and series are shown: the language of the
-/// interface (DECISIONS.md, findings « Films et séries »). All of them when
-/// no list of the catalog is in it: a provider may not say the language of
-/// its lists.
+/// The languages whose movies and series are shown: the preferred one
+/// (`preferredLanguage`), else the language of the interface, if a list of
+/// the catalog is in it (DECISIONS.md, findings « Films et séries », and
+/// point 8, « Au-delà de la France »). All of them when no list is: a
+/// provider may not say the language of its lists.
 
 final class ShownLanguagesFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<Set<String>>, CatalogKind> {
@@ -227,10 +231,11 @@ final class ShownLanguagesFamily extends $Family
         isAutoDispose: false,
       );
 
-  /// The languages whose movies and series are shown: the language of the
-  /// interface (DECISIONS.md, findings « Films et séries »). All of them when
-  /// no list of the catalog is in it: a provider may not say the language of
-  /// its lists.
+  /// The languages whose movies and series are shown: the preferred one
+  /// (`preferredLanguage`), else the language of the interface, if a list of
+  /// the catalog is in it (DECISIONS.md, findings « Films et séries », and
+  /// point 8, « Au-delà de la France »). All of them when no list is: a
+  /// provider may not say the language of its lists.
 
   ShownLanguagesProvider call(CatalogKind kind) =>
       ShownLanguagesProvider._(argument: kind, from: this);

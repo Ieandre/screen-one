@@ -1,11 +1,14 @@
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
-/// The languages offered for the sound and the subtitles (ISO 639-1).
-const settingsLanguages = ['fr', 'en'];
-
-/// The choices of « Langue de l'audio », in order.
-const List<String> audioChoices = ['fr', originalAudio, 'en'];
+/// The choices of « Langue de l'audio », in order: French, the original
+/// version, then the other languages (`trackLanguages`).
+final List<String> audioChoices = [
+  trackLanguages.first,
+  originalAudio,
+  ...trackLanguages.skip(1),
+];
 
 /// The texts of the settings.
 extension SettingsText on AppLocalizations {
