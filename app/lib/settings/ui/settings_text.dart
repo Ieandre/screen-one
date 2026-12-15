@@ -14,6 +14,26 @@ extension SettingsText on AppLocalizations {
       ? settingsAudioOriginal
       : settingsLanguageName(code);
 
+  /// What a notification says of [failure], in a line.
+  String updateFailureOf(UpdateFailure failure) => switch (failure) {
+    UpdateUnreachable() => updateUnreachable,
+    UpdateDamaged() => updateDamaged,
+    UpdateNoRoom() => updateNoRoom,
+    UpdateRefused() => updateRefused,
+    UpdateUnofficial() => updateUnofficial,
+  };
+
+  /// What the panel of a newer version says of [failure], and what to do;
+  /// [code] is the Downloader code.
+  String updateFailureTextOf(UpdateFailure failure, {required String code}) =>
+      switch (failure) {
+        UpdateUnreachable() => updateUnreachableText,
+        UpdateDamaged() => updateDamagedText,
+        UpdateNoRoom() => updateNoRoomText,
+        UpdateRefused() => updateRefusedText(code),
+        UpdateUnofficial() => updateUnofficialText,
+      };
+
   /// What « Mise à jour automatique » says of [update].
   String updateName(CatalogUpdate update) => switch (update) {
     CatalogUpdate.nightly => settingsUpdateNightly,

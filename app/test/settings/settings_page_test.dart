@@ -18,6 +18,7 @@ import 'package:screen_one/settings/ui/licenses_page.dart';
 import 'package:screen_one/settings/ui/settings_entry_page.dart';
 import 'package:screen_one/settings/ui/settings_page.dart';
 import 'package:screen_one/subscriptions/data/catalog_download.dart';
+import 'package:screen_one/update/data/app_release.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -26,6 +27,7 @@ import '../support/importing.dart';
 import '../support/kept.dart';
 import '../support/settings.dart';
 import '../support/sorting.dart';
+import '../support/update.dart';
 
 /// A second subscription, invented for the tests.
 final Subscription _other = Subscription.xtream(
@@ -58,6 +60,7 @@ void main() {
     List<Override> overrides = const [],
     PictureCache? pictures,
     FakeImporter? importer,
+    List<Override>? update,
   }) async {
     tester.view
       ..physicalSize = const Size(1920, 1080)
@@ -72,6 +75,7 @@ void main() {
       settings: settings,
       keys: keys,
       eraser: eraser,
+      update: update,
       overrides: [
         channelRepositoryProvider.overrideWith((ref) => aSorting()),
         countryChoiceRepositoryProvider.overrideWith(
@@ -647,6 +651,13 @@ void main() {
     expect(find.text(text.settingsTmdbNotice), findsOneWidget);
     expect(find.text(text.settingsLegal), findsOneWidget);
 
+    // The update first: this version is the latest.
+    expect(selectedRow(tester), text.updateCheck);
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(toast(tester), text.updateUpToDate);
+    expect(panelOpen(tester), isFalse);
+
+    await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.enter);
     expect(panel(tester).text, text.settingsLicenseText);
     // Nothing to choose: the arrows stay, OK closes.
@@ -715,5 +726,141 @@ void main() {
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.enter);
     expect(settings.values[SettingKeys.openOn], 'lastChannel');
+  });
+
+  group('« About » updates the app', () {
+    testWidgets('it finds a newer version, then installs it', (tester) async {
+      final downloads = FakeUpdateDownloads()..hold = Completer();
+      final installer = FakeUpdateInstaller();
+      await showSettings(
+        tester,
+        update: updateOverrides(
+          feed: FakeReleaseFeed(release: newerRelease),
+          downloads: downloads,
+          installer: installer,
+        ),
+      );
+      await openSection(tester, 6);
+      expect(selectedRow(tester), text.updateCheck);
+
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(toast(tester), text.updateFound('99.0.0'));
+      expect(selectedRow(tester), text.updateInstall);
+      expect(
+        row(tester, text.updateInstall).value,
+        text.settingsVersion('99.0.0'),
+      );
+
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(panel(tester).title, text.updateTitle('99.0.0'));
+      expect(panel(tester).text, text.updateText(text.settingsMegabytes(44)));
+      expect(choices(tester).map((it) => it.label), [
+        text.updateDownloadAndInstall,
+      ]);
+      expect(find.byType(PanelQrLink), findsNothing);
+
+      // It downloads: how far it went, on the row.
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(panelOpen(tester), isFalse);
+      expect(
+        row(tester, text.updateInstall).value,
+        text.updateDownloading(100),
+      );
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(toast(tester), text.updateBusy);
+
+      // The system asks the viewer, who cancels: it stays ready.
+      downloads.hold!.complete();
+      await tester.pumpAndSettle();
+      expect(installer.installed.single.$2, newerRelease.sha256);
+      expect(toast(tester), text.updateCancelled);
+      expect(
+        row(tester, text.updateInstall).value,
+        text.settingsVersion('99.0.0'),
+      );
+    });
+
+    testWidgets('a failure is said, then explained, with a new try', (
+      tester,
+    ) async {
+      final downloads = FakeUpdateDownloads(
+        failure: const UpdateFailure.noRoom(),
+      );
+      await showSettings(
+        tester,
+        update: updateOverrides(
+          feed: FakeReleaseFeed(release: newerRelease),
+          downloads: downloads,
+        ),
+      );
+      await openSection(tester, 6);
+      await press(tester, LogicalKeyboardKey.enter);
+      await press(tester, LogicalKeyboardKey.enter);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(toast(tester), text.updateNoRoom);
+
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(panel(tester).text, text.updateNoRoomText);
+      expect(choices(tester).map((it) => it.label), [text.updateTryAgain]);
+
+      downloads.failure = null;
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(downloads.downloaded, hasLength(2));
+      expect(toast(tester), text.updateCancelled);
+    });
+
+    testWidgets('a copy that cannot update itself is shown the website', (
+      tester,
+    ) async {
+      final downloads = FakeUpdateDownloads();
+      await showSettings(
+        tester,
+        update: updateOverrides(
+          feed: FakeReleaseFeed(release: newerRelease),
+          downloads: downloads,
+          installer: FakeUpdateInstaller(signedWith: 'debug'),
+        ),
+      );
+      await openSection(tester, 6);
+      await press(tester, LogicalKeyboardKey.enter);
+      await press(tester, LogicalKeyboardKey.enter);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(toast(tester), text.updateUnofficial);
+      expect(downloads.downloaded, isEmpty);
+
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(panel(tester).text, text.updateUnofficialText);
+      expect(choices(tester), isEmpty);
+      final link = tester.widget<PanelQrLink>(find.byType(PanelQrLink));
+      expect(link.address, websiteAddress);
+      expect(Uri.parse(link.link), websiteLink('en'));
+    });
+
+    testWidgets('it says when the latest version cannot be asked', (
+      tester,
+    ) async {
+      await showSettings(
+        tester,
+        update: updateOverrides(
+          feed: FakeReleaseFeed(failure: const UpdateFailure.unreachable()),
+        ),
+      );
+      await openSection(tester, 6);
+
+      await press(tester, LogicalKeyboardKey.enter);
+
+      expect(toast(tester), text.updateUnreachable);
+      expect(selectedRow(tester), text.updateCheck);
+    });
+
+    testWidgets('not on Windows, whose version is not published', (
+      tester,
+    ) async {
+      await showSettings(tester);
+      await openSection(tester, 6);
+
+      expect(selectedRow(tester), text.settingsLicense);
+      expect(find.text(text.updateCheck), findsNothing);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
   });
 }

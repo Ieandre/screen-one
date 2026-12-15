@@ -29,6 +29,9 @@ import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one/subscriptions/state/subscription_editing.dart';
 import 'package:screen_one/titles/state/title_source.dart';
+import 'package:screen_one/update/data/app_release.dart';
+import 'package:screen_one/update/data/update_installer.dart';
+import 'package:screen_one/update/state/app_update.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -1429,6 +1432,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         ),
       ),
     ),
+    if (updatesItself) _updateRow(text),
     _Row(
       text.settingsLicense,
       value: text.settingsLicenseName,
@@ -1457,4 +1461,95 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     ),
     _Shown(SettingsItems.note(SettingsNote(text.settingsTmdbNotice))),
   ];
+
+  /// « Rechercher une mise à jour », or « Installer la mise à jour » once a
+  /// newer version is known, with how far it went.
+  _Row _updateRow(AppLocalizations text) =>
+      switch (ref.watch(appUpdateProvider)) {
+        UpdateUnknown() || UpdateUpToDate() => _Row(
+          text.updateCheck,
+          end: SettingEnd.none,
+          onPressed: () => unawaited(_checkUpdate()),
+        ),
+        UpdateChecking() => _Row(
+          text.updateCheck,
+          value: text.updateChecking,
+          end: SettingEnd.none,
+          onPressed: () {},
+        ),
+        UpdateReady(:final release, :final failure) => _Row(
+          text.updateInstall,
+          value: text.settingsVersion(release.version),
+          onPressed: () => _openUpdate(release, failure),
+        ),
+        UpdateDownloading(:final done) => _Row(
+          text.updateInstall,
+          value: text.updateDownloading((done * 100).floor()),
+          end: SettingEnd.none,
+          onPressed: () => _say(text.updateBusy),
+        ),
+        UpdateInstalling() => _Row(
+          text.updateInstall,
+          value: text.updateInstalling,
+          end: SettingEnd.none,
+          onPressed: () => _say(text.updateBusy),
+        ),
+      };
+
+  Future<void> _checkUpdate() async {
+    final text = _text;
+    final update = ref.read(appUpdateProvider.notifier);
+    try {
+      final found = await update.check();
+      if (found == null) {
+        _say(text.updateUpToDate);
+      } else {
+        // Said here: it is not said again at the top of the pages.
+        update.announced(found);
+        _say(text.updateFound(found.version));
+      }
+    } on UpdateFailure catch (failure) {
+      _say(text.updateFailureOf(failure));
+    }
+  }
+
+  /// The newer version [release]: what it is, or what failed when it was
+  /// last tried, and the choice to install it. A copy that cannot update
+  /// itself, or that the system refused to update, is shown the website.
+  void _openUpdate(AppRelease release, UpdateFailure? failure) {
+    final text = _text;
+    final unofficial = failure is UpdateUnofficial;
+    _open(
+      _Sheet(
+        title: text.updateTitle(release.version),
+        text: failure == null
+            ? text.updateText(text.sizeOf(release.size))
+            : text.updateFailureTextOf(failure, code: downloaderCode),
+        choices: [
+          if (failure == null)
+            text.updateDownloadAndInstall
+          else if (!unofficial)
+            text.updateTryAgain,
+        ],
+        onChoose: (_) => unawaited(_installUpdate()),
+        link: unofficial || failure is UpdateRefused
+            ? PanelQrLink(
+                link: websiteLink(text.localeName).toString(),
+                address: websiteAddress,
+                semanticLabel: text.updateWebsiteQr,
+              )
+            : null,
+      ),
+    );
+  }
+
+  Future<void> _installUpdate() async {
+    final text = _text;
+    try {
+      final outcome = await ref.read(appUpdateProvider.notifier).install();
+      if (outcome == InstallOutcome.cancelled) _say(text.updateCancelled);
+    } on UpdateFailure catch (failure) {
+      _say(text.updateFailureOf(failure));
+    }
+  }
 }

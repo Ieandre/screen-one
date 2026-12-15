@@ -154,9 +154,13 @@ void main() {
   GuideLayout layout(WidgetTester tester) =>
       tester.widget<GuideLayout>(find.byType(GuideLayout));
 
+  /// What the guide says at the bottom, when in sight: not the menu.
   String? message(WidgetTester tester) {
     final toast = tester.widget<NotificationToast>(
-      find.byType(NotificationToast),
+      find.descendant(
+        of: find.byType(GuideLayout),
+        matching: find.byType(NotificationToast),
+      ),
     );
     return toast.visible ? toast.message : null;
   }

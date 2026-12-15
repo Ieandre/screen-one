@@ -15,6 +15,7 @@ import 'package:screen_one/settings/state/app_language.dart';
 import 'package:screen_one/settings/state/opening_channel.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one/titles/state/title_upkeep.dart';
+import 'package:screen_one/update/state/app_update.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// Root of the app: languages, title, and the screens.
@@ -66,6 +67,8 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
         unawaited(ref.read(titleUpkeepProvider.notifier).start());
         // The age ratings, for the children's profiles.
         unawaited(ref.read(ageRatingUpkeepProvider.notifier).start());
+        // The latest version of the app, a moment after the opening.
+        ref.read(appUpdateProvider.notifier).start();
       }
     }, fireImmediately: true);
   }
