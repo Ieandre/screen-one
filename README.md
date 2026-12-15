@@ -30,7 +30,7 @@
 > **Screen One ships no content.** It is an empty player: you add your own subscription, as Xtream Codes, an M3U playlist or an XMLTV guide. It does not provide, sell or promote any channel or provider.
 
 > [!IMPORTANT]
-> Screen One is in active development. Its latest version is on the [website](https://ieandre.github.io/screen-one/): on a TV, type the code **4682690** in Downloader. The [roadmap](#roadmap) shows what comes next.
+> Screen One is in active development. Its latest version is on the [website](https://ieandre.github.io/screen-one/): on a TV, type the code **4682690** in Downloader. Once installed, it finds its new versions by itself and installs them when you confirm. The [roadmap](#roadmap) shows what comes next.
 
 ## Screens
 
@@ -125,7 +125,7 @@ Each step ends on an exit criterion rather than a date, and the riskiest work co
 | 2 | Live TV: first launch, import, channel sorting, TV guide, playback | Done |
 | 3 | Films and series: TMDB matching, home, title pages, full player | Done |
 | 4 | Profiles, kids profile and parental code, search, settings | Done |
-| 5 | Polish and release: smoothness pass, built-in updates, beta on more devices, then the stores | Next |
+| 5 | Polish and release: built-in updates, smoothness pass, beta on more devices, then the stores | In progress |
 
 **Later:** replay, program reminders, trailers, skip intro, external subtitles, Dolby and DTS passthrough, voice search, MAG and Stalker portals, sync between devices.
 
