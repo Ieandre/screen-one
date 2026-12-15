@@ -12,6 +12,7 @@ export 'src/device/network_status.dart';
 export 'src/errors/metadata_failure.dart';
 export 'src/errors/playback_failure.dart';
 export 'src/errors/source_failure.dart';
+export 'src/errors/update_failure.dart';
 export 'src/errors/vault_failure.dart';
 export 'src/guide/guide_items.dart';
 export 'src/metadata/metadata_service.dart';
