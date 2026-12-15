@@ -85,4 +85,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(opacityOf(tester, 'Menu'), 0);
   });
+
+  testWidgets('says what concerns all the pages at the bottom, centered', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      const SizedBox(
+        width: 1920,
+        height: 1080,
+        child: MenuLayout(
+          menuShown: false,
+          hintShown: false,
+          hint: UpHint('Menu'),
+          menu: Focus(child: Text('Accueil')),
+          page: Text('La page'),
+          notification: NotificationToast(
+            'Screen One 0.1.2 est disponible',
+            visible: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final screen = tester.getRect(find.byType(MenuLayout));
+    final toast = tester.getRect(find.byType(NotificationToast));
+    expect(toast.bottom, screen.bottom - ScreenOneSpace.notificationBottom);
+    expect(toast.center.dx, screen.center.dx);
+    expect(find.text('La page'), findsOneWidget);
+  });
 }
