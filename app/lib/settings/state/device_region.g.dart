@@ -9,19 +9,19 @@ part of 'device_region.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The language and the country the device is set to, as its system
-/// settings give them.
+/// settings give them. Read from the platform, it needs no widget.
 
 @ProviderFor(deviceRegion)
 final deviceRegionProvider = DeviceRegionProvider._();
 
 /// The language and the country the device is set to, as its system
-/// settings give them.
+/// settings give them. Read from the platform, it needs no widget.
 
 final class DeviceRegionProvider
     extends $FunctionalProvider<DeviceRegion, DeviceRegion, DeviceRegion>
     with $Provider<DeviceRegion> {
   /// The language and the country the device is set to, as its system
-  /// settings give them.
+  /// settings give them. Read from the platform, it needs no widget.
   DeviceRegionProvider._()
     : super(
         from: null,
@@ -55,4 +55,4 @@ final class DeviceRegionProvider
   }
 }
 
-String _$deviceRegionHash() => r'23e62d3a2e07769ba09e62205a966e42e25b45f4';
+String _$deviceRegionHash() => r'f40b8de0f00884646ad393773ada55898711257e';

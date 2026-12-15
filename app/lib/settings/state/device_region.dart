@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'dart:ui' show Locale, PlatformDispatcher;
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'device_region.g.dart';
@@ -9,10 +10,10 @@ part 'device_region.g.dart';
 typedef DeviceRegion = ({String language, String? country});
 
 /// The language and the country the device is set to, as its system
-/// settings give them.
+/// settings give them. Read from the platform, it needs no widget.
 @Riverpod(keepAlive: true)
 DeviceRegion deviceRegion(Ref ref) =>
-    regionOf(WidgetsBinding.instance.platformDispatcher.locale);
+    regionOf(PlatformDispatcher.instance.locale);
 
 /// The region of [locale]. Norwegian is `no`, whatever its written form
 /// (`nb`, `nn`).
