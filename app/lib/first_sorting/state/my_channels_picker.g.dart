@@ -39,7 +39,7 @@ final class MyChannelsPickerProvider
   MyChannelsPicker create() => MyChannelsPicker();
 }
 
-String _$myChannelsPickerHash() => r'fa1e027335cc8d8a975d8cc26e040899cc26c5a2';
+String _$myChannelsPickerHash() => r'c64baf3d73a595bf355e22dc8a60d8c7b571653f';
 
 /// « Mes chaînes » of the subscription kept, as the third step of the
 /// first sorting sets it: null without an Xtream subscription.
