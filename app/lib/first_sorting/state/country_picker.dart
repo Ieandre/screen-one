@@ -1,21 +1,16 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/first_sorting/state/home_country.dart';
+import 'package:screen_one/settings/state/device_region.dart';
 import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_sorting/screen_one_sorting.dart';
 
 part 'country_picker.g.dart';
 
 /// A country or region to tick: its code in the sorting and its channels.
 typedef CountryOption = ({String code, int channels});
-
-/// The countries suggested, in this order, when the list has them
-/// (DECISIONS.md, point 8, « Premier rangement »).
-const suggestedCountries = ['FR', 'INT', 'BE', 'CH', 'QC'];
-
-/// The countries shown before the user chose any: France and the channels
-/// of no country, mostly big sports events.
-const defaultCountries = {'FR', 'INT'};
 
 /// The other countries listed at most: past them, one more place says how
 /// many are not listed.
@@ -24,19 +19,28 @@ const listedCountries = 18;
 /// The countries of a list to tick, and those ticked.
 @immutable
 final class CountryPicking {
-  /// The countries of [counts], their channels by code, with those
-  /// [chosen] before ticked: [defaultCountries] without a choice, or the
-  /// country with the most channels if the list has neither.
-  factory of(Map<String, int> counts, {Set<String>? chosen}) {
+  /// The countries of [counts], their channels by code, those of
+  /// [suggestions] first, in their order (`suggestedCountriesOf`), with
+  /// those [chosen] before ticked (DECISIONS.md, point 6, « Premier
+  /// rangement »).
+  ///
+  /// Without a choice, the first country suggested that the list has is
+  /// ticked, the one of the device if it can, with the channels of no
+  /// country, mostly big sports events; the country with the most channels
+  /// if the list has none of them.
+  factory of(
+    Map<String, int> counts, {
+    required List<String> suggestions,
+    Set<String>? chosen,
+  }) {
     final suggested = [
-      for (final code in suggestedCountries)
+      for (final code in suggestions)
         if (counts[code] case final channels?) (code: code, channels: channels),
     ];
     final others =
         [
           for (final MapEntry(key: code, value: channels) in counts.entries)
-            if (!suggestedCountries.contains(code))
-              (code: code, channels: channels),
+            if (!suggestions.contains(code)) (code: code, channels: channels),
         ]..sort(
           (a, b) => b.channels != a.channels
               ? b.channels.compareTo(a.channels)
@@ -45,7 +49,15 @@ final class CountryPicking {
     final listed = others.length > listedCountries
         ? others.take(listedCountries - 1).toList()
         : others;
-    var checked = chosen ?? defaultCountries.intersection(counts.keys.toSet());
+    var checked =
+        chosen ??
+        {
+          ?suggested
+              .map((option) => option.code)
+              .where((code) => code != Regions.international)
+              .firstOrNull,
+          if (counts.containsKey(Regions.international)) Regions.international,
+        };
     if (!checked.any(counts.containsKey) && counts.isNotEmpty) {
       checked = {
         [...suggested, ...others].first.code,
@@ -70,7 +82,7 @@ final class CountryPicking {
 
   final Map<String, int> _counts;
 
-  /// The countries suggested, in the order of [suggestedCountries].
+  /// The countries suggested that the list has, in their order.
   final List<CountryOption> suggested;
 
   /// The other countries listed, those with the most channels first.
@@ -132,6 +144,7 @@ class CountryPicker extends _$CountryPicker {
     final choices = await ref.watch(countryChoiceRepositoryProvider.future);
     return CountryPicking.of(
       await channels.countries(source),
+      suggestions: suggestedCountriesOf(ref.watch(deviceRegionProvider)),
       chosen: await choices.shown(source),
     );
   }

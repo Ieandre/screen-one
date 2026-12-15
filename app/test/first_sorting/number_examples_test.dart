@@ -9,8 +9,11 @@ void main() {
     'FR/Canal+': 26,
   };
 
+  List<NumberExample> examples(Map<String, int>? kept) =>
+      numberExamplesOf(kept, country: 'FR');
+
   test('gives 13 and 21, as the mockup does', () {
-    expect(numberExamplesOf(mine([for (var n = 1; n <= 25; n++) n])), [
+    expect(examples(mine([for (var n = 1; n <= 25; n++) n])), [
       (number: 13, name: 'BFMTV'),
       (number: 21, name: 'L’Équipe'),
     ]);
@@ -22,22 +25,32 @@ void main() {
         if (n != 13) n,
     ];
 
-    expect(numberExamplesOf(mine(without13)), [
+    expect(examples(mine(without13)), [
       (number: 10, name: 'TMC'),
       (number: 21, name: 'L’Équipe'),
     ]);
   });
 
   test('gives numbers with one figure last', () {
-    expect(numberExamplesOf(mine([2, 1, 11])), [
+    expect(examples(mine([2, 1, 11])), [
       (number: 1, name: 'TF1'),
       (number: 11, name: 'TFX'),
     ]);
-    expect(numberExamplesOf(mine([2])), [(number: 2, name: 'France 2')]);
+    expect(examples(mine([2])), [(number: 2, name: 'France 2')]);
   });
 
   test('gives none without a channel of the TNT', () {
-    expect(numberExamplesOf(mine([])), isEmpty);
-    expect(numberExamplesOf(null), isEmpty);
+    expect(examples(mine([])), isEmpty);
+    expect(examples(null), isEmpty);
+  });
+
+  test('gives the channels of the numbering of the country', () {
+    const british = {'GB/BBC One': 1, 'GB/BBC Two': 2, 'GB/E4': 13};
+
+    expect(numberExamplesOf(british, country: 'GB'), [
+      (number: 1, name: 'BBC One'),
+      (number: 13, name: 'E4'),
+    ]);
+    expect(numberExamplesOf(mine([1, 2]), country: null), isEmpty);
   });
 }

@@ -271,16 +271,17 @@ final class _DashedEdge extends CustomPainter {
 }
 
 /// The third step of the first sorting, « Mes chaînes, numérotées comme à
-/// la télé »: the channels of the [tnt] by rows of [columns], the
-/// [suggestions] in a row under them, then the [actions] and what « Mes
-/// chaînes » holds, in [summary].
+/// la télé »: the [numbered] channels of a country (the TNT in France) by
+/// rows of [columns], the [suggestions] in a row under them, or in their
+/// place without any, then the [actions] and what « Mes chaînes » holds,
+/// in [summary].
 class MyChannelsLayout extends StatelessWidget {
   /// The screen of « Mes chaînes ».
   const new({
     required this.title,
     required this.lead,
-    required this.tntLabel,
-    required this.tnt,
+    required this.numberedLabel,
+    required this.numbered,
     required this.suggestionsLabel,
     required this.suggestions,
     required this.actions,
@@ -296,10 +297,11 @@ class MyChannelsLayout extends StatelessWidget {
   final String lead;
 
   /// « TNT · 24 sur 25 ».
-  final String tntLabel;
+  final String numberedLabel;
 
-  /// The [ChannelTile]s of the TNT, by number.
-  final List<Widget> tnt;
+  /// The [ChannelTile]s of the numbered channels, by number: those of the
+  /// TNT in France.
+  final List<Widget> numbered;
 
   /// « Les plus regardées de votre liste ».
   final String suggestionsLabel;
@@ -316,14 +318,14 @@ class MyChannelsLayout extends StatelessWidget {
   /// A `NotificationToast`, centered at the top.
   final Widget? notification;
 
-  /// The channels in a row of the TNT.
+  /// The channels in a row of the numbered ones.
   static const columns = 9;
 
   static const _titleTop = 168.0;
   static const _leadTop = 268.0;
   static const _leadWidth = 1640.0;
-  static const _tntLabelTop = 346.0;
-  static const _tntTop = 384.0;
+  static const _numberedLabelTop = 346.0;
+  static const _numberedTop = 384.0;
   static const _columnStep = 189.0;
   static const _rowStep = 106.0;
   static const _suggestionsLabelTop = 720.0;
@@ -336,6 +338,10 @@ class MyChannelsLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     const left = ScreenOneSpace.screenMargin;
     final notification = this.notification;
+    // Without numbered channels, the suggestions take their place.
+    final (suggestionsLabelTop, suggestionsTop) = numbered.isEmpty
+        ? (_numberedLabelTop, _numberedTop)
+        : (_suggestionsLabelTop, _suggestionsTop);
     return Stack(
       children: [
         Positioned(
@@ -352,27 +358,29 @@ class MyChannelsLayout extends StatelessWidget {
           width: _leadWidth,
           child: Text(lead, style: ScreenOneSortingText.lead),
         ),
-        Positioned(
-          left: left,
-          top: _tntLabelTop,
-          child: Text(tntLabel, style: ScreenOneCountryText.section),
-        ),
-        for (final (index, channel) in tnt.indexed)
+        if (numbered.isNotEmpty) ...[
           Positioned(
-            left: left + index % columns * _columnStep,
-            top: _tntTop + index ~/ columns * _rowStep,
-            child: channel,
+            left: left,
+            top: _numberedLabelTop,
+            child: Text(numberedLabel, style: ScreenOneCountryText.section),
           ),
+          for (final (index, channel) in numbered.indexed)
+            Positioned(
+              left: left + index % columns * _columnStep,
+              top: _numberedTop + index ~/ columns * _rowStep,
+              child: channel,
+            ),
+        ],
         if (suggestions.isNotEmpty)
           Positioned(
             left: left,
-            top: _suggestionsLabelTop,
+            top: suggestionsLabelTop,
             child: Text(suggestionsLabel, style: ScreenOneCountryText.section),
           ),
         for (final (index, channel) in suggestions.indexed)
           Positioned(
             left: left + index * _columnStep,
-            top: _suggestionsTop,
+            top: suggestionsTop,
             child: channel,
           ),
         Positioned(

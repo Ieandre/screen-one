@@ -3,9 +3,11 @@ import 'dart:math';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_sorting/state/country_picker.dart';
+import 'package:screen_one/first_sorting/state/home_country.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/state/read_once.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
+import 'package:screen_one/settings/state/device_region.dart';
 import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
@@ -17,13 +19,15 @@ Future<XtreamSource?> liveSource(Ref ref) =>
     ref.watch(activeXtreamSourceProvider.future);
 
 /// The countries and regions the viewer shows: a channel of another one
-/// is foreign, and the banner says its country.
+/// is foreign, and the banner says its country. Before a choice, the
+/// country of the device and International.
 @riverpod
 Future<Set<String>> liveCountries(Ref ref) async {
+  final defaults = defaultCountriesOf(ref.watch(deviceRegionProvider));
   final source = await ref.watch(liveSourceProvider.future);
-  if (source == null) return defaultCountries;
+  if (source == null) return defaults;
   final choices = await ref.watch(countryChoiceRepositoryProvider.future);
-  return await choices.shown(source.id) ?? defaultCountries;
+  return await choices.shown(source.id) ?? defaults;
 }
 
 /// The channels of each country and region of the subscription, adult
@@ -41,9 +45,14 @@ Future<Map<String, int>> liveCountryCounts(Ref ref) async {
 /// most channels.
 @riverpod
 Future<List<String>> shownCountries(Ref ref) async {
+  final suggestions = suggestedCountriesOf(ref.watch(deviceRegionProvider));
   final shown = await ref.watch(liveCountriesProvider.future);
   final counts = await ref.watch(liveCountryCountsProvider.future);
-  return CountryPicking.of(counts, chosen: shown).shown;
+  return CountryPicking.of(
+    counts,
+    suggestions: suggestions,
+    chosen: shown,
+  ).shown;
 }
 
 /// The country the guide visits, if any (`GuideTV.dc.html`): the genres

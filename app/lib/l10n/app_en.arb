@@ -1046,9 +1046,41 @@
       }
     }
   },
+  "myChannelsLeadCountry": "The main channels of the country keep their usual numbers. Your additions follow, from {first}.",
+  "@myChannelsLeadCountry": {
+    "description": "My channels step: under the title, when the main channels of a country other than France keep their numbers.",
+    "placeholders": {
+      "first": {
+        "type": "int"
+      }
+    }
+  },
+  "myChannelsLeadFree": "Add the channels you watch: they take the numbers from 1.",
+  "@myChannelsLeadFree": {
+    "description": "My channels step: under the title, when no country numbers its channels."
+  },
+  "myChannelsNumbered": "{country} · {found} of {total}",
+  "@myChannelsNumbered": {
+    "description": "My channels step: above the numbered channels of a country other than France, how many the list has.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      },
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "myChannelsSuggestions": "The most watched in your list",
   "@myChannelsSuggestions": {
     "description": "My channels step: above the channels suggested."
+  },
+  "myChannelsGeneral": "General channels in your list",
+  "@myChannelsGeneral": {
+    "description": "My channels step: above the channels suggested, when no country numbers its channels."
   },
   "myChannelsMissing": "missing",
   "@myChannelsMissing": {

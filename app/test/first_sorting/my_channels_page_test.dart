@@ -10,10 +10,13 @@ import 'package:screen_one/first_sorting/ui/my_channels_page.dart';
 import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/settings/state/device_region.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
+import 'package:screen_one_sorting/screen_one_sorting.dart';
 
 import '../support/kept.dart';
+import '../support/settings.dart';
 import '../support/sorting.dart';
 
 void main() {
@@ -35,12 +38,32 @@ void main() {
     ],
   );
 
-  Future<void> openOn(WidgetTester tester, String path) async {
+  /// A channel of [country] named [name], general, with one version.
+  SortedChannel channelOf(String country, String name, {int? number}) =>
+      SortedChannel(
+        name: name,
+        country: country,
+        genre: ChannelGenre.general,
+        countryNumber: number,
+        versions: const [
+          ChannelVersion(streamId: 1, quality: ChannelQuality.hd),
+        ],
+      );
+
+  /// Opens [path], on a device set to [region], with the channels of
+  /// [list]: [aList] unless told.
+  Future<void> openOn(
+    WidgetTester tester,
+    String path, {
+    DeviceRegion region = frenchDevice,
+    SortedSource? list,
+  }) async {
     await openApp(
       tester,
       MemoryVault([aSubscription]),
+      region: region,
       overrides: <Override>[
-        ...sorted(aList()),
+        ...sorted(list ?? aList()),
         myChannelsRepositoryProvider.overrideWith((ref) => mine),
         clockProvider.overrideWithValue(ManualClock(now)),
       ],
@@ -82,8 +105,8 @@ void main() {
     await openOn(tester, myChannelsPath);
 
     expect(find.text(text.myChannelsTitle), findsOneWidget);
-    expect(layout(tester).tntLabel, text.myChannelsTnt(24, 25));
-    expect(layout(tester).tnt, hasLength(25));
+    expect(layout(tester).numberedLabel, text.myChannelsTnt(24, 25));
+    expect(layout(tester).numbered, hasLength(25));
     expect(tile(tester, 'TF1').number, '1');
     expect(tile(tester, 'TF1').state, ChannelTileState.numbered);
     expect(tile(tester, 'Novo19').state, ChannelTileState.missing);
@@ -96,6 +119,71 @@ void main() {
     expect(tile(tester, 'Canal+').number, '+');
     expect(tile(tester, 'Canal+').state, ChannelTileState.suggested);
     expect(layout(tester).summary, text.myChannelsCount(24, '24'));
+  });
+
+  testWidgets('numbers the main channels of the country of the device', (
+    tester,
+  ) async {
+    await openOn(
+      tester,
+      myChannelsPath,
+      region: (language: 'en', country: 'GB'),
+      list: SortedSource(
+        figures: (entries: 1, categories: 1, separators: 0, junk: 0, typos: 0),
+        countryCounts: const {'FR': 24, 'GB': 3},
+        sortedChannels: [
+          ...tntWithout19(),
+          channelOf('GB', 'BBC One', number: 1),
+          channelOf('GB', 'BBC Two', number: 2),
+          channelOf('GB', 'Sky Atlantic'),
+        ],
+      ),
+    );
+
+    final british = countryNumbering('GB');
+    expect(
+      layout(tester).lead,
+      text.myChannelsLeadCountry(british.last.number! + 1),
+    );
+    expect(
+      layout(tester).numberedLabel,
+      text.myChannelsNumbered(text.countryName('GB'), 2, british.length),
+    );
+    expect(tile(tester, 'BBC One').number, '1');
+    expect(tile(tester, 'BBC One').state, ChannelTileState.numbered);
+    expect(find.text('TF1'), findsNothing);
+    expect(layout(tester).suggestionsLabel, text.myChannelsSuggestions);
+    expect(
+      [for (final w in layout(tester).suggestions) (w as ChannelTile).name],
+      ['Sky Atlantic'],
+    );
+  });
+
+  testWidgets('suggests general channels, without a numbering', (tester) async {
+    await openOn(
+      tester,
+      myChannelsPath,
+      region: (language: 'es', country: 'MX'),
+      list: SortedSource(
+        figures: (entries: 1, categories: 1, separators: 0, junk: 0, typos: 0),
+        countryCounts: const {'MX': 2},
+        sortedChannels: [
+          channelOf('MX', 'Las Estrellas'),
+          channelOf('MX', 'Canal 5'),
+        ],
+      ),
+    );
+
+    expect(layout(tester).lead, text.myChannelsLeadFree);
+    expect(layout(tester).numbered, isEmpty);
+    expect(layout(tester).suggestionsLabel, text.myChannelsGeneral);
+    expect(layout(tester).summary, text.myChannelsCount(0, '0'));
+
+    await press(tester, 'Las Estrellas');
+
+    expect(tile(tester, 'Las Estrellas').number, '1');
+    expect(toast(tester).message, text.myChannelsAdded(1, 'Las Estrellas'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('takes a channel out, and says so', (tester) async {

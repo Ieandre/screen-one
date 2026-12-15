@@ -448,13 +448,13 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
   - résultat sur la vraie liste de test : 23 823 chaînes, 13 genres et 112 pays et régions, avec 89 % des chaînes classées (voir le prototype ci-dessus).
 - **Premier rangement** : un écran juste après l'import, en 4 étapes.
   1. Ce qui a été fait, avec quatre exemples avant/après.
-  2. Les pays et régions à afficher. France et International (canaux sans pays, surtout les grands événements sportifs) sont pré-cochés ; Belgique, Suisse et Québec sont proposés ; les autres sont listés du plus fourni au moins fourni. Ce choix ne ferme rien : voir « Regarder un autre pays » plus bas.
+  2. Les pays et régions à afficher. Le pays de l'appareil et International (canaux sans pays, surtout les grands événements sportifs) sont pré-cochés ; les autres pays de sa langue sont proposés (en France : Belgique, Suisse et Québec) ; les autres sont listés du plus fourni au moins fourni (point 8, « Au-delà de la France »). Ce choix ne ferme rien : voir « Regarder un autre pays » plus bas.
   3. Mes chaînes.
   4. « Bonne séance » : l'image d'un film revient en plein écran, avec trois astuces d'une ligne (zapper, aller à un numéro, rechercher).
   - Présentation refaite le 2026-12-08 : les chiffres du rangement en composition typographique (23 823 chaînes, 13 genres, 112 pays, puis une ligne par nettoyage) plutôt qu'en tuiles ; avant/après sans carte ; pays et Mes chaînes sans bordures ; plus d'indicateur d'étapes.
 - **Mes chaînes remplace les favoris.** C'est la liste de zapping par défaut, numérotée comme sur une box :
-  - pré-remplie avec la TNT dans l'ordre officiel (numérotation en vigueur depuis le 6 juin 2025 : 1 TF1 … 25 RMC Life) ;
-  - les ajouts prennent les numéros à partir du 26 ;
+  - pré-remplie avec la TNT dans l'ordre officiel (numérotation en vigueur depuis le 6 juin 2025 : 1 TF1 … 25 RMC Life) ; hors de France, avec les grandes chaînes du pays de l'appareil (point 8, « Au-delà de la France ») ;
+  - les ajouts prennent les numéros à partir du 26, ou du numéro qui suit la dernière chaîne du pays ;
   - une chaîne de la TNT absente de la liste laisse son numéro libre, et l'écran le dit (Novo19 dans la liste de test) ;
   - un numéro affiché à côté d'une chaîne signifie qu'elle est dans Mes chaînes ;
   - une chaîne retirée libère son numéro, une chaîne ajoutée prend le suivant.
@@ -947,6 +947,10 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
   - **Numéro dans le pays** : la numérotation officielle quand le pays en a une (TNT en France, Freeview au Royaume-Uni, TNT en Italie et au Portugal), sinon l'ordre habituel, la première chaîne publique d'abord (1 Das Erste en Allemagne, 1 La 1 en Espagne, 1 ABC aux États-Unis…). Il remplace le numéro TNT, réservé jusqu'ici à la France ; la colonne de la base garde son nom (`tnt_number`), sans changer de version.
   - ⏳ Le Québec a sa propre numérotation : 1 ICI Radio-Canada Télé, 2 TVA, 3 Noovo, 4 Télé-Québec.
   - Chaque pays a ses chaînes payantes suggérées pour Mes chaînes (les 12 de la France, inchangées ; Sky au Royaume-Uni, en Allemagne et en Italie…).
+  - **Pays de l'appareil** : il vient du réglage de langue et de région du système (le français au Canada donne le Québec). Au premier rangement, il est coché d'office avec International, et les autres pays de sa langue sont proposés juste après. Si la liste ne l'a pas, le premier pays de sa langue qu'elle contient est coché. Les exemples avant/après montrent d'abord ses chaînes.
+  - **Mes chaînes** commence par les chaînes numérotées du pays de l'appareil (la TNT en France, sans changement) ; les ajouts suivent, à partir du numéro qui vient après la dernière.
+  - ⏳ Un pays sans numérotation prend celle du voisin de même langue : TNT pour la Belgique et la Suisse francophones, Allemagne pour la Suisse alémanique et l'Autriche, Italie pour la Suisse italienne, Pays-Bas pour la Belgique néerlandophone. À défaut, le premier pays numéroté parmi ceux affichés.
+  - ⏳ Sans aucune numérotation, Mes chaînes commence vide : l'écran propose les chaînes généralistes des pays affichés, numérotées à partir du 1.
 
 **Poste de développement** (PC Windows du porteur du projet) : SDK Flutter, SDK Android en ligne de commande (sans Android Studio) et JDK 21 portable, installés dans un dossier d'outils local. Le `JAVA_HOME` du poste, utilisé par d'autres projets, n'est pas modifié : Flutter reçoit son JDK par `flutter config --jdk-dir`. Le poste n'a pas les droits d'administrateur : Visual Studio (charge « Développement Desktop en C++ ») et le mode développeur de Windows, nécessaires pour compiler la version Windows, n'y sont pas installables. La version Windows est donc compilée par GitHub Actions et seulement lancée sur le PC ; le développement courant se fait sur la box, avec le rechargement à chaud par le réseau.
 
