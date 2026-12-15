@@ -96,7 +96,7 @@ final class UpdateDownloadsProvider
   }
 }
 
-String _$updateDownloadsHash() => r'0773f5d925ac2d0b9a8467f72b1fadb1077188b9';
+String _$updateDownloadsHash() => r'f44acba38f95f9c1818ade044dc96885cec14479';
 
 /// What installs the new versions. Tests give their own.
 
@@ -190,7 +190,7 @@ final class AppUpdateProvider
   }
 }
 
-String _$appUpdateHash() => r'2eab4e266f50a48db1a1ad42400d6e469d20a51f';
+String _$appUpdateHash() => r'c24302b421420e5e59694aef3f07ea5e42a59f35';
 
 /// The update of the app (DECISIONS.md, point 2): it asks GitHub for the
 /// latest version, after the opening and then once a day, and when asked;
