@@ -29,7 +29,7 @@ final class SortingSummary {
     required this.separators,
     required this.junk,
     required this.typos,
-    required this.missingTnt,
+    required this.missingNumbered,
   });
 
   /// The provider's entries.
@@ -47,53 +47,11 @@ final class SortingSummary {
   /// Channels whose names differed by a typo, gathered.
   final int typos;
 
-  /// The channels of French digital terrestrial television that the
-  /// provider lacks: their number stays free.
-  final List<HouseChannel> missingTnt;
+  /// The numbered channels of the dictionary (`countryNumbering`) that
+  /// the provider lacks, in the countries that it has: their number stays
+  /// free.
+  final List<HouseChannel> missingNumbered;
 }
-
-/// Variants of names found in real lists, by country: the key of the
-/// variant, then the dictionary name it stands for.
-const _aliases = {
-  'FR': {
-    '13emerue': '13e Rue',
-    '13emeruee': '13e Rue',
-    'nationalgeo': 'National Geographic',
-    'rmcsports1': 'RMC Sport 1',
-    'rmcsports2': 'RMC Sport 2',
-    'rmcsports3': 'RMC Sport 3',
-    'rmcsports4': 'RMC Sport 4',
-    'canalplus360': 'Canal+ Sport 360',
-    'canalpluscinema': 'Canal+ Cinéma(s)',
-    'franceinfo': 'franceinfo',
-    'bfmtv': 'BFMTV',
-    'tv5monde': 'TV5Monde',
-    'euronewsfrench': 'Euronews',
-    'i24news': 'i24NEWS',
-    'lcp100': 'LCP',
-    'piwiplus': 'Piwi+',
-    'cineplusoocs': 'Ciné+ OCS',
-    'ocsgeants': 'OCS Géants',
-    'sciencetvie': 'Science & Vie TV',
-    'toutelhistoire': "Toute l'Histoire",
-    'ushuaiatv': 'Ushuaïa TV',
-    'ushuaia': 'Ushuaïa TV',
-    'comedieplus': 'Comédie+',
-    'nickelodeon': 'Nickelodeon',
-    'nickelodeonjunior': 'Nickelodeon Junior',
-    'nickelodeonteen': 'Nickelodeon Teen',
-    'planeteplus': 'Planète+',
-    'planetepluscrime': 'Planète+ Crime',
-    'planeteplusaventure': 'Planète+ Aventure',
-    'rmcdecouverte': 'RMC Découverte',
-    'mtvfrance': 'MTV',
-    'scifi': 'Syfy',
-    'tf1seriesfilm': 'TF1 Séries Films',
-    'tcmcinema': 'TCM Cinéma',
-    'lequipe': 'L’Équipe',
-    'publicsenat': 'Public Sénat',
-  },
-};
 
 /// The house dictionary, by country and name key.
 final Map<(String, String), HouseChannel> _house = {
@@ -250,7 +208,11 @@ SortingResult sortChannels({
   }
   _dropSmallSubgroups(sorted);
   final channels = [for (final item in sorted) item.build()];
-  final tntFound = {for (final channel in channels) ?channel.tntNumber};
+  final numbered = {
+    for (final channel in channels)
+      if (channel.countryNumber case final number?) (channel.country, number),
+  };
+  final countries = {for (final channel in channels) channel.country};
   return SortingResult(
     channels: channels,
     summary: SortingSummary(
@@ -259,9 +221,11 @@ SortingResult sortChannels({
       separators: separators,
       junk: junk,
       typos: typos,
-      missingTnt: [
+      missingNumbered: [
         for (final channel in _house.values)
-          if (channel.tnt case final number? when !tntFound.contains(number))
+          if (channel.number case final number?
+              when countries.contains(channel.country) &&
+                  !numbered.contains((channel.country, number)))
             channel,
       ],
     ),
@@ -330,7 +294,7 @@ final class _Sorted {
   String name = '';
   ChannelGenre genre;
   ChannelSubgroup? subgroup;
-  int? tnt;
+  int? number;
   ChannelEvent? event;
   final extra = <_Channel>[];
 
@@ -339,7 +303,7 @@ final class _Sorted {
       ..add(other.channel)
       ..addAll(other.extra);
     event ??= other.event;
-    tnt ??= other.tnt;
+    number ??= other.number;
   }
 
   SortedChannel build() {
@@ -382,7 +346,7 @@ final class _Sorted {
       ],
       categoryIds: categoryIds,
       guideIds: guideIds,
-      tntNumber: tnt,
+      countryNumber: number,
       providerNumber: channel.number,
       logo: best.logo ?? versions.map((v) => v.$1.logo).nonNulls.firstOrNull,
       event: event,
@@ -391,7 +355,7 @@ final class _Sorted {
   }
 }
 
-/// Names, genre, subgroup, match and TNT number of a gathered channel.
+/// Names, genre, subgroup, match and number of a gathered channel.
 _Sorted _sort(
   _Channel channel,
   ReferenceChannels references,
@@ -463,15 +427,12 @@ _Sorted _sort(
     genre = ChannelGenre.events;
     subgroup = brandOfEvent();
   }
-  final tnt =
-      house != null &&
-          house.country == 'FR' &&
-          !channel.key.$2.contains('plus1')
-      ? house.tnt
+  final number = house != null && !channel.key.$2.contains('plus1')
+      ? house.number
       : null;
   return _Sorted(channel, shown, genre, subgroup)
     ..name = name
-    ..tnt = tnt
+    ..number = number
     ..event = event;
 }
 
@@ -480,7 +441,7 @@ ChannelSubgroup? _brand(String name) =>
 
 HouseChannel? _houseChannel(_Channel channel) {
   final key = nameKey(channel.base);
-  final alias = _aliases[channel.country]?[key];
+  final alias = houseAliases[channel.country]?[key];
   return _house[(channel.country, key)] ??
       (alias == null ? null : _house[(channel.country, nameKey(alias))]);
 }

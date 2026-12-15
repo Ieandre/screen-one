@@ -20,9 +20,9 @@ List<NumberExample> numberExamplesOf(Map<String, int>? kept) {
   if (kept == null) return const [];
   final numbers = kept.values.toSet();
   final tnt = [
-    for (final channel in frenchTnt)
-      if (numbers.contains(channel.tnt))
-        (number: channel.tnt!, name: channel.name),
+    for (final channel in countryNumbering('FR'))
+      if (numbers.contains(channel.number))
+        (number: channel.number!, name: channel.name),
   ];
   bool preferred(NumberExample example) =>
       preferredExamples.contains(example.number);

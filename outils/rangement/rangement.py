@@ -80,6 +80,50 @@ ALIASES = {
            "nickelodeonteen": "Nickelodeon Teen", "planeteplus": "Planète+", "planetepluscrime": "Planète+ Crime",
            "planeteplusaventure": "Planète+ Aventure", "rmcdecouverte": "RMC Découverte", "mtvfrance": "MTV", "scifi": "Syfy",
            "tf1seriesfilm": "TF1 Séries Films", "tcmcinema": "TCM Cinéma", "lequipe": "L’Équipe", "publicsenat": "Public Sénat"},
+    "GB": {"bbc1": "BBC One", "bbc2": "BBC Two", "bbctwoengland": "BBC Two", "bbc3": "BBC Three", "bbc3cbbc": "BBC Three",
+           "bbc4": "BBC Four", "bbc4cbeebies": "BBC Four", "itv": "ITV1", "dave": "U&Dave", "drama": "U&Drama",
+           "yesterday": "U&Yesterday", "gold": "U&Gold", "alibi": "U&Alibi", "w": "U&W", "tntsport1": "TNT Sports 1",
+           "tntsport2": "TNT Sports 2", "tntsport3": "TNT Sports 3", "tntsport4": "TNT Sports 4",
+           "skysportsnflaction": "Sky Sports Action", "racinguk": "Racing TV", "natgeo": "National Geographic",
+           "natgeographic": "National Geographic"},
+    "DE": {"pro7": "ProSieben", "pro7maxx": "ProSieben MAXX", "rtl2": "RTLZWEI", "rtlii": "RTLZWEI", "rtliizwei": "RTLZWEI",
+           "natgeo": "National Geographic", "brfernsehensud": "BR Fernsehen", "mdr": "MDR Fernsehen", "ndr": "NDR Fernsehen",
+           "rbbberlin": "rbb Fernsehen", "swr": "SWR Fernsehen", "wdr": "WDR Fernsehen"},
+    "IT": {"20": "20 Mediaset", "la5mediaset": "La5", "mediasetiris": "Iris", "skyseries": "Sky Serie", "discoveryk2": "K2",
+           "discoveryrealtime": "Real Time"},
+    "ES": {"atresseries": "Atreseries", "factoriadeficcion": "FDF", "canal24horas": "24 Horas", "clantve": "Clan",
+           "canalodisea": "Odisea", "natgeo": "National Geographic", "natgeographic": "National Geographic",
+           "canalsura": "Canal Sur", "canalsurandalucia": "Canal Sur", "tvgalicia": "TVG", "tv3cat": "TV3",
+           "paramountchannel": "Paramount Network"},
+    "PT": {"star": "Star Channel", "canalpanda": "Panda", "discovery": "Discovery Channel", "natgeo": "National Geographic",
+           "rtpnoticias": "RTP3"},
+    "NL": {"veronicadisneyxd": "Veronica", "npopolitieknieuws": "NPO Politiek en Nieuws", "historychannel": "History",
+           "natgeo": "National Geographic"},
+    "SE": {"natgeo": "National Geographic"},
+    "NO": {"tv2": "TV 2 Direkte", "tv2norge": "TV 2 Direkte", "tv2sportpremium1": "TV 2 Sport Premium",
+           "tv2nyhetskanalen": "TV 2 Nyheter", "natgeo": "National Geographic"},
+    "PL": {"hbo1": "HBO", "tvnfabula": "TVN Fabuła", "discovery": "Discovery Channel", "animalplane": "Animal Planet"},
+    "GR": {"ept1": "ERT1", "ept2": "ERT2", "ept3": "ERT3", "eptnews": "ERT News", "openbeyond": "Open",
+           "novasport1": "Novasports 1", "novasport2": "Novasports 2", "novasport3": "Novasports 3", "novasport4": "Novasports 4",
+           "novasport5": "Novasports 5", "novasport6": "Novasports 6", "novasportprime": "Novasports Prime",
+           "novasportnews": "Novasports News"},
+    "TR": {"nowtv": "NOW", "foxtv": "NOW", "trtsporyildiz": "TRT Spor Yıldız", "discovery": "Discovery Channel",
+           "natgeo": "National Geographic"},
+    "BR": {"globorj": "Globo", "bandsp": "Band", "sportv1": "SporTV", "premiereclubes": "Premiere",
+           "universalchannel": "Universal TV", "historychannel": "History", "viva": "Canal Viva", "bandnews": "BandNews TV"},
+    "US": {"abc07wabcnewyork": "ABC", "cbs02wcbsnewyork": "CBS", "nbc04wnbcnewyork": "NBC", "fox05wnywnewyork": "FOX",
+           "pbs13wnetnewyork": "PBS", "cw11pixwpixnewyork": "The CW", "foxbusiness": "Fox Business Network",
+           "bloomberg": "Bloomberg TV", "cspan1": "C-SPAN", "hboeast": "HBO", "hbocomedyeast": "HBO Comedy",
+           "hbosignatureeast": "HBO Signature", "cinemaxeast": "Cinemax", "showtimeeast": "Showtime", "starzeast": "Starz",
+           "mgmpluseast": "MGM+", "fxxeast": "FXX", "tnteast": "TNT", "tbseast": "TBS", "syfyeast": "Syfy",
+           "nickelodeoneast": "Nickelodeon", "nickjreast": "Nick Jr.", "cartoonnetworkeast": "Cartoon Network",
+           "disneyjunioreast": "Disney Junior", "discoverychanneleast": "Discovery Channel",
+           "smithsonianchanneleast": "Smithsonian Channel", "idinvestigationdiscovery": "Investigation Discovery",
+           "hgtveast": "HGTV", "tlceast": "TLC", "bravoeast": "Bravo", "freeformeast": "Freeform", "eentertainmenteast": "E!",
+           "comedycentraleast": "Comedy Central"},
+    "CA": {"cbctelevision": "CBC", "cbctoronto": "CBC", "cbctorontoon": "CBC", "ctvtoronto": "CTV", "globaltoronto": "Global",
+           "citytoronto": "Citytv", "cp24news": "CP24", "ytveast": "YTV", "discoverycanada": "Discovery Channel",
+           "historychannel": "History"},
 }
 DISPLAY_FIX = {"Tele": "Télé", "Television": "Télévision", "Meteo": "Météo", "Decouverte": "Découverte", "Cinema": "Cinéma",
                "Serie": "Série", "Series": "Séries", "Premiere": "Première", "Ecran": "Écran", "Equipe": "Équipe",
@@ -576,7 +620,7 @@ for k in order:
     if ev and genre != "event":
         genre = "event"
         sub = c["cat_sub"] if c["country"] == "INT" and c["cat_sub"] else event_brand(display)
-    tnt = ref["tnt"] if ref and ref["country"] == "FR" and "plus1" not in k[1] else 0
+    tnt = ref["tnt"] if ref and "plus1" not in k[1] else 0
     out.append({"name": display, "country": c["country"], "genre": genre, "sub": sub, "versions": qs, "groups": c["groups"],
                 "tnt": tnt, "logo": ref["logo"] if ref else "", "rich": bool(ref and ref["name"] in rich_names and c["country"] == "FR"),
                 "epg": bool(c["epg"]), "rank": (tnt or 999, c["num"]), "event": ev, "source": source, "raw": c["raw"],
@@ -627,8 +671,12 @@ st_out = {
 }
 st_out["rawGroups"] = len({s["category_id"] for s in streams})
 st_out["merged"] = st_out["rawEntries"] - st_out["separators"] - st_out["junk"] - len(out)
-st_out["tntFound"] = sorted(c["tnt"] for c in out if c["tnt"])
-st_out["tntMissing"] = [d["name"] for d in house.values() if d["tnt"] and d["tnt"] not in st_out["tntFound"]]
+# Chaînes numérotées du dictionnaire (la TNT en France) absentes de la liste, dans les pays qu'elle a
+numbered = {(c["country"], c["tnt"]) for c in out if c["tnt"]}
+listed = {c["country"] for c in out}
+st_out["numberedFound"] = len(numbered)
+st_out["numberedMissing"] = [d["name"] for d in house.values()
+                             if d["tnt"] and d["country"] in listed and (d["country"], d["tnt"]) not in numbered]
 log.append("STATISTIQUES " + json.dumps(st_out, ensure_ascii=False))
 log.append("Sources du genre : " + json.dumps(src_count, ensure_ascii=False))
 log.append(f"Fautes de frappe rapprochées : {len(merged_typos)} " + json.dumps(merged_typos[:30], ensure_ascii=False))

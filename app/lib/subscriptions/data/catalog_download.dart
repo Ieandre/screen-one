@@ -168,6 +168,7 @@ Future<void> downloadCatalog(
         entries: entries,
         result: sorted,
         now: clock.now(),
+        home: 'FR',
       ),
     );
     return sorted.channels

@@ -1,4 +1,5 @@
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_sorting/src/categories.dart';
 import 'package:screen_one_sorting/src/channel_sorting.dart';
 
 /// The most entries an example shows: the room of « Avant, après ».
@@ -8,21 +9,22 @@ const maxExampleEntries = 7;
 /// the first sorting (`Organisation.dc.html`, « Avant, après »): at most
 /// one of each [SortingExampleKind], those the list has.
 ///
-/// - Versions: the channel n° 1 of the TNT, or the channel with the most
-///   versions.
+/// - Versions: the channel n° 1 of the [home] country, or the channel
+///   with the most versions.
 /// - Backups: the channel with a backup and the most versions.
 /// - Matches: two channels announcing a match, from two categories: the
 ///   next to start at [now], then those without time, then those past;
-///   French ones, then international ones, first.
+///   those of [home], then international ones, first.
 /// - Decorations: entries left out, and a channel of their category.
 ///
-/// French channels come first, as in Mes chaînes. Adult channels are never
-/// shown.
+/// The channels of [home], the country of the device as the sorting writes
+/// it, come first, as in Mes chaînes. Adult channels are never shown.
 List<SortingExample> pickExamples({
   required List<CatalogCategory> categories,
   required List<LiveEntry> entries,
   required SortingResult result,
   required DateTime now,
+  required String home,
 }) {
   final categoryNames = {
     for (final category in categories) category.id: category.name,
@@ -48,11 +50,11 @@ List<SortingExample> pickExamples({
     for (final channel in result.channels)
       if (channel.genre != ChannelGenre.adult) channel,
   ];
-  // French channels first, then the most versions, then the provider's
-  // order: the sort of Dart is not stable.
+  // The channels of home first, then the most versions, then the
+  // provider's order: the sort of Dart is not stable.
   final ranked = _sorted(channels, (a, b) {
-    final french = (b.country == 'FR' ? 1 : 0) - (a.country == 'FR' ? 1 : 0);
-    if (french != 0) return french;
+    final local = (b.country == home ? 1 : 0) - (a.country == home ? 1 : 0);
+    if (local != 0) return local;
     return b.versions.length - a.versions.length;
   });
   final examples = <SortingExample>[];
@@ -73,7 +75,12 @@ List<SortingExample> pickExamples({
 
   final versions =
       ranked
-          .where((c) => c.tntNumber == 1 && c.versions.length > 1)
+          .where(
+            (c) =>
+                c.country == home &&
+                c.countryNumber == 1 &&
+                c.versions.length > 1,
+          )
           .firstOrNull ??
       ranked.where((c) => c.versions.length > 1).firstOrNull;
   if (versions != null) {
@@ -115,8 +122,8 @@ List<SortingExample> pickExamples({
       final (startA, startB) = (a.event!.start, b.event!.start);
       var order = group(startA) - group(startB);
       if (order != 0) return order;
-      // French channels, then the international ones, then the others.
-      order = _countryRank(a.country) - _countryRank(b.country);
+      // The channels of home, then the international ones, then the others.
+      order = _countryRank(a.country, home) - _countryRank(b.country, home);
       if (order != 0 || startA == null || startB == null) return order;
       // The next first; the last past first.
       return group(startA) == 2
@@ -151,8 +158,8 @@ List<SortingExample> pickExamples({
     }
   }
   if (dropped.isNotEmpty) {
-    // The category with the most entries left out that has a French
-    // channel with versions, else one with any channel, else the first.
+    // The category with the most entries left out that has a channel of
+    // home with versions, else one with any channel, else the first.
     final byCount = [...dropped.entries.indexed]
       ..sort((a, b) {
         final order = b.$2.value.length - a.$2.value.length;
@@ -170,7 +177,7 @@ List<SortingExample> pickExamples({
       for (final (_, category) in byCount) (category, channelOf(category.key)),
     ];
     final (category, channel) =
-        withChannel.where((c) => c.$2?.country == 'FR').firstOrNull ??
+        withChannel.where((c) => c.$2?.country == home).firstOrNull ??
         withChannel.where((c) => c.$2 != null).firstOrNull ??
         withChannel.first;
     final left = channel == null ? maxExampleEntries : 3;
@@ -190,9 +197,9 @@ List<SortingExample> pickExamples({
   return examples;
 }
 
-int _countryRank(String country) => switch (country) {
-  'FR' => 0,
-  'INT' => 1,
+int _countryRank(String country, String home) => switch (country) {
+  _ when country == home => 0,
+  Regions.international => 1,
   _ => 2,
 };
 

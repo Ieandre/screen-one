@@ -20,7 +20,7 @@ void main() {
     expect(first.tnt.first, (number: 1, name: 'TF1', channel: tnt.first));
     expect(first.tnt[18], (number: 19, name: 'Novo19', channel: null));
     expect(first.numbers, {
-      for (final channel in tnt) channel.key: channel.tntNumber!,
+      for (final channel in tnt) channel.key: channel.countryNumber!,
     });
     expect(first.addedCount, 0);
   });
@@ -83,7 +83,7 @@ void main() {
   test('starts from what was kept, and keeps what it does not show', () {
     final kept = {
       for (final channel in tnt)
-        if (channel.name != 'M6') channel.key: channel.tntNumber!,
+        if (channel.name != 'M6') channel.key: channel.countryNumber!,
       bein.key: 27,
       canal.key: 28,
       'FR/Paris Première': 26,

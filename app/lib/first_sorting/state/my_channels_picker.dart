@@ -52,10 +52,16 @@ final class MyChannelsPicking {
     required List<SortedChannel> suggested,
     Map<String, int>? kept,
   }) {
-    final byNumber = {for (final channel in tnt) channel.tntNumber: channel};
+    final byNumber = {
+      for (final channel in tnt) channel.countryNumber: channel,
+    };
     final places = [
-      for (final house in frenchTnt)
-        (number: house.tnt!, name: house.name, channel: byNumber[house.tnt]),
+      for (final house in countryNumbering('FR'))
+        (
+          number: house.number!,
+          name: house.name,
+          channel: byNumber[house.number],
+        ),
     ];
     final shownKeys = {
       for (final (number: _, name: _, :channel) in places) ?channel?.key,
@@ -220,10 +226,10 @@ class MyChannelsPicker extends _$MyChannelsPicker {
     final suggested = await channels.channelsNamed(
       source,
       country: 'FR',
-      names: myChannelsSuggestions,
+      names: myChannelsSuggestions['FR'] ?? const [],
     );
     return MyChannelsPicking.of(
-      tnt: await channels.tntChannels(source),
+      tnt: await channels.numberedChannels(source, 'FR'),
       suggested: suggested.take(maxSuggestions).toList(),
       kept: await mine.numbers(source),
     );

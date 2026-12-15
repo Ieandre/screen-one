@@ -292,8 +292,9 @@ class SortedChannels extends Table {
   /// The identifiers of the channel in the TV guide, one per line.
   TextColumn get guideIds => text()();
 
-  /// Number on French digital terrestrial television (TNT).
-  IntColumn get tntNumber => integer().nullable()();
+  /// Number in its country (the TNT in France). Its column keeps the name
+  /// it had when only France was numbered.
+  IntColumn get countryNumber => integer().named('tnt_number').nullable()();
 
   /// The provider's channel number.
   IntColumn get providerNumber => integer().nullable()();

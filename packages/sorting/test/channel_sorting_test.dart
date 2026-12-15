@@ -53,7 +53,7 @@ void main() {
     expect(tf1.name, 'TF1');
     expect(tf1.country, 'FR');
     expect(tf1.genre, ChannelGenre.general);
-    expect(tf1.tntNumber, 1);
+    expect(tf1.countryNumber, 1);
     expect(tf1.providerNumber, 12);
     expect(tf1.versions, const [
       ChannelVersion(streamId: 3, quality: ChannelQuality.fullHd),
@@ -81,7 +81,7 @@ void main() {
       westIndies.subgroup,
       const ChannelSubgroup.named(SubgroupName.overseas),
     );
-    expect(westIndies.tntNumber, null);
+    expect(westIndies.countryNumber, null);
   });
 
   test('reads the time of a match on the clock of the server', () {
@@ -132,8 +132,10 @@ void main() {
     expect(summary.separators, 1);
     expect(summary.junk, 2);
     expect(summary.typos, 0);
-    expect(summary.missingTnt, isNot(contains(_named('TF1'))));
-    expect(summary.missingTnt, contains(_named('France 2')));
+    expect(summary.missingNumbered, isNot(contains(_named('TF1'))));
+    expect(summary.missingNumbered, contains(_named('France 2')));
+    // Only in the countries of the list.
+    expect(summary.missingNumbered, isNot(contains(_named('BBC One'))));
   });
 
   test('sorts an empty list', () {

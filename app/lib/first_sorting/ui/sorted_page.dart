@@ -231,7 +231,7 @@ class _SortedPageState extends ConsumerState<SortedPage> {
                                 cache: pictures,
                               ),
                             },
-                            number: switch (channel.tntNumber) {
+                            number: switch (channel.countryNumber) {
                               null => null,
                               final number => text.channelNumber(number),
                             },

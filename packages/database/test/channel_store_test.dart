@@ -31,7 +31,7 @@ final _channels = [
     ],
     categoryIds: const ['1', '4'],
     guideIds: const ['TF1.fr', 'tf1'],
-    tntNumber: 1,
+    countryNumber: 1,
     providerNumber: 101,
     logo: Uri.parse('http://logos.example.org/tf1.png'),
   ),
@@ -407,14 +407,14 @@ void main() {
         country: 'FR',
         genre: ChannelGenre.general,
         versions: [ChannelVersion(streamId: 61, quality: ChannelQuality.hd)],
-        tntNumber: 2,
+        countryNumber: 2,
       ),
       const SortedChannel(
         name: 'France 2',
         country: 'FR',
         genre: ChannelGenre.general,
         versions: [ChannelVersion(streamId: 62, quality: ChannelQuality.hd)],
-        tntNumber: 2,
+        countryNumber: 2,
         caribbeanFeed: true,
       ),
       const SortedChannel(
@@ -422,21 +422,36 @@ void main() {
         country: 'FR',
         genre: ChannelGenre.general,
         versions: [ChannelVersion(streamId: 71, quality: ChannelQuality.hd)],
-        tntNumber: 1,
+        countryNumber: 1,
+      ),
+      const SortedChannel(
+        name: 'BBC One',
+        country: 'GB',
+        genre: ChannelGenre.general,
+        versions: [ChannelVersion(streamId: 81, quality: ChannelQuality.hd)],
+        countryNumber: 1,
       ),
     ];
 
-    test('the channels of the TNT, by number, once each', () async {
+    test('the numbered channels of a country, by number, once each', () async {
       await store.replace(_source, numbered, figures: _figures, at: _sortedAt);
 
-      final tnt = await store.tntChannels(_source);
+      final tnt = await store.numberedChannels(_source, 'FR');
 
       expect(
-        [for (final c in tnt) (c.tntNumber, c.name)],
+        [for (final c in tnt) (c.countryNumber, c.name)],
         [(1, 'TF1'), (2, 'France 2')],
       );
       expect(tnt.last.caribbeanFeed, isFalse);
-      expect(await store.tntChannels(const SourceId('unknown')), isEmpty);
+      expect(
+        [for (final c in await store.numberedChannels(_source, 'GB')) c.name],
+        ['BBC One'],
+      );
+      expect(await store.numberedChannels(_source, 'BE'), isEmpty);
+      expect(
+        await store.numberedChannels(const SourceId('unknown'), 'FR'),
+        isEmpty,
+      );
     });
 
     test('channels by name, in the order asked', () async {
@@ -450,7 +465,7 @@ void main() {
 
       expect([for (final c in named) c.name], ['beIN SPORTS 1', 'France 2']);
       // Not the feed for the West Indies.
-      expect(named.last.tntNumber, 2);
+      expect(named.last.countryNumber, 2);
       expect(
         await store.channelsNamed(_source, country: 'FR', names: []),
         isEmpty,
