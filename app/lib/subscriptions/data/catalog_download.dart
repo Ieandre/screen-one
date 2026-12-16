@@ -71,7 +71,8 @@ final class PartFailed extends ImportNews {
 /// - The channels are sorted as soon as they are received, with the help
 ///   of [references]: one channel for all its versions, under a clean
 ///   name, with its country and genre. Examples of what the sorting did
-///   are kept for the first sorting.
+///   are kept for the first sorting, those of [home], the country of the
+///   device, first.
 /// - A part that the provider does not give is told failed, and the next
 ///   one begins. Any other error stops the import, and is thrown.
 /// - The guide keeps the programs of the channels received, when they were
@@ -87,6 +88,7 @@ Future<void> downloadCatalog(
   required Clock clock,
   required void Function(ImportNews news) tell,
   ReferenceChannels? references,
+  String? home,
   Set<ImportPart> parts = const {...ImportPart.values},
   List<Uri> guideLinks = const [],
 }) async {
@@ -168,7 +170,7 @@ Future<void> downloadCatalog(
         entries: entries,
         result: sorted,
         now: clock.now(),
-        home: 'FR',
+        home: home,
       ),
     );
     return sorted.channels

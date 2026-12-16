@@ -146,8 +146,8 @@ void main() {
         builder: (context, _) => MyChannelsLayout(
           title: 'Mes chaînes',
           lead: 'La TNT garde ses numéros.',
-          tntLabel: 'TNT · 24 sur 25',
-          tnt: [
+          numberedLabel: 'TNT · 24 sur 25',
+          numbered: [
             for (var index = 0; index < 25; index++)
               SizedBox(key: Key('tnt $index')),
           ],
@@ -176,5 +176,33 @@ void main() {
     expect(at('actions'), const Offset(120, 940));
     expect(tester.getTopLeft(find.text('Mes chaînes : 24 chaînes')).dx, 360);
     expect(at('notification').dy, 56);
+  });
+
+  testWidgets('puts the suggestions in place of numbered channels, if none', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1920, 1080));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: ScreenOneColors.background,
+        builder: (context, _) => const MyChannelsLayout(
+          title: 'Mes chaînes',
+          lead: 'Ajoutez les chaînes que vous regardez.',
+          numberedLabel: 'Unseen',
+          numbered: [],
+          suggestionsLabel: 'Les chaînes généralistes',
+          suggestions: [SizedBox(key: Key('suggested 0'))],
+          actions: SizedBox(width: 200, height: 76),
+        ),
+      ),
+    );
+
+    expect(find.text('Unseen'), findsNothing);
+    expect(tester.getTopLeft(find.text('Les chaînes généralistes')).dy, 346);
+    expect(
+      tester.getTopLeft(find.byKey(const Key('suggested 0'))),
+      const Offset(120, 384),
+    );
   });
 }

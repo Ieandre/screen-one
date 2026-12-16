@@ -16,8 +16,8 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// The third step of the first sorting, « Mes chaînes, numérotées comme à
-/// la télé » (`Organisation.dc.html`): the TNT under its numbers, then
-/// channels to add from 26.
+/// la télé » (`Organisation.dc.html`): the main channels of a country under
+/// their numbers, the TNT in France, then channels to add after them.
 class MyChannelsPage extends ConsumerStatefulWidget {
   /// The screen of « Mes chaînes », [fromSettings] or not.
   const new({this.fromSettings = false, super.key});
@@ -119,27 +119,47 @@ class _MyChannelsPageState extends ConsumerState<MyChannelsPage> {
             logo: ScreenOneLogo.small(text.appTitle),
             child: MyChannelsLayout(
               title: text.myChannelsTitle,
-              lead: text.myChannelsLead,
-              tntLabel: picking == null
-                  ? ''
-                  : text.myChannelsTnt(picking.tntFound, picking.tnt.length),
-              tnt: [
-                for (final (number: tntNumber, :name, :channel)
-                    in picking?.tnt ?? const <TntPlace>[])
+              lead: switch (picking) {
+                null => '',
+                MyChannelsPicking(country: null) => text.myChannelsLeadFree,
+                MyChannelsPicking(country: 'FR') => text.myChannelsLead,
+                MyChannelsPicking(:final firstAdded) =>
+                  text.myChannelsLeadCountry(firstAdded),
+              },
+              numberedLabel: switch (picking) {
+                MyChannelsPicking(
+                  country: final country?,
+                  :final numberedFound,
+                  :final numbered,
+                ) =>
+                  country == 'FR'
+                      ? text.myChannelsTnt(numberedFound, numbered.length)
+                      : text.myChannelsNumbered(
+                          text.countryName(country),
+                          numberedFound,
+                          numbered.length,
+                        ),
+                _ => '',
+              },
+              numbered: [
+                for (final (:number, :name, :channel)
+                    in picking?.numbered ?? const <NumberedPlace>[])
                   ChannelTile(
                     name,
-                    number: '$tntNumber',
+                    number: '$number',
                     state: channel == null
                         ? ChannelTileState.missing
-                        : picking!.removed.contains(tntNumber)
+                        : picking!.removed.contains(number)
                         ? ChannelTileState.removed
                         : ChannelTileState.numbered,
                     logo: _logo(channel, pictures),
                     missingLabel: text.myChannelsMissing,
-                    onPressed: () => _say(picker.pressTnt(tntNumber), text),
+                    onPressed: () => _say(picker.pressNumbered(number), text),
                   ),
               ],
-              suggestionsLabel: text.myChannelsSuggestions,
+              suggestionsLabel: picking?.country == null
+                  ? text.myChannelsGeneral
+                  : text.myChannelsSuggestions,
               suggestions: [
                 for (final channel
                     in picking?.suggested ?? const <SortedChannel>[])

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:screen_one/settings/state/app_settings.dart';
+import 'package:screen_one/settings/state/device_region.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 /// The settings of the device, kept in memory, with when each changed.
@@ -75,13 +76,19 @@ final class RecordingEraser implements SourceEraser {
   Future<void> erase(SourceId source) async => erased.add(source);
 }
 
+/// A device set to French, in France: the reference box.
+const DeviceRegion frenchDevice = (language: 'fr', country: 'FR');
+
 /// The settings kept in [settings], the own key in [keys], and what is
-/// erased noted by [eraser], in place of the device's.
+/// erased noted by [eraser], in place of the device's, on a device set to
+/// [region]: [frenchDevice] unless told.
 List<Override> settingsOverrides({
   MemorySettings? settings,
   MemoryKeyVault? keys,
   RecordingEraser? eraser,
+  DeviceRegion region = frenchDevice,
 }) => [
+  deviceRegionProvider.overrideWithValue(region),
   settingsRepositoryProvider.overrideWith(
     (ref) async => settings ?? MemorySettings(),
   ),

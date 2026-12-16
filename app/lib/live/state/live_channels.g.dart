@@ -53,13 +53,15 @@ final class LiveSourceProvider
 String _$liveSourceHash() => r'7473dc5760839a67a8066c80b89a8fadbf3b5653';
 
 /// The countries and regions the viewer shows: a channel of another one
-/// is foreign, and the banner says its country.
+/// is foreign, and the banner says its country. Before a choice, the
+/// country of the device and International.
 
 @ProviderFor(liveCountries)
 final liveCountriesProvider = LiveCountriesProvider._();
 
 /// The countries and regions the viewer shows: a channel of another one
-/// is foreign, and the banner says its country.
+/// is foreign, and the banner says its country. Before a choice, the
+/// country of the device and International.
 
 final class LiveCountriesProvider
     extends
@@ -70,7 +72,8 @@ final class LiveCountriesProvider
         >
     with $FutureModifier<Set<String>>, $FutureProvider<Set<String>> {
   /// The countries and regions the viewer shows: a channel of another one
-  /// is foreign, and the banner says its country.
+  /// is foreign, and the banner says its country. Before a choice, the
+  /// country of the device and International.
   LiveCountriesProvider._()
     : super(
         from: null,
@@ -97,7 +100,7 @@ final class LiveCountriesProvider
   }
 }
 
-String _$liveCountriesHash() => r'76e5a84777db7a533e739afabeb402998db1bc15';
+String _$liveCountriesHash() => r'46f12ff82427237f69bf000b68e405786307cdd6';
 
 /// The channels of each country and region of the subscription, adult
 /// channels left out.
@@ -194,7 +197,7 @@ final class ShownCountriesProvider
   }
 }
 
-String _$shownCountriesHash() => r'68c36ecdd881dcf892246c231d1864e851623aa9';
+String _$shownCountriesHash() => r'2c8813d2133adc530f362ef4cec8510c5849b524';
 
 /// The country the guide visits, if any (`GuideTV.dc.html`): the genres
 /// and the provider's lists show only its channels until the visit ends.

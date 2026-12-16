@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/first_sorting/state/home_country.dart';
 import 'package:screen_one/settings/state/app_settings.dart';
+import 'package:screen_one/settings/state/device_region.dart';
 import 'package:screen_one/subscriptions/data/catalog_importer.dart';
 import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -25,6 +27,7 @@ Future<CatalogImporter> catalogImporter(Ref ref) async =>
       await ref.watch(databaseFileProvider.future),
       references: () async =>
           (await rootBundle.load(referencesAsset)).buffer.asUint8List(),
+      home: homeCountryOf(ref.watch(deviceRegionProvider)),
     );
 
 /// The iptv-org database of channels, reduced, that the app carries.

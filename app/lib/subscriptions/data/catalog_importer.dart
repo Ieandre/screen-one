@@ -44,12 +44,16 @@ final class ImportStopped implements Exception {
 final class IsolateCatalogImporter implements CatalogImporter {
   /// An importer into the database stored in [_file], that sorts the
   /// channels with the help of the reference channels [_references] give:
-  /// the iptv-org database, reduced and compressed.
-  const new(this._file, {required this._references});
+  /// the iptv-org database, reduced and compressed. The examples of the
+  /// sorting show the channels of [_home], the country of the device,
+  /// first.
+  const new(this._file, {required this._references, this._home});
 
   final File _file;
 
   final Future<Uint8List> Function() _references;
+
+  final String? _home;
 
   @override
   Stream<ImportNews> run(
@@ -81,6 +85,7 @@ final class IsolateCatalogImporter implements CatalogImporter {
           parts,
           // Read only when the channels are sorted now.
           parts.contains(ImportPart.channels) ? await _references() : null,
+          _home,
         ),
         onError: port.sendPort,
         onExit: port.sendPort,
@@ -104,9 +109,9 @@ final class IsolateCatalogImporter implements CatalogImporter {
 
 /// The import, in its own isolate: what it tells goes through the port.
 Future<void> _import(
-  (SendPort, XtreamSource, String, Set<ImportPart>, Uint8List?) job,
+  (SendPort, XtreamSource, String, Set<ImportPart>, Uint8List?, String?) job,
 ) async {
-  final (port, source, path, parts, references) = job;
+  final (port, source, path, parts, references, home) = job;
   const clock = SystemClock();
   // Logs of this isolate hide what the source registers in it.
   final redactor = Redactor();
@@ -126,6 +131,7 @@ Future<void> _import(
       clock: clock,
       tell: port.send,
       references: references == null ? null : readReferences(references),
+      home: home,
       parts: parts,
       guideLinks: source.guides,
     );

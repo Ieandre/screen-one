@@ -18,13 +18,14 @@ const maxExampleEntries = 7;
 /// - Decorations: entries left out, and a channel of their category.
 ///
 /// The channels of [home], the country of the device as the sorting writes
-/// it, come first, as in Mes chaînes. Adult channels are never shown.
+/// it, come first, as in Mes chaînes; without it, none does. Adult channels
+/// are never shown.
 List<SortingExample> pickExamples({
   required List<CatalogCategory> categories,
   required List<LiveEntry> entries,
   required SortingResult result,
   required DateTime now,
-  required String home,
+  String? home,
 }) {
   final categoryNames = {
     for (final category in categories) category.id: category.name,
@@ -197,7 +198,7 @@ List<SortingExample> pickExamples({
   return examples;
 }
 
-int _countryRank(String country, String home) => switch (country) {
+int _countryRank(String country, String? home) => switch (country) {
   _ when country == home => 0,
   Regions.international => 1,
   _ => 2,
