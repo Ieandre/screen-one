@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/navigation/router.dart';
+import 'package:screen_one/titles/state/title_page_state.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -279,6 +282,75 @@ void main() {
       expect(find.text('Partir, enfin.'), findsOneWidget);
     });
 
+    testWidgets('stands skeletons in for its summary and its cast, until '
+        'the provider gives them', (tester) async {
+      final world = TitleWorld();
+      // Nothing kept of the metadata source: the summary is on its way.
+      world.cache.texts.clear();
+      final page = Completer<MovieInfo?>();
+      final details = Completer<TitleDetails?>();
+      await showTitle(
+        tester,
+        world,
+        kind: CatalogKind.movie,
+        work: voyage.key,
+        overrides: [
+          titleDetailsProvider(
+            CatalogKind.movie,
+            voyage.key,
+          ).overrideWith((ref) => details.future),
+          for (final version in voyage.versions)
+            titleMovieInfoProvider(version.id)
+                .overrideWith((ref) => page.future),
+        ],
+      );
+      final header = find.descendant(
+        of: find.byType(TitleHeader),
+        matching: find.byType(Skeleton),
+      );
+      expect(header, findsOneWidget);
+      expect(find.byType(CastRowSkeleton), findsOneWidget);
+      expect(find.text('Distribution'), findsOneWidget);
+
+      page.complete(voyageInfo);
+      details.complete(null);
+      await tester.pumpAndSettle();
+
+      expect(header, findsNothing);
+      expect(find.byType(CastRowSkeleton), findsNothing);
+      expect(find.text('Deux amis traversent le pays.'), findsOneWidget);
+      expect(find.text('Paul Durand'), findsOneWidget);
+    });
+
+    testWidgets('stands a skeleton in for the similar titles, and leaves no '
+        'row when there are none', (tester) async {
+      final similar = Completer<List<CatalogTitle>>();
+      await showTitle(
+        tester,
+        TitleWorld(),
+        kind: CatalogKind.movie,
+        work: voyage.key,
+        overrides: [
+          titleSimilarProvider(voyage.key)
+              .overrideWith((ref) => similar.future),
+        ],
+      );
+      expect(find.text('Titres similaires'), findsOneWidget);
+      expect(find.byType(SimilarRowSkeleton), findsOneWidget);
+
+      similar.complete(const []);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SimilarRowSkeleton), findsNothing);
+      expect(find.text('Titres similaires'), findsNothing);
+    });
+
+    testWidgets('shows no skeleton when all is there', (tester) async {
+      await showVoyage(tester, TitleWorld());
+
+      expect(find.byType(Skeleton), findsNothing);
+    });
+
     testWidgets('shows its information under the rows', (tester) async {
       final world = TitleWorld();
       await showVoyage(tester, world);
@@ -318,6 +390,41 @@ void main() {
       season: season,
       episode: number,
     );
+
+    testWidgets('stands skeletons in for its seasons and episodes, until '
+        'the provider gives them', (tester) async {
+      final page = Completer<SeriesInfo?>();
+      await showTitle(
+        tester,
+        TitleWorld(),
+        kind: CatalogKind.series,
+        work: neighbours.key,
+        overrides: [
+          titleSeriesInfoProvider(70).overrideWith((ref) => page.future),
+        ],
+      );
+      expect(find.byType(SeasonTabsSkeleton), findsOneWidget);
+      expect(find.byType(EpisodeRowSkeleton), findsOneWidget);
+      expect(find.byType(EpisodeCard), findsNothing);
+
+      page.complete(neighboursInfo);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SeasonTabsSkeleton), findsNothing);
+      expect(find.byType(EpisodeRowSkeleton), findsNothing);
+      expect(find.text('Saison 1'), findsOneWidget);
+      expect(find.byType(EpisodeCard), findsWidgets);
+    });
+
+    testWidgets('leaves no seasons when the provider gives none', (
+      tester,
+    ) async {
+      await showNeighbours(tester, TitleWorld(providerPages: false));
+
+      expect(find.byType(SeasonTabsSkeleton), findsNothing);
+      expect(find.byType(EpisodeRowSkeleton), findsNothing);
+      expect(find.byType(SeasonTabs), findsNothing);
+    });
 
     testWidgets('uses the match of the catalog', (tester) async {
       final world = TitleWorld();

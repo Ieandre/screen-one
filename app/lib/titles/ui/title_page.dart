@@ -60,7 +60,8 @@ final Set<LogicalKeyboardKey> _backKeys = {
 /// cast, its seasons and episodes, and the titles like it.
 ///
 /// It shows at once what is known (the work, what was kept of its
-/// metadata), then what the provider and the metadata source add.
+/// metadata), then what the provider and the metadata source add: while
+/// they are on their way, skeletons stand in for what they will bring.
 class TitlePage extends ConsumerStatefulWidget {
   /// The page of the work [work] of [kind].
   const new({required this.kind, required this.work, super.key});
@@ -508,16 +509,42 @@ class _TitlePageState extends ConsumerState<TitlePage> {
             logo: picture(view.details?.logo),
           ),
           header: _header(text, view, picture),
-          seasons: _series && view.seasons.isNotEmpty
-              ? _seasonTabs(text, view)
+          seasons: _series && (view.seasons.isNotEmpty || view.episodesWaiting)
+              ? SkeletonSwitch(
+                  skeleton: const SeasonTabsSkeleton(),
+                  child: view.seasons.isEmpty ? null : _seasonTabs(text, view),
+                )
               : null,
-          episodes: _series && view.seasonEpisodes.isNotEmpty
-              ? _episodes(text, view, picture)
+          episodes:
+              _series &&
+                  (view.seasonEpisodes.isNotEmpty || view.episodesWaiting)
+              ? SkeletonSwitch(
+                  skeleton: const EpisodeRowSkeleton(),
+                  child: view.seasonEpisodes.isEmpty
+                      ? null
+                      : _episodes(text, view, picture),
+                )
               : null,
-          cast: view.cast.isEmpty ? null : _castRow(text, view, picture),
-          similar: view.similar.isEmpty
-              ? null
-              : _similarRow(text, view, picture),
+          cast: view.cast.isNotEmpty || view.castWaiting
+              ? TitleSection(
+                  title: text.titleCast,
+                  child: SkeletonSwitch(
+                    skeleton: const CastRowSkeleton(),
+                    child: view.cast.isEmpty ? null : _castRow(view, picture),
+                  ),
+                )
+              : null,
+          similar: view.similar.isNotEmpty || view.similarWaiting
+              ? TitleSection(
+                  title: text.titleSimilar,
+                  child: SkeletonSwitch(
+                    skeleton: const SimilarRowSkeleton(),
+                    child: view.similar.isEmpty
+                        ? null
+                        : _similarRow(view, picture),
+                  ),
+                )
+              : null,
           info: TitleSection(
             title: text.titleInformation,
             child: TitleInfoGrid(_information(text, view)),
@@ -560,6 +587,7 @@ class _TitlePageState extends ConsumerState<TitlePage> {
         badges: version == null ? const [] : text.badgesOf(version.tags),
       ),
       overview: view.overview ?? '',
+      overviewWaiting: view.overviewWaiting,
       buttons: [
         _playButton(text, view),
         RoundButton(
@@ -698,68 +726,54 @@ class _TitlePageState extends ConsumerState<TitlePage> {
     );
   }
 
-  Widget _castRow(
-    AppLocalizations text,
-    _TitleView view,
-    ImageProvider? Function(Uri?) picture,
-  ) {
+  Widget _castRow(_TitleView view, ImageProvider? Function(Uri?) picture) {
     final inZone = _panel == null && _zone == TitlePageZone.cast;
     final cast = view.cast;
-    return TitleSection(
-      title: text.titleCast,
-      child: TitleRow(
-        count: cast.length,
-        first: max(0, _cast - (TitlePageMetrics.castInView - 1)),
-        step: TitlePageMetrics.castStep,
-        itemSize: const Size(CastCard.width, CastCard.height),
-        after: TitlePageMetrics.castInView + 2,
-        item: (context, index) {
-          final member = cast[index];
-          return CastCard(
-            name: member.name,
-            role: member.character,
-            photo: picture(member.photo),
-            selected: inZone && index == _cast,
-            near: _zone == TitlePageZone.cast,
-            onPressed: () => setState(() {
-              _zone = TitlePageZone.cast;
-              _cast = index;
-            }),
-          );
-        },
-      ),
+    return TitleRow(
+      count: cast.length,
+      first: max(0, _cast - (TitlePageMetrics.castInView - 1)),
+      step: TitlePageMetrics.castStep,
+      itemSize: const Size(CastCard.width, CastCard.height),
+      after: TitlePageMetrics.castInView + 2,
+      item: (context, index) {
+        final member = cast[index];
+        return CastCard(
+          name: member.name,
+          role: member.character,
+          photo: picture(member.photo),
+          selected: inZone && index == _cast,
+          near: _zone == TitlePageZone.cast,
+          onPressed: () => setState(() {
+            _zone = TitlePageZone.cast;
+            _cast = index;
+          }),
+        );
+      },
     );
   }
 
-  Widget _similarRow(
-    AppLocalizations text,
-    _TitleView view,
-    ImageProvider? Function(Uri?) picture,
-  ) {
+  Widget _similarRow(_TitleView view, ImageProvider? Function(Uri?) picture) {
     final inZone = _panel == null && _zone == TitlePageZone.similar;
     final similar = view.similar;
-    return TitleSection(
-      title: text.titleSimilar,
-      child: TitleRow(
-        count: similar.length,
-        first: max(0, _similar - 1),
-        step: TitlePageMetrics.similarStep,
-        itemSize: TitlePageMetrics.similarCard,
-        after: 5,
-        item: (context, index) {
-          final title = similar[index];
-          return GestureDetector(
-            onTap: () => _open(title),
-            child: ShowcaseCard(
-              title: title.metadata?.title ?? title.work.title,
-              image: picture(title.metadata?.backdrop ?? title.work.backdrop),
-              state: inZone && index == _similar
-                  ? ShowcaseCardState.selected
-                  : ShowcaseCardState.inRow,
-            ),
-          );
-        },
-      ),
+    return TitleRow(
+      count: similar.length,
+      first: max(0, _similar - 1),
+      step: TitlePageMetrics.similarStep,
+      itemSize: TitlePageMetrics.similarCard,
+      after: 5,
+      item: (context, index) {
+        final title = similar[index];
+        return GestureDetector(
+          onTap: () => _open(title),
+          child: ShowcaseCard(
+            title: title.metadata?.title ?? title.work.title,
+            image: picture(title.metadata?.backdrop ?? title.work.backdrop),
+            state: inZone && index == _similar
+                ? ShowcaseCardState.selected
+                : ShowcaseCardState.inRow,
+          ),
+        );
+      },
     );
   }
 
@@ -909,6 +923,9 @@ final class _TitleView {
     required this.resumeIndex,
     required this.inList,
     required this.similar,
+    required this.pageWaiting,
+    required this.detailsWaiting,
+    required this.similarWaiting,
   });
 
   /// Reads what the page of the work [work] of [kind] shows, with the
@@ -922,17 +939,22 @@ final class _TitleView {
     required Map<int, int> episodeIn,
   }) {
     final series = kind == CatalogKind.series;
-    final title = ref.watch(titleWorkProvider(kind, work)).value;
+    final titleRead = ref.watch(titleWorkProvider(kind, work));
+    final title = titleRead.value;
     final version = ref.watch(titleShownVersionProvider(kind, work));
     final versions = title?.work.versions ?? const <WorkVersion>[];
-    final details = ref.watch(titleDetailsProvider(kind, work)).value;
+    final detailsRead = ref.watch(titleDetailsProvider(kind, work));
+    final details = detailsRead.value;
     final metadataId = ref.watch(titleMetadataIdProvider(kind, work)).value;
-    final movie = series || version == null
+    final movieRead = series || version == null
         ? null
-        : ref.watch(titleMovieInfoProvider(version.id)).value;
-    final seriesInfo = series && version != null
-        ? ref.watch(titleSeriesInfoProvider(version.id)).value
+        : ref.watch(titleMovieInfoProvider(version.id));
+    final movie = movieRead?.value;
+    final seriesRead = series && version != null
+        ? ref.watch(titleSeriesInfoProvider(version.id))
         : null;
+    final seriesInfo = seriesRead?.value;
+    final similarRead = series ? null : ref.watch(titleSimilarProvider(work));
     final episodes = series
         ? ref.watch(titleEpisodesProvider(work))
         : const <ProviderEpisode>[];
@@ -983,11 +1005,21 @@ final class _TitleView {
       progress: progress,
       resumeIndex: resumeIndex,
       inList: ref.watch(titleInMyListProvider(kind, work)).value ?? false,
-      similar: series
-          ? const []
-          : ref.watch(titleSimilarProvider(work)).value ?? const [],
+      similar: similarRead?.value ?? const [],
+      // The provider's page is on its way while the version to read is not
+      // known yet (the work, or the choice kept, is being read), then while
+      // it is read.
+      pageWaiting: version == null
+          ? _waiting(titleRead) || versions.isNotEmpty
+          : [?movieRead, ?seriesRead].any(_waiting),
+      detailsWaiting: _waiting(detailsRead),
+      similarWaiting: similarRead != null && _waiting(similarRead),
     );
   }
+
+  /// [read] has neither a value nor an error yet.
+  static bool _waiting(AsyncValue<Object?> read) =>
+      !read.hasValue && !read.hasError;
 
   final CatalogKind kind;
   final CatalogTitle? title;
@@ -1008,6 +1040,26 @@ final class _TitleView {
   final int resumeIndex;
   final bool inList;
   final List<CatalogTitle> similar;
+
+  /// The provider's page of the version shown is on its way.
+  final bool pageWaiting;
+
+  /// The metadata source's details are on their way.
+  final bool detailsWaiting;
+
+  /// The similar titles are on their way.
+  final bool similarWaiting;
+
+  /// The summary is on its way: none is known yet.
+  bool get overviewWaiting =>
+      overview == null && (pageWaiting || detailsWaiting);
+
+  /// The seasons and episodes of the series are on their way.
+  bool get episodesWaiting =>
+      kind == CatalogKind.series && episodes.isEmpty && pageWaiting;
+
+  /// The cast is on its way: none is known yet.
+  bool get castWaiting => cast.isEmpty && (pageWaiting || detailsWaiting);
 
   List<WorkVersion> get versions => title?.work.versions ?? const [];
 

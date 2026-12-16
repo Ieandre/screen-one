@@ -35,10 +35,10 @@ class _MyListPageState extends ConsumerState<MyListPage> {
     final text = AppLocalizations.of(context);
     final all = ref.watch(myListTitlesProvider(null));
     final everything = all.value ?? const [];
-    final shown = _tab == 0
-        ? everything
-        : ref.watch(myListTitlesProvider(MyListPage.kinds[_tab])).value ??
-              const [];
+    final read = _tab == 0
+        ? all
+        : ref.watch(myListTitlesProvider(MyListPage.kinds[_tab]));
+    final shown = read.value ?? const [];
     return TitleGrid(
       title: text.menuMyList,
       tabs: everything.isEmpty
@@ -47,6 +47,7 @@ class _MyListPageState extends ConsumerState<MyListPage> {
       currentTab: _tab,
       onTab: (tab) => setState(() => _tab = tab),
       titles: shown,
+      waiting: !read.hasValue && !read.hasError,
       withKind: true,
       empty: all.hasValue && everything.isEmpty
           ? EmptyGrid(title: text.myListEmpty, text: text.myListEmptyHint)

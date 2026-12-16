@@ -166,10 +166,14 @@ void main() {
               .overrideWith((ref) => tonight.future),
         ],
       );
-      expect(rowTitles(tester), isEmpty);
+      // Nothing to show yet: the skeleton of the rows stands in for them.
+      expect(find.byType(ShowcaseRows), findsNothing);
+      expect(find.byType(ShowcaseRowsSkeleton), findsOneWidget);
+      expect(find.byType(ShowcaseHeroSkeleton), findsOneWidget);
 
       tonight.complete([RowTitle(CatalogTitle(work: voyage2))]);
       await tester.pumpAndSettle();
+      expect(find.byType(ShowcaseRowsSkeleton), findsNothing);
       expect(rowTitles(tester), [
         'À la une ce soir',
         'Nouveautés films',

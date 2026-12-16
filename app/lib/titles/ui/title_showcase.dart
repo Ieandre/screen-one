@@ -89,7 +89,8 @@ final Set<LogicalKeyboardKey> _okKeys = {
 /// - Back goes back to the first row, then to the menu.
 ///
 /// While the remote moves fast, the backdrop and the banner wait for it to
-/// stop (CLAUDE.md, « Fond préparé »).
+/// stop (CLAUDE.md, « Fond préparé »). While no row is shown yet and rows
+/// are on their way, skeletons stand in for the banner and the rows.
 class TitleShowcase extends ConsumerStatefulWidget {
   /// The showcase of [shelves]; [onReturn] is called each time the page is
   /// selected again, after another screen.
@@ -299,6 +300,8 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
     final shelves = _shelves;
     final row = _rowOf(shelves);
     final shown = _shownTitle(shelves);
+    final waiting =
+        shelves.isEmpty && widget.shelves.any((shelf) => !shelf.isRead);
     return Actions(
       actions: {
         GoBackIntent: CallbackAction<GoBackIntent>(
@@ -315,49 +318,64 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
         child: ShowcaseLayout(
           backdrop: TitleBackdrop(image: picture(shown?.backdrop)),
           logo: ScreenOneLogo.small(text.appTitle),
-          hero: shown == null
-              ? const SizedBox.shrink()
-              : ShowcaseHeroSwitch(
-                  id: (shown.work.kind, shown.work.key),
-                  child: _ShowcaseBanner(
-                    title: shown,
-                    text: text,
-                    picture: picture,
+          hero: SkeletonSwitch(
+            skeleton: const ShowcaseHeroSkeleton(),
+            child: waiting
+                ? null
+                : shown == null
+                ? const SizedBox.shrink()
+                : ShowcaseHeroSwitch(
+                    id: (shown.work.kind, shown.work.key),
+                    child: _ShowcaseBanner(
+                      title: shown,
+                      text: text,
+                      picture: picture,
+                    ),
                   ),
-                ),
-          rows: ShowcaseRows(
-            selected: row,
-            underMenu: !_inPage,
-            rows: [
-              for (final shelf in shelves)
-                ShowcaseRow(
-                  title: shelf.title,
-                  count: shelf.count,
-                  column: _columnOf(shelf),
-                  card: (context, index, state) => GestureDetector(
-                    onTap: () => _tap(shelf, index),
-                    child: index < shelf.titles.length
-                        ? _ShowcaseTitleCard(
-                            title: shelf.titles[index],
-                            state: state,
-                            picture: picture,
-                          )
-                        : SeeAllCard(
-                            label: text.catalogSeeAll,
-                            posters: [
-                              for (final title in shelf.titles.take(3))
-                                picture(title.poster),
-                            ],
-                            state: state,
-                          ),
-                  ),
-                ),
-            ],
+          ),
+          rows: SkeletonSwitch(
+            skeleton: const ShowcaseRowsSkeleton(),
+            child: waiting ? null : _rows(text, shelves, row, picture),
           ),
         ),
       ),
     );
   }
+
+  Widget _rows(
+    AppLocalizations text,
+    List<TitleShelf> shelves,
+    int row,
+    ImageProvider? Function(Uri?) picture,
+  ) => ShowcaseRows(
+    selected: row,
+    underMenu: !_inPage,
+    rows: [
+      for (final shelf in shelves)
+        ShowcaseRow(
+          title: shelf.title,
+          count: shelf.count,
+          column: _columnOf(shelf),
+          card: (context, index, state) => GestureDetector(
+            onTap: () => _tap(shelf, index),
+            child: index < shelf.titles.length
+                ? _ShowcaseTitleCard(
+                    title: shelf.titles[index],
+                    state: state,
+                    picture: picture,
+                  )
+                : SeeAllCard(
+                    label: text.catalogSeeAll,
+                    posters: [
+                      for (final title in shelf.titles.take(3))
+                        picture(title.poster),
+                    ],
+                    state: state,
+                  ),
+          ),
+        ),
+    ],
+  );
 }
 
 /// The banner of the title [title]: its logo once its details are had,

@@ -45,6 +45,7 @@ class TitleGrid extends ConsumerStatefulWidget {
     this.onBack,
     this.onReturn,
     this.empty,
+    this.waiting = false,
     this.withKind = false,
     super.key,
   });
@@ -76,6 +77,10 @@ class TitleGrid extends ConsumerStatefulWidget {
 
   /// What shows when there is nothing in the grid.
   final Widget? empty;
+
+  /// The first titles are on their way: while there are none, a skeleton
+  /// stands in for them.
+  final bool waiting;
 
   /// Each poster says whether it is a movie or a series, after its year.
   final bool withKind;
@@ -257,6 +262,7 @@ class _TitleGridState extends ConsumerState<TitleGrid> {
           ? null
           : picture(titles[_inPage && !inTabs ? selected : 0].poster),
       empty: widget.empty,
+      waiting: widget.waiting,
     );
     final onBack = widget.onBack;
     return Actions(

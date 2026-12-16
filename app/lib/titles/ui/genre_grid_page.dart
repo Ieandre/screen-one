@@ -80,6 +80,7 @@ class _GenreGridPageState extends ConsumerState<GenreGridPage> {
             .sortBy(GenreGridPage.orders[tab]);
       },
       titles: _shown,
+      waiting: waiting,
       onReach: (reach) {
         if (reach > _reach) setState(() => _reach = reach);
       },
