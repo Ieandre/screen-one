@@ -11,7 +11,7 @@ const tf1 = SortedChannel(
   name: 'TF1',
   country: 'FR',
   genre: ChannelGenre.general,
-  tntNumber: 1,
+  countryNumber: 1,
   versions: [
     ChannelVersion(streamId: 1, quality: ChannelQuality.fullHd),
     ChannelVersion(streamId: 3, quality: ChannelQuality.hd),
@@ -38,14 +38,14 @@ SortedChannel frenchChannel(String name, {int? tnt}) => SortedChannel(
   name: name,
   country: 'FR',
   genre: ChannelGenre.general,
-  tntNumber: tnt,
+  countryNumber: tnt,
   versions: const [ChannelVersion(streamId: 1, quality: ChannelQuality.hd)],
 );
 
 /// The channels of the TNT that a list has: all but Novo19, n° 19.
 List<SortedChannel> tntWithout19() => [
-  for (final channel in frenchTnt)
-    if (channel.tnt != 19) frenchChannel(channel.name, tnt: channel.tnt),
+  for (final channel in countryNumbering('FR'))
+    if (channel.number != 19) frenchChannel(channel.name, tnt: channel.number),
 ];
 
 /// Examples of a sorting: versions, then matches.
@@ -117,10 +117,13 @@ final class SortedSource implements ChannelRepository {
   Future<Map<String, int>> countries(SourceId source) async => countryCounts;
 
   @override
-  Future<List<SortedChannel>> tntChannels(SourceId source) async => [
+  Future<List<SortedChannel>> numberedChannels(
+    SourceId source,
+    String country,
+  ) async => [
     for (final channel in sortedChannels)
-      if (channel.tntNumber != null) channel,
-  ]..sort((a, b) => a.tntNumber!.compareTo(b.tntNumber!));
+      if (channel.country == country && channel.countryNumber != null) channel,
+  ]..sort((a, b) => a.countryNumber!.compareTo(b.countryNumber!));
 
   @override
   Future<List<SortedChannel>> channelsNamed(

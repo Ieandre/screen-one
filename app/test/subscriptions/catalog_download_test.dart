@@ -103,7 +103,7 @@ void main() {
       // The channels, sorted: clean names and numbers of the TNT.
       final sorted = await ChannelStore(database).channels(source);
       expect(
-        [for (final channel in sorted) (channel.name, channel.tntNumber)],
+        [for (final channel in sorted) (channel.name, channel.countryNumber)],
         [('TF1', 1), ('France 2', 2)],
       );
       expect(

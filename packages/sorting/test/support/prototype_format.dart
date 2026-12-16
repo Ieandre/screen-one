@@ -133,7 +133,7 @@ Map<String, Object?> prototypeFormat(SortingResult result, ProviderList list) {
           for (final quality in channel.qualities) _qualities[quality],
           if (channel.hasBackup) 'Secours',
         ],
-        'tnt': channel.tntNumber ?? 0,
+        'tnt': channel.countryNumber ?? 0,
         'event': switch (channel.event) {
           null => null,
           final event => {
@@ -156,7 +156,9 @@ Map<String, Object?> prototypeFormat(SortingResult result, ProviderList list) {
       'separators': summary.separators,
       'junk': summary.junk,
       'typos': summary.typos,
-      'missingTnt': [for (final channel in summary.missingTnt) channel.name],
+      'missingNumbered': [
+        for (final channel in summary.missingNumbered) channel.name,
+      ],
     },
     'channels': channels,
   };

@@ -1,7 +1,7 @@
 # Dictionnaire maison des chaînes principales, par pays et par genre.
-# Il donne le nom officiel, le genre et le numéro TNT ; il passe avant la catégorie du fournisseur.
+# Il donne le nom officiel, le genre et le numéro dans le pays ; il passe avant la catégorie du fournisseur.
 # Format : [PAYS genre] puis une chaîne par ligne : « Nom | jetons »
-#   #n      numéro sur la TNT (France)
+#   #n      numéro dans le pays (la TNT en France) : « Mes chaînes » commence par ces chaînes
 #   @clé    logo de la maquette
 #   -dict   nom gardé pour la maquette, ignoré par le rangement
 #   autres jetons : réservés au générateur de la maquette
@@ -333,10 +333,10 @@ TeleBärn | v=HD -epg
 TeleBasel | v=HD -epg
 Tele 1 | v=HD -epg
 [QC gen]
-ICI Radio-Canada Télé | v=FHD,HD,SD
-TVA | v=FHD,HD,SD
-Noovo
-Télé-Québec
+ICI Radio-Canada Télé | #1 v=FHD,HD,SD
+TVA | #2 v=FHD,HD,SD
+Noovo | #3
+Télé-Québec | #4
 Unis TV
 [QC info]
 ICI RDI
@@ -374,3 +374,865 @@ MAX
 [QC kids]
 Télétoon
 Yoopa
+
+# ---------------------------------------------------------------- autres pays
+# Le numéro (#n) suit la numérotation officielle quand le pays en a une
+# (Freeview au Royaume-Uni, la TNT en Italie et au Portugal), sinon l'ordre
+# habituel : la première chaîne publique d'abord.
+[GB gen]
+BBC One | #1
+BBC Two | #2
+ITV1 | #3
+Channel 4 | #4
+Channel 5 | #5
+ITV2 | #6
+BBC Four | #9
+ITV3 | #10
+Sky Mix | #11
+E4 | #13
+5USA | #21
+BBC Three | #23
+ITV4 | #26
+S4C
+STV
+[GB info]
+BBC News
+Sky News
+GB News
+BBC Parliament
+[GB sport]
+Sky Sports Premier League
+Sky Sports Football
+Sky Sports Cricket
+Sky Sports F1
+Sky Sports Golf
+Sky Sports Tennis
+Sky Sports Racing
+Sky Sports News
+Sky Sports Mix
+Sky Sports Action
+Sky Sports+
+TNT Sports 1
+TNT Sports 2
+TNT Sports 3
+TNT Sports 4
+Premier Sports 1
+Premier Sports 2
+LaLiga TV
+Racing TV
+[GB cine]
+Film4 | #14
+Sky Cinema Premiere
+Sky Cinema Hits
+Sky Cinema Action
+Sky Cinema Comedy
+Sky Cinema Family
+Sky Cinema Thriller
+Sky Cinema Drama
+Sky Cinema Greats
+Sky Cinema Sci-Fi Horror
+Talking Pictures TV
+[GB series]
+U&Drama | #20
+U&W | #25
+Sky Atlantic
+Sky Showcase
+Sky Max
+Sky Witness
+Sky Comedy
+Sky Crime
+U&Alibi
+[GB kids]
+CBBC
+CBeebies
+Sky Kids
+Cartoon Network
+Nickelodeon
+Nick Jr.
+[GB docs]
+Quest | #17
+U&Yesterday | #27
+Sky History
+Sky Documentaries
+Sky Nature
+Discovery Channel
+National Geographic
+Crime & Investigation
+[GB ent]
+TLC | #12
+More4 | #18
+U&Dave | #19
+Sky Arts
+Comedy Central
+U&Gold
+Really
+[DE gen]
+Das Erste | #1
+ZDF | #2
+RTL | #3
+SAT.1 | #4
+ProSieben | #5
+VOX | #6
+kabel eins | #7
+RTLZWEI | #8
+Nitro
+sixx
+ProSieben MAXX
+SAT.1 Gold
+3sat
+ARD-alpha
+ServusTV
+RTL Super
+[DE info]
+tagesschau24
+phoenix
+n-tv
+WELT
+[DE sport]
+Sky Sport Bundesliga
+Sky Sport Premier League
+Sky Sport F1
+Sky Sport Mix
+Sky Sport News
+Sky Sport Tennis
+Sky Sport Golf
+DAZN 1
+DAZN 2
+Eurosport 1
+Eurosport 2
+Sport1
+[DE cine]
+Sky Cinema Premieren
+Sky Cinema Action
+Sky Cinema Family
+Sky Cinema Classics
+Sky Cinema Special
+Warner TV Film
+[DE series]
+Sky Atlantic
+Sky One
+Sky Krimi
+Warner TV Serie
+Warner TV Comedy
+13th Street
+Syfy
+Universal TV
+RTL Crime
+[DE kids]
+KiKA
+TOGGO plus
+Disney Channel
+Nickelodeon
+Cartoon Network
+[DE docs]
+ZDFinfo
+kabel eins Doku
+DMAX
+N24 Doku
+Discovery Channel
+National Geographic
+History
+Sky Documentaries
+Sky Nature
+Spiegel Geschichte
+[DE ent]
+arte
+TLC
+Comedy Central
+RTLup
+Voxup
+SAT.1 emotions
+RTL Living
+RTL Passion
+[DE reg]
+BR Fernsehen
+hr-fernsehen
+MDR Fernsehen
+NDR Fernsehen
+rbb Fernsehen
+SR Fernsehen
+SWR Fernsehen
+WDR Fernsehen
+[IT gen]
+Rai 1 | #1
+Rai 2 | #2
+Rai 3 | #3
+Rete 4 | #4
+Canale 5 | #5
+Italia 1 | #6
+La7 | #7
+TV8 | #8
+Nove | #9
+20 Mediaset
+Rai 4
+Rai 5
+La5
+La7d
+Mediaset Extra
+[IT info]
+Rai News 24
+Sky TG24
+TGCom24
+[IT sport]
+Rai Sport
+Sky Sport Uno
+Sky Sport Calcio
+Sky Sport Arena
+Sky Sport 24
+Sky Sport F1
+Sky Sport MotoGP
+Sky Sport Tennis
+Sky Sport Basket
+Sky Sport Golf
+Eurosport 1
+Eurosport 2
+[IT cine]
+Sky Cinema Uno
+Sky Cinema Due
+Sky Cinema Action
+Sky Cinema Comedy
+Sky Cinema Family
+Sky Cinema Romance
+Sky Cinema Suspense
+Sky Cinema Drama
+Sky Cinema Collection
+Rai Movie
+Cine34
+Iris
+Cielo
+[IT series]
+Sky Atlantic
+Sky Serie
+Sky Investigation
+Rai Premium
+Giallo
+Top Crime
+[IT kids]
+Rai Yoyo
+Rai Gulp
+Boing
+Cartoonito
+Frisbee
+K2
+DeA Kids
+DeA Junior
+Super!
+[IT docs]
+Rai Storia
+Focus
+DMAX
+Real Time
+Discovery Channel
+History
+Sky Documentaries
+Sky Nature
+[IT ent]
+Sky Uno
+Sky Arte
+Comedy Central
+Food Network
+[ES gen]
+La 1 | #1
+La 2 | #2
+Antena 3 | #3
+Cuatro | #4
+Telecinco | #5
+laSexta | #6
+Neox
+Nova
+Mega
+Atreseries
+FDF
+Energy
+Divinity
+Be Mad
+Ten
+Trece
+[ES info]
+24 Horas
+[ES sport]
+Teledeporte
+M+ Vamos
+M+ LaLiga
+DAZN LaLiga
+DAZN 1
+DAZN F1
+Eurosport 1
+Eurosport 2
+GOL
+[ES cine]
+M+ Estrenos
+M+ Acción
+M+ Comedia
+M+ Drama
+M+ Clásicos
+AMC
+TCM
+Hollywood
+[ES series]
+M+ Series
+AXN
+Calle 13
+Cosmo
+Syfy
+TNT
+Star Channel
+[ES kids]
+Clan
+Boing
+Nickelodeon
+Nick Jr.
+Disney Junior
+[ES docs]
+DMAX
+DKISS
+Odisea
+Historia
+National Geographic
+Discovery Channel
+Canal Cocina
+[ES ent]
+Comedy Central
+Paramount Network
+[ES reg]
+Telemadrid
+TV3
+Canal Sur
+TVG
+EiTB
+À Punt
+[PT gen]
+RTP1 | #1
+RTP2 | #2
+SIC | #3
+TVI | #4
+RTP Memória
+[PT info]
+RTP3
+SIC Notícias
+CNN Portugal
+CMTV
+ARTV
+[PT sport]
+Sport TV1
+Sport TV2
+Sport TV3
+Sport TV4
+Sport TV5
+Sport TV+
+Benfica TV
+Sporting TV
+A Bola TV
+Canal 11
+Eurosport 1
+Eurosport 2
+[PT cine]
+TVCine Top
+TVCine Edition
+TVCine Emotion
+TVCine Action
+Hollywood
+Cinemundo
+AMC
+[PT series]
+AXN
+Star Channel
+Star Crime
+Star Comedy
+Star Life
+[PT kids]
+Panda
+Panda Kids
+Disney Channel
+Disney Junior
+Nickelodeon
+Cartoon Network
+Biggs
+SIC K
+[PT docs]
+Odisseia
+História
+Discovery Channel
+National Geographic
+[PT ent]
+SIC Mulher
+SIC Radical
+SIC Caras
+TVI Reality
+24Kitchen
+Casa e Cozinha
+[PT reg]
+RTP Açores
+RTP Madeira
+Porto Canal
+[NL gen]
+NPO 1 | #1
+NPO 2 | #2
+NPO 3 | #3
+RTL 4 | #4
+RTL 5 | #5
+SBS6 | #6
+RTL 7 | #7
+Veronica | #8
+Net5 | #9
+RTL 8 | #10
+SBS9
+[NL info]
+NPO Politiek en Nieuws
+[NL sport]
+Ziggo Sport
+Ziggo Sport 2
+Ziggo Sport 3
+Ziggo Sport 4
+Ziggo Sport 5
+Ziggo Sport 6
+ESPN
+ESPN 2
+ESPN 3
+ESPN 4
+Eurosport 1
+Eurosport 2
+[NL cine]
+Film1 Premiere
+Film1 Action
+Film1 Drama
+Film1 Family
+[NL series]
+BBC First
+Paramount Network
+Comedy Central
+RTL Crime
+[NL kids]
+Nickelodeon
+Nick Jr.
+Disney Channel
+Cartoon Network
+RTL Telekids
+[NL docs]
+Discovery Channel
+National Geographic
+History
+24Kitchen
+[SE gen]
+SVT1 | #1
+SVT2 | #2
+TV3 | #3
+TV4 | #4
+Kanal 5 | #5
+Sjuan | #7
+Kanal 9 | #9
+TV10 | #10
+Kanal 11 | #11
+TV12 | #12
+[SE sport]
+TV4 Sportkanalen
+TV4 Fotboll
+TV4 Hockey
+TV4 Motor
+TV4 Tennis
+TV3 Sport
+Viaplay Sport
+Viasat Sport
+Viasat Fotboll
+Viasat Golf
+Eurosport 1
+Eurosport 2
+[SE cine]
+TV4 Film
+TV4 Hits
+TV4 Stars
+SF-kanalen
+[SE kids]
+Disney Channel
+Nickelodeon
+Cartoon Network
+[SE docs]
+TV4 Fakta
+Discovery Channel
+National Geographic
+History
+Animal Planet
+[DK gen]
+DR1 | #1
+DR2 | #2
+TV 2 | #3
+TV3 | #4
+Kanal 4 | #5
+Kanal 5 | #6
+6'eren | #7
+TV 2 Charlie
+TV 2 Fri
+[DK info]
+TV 2 News
+[DK sport]
+TV3+
+TV 2 Sport
+TV 2 Sport X
+TV3 Sport
+Viasat Sport
+Viasat Fotboll
+Viasat Golf
+Eurosport 1
+Eurosport 2
+[DK kids]
+DR Ramasjang
+Disney Channel
+Cartoon Network
+[DK docs]
+Discovery Channel
+Animal Planet
+[NO gen]
+NRK1 | #1
+NRK2 | #2
+TV 2 Direkte | #3
+TVNorge | #4
+TV3 | #5
+FEM
+MAX
+TV 2 Zebra
+TV 2 Livsstil
+[NO info]
+TV 2 Nyheter
+[NO sport]
+TV 2 Sport 1
+TV 2 Sport 2
+TV 2 Sport Premium
+Viasat Sport 1
+Viasat Sport 2
+Viasat Sport 3
+Viasat Fotboll
+Eurosport 1
+Eurosport 2
+Eurosport N
+[NO kids]
+NRK Super
+Disney Channel
+Nickelodeon
+[NO docs]
+Discovery Channel
+National Geographic
+History
+[PL gen]
+TVP1 | #1
+TVP2 | #2
+Polsat | #3
+TVN | #4
+TV4 | #5
+TV Puls | #6
+TVN 7
+Polsat 2
+TV Puls 2
+Super Polsat
+TVP Polonia
+Metro
+Nowa TV
+[PL info]
+TVP Info
+Polsat News
+TVN24
+TVN24 BiS
+TV Republika
+[PL sport]
+TVP Sport
+Polsat Sport 1
+Polsat Sport 2
+Polsat Sport 3
+Canal+ Sport
+Canal+ Sport 2
+Canal+ Sport 3
+Eleven Sports 1
+Eleven Sports 2
+Eurosport 1
+Eurosport 2
+[PL cine]
+Canal+ Premium
+HBO
+HBO 2
+HBO 3
+Filmbox Premium
+Stopklatka TV
+Kino Polska
+Ale Kino+
+[PL series]
+TVP Seriale
+TVN Fabuła
+AXN
+13 Ulica
+Epic Drama
+[PL kids]
+TVP ABC
+Teletoon+
+Polsat JimJam
+MiniMini+
+Disney Channel
+Nickelodeon
+Cartoon Network
+[PL docs]
+TVP Historia
+TVP Dokument
+Polsat Doku
+TVN Turbo
+Discovery Channel
+National Geographic
+History
+Animal Planet
+[PL ent]
+TVN Style
+Polsat Cafe
+TVP Kultura
+TVP Rozrywka
+[PL reg]
+TVP3
+[GR gen]
+ERT1 | #1
+ERT2 | #2
+ERT3 | #3
+Mega | #4
+ANT1 | #5
+Alpha | #6
+Star | #7
+Skai | #8
+Open | #9
+[GR info]
+ERT News
+Action 24
+[GR sport]
+Novasports Prime
+Novasports 1
+Novasports 2
+Novasports 3
+Novasports 4
+Novasports 5
+Novasports 6
+Novasports News
+[GR cine]
+Novacinema 1
+Novacinema 2
+Novacinema 3
+Novacinema 4
+[GR kids]
+ERT Kids
+Nickelodeon
+[GR music]
+ERT Music
+[TR gen]
+TRT 1 | #1
+ATV | #2
+Kanal D | #3
+Show TV | #4
+Star TV | #5
+NOW | #6
+TV8 | #7
+Kanal 7 | #8
+Beyaz TV | #9
+Teve2 | #10
+TRT 2
+[TR info]
+TRT Haber
+NTV
+CNN Türk
+Habertürk
+Halk TV
+TV100
+A Haber
+TGRT Haber
+Haber Global
+Bloomberg HT
+Ülke TV
+[TR sport]
+TRT Spor
+TRT Spor Yıldız
+A Spor
+beIN SPORTS 1
+beIN SPORTS 2
+beIN SPORTS 3
+beIN SPORTS 4
+beIN SPORTS 5
+S Sport
+S Sport 2
+Tivibu Spor
+[TR kids]
+TRT Çocuk
+Minika Çocuk
+Minika Go
+Cartoon Network
+Disney Channel
+[TR docs]
+TRT Belgesel
+Discovery Channel
+National Geographic
+DMAX
+TLC
+[BR gen]
+Globo | #1
+SBT | #2
+Record | #3
+Band | #4
+RedeTV! | #5
+TV Cultura | #6
+[BR info]
+GloboNews
+CNN Brasil
+BandNews TV
+Record News
+Jovem Pan News
+[BR sport]
+SporTV
+SporTV 2
+SporTV 3
+ESPN
+ESPN 2
+ESPN 3
+ESPN 4
+Premiere
+Band Sports
+Combate
+CazéTV
+[BR cine]
+Telecine Premium
+Telecine Action
+Telecine Touch
+Telecine Pipoca
+Telecine Fun
+Telecine Cult
+HBO
+HBO 2
+HBO Family
+Megapix
+Cinemax
+Space
+[BR series]
+Universal TV
+Warner Channel
+AXN
+Sony
+TNT Séries
+[BR kids]
+Gloob
+Discovery Kids
+Cartoon Network
+Nickelodeon
+TV Rá-Tim-Bum
+[BR docs]
+Discovery Channel
+History
+Animal Planet
+[BR ent]
+Multishow
+GNT
+Canal Viva
+[US gen]
+ABC | #1
+CBS | #2
+NBC | #3
+FOX | #4
+PBS | #5
+The CW | #6
+Telemundo
+Univision
+[US info]
+CNN
+Fox News
+MSNBC
+CNBC
+Fox Business Network
+Bloomberg TV
+ABC News Live
+C-SPAN
+[US sport]
+ESPN
+ESPN2
+ESPNU
+ESPNews
+Fox Sports 1
+Fox Sports 2
+NFL Network
+NFL RedZone
+NBA TV
+MLB Network
+NHL Network
+Golf Channel
+Big Ten Network
+ACC Network
+SEC Network
+CBS Sports Network
+[US cine]
+HBO
+HBO Comedy
+HBO Family
+HBO Signature
+HBO Zone
+Cinemax
+Showtime
+Starz
+MGM+
+TCM
+AMC
+FXM
+[US series]
+FX
+FXX
+TNT
+TBS
+USA Network
+Syfy
+Paramount Network
+Lifetime
+Hallmark Channel
+[US kids]
+Disney Channel
+Disney Junior
+Disney XD
+Nickelodeon
+Nick Jr.
+Cartoon Network
+PBS Kids
+[US docs]
+Discovery Channel
+History
+National Geographic
+Animal Planet
+Smithsonian Channel
+A&E
+Investigation Discovery
+[US ent]
+Food Network
+HGTV
+TLC
+Bravo
+E!
+Comedy Central
+Freeform
+[CA gen]
+CBC | #1
+CTV | #2
+Global | #3
+Citytv | #4
+TVO
+[CA info]
+CBC News Network
+CTV News Channel
+CP24
+[CA sport]
+TSN1
+TSN2
+TSN3
+TSN4
+TSN5
+Sportsnet One
+Sportsnet Ontario
+Sportsnet East
+Sportsnet West
+Sportsnet Pacific
+[CA cine]
+Crave 1
+Crave 2
+Crave 3
+Crave 4
+[CA kids]
+Treehouse
+YTV
+Family Channel
+[CA docs]
+Discovery Channel
+History

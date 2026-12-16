@@ -1,6 +1,6 @@
 # Prototype du rangement automatique des chaînes
 
-Il range une vraie liste Xtream Codes comme le fera l'appli à l'import : pays ou région, genre et sous-groupe, versions regroupées, matchs lus dans les noms, TNT numérotée. Il sert à régler l'algorithme sur des données réelles avant de l'écrire en Dart dans l'appli. Les choix qu'il applique sont décrits dans `DECISIONS.md`, partie 6 : « Vérification sur la vraie liste de test », « Prototype du rangement » et « Parti pris : l'appli range ».
+Il range une vraie liste Xtream Codes comme le fera l'appli à l'import : pays ou région, genre et sous-groupe, versions regroupées, matchs lus dans les noms, chaînes principales numérotées (la TNT en France). Il sert à régler l'algorithme sur des données réelles avant de l'écrire en Dart dans l'appli. Les choix qu'il applique sont décrits dans `DECISIONS.md`, partie 6 : « Vérification sur la vraie liste de test », « Prototype du rangement » et « Parti pris : l'appli range ».
 
 Python 3.10 ou plus, sans dépendance.
 
@@ -10,7 +10,7 @@ Python 3.10 ou plus, sans dépendance.
   - Métadonnées seulement : jamais de flux, car l'abonnement n'autorise qu'une connexion.
   - Les identifiants sont lus dans `.env` (`IPTV_URL`, `IPTV_USER`, `IPTV_PASS`) et jamais affichés.
 - `rangement.py` est le prototype.
-- `dictionnaire.txt` est le dictionnaire maison des chaînes principales (nom officiel, genre, numéro TNT). Son format est décrit en tête du fichier.
+- `dictionnaire.txt` est le dictionnaire maison des chaînes principales (nom officiel, genre, numéro dans le pays : la TNT en France). Son format est décrit en tête du fichier. `packages/sorting` le reprend entrée par entrée : un test vérifie qu'ils sont identiques.
 
 ## Utilisation
 
@@ -67,5 +67,5 @@ python -I packages/sorting/tool/prototype_dump.py packages/sorting/test/fixtures
   - Jour de lecture : `TODAY`.
   - Fuseaux : `LOCAL_UTC`, `SERVER_UTC`, `US_UTC`.
   - Pays détaillés : `DETAILED`.
-- Le dictionnaire ne couvre que la France, la Belgique, la Suisse et le Québec.
+- Le dictionnaire couvre la France, la Belgique, la Suisse, le Québec et 15 autres pays (voir sa partie « autres pays »). Les autres pays n'ont que les références d'iptv-org.
 - La correspondance entre catégories et pays est réglée sur un seul fournisseur. Elle sera à vérifier sur d'autres listes.

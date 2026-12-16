@@ -21,7 +21,7 @@ const _summary = SortingSummary(
   separators: 0,
   junk: 0,
   typos: 0,
-  missingTnt: [],
+  missingNumbered: [],
 );
 
 /// An entry of category [category].
@@ -35,7 +35,7 @@ SortedChannel _channel(
   String category = '1',
   String country = 'FR',
   ChannelGenre genre = ChannelGenre.general,
-  int? tnt,
+  int? number,
   Set<int> backups = const {},
   ChannelEvent? event,
 }) => SortedChannel(
@@ -51,18 +51,20 @@ SortedChannel _channel(
       ),
   ],
   categoryIds: [category],
-  tntNumber: tnt,
+  countryNumber: number,
   event: event,
 );
 
 List<SortingExample> _pick(
   List<LiveEntry> entries,
-  List<SortedChannel> channels,
-) => pickExamples(
+  List<SortedChannel> channels, {
+  String home = 'FR',
+}) => pickExamples(
   categories: _categories,
   entries: entries,
   result: SortingResult(channels: channels, summary: _summary),
   now: _now,
+  home: home,
 );
 
 ExampleEntry _line(String category, String name, {bool dropped = false}) =>
@@ -87,6 +89,7 @@ void main() {
         clocks: MatchClocks(now: _now),
       ),
       now: _now,
+      home: 'FR',
     );
 
     expect([for (final e in examples) e.kind], SortingExampleKind.values);
@@ -113,8 +116,8 @@ void main() {
       final [example, ...] = _pick(
         [for (var id = 1; id <= 5; id++) _entry(id, 'entry $id', '1')],
         [
-          _channel('France 2', [1, 2, 3], tnt: 2),
-          _channel('TF1', [5, 4], tnt: 1),
+          _channel('France 2', [1, 2, 3], number: 2),
+          _channel('TF1', [5, 4], number: 1),
         ],
       );
 
@@ -136,6 +139,20 @@ void main() {
       );
 
       expect(example.channels.single.name, 'France 5');
+    });
+
+    test('shows the channels of the country of the device first', () {
+      final [example, ...] = _pick(
+        [for (var id = 1; id <= 6; id++) _entry(id, 'entry $id', '1')],
+        [
+          _channel('TF1', [1, 2, 3], number: 1),
+          _channel('BBC Two', [4, 5], country: 'GB', number: 2),
+          _channel('BBC One', [6, 7], country: 'GB', number: 1),
+        ],
+        home: 'GB',
+      );
+
+      expect(example.channels.single.name, 'BBC One');
     });
   });
 
@@ -271,7 +288,7 @@ void main() {
         [
           _channel('beIN SPORTS MAX 4', [4, 5], category: '2'),
           // Shown first, for its versions.
-          _channel('TF1', [6, 7], tnt: 1),
+          _channel('TF1', [6, 7], number: 1),
         ],
       ).last;
 
@@ -301,7 +318,7 @@ void main() {
         [
           _channel('BBC One', [3, 4], category: '4', country: 'UK'),
           _channel('L’Équipe', [6, 7], category: '2'),
-          _channel('TF1', [8, 9], tnt: 1),
+          _channel('TF1', [8, 9], number: 1),
         ],
       ).last;
 

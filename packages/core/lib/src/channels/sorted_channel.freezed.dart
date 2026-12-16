@@ -490,8 +490,9 @@ mixin _$SortedChannel {
  String get country; ChannelGenre get genre;/// The versions, the one to play first at the head.
  List<ChannelVersion> get versions; ChannelSubgroup? get subgroup;/// The provider's categories where the channel appears.
  List<String> get categoryIds;/// Identifiers of the channel in the TV guide.
- List<String> get guideIds;/// Number on French digital terrestrial television (TNT).
- int? get tntNumber;/// The provider's channel number.
+ List<String> get guideIds;/// Number in its country: on the TNT in France, in the official
+/// numbering where the country has one, else in the usual order.
+ int? get countryNumber;/// The provider's channel number.
  int? get providerNumber; Uri? get logo;/// The match or show that the channel announces.
  ChannelEvent? get event;/// Whether it is the feed of a French channel for the French West
 /// Indies: the screens add the region to its name.
@@ -507,20 +508,20 @@ $SortedChannelCopyWith<SortedChannel> get copyWith => _$SortedChannelCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as SortedChannel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SortedChannel&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.country, _this.country) || other.country == _this.country)&&(identical(other.genre, _this.genre) || other.genre == _this.genre)&&const DeepCollectionEquality().equals(other.versions, _this.versions)&&(identical(other.subgroup, _this.subgroup) || other.subgroup == _this.subgroup)&&const DeepCollectionEquality().equals(other.categoryIds, _this.categoryIds)&&const DeepCollectionEquality().equals(other.guideIds, _this.guideIds)&&(identical(other.tntNumber, _this.tntNumber) || other.tntNumber == _this.tntNumber)&&(identical(other.providerNumber, _this.providerNumber) || other.providerNumber == _this.providerNumber)&&(identical(other.logo, _this.logo) || other.logo == _this.logo)&&(identical(other.event, _this.event) || other.event == _this.event)&&(identical(other.caribbeanFeed, _this.caribbeanFeed) || other.caribbeanFeed == _this.caribbeanFeed));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SortedChannel&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.country, _this.country) || other.country == _this.country)&&(identical(other.genre, _this.genre) || other.genre == _this.genre)&&const DeepCollectionEquality().equals(other.versions, _this.versions)&&(identical(other.subgroup, _this.subgroup) || other.subgroup == _this.subgroup)&&const DeepCollectionEquality().equals(other.categoryIds, _this.categoryIds)&&const DeepCollectionEquality().equals(other.guideIds, _this.guideIds)&&(identical(other.countryNumber, _this.countryNumber) || other.countryNumber == _this.countryNumber)&&(identical(other.providerNumber, _this.providerNumber) || other.providerNumber == _this.providerNumber)&&(identical(other.logo, _this.logo) || other.logo == _this.logo)&&(identical(other.event, _this.event) || other.event == _this.event)&&(identical(other.caribbeanFeed, _this.caribbeanFeed) || other.caribbeanFeed == _this.caribbeanFeed));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SortedChannel;
-  return Object.hash(runtimeType,_this.name,_this.country,_this.genre,const DeepCollectionEquality().hash(_this.versions),_this.subgroup,const DeepCollectionEquality().hash(_this.categoryIds),const DeepCollectionEquality().hash(_this.guideIds),_this.tntNumber,_this.providerNumber,_this.logo,_this.event,_this.caribbeanFeed);
+  return Object.hash(runtimeType,_this.name,_this.country,_this.genre,const DeepCollectionEquality().hash(_this.versions),_this.subgroup,const DeepCollectionEquality().hash(_this.categoryIds),const DeepCollectionEquality().hash(_this.guideIds),_this.countryNumber,_this.providerNumber,_this.logo,_this.event,_this.caribbeanFeed);
 }
 
 @override
 String toString() {
   final _this = this as SortedChannel;
-  return 'SortedChannel(name: ${_this.name}, country: ${_this.country}, genre: ${_this.genre}, versions: ${_this.versions}, subgroup: ${_this.subgroup}, categoryIds: ${_this.categoryIds}, guideIds: ${_this.guideIds}, tntNumber: ${_this.tntNumber}, providerNumber: ${_this.providerNumber}, logo: ${_this.logo}, event: ${_this.event}, caribbeanFeed: ${_this.caribbeanFeed})';
+  return 'SortedChannel(name: ${_this.name}, country: ${_this.country}, genre: ${_this.genre}, versions: ${_this.versions}, subgroup: ${_this.subgroup}, categoryIds: ${_this.categoryIds}, guideIds: ${_this.guideIds}, countryNumber: ${_this.countryNumber}, providerNumber: ${_this.providerNumber}, logo: ${_this.logo}, event: ${_this.event}, caribbeanFeed: ${_this.caribbeanFeed})';
 }
 
 
@@ -531,7 +532,7 @@ abstract mixin class $SortedChannelCopyWith<$Res>  {
   factory $SortedChannelCopyWith(SortedChannel value, $Res Function(SortedChannel) _then) = _$SortedChannelCopyWithImpl;
 @useResult
 $Res call({
- String name, String country, ChannelGenre genre, List<ChannelVersion> versions, ChannelSubgroup? subgroup, List<String> categoryIds, List<String> guideIds, int? tntNumber, int? providerNumber, Uri? logo, ChannelEvent? event, bool caribbeanFeed
+ String name, String country, ChannelGenre genre, List<ChannelVersion> versions, ChannelSubgroup? subgroup, List<String> categoryIds, List<String> guideIds, int? countryNumber, int? providerNumber, Uri? logo, ChannelEvent? event, bool caribbeanFeed
 });
 
 
@@ -548,7 +549,7 @@ class _$SortedChannelCopyWithImpl<$Res>
 
 /// Create a copy of SortedChannel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? country = null,Object? genre = null,Object? versions = null,Object? subgroup = freezed,Object? categoryIds = null,Object? guideIds = null,Object? tntNumber = freezed,Object? providerNumber = freezed,Object? logo = freezed,Object? event = freezed,Object? caribbeanFeed = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? country = null,Object? genre = null,Object? versions = null,Object? subgroup = freezed,Object? categoryIds = null,Object? guideIds = null,Object? countryNumber = freezed,Object? providerNumber = freezed,Object? logo = freezed,Object? event = freezed,Object? caribbeanFeed = null,}) {
   return _then(SortedChannel(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,country: null == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
@@ -557,7 +558,7 @@ as ChannelGenre,versions: null == versions ? _self.versions : versions // ignore
 as List<ChannelVersion>,subgroup: freezed == subgroup ? _self.subgroup : subgroup // ignore: cast_nullable_to_non_nullable
 as ChannelSubgroup?,categoryIds: null == categoryIds ? _self.categoryIds : categoryIds // ignore: cast_nullable_to_non_nullable
 as List<String>,guideIds: null == guideIds ? _self.guideIds : guideIds // ignore: cast_nullable_to_non_nullable
-as List<String>,tntNumber: freezed == tntNumber ? _self.tntNumber : tntNumber // ignore: cast_nullable_to_non_nullable
+as List<String>,countryNumber: freezed == countryNumber ? _self.countryNumber : countryNumber // ignore: cast_nullable_to_non_nullable
 as int?,providerNumber: freezed == providerNumber ? _self.providerNumber : providerNumber // ignore: cast_nullable_to_non_nullable
 as int?,logo: freezed == logo ? _self.logo : logo // ignore: cast_nullable_to_non_nullable
 as Uri?,event: freezed == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
@@ -598,7 +599,7 @@ $ChannelEventCopyWith<$Res>? get event {
 
 
 class _SortedChannel implements SortedChannel {
-  const _SortedChannel({required this.name, required this.country, required this.genre, required  List<ChannelVersion> versions, this.subgroup,  List<String> categoryIds = const <String>[],  List<String> guideIds = const <String>[], this.tntNumber, this.providerNumber, this.logo, this.event, this.caribbeanFeed = false}): _versions = versions,_categoryIds = categoryIds,_guideIds = guideIds;
+  const _SortedChannel({required this.name, required this.country, required this.genre, required  List<ChannelVersion> versions, this.subgroup,  List<String> categoryIds = const <String>[],  List<String> guideIds = const <String>[], this.countryNumber, this.providerNumber, this.logo, this.event, this.caribbeanFeed = false}): _versions = versions,_categoryIds = categoryIds,_guideIds = guideIds;
   
 
 /// The clean name, such as « TF1 » for « FR| TF1 FHD ᴿᴬᵂ ».
@@ -635,8 +636,9 @@ class _SortedChannel implements SortedChannel {
   return EqualUnmodifiableListView(_guideIds);
 }
 
-/// Number on French digital terrestrial television (TNT).
-@override final  int? tntNumber;
+/// Number in its country: on the TNT in France, in the official
+/// numbering where the country has one, else in the usual order.
+@override final  int? countryNumber;
 /// The provider's channel number.
 @override final  int? providerNumber;
 @override final  Uri? logo;
@@ -656,18 +658,18 @@ _$SortedChannelCopyWith<_SortedChannel> get copyWith => __$SortedChannelCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SortedChannel&&(identical(other.name, name) || other.name == name)&&(identical(other.country, country) || other.country == country)&&(identical(other.genre, genre) || other.genre == genre)&&const DeepCollectionEquality().equals(other.versions, _versions)&&(identical(other.subgroup, subgroup) || other.subgroup == subgroup)&&const DeepCollectionEquality().equals(other.categoryIds, _categoryIds)&&const DeepCollectionEquality().equals(other.guideIds, _guideIds)&&(identical(other.tntNumber, tntNumber) || other.tntNumber == tntNumber)&&(identical(other.providerNumber, providerNumber) || other.providerNumber == providerNumber)&&(identical(other.logo, logo) || other.logo == logo)&&(identical(other.event, event) || other.event == event)&&(identical(other.caribbeanFeed, caribbeanFeed) || other.caribbeanFeed == caribbeanFeed));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SortedChannel&&(identical(other.name, name) || other.name == name)&&(identical(other.country, country) || other.country == country)&&(identical(other.genre, genre) || other.genre == genre)&&const DeepCollectionEquality().equals(other.versions, _versions)&&(identical(other.subgroup, subgroup) || other.subgroup == subgroup)&&const DeepCollectionEquality().equals(other.categoryIds, _categoryIds)&&const DeepCollectionEquality().equals(other.guideIds, _guideIds)&&(identical(other.countryNumber, countryNumber) || other.countryNumber == countryNumber)&&(identical(other.providerNumber, providerNumber) || other.providerNumber == providerNumber)&&(identical(other.logo, logo) || other.logo == logo)&&(identical(other.event, event) || other.event == event)&&(identical(other.caribbeanFeed, caribbeanFeed) || other.caribbeanFeed == caribbeanFeed));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,country,genre,const DeepCollectionEquality().hash(_versions),subgroup,const DeepCollectionEquality().hash(_categoryIds),const DeepCollectionEquality().hash(_guideIds),tntNumber,providerNumber,logo,event,caribbeanFeed);
+    return Object.hash(runtimeType,name,country,genre,const DeepCollectionEquality().hash(_versions),subgroup,const DeepCollectionEquality().hash(_categoryIds),const DeepCollectionEquality().hash(_guideIds),countryNumber,providerNumber,logo,event,caribbeanFeed);
 }
 
 @override
 String toString() {
-    return 'SortedChannel(name: $name, country: $country, genre: $genre, versions: $versions, subgroup: $subgroup, categoryIds: $categoryIds, guideIds: $guideIds, tntNumber: $tntNumber, providerNumber: $providerNumber, logo: $logo, event: $event, caribbeanFeed: $caribbeanFeed)';
+    return 'SortedChannel(name: $name, country: $country, genre: $genre, versions: $versions, subgroup: $subgroup, categoryIds: $categoryIds, guideIds: $guideIds, countryNumber: $countryNumber, providerNumber: $providerNumber, logo: $logo, event: $event, caribbeanFeed: $caribbeanFeed)';
 }
 
 
@@ -678,7 +680,7 @@ abstract mixin class _$SortedChannelCopyWith<$Res> implements $SortedChannelCopy
   factory _$SortedChannelCopyWith(_SortedChannel value, $Res Function(_SortedChannel) _then) = __$SortedChannelCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String country, ChannelGenre genre, List<ChannelVersion> versions, ChannelSubgroup? subgroup, List<String> categoryIds, List<String> guideIds, int? tntNumber, int? providerNumber, Uri? logo, ChannelEvent? event, bool caribbeanFeed
+ String name, String country, ChannelGenre genre, List<ChannelVersion> versions, ChannelSubgroup? subgroup, List<String> categoryIds, List<String> guideIds, int? countryNumber, int? providerNumber, Uri? logo, ChannelEvent? event, bool caribbeanFeed
 });
 
 
@@ -695,7 +697,7 @@ class __$SortedChannelCopyWithImpl<$Res>
 
 /// Create a copy of SortedChannel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? country = null,Object? genre = null,Object? versions = null,Object? subgroup = freezed,Object? categoryIds = null,Object? guideIds = null,Object? tntNumber = freezed,Object? providerNumber = freezed,Object? logo = freezed,Object? event = freezed,Object? caribbeanFeed = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? country = null,Object? genre = null,Object? versions = null,Object? subgroup = freezed,Object? categoryIds = null,Object? guideIds = null,Object? countryNumber = freezed,Object? providerNumber = freezed,Object? logo = freezed,Object? event = freezed,Object? caribbeanFeed = null,}) {
   return _then(_SortedChannel(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,country: null == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
@@ -704,7 +706,7 @@ as ChannelGenre,versions: null == versions ? _self._versions : versions // ignor
 as List<ChannelVersion>,subgroup: freezed == subgroup ? _self.subgroup : subgroup // ignore: cast_nullable_to_non_nullable
 as ChannelSubgroup?,categoryIds: null == categoryIds ? _self._categoryIds : categoryIds // ignore: cast_nullable_to_non_nullable
 as List<String>,guideIds: null == guideIds ? _self._guideIds : guideIds // ignore: cast_nullable_to_non_nullable
-as List<String>,tntNumber: freezed == tntNumber ? _self.tntNumber : tntNumber // ignore: cast_nullable_to_non_nullable
+as List<String>,countryNumber: freezed == countryNumber ? _self.countryNumber : countryNumber // ignore: cast_nullable_to_non_nullable
 as int?,providerNumber: freezed == providerNumber ? _self.providerNumber : providerNumber // ignore: cast_nullable_to_non_nullable
 as int?,logo: freezed == logo ? _self.logo : logo // ignore: cast_nullable_to_non_nullable
 as Uri?,event: freezed == event ? _self.event : event // ignore: cast_nullable_to_non_nullable

@@ -178,8 +178,9 @@ abstract class SortedChannel with _$SortedChannel {
     /// Identifiers of the channel in the TV guide.
     @Default(<String>[]) List<String> guideIds,
 
-    /// Number on French digital terrestrial television (TNT).
-    int? tntNumber,
+    /// Number in its country: on the TNT in France, in the official
+    /// numbering where the country has one, else in the usual order.
+    int? countryNumber,
 
     /// The provider's channel number.
     int? providerNumber,

@@ -217,9 +217,9 @@
    ],
    "event": null,
    "genre": "gen",
-   "name": "Globo Rj",
+   "name": "Globo",
    "sub": "Globo",
-   "tnt": 0,
+   "tnt": 1,
    "versions": [
     "HD"
    ]
@@ -303,7 +303,7 @@
    "genre": "gen",
    "name": "SBT",
    "sub": "",
-   "tnt": 0,
+   "tnt": 2,
    "versions": [
     "HD"
    ]
@@ -314,7 +314,7 @@
     "BR| TELECINE ACTION"
    ],
    "event": null,
-   "genre": "gen",
+   "genre": "cine",
    "name": "Telecine Action",
    "sub": "",
    "tnt": 0,
@@ -344,7 +344,7 @@
    ],
    "event": null,
    "genre": "sport",
-   "name": "Tsn 2",
+   "name": "TSN2",
    "sub": "",
    "tnt": 0,
    "versions": [
@@ -498,10 +498,10 @@
     "ES| ANTENA 3 HD"
    ],
    "event": null,
-   "genre": "ent",
+   "genre": "gen",
    "name": "Antena 3",
    "sub": "",
-   "tnt": 0,
+   "tnt": 3,
    "versions": [
     "HD"
    ]
@@ -1740,7 +1740,7 @@
    "genre": "gen",
    "name": "BBC One",
    "sub": "",
-   "tnt": 0,
+   "tnt": 1,
    "versions": [
     "HD"
    ]
@@ -1767,9 +1767,9 @@
    ],
    "event": null,
    "genre": "gen",
-   "name": "Itv 4",
+   "name": "ITV4",
    "sub": "",
-   "tnt": 0,
+   "tnt": 26,
    "versions": [
     "HD",
     "Secours"
@@ -1828,7 +1828,7 @@
     "UK| SKY SPORTS F1 50FPS HD"
    ],
    "event": null,
-   "genre": "gen",
+   "genre": "sport",
    "name": "Sky Sports F1",
    "sub": "",
    "tnt": 0,
@@ -2103,7 +2103,7 @@
    "genre": "gen",
    "name": "Noovo",
    "sub": "",
-   "tnt": 0,
+   "tnt": 3,
    "versions": [
     "HD"
    ]
@@ -2173,7 +2173,7 @@
    "genre": "gen",
    "name": "TVA",
    "sub": "",
-   "tnt": 0,
+   "tnt": 2,
    "versions": [
     "HD"
    ]
@@ -2199,7 +2199,7 @@
    ],
    "event": null,
    "genre": "info",
-   "name": "CNN Turk",
+   "name": "CNN Türk",
    "sub": "",
    "tnt": 0,
    "versions": [
@@ -2213,7 +2213,7 @@
    ],
    "event": null,
    "genre": "info",
-   "name": "Haberturk",
+   "name": "Habertürk",
    "sub": "",
    "tnt": 0,
    "versions": [
@@ -2390,7 +2390,7 @@
   "categories": 39,
   "entries": 181,
   "junk": 3,
-  "missingTnt": [
+  "missingNumbered": [
    "France 4",
    "France 5",
    "TFX",
@@ -2400,7 +2400,74 @@
    "RMC Story",
    "LCP",
    "CStar",
-   "RMC Life"
+   "RMC Life",
+   "ICI Radio-Canada Télé",
+   "Télé-Québec",
+   "BBC Two",
+   "ITV1",
+   "Channel 4",
+   "Channel 5",
+   "ITV2",
+   "BBC Four",
+   "ITV3",
+   "Sky Mix",
+   "E4",
+   "5USA",
+   "BBC Three",
+   "Film4",
+   "U&Drama",
+   "U&W",
+   "Quest",
+   "U&Yesterday",
+   "TLC",
+   "More4",
+   "U&Dave",
+   "Das Erste",
+   "ZDF",
+   "RTL",
+   "SAT.1",
+   "ProSieben",
+   "VOX",
+   "kabel eins",
+   "RTLZWEI",
+   "La 1",
+   "La 2",
+   "Cuatro",
+   "Telecinco",
+   "laSexta",
+   "ERT1",
+   "ERT2",
+   "ERT3",
+   "Mega",
+   "ANT1",
+   "Alpha",
+   "Star",
+   "Skai",
+   "Open",
+   "TRT 1",
+   "ATV",
+   "Kanal D",
+   "Show TV",
+   "Star TV",
+   "NOW",
+   "TV8",
+   "Kanal 7",
+   "Beyaz TV",
+   "Teve2",
+   "Record",
+   "Band",
+   "RedeTV!",
+   "TV Cultura",
+   "ABC",
+   "CBS",
+   "NBC",
+   "FOX",
+   "PBS",
+   "The CW",
+   "CBC",
+   "CTV",
+   "Global",
+   "Citytv"
   ],
   "separators": 2,
   "typos": 1

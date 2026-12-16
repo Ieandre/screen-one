@@ -57,7 +57,7 @@ def run(folder, output, references):
             "separators": stats["separators"],
             "junk": stats["junk"],
             "typos": len(scope["merged_typos"]),
-            "missingTnt": stats["tntMissing"],
+            "missingNumbered": stats["numberedMissing"],
         },
         "channels": sorted(channels, key=lambda c: (c["country"], c["name"], c["entries"])),
     }

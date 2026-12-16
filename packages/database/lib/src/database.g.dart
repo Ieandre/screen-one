@@ -3662,11 +3662,11 @@ class $SortedChannelsTable extends SortedChannels
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _tntNumberMeta = const VerificationMeta(
-    'tntNumber',
+  static const VerificationMeta _countryNumberMeta = const VerificationMeta(
+    'countryNumber',
   );
   @override
-  late final GeneratedColumn<int> tntNumber = GeneratedColumn<int>(
+  late final GeneratedColumn<int> countryNumber = GeneratedColumn<int>(
     'tnt_number',
     aliasedName,
     true,
@@ -3763,7 +3763,7 @@ class $SortedChannelsTable extends SortedChannels
     versions,
     categoryIds,
     guideIds,
-    tntNumber,
+    countryNumber,
     providerNumber,
     logo,
     eventTitle,
@@ -3865,8 +3865,11 @@ class $SortedChannelsTable extends SortedChannels
     }
     if (data.containsKey('tnt_number')) {
       context.handle(
-        _tntNumberMeta,
-        tntNumber.isAcceptableOrUnknown(data['tnt_number']!, _tntNumberMeta),
+        _countryNumberMeta,
+        countryNumber.isAcceptableOrUnknown(
+          data['tnt_number']!,
+          _countryNumberMeta,
+        ),
       );
     }
     if (data.containsKey('provider_number')) {
@@ -3971,7 +3974,7 @@ class $SortedChannelsTable extends SortedChannels
         DriftSqlType.string,
         data['${effectivePrefix}guide_ids'],
       )!,
-      tntNumber: attachedDatabase.typeMapping.read(
+      countryNumber: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}tnt_number'],
       ),
@@ -4046,8 +4049,9 @@ class SortedChannelRow extends DataClass
   /// The identifiers of the channel in the TV guide, one per line.
   final String guideIds;
 
-  /// Number on French digital terrestrial television (TNT).
-  final int? tntNumber;
+  /// Number in its country (the TNT in France). Its column keeps the name
+  /// it had when only France was numbered.
+  final int? countryNumber;
 
   /// The provider's channel number.
   final int? providerNumber;
@@ -4080,7 +4084,7 @@ class SortedChannelRow extends DataClass
     required this.versions,
     required this.categoryIds,
     required this.guideIds,
-    this.tntNumber,
+    this.countryNumber,
     this.providerNumber,
     this.logo,
     this.eventTitle,
@@ -4106,8 +4110,8 @@ class SortedChannelRow extends DataClass
     map['versions'] = Variable<String>(versions);
     map['category_ids'] = Variable<String>(categoryIds);
     map['guide_ids'] = Variable<String>(guideIds);
-    if (!nullToAbsent || tntNumber != null) {
-      map['tnt_number'] = Variable<int>(tntNumber);
+    if (!nullToAbsent || countryNumber != null) {
+      map['tnt_number'] = Variable<int>(countryNumber);
     }
     if (!nullToAbsent || providerNumber != null) {
       map['provider_number'] = Variable<int>(providerNumber);
@@ -4147,9 +4151,9 @@ class SortedChannelRow extends DataClass
       versions: Value(versions),
       categoryIds: Value(categoryIds),
       guideIds: Value(guideIds),
-      tntNumber: tntNumber == null && nullToAbsent
+      countryNumber: countryNumber == null && nullToAbsent
           ? const Value.absent()
-          : Value(tntNumber),
+          : Value(countryNumber),
       providerNumber: providerNumber == null && nullToAbsent
           ? const Value.absent()
           : Value(providerNumber),
@@ -4186,7 +4190,7 @@ class SortedChannelRow extends DataClass
       versions: serializer.fromJson<String>(json['versions']),
       categoryIds: serializer.fromJson<String>(json['categoryIds']),
       guideIds: serializer.fromJson<String>(json['guideIds']),
-      tntNumber: serializer.fromJson<int?>(json['tntNumber']),
+      countryNumber: serializer.fromJson<int?>(json['countryNumber']),
       providerNumber: serializer.fromJson<int?>(json['providerNumber']),
       logo: serializer.fromJson<String?>(json['logo']),
       eventTitle: serializer.fromJson<String?>(json['eventTitle']),
@@ -4210,7 +4214,7 @@ class SortedChannelRow extends DataClass
       'versions': serializer.toJson<String>(versions),
       'categoryIds': serializer.toJson<String>(categoryIds),
       'guideIds': serializer.toJson<String>(guideIds),
-      'tntNumber': serializer.toJson<int?>(tntNumber),
+      'countryNumber': serializer.toJson<int?>(countryNumber),
       'providerNumber': serializer.toJson<int?>(providerNumber),
       'logo': serializer.toJson<String?>(logo),
       'eventTitle': serializer.toJson<String?>(eventTitle),
@@ -4232,7 +4236,7 @@ class SortedChannelRow extends DataClass
     String? versions,
     String? categoryIds,
     String? guideIds,
-    Value<int?> tntNumber = const Value.absent(),
+    Value<int?> countryNumber = const Value.absent(),
     Value<int?> providerNumber = const Value.absent(),
     Value<String?> logo = const Value.absent(),
     Value<String?> eventTitle = const Value.absent(),
@@ -4251,7 +4255,9 @@ class SortedChannelRow extends DataClass
     versions: versions ?? this.versions,
     categoryIds: categoryIds ?? this.categoryIds,
     guideIds: guideIds ?? this.guideIds,
-    tntNumber: tntNumber.present ? tntNumber.value : this.tntNumber,
+    countryNumber: countryNumber.present
+        ? countryNumber.value
+        : this.countryNumber,
     providerNumber: providerNumber.present
         ? providerNumber.value
         : this.providerNumber,
@@ -4278,7 +4284,9 @@ class SortedChannelRow extends DataClass
           ? data.categoryIds.value
           : this.categoryIds,
       guideIds: data.guideIds.present ? data.guideIds.value : this.guideIds,
-      tntNumber: data.tntNumber.present ? data.tntNumber.value : this.tntNumber,
+      countryNumber: data.countryNumber.present
+          ? data.countryNumber.value
+          : this.countryNumber,
       providerNumber: data.providerNumber.present
           ? data.providerNumber.value
           : this.providerNumber,
@@ -4312,7 +4320,7 @@ class SortedChannelRow extends DataClass
           ..write('versions: $versions, ')
           ..write('categoryIds: $categoryIds, ')
           ..write('guideIds: $guideIds, ')
-          ..write('tntNumber: $tntNumber, ')
+          ..write('countryNumber: $countryNumber, ')
           ..write('providerNumber: $providerNumber, ')
           ..write('logo: $logo, ')
           ..write('eventTitle: $eventTitle, ')
@@ -4336,7 +4344,7 @@ class SortedChannelRow extends DataClass
     versions,
     categoryIds,
     guideIds,
-    tntNumber,
+    countryNumber,
     providerNumber,
     logo,
     eventTitle,
@@ -4359,7 +4367,7 @@ class SortedChannelRow extends DataClass
           other.versions == this.versions &&
           other.categoryIds == this.categoryIds &&
           other.guideIds == this.guideIds &&
-          other.tntNumber == this.tntNumber &&
+          other.countryNumber == this.countryNumber &&
           other.providerNumber == this.providerNumber &&
           other.logo == this.logo &&
           other.eventTitle == this.eventTitle &&
@@ -4380,7 +4388,7 @@ class SortedChannelsCompanion extends UpdateCompanion<SortedChannelRow> {
   final Value<String> versions;
   final Value<String> categoryIds;
   final Value<String> guideIds;
-  final Value<int?> tntNumber;
+  final Value<int?> countryNumber;
   final Value<int?> providerNumber;
   final Value<String?> logo;
   final Value<String?> eventTitle;
@@ -4400,7 +4408,7 @@ class SortedChannelsCompanion extends UpdateCompanion<SortedChannelRow> {
     this.versions = const Value.absent(),
     this.categoryIds = const Value.absent(),
     this.guideIds = const Value.absent(),
-    this.tntNumber = const Value.absent(),
+    this.countryNumber = const Value.absent(),
     this.providerNumber = const Value.absent(),
     this.logo = const Value.absent(),
     this.eventTitle = const Value.absent(),
@@ -4421,7 +4429,7 @@ class SortedChannelsCompanion extends UpdateCompanion<SortedChannelRow> {
     required String versions,
     required String categoryIds,
     required String guideIds,
-    this.tntNumber = const Value.absent(),
+    this.countryNumber = const Value.absent(),
     this.providerNumber = const Value.absent(),
     this.logo = const Value.absent(),
     this.eventTitle = const Value.absent(),
@@ -4450,7 +4458,7 @@ class SortedChannelsCompanion extends UpdateCompanion<SortedChannelRow> {
     Expression<String>? versions,
     Expression<String>? categoryIds,
     Expression<String>? guideIds,
-    Expression<int>? tntNumber,
+    Expression<int>? countryNumber,
     Expression<int>? providerNumber,
     Expression<String>? logo,
     Expression<String>? eventTitle,
@@ -4471,7 +4479,7 @@ class SortedChannelsCompanion extends UpdateCompanion<SortedChannelRow> {
       if (versions != null) 'versions': versions,
       if (categoryIds != null) 'category_ids': categoryIds,
       if (guideIds != null) 'guide_ids': guideIds,
-      if (tntNumber != null) 'tnt_number': tntNumber,
+      if (countryNumber != null) 'tnt_number': countryNumber,
       if (providerNumber != null) 'provider_number': providerNumber,
       if (logo != null) 'logo': logo,
       if (eventTitle != null) 'event_title': eventTitle,
@@ -4494,7 +4502,7 @@ class SortedChannelsCompanion extends UpdateCompanion<SortedChannelRow> {
     Value<String>? versions,
     Value<String>? categoryIds,
     Value<String>? guideIds,
-    Value<int?>? tntNumber,
+    Value<int?>? countryNumber,
     Value<int?>? providerNumber,
     Value<String?>? logo,
     Value<String?>? eventTitle,
@@ -4515,7 +4523,7 @@ class SortedChannelsCompanion extends UpdateCompanion<SortedChannelRow> {
       versions: versions ?? this.versions,
       categoryIds: categoryIds ?? this.categoryIds,
       guideIds: guideIds ?? this.guideIds,
-      tntNumber: tntNumber ?? this.tntNumber,
+      countryNumber: countryNumber ?? this.countryNumber,
       providerNumber: providerNumber ?? this.providerNumber,
       logo: logo ?? this.logo,
       eventTitle: eventTitle ?? this.eventTitle,
@@ -4560,8 +4568,8 @@ class SortedChannelsCompanion extends UpdateCompanion<SortedChannelRow> {
     if (guideIds.present) {
       map['guide_ids'] = Variable<String>(guideIds.value);
     }
-    if (tntNumber.present) {
-      map['tnt_number'] = Variable<int>(tntNumber.value);
+    if (countryNumber.present) {
+      map['tnt_number'] = Variable<int>(countryNumber.value);
     }
     if (providerNumber.present) {
       map['provider_number'] = Variable<int>(providerNumber.value);
@@ -4603,7 +4611,7 @@ class SortedChannelsCompanion extends UpdateCompanion<SortedChannelRow> {
           ..write('versions: $versions, ')
           ..write('categoryIds: $categoryIds, ')
           ..write('guideIds: $guideIds, ')
-          ..write('tntNumber: $tntNumber, ')
+          ..write('countryNumber: $countryNumber, ')
           ..write('providerNumber: $providerNumber, ')
           ..write('logo: $logo, ')
           ..write('eventTitle: $eventTitle, ')
@@ -14454,7 +14462,7 @@ typedef $$SortedChannelsTableCreateCompanionBuilder =
       required String versions,
       required String categoryIds,
       required String guideIds,
-      Value<int?> tntNumber,
+      Value<int?> countryNumber,
       Value<int?> providerNumber,
       Value<String?> logo,
       Value<String?> eventTitle,
@@ -14476,7 +14484,7 @@ typedef $$SortedChannelsTableUpdateCompanionBuilder =
       Value<String> versions,
       Value<String> categoryIds,
       Value<String> guideIds,
-      Value<int?> tntNumber,
+      Value<int?> countryNumber,
       Value<int?> providerNumber,
       Value<String?> logo,
       Value<String?> eventTitle,
@@ -14546,8 +14554,8 @@ class $$SortedChannelsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get tntNumber => $composableBuilder(
-    column: $table.tntNumber,
+  ColumnFilters<int> get countryNumber => $composableBuilder(
+    column: $table.countryNumber,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14646,8 +14654,8 @@ class $$SortedChannelsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get tntNumber => $composableBuilder(
-    column: $table.tntNumber,
+  ColumnOrderings<int> get countryNumber => $composableBuilder(
+    column: $table.countryNumber,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -14728,8 +14736,10 @@ class $$SortedChannelsTableAnnotationComposer
   GeneratedColumn<String> get guideIds =>
       $composableBuilder(column: $table.guideIds, builder: (column) => column);
 
-  GeneratedColumn<int> get tntNumber =>
-      $composableBuilder(column: $table.tntNumber, builder: (column) => column);
+  GeneratedColumn<int> get countryNumber => $composableBuilder(
+    column: $table.countryNumber,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get providerNumber => $composableBuilder(
     column: $table.providerNumber,
@@ -14810,7 +14820,7 @@ class $$SortedChannelsTableTableManager
                 Value<String> versions = const Value.absent(),
                 Value<String> categoryIds = const Value.absent(),
                 Value<String> guideIds = const Value.absent(),
-                Value<int?> tntNumber = const Value.absent(),
+                Value<int?> countryNumber = const Value.absent(),
                 Value<int?> providerNumber = const Value.absent(),
                 Value<String?> logo = const Value.absent(),
                 Value<String?> eventTitle = const Value.absent(),
@@ -14830,7 +14840,7 @@ class $$SortedChannelsTableTableManager
                 versions: versions,
                 categoryIds: categoryIds,
                 guideIds: guideIds,
-                tntNumber: tntNumber,
+                countryNumber: countryNumber,
                 providerNumber: providerNumber,
                 logo: logo,
                 eventTitle: eventTitle,
@@ -14852,7 +14862,7 @@ class $$SortedChannelsTableTableManager
                 required String versions,
                 required String categoryIds,
                 required String guideIds,
-                Value<int?> tntNumber = const Value.absent(),
+                Value<int?> countryNumber = const Value.absent(),
                 Value<int?> providerNumber = const Value.absent(),
                 Value<String?> logo = const Value.absent(),
                 Value<String?> eventTitle = const Value.absent(),
@@ -14872,7 +14882,7 @@ class $$SortedChannelsTableTableManager
                 versions: versions,
                 categoryIds: categoryIds,
                 guideIds: guideIds,
-                tntNumber: tntNumber,
+                countryNumber: countryNumber,
                 providerNumber: providerNumber,
                 logo: logo,
                 eventTitle: eventTitle,

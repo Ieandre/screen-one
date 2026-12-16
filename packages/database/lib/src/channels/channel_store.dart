@@ -181,7 +181,10 @@ final class ChannelStore implements ChannelRepository {
   }
 
   @override
-  Future<List<SortedChannel>> tntChannels(SourceId source) async {
+  Future<List<SortedChannel>> numberedChannels(
+    SourceId source,
+    String country,
+  ) async {
     final key = await _database.sourceKey(source);
     if (key == null) return const [];
     final rows =
@@ -189,17 +192,18 @@ final class ChannelStore implements ChannelRepository {
               ..where(
                 (c) =>
                     c.source.equals(key) &
-                    c.tntNumber.isNotNull() &
+                    c.country.equals(country) &
+                    c.countryNumber.isNotNull() &
                     c.caribbeanFeed.equals(false),
               )
               ..orderBy([
-                (c) => OrderingTerm.asc(c.tntNumber),
+                (c) => OrderingTerm.asc(c.countryNumber),
                 (c) => OrderingTerm.asc(c.position),
               ]))
             .get();
     final numbered = <int, SortedChannel>{};
     for (final row in rows) {
-      numbered.putIfAbsent(row.tntNumber!, () => _channel(row));
+      numbered.putIfAbsent(row.countryNumber!, () => _channel(row));
     }
     return [...numbered.values];
   }
@@ -481,7 +485,7 @@ final class ChannelStore implements ChannelRepository {
     ].join('\n'),
     categoryIds: channel.categoryIds.join('\n'),
     guideIds: channel.guideIds.join('\n'),
-    tntNumber: Value(channel.tntNumber),
+    countryNumber: Value(channel.countryNumber),
     providerNumber: Value(channel.providerNumber),
     logo: Value(channel.logo?.toString()),
     eventTitle: Value(channel.event?.title),
@@ -518,7 +522,7 @@ final class ChannelStore implements ChannelRepository {
           : null,
       categoryIds: _lines(row.categoryIds),
       guideIds: _lines(row.guideIds),
-      tntNumber: row.tntNumber,
+      countryNumber: row.countryNumber,
       providerNumber: row.providerNumber,
       logo: row.logo == null ? null : Uri.tryParse(row.logo!),
       event: eventTitle == null
