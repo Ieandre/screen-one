@@ -165,7 +165,7 @@ class _Clipped extends StatelessWidget {
   );
 }
 
-/// The screen of the TV.
+/// The screen of the TV: what goes past its edges is not seen.
 class _Screen extends StatelessWidget {
   const new(this.child);
 
@@ -173,5 +173,5 @@ class _Screen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      SizedBox(width: 1920, height: 1080, child: child);
+      ClipRect(child: SizedBox(width: 1920, height: 1080, child: child));
 }
