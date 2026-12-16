@@ -11,6 +11,7 @@ import 'package:screen_one_design_system/src/launch_curtain.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
+import 'package:screen_one_design_system/src/skeleton.dart';
 import 'package:screen_one_design_system/src/text.dart';
 
 /// The screens that show a title at a time on its backdrop, above rows of
@@ -798,6 +799,103 @@ class _Row extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The banner of the showcase, while its rows are on their way: the name of
+/// a title, its line of details and its summary.
+class ShowcaseHeroSkeleton extends StatelessWidget {
+  /// The skeleton of [ShowcaseHero].
+  const new({super.key});
+
+  static const _titleWidth = 560.0;
+  static const _infoWidth = 400.0;
+
+  @override
+  Widget build(BuildContext context) => Skeleton(
+    child: SizedBox(
+      width: ShowcaseMetrics.heroWidth,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        spacing: ShowcaseMetrics.heroGap,
+        children: [
+          SizedBox(
+            height: ShowcaseMetrics.heroLogo.height,
+            child: const Align(
+              alignment: Alignment.bottomLeft,
+              child: SkeletonText(
+                style: ScreenOneShowcaseText.heroTitle,
+                width: _titleWidth,
+              ),
+            ),
+          ),
+          const SkeletonText(
+            style: ScreenOneShowcaseText.heroInfo,
+            width: _infoWidth,
+          ),
+          const SkeletonText(
+            style: ScreenOneShowcaseText.heroOverview,
+            width: ShowcaseMetrics.overviewWidth,
+            lines: 3,
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The rows of the showcase, while they are on their way: the row under
+/// the banner, and the next one, dimmed, below it.
+class ShowcaseRowsSkeleton extends StatelessWidget {
+  /// The skeleton of [ShowcaseRows].
+  const new({super.key});
+
+  /// The rows in view.
+  static const _rows = 2;
+
+  /// The cards that fill the width of the screen.
+  static const _cards = 4;
+  static const _titleWidth = 300.0;
+
+  @override
+  Widget build(BuildContext context) => Skeleton(
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        for (var index = 0; index < _rows; index++)
+          Positioned(
+            left: ScreenOneSpace.screenMargin,
+            top: ShowcaseMetrics.rowsTop + index * ShowcaseMetrics.rowStep,
+            child: _rowOf(index == 0 ? 1 : ShowcaseMetrics.nextRowShown),
+          ),
+      ],
+    ),
+  );
+
+  /// A row, under its title; [shown] from 0 to 1.
+  static Widget _rowOf(double shown) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      SkeletonText(
+        style: ScreenOneText.rowTitle,
+        width: _titleWidth,
+        shown: shown,
+      ),
+      const SizedBox(height: ScreenOneSpace.rowTitleGap),
+      SkeletonRow(
+        count: _cards,
+        step: ShowcaseMetrics.cardStep,
+        itemSize: ShowcaseMetrics.card,
+        item: SkeletonBox(
+          width: ShowcaseMetrics.card.width,
+          height: ShowcaseMetrics.card.height,
+          radius: ScreenOneRadius.card,
+          shown: shown,
+        ),
+      ),
+    ],
+  );
 }
 
 /// A screen of the showcase, on the whole screen: the [backdrop] of the

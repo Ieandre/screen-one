@@ -47,6 +47,7 @@ export 'src/selectable.dart' show Selectable, SelectedPreview, SmoothScale;
 export 'src/settings.dart';
 export 'src/shapes.dart';
 export 'src/showcase.dart';
+export 'src/skeleton.dart';
 export 'src/sliding_panel.dart';
 export 'src/sorting.dart';
 export 'src/text.dart';

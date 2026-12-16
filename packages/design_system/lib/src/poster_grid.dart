@@ -5,7 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/menu_layout.dart';
+import 'package:screen_one_design_system/src/pictures.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
+import 'package:screen_one_design_system/src/skeleton.dart';
 import 'package:screen_one_design_system/src/text.dart';
 
 /// The places of a grid of posters (`Catalogue.dc.html`), on the canvas of
@@ -64,6 +66,7 @@ class PosterGrid extends StatelessWidget {
     required this.keyOf,
     this.ambient,
     this.empty,
+    this.waiting = false,
     super.key,
   });
 
@@ -94,6 +97,10 @@ class PosterGrid extends StatelessWidget {
   /// What shows when the grid holds nothing: « Ma liste est vide ».
   final Widget? empty;
 
+  /// Its first posters are still on their way: while it holds none, a
+  /// skeleton stands in for them.
+  final bool waiting;
+
   /// The lines built above and below those in view: those the grid
   /// scrolls out of view, and into view.
   static const _linesAround = 2;
@@ -123,6 +130,15 @@ class PosterGrid extends StatelessWidget {
         // Each layer repaints alone: the color changing does not draw the
         // posters again, nor the grid scrolling the color.
         RepaintBoundary(child: AmbientBackground(image: ambient)),
+        // Under the posters, which cover it as it fades away.
+        Positioned(
+          left: ScreenOneSpace.screenMargin,
+          top: PosterGridMetrics.top,
+          child: SkeletonSwitch(
+            skeleton: const _GridSkeleton(),
+            child: count == 0 && waiting ? null : const SizedBox.shrink(),
+          ),
+        ),
         Positioned(
           left: 0,
           right: 0,
@@ -187,6 +203,36 @@ class PosterGrid extends StatelessWidget {
     // Scrolled down, its posters pass under the hint of the menu.
     return PageTop(atTop: first == 0, child: grid);
   }
+}
+
+/// The first lines of a grid, while its posters are on their way.
+class _GridSkeleton extends StatelessWidget {
+  const new();
+
+  /// The lines that fill the height of the screen.
+  static const _lines = 3;
+
+  @override
+  Widget build(BuildContext context) => Skeleton(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      spacing: PosterGridMetrics.rowStep - Poster.height,
+      children: [
+        for (var line = 0; line < _lines; line++)
+          const SkeletonRow(
+            count: PosterGridMetrics.columns,
+            step: PosterGridMetrics.columnStep,
+            itemSize: Size(Poster.width, Poster.height),
+            item: SkeletonBox(
+              width: Poster.width,
+              height: Poster.height,
+              radius: ScreenOneRadius.poster,
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 /// What a grid with nothing in it says, under a round mark +: « Ma liste

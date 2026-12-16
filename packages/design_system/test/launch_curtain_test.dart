@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
+import 'package:screen_one_design_system/src/breathing.dart';
 import 'package:screen_one_design_system/src/logo_art.dart';
 
 import 'helpers.dart';
@@ -168,6 +169,29 @@ void main() {
     expect(logo, findsNothing);
     expect(screenLogoDrawn(tester), isTrue);
     expect(settle(tester), 1);
+  });
+
+  testWidgets('keeps a skeleton under it still until the opening is over', (
+    tester,
+  ) async {
+    const screen = Center(
+      child: Skeleton(
+        wait: Duration.zero,
+        child: SkeletonBox(width: 300, height: 120),
+      ),
+    );
+    await open(tester, ready: false, screen: screen);
+    await nameOut(tester);
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.byType(Breathing), findsNothing);
+
+    await open(tester, ready: true, screen: screen);
+    await glide(tester);
+    expect(find.byType(Breathing), findsNothing);
+
+    await tester.pumpAndSettle();
+    expect(logo, findsNothing);
+    expect(find.byType(Breathing), findsOneWidget);
   });
 
   testWidgets('lands on the large logo of « Bienvenue »', (tester) async {

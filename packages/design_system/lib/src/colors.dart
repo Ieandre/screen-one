@@ -15,6 +15,11 @@ abstract final class ScreenOneColors {
   /// In place of a picture that is missing or not loaded yet.
   static const missingImage = Color(0xFF141418);
 
+  /// The shapes of a skeleton, in place of what is on its way: white, 8 %.
+  /// Over the background, as dark as a missing picture; over a backdrop,
+  /// it lets it show through.
+  static const skeleton = Color(0x14F5F5F7);
+
   /// Tint of the glass of panels, menus and notifications, over its blur.
   static const glass = Color(0x9E16161A);
 
