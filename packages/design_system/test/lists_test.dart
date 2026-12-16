@@ -298,5 +298,42 @@ void main() {
           .where((decoration) => decoration.boxShadow != null);
       expect(shadows, isEmpty);
     });
+
+    testWidgets('scrolls to keep the choice selected in sight', (tester) async {
+      tester.view.physicalSize = const Size(1920, 1080);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Widget languages(int selected) => SizedBox(
+        width: 1920,
+        height: 1080,
+        child: SidePanel(
+          open: true,
+          title: 'Langue de l’audio',
+          choices: [
+            for (var index = 0; index < 15; index++)
+              PanelChoice(
+                label: 'Langue $index',
+                selected: index == selected,
+                onPressed: () {},
+              ),
+          ],
+        ),
+      );
+      double bottomOf(String label) =>
+          tester.getBottomLeft(find.text(label)).dy;
+
+      await show(tester, languages(0));
+      await tester.pumpAndSettle();
+      expect(bottomOf('Langue 14'), greaterThan(1080));
+      final top = tester.getTopLeft(find.text('Langue 0')).dy;
+
+      await show(tester, languages(14));
+      await tester.pumpAndSettle();
+      expect(bottomOf('Langue 14'), lessThanOrEqualTo(1080));
+
+      await show(tester, languages(0));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.text('Langue 0')).dy, top);
+    });
   });
 }

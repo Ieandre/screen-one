@@ -40,25 +40,31 @@ class WorksGrouping extends _$WorksGrouping {
   void over() => state = 1;
 }
 
-/// The languages whose movies and series are shown: the language of the
-/// interface (DECISIONS.md, findings « Films et séries »). All of them when
-/// no list of the catalog is in it: a provider may not say the language of
-/// its lists.
+/// The languages whose movies and series are shown: the preferred one
+/// (`preferredLanguage`), else the language of the interface, if a list of
+/// the catalog is in it (DECISIONS.md, findings « Films et séries », and
+/// point 8, « Au-delà de la France »). All of them when no list is: a
+/// provider may not say the language of its lists.
 @Riverpod(keepAlive: true)
 Future<Set<String>> shownLanguages(Ref ref, CatalogKind kind) async {
   ref.watch(catalogRevisionProvider);
   final source = await ref.watch(titleSourceProvider.future);
-  final language = ref.watch(titleLanguageProvider);
-  if (source == null) return {language};
+  final preferred = ref.watch(preferredLanguageProvider);
+  final interface = ref.watch(titleLanguageProvider);
+  final metadata = ref.watch(metadataLanguageProvider);
+  if (source == null) return {preferred};
   final works = await ref.watch(workRepositoryProvider.future);
-  final some = await works.titles(
-    source.id,
-    kind,
-    languages: {language},
-    metadata: ref.watch(metadataLanguageProvider),
-    limit: 1,
-  );
-  return some.isEmpty ? const {} : {language};
+  for (final language in {preferred, interface}) {
+    final some = await works.titles(
+      source.id,
+      kind,
+      languages: {language},
+      metadata: metadata,
+      limit: 1,
+    );
+    if (some.isNotEmpty) return {language};
+  }
+  return const {};
 }
 
 /// The matcher of the works with the metadata source.

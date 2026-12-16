@@ -424,7 +424,7 @@ class _TitlePageState extends ConsumerState<TitlePage> {
       work: title.work,
       version: version,
       title: view.name,
-      language: ref.read(titleLanguageProvider),
+      language: ref.read(viewerLanguageProvider),
       info: view.movie,
       overview: view.overview,
       picture: view.backdrop,
@@ -450,7 +450,7 @@ class _TitlePageState extends ConsumerState<TitlePage> {
       episodes: view.episodes,
       start: index,
       title: view.name,
-      language: ref.read(titleLanguageProvider),
+      language: ref.read(viewerLanguageProvider),
       details: {
         for (final MapEntry(key: number, value: episode)
             in view.described.entries)

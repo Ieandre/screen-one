@@ -585,8 +585,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   DeviceSettings get _values =>
       ref.watch(appSettingsProvider).value ?? const DeviceSettings();
 
-  /// The language of the interface, as the app speaks it.
-  String get _language => ref.watch(titleLanguageProvider);
+  /// The language of the viewer: the sound and the subtitles are in it,
+  /// unless chosen.
+  String get _language => ref.watch(viewerLanguageProvider);
 
   // ---------- Profils
 
@@ -1046,14 +1047,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           _Sheet(
             title: text.settingsSubtitlesLanguage,
             choices: [
-              for (final code in settingsLanguages)
+              for (final code in trackLanguages)
                 text.settingsLanguageName(code),
             ],
-            current: settingsLanguages.indexOf(reading),
+            current: trackLanguages.indexOf(reading),
             onChoose: (index) => _change(
-              (settings) => settings.copyWith(
-                subtitlesLanguage: settingsLanguages[index],
-              ),
+              (settings) =>
+                  settings.copyWith(subtitlesLanguage: trackLanguages[index]),
             ),
           ),
         ),

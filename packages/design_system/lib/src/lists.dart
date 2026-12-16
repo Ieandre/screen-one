@@ -162,10 +162,11 @@ class SettingRow extends StatelessWidget {
 }
 
 /// A choice in a side panel: « Chaque nuit ». The [current] choice has a
-/// champagne check; selected, the row turns white.
+/// champagne check; selected, the row turns white, and the panel scrolls
+/// to keep it in sight.
 ///
 /// A [danger] choice, which deletes something, says so in red.
-class PanelChoice extends StatelessWidget {
+class PanelChoice extends StatefulWidget {
   /// The choice [label].
   const new({
     required this.label,
@@ -207,12 +208,50 @@ class PanelChoice extends StatelessWidget {
   static const _check = 26.0;
 
   @override
+  State<PanelChoice> createState() => _PanelChoiceState();
+}
+
+class _PanelChoiceState extends State<PanelChoice> {
+  /// Selected the last time it was built.
+  var _selected = false;
+
+  /// Built once already: a choice selected as the panel opens is put in
+  /// sight at once, the next ones smoothly.
+  var _built = false;
+
+  /// Scrolls the panel to keep the choice in sight, once [selected].
+  void _keepInSight({required bool selected}) {
+    final now = selected && !_selected;
+    final smooth = _built;
+    _selected = selected;
+    _built = true;
+    if (!now) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.5,
+        duration: smooth ? ScreenOneMotion.pickScroll : Duration.zero,
+        curve: ScreenOneMotion.curve,
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) => Selectable(
-    onPressed: onPressed,
-    focusNode: focusNode,
-    autofocus: autofocus,
-    selected: selected,
-    builder: (context, selected) => Semantics(
+    onPressed: widget.onPressed,
+    focusNode: widget.focusNode,
+    autofocus: widget.autofocus,
+    selected: widget.selected,
+    builder: (context, selected) {
+      _keepInSight(selected: selected);
+      return _row(selected: selected);
+    },
+  );
+
+  Widget _row({required bool selected}) {
+    final PanelChoice(:current, :danger, :label) = widget;
+    return Semantics(
       checked: current,
       child: SelectionColors(
         selected: selected,
@@ -223,21 +262,23 @@ class PanelChoice extends StatelessWidget {
             t,
           )!;
           return Container(
-            height: _height,
-            padding: const EdgeInsets.symmetric(horizontal: _padding),
+            height: PanelChoice._height,
+            padding: const EdgeInsets.symmetric(
+              horizontal: PanelChoice._padding,
+            ),
             decoration: BoxDecoration(
               color: ScreenOneColors.selection.withValues(alpha: t),
               borderRadius: BorderRadius.circular(ScreenOneRadius.choice),
             ),
             child: Row(
-              spacing: _gap,
+              spacing: PanelChoice._gap,
               children: [
                 SizedBox(
-                  width: _checkRoom,
+                  width: PanelChoice._checkRoom,
                   child: current
                       ? ScreenOneIcon(
                           ScreenOneIcons.check,
-                          size: _check,
+                          size: PanelChoice._check,
                           color: Color.lerp(
                             ScreenOneColors.champagne,
                             ScreenOneColors.onSelection,
@@ -271,8 +312,8 @@ class PanelChoice extends StatelessWidget {
           );
         },
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// A panel that slides in from the right, over a darker screen, with a
@@ -316,6 +357,7 @@ class SidePanel extends StatelessWidget {
   static const _listGap = 24.0;
   static const _textListGap = 46.0;
   static const _choiceGap = 6.0;
+  static const _listBottom = 64.0;
 
   @override
   Widget build(BuildContext context) {
@@ -388,14 +430,21 @@ class SidePanel extends StatelessWidget {
                             SizedBox(
                               height: text == null ? _listGap : _textListGap,
                             ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: _listSide,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                spacing: _choiceGap,
-                                children: choices,
+                            // The choices scroll when they do not fit.
+                            Expanded(
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.fromLTRB(
+                                  _listSide,
+                                  0,
+                                  _listSide,
+                                  _listBottom,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  spacing: _choiceGap,
+                                  children: choices,
+                                ),
                               ),
                             ),
                           ],

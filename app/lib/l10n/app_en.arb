@@ -3616,7 +3616,7 @@
   "@settingsAudioOriginal": {
     "description": "Settings, choice: the sound the film was made with."
   },
-  "settingsLanguageName": "{code, select, fr{French} en{English} other{{code}}}",
+  "settingsLanguageName": "{code, select, fr{French} en{English} de{German} es{Spanish} it{Italian} pt{Portuguese} nl{Dutch} ar{Arabic} tr{Turkish} pl{Polish} el{Greek} sv{Swedish} da{Danish} no{Norwegian} other{{code}}}",
   "@settingsLanguageName": {
     "description": "Settings, the name of a language, from its code.",
     "placeholders": {
@@ -3633,7 +3633,7 @@
   "@settingsSubtitlesNever": {
     "description": "Settings, choice: subtitles never show, but those of lines in a foreign language."
   },
-  "settingsSubtitlesForeign": "{code, select, fr{When the audio is not in French} en{When the audio is not in English} other{When the audio is in another language}}",
+  "settingsSubtitlesForeign": "{code, select, fr{When the audio is not in French} en{When the audio is not in English} de{When the audio is not in German} es{When the audio is not in Spanish} it{When the audio is not in Italian} pt{When the audio is not in Portuguese} nl{When the audio is not in Dutch} ar{When the audio is not in Arabic} tr{When the audio is not in Turkish} pl{When the audio is not in Polish} el{When the audio is not in Greek} sv{When the audio is not in Swedish} da{When the audio is not in Danish} no{When the audio is not in Norwegian} other{When the audio is in another language}}",
   "@settingsSubtitlesForeign": {
     "description": "Settings, choice: subtitles show when the sound is not in their language, given by its code.",
     "placeholders": {
