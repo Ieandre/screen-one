@@ -131,6 +131,13 @@ abstract final class ScreenOneMotion {
   /// A breath of the dot that waits for the phone: out, then in.
   static const breathe = Duration(milliseconds: 1600);
 
+  /// How long what is on its way may take before its skeleton shows: what
+  /// comes sooner never shows one, which would only flash.
+  static const skeletonWait = Duration(milliseconds: 300);
+
+  /// A breath of a skeleton, out then in: slow, for it only to look alive.
+  static const skeletonBreathe = Duration(milliseconds: 2400);
+
   /// What the phone sent, coming into its line.
   static const received = Duration(milliseconds: 450);
 

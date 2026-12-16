@@ -9,6 +9,7 @@ import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
+import 'package:screen_one_design_system/src/skeleton.dart';
 import 'package:screen_one_design_system/src/text.dart';
 
 /// The page of a movie or of a series (`FicheFilm.dc.html`,
@@ -661,6 +662,7 @@ class TitleHeader extends StatelessWidget {
     this.tagline,
     this.info = const TitleInfoLine(),
     this.overview = '',
+    this.overviewWaiting = false,
     super.key,
   });
 
@@ -678,6 +680,10 @@ class TitleHeader extends StatelessWidget {
 
   /// Its summary, on three lines at most.
   final String overview;
+
+  /// Its summary is still on its way: while [overview] is empty, a skeleton
+  /// stands in for it.
+  final bool overviewWaiting;
 
   /// « Lecture », then the round buttons.
   final List<Widget> buttons;
@@ -712,11 +718,22 @@ class TitleHeader extends StatelessWidget {
           SizedBox(
             width: TitlePageMetrics.overviewWidth,
             height: TitlePageMetrics.overviewHeight,
-            child: Text(
-              overview,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: ScreenOneTitlePageText.overview,
+            child: SkeletonSwitch(
+              skeleton: const Skeleton(
+                child: SkeletonText(
+                  style: ScreenOneTitlePageText.overview,
+                  width: TitlePageMetrics.overviewWidth,
+                  lines: 3,
+                ),
+              ),
+              child: overview.isEmpty && overviewWaiting
+                  ? null
+                  : Text(
+                      overview,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: ScreenOneTitlePageText.overview,
+                    ),
             ),
           ),
           const SizedBox(height: TitlePageMetrics.buttonsGap),
@@ -1190,6 +1207,144 @@ class SeasonTab extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The tabs of the seasons of a series, while its seasons are on their way.
+class SeasonTabsSkeleton extends StatelessWidget {
+  /// The skeleton of [SeasonTabs].
+  const new({super.key});
+
+  static const _tabs = 3;
+  static const _tabWidth = 150.0;
+
+  @override
+  Widget build(BuildContext context) => Skeleton(
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: TitlePageMetrics.tabGap,
+      children: [
+        for (var index = 0; index < _tabs; index++)
+          const SkeletonBox(
+            width: _tabWidth,
+            height: SeasonTab._height,
+            radius: SeasonTab._height / 2,
+          ),
+      ],
+    ),
+  );
+}
+
+/// The episodes of a series, while they are on their way: a row of
+/// [EpisodeCard]s, their still, their number, their title and their
+/// summary.
+class EpisodeRowSkeleton extends StatelessWidget {
+  /// The skeleton of the row of episodes.
+  const new({super.key});
+
+  /// The cards that fill the width of the screen.
+  static const _cards = 5;
+  static const _labelWidth = 150.0;
+  static const _titleWidth = 270.0;
+
+  @override
+  Widget build(BuildContext context) => const Skeleton(
+    child: SkeletonRow(
+      count: _cards,
+      step: TitlePageMetrics.episodeStep,
+      itemSize: Size(EpisodeCard.width, EpisodeCard.height),
+      item: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SkeletonBox(
+            width: EpisodeCard.width,
+            height: EpisodeCard.pictureHeight,
+            radius: ScreenOneRadius.thumbnail,
+          ),
+          SizedBox(height: EpisodeCard._labelGap),
+          SkeletonText(
+            style: ScreenOnePictureText.thumbnailLabel,
+            width: _labelWidth,
+          ),
+          SizedBox(height: EpisodeCard._titleGap),
+          SkeletonText(
+            style: ScreenOnePictureText.thumbnailTitle,
+            width: _titleWidth,
+          ),
+          SizedBox(height: EpisodeCard._overviewGap),
+          SkeletonText(
+            style: ScreenOneTitlePageText.episodeOverview,
+            width: EpisodeCard.width,
+            lines: 3,
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The cast, while it is on its way: a row of [CastCard]s, their round
+/// photo, their name and their role.
+class CastRowSkeleton extends StatelessWidget {
+  /// The skeleton of the row of the cast, under its title.
+  const new({super.key});
+
+  /// The cards that fill the width of the screen.
+  static const int _cards = TitlePageMetrics.castInView + 2;
+  static const _nameWidth = 130.0;
+  static const _roleWidth = 96.0;
+
+  @override
+  Widget build(BuildContext context) => const Skeleton(
+    child: SkeletonRow(
+      count: _cards,
+      step: TitlePageMetrics.castStep,
+      itemSize: Size(CastCard.width, CastCard.height),
+      item: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(height: CastCard._top),
+          SkeletonBox.round(diameter: CastCard.photoSize),
+          SizedBox(height: CastCard._nameGap),
+          SkeletonText(
+            style: ScreenOneTitlePageText.castName,
+            width: _nameWidth,
+            alignment: CrossAxisAlignment.center,
+          ),
+          SizedBox(height: CastCard._roleGap),
+          SkeletonText(
+            style: ScreenOneTitlePageText.castRole,
+            width: _roleWidth,
+            alignment: CrossAxisAlignment.center,
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The titles like a movie, while they are on their way: a row of cards in
+/// 16:9.
+class SimilarRowSkeleton extends StatelessWidget {
+  /// The skeleton of the row of the similar titles, under its title.
+  const new({super.key});
+
+  /// The cards that fill the width of the screen.
+  static const _cards = 4;
+
+  @override
+  Widget build(BuildContext context) => Skeleton(
+    child: SkeletonRow(
+      count: _cards,
+      step: TitlePageMetrics.similarStep,
+      itemSize: TitlePageMetrics.similarCard,
+      item: SkeletonBox(
+        width: TitlePageMetrics.similarCard.width,
+        height: TitlePageMetrics.similarCard.height,
+        radius: ScreenOneRadius.card,
+      ),
+    ),
+  );
 }
 
 /// An episode: its still, with « Vu » when it was watched and how far it

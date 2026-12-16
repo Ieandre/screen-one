@@ -89,7 +89,10 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    // Not until all settles: « Ma liste », still read, shows its skeleton,
+    // which breathes longer than what is said stays.
+    await tester.pump();
+    await tester.pump(ScreenOneMotion.menuSlide);
 
     expect(said(tester), [text.updateAnnounced('99.0.0')]);
   });

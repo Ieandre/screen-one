@@ -163,7 +163,12 @@ class LaunchCurtain extends StatefulWidget {
 
   /// Whether a logo at [context] is covered by the logo of the curtain,
   /// that has not reached its place yet: it is not drawn until then.
-  static bool coversLogo(BuildContext context) {
+  static bool coversLogo(BuildContext context) => isOpening(context);
+
+  /// Whether the opening above [context] is not over: the screen is
+  /// covered, or its logo has not reached its place yet. What moves for
+  /// nothing waits until then (a skeleton breathing under the curtain).
+  static bool isOpening(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_CurtainScope>();
     return scope != null && !scope.landed;
   }

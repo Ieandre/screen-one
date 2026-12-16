@@ -763,6 +763,7 @@ Future<GoRouter> showTitle(
   TitleWorld world, {
   required CatalogKind kind,
   required WorkKey work,
+  List<Override> overrides = const [],
 }) async {
   addTearDown(world.client.close);
   final router = GoRouter(
@@ -787,7 +788,7 @@ Future<GoRouter> showTitle(
   addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [...world.overrides, ...profiled()],
+      overrides: [...world.overrides, ...profiled(), ...overrides],
       child: WidgetsApp.router(
         routerConfig: router,
         locale: const Locale('fr'),

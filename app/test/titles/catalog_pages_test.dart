@@ -1,14 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/titles/state/catalog_rows.dart';
+import 'package:screen_one/titles/state/title_rows.dart';
 import 'package:screen_one/titles/ui/catalog_page.dart';
 import 'package:screen_one/titles/ui/genre_grid_page.dart';
 import 'package:screen_one/titles/ui/my_list_page.dart';
+import 'package:screen_one/titles/ui/title_showcase.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -67,6 +73,7 @@ void main() {
     WidgetTester tester,
     TitleWorld world, {
     String at = '/films',
+    List<Override> overrides = const [],
   }) async {
     tester.view
       ..physicalSize = const Size(1920, 1080)
@@ -117,7 +124,7 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [...world.overrides, ...profiled()],
+        overrides: [...world.overrides, ...profiled(), ...overrides],
         child: WidgetsApp.router(
           routerConfig: router,
           locale: const Locale('fr'),
@@ -230,6 +237,29 @@ void main() {
     });
   });
 
+  testWidgets('stands a skeleton in for the rows while the first is long to '
+      'read', (tester) async {
+    final trends = Completer<List<RowTitle>>();
+    await showPages(
+      tester,
+      aWorld(),
+      overrides: [
+        trendingTitlesProvider(CatalogKind.movie)
+            .overrideWith((ref) => trends.future),
+      ],
+    );
+    expect(find.byType(ShowcaseRowsSkeleton), findsOneWidget);
+    expect(find.byType(ShowcaseHeroSkeleton), findsOneWidget);
+    expect(find.byType(ShowcaseRows), findsNothing);
+
+    // The rows read show after a moment, without the one still read.
+    await tester.pump(rowsPatience);
+    await tester.pumpAndSettle();
+    expect(find.byType(ShowcaseRowsSkeleton), findsNothing);
+    expect(rowTitles(tester).first, 'Nouveautés');
+    trends.complete(const []);
+  });
+
   testWidgets('the page Séries puts science fiction and fantasy together', (
     tester,
   ) async {
@@ -329,7 +359,62 @@ void main() {
     });
   });
 
+  testWidgets('a grid stands a skeleton in for its first posters', (
+    tester,
+  ) async {
+    final first = Completer<List<CatalogTitle>>();
+    await showPages(
+      tester,
+      aWorld(),
+      at: genreLocation('/films', Genre.action),
+      overrides: [
+        gridPageProvider(
+          CatalogKind.movie,
+          Genre.action,
+          WorkOrder.popular,
+          0,
+        ).overrideWith((ref) => first.future),
+      ],
+    );
+    final skeleton = find.descendant(
+      of: find.byType(PosterGrid),
+      matching: find.byType(Skeleton),
+    );
+    expect(skeleton, findsOneWidget);
+    expect(find.byType(Poster), findsNothing);
+
+    first.complete([const CatalogTitle(work: voyage)]);
+    await tester.pumpAndSettle();
+    expect(skeleton, findsNothing);
+    expect(find.byType(Poster), findsOneWidget);
+  });
+
   group('« Ma liste »', () {
+    testWidgets('stands a skeleton in for its titles, then says it is empty', (
+      tester,
+    ) async {
+      final read = Completer<List<RowTitle>>();
+      await showPages(
+        tester,
+        aWorld(),
+        at: '/my-list',
+        overrides: [
+          myListTitlesProvider(null).overrideWith((ref) => read.future),
+        ],
+      );
+      final skeleton = find.descendant(
+        of: find.byType(PosterGrid),
+        matching: find.byType(Skeleton),
+      );
+      expect(skeleton, findsOneWidget);
+      expect(find.text('Ma liste est vide'), findsNothing);
+
+      read.complete(const []);
+      await tester.pumpAndSettle();
+      expect(skeleton, findsNothing);
+      expect(find.text('Ma liste est vide'), findsOneWidget);
+    });
+
     testWidgets('says how to fill it, when empty', (tester) async {
       await showPages(tester, aWorld(), at: '/my-list');
       expect(find.text('Ma liste est vide'), findsOneWidget);
