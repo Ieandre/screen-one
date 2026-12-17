@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/ui/live_text.dart';
 import 'package:screen_one/titles/state/title_logic.dart';
+import 'package:screen_one/titles/state/title_rows.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -155,6 +156,14 @@ extension TitleWording on AppLocalizations {
       titleEpisodeShort(progress.key.season, progress.key.episode),
     remainingText(progress),
   ].where((part) => part.isNotEmpty).join(' · ');
+
+  /// Where [title] resumes, after the progress bar of the banner: as
+  /// [resumeLabel] says, or « S2 · É5 » for the next episode of a series.
+  String rowResumeLabel(RowTitle title) => switch (title) {
+    RowTitle(next: final next?) => titleEpisodeShort(next.season, next.episode),
+    RowTitle(progress: final progress?) => resumeLabel(progress),
+    _ => '',
+  };
 
   /// What is left of [progress]: « Il reste 41 min »; nothing when its
   /// length is not known.

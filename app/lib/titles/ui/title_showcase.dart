@@ -399,7 +399,6 @@ class _ShowcaseBanner extends ConsumerWidget {
     final version = versions.isEmpty
         ? null
         : versions[recommendedAs(versions, ref.watch(versionChoiceProvider))];
-    final progress = title.progress;
     return ShowcaseHero(
       title: title.name,
       logo: picture(details?.logo),
@@ -418,8 +417,8 @@ class _ShowcaseBanner extends ConsumerWidget {
       ),
       badges: version == null ? const [] : text.badgesOf(version.tags),
       overview: summary?.overview ?? '',
-      progress: progress == null ? null : shareWatched(progress),
-      progressLabel: progress == null ? '' : text.resumeLabel(progress),
+      progress: _progressOf(title),
+      progressLabel: text.rowResumeLabel(title),
     );
   }
 }
@@ -439,13 +438,20 @@ class _ShowcaseTitleCard extends ConsumerWidget {
     final logo = summary == null
         ? null
         : ref.watch(keptLogoProvider(title.work.kind, summary.id)).value;
-    final progress = title.progress;
     return ShowcaseCard(
       title: title.name,
       image: picture(title.backdrop),
       logo: picture(logo),
-      progress: progress == null ? null : shareWatched(progress),
+      progress: _progressOf(title),
       state: state,
     );
   }
 }
+
+/// How far [title] was watched, for its progress bar: none for the next
+/// episode of a series, not started yet. Null without a bar.
+double? _progressOf(RowTitle title) => switch (title) {
+  RowTitle(next: _?) => 0,
+  RowTitle(progress: final progress?) => shareWatched(progress),
+  _ => null,
+};

@@ -70,11 +70,7 @@ WorkVersion? titleShownVersion(Ref ref, CatalogKind kind, WorkKey work) {
   if (title == null || (choice.isLoading && !choice.hasValue)) return null;
   final versions = title.work.versions;
   if (versions.isEmpty) return null;
-  final chosen = choice.value;
-  for (final version in versions) {
-    if (version.id == chosen) return version;
-  }
-  return versions[recommendedAs(versions, ref.watch(versionChoiceProvider))];
+  return shownVersion(versions, choice.value, ref.watch(versionChoiceProvider));
 }
 
 /// The provider's page of the movie [streamId]: its details, its sound and
