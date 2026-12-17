@@ -229,6 +229,99 @@ void main() {
       expect(hero(tester).progress, closeTo(20 / 45, 0.001));
     });
 
+    testWidgets('go on with the next episode of a series finished up to '
+        'there, in its place', (tester) async {
+      WatchKey episode(int season, int number) => WatchKey(
+        kind: CatalogKind.series,
+        work: neighbours2.key,
+        season: season,
+        episode: number,
+      );
+      final world = aWorld()
+        ..watch(
+          episode(1, 3),
+          position: const Duration(minutes: 45),
+          finished: true,
+          minutesAgo: 10,
+        )
+        ..watch(
+          WatchKey(kind: CatalogKind.movie, work: route2.key),
+          position: const Duration(minutes: 30),
+          minutesAgo: 20,
+        );
+      await showHome(tester, world);
+
+      expect(cardsOf(tester, 'Reprendre la lecture'), [
+        'Les Voisins',
+        'La Route',
+      ]);
+      expect(hero(tester).progressLabel, 'S2 · É1');
+      expect(hero(tester).progress, 0);
+      final card = tester.widget<ShowcaseCard>(
+        find.widgetWithText(ShowcaseCard, 'Les Voisins').first,
+      );
+      expect(card.progress, 0);
+    });
+
+    testWidgets('go on after a season marked as watched', (tester) async {
+      final world = aWorld();
+      for (var number = 1; number <= 3; number++) {
+        world.watch(
+          WatchKey(
+            kind: CatalogKind.series,
+            work: neighbours2.key,
+            season: 1,
+            episode: number,
+          ),
+          position: const Duration(minutes: 45),
+          finished: true,
+        );
+      }
+      await showHome(tester, world);
+
+      expect(hero(tester).progressLabel, 'S2 · É1');
+    });
+
+    testWidgets('leave out a series once its last episode is finished', (
+      tester,
+    ) async {
+      final world = aWorld()
+        ..watch(
+          WatchKey(
+            kind: CatalogKind.series,
+            work: neighbours2.key,
+            season: 2,
+            episode: 2,
+          ),
+          position: const Duration(minutes: 45),
+          finished: true,
+        );
+      await showHome(tester, world);
+
+      expect(rowTitles(tester), isNot(contains('Reprendre la lecture')));
+    });
+
+    testWidgets('leave out a series finished up to there whose page was not '
+        'kept', (tester) async {
+      final world =
+          TitleWorld(
+            works: [voyage2, route2, neighbours2],
+            providerPages: false,
+          )..watch(
+            WatchKey(
+              kind: CatalogKind.series,
+              work: neighbours2.key,
+              season: 1,
+              episode: 1,
+            ),
+            position: const Duration(minutes: 45),
+            finished: true,
+          );
+      await showHome(tester, world);
+
+      expect(rowTitles(tester), isNot(contains('Reprendre la lecture')));
+    });
+
     testWidgets('show My list, the last added first', (tester) async {
       final world = aWorld();
       world.myList.works

@@ -10,14 +10,20 @@ part 'title_rows.g.dart';
 /// was watched when the row resumes it.
 @immutable
 final class RowTitle {
-  /// The work [title], resumed at [progress] when given.
-  const new(this.title, {this.progress});
+  /// The work [title], resumed at [progress], or at the episode [next],
+  /// when given.
+  const new(this.title, {this.progress, this.next})
+    : assert(progress == null || next == null, 'One place to resume.');
 
   /// The work, with what the metadata source says of it.
   final CatalogTitle title;
 
   /// Where it resumes: the movie, or the episode watched last.
   final WatchProgress? progress;
+
+  /// Where a series goes on: the episode after the last one finished, not
+  /// started yet.
+  final WatchKey? next;
 
   /// The work.
   Work get work => title.work;

@@ -801,7 +801,8 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - rangées, dans l'ordre : À la une ce soir, Reprendre la lecture, Nouveautés films, Nouveautés séries, Ma liste, Séries à dévorer ; une rangée vide n'apparaît pas ; 20 titres par rangée, 40 pour Ma liste ;
     - « À la une ce soir » : les tendances TMDB de la semaine que le catalogue contient, un film puis une série ;
     - « Séries à dévorer » : les séries les mieux notées, avec 50 votes au moins ;
-    - « Reprendre la lecture » : les films et les épisodes commencés et pas finis, le dernier regardé d'abord ; une série dont le dernier épisode vu est fini n'y figure pas ;
+    - « Reprendre la lecture » : les films et les épisodes commencés et pas finis, le dernier regardé d'abord ;
+    - une série dont le dernier épisode vu est fini y reste, à sa place, avec l'épisode suivant (« S1 · É4 », barre vide) ; elle n'en sort qu'après le dernier épisode de la série. L'épisode suivant se lit sur la page de la série gardée sur l'appareil, sans connexion (2026-12-17) ;
     - OK sur une carte ouvre la fiche (la maquette lançait la lecture) ;
     - le logo, la durée et les genres du bandeau viennent de la fiche TMDB, demandée pour le titre sélectionné ; une carte ne montre le logo que si la fiche est déjà gardée ;
     - « Reprendre la lecture » et « Ma liste » sont relues en revenant sur l'accueil.

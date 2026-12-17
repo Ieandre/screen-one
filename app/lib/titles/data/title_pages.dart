@@ -27,6 +27,18 @@ final class TitlePages {
   /// The keys of the texts being renewed, and when they are done.
   final _renewing = <String, Future<void>>{};
 
+  /// The episodes of the series pages kept that were read for the rows, by
+  /// key, the last read last: at most [rememberedSeries].
+  final _episodes = <String, List<(int, int)>>{};
+
+  /// How many pages of the provider were written: episodes read from a page
+  /// that was renewed meanwhile are not remembered.
+  var _written = 0;
+
+  /// How many series [keptEpisodes] remembers: as many as the row
+  /// « Reprendre la lecture » looks through.
+  static const rememberedSeries = 40;
+
   /// How long the details of a title are used again: its cast and its
   /// pictures change little.
   static const detailsAge = Duration(days: 7);
@@ -146,7 +158,7 @@ final class TitlePages {
     int seriesId,
   ) async {
     final info = await _providerText(
-      'provider|${source.value}|series|$seriesId',
+      _seriesKey(source, seriesId),
       seriesAge,
       () async => jsonEncode((await client.seriesInfo(seriesId)).toJson()),
     );
@@ -154,6 +166,31 @@ final class TitlePages {
     return info.length < _readHereBelow
         ? _series(info)
         : await Isolate.run(_seriesJob(info));
+  }
+
+  /// The episodes of the series [seriesId] of [source], by season and
+  /// number, as its page lists them, if it was kept, whatever its age:
+  /// without asking the network, for the row « Reprendre la lecture ». The
+  /// row is read each time the home comes back: a page is read once, and
+  /// its episodes are remembered until it is renewed.
+  Future<List<(int, int)>?> keptEpisodes(SourceId source, int seriesId) async {
+    final key = _seriesKey(source, seriesId);
+    final known = _episodes.remove(key);
+    if (known != null) return _episodes[key] = known;
+    final written = _written;
+    final kept = await _cache.read(key);
+    if (kept == null) return null;
+    final text = kept.text;
+    final episodes = text.length < _readHereBelow
+        ? _episodePlaces(text)
+        : await Isolate.run(_episodePlacesJob(text));
+    if (written == _written) {
+      _episodes[key] = episodes;
+      if (_episodes.length > rememberedSeries) {
+        _episodes.remove(_episodes.keys.first);
+      }
+    }
+    return episodes;
   }
 
   /// The texts being renewed in the background are done.
@@ -207,6 +244,8 @@ final class TitlePages {
     try {
       final text = await ask();
       await _cache.write(key, text, at: _clock.now());
+      _written++;
+      _episodes.remove(key);
       return text;
     } on SourceFailure catch (failure) {
       if (kept == null) rethrow;
@@ -232,6 +271,9 @@ String _tag(MetadataLanguage language) =>
 String _detailsKey(CatalogKind kind, int id, MetadataLanguage language) =>
     'tmdb|details|${kind.name}|$id|${_tag(language)}';
 
+String _seriesKey(SourceId source, int seriesId) =>
+    'provider|${source.value}|series|$seriesId';
+
 Map<String, Object?> _object(String text) =>
     jsonDecode(text) as Map<String, Object?>;
 
@@ -243,3 +285,15 @@ SeriesInfo _series(String text) => SeriesInfo.fromJson(_object(text));
 /// them, which cannot go to another isolate (CLAUDE.md, « Travail lourd »).
 SeriesInfo Function() _seriesJob(String text) =>
     () => _series(text);
+
+/// The seasons and numbers of the episodes of the series page [text]:
+/// only they go back from another isolate.
+List<(int, int)> _episodePlaces(String text) => [
+  for (final episode in _series(text).episodes)
+    (episode.season, episode.number),
+];
+
+/// What reads the episodes of the page [text] on another isolate, made out
+/// of the class as [_seriesJob] is.
+List<(int, int)> Function() _episodePlacesJob(String text) =>
+    () => _episodePlaces(text);

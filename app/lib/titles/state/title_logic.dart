@@ -83,13 +83,14 @@ int compareSeasons(int a, int b) {
 
 /// The episodes of [series], in the order they are watched: season after
 /// season, the specials last.
-List<ProviderEpisode> episodesInOrder(SeriesInfo series) {
-  final episodes = [...series.episodes]
-    ..sort((a, b) {
-      final season = compareSeasons(a.season, b.season);
-      return season != 0 ? season : a.number.compareTo(b.number);
-    });
-  return episodes;
+List<ProviderEpisode> episodesInOrder(SeriesInfo series) => [...series.episodes]
+  ..sort((a, b) => comparePlaces((a.season, a.number), (b.season, b.number)));
+
+/// Orders episodes, by their seasons and numbers, as they are watched:
+/// season after season, the specials last.
+int comparePlaces((int, int) a, (int, int) b) {
+  final season = compareSeasons(a.$1, b.$1);
+  return season != 0 ? season : a.$2.compareTo(b.$2);
 }
 
 /// The seasons that hold [episodes], in the order of [compareSeasons].
@@ -123,23 +124,56 @@ WatchProgress? progressOf(
 /// is; the first one when none was watched, or when the last one watched
 /// ends the series.
 int resumeEpisode(List<ProviderEpisode> episodes, List<WatchProgress> kept) {
-  if (episodes.isEmpty) return 0;
+  final last = lastWatched(placesOf(episodes), kept);
+  if (last == null) return 0;
+  if (!last.progress.finished) return last.index;
+  return last.index + 1 < episodes.length ? last.index + 1 : 0;
+}
+
+/// The episode a series goes on with, among [episodes] (their seasons and
+/// numbers, in order): the one after the episode watched last, when that
+/// one was finished. Null when none was watched, when the last one watched
+/// was not finished, or when it ends the series.
+(int, int)? episodeAfterLast(
+  List<(int, int)> episodes,
+  List<WatchProgress> kept,
+) {
+  final last = lastWatched(episodes, kept);
+  if (last == null || !last.progress.finished) return null;
+  final next = last.index + 1;
+  return next < episodes.length ? episodes[next] : null;
+}
+
+/// The episode watched last among [episodes] (their seasons and numbers,
+/// in order): its index, and its progress in [kept]. Of episodes watched at
+/// the same time, as those of a season marked as watched, the last in
+/// order. Null when none was watched.
+({int index, WatchProgress progress})? lastWatched(
+  List<(int, int)> episodes,
+  List<WatchProgress> kept,
+) {
   final byEpisode = progressByEpisode(kept);
-  int? last;
-  WatchProgress? lastProgress;
-  for (final (index, episode) in episodes.indexed) {
-    final progress = progressOf(byEpisode, episode);
+  ({int index, WatchProgress progress})? last;
+  for (final (index, place) in episodes.indexed) {
+    final progress = byEpisode[place];
     if (progress == null || !watchedAtAll(progress)) continue;
-    if (lastProgress == null ||
-        progress.modifiedAt.isAfter(lastProgress.modifiedAt)) {
-      last = index;
-      lastProgress = progress;
+    if (last == null ||
+        !progress.modifiedAt.isBefore(last.progress.modifiedAt)) {
+      last = (index: index, progress: progress);
     }
   }
-  if (last == null || lastProgress == null) return 0;
-  if (!lastProgress.finished) return last;
-  return last + 1 < episodes.length ? last + 1 : 0;
+  return last;
 }
+
+/// The seasons and numbers of [episodes], in their order.
+List<(int, int)> placesOf(List<ProviderEpisode> episodes) => [
+  for (final episode in episodes) (episode.season, episode.number),
+];
+
+/// [places] (seasons and numbers of episodes), in the order they are
+/// watched.
+List<(int, int)> placesInOrder(List<(int, int)> places) =>
+    [...places]..sort(comparePlaces);
 
 /// Whether [progress] says something was watched: finished, or started.
 bool watchedAtAll(WatchProgress progress) =>

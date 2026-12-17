@@ -547,6 +547,10 @@ void main() {
         world.watched.kept.keys,
         unorderedEquals([episode(1, 1), episode(1, 2), episode(1, 3)]),
       );
+      // Marked at the same time: the page goes on with the next season.
+      expect(find.text('S2 · É1'), findsOneWidget);
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      await press(tester, LogicalKeyboardKey.arrowLeft);
       expect(find.text('Vu'), findsNWidgets(3));
       await tester.pump(ScreenOneMotion.notification);
       await tester.pumpAndSettle();

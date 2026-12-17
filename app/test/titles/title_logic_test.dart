@@ -203,6 +203,67 @@ void main() {
 
       expect(resumeEpisode(episodes, kept), 1);
     });
+
+    test('goes on after a season marked as watched', () {
+      // Marked at the same time, given in any order.
+      final kept = [
+        _progress(1, 2, finished: true),
+        _progress(1, 1, finished: true),
+      ];
+
+      expect(resumeEpisode(episodes, kept), 2);
+    });
+  });
+
+  group('episodeAfterLast', () {
+    const episodes = [(1, 1), (1, 2), (2, 1)];
+
+    test('is the episode after the last one finished', () {
+      final kept = [_progress(1, 1, finished: true)];
+
+      expect(episodeAfterLast(episodes, kept), (1, 2));
+      expect(episodeAfterLast(episodes, [_progress(1, 2, finished: true)]), (
+        2,
+        1,
+      ));
+    });
+
+    test('follows the episode watched last, not the furthest', () {
+      final kept = [
+        _progress(2, 1, finished: true),
+        _progress(1, 1, finished: true, at: 5),
+      ];
+
+      expect(episodeAfterLast(episodes, kept), (1, 2));
+    });
+
+    test('is none while an episode is in progress, or when nothing was '
+        'watched', () {
+      final kept = [_progress(1, 1, finished: true), _progress(1, 2, at: 5)];
+
+      expect(episodeAfterLast(episodes, kept), isNull);
+      expect(episodeAfterLast(episodes, const []), isNull);
+      expect(episodeAfterLast(const [], kept), isNull);
+    });
+
+    test('is none once the last episode is finished', () {
+      final kept = [_progress(2, 1, finished: true)];
+
+      expect(episodeAfterLast(episodes, kept), isNull);
+    });
+
+    test('takes the episodes in the order they are watched', () {
+      expect(placesInOrder(const [(0, 1), (2, 1), (1, 2), (1, 1)]), const [
+        (1, 1),
+        (1, 2),
+        (2, 1),
+        (0, 1),
+      ]);
+      expect(placesOf([_episode(2, 1), _episode(1, 3)]), const [
+        (2, 1),
+        (1, 3),
+      ]);
+    });
   });
 
   group('the progress', () {

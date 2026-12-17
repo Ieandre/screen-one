@@ -113,6 +113,20 @@ int recommendedAs(List<WorkVersion> versions, VersionChoice how) =>
       avoided4k: how.avoided4k,
     );
 
+/// The version of [versions] (best first, not empty) shown and played: the
+/// one [chosen] by the user (its provider identifier), else the one
+/// recommended as [how] says.
+WorkVersion shownVersion(
+  List<WorkVersion> versions,
+  int? chosen,
+  VersionChoice how,
+) {
+  for (final version in versions) {
+    if (version.id == chosen) return version;
+  }
+  return versions[recommendedAs(versions, how)];
+}
+
 /// The language of the texts and pictures asked of the metadata source:
 /// the one of the interface, with the country of the device when it speaks
 /// it, for the certifications.

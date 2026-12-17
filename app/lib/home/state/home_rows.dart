@@ -1,9 +1,11 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
+import 'package:screen_one/titles/data/title_pages.dart';
 import 'package:screen_one/titles/state/catalog_rows.dart';
 import 'package:screen_one/titles/state/title_logic.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
+import 'package:screen_one/titles/state/title_services.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one/titles/state/title_upkeep.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -18,7 +20,8 @@ enum HomeRow {
   tonight,
 
   /// « Reprendre la lecture »: the movies and episodes started and not
-  /// finished, the last watched first.
+  /// finished, the last watched first. A series whose last episode watched
+  /// was finished goes on with the next one, until its last.
   resume,
 
   /// « Nouveautés films »: the movies last added to the catalog.
@@ -62,27 +65,50 @@ Future<List<RowTitle>> homeRow(Ref ref, HomeRow row) async {
       final source = (await ref.watch(titleSourceProvider.future))?.id;
       if (source == null) return const [];
       final metadata = ref.watch(metadataLanguageProvider);
+      final how = ref.watch(versionChoiceProvider);
       final works = await ref.watch(workRepositoryProvider.future);
       final watched = await ref.watch(watchRepositoryProvider.future);
+      final choices = await ref.watch(titleChoiceRepositoryProvider.future);
+      final pages = await ref.watch(titlePagesProvider.future);
       final ages = await ref.watch(ageLimitProvider.future);
-      final started = [
-        for (final progress in await watched.latest(source, limit: 40))
-          if (resumable(progress)) progress,
-      ].take(catalogRowLength);
-      final at = {
-        for (final progress in started)
-          (progress.key.kind, progress.key.work): progress,
-      };
-      return [
-        for (final title in await titlesInOrder(
-          works,
+      final last = {
+        for (final progress in await watched.latest(
           source,
-          at.keys.toList(),
-          metadata: metadata,
-          ages: ages,
+          limit: TitlePages.rememberedSeries,
         ))
-          RowTitle(title, progress: at[(title.work.kind, title.work.key)]),
-      ];
+          if (resumable(progress) ||
+              (progress.finished && progress.key.kind == CatalogKind.series))
+            (progress.key.kind, progress.key.work): progress,
+      };
+      final row = <RowTitle>[];
+      for (final title in await titlesInOrder(
+        works,
+        source,
+        last.keys.toList(),
+        metadata: metadata,
+        ages: ages,
+      )) {
+        if (row.length == catalogRowLength) break;
+        final progress = last[(title.work.kind, title.work.key)];
+        if (resumable(progress)) {
+          row.add(RowTitle(title, progress: progress));
+          continue;
+        }
+        final next = await _nextEpisode(
+          title.work,
+          source: source,
+          watched: watched,
+          chosen: (await choices.choice(
+            source,
+            CatalogKind.series,
+            title.work.key,
+          ))?.version,
+          how: how,
+          pages: pages,
+        );
+        if (next != null) row.add(RowTitle(title, next: next));
+      }
+      return row;
     case HomeRow.newMovies:
       return await ref.watch(newestTitlesProvider(CatalogKind.movie).future);
     case HomeRow.newSeries:
@@ -102,6 +128,41 @@ Future<List<RowTitle>> homeRow(Ref ref, HomeRow row) async {
           if ((title.metadata?.voteCount ?? 0) >= minimumVotes) RowTitle(title),
       ];
   }
+}
+
+/// The episode the series [work] goes on with, after its last episode
+/// finished, as the page of the version shown lists them, else the page of
+/// another version: only pages kept are read, the home does not wait for
+/// the network. Null when the series ends there, or when none of its pages
+/// was kept.
+Future<WatchKey?> _nextEpisode(
+  Work work, {
+  required SourceId source,
+  required WatchRepository watched,
+  required int? chosen,
+  required VersionChoice how,
+  required TitlePages pages,
+}) async {
+  final versions = work.versions;
+  if (versions.isEmpty) return null;
+  final shown = shownVersion(versions, chosen, how);
+  for (final version in [shown, ...versions.where((one) => one != shown)]) {
+    final episodes = await pages.keptEpisodes(source, version.id);
+    if (episodes == null) continue;
+    final next = episodeAfterLast(
+      placesInOrder(episodes),
+      await watched.ofWork(source, CatalogKind.series, work.key),
+    );
+    if (next == null) return null;
+    final (season, episode) = next;
+    return WatchKey(
+      kind: CatalogKind.series,
+      work: work.key,
+      season: season,
+      episode: episode,
+    );
+  }
+  return null;
 }
 
 /// The items of [lists] taken in turn: the first of each, then the second
