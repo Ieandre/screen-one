@@ -280,7 +280,7 @@ final class TitleShownVersionProvider
   }
 }
 
-String _$titleShownVersionHash() => r'0e04078a477c98fd41f1e9ecb97377b69467bb65';
+String _$titleShownVersionHash() => r'06d47959417250d0aeef61b5ce488c3c26fcdfd4';
 
 /// The version of the work [work] shown and played: the one chosen, else
 /// the one recommended in the language of the interface. Null until the
