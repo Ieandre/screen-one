@@ -555,6 +555,8 @@
   "titleVersionNumbered": "Version {number}",
   "homeTonight": "À la une ce soir",
   "homeResume": "Reprendre la lecture",
+  "homeLive": "En direct",
+  "homeBecause": "Parce que vous avez regardé {title}",
   "homeNewMovies": "Nouveautés films",
   "homeNewSeries": "Nouveautés séries",
   "homeMyList": "Ma liste",
