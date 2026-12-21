@@ -279,6 +279,33 @@ void main() {
       expect(find.byKey(const ValueKey('A 4')), findsNothing);
     });
 
+    testWidgets('fade as a picture of themselves, when their cards stay', (
+      tester,
+    ) async {
+      final rows = [
+        for (final title in ['A', 'B', 'C', 'D']) row(title),
+      ];
+      bool asPicture(String title) => tester
+          .widget<SnapshotWidget>(
+            find.ancestor(
+              of: find.text(title),
+              matching: find.byType(SnapshotWidget),
+            ),
+          )
+          .controller
+          .allowSnapshotting;
+      await onScreen(tester, ShowcaseRows(selected: 0, rows: rows));
+      await tester.pumpAndSettle();
+      await onScreen(tester, ShowcaseRows(selected: 1, rows: rows));
+      await tester.pump(ScreenOneMotion.showcaseRowFade ~/ 2);
+      // C comes into view as it was; A, its card no longer selected, goes.
+      expect(asPicture('C'), isTrue);
+      expect(asPicture('A'), isFalse);
+      expect(asPicture('B'), isFalse);
+      await tester.pumpAndSettle();
+      expect(asPicture('C'), isFalse);
+    });
+
     testWidgets('dim the row selected while the menu is in use', (
       tester,
     ) async {

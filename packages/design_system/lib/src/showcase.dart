@@ -859,18 +859,14 @@ class ShowcaseRows extends StatelessWidget {
             left: 0,
             right: 0,
             top: ShowcaseMetrics.rowsTop + index * ShowcaseMetrics.rowStep,
-            child: AnimatedOpacity(
+            child: _RowFade(
               // Rows above are gone; the others show as their cards say,
               // without a layer of their own (CLAUDE.md, « Performance »).
-              opacity: index < selected || index > selected + 1 ? 0 : 1,
-              duration: ScreenOneMotion.showcaseRowFade,
-              curve: ScreenOneMotion.ease,
-              child: _Row(
-                row: rows[index],
-                state: index == selected
-                    ? (underMenu ? _RowState.underMenu : _RowState.selected)
-                    : _RowState.next,
-              ),
+              shown: index >= selected && index <= selected + 1,
+              row: rows[index],
+              state: index == selected
+                  ? (underMenu ? _RowState.underMenu : _RowState.selected)
+                  : _RowState.next,
             ),
           ),
       ],
@@ -879,6 +875,68 @@ class ShowcaseRows extends StatelessWidget {
 }
 
 enum _RowState { selected, underMenu, next }
+
+/// A row of [ShowcaseRows], [shown] or gone, fading from one to the other.
+///
+/// A row whose cards stay as they are fades as a picture of itself, drawn
+/// once: fading it as it is would draw it apart, then lay it over the
+/// screen, at each frame (CLAUDE.md, « Performance »). Should its cards
+/// change all the same, the picture is drawn again.
+class _RowFade extends StatefulWidget {
+  const new({required this.shown, required this.row, required this.state});
+
+  final bool shown;
+  final ShowcaseRow row;
+  final _RowState state;
+
+  /// How far below a row the shadows of its cards reach: three times their
+  /// blur, past which they can no longer be seen.
+  static final double _shadowReach = ScreenOneShadows.picture
+      .map((shadow) => shadow.offset.dy + 3 * shadow.blurSigma)
+      .reduce(max);
+
+  @override
+  State<_RowFade> createState() => _RowFadeState();
+}
+
+class _RowFadeState extends State<_RowFade> {
+  final _picture = SnapshotController();
+
+  @override
+  void didUpdateWidget(_RowFade oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final still =
+        widget.state == oldWidget.state &&
+        widget.row.column == oldWidget.row.column;
+    if (widget.shown != oldWidget.shown) {
+      _picture.allowSnapshotting = still;
+    } else if (!still) {
+      _picture.allowSnapshotting = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _picture.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+    opacity: widget.shown ? 1 : 0,
+    duration: ScreenOneMotion.showcaseRowFade,
+    curve: ScreenOneMotion.ease,
+    onEnd: () => _picture.allowSnapshotting = false,
+    child: SnapshotWidget(
+      controller: _picture,
+      mode: SnapshotMode.permissive,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: _RowFade._shadowReach),
+        child: _Row(row: widget.row, state: widget.state),
+      ),
+    ),
+  );
+}
 
 class _Row extends StatelessWidget {
   const new({required this.row, required this.state});
