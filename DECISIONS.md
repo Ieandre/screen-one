@@ -955,6 +955,23 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
   - **Mes chaînes** commence par les chaînes numérotées du pays de l'appareil (la TNT en France, sans changement) ; les ajouts suivent, à partir du numéro qui vient après la dernière.
   - Un pays sans numérotation prend celle du voisin de même langue (validé le 2026-12-16) : TNT pour la Belgique et la Suisse francophones, Allemagne pour la Suisse alémanique et l'Autriche, Italie pour la Suisse italienne, Pays-Bas pour la Belgique néerlandophone. À défaut, le premier pays numéroté parmi ceux affichés.
   - Sans aucune numérotation, Mes chaînes commence vide (validé le 2026-12-16) : l'écran propose les chaînes généralistes des pays affichés, numérotées à partir du 1.
+- ⏳ (2026-12-21, à valider par le porteur du projet ; sans maquette, à sa demande) **Rangées de Films, de Séries et de l'accueil** : des rangées plus variées, tirées de ce que l'appareil garde déjà (aucune donnée nouvelle, la base ne change pas de version). Elles remplacent les rangées de Films et Séries de l'étape 3.
+  - **Un titre dans une seule rangée** par page : la première où il tombe, de haut en bas. Sur l'accueil aussi, sauf « Reprendre la lecture » et « Ma liste », qui gardent tous leurs titres. Avant, une tendance, ou un film d'action et de science-fiction, revenait dans plusieurs rangées.
+  - **Pas de version filmée en salle** (CAM, TS) dans les rangées, quand l'œuvre n'en a pas d'autre ; elle reste dans la grille du genre et sur sa fiche. Sur la liste de test, 2 des 20 derniers films des listes françaises l'étaient.
+  - **« Nouveautés » des films** : seulement ceux sortis cette année ou les deux précédentes (date TMDB, sinon année du fournisseur) ; une année inconnue n'écarte pas. Le fournisseur ajoute aussi de vieux films : 4 de 2015-2016 parmi les 20 derniers des listes françaises et anglaises. Rien ne change pour les séries : une vieille série reçoit de nouveaux épisodes.
+  - **Films** : Tendances, Nouveautés, Action, Les incontournables, Comédie, Cinéma français, Thriller, Pépites à découvrir, Science-fiction, Les années 80 (ou 90, ou 2000), Animation, Horreur, En 4K.
+  - **Séries** : Tendances, Nouveautés, Drame, Les incontournables, Crime, Séries coréennes, Comédie, Anime, Science-fiction et fantastique, Séries françaises, Mystère, Pépites à découvrir.
+  - Les genres gardent leur « Tout voir » ; les thèmes n'en ont pas.
+  - **Les thèmes** :
+    - « Les incontournables » : les mieux notés parmi les plus notés (2 000 votes au moins pour un film, 500 pour une série). Chaque jour, 20 tirés parmi les 96 premiers ;
+    - « Pépites à découvrir » : note de 7 au moins, avec peu de votes (100 à 1 500 pour un film, 50 à 400 pour une série), sans documentaires, concerts ni émissions. Tirées chaque jour de la même façon ;
+    - « Cinéma français », « Séries françaises », « Séries coréennes » : d'après la langue d'origine TMDB, les plus populaires d'abord. « Anime » : les séries d'animation en japonais ;
+    - « Les années 80 », « 90 », « 2000 » : une décennie par jour, les plus populaires d'abord ;
+    - « En 4K » : les films qui ont une version 4K, les plus populaires d'abord. Pas pour les séries : 34 séries en 4K sur 6 562 dans les listes françaises de la liste de test ;
+    - un thème ne s'affiche qu'avec 10 titres au moins ;
+    - un thème ne regarde que les 2 000 premières œuvres de son ordre. Sur le PC, avec 160 000 films inventés, un thème se lit en 2 à 19 ms, comme une rangée de genre (10 ms).
+  - **À mesurer sur la box** : le temps d'affichage des pages Films (13 rangées au lieu de 6) et Séries (12 au lieu de 5). Les rangées sont lues par la base, sur son propre fil : la fluidité ne devrait pas changer.
+  - Gardées pour plus tard : « Parce que vous avez regardé… », les genres rangés selon les goûts du profil, « Nouveaux épisodes » des séries suivies, « Films de Noël », les sagas.
 
 **Poste de développement** (PC Windows du porteur du projet) : SDK Flutter, SDK Android en ligne de commande (sans Android Studio) et JDK 21 portable, installés dans un dossier d'outils local. Le `JAVA_HOME` du poste, utilisé par d'autres projets, n'est pas modifié : Flutter reçoit son JDK par `flutter config --jdk-dir`. Le poste n'a pas les droits d'administrateur : Visual Studio (charge « Développement Desktop en C++ ») et le mode développeur de Windows, nécessaires pour compiler la version Windows, n'y sont pas installables. La version Windows est donc compilée par GitHub Actions et seulement lancée sur le PC ; le développement courant se fait sur la box, avec le rechargement à chaud par le réseau.
 

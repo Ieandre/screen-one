@@ -54,3 +54,4 @@ export 'src/titles/clean_title.dart';
 export 'src/titles/genre.dart';
 export 'src/titles/watching.dart';
 export 'src/titles/work.dart';
+export 'src/titles/work_filter.dart';

@@ -165,6 +165,25 @@ void main() {
     for (final row in rows(tester).rows) row.title,
   ];
 
+  /// The names on the cards of the row [row], from the left, « Tout voir »
+  /// left out: the row selected, or the one under it.
+  List<String> cardsOf(WidgetTester tester, String row) {
+    final shown = find
+        .ancestor(of: find.text(row), matching: find.byType(Column))
+        .first;
+    final cards = find.descendant(
+      of: shown,
+      matching: find.byType(ShowcaseCard),
+    );
+    final lefts = {
+      for (final element in cards.evaluate())
+        (element.widget as ShowcaseCard).title: tester
+            .getTopLeft(find.byWidget(element.widget))
+            .dx,
+    };
+    return lefts.keys.toList()..sort((a, b) => lefts[a]!.compareTo(lefts[b]!));
+  }
+
   PosterGrid grid(WidgetTester tester) =>
       tester.widget<PosterGrid>(find.byType(PosterGrid));
 
@@ -200,10 +219,15 @@ void main() {
   }
 
   group('the page Films', () {
-    testWidgets('shows the trends, the newest, then a row for each genre', (
-      tester,
-    ) async {
-      final world = aWorld();
+    testWidgets('shows the trends, the newest, then a row for each genre; '
+        'a title in one row only', (tester) async {
+      final world = aWorld(
+        more: [
+          movieWork('Neuf', year: 2026, id: 7, added: 27),
+          // Its year is not known: it may be new.
+          movieWork('Sans date', id: 8, added: 26),
+        ],
+      );
       world.metadata.trends[CatalogKind.movie] = [
         titleSummary(5002, 'Action 2'),
         titleSummary(9999, 'Pas dans le catalogue'),
@@ -215,15 +239,18 @@ void main() {
         'Action',
         'Comédie',
       ]);
-      // The genres end with « Tout voir »; the others do not.
-      expect([for (final row in rows(tester).rows) row.count], [1, 4, 4, 2]);
+      // The movies out long ago are not new, however lately added.
+      expect(cardsOf(tester, 'Nouveautés'), ['Neuf', 'Sans date']);
+      // The trend is not again in its genre, which ends with « Tout voir ».
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(cardsOf(tester, 'Action'), ['Action 0', 'Action 1']);
+      expect([for (final row in rows(tester).rows) row.count], [1, 2, 3, 2]);
     });
 
     testWidgets('« Tout voir » opens the grid of the genre, and Back goes '
         'back to the row', (tester) async {
       await showPages(tester, aWorld());
-      expect(rowTitles(tester), ['Nouveautés', 'Action', 'Comédie']);
-      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(rowTitles(tester), ['Action', 'Comédie']);
       await pressTimes(tester, LogicalKeyboardKey.arrowRight, 3);
       await press(tester, LogicalKeyboardKey.select);
       expect(find.byType(GenreGridPage), findsOneWidget);
@@ -232,8 +259,48 @@ void main() {
 
       await press(tester, LogicalKeyboardKey.escape);
       expect(find.byType(GenreGridPage), findsNothing);
-      expect(rows(tester).selected, 1);
-      expect(rows(tester).rows[1].column, 3);
+      expect(rows(tester).selected, 0);
+      expect(rows(tester).rows[0].column, 3);
+    });
+
+    group('shows a theme between the genres', () {
+      /// The catalog of [aWorld] and [count] movies first made in French.
+      TitleWorld withFrench(int count) {
+        final french = [
+          for (var number = 0; number < count; number++)
+            movieWork('Français $number', year: 2010, id: 300 + number),
+        ];
+        final world = aWorld(more: french);
+        for (final (number, work) in french.indexed) {
+          world.cache.matches[(work.kind, work.key)] = WorkMatch(
+            method: MatchMethod.search,
+            confidence: 0.9,
+            matchedAt: titleNow,
+            metadataId: 6000 + number,
+          );
+          world.cache.summaries[(
+            work.kind,
+            6000 + number,
+            'fr',
+          )] = titleSummary(
+            6000 + number,
+            work.title,
+            year: 2010,
+          ).copyWith(originalLanguage: 'fr', genres: {Genre.drama});
+        }
+        return world;
+      }
+
+      testWidgets('with ten titles at least', (tester) async {
+        await showPages(tester, withFrench(themeLeast));
+        expect(rowTitles(tester), ['Action', 'Comédie', 'Cinéma français']);
+        expect(rows(tester).rows.last.count, themeLeast);
+      });
+
+      testWidgets('not with fewer', (tester) async {
+        await showPages(tester, withFrench(themeLeast - 1));
+        expect(rowTitles(tester), ['Action', 'Comédie']);
+      });
     });
   });
 
@@ -256,7 +323,7 @@ void main() {
     await tester.pump(rowsPatience);
     await tester.pumpAndSettle();
     expect(find.byType(ShowcaseRowsSkeleton), findsNothing);
-    expect(rowTitles(tester).first, 'Nouveautés');
+    expect(rowTitles(tester).first, 'Action');
     trends.complete(const []);
   });
 
@@ -267,8 +334,17 @@ void main() {
     world.cache.summaries[(CatalogKind.series, 3003, 'fr')] = neighboursDetails
         .summary
         .copyWith(genres: {Genre.scienceFiction, Genre.fantasy});
-    await showPages(tester, world, at: '/series');
-    expect(rowTitles(tester), ['Nouveautés', 'Science-fiction et fantastique']);
+    await showPages(
+      tester,
+      world,
+      at: '/series',
+      // Else the series shows among the newest only.
+      overrides: [
+        newestTitlesProvider(CatalogKind.series)
+            .overrideWith((ref) async => []),
+      ],
+    );
+    expect(rowTitles(tester), ['Science-fiction et fantastique']);
   });
 
   group('the grid of a genre', () {

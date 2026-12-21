@@ -43,8 +43,17 @@ enum HomeRow {
 /// [catalogRowLength].
 const int myListLength = 40;
 
-/// The titles of the row [row] of the home, in the languages shown. Read
-/// again after each import, and as the matching brings pictures.
+/// Whether the titles of [row] are dealt with those of the other rows
+/// ([RowDealer]): a title in one row only, none recorded in a theatre.
+/// The rows of the profile keep all theirs.
+bool dealtRow(HomeRow row) => switch (row) {
+  HomeRow.resume || HomeRow.myList => false,
+  _ => true,
+};
+
+/// The titles of the row [row] of the home, in the languages shown: those
+/// of a row [dealtRow] deals, the row takes its own among them. Read again
+/// after each import, and as the matching brings pictures.
 @riverpod
 Future<List<RowTitle>> homeRow(Ref ref, HomeRow row) async {
   switch (row) {
@@ -55,9 +64,7 @@ Future<List<RowTitle>> homeRow(Ref ref, HomeRow row) async {
       final series = ref.watch(
         trendingTitlesProvider(CatalogKind.series).future,
       );
-      return alternate([await movies, await series])
-          .take(catalogRowLength)
-          .toList();
+      return alternate([await movies, await series]);
     case HomeRow.resume:
       ref
         ..watch(catalogRevisionProvider)
@@ -121,10 +128,7 @@ Future<List<RowTitle>> homeRow(Ref ref, HomeRow row) async {
         gridPageProvider(CatalogKind.series, null, WorkOrder.rating, 0).future,
       );
       return [
-        for (final title in withoutRepeats(
-          best,
-          (title) => title,
-        ).take(catalogRowLength))
+        for (final title in best)
           if ((title.metadata?.voteCount ?? 0) >= minimumVotes) RowTitle(title),
       ];
   }

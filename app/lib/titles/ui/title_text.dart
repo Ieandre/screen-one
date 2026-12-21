@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/ui/live_text.dart';
+import 'package:screen_one/titles/state/catalog_rows.dart';
 import 'package:screen_one/titles/state/title_logic.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -147,6 +148,25 @@ extension TitleWording on AppLocalizations {
       kind == CatalogKind.series && genre == Genre.scienceFiction
       ? catalogSciFiFantasy
       : genreOf(genre);
+
+  /// The title of the row of [theme] on the page of [kind], the day [day]
+  /// (as [dayOf] counts): « Les incontournables », « Les années 90 ».
+  String themeRowOf(CatalogKind kind, CatalogTheme theme, int day) =>
+      switch (theme) {
+        CatalogTheme.classics => catalogClassics,
+        CatalogTheme.gems => catalogGems,
+        CatalogTheme.french =>
+          kind == CatalogKind.series
+              ? catalogFrenchSeries
+              : catalogFrenchMovies,
+        CatalogTheme.korean => catalogKoreanSeries,
+        CatalogTheme.anime => catalogAnime,
+        CatalogTheme.decade => switch (decadeOn(day)) {
+          final year when year < 2000 => catalogDecade('${year % 100}'),
+          final year => catalogDecade('$year'),
+        },
+        CatalogTheme.uhd => catalogUhd,
+      };
 
   /// Where [progress] resumes, after the progress bar of a banner:
   /// « S2 · É4 · Il reste 23 min » for an episode, « Il reste 38 min » for

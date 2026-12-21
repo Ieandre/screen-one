@@ -16,6 +16,7 @@ Work _movie(
   int added = 1,
   Set<String> languages = const {'fr'},
   List<int> versions = const [1],
+  Set<int> uhd = const {},
   Set<Genre> genres = const {},
 }) {
   final key = title.toLowerCase();
@@ -37,6 +38,7 @@ Work _movie(
             language: 'fr',
             audio: id.isEven ? AudioVersion.subtitled : AudioVersion.dubbed,
             subtitles: id.isEven ? 'fr' : null,
+            uhd: uhd.contains(id),
           ),
           extension: 'mkv',
         ),
@@ -51,11 +53,13 @@ TitleSummary _summary(
   double? vote,
   int votes = 0,
   DateTime? released,
+  String? language,
   Set<Genre> genres = const {},
 }) => TitleSummary(
   id: id,
   kind: CatalogKind.movie,
   title: title,
+  originalLanguage: language,
   popularity: popularity,
   voteAverage: vote,
   voteCount: votes,
@@ -81,6 +85,7 @@ void main() {
     Set<String> languages = const {'fr'},
     WorkOrder order = WorkOrder.added,
     Genre? genre,
+    WorkFilter filter = const WorkFilter(),
     int offset = 0,
     int limit = 40,
     SourceId source = _source,
@@ -92,6 +97,7 @@ void main() {
       metadata: _french,
       order: order,
       genre: genre,
+      filter: filter,
       offset: offset,
       limit: limit,
     ))
@@ -528,6 +534,163 @@ void main() {
       expect(await titles(order: WorkOrder.released), ['Bravo', 'Alpha']);
     },
   );
+
+  group('a filter', () {
+    setUp(() async {
+      await works.replace(_source, CatalogKind.movie, [
+        _movie('Alpha', year: 1994),
+        _movie('Bravo', year: 2025, added: 2),
+        _movie('Charlie', year: 1988, added: 3),
+        _movie('Delta', year: 1999, added: 4, genres: {Genre.documentary}),
+        // Never matched: nothing is known of its votes nor its language.
+        _movie('Écho', year: 1995, added: 5),
+      ]);
+      await metadata.saveSummaries(
+        [
+          _summary(
+            1,
+            'Alpha',
+            popularity: 50,
+            vote: 8.5,
+            votes: 5000,
+            language: 'fr',
+            released: DateTime.utc(1994, 9),
+          ),
+          _summary(
+            2,
+            'Bravo',
+            popularity: 90,
+            vote: 6.1,
+            votes: 800,
+            language: 'en',
+            released: DateTime.utc(2025, 3),
+          ),
+          _summary(
+            3,
+            'Charlie',
+            popularity: 20,
+            vote: 7.8,
+            votes: 400,
+            language: 'ko',
+            released: DateTime.utc(1988, 4),
+          ),
+          _summary(
+            4,
+            'Delta',
+            popularity: 10,
+            vote: 7.9,
+            votes: 450,
+            language: 'fr',
+            released: DateTime.utc(1999, 12, 31),
+          ),
+        ],
+        _french,
+        at: _now,
+      );
+      await match('alpha|1994', 1);
+      await match('bravo|2025', 2);
+      await match('charlie|1988', 3);
+      await match('delta|1999', 4);
+    });
+
+    Future<List<String>> filtered(WorkFilter filter) =>
+        titles(order: WorkOrder.popular, filter: filter);
+
+    test('keeps every work by default', () async {
+      expect(await filtered(const WorkFilter()), [
+        'Bravo',
+        'Alpha',
+        'Charlie',
+        'Delta',
+        'Écho',
+      ]);
+    });
+
+    test('keeps the original languages asked', () async {
+      expect(
+        await filtered(const WorkFilter(originalLanguages: {'fr', 'ko'})),
+        ['Alpha', 'Charlie', 'Delta'],
+      );
+    });
+
+    test('keeps the votes and the rating asked', () async {
+      expect(await filtered(const WorkFilter(minVotes: 1000)), ['Alpha']);
+      expect(await filtered(const WorkFilter(minVotes: 400, maxVotes: 800)), [
+        'Bravo',
+        'Charlie',
+        'Delta',
+      ]);
+      expect(await filtered(const WorkFilter(minRating: 7.8)), [
+        'Alpha',
+        'Charlie',
+        'Delta',
+      ]);
+    });
+
+    test('keeps the release dates asked, the year without a date', () async {
+      expect(
+        await filtered(
+          WorkFilter(
+            releasedFrom: DateTime.utc(1990),
+            releasedBefore: DateTime.utc(2000),
+          ),
+        ),
+        ['Alpha', 'Delta', 'Écho'],
+      );
+    });
+
+    test(
+      'leaves out the genres asked, from the provider or the metadata',
+      () async {
+        await metadata.saveSummaries(
+          [
+            _summary(
+              2,
+              'Bravo',
+              popularity: 90,
+              genres: {Genre.documentary, Genre.history},
+            ),
+          ],
+          _french,
+          at: _now,
+        );
+
+        expect(
+          await filtered(const WorkFilter(withoutGenres: {Genre.documentary})),
+          ['Alpha', 'Charlie', 'Écho'],
+        );
+      },
+    );
+
+    test('looks only among the first works of the order', () async {
+      expect(
+        await filtered(
+          const WorkFilter(originalLanguages: {'fr', 'ko'}, among: 3),
+        ),
+        ['Alpha', 'Charlie'],
+      );
+      // The first works of the languages asked.
+      await works.replace(_source, CatalogKind.movie, [
+        _movie('Alpha', year: 1994),
+        _movie('Bravo', year: 2025, languages: {'en'}),
+        _movie('Charlie', year: 1988),
+      ]);
+      expect(await filtered(const WorkFilter(among: 2)), ['Alpha', 'Charlie']);
+    });
+  });
+
+  test('keeps the works with a version in 4K', () async {
+    await works.replace(_source, CatalogKind.movie, [
+      _movie('Alpha', versions: [1, 2], uhd: {2}),
+      _movie('Bravo', versions: [3]),
+      // In HDR, not in 4K.
+      _movie('Charlie').copyWith(
+        versions: const [WorkVersion(id: 5, tags: VersionTags(hdr: true))],
+      ),
+    ]);
+
+    expect(await titles(filter: const WorkFilter(uhd: true)), ['Alpha']);
+  });
 
   test('writes thousands of works at once', () async {
     await works.replace(_source, CatalogKind.movie, [

@@ -186,29 +186,92 @@ final class WorkStore implements WorkRepository {
     required MetadataLanguage metadata,
     WorkOrder order = WorkOrder.added,
     Genre? genre,
+    WorkFilter filter = const WorkFilter(),
     int offset = 0,
     int limit = 40,
     AgeLimit? ages,
   }) {
     final where = StringBuffer();
     final variables = <Variable<Object>>[];
-    _languagesFilter(where, variables, languages);
+    final orderBy = _orders[order]!;
+    var from = 'works w';
+    final fromVariables = <Variable<Object>>[];
+    if (filter.among case final among?) {
+      // The first works of the order, along its index, without reading
+      // their metadata; only those are joined, filtered and sorted again,
+      // however few the filter keeps.
+      final scope = StringBuffer();
+      _languagesFilter(scope, fromVariables, languages);
+      from =
+          '(SELECT * FROM works w WHERE $_ofSource AND w.kind = ?$scope '
+          'ORDER BY $orderBy LIMIT ?) w';
+      fromVariables
+        ..insertAll(0, [Variable(source.value), Variable(kind.index)])
+        ..add(Variable(among));
+    } else {
+      _languagesFilter(where, variables, languages);
+    }
     _agesFilter(where, variables, ages);
     if (genre != null) {
       where.write(' AND (w.genres LIKE ? OR t.genres LIKE ?)');
       final pattern = '%,${genre.name},%';
       variables.addAll([Variable(pattern), Variable(pattern)]);
     }
+    _filter(where, variables, filter);
     return _select(
       source,
       kind,
       metadata,
+      from: from,
+      fromVariables: fromVariables,
       where: '$where',
       variables: variables,
-      orderBy: _orders[order]!,
+      orderBy: orderBy,
       limit: limit,
       offset: offset,
     );
+  }
+
+  /// The conditions of [filter], but [WorkFilter.among].
+  static void _filter(
+    StringBuffer where,
+    List<Variable<Object>> variables,
+    WorkFilter filter,
+  ) {
+    final languages = filter.originalLanguages;
+    if (languages.isNotEmpty) {
+      where.write(
+        ' AND t.original_language IN '
+        '(${List.filled(languages.length, '?').join(', ')})',
+      );
+      variables.addAll([for (final language in languages) Variable(language)]);
+    }
+    void compare(String test, Object? value) {
+      if (value == null) return;
+      where.write(' AND $test ?');
+      variables.add(Variable(value));
+    }
+
+    compare('t.vote_count >=', filter.minVotes);
+    compare('t.vote_count <=', filter.maxVotes);
+    compare('t.vote_average >=', filter.minRating);
+    // The date of the metadata, else the provider's year, as the works are
+    // ranked by release.
+    compare('w.rank_released >=', toSeconds(filter.releasedFrom));
+    compare('w.rank_released <', toSeconds(filter.releasedBefore));
+    if (filter.uhd) {
+      // The flag of the picture in 4K, sixth of each version
+      // ([encodeVersions]).
+      where.write(
+        ' AND EXISTS (SELECT 1 FROM json_each(w.versions) v '
+        r"WHERE json_extract(v.value, '$[5]') = 1)",
+      );
+    }
+    for (final genre in filter.withoutGenres) {
+      where.write(" AND NOT (w.genres LIKE ? OR IFNULL(t.genres, '') LIKE ?)");
+      final pattern = '%,${genre.name},%';
+      variables.addAll([Variable(pattern), Variable(pattern)]);
+    }
   }
 
   @override
@@ -312,6 +375,8 @@ final class WorkStore implements WorkRepository {
     return [for (final row in rows) _work(row, kind)];
   }
 
+  /// The works of [from], the table `works` or a part of it, with their
+  /// [fromVariables].
   Future<List<CatalogTitle>> _select(
     SourceId source,
     CatalogKind kind,
@@ -319,12 +384,14 @@ final class WorkStore implements WorkRepository {
     required String where,
     required List<Variable<Object>> variables,
     required String orderBy,
+    String from = 'works w',
+    List<Variable<Object>> fromVariables = const [],
     int? limit,
     int offset = 0,
   }) async {
     final rows = await _database
         .customSelect(
-          'SELECT $_workColumns, $_summaryColumns FROM works w '
+          'SELECT $_workColumns, $_summaryColumns FROM $from '
           'LEFT JOIN work_matches m ON m.source_id = ? '
           'AND m.kind = w.kind AND m.work = w."key" '
           'LEFT JOIN title_summaries t ON t.kind = w.kind '
@@ -333,6 +400,7 @@ final class WorkStore implements WorkRepository {
           'ORDER BY $orderBy'
           '${limit == null ? '' : ' LIMIT ? OFFSET ?'}',
           variables: [
+            ...fromVariables,
             Variable(source.value),
             Variable(languageTag(metadata)),
             Variable(source.value),

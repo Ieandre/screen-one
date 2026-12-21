@@ -71,7 +71,7 @@ final class TrendingTitlesProvider
   }
 }
 
-String _$trendingTitlesHash() => r'c36f154a0650a08bfd5323d236ec6919923a2477';
+String _$trendingTitlesHash() => r'76a20b34e712370f07e05546ffa47b652fac5894';
 
 /// The trends of the week of [kind] on the metadata source that the
 /// catalog holds, in the languages shown: « Tendances de la semaine ».
@@ -98,13 +98,15 @@ final class TrendingTitlesFamily extends $Family
 }
 
 /// The works of [kind] last added to the catalog, in the languages shown:
-/// « Nouveautés ».
+/// « Nouveautés ». A movie released more than [newestYears] years before
+/// this one is not new; one whose year is not known may be.
 
 @ProviderFor(newestTitles)
 final newestTitlesProvider = NewestTitlesFamily._();
 
 /// The works of [kind] last added to the catalog, in the languages shown:
-/// « Nouveautés ».
+/// « Nouveautés ». A movie released more than [newestYears] years before
+/// this one is not new; one whose year is not known may be.
 
 final class NewestTitlesProvider
     extends
@@ -115,7 +117,8 @@ final class NewestTitlesProvider
         >
     with $FutureModifier<List<RowTitle>>, $FutureProvider<List<RowTitle>> {
   /// The works of [kind] last added to the catalog, in the languages shown:
-  /// « Nouveautés ».
+  /// « Nouveautés ». A movie released more than [newestYears] years before
+  /// this one is not new; one whose year is not known may be.
   NewestTitlesProvider._({
     required NewestTitlesFamily super.from,
     required CatalogKind super.argument,
@@ -160,10 +163,11 @@ final class NewestTitlesProvider
   }
 }
 
-String _$newestTitlesHash() => r'1dbd6deee1e2fd10cb855eea1d34ee0fab277320';
+String _$newestTitlesHash() => r'b76c0e99616e7485ba6280229082db8059079cdd';
 
 /// The works of [kind] last added to the catalog, in the languages shown:
-/// « Nouveautés ».
+/// « Nouveautés ». A movie released more than [newestYears] years before
+/// this one is not new; one whose year is not known may be.
 
 final class NewestTitlesFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<RowTitle>>, CatalogKind> {
@@ -177,13 +181,112 @@ final class NewestTitlesFamily extends $Family
       );
 
   /// The works of [kind] last added to the catalog, in the languages shown:
-  /// « Nouveautés ».
+  /// « Nouveautés ». A movie released more than [newestYears] years before
+  /// this one is not new; one whose year is not known may be.
 
   NewestTitlesProvider call(CatalogKind kind) =>
       NewestTitlesProvider._(argument: kind, from: this);
 
   @override
   String toString() => r'newestTitlesProvider';
+}
+
+/// The works of [kind] that may make the row of [theme] (themeQuery), in
+/// the languages shown: the row takes its titles among them, after the
+/// rows above took theirs.
+
+@ProviderFor(themeTitles)
+final themeTitlesProvider = ThemeTitlesFamily._();
+
+/// The works of [kind] that may make the row of [theme] (themeQuery), in
+/// the languages shown: the row takes its titles among them, after the
+/// rows above took theirs.
+
+final class ThemeTitlesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<RowTitle>>,
+          List<RowTitle>,
+          FutureOr<List<RowTitle>>
+        >
+    with $FutureModifier<List<RowTitle>>, $FutureProvider<List<RowTitle>> {
+  /// The works of [kind] that may make the row of [theme] (themeQuery), in
+  /// the languages shown: the row takes its titles among them, after the
+  /// rows above took theirs.
+  ThemeTitlesProvider._({
+    required ThemeTitlesFamily super.from,
+    required (CatalogKind, CatalogTheme) super.argument,
+  }) : super(
+         retry: null,
+         name: r'themeTitlesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$themeTitlesHash();
+
+  @override
+  String toString() {
+    return r'themeTitlesProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<RowTitle>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<RowTitle>> create(Ref ref) {
+    final argument = this.argument as (CatalogKind, CatalogTheme);
+    return themeTitles(ref, argument.$1, argument.$2);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ThemeTitlesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$themeTitlesHash() => r'66690be43fb63d758acaeef4cff39a2ebb78d218';
+
+/// The works of [kind] that may make the row of [theme] (themeQuery), in
+/// the languages shown: the row takes its titles among them, after the
+/// rows above took theirs.
+
+final class ThemeTitlesFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<List<RowTitle>>,
+          (CatalogKind, CatalogTheme)
+        > {
+  ThemeTitlesFamily._()
+    : super(
+        retry: null,
+        name: r'themeTitlesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The works of [kind] that may make the row of [theme] (themeQuery), in
+  /// the languages shown: the row takes its titles among them, after the
+  /// rows above took theirs.
+
+  ThemeTitlesProvider call(CatalogKind kind, CatalogTheme theme) =>
+      ThemeTitlesProvider._(argument: (kind, theme), from: this);
+
+  @override
+  String toString() => r'themeTitlesProvider';
 }
 
 /// The page [page] of the works of [kind] in [order], of [genre] when

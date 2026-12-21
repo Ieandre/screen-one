@@ -8,14 +8,16 @@ part of 'home_rows.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The titles of the row [row] of the home, in the languages shown. Read
-/// again after each import, and as the matching brings pictures.
+/// The titles of the row [row] of the home, in the languages shown: those
+/// of a row [dealtRow] deals, the row takes its own among them. Read again
+/// after each import, and as the matching brings pictures.
 
 @ProviderFor(homeRow)
 final homeRowProvider = HomeRowFamily._();
 
-/// The titles of the row [row] of the home, in the languages shown. Read
-/// again after each import, and as the matching brings pictures.
+/// The titles of the row [row] of the home, in the languages shown: those
+/// of a row [dealtRow] deals, the row takes its own among them. Read again
+/// after each import, and as the matching brings pictures.
 
 final class HomeRowProvider
     extends
@@ -25,8 +27,9 @@ final class HomeRowProvider
           FutureOr<List<RowTitle>>
         >
     with $FutureModifier<List<RowTitle>>, $FutureProvider<List<RowTitle>> {
-  /// The titles of the row [row] of the home, in the languages shown. Read
-  /// again after each import, and as the matching brings pictures.
+  /// The titles of the row [row] of the home, in the languages shown: those
+  /// of a row [dealtRow] deals, the row takes its own among them. Read again
+  /// after each import, and as the matching brings pictures.
   HomeRowProvider._({
     required HomeRowFamily super.from,
     required HomeRow super.argument,
@@ -71,10 +74,11 @@ final class HomeRowProvider
   }
 }
 
-String _$homeRowHash() => r'823382728f35d9cb03c89a7cb01e33749aba09d7';
+String _$homeRowHash() => r'8cfb07ff0399108cc847bdb3acb814855a308737';
 
-/// The titles of the row [row] of the home, in the languages shown. Read
-/// again after each import, and as the matching brings pictures.
+/// The titles of the row [row] of the home, in the languages shown: those
+/// of a row [dealtRow] deals, the row takes its own among them. Read again
+/// after each import, and as the matching brings pictures.
 
 final class HomeRowFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<RowTitle>>, HomeRow> {
@@ -87,8 +91,9 @@ final class HomeRowFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The titles of the row [row] of the home, in the languages shown. Read
-  /// again after each import, and as the matching brings pictures.
+  /// The titles of the row [row] of the home, in the languages shown: those
+  /// of a row [dealtRow] deals, the row takes its own among them. Read again
+  /// after each import, and as the matching brings pictures.
 
   HomeRowProvider call(HomeRow row) =>
       HomeRowProvider._(argument: row, from: this);
