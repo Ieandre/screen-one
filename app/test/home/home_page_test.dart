@@ -22,7 +22,8 @@ import '../support/titles.dart';
 // Every title below is invented.
 
 void main() {
-  final route2 = route.copyWith(addedAt: DateTime.utc(2026, 12, 5));
+  // Out two years before: still among the newest.
+  final route2 = route.copyWith(year: 2024, addedAt: DateTime.utc(2026, 12, 5));
   final voyage2 = voyage.copyWith(addedAt: DateTime.utc(2026, 12, 2));
   final neighbours2 = neighbours.copyWith(addedAt: DateTime.utc(2026, 12));
 
@@ -121,18 +122,27 @@ void main() {
       tester.widget<ShowcaseHero>(find.byType(ShowcaseHero));
 
   group('the rows', () {
-    testWidgets('come in order, without the empty ones', (tester) async {
+    testWidgets('come in order, without the empty ones, a title in one row '
+        'only', (tester) async {
       await showHome(tester, aWorld());
-      expect(rowTitles(tester), [
-        'Nouveautés films',
-        'Nouveautés séries',
-        'Séries à dévorer',
-      ]);
+      // The series is new: not again among the best rated.
+      expect(rowTitles(tester), ['Nouveautés films', 'Nouveautés séries']);
       expect(cardsOf(tester, 'Nouveautés films'), [
         'La Route',
         'Le Grand Voyage',
       ]);
-      // Only the series rated with enough votes.
+      expect(cardsOf(tester, 'Nouveautés séries'), ['Les Voisins']);
+    });
+
+    testWidgets('end with the series rated with enough votes', (tester) async {
+      await showHome(
+        tester,
+        aWorld(),
+        overrides: [
+          homeRowProvider(HomeRow.newSeries).overrideWith((ref) async => []),
+        ],
+      );
+      expect(rowTitles(tester).last, 'Séries à dévorer');
       expect(cardsOf(tester, 'Séries à dévorer'), ['Les Voisins']);
     });
 
@@ -178,7 +188,6 @@ void main() {
         'À la une ce soir',
         'Nouveautés films',
         'Nouveautés séries',
-        'Séries à dévorer',
       ]);
     });
 
@@ -352,11 +361,10 @@ void main() {
     ) async {
       await showHome(tester, aWorld());
       await press(tester, LogicalKeyboardKey.arrowDown);
-      await press(tester, LogicalKeyboardKey.arrowDown);
-      expect(rows(tester).selected, 2);
+      expect(rows(tester).selected, 1);
       // No row under the last one.
       await press(tester, LogicalKeyboardKey.arrowDown);
-      expect(rows(tester).selected, 2);
+      expect(rows(tester).selected, 1);
 
       await press(tester, LogicalKeyboardKey.escape);
       expect(rows(tester).selected, 0);

@@ -10,7 +10,8 @@ import 'package:screen_one/titles/ui/title_showcase.dart';
 ///
 /// A row shows once read, and only with something in it: before the
 /// catalog is imported, the home is empty. Rows do not come above the one
-/// selected: a row still being read holds those under it a moment.
+/// selected: a row still being read holds those under it a moment. A title
+/// of the catalog shows in one row only (see [dealtRow]).
 class HomePage extends ConsumerWidget {
   /// The home.
   const new({super.key});
@@ -18,14 +19,18 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
+    final dealer = RowDealer();
     return TitleShowcase(
       shelves: [
         for (final row in HomeRow.values)
           ?shelfOf(
             row,
             ref.watch(homeRowProvider(row)),
-            (titles) =>
-                TitleShelf(id: row, title: _titleOf(text, row), titles: titles),
+            (titles) => TitleShelf(
+              id: row,
+              title: _titleOf(text, row),
+              titles: dealtRow(row) ? dealer.deal(titles) : titles,
+            ),
           ),
       ],
       // Back from a page or from the player: what was watched, and My

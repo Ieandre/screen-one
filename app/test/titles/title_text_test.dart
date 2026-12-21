@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/titles/state/catalog_rows.dart';
 import 'package:screen_one/titles/ui/title_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
@@ -38,6 +39,34 @@ void main() {
 
   // As the app does, with its localizations.
   setUpAll(initializeDateFormatting);
+
+  test('names the rows of the themes, the decade of the day', () {
+    expect(
+      fr.themeRowOf(CatalogKind.movie, CatalogTheme.french, 0),
+      'Cinéma français',
+    );
+    expect(
+      fr.themeRowOf(CatalogKind.series, CatalogTheme.french, 0),
+      'Séries françaises',
+    );
+    expect(
+      en.themeRowOf(CatalogKind.series, CatalogTheme.korean, 0),
+      'Korean series',
+    );
+    // Decades 1980, 1990, 2000, one each day.
+    expect(
+      fr.themeRowOf(CatalogKind.movie, CatalogTheme.decade, 1),
+      'Les années 90',
+    );
+    expect(
+      fr.themeRowOf(CatalogKind.movie, CatalogTheme.decade, 2),
+      'Les années 2000',
+    );
+    expect(en.themeRowOf(CatalogKind.movie, CatalogTheme.decade, 0), 'The 80s');
+    for (final theme in CatalogTheme.values) {
+      expect(fr.themeRowOf(CatalogKind.movie, theme, 0), isNotEmpty);
+    }
+  });
 
   group('the versions', () {
     const uhd = VersionTags(language: 'fr', uhd: true, hdr: true);
