@@ -254,9 +254,10 @@ class _LaunchCurtainState extends State<LaunchCurtain>
   var _landed = false;
   var _checking = false;
   var _nameStarted = false;
+  var _goingUp = false;
 
-  /// The frames waited for once the first screen is ready, before the name
-  /// comes out: see [_nameComesOut].
+  /// The frames waited for the screen just built to be drawn: see
+  /// [_onceDrawn].
   static const _framesToDraw = 2;
 
   /// Animations are turned off on the device.
@@ -375,7 +376,7 @@ class _LaunchCurtainState extends State<LaunchCurtain>
       return;
     }
     if (_holds.isEmpty) {
-      _goUp();
+      _goUpOnceDrawn();
     } else {
       _pictureWait ??= Timer(ScreenOneMotion.curtainPictureWait, _goUp);
     }
@@ -396,17 +397,40 @@ class _LaunchCurtainState extends State<LaunchCurtain>
       _name.forward().ignore();
       return;
     }
-    // The frame just built is drawn while the next one is built; the one
-    // after waits for that drawing to end.
+    _onceDrawn(() {
+      if (!_name.isAnimating && !_name.isCompleted) _name.forward().ignore();
+    });
+  }
+
+  /// The curtain goes up once the screen, as just built, is drawn. What
+  /// comes in last (the rows, the pictures) is drawn for the first time,
+  /// which is long: the logo does not glide behind that drawing.
+  void _goUpOnceDrawn() {
+    if (_goingUp) return;
+    _goingUp = true;
+    _onceDrawn(() {
+      _goingUp = false;
+      if (_holds.isEmpty) {
+        _goUp();
+      } else {
+        _scheduleCheck();
+      }
+    });
+  }
+
+  /// Calls [then] once the frame just built is drawn: it is drawn while
+  /// the next one is built, and the one after waits for that drawing to
+  /// end.
+  void _onceDrawn(VoidCallback then) {
     var frames = _framesToDraw;
     void next(Duration _) {
-      if (!mounted || _name.isAnimating || _name.isCompleted) return;
+      if (!mounted || _lifting) return;
       if (--frames > 0) {
         SchedulerBinding.instance
           ..addPostFrameCallback(next)
           ..scheduleFrame();
       } else {
-        _name.forward().ignore();
+        then();
       }
     }
 

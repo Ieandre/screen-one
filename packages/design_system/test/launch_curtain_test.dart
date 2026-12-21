@@ -61,10 +61,12 @@ void main() {
     await tester.pump(ScreenOneMotion.curtainName + frame);
   }
 
-  /// Lets the curtain go up, once it can, until the logo is in its place.
+  /// Lets the curtain go up, once it can, until the logo is in its place:
+  /// the screen as it is then is drawn first, in a few frames.
   Future<void> glide(WidgetTester tester) async {
-    await tester.pump();
-    await tester.pump();
+    for (var drawn = 0; drawn < 4; drawn++) {
+      await tester.pump();
+    }
     await tester.pump(ScreenOneMotion.curtainGlide);
   }
 
@@ -200,8 +202,14 @@ void main() {
         ),
       ),
     );
+    // The screen ready is drawn first, in a few frames; then the curtain
+    // goes up.
     await tester.pump();
     await tester.pump();
+    expect(settling(tester).filterQuality, isNull);
+    await tester.pump();
+    await tester.pump();
+    expect(settle(tester), CurtainMetrics.settle);
     await tester.pump(ScreenOneMotion.curtainGlide ~/ 2);
     // It settles, scaled as a picture: its letters are not drawn again at
     // each scale.
