@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/live/state/live_list.dart';
+import 'package:screen_one/live/ui/live_showcase.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
@@ -26,14 +28,29 @@ final class TitleShelf {
     required this.title,
     required this.titles,
     this.onSeeAll,
-  }) : isRead = true;
+  }) : channels = const [],
+       onWatch = null,
+       isRead = true;
+
+  /// The row [title] of [channels], with what they show now: OK watches
+  /// one with [onWatch].
+  const new channels({
+    required this.id,
+    required this.title,
+    required this.channels,
+    required ValueChanged<LiveChannel> this.onWatch,
+  }) : titles = const [],
+       onSeeAll = null,
+       isRead = true;
 
   /// The row [id], still being read: it shows nothing yet, and holds the
   /// rows under it for a moment.
   const new reading(this.id)
     : title = '',
       titles = const [],
+      channels = const [],
       onSeeAll = null,
+      onWatch = null,
       isRead = false;
 
   /// What tells it from the other rows of its screen.
@@ -51,8 +68,22 @@ final class TitleShelf {
   /// Opens every title of the row: a card « Tout voir » ends it.
   final VoidCallback? onSeeAll;
 
+  /// Its channels, in a row of channels.
+  final List<LiveChannel> channels;
+
+  /// Watches a channel of the row.
+  final ValueChanged<LiveChannel>? onWatch;
+
   /// How many cards it shows.
-  int get count => titles.length + (onSeeAll == null ? 0 : 1);
+  int get count => channels.length + titles.length + (onSeeAll == null ? 0 : 1);
+
+  /// The channel of the card [column], in a row of channels.
+  LiveChannel? channelAt(int column) =>
+      column >= 0 && column < channels.length ? channels[column] : null;
+
+  /// The title of the card [column]; none for « Tout voir ».
+  RowTitle? titleAt(int column) =>
+      column >= 0 && column < titles.length ? titles[column] : null;
 }
 
 /// The row [id] as [value] gives it: still being read, left out if it could
@@ -68,6 +99,13 @@ TitleShelf? shelfOf<T>(
 /// How long the rows already read wait for a row above them still being
 /// read: a row that comes later above would move the one selected.
 const Duration rowsPatience = Duration(milliseconds: 1500);
+
+/// The details to ask ahead for the titles [around] a card: those matched
+/// with the metadata source, by kind and identifier there.
+Set<(CatalogKind, int)> lookedAhead(Iterable<RowTitle?> around) => {
+  for (final title in around)
+    if (title?.title.metadata?.id case final id?) (title!.work.kind, id),
+};
 
 /// The keys that press what is selected.
 final Set<LogicalKeyboardKey> _okKeys = {
@@ -85,12 +123,14 @@ final Set<LogicalKeyboardKey> _okKeys = {
 /// - the arrows move through the rows; up from the first one goes to the
 ///   menu;
 /// - OK opens the page of the title, or every title of the row from its
-///   card « Tout voir »;
+///   card « Tout voir », or watches the channel;
 /// - Back goes back to the first row, then to the menu.
 ///
 /// While the remote moves fast, the backdrop and the banner wait for it to
-/// stop (CLAUDE.md, « Fond préparé »). While no row is shown yet and rows
-/// are on their way, skeletons stand in for the banner and the rows.
+/// stop (CLAUDE.md, « Fond préparé »). Once it stops, the details of the
+/// titles around are asked ahead ([lookedAhead]): the banner shows all of
+/// them at once when the remote gets there. While no row is shown yet and
+/// rows are on their way, skeletons stand in for the banner and the rows.
 class TitleShowcase extends ConsumerStatefulWidget {
   /// The showcase of [shelves]; [onReturn] is called each time the page is
   /// selected again, after another screen.
@@ -137,6 +177,14 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
   /// ends.
   CurtainHold? _opening;
 
+  /// The details asked ahead, of the card shown and around it
+  /// ([_lookAround]).
+  final _ahead =
+      <(CatalogKind, int), ProviderSubscription<AsyncValue<TitleDetails?>>>{};
+
+  /// The details around the first card are to be asked after this frame.
+  var _firstLookAsked = false;
+
   List<TitleShelf> get _shelves {
     final waiting = _patience?.isActive ?? true;
     return [
@@ -156,12 +204,28 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
     });
     _opening = LaunchCurtain.hold(context);
     _openingMayEnd();
+    _lookAroundFirst();
   }
 
   @override
   void didUpdateWidget(TitleShowcase oldWidget) {
     super.didUpdateWidget(oldWidget);
     _openingMayEnd();
+    _lookAroundFirst();
+  }
+
+  /// Before the remote moves, asks ahead the details around the first card,
+  /// once the rows of this frame are shown: rows keep coming meanwhile.
+  void _lookAroundFirst() {
+    if (_shownAt.value != null || _firstLookAsked) return;
+    _firstLookAsked = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _firstLookAsked = false;
+      final shelves = _shelves;
+      if (!mounted || _shownAt.value != null || shelves.isEmpty) return;
+      final shelf = shelves[_rowOf(shelves)];
+      _lookAround(shelf, _columnOf(shelf));
+    });
   }
 
   /// The rows are read, or are waited for no longer: the opening may end.
@@ -202,7 +266,9 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
     });
     _settle?.cancel();
     _settle = Timer(ScreenOneMotion.backdropWait, () {
-      if (mounted) _shownAt.value = (shelf.id, column);
+      if (!mounted) return;
+      _shownAt.value = (shelf.id, column);
+      _lookAround(shelf, column);
     });
   }
 
@@ -251,8 +317,10 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
   }
 
   void _press(TitleShelf shelf, int column) {
-    if (column < shelf.titles.length) {
-      final work = shelf.titles[column].work;
+    if (shelf.channelAt(column) case final channel?) {
+      shelf.onWatch?.call(channel);
+    } else if (shelf.titleAt(column) case final title?) {
+      final work = title.work;
       unawaited(context.push(titleLocation(work.kind, work.key)));
     } else {
       shelf.onSeeAll?.call();
@@ -279,10 +347,12 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
     _wasIn = true;
   }
 
-  /// The title the banner shows: the one of the card selected once the
-  /// remote stopped, [shownAt]; the last title of its row for a card
-  /// « Tout voir ».
-  RowTitle? _shownTitle(List<TitleShelf> shelves, (Object, int)? shownAt) {
+  /// The card the banner shows, in its row: the one selected once the
+  /// remote stopped, [shownAt].
+  (TitleShelf, int)? _shownCard(
+    List<TitleShelf> shelves,
+    (Object, int)? shownAt,
+  ) {
     if (shelves.isEmpty) return null;
     final at =
         shownAt ??
@@ -291,8 +361,44 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
       (shelf) => shelf.id == at.$1,
       orElse: () => shelves[_rowOf(shelves)],
     );
-    if (shelf.titles.isEmpty) return null;
-    return shelf.titles[at.$2.clamp(0, shelf.titles.length - 1)];
+    return (shelf, at.$2);
+  }
+
+  /// The title the banner shows for the card [column] of [shelf]: the last
+  /// title of its row for a card « Tout voir ».
+  static RowTitle? _titleShown(TitleShelf shelf, int column) =>
+      shelf.titles.isEmpty
+      ? null
+      : shelf.titles[column.clamp(0, shelf.titles.length - 1)];
+
+  /// Asks the details of the title of the card [column] of [shelf], and
+  /// ahead those of the titles beside it, above and below it, once the
+  /// remote stopped there; lets go those asked before, now farther. The
+  /// banner of the card keeps the ones it shows.
+  void _lookAround(TitleShelf shelf, int column) {
+    final shelves = _shelves;
+    final row = shelves.indexWhere((one) => one.id == shelf.id);
+    if (row < 0) return;
+    final around = [
+      shelf.titleAt(column),
+      shelf.titleAt(column - 1),
+      shelf.titleAt(column + 1),
+      for (final other in [
+        if (row > 0) shelves[row - 1],
+        if (row + 1 < shelves.length) shelves[row + 1],
+      ])
+        other.titleAt(_columnOf(other)),
+    ];
+    final wanted = lookedAhead(around);
+    for (final key in _ahead.keys.toList()) {
+      if (!wanted.contains(key)) _ahead.remove(key)?.close();
+    }
+    for (final (kind, id) in wanted) {
+      _ahead.putIfAbsent((
+        kind,
+        id,
+      ), () => ref.listenManual(showcaseDetailsProvider(kind, id), (_, _) {}));
+    }
   }
 
   @override
@@ -303,6 +409,23 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
         url == null ? null : NetworkPicture(url, cache: cache);
     final shelves = _shelves;
     final row = _rowOf(shelves);
+    // Only the banner and the backdrop follow the card shown: the rows are
+    // not built again when it changes (CLAUDE.md, « Performance »).
+    Widget followShown(
+      Widget Function(LiveChannel? channel, RowTitle? title) builder,
+    ) => ValueListenableBuilder(
+      valueListenable: _shownAt,
+      builder: (context, shownAt, _) {
+        final card = _shownCard(shelves, shownAt);
+        final channel = card?.$1.channelAt(card.$2);
+        return builder(
+          channel,
+          card == null || channel != null
+              ? null
+              : _titleShown(card.$1, card.$2),
+        );
+      },
+    );
     final waiting =
         shelves.isEmpty && widget.shelves.any((shelf) => !shelf.isRead);
     return Actions(
@@ -319,10 +442,15 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
         onKeyEvent: _onKey,
         onFocusChange: _focusChanged,
         child: ShowcaseLayout(
-          backdrop: ValueListenableBuilder(
-            valueListenable: _shownAt,
-            builder: (context, shownAt, _) => TitleBackdrop(
-              image: picture(_shownTitle(shelves, shownAt)?.backdrop),
+          backdrop: followShown(
+            (channel, title) => Consumer(
+              builder: (context, ref, _) => TitleBackdrop(
+                image: picture(
+                  channel == null
+                      ? title?.backdrop
+                      : onAirOf(ref, channel)?.program.image,
+                ),
+              ),
             ),
           ),
           logo: ScreenOneLogo.small(text.appTitle),
@@ -330,21 +458,22 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
             skeleton: const ShowcaseHeroSkeleton(),
             child: waiting
                 ? null
-                : ValueListenableBuilder(
-                    valueListenable: _shownAt,
-                    builder: (context, shownAt, _) {
-                      final shown = _shownTitle(shelves, shownAt);
-                      return shown == null
-                          ? const SizedBox.shrink()
-                          : ShowcaseHeroSwitch(
-                              id: (shown.work.kind, shown.work.key),
-                              child: _ShowcaseBanner(
-                                title: shown,
-                                text: text,
-                                picture: picture,
-                              ),
-                            );
-                    },
+                : followShown(
+                    (channel, title) => channel != null
+                        ? ShowcaseHeroSwitch(
+                            id: channel.channel.key,
+                            child: LiveShowcaseBanner(live: channel),
+                          )
+                        : title == null
+                        ? const SizedBox.shrink()
+                        : ShowcaseHeroSwitch(
+                            id: (title.work.kind, title.work.key),
+                            child: _ShowcaseBanner(
+                              title: title,
+                              text: text,
+                              picture: picture,
+                            ),
+                          ),
                   ),
           ),
           rows: SkeletonSwitch(
@@ -372,20 +501,26 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
           column: _columnOf(shelf),
           card: (context, index, state) => GestureDetector(
             onTap: () => _tap(shelf, index),
-            child: index < shelf.titles.length
-                ? _ShowcaseTitleCard(
-                    title: shelf.titles[index],
-                    state: state,
-                    picture: picture,
-                  )
-                : SeeAllCard(
-                    label: text.catalogSeeAll,
-                    posters: [
-                      for (final title in shelf.titles.take(3))
-                        picture(title.poster),
-                    ],
-                    state: state,
-                  ),
+            child: switch ((shelf.channelAt(index), shelf.titleAt(index))) {
+              (final channel?, _) => LiveShowcaseCard(
+                live: channel,
+                state: state,
+                picture: picture,
+              ),
+              (_, final title?) => _ShowcaseTitleCard(
+                title: title,
+                state: state,
+                picture: picture,
+              ),
+              _ => SeeAllCard(
+                label: text.catalogSeeAll,
+                posters: [
+                  for (final title in shelf.titles.take(3))
+                    picture(title.poster),
+                ],
+                state: state,
+              ),
+            },
           ),
         ),
     ],

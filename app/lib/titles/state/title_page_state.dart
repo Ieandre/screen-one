@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/titles/state/title_logic.dart';
+import 'package:screen_one/titles/state/title_rows.dart';
 import 'package:screen_one/titles/state/title_services.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -337,27 +338,16 @@ Future<List<CatalogTitle>> titleSimilar(Ref ref, WorkKey work) async {
   if (recommended.isEmpty) return const [];
   final source = await ref.watch(titleSourceProvider.future);
   if (source == null) return const [];
-  final works = await ref.watch(workRepositoryProvider.future);
-  final found = await works.titled(
+  return await titlesNamed(
+    await ref.watch(workRepositoryProvider.future),
     source.id,
     CatalogKind.movie,
-    {
-      for (final title in recommended) ...[
-        titleKeyOf(title.title),
-        if (title.originalTitle case final original?) titleKeyOf(original),
-      ],
-    },
+    recommended,
     languages: const {},
     metadata: language,
+    leftOut: {work},
     ages: await ref.watch(ageLimitProvider.future),
   );
-  final shown = <WorkKey>{work};
-  return [
-    for (final title in recommended)
-      for (final candidate in found)
-        if (sameWork(candidate.work, title) && shown.add(candidate.work.key))
-          CatalogTitle(work: candidate.work, metadata: title),
-  ];
 }
 
 /// The titles of the metadata source that the work [work] may be, for

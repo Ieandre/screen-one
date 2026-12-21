@@ -9,20 +9,41 @@ import 'package:go_router/go_router.dart';
 import 'package:screen_one/home/state/home_rows.dart';
 import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/live/state/live_channels.dart';
+import 'package:screen_one/live/state/live_list.dart';
+import 'package:screen_one/live/state/live_programs.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/pictures/data/network_picture.dart';
+import 'package:screen_one/titles/state/catalog_rows.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
 import 'package:screen_one/titles/ui/title_showcase.dart';
+import 'package:screen_one/titles/ui/title_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import '../support/profiles.dart';
+import '../support/sorting.dart';
 import '../support/titles.dart';
 
 // Every title below is invented.
 
+/// The time of the programmes, on the device.
+final DateTime liveNow = DateTime(2026, 12, 11, 20, 30);
+
+/// A programme of TF1, on air from 20:00 to 20:45.
+final GuideProgram news = GuideProgram(
+  channelId: 'tf1.fr',
+  start: DateTime(2026, 12, 11, 20),
+  end: DateTime(2026, 12, 11, 20, 45),
+  title: 'Le Journal',
+  description: 'Les nouvelles du jour.',
+  image: Uri.parse('https://guide.example/journal.jpg'),
+);
+
 void main() {
-  final route2 = route.copyWith(addedAt: DateTime.utc(2026, 12, 5));
+  // Out two years before: still among the newest.
+  final route2 = route.copyWith(year: 2024, addedAt: DateTime.utc(2026, 12, 5));
   final voyage2 = voyage.copyWith(addedAt: DateTime.utc(2026, 12, 2));
   final neighbours2 = neighbours.copyWith(addedAt: DateTime.utc(2026, 12));
 
@@ -35,11 +56,14 @@ void main() {
     return world;
   }
 
-  /// Shows the home of [world], under a router that opens the pages of
-  /// the titles.
+  /// Shows the home of [world], with the channels [channels] showing
+  /// [programs] by key, under a router that opens the pages of the titles
+  /// and the channels.
   Future<GoRouter> showHome(
     WidgetTester tester,
     TitleWorld world, {
+    HomeChannels channels = (list: const MineList(), channels: const []),
+    Map<String, LivePrograms> programs = const {},
     List<Override> overrides = const [],
   }) async {
     tester.view
@@ -63,12 +87,24 @@ void main() {
             ),
           ),
         ),
+        GoRoute(path: watchPath, builder: (context, state) => const SizedBox()),
       ],
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [...world.overrides, ...profiled(), ...overrides],
+        overrides: [
+          ...world.overrides,
+          ...profiled(),
+          homeChannelsProvider.overrideWith((ref) async => channels),
+          liveProgramsProvider.overrideWith(
+            (ref, channel) async =>
+                programs[channel.key] ??
+                (now: null, next: const <TimedProgram>[]),
+          ),
+          minuteProvider.overrideWith((ref) => Stream.value(liveNow)),
+          ...overrides,
+        ],
         child: WidgetsApp.router(
           routerConfig: router,
           locale: const Locale('fr'),
@@ -121,18 +157,27 @@ void main() {
       tester.widget<ShowcaseHero>(find.byType(ShowcaseHero));
 
   group('the rows', () {
-    testWidgets('come in order, without the empty ones', (tester) async {
+    testWidgets('come in order, without the empty ones, a title in one row '
+        'only', (tester) async {
       await showHome(tester, aWorld());
-      expect(rowTitles(tester), [
-        'Nouveautés films',
-        'Nouveautés séries',
-        'Séries à dévorer',
-      ]);
+      // The series is new: not again among the best rated.
+      expect(rowTitles(tester), ['Nouveautés films', 'Nouveautés séries']);
       expect(cardsOf(tester, 'Nouveautés films'), [
         'La Route',
         'Le Grand Voyage',
       ]);
-      // Only the series rated with enough votes.
+      expect(cardsOf(tester, 'Nouveautés séries'), ['Les Voisins']);
+    });
+
+    testWidgets('end with the series rated with enough votes', (tester) async {
+      await showHome(
+        tester,
+        aWorld(),
+        overrides: [
+          homeRowProvider(HomeRow.newSeries).overrideWith((ref) async => []),
+        ],
+      );
+      expect(rowTitles(tester).last, 'Séries à dévorer');
       expect(cardsOf(tester, 'Séries à dévorer'), ['Les Voisins']);
     });
 
@@ -178,7 +223,6 @@ void main() {
         'À la une ce soir',
         'Nouveautés films',
         'Nouveautés séries',
-        'Séries à dévorer',
       ]);
     });
 
@@ -352,11 +396,10 @@ void main() {
     ) async {
       await showHome(tester, aWorld());
       await press(tester, LogicalKeyboardKey.arrowDown);
-      await press(tester, LogicalKeyboardKey.arrowDown);
-      expect(rows(tester).selected, 2);
+      expect(rows(tester).selected, 1);
       // No row under the last one.
       await press(tester, LogicalKeyboardKey.arrowDown);
-      expect(rows(tester).selected, 2);
+      expect(rows(tester).selected, 1);
 
       await press(tester, LogicalKeyboardKey.escape);
       expect(rows(tester).selected, 0);
@@ -394,6 +437,270 @@ void main() {
       router.pop();
       await tester.pumpAndSettle();
       expect(rowTitles(tester).first, 'Reprendre la lecture');
+    });
+  });
+
+  group('« En direct »', () {
+    final france2 = frenchChannel('France 2', tnt: 2);
+    final HomeChannels watched = (
+      list: const RecentList(),
+      channels: [(channel: tf1, number: 1), (channel: france2, number: null)],
+    );
+    final programs = {
+      tf1.key: (now: timedOf([news]).first, next: const <TimedProgram>[]),
+    };
+
+    testWidgets('shows the channels watched lately, with what they show '
+        'now', (tester) async {
+      final world = aWorld()
+        ..watch(
+          WatchKey(kind: CatalogKind.movie, work: route2.key),
+          position: const Duration(minutes: 30),
+        );
+      await showHome(tester, world, channels: watched, programs: programs);
+
+      expect(rowTitles(tester).take(2).toList(), [
+        'Reprendre la lecture',
+        'En direct',
+      ]);
+      expect(cardsOf(tester, 'En direct'), ['TF1', 'France 2']);
+      final card = tester.widget<ShowcaseCard>(
+        find.widgetWithText(ShowcaseCard, 'TF1').first,
+      );
+      expect(card.progress, closeTo(30 / 45, 0.001));
+      expect(
+        card.image,
+        isA<NetworkPicture>().having(
+          (picture) => picture.url,
+          'url',
+          Uri.parse('https://guide.example/journal.jpg'),
+        ),
+      );
+
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      await tester.pump(ScreenOneMotion.backdropWait);
+      await tester.pumpAndSettle();
+      expect(hero(tester).title, 'Le Journal');
+      expect(hero(tester).info, 'TF1 · 20:00 – 20:45');
+      expect(hero(tester).overview, 'Les nouvelles du jour.');
+      expect(hero(tester).progressLabel, 'Il reste 15 min');
+
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      await tester.pump(ScreenOneMotion.backdropWait);
+      await tester.pumpAndSettle();
+      expect(hero(tester).title, 'Programme non communiqué');
+      expect(hero(tester).progress, isNull);
+    });
+
+    testWidgets('OK watches the channel, zapping through its list', (
+      tester,
+    ) async {
+      final router = await showHome(
+        tester,
+        aWorld(),
+        channels: watched,
+        programs: programs,
+      );
+      expect(rowTitles(tester).first, 'En direct');
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      await press(tester, LogicalKeyboardKey.select);
+      expect(
+        router.state.uri.toString(),
+        watchLocation(list: RecentList.key, channel: france2.key),
+      );
+    });
+
+    test('are those watched lately, else those of « Mes chaînes »', () async {
+      final mine = [
+        for (var number = 1; number <= catalogRowLength + 2; number++)
+          (channel: frenchChannel('Chaîne $number'), number: number),
+      ];
+      var recent = <LiveChannel>[(channel: tf1, number: 1)];
+      ProviderContainer container() => ProviderContainer.test(
+        overrides: [
+          liveChannelsProvider.overrideWith(
+            (ref, list) async => list is RecentList ? recent : mine,
+          ),
+        ],
+      );
+
+      final lately = await container().read(homeChannelsProvider.future);
+      expect(lately.list, const RecentList());
+      expect(lately.channels, recent);
+
+      recent = [];
+      final numbered = await container().read(homeChannelsProvider.future);
+      expect(numbered.list, const MineList());
+      expect(numbered.channels, mine.take(catalogRowLength).toList());
+    });
+  });
+
+  group('« Parce que vous avez regardé… »', () {
+    /// Series like « Les Voisins »: [count] of them in the catalog.
+    TitleWorld likeNeighbours(int count) {
+      final like = [
+        for (var index = 1; index <= 6; index++)
+          movieWork(
+            'Saga $index',
+            year: 2020,
+            id: 800 + index,
+            kind: CatalogKind.series,
+          ),
+      ];
+      final world = TitleWorld(
+        works: [voyage2, route2, neighbours2, ...like.take(count)],
+      );
+      world.cache.summaries[(CatalogKind.series, 3003, 'fr')] =
+          neighboursDetails.summary;
+      world.metadata.known[(CatalogKind.series, 3003)] = neighboursDetails
+          .copyWith(
+            recommendations: [
+              for (final (index, work) in like.indexed)
+                titleSummary(
+                  5000 + index,
+                  work.title,
+                  kind: CatalogKind.series,
+                  year: 2020,
+                ),
+            ],
+          );
+      return world..watch(
+        WatchKey(
+          kind: CatalogKind.series,
+          work: neighbours2.key,
+          season: 1,
+          episode: 1,
+        ),
+        position: const Duration(minutes: 10),
+      );
+    }
+
+    testWidgets('shows the titles of the catalog like the one watched last', (
+      tester,
+    ) async {
+      await showHome(tester, likeNeighbours(5));
+      expect(
+        rowTitles(tester),
+        contains('Parce que vous avez regardé Les Voisins'),
+      );
+      expect(cardsOf(tester, 'Parce que vous avez regardé Les Voisins'), [
+        for (var index = 1; index <= 5; index++) 'Saga $index',
+      ]);
+    });
+
+    testWidgets('needs five of them', (tester) async {
+      await showHome(tester, likeNeighbours(4));
+      expect(
+        rowTitles(tester),
+        isNot(contains('Parce que vous avez regardé Les Voisins')),
+      );
+    });
+  });
+
+  group('the theme of the day', () {
+    final day = dayOf(titleNow);
+    List<RowTitle> titles(int count) => [
+      for (var index = 1; index <= count; index++)
+        RowTitle(
+          CatalogTitle(work: movieWork('Thème $index', id: 900 + index)),
+        ),
+    ];
+
+    testWidgets('ends the home, with ten titles at least', (tester) async {
+      final (kind, theme) = homeThemes[day % homeThemes.length];
+      await showHome(
+        tester,
+        aWorld(),
+        overrides: [
+          themeTitlesProvider.overrideWith(
+            (ref, theme) async => titles(themeLeast),
+          ),
+        ],
+      );
+      final text = await AppLocalizations.delegate.load(const Locale('fr'));
+      expect(rowTitles(tester).last, text.themeRowOf(kind, theme, day));
+      expect(rows(tester).rows.last.count, themeLeast);
+    });
+
+    testWidgets('is the next one when that of the day has too few titles', (
+      tester,
+    ) async {
+      final next = homeThemes[(day + 1) % homeThemes.length];
+      await showHome(
+        tester,
+        aWorld(),
+        overrides: [
+          themeTitlesProvider.overrideWith(
+            (ref, theme) async =>
+                theme == next ? titles(themeLeast) : titles(9),
+          ),
+        ],
+      );
+      final text = await AppLocalizations.delegate.load(const Locale('fr'));
+      expect(rowTitles(tester).last, text.themeRowOf(next.$1, next.$2, day));
+    });
+
+    testWidgets('is left out when no theme has enough titles', (tester) async {
+      await showHome(
+        tester,
+        aWorld(),
+        overrides: [
+          themeTitlesProvider.overrideWith((ref, theme) async => titles(9)),
+        ],
+      );
+      expect(rowTitles(tester), ['Nouveautés films', 'Nouveautés séries']);
+    });
+  });
+
+  group('the banner', () {
+    testWidgets('asks ahead the details of the titles around the one shown', (
+      tester,
+    ) async {
+      // La Route is not matched: the banner asks nothing for it.
+      final world = aWorld();
+      world.cache
+        ..matches[(CatalogKind.movie, voyage2.key)] = WorkMatch(
+          method: MatchMethod.search,
+          confidence: 0.9,
+          matchedAt: titleNow,
+          metadataId: 1001,
+        )
+        ..summaries[(CatalogKind.movie, 1001, 'fr')] = voyageDetails.summary;
+      final asked = <int>[];
+      await showHome(
+        tester,
+        world,
+        overrides: [
+          showcaseDetailsProvider.overrideWith((ref, title) async {
+            asked.add(title.$2);
+            return null;
+          }),
+        ],
+      );
+      // La Route shown: Le Grand Voyage beside it, Les Voisins under it.
+      expect(hero(tester).title, 'La Route');
+      expect(asked, unorderedEquals([1001, 3003]));
+
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      await tester.pump(ScreenOneMotion.backdropWait);
+      await tester.pumpAndSettle();
+      // Le Grand Voyage, already had, shows; nothing more to ask.
+      expect(hero(tester).title, 'Le Grand Voyage');
+      expect(asked, unorderedEquals([1001, 3003]));
+    });
+
+    test('asks ahead only the details of titles matched', () {
+      final matched = RowTitle(
+        CatalogTitle(work: neighbours, metadata: neighboursDetails.summary),
+      );
+      expect(
+        lookedAhead([
+          null,
+          matched,
+          const RowTitle(CatalogTitle(work: voyage)),
+        ]),
+        {(CatalogKind.series, 3003)},
+      );
     });
   });
 

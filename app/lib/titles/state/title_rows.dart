@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/titles/state/title_services.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_sorting/screen_one_sorting.dart';
 
 part 'title_rows.g.dart';
 
@@ -85,4 +86,41 @@ Future<List<CatalogTitle>> titlesInOrder(
     }
   }
   return [for (final key in keys) ?found[key]];
+}
+
+/// The titles of [kind] of [source] among [named], in their order: the
+/// works the metadata source names there (by title or original title,
+/// years one apart at most), held by a list in one of [languages] (all
+/// when empty), but [leftOut]; and those not rated for [ages] when given.
+Future<List<CatalogTitle>> titlesNamed(
+  WorkRepository works,
+  SourceId source,
+  CatalogKind kind,
+  List<TitleSummary> named, {
+  required Set<String> languages,
+  required MetadataLanguage metadata,
+  Set<WorkKey> leftOut = const {},
+  AgeLimit? ages,
+}) async {
+  if (named.isEmpty) return const [];
+  final found = await works.titled(
+    source,
+    kind,
+    {
+      for (final title in named) ...[
+        titleKeyOf(title.title),
+        if (title.originalTitle case final original?) titleKeyOf(original),
+      ],
+    },
+    languages: languages,
+    metadata: metadata,
+    ages: ages,
+  );
+  final shown = {...leftOut};
+  return [
+    for (final title in named)
+      for (final candidate in found)
+        if (sameWork(candidate.work, title) && shown.add(candidate.work.key))
+          CatalogTitle(work: candidate.work, metadata: title),
+  ];
 }

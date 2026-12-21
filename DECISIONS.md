@@ -955,6 +955,39 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
   - **Mes chaînes** commence par les chaînes numérotées du pays de l'appareil (la TNT en France, sans changement) ; les ajouts suivent, à partir du numéro qui vient après la dernière.
   - Un pays sans numérotation prend celle du voisin de même langue (validé le 2026-12-16) : TNT pour la Belgique et la Suisse francophones, Allemagne pour la Suisse alémanique et l'Autriche, Italie pour la Suisse italienne, Pays-Bas pour la Belgique néerlandophone. À défaut, le premier pays numéroté parmi ceux affichés.
   - Sans aucune numérotation, Mes chaînes commence vide (validé le 2026-12-16) : l'écran propose les chaînes généralistes des pays affichés, numérotées à partir du 1.
+- ⏳ (2026-12-21, à valider par le porteur du projet ; sans maquette, à sa demande) **Rangées de Films, de Séries et de l'accueil** : des rangées plus variées, tirées de ce que l'appareil garde déjà (aucune donnée nouvelle, la base ne change pas de version). Elles remplacent les rangées de Films et Séries de l'étape 3.
+  - **Un titre dans une seule rangée** par page : la première où il tombe, de haut en bas. Sur l'accueil aussi, sauf « Reprendre la lecture » et « Ma liste », qui gardent tous leurs titres. Avant, une tendance, ou un film d'action et de science-fiction, revenait dans plusieurs rangées.
+  - **Pas de version filmée en salle** (CAM, TS) dans les rangées, quand l'œuvre n'en a pas d'autre ; elle reste dans la grille du genre et sur sa fiche. Sur la liste de test, 2 des 20 derniers films des listes françaises l'étaient.
+  - **« Nouveautés » des films** : seulement ceux sortis cette année ou les deux précédentes (date TMDB, sinon année du fournisseur) ; une année inconnue n'écarte pas. Le fournisseur ajoute aussi de vieux films : 4 de 2015-2016 parmi les 20 derniers des listes françaises et anglaises. Rien ne change pour les séries : une vieille série reçoit de nouveaux épisodes.
+  - **Films** : Tendances, Nouveautés, Action, Les incontournables, Comédie, Cinéma français, Thriller, Pépites à découvrir, Science-fiction, Les années 80 (ou 90, ou 2000), Animation, Horreur, En 4K.
+  - **Séries** : Tendances, Nouveautés, Drame, Les incontournables, Crime, Séries coréennes, Comédie, Anime, Science-fiction et fantastique, Séries françaises, Mystère, Pépites à découvrir.
+  - Les genres gardent leur « Tout voir » ; les thèmes n'en ont pas.
+  - **Les thèmes** :
+    - « Les incontournables » : les mieux notés parmi les plus notés (2 000 votes au moins pour un film, 500 pour une série). Chaque jour, 20 tirés parmi les 96 premiers ;
+    - « Pépites à découvrir » : note de 7 au moins, avec peu de votes (100 à 1 500 pour un film, 50 à 400 pour une série), sans documentaires, concerts ni émissions. Tirées chaque jour de la même façon ;
+    - « Cinéma français », « Séries françaises », « Séries coréennes » : d'après la langue d'origine TMDB, les plus populaires d'abord. « Anime » : les séries d'animation en japonais ;
+    - « Les années 80 », « 90 », « 2000 » : une décennie par jour, les plus populaires d'abord ;
+    - « En 4K » : les films qui ont une version 4K, les plus populaires d'abord. Pas pour les séries : 34 séries en 4K sur 6 562 dans les listes françaises de la liste de test ;
+    - un thème ne s'affiche qu'avec 10 titres au moins ;
+    - un thème ne regarde que les 2 000 premières œuvres de son ordre. Sur le PC, avec 160 000 films inventés, un thème se lit en 2 à 19 ms, comme une rangée de genre (10 ms).
+  - **À mesurer sur la box** : le temps d'affichage des pages Films (13 rangées au lieu de 6) et Séries (12 au lieu de 5). Les rangées sont lues par la base, sur son propre fil : la fluidité ne devrait pas changer.
+  - Gardées pour plus tard : les genres rangés selon les goûts du profil, « Nouveaux épisodes » des séries suivies, « Films de Noël », les sagas.
+- ⏳ (2026-12-21, à valider par le porteur du projet ; sans maquette) **Accueil : En direct, « Parce que vous avez regardé… », thème du jour, bandeau complet** :
+  - **Ordre des rangées** : À la une ce soir, Reprendre la lecture, En direct, Parce que vous avez regardé…, Nouveautés films, Nouveautés séries, Ma liste, Séries à dévorer, thème du jour.
+  - **« En direct »** : les chaînes que le profil a regardées dernièrement (12 au plus, comme « Récentes »), sinon les 20 premières de « Mes chaînes ».
+    - Une carte montre l'image du programme en cours (fond sombre quand le guide n'en donne pas), le logo de la chaîne et l'avancement du programme. C'est la carte des titres, sans nouvelle valeur visuelle.
+    - Le bandeau : le titre du programme, la chaîne et l'horaire, le résumé, « Il reste 15 min ».
+    - OK lance la chaîne, et on zappe dans la liste d'où vient la rangée (Récentes ou Mes chaînes). Retour mène au guide, comme depuis la recherche.
+    - Comme le direct, la rangée n'existe qu'avec un abonnement ajouté par identifiants.
+  - **« Parce que vous avez regardé *titre* »** : les titres du catalogue que TMDB recommande après le dernier titre regardé, film ou série, dans les langues affichées, sans les titres regardés dernièrement.
+    - Il en faut 5. Sinon, la rangée suit le titre regardé juste avant, parmi les 5 derniers ; sinon, elle ne s'affiche pas.
+    - La fiche d'une série n'a toujours pas de « Titres similaires ».
+  - **Thème du jour**, en bas : un thème de Films et Séries, un autre chaque jour, un film puis une série. Dans l'ordre : Les incontournables (films), Séries coréennes, Pépites à découvrir (films), Anime, Les années 80, 90 ou 2000, Les incontournables (séries), Cinéma français, Pépites à découvrir (séries), En 4K, Séries françaises. Quand celui du jour a moins de 10 titres, c'est le suivant.
+  - **Bandeau complet tout de suite**, sur l'accueil, Films et Séries : quand la sélection s'arrête sur une carte, l'appli demande la fiche TMDB des cartes voisines (gauche, droite, dessus, dessous). Arrivé sur l'une d'elles, le bandeau s'affiche d'un coup, logo, durée et genres compris. Cela fait jusqu'à 4 fiches de plus par arrêt ; une fiche déjà gardée est relue dans la base, sans réseau.
+  - **À mesurer sur la box** :
+    - l'ouverture à froid jusqu'à l'accueil complet (budget 3 s), avec trois rangées de plus ;
+    - la fluidité dans les rangées : une fiche demandée en avance est décodée sur le fil de l'interface.
+  - Écarté par le porteur du projet (2026-12-21) : les touches Menu et Lecture sur les cartes. La fiche de la box (point 8) cite une touche Menu, mais elle vient d'un fichier générique du système : la télécommande n'en a probablement pas.
 
 **Poste de développement** (PC Windows du porteur du projet) : SDK Flutter, SDK Android en ligne de commande (sans Android Studio) et JDK 21 portable, installés dans un dossier d'outils local. Le `JAVA_HOME` du poste, utilisé par d'autres projets, n'est pas modifié : Flutter reçoit son JDK par `flutter config --jdk-dir`. Le poste n'a pas les droits d'administrateur : Visual Studio (charge « Développement Desktop en C++ ») et le mode développeur de Windows, nécessaires pour compiler la version Windows, n'y sont pas installables. La version Windows est donc compilée par GitHub Actions et seulement lancée sur le PC ; le développement courant se fait sur la box, avec le rechargement à chaud par le réseau.
 

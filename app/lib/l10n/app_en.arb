@@ -3301,6 +3301,20 @@
   "@homeResume": {
     "description": "Home: the row of the movies and episodes started and not finished."
   },
+  "homeLive": "Live TV",
+  "@homeLive": {
+    "description": "Home: the row of the channels watched lately, else those of « My channels », with what they show now."
+  },
+  "homeBecause": "Because you watched {title}",
+  "@homeBecause": {
+    "description": "Home: the row of the titles the metadata source recommends after a title watched lately.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Dune"
+      }
+    }
+  },
   "homeNewMovies": "New movies",
   "@homeNewMovies": {
     "description": "Home: the row of the movies last added to the catalog."
@@ -3358,6 +3372,44 @@
   "catalogSortTitle": "A to Z",
   "@catalogSortTitle": {
     "description": "Tab of the grid of a genre: from A to Z."
+  },
+  "catalogClassics": "Must-sees",
+  "@catalogClassics": {
+    "description": "Pages Films and Séries: the row of the best rated among the most rated titles."
+  },
+  "catalogGems": "Hidden gems",
+  "@catalogGems": {
+    "description": "Pages Films and Séries: the row of well rated titles that few people know."
+  },
+  "catalogFrenchMovies": "French cinema",
+  "@catalogFrenchMovies": {
+    "description": "Page Films: the row of the movies first made in French."
+  },
+  "catalogFrenchSeries": "French series",
+  "@catalogFrenchSeries": {
+    "description": "Page Séries: the row of the series first made in French."
+  },
+  "catalogKoreanSeries": "Korean series",
+  "@catalogKoreanSeries": {
+    "description": "Page Séries: the row of the series first made in Korean."
+  },
+  "catalogAnime": "Anime",
+  "@catalogAnime": {
+    "description": "Page Séries: the row of the Japanese animated series."
+  },
+  "catalogDecade": "The {decade}s",
+  "@catalogDecade": {
+    "description": "Page Films: the row of the movies of a decade, another each day.",
+    "placeholders": {
+      "decade": {
+        "type": "String",
+        "example": "90"
+      }
+    }
+  },
+  "catalogUhd": "In 4K",
+  "@catalogUhd": {
+    "description": "Page Films: the row of the movies with a version in 4K."
   },
   "myListAll": "All",
   "@myListAll": {

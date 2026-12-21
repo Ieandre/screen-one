@@ -1201,7 +1201,7 @@ final class TitleSimilarProvider
   }
 }
 
-String _$titleSimilarHash() => r'64e9dbf53acf844896553717f64fcf604a0e2b42';
+String _$titleSimilarHash() => r'26a45171497c26b2c2a90733f7eadd5b65ea2cbb';
 
 /// The titles of the catalog like the movie [work]: those the metadata
 /// source recommends that the catalog holds (title or original title, years
