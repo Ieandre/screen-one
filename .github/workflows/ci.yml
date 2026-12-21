@@ -243,8 +243,10 @@ jobs:
         run: |
           set -euo pipefail
           mpv="app/build/macos/Build/Products/Release/Screen One.app/Contents/Frameworks/Mpv.framework/Mpv"
-          lipo -archs "$mpv" | tee /dev/stderr | grep -q 'x86_64 arm64\|arm64 x86_64'
-          strings "$mpv" | grep -q 'mpv v0.42'
+          archs=$(lipo -archs "$mpv")
+          echo "Mpv.framework: $archs"
+          [[ " $archs " == *" arm64 "* && " $archs " == *" x86_64 "* ]]
+          grep -aq 'mpv v0\.42' "$mpv"
           ls "app/build/macos/Build/Products/Release/Screen One.app/Contents/Frameworks/Mpv.framework/Resources/Licenses/libmpv.md"
       # The player on public test videos, never a subscription: it is the
       # only place where the macOS player plays for real.
