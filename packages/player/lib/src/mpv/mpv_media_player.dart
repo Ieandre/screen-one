@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_player/src/media_player.dart';
@@ -8,43 +9,59 @@ import 'package:screen_one_player/src/mpv/mpv_engine.dart';
 import 'package:screen_one_player/src/mpv/mpv_reading.dart';
 import 'package:screen_one_player/src/playback_state.dart';
 
-/// The player of Windows: mpv, through media_kit.
+/// The player of Windows and macOS: mpv, through media_kit.
 ///
 /// Before it opens a stream, [open] stops the previous one and waits until
 /// mpv has let it go: a subscription that allows a single connection never
 /// sees two. The picture is drawn in the app's screens, by [view].
 ///
 /// The screen keeps its own frame rate: [setFrameRateMatching] has no
-/// effect yet on Windows.
+/// effect yet on computers.
 final class MpvMediaPlayer implements MediaPlayer {
-  /// Creates the player; mpv through media_kit, unless [engine] is given.
-  new({MpvEngine? engine, this.dataWait = const Duration(seconds: 15)})
-    : _mpv = engine ?? MediaKitEngine() {
+  /// Creates the player of [system], by default the one the app runs on;
+  /// mpv through media_kit, unless [engine] is given.
+  new({
+    MpvEngine? engine,
+    this.dataWait = const Duration(seconds: 15),
+    TargetPlatform? system,
+  }) : _mpv = engine ?? MediaKitEngine(),
+       _system = system ?? defaultTargetPlatform {
     _messages = _mpv.messages.listen(_onMessage);
     // Every method waits for it, and fails as it failed.
     _setUp = _start()..ignore();
   }
 
-  /// Options for every stream, set once.
-  static const _options = {
+  /// The options of mpv on [system], for every stream, set once.
+  ///
+  /// The libmpv of each system is built differently (DECISIONS.md, point
+  /// 9): on Windows, curl reads HTTP and checks certificates against those
+  /// of Windows; on macOS, FFmpeg reads it, with GnuTLS, which finds no
+  /// certificates by itself in the sandbox of the app: it is given those of
+  /// macOS.
+  static Map<String, String> optionsOf(TargetPlatform system) => {
     // Kept in memory, never written to the disk.
     'cache-on-disk': 'no',
     // 64 MB ahead, as on Android, and 16 MB behind, to go back a little.
     'demuxer-max-bytes': '67108864',
     'demuxer-max-back-bytes': '16777216',
-    // curl reads HTTP: it starts HLS streams two to three times faster than
-    // FFmpeg. It waits for a connection as long as ExoPlayer, on Android;
-    // [dataWait] watches the data, which curl would wait for for ever.
-    'curl-connect-timeout': '10',
-    // What FFmpeg still reads.
+    // curl starts HLS streams two to three times faster than FFmpeg. It
+    // waits for a connection as long as ExoPlayer, on Android; [dataWait]
+    // watches the data, which curl would wait for for ever.
+    if (system == TargetPlatform.windows) 'curl-connect-timeout': '10',
+    // What FFmpeg reads.
     'network-timeout': '15',
-    // Certificates are checked against those of Windows, as Android does.
+    // Certificates are checked, as Android does.
     'tls-verify': 'yes',
+    if (system == TargetPlatform.macOS) 'tls-ca-file': macOSCertificates,
     'ytdl': 'no',
     // Without a sound output, a computer whose speakers are unplugged, the
     // sound plays into nothing, and the picture keeps its pace.
     'audio-fallback-to-null': 'yes',
   };
+
+  /// The certificates macOS trusts, kept up to date with the system, and
+  /// readable from the sandbox of an app.
+  static const macOSCertificates = '/etc/ssl/cert.pem';
 
   /// While the stream waits for data, the longest it may get none: then the
   /// player gives up, as ExoPlayer does on Android.
@@ -66,6 +83,7 @@ final class MpvMediaPlayer implements MediaPlayer {
   static const _positionStep = Duration(milliseconds: 500);
 
   final MpvEngine _mpv;
+  final TargetPlatform _system;
   late final StreamSubscription<MpvMessage> _messages;
   late final Future<void> _setUp;
   final _states = StreamController<PlaybackState>.broadcast();
@@ -236,7 +254,7 @@ final class MpvMediaPlayer implements MediaPlayer {
   }
 
   Future<void> _start() async {
-    for (final MapEntry(:key, :value) in _options.entries) {
+    for (final MapEntry(:key, :value) in optionsOf(_system).entries) {
       await _mpv.setProperty(key, value);
     }
     final properties = <String, void Function(String value)>{

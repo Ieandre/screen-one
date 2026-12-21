@@ -688,7 +688,7 @@
   "settingsTechnical": "Informations techniques",
   "settingsTechVersion": "Version",
   "settingsTechSystem": "Système",
-  "settingsSystemName": "{name, select, android{Android} windows{Windows} other{{name}}}",
+  "settingsSystemName": "{name, select, android{Android} windows{Windows} macOS{macOS} other{{name}}}",
   "settingsTechPlayer": "Lecteur vidéo",
   "settingsPlayerName": "{engine, select, exo{ExoPlayer (Media3)} other{mpv (media_kit)}}",
   "settingsTechEffects": "Niveau d’effets",

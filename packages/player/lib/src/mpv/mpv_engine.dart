@@ -7,8 +7,8 @@ import 'package:screen_one_player/src/media_player.dart';
 /// Its `text` may hold the address of the stream: it is read, never kept.
 typedef MpvMessage = ({String prefix, String level, String text});
 
-/// What the Windows player uses of mpv: media_kit in the app, a stand-in in
-/// the tests.
+/// What the player of computers uses of mpv: media_kit in the app, a
+/// stand-in in the tests.
 abstract interface class MpvEngine {
   /// mpv's messages, from warnings up: the failures are read in them.
   Stream<MpvMessage> get messages;

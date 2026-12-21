@@ -1,0 +1,10 @@
+// Application-level settings for the Runner target.
+
+// The application's name, also the title of its window.
+PRODUCT_NAME = Screen One
+
+// The application's bundle identifier: the same as on Android.
+PRODUCT_BUNDLE_IDENTIFIER = org.screenone.app
+
+// The copyright displayed in application information
+PRODUCT_COPYRIGHT = Copyright © 2026 Screen One contributors. Licensed under MPL-2.0.

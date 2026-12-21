@@ -1,10 +1,12 @@
-// Checks the player of the system, ExoPlayer on Android and mpv on Windows,
-// with public test videos: never with a subscription, which allows one
-// connection at a time and is the project owner's to start (CLAUDE.md).
+// Checks the player of the system, ExoPlayer on Android and mpv on Windows
+// and macOS, with public test videos: never with a subscription, which
+// allows one connection at a time and is the project owner's to start
+// (CLAUDE.md).
 //
-// From app/, on the box, then on Windows (the CI runs it there):
+// From app/, on the box, then on Windows and macOS (the CI runs it there):
 //   flutter test integration_test/player_test.dart -d <ip:port>
 //   flutter test integration_test/player_test.dart -d windows
+//   flutter test integration_test/player_test.dart -d macos
 //
 // The timings it prints are measured in debug mode, and depend on the test
 // servers and the network: they tell whether the player works, not how fast
@@ -38,6 +40,13 @@ final Uri _subtitled = Uri.parse(
 final Uri _live = Uri.parse(
   'https://demo.unified-streaming.com/k8s/live/trunk/live.isml/.m3u8',
 );
+
+/// Servers whose certificate must be refused: signed by no one, and out of
+/// date (badssl.com, made to test this).
+final List<Uri> _badCertificates = [
+  Uri.parse('https://self-signed.badssl.com/'),
+  Uri.parse('https://expired.badssl.com/'),
+];
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -215,6 +224,22 @@ void main() {
           .timeout(const Duration(seconds: 90));
       return state.failure;
     }
+
+    testWidgets('refuse a server whose certificate is not valid', (
+      tester,
+    ) async {
+      await show(tester);
+
+      // Were the certificate taken, the page of the server would be read,
+      // and found not to be a video.
+      for (final address in _badCertificates) {
+        expect(
+          await failureOf(address),
+          isA<StreamUnreachable>(),
+          reason: '$address',
+        );
+      }
+    });
 
     testWidgets('tell a missing stream, a refused one, and no server', (
       tester,

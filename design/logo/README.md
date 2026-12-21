@@ -10,6 +10,7 @@ the sources of the logo and of the app icons (`DECISIONS.md`, point 6).
 | `02-logo` | S¹ then « Screen One », on one line (`horizontal-*`) or stacked (`empile-*`), in the same versions |
 | `03-icones-app/source` | The icon: S¹ on its dark tile, square, rounded, maskable, and for small sizes |
 | `03-icones-app/android/source` | The layers of the Android adaptive icon, and the Android TV banner |
+| `03-icones-app/macos/source` | The macOS icon: the rounded icon on Apple's grid (an 824 px tile, 100 px from each edge of 1024), and its version for small sizes |
 | `04-web/favicon.svg` | The favicon |
 
 ## Rules
@@ -42,6 +43,7 @@ the sources of the logo and of the app icons (`DECISIONS.md`, point 6).
 | Android 7 icons: `res/mipmap-*dpi/ic_launcher.png` | `03-icones-app/source/icone-arrondie-apercu.svg`; `icone-carree-petites-tailles.svg` while the S is under 48 px |
 | Android TV banner: `res/drawable-xhdpi/tv_banner.png` | `03-icones-app/android/source/tv-banner.svg` |
 | Windows icon: `windows/runner/resources/app_icon.ico` | As the Android 7 icons, 16 to 256 px |
+| macOS icon: `macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_*.png` | `03-icones-app/macos/source/icone-macos.svg` from 128 px; `icone-macos-petites-tailles.svg` from 16 to 64 px |
 
 ## To do
 

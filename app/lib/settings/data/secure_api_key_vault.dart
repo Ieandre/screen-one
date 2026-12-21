@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:screen_one/device/data/secure_storage.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 /// The user's own key of TMDB, encrypted by the system, beside the
@@ -8,11 +9,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 final class SecureApiKeyVault implements ApiKeyVault {
   /// A vault in [storage], or in the system's secure storage.
   const new([FlutterSecureStorage? storage])
-    : _storage =
-          storage ??
-          const FlutterSecureStorage(
-            aOptions: AndroidOptions(resetOnError: false),
-          );
+    : _storage = storage ?? systemSecureStorage;
 
   final FlutterSecureStorage _storage;
 
