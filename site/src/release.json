@@ -1,5 +1,7 @@
 {
   "repository": "https://github.com/Ieandre/screen-one",
   "apk": "screen-one.apk",
+  "windows": "screen-one-windows.zip",
+  "macos": "screen-one-macos.dmg",
   "downloaderCode": "4682690"
 }

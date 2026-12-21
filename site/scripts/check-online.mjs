@@ -1,7 +1,7 @@
-// Says whether the site can go online: once a release carries the APK it
-// offers, and once the Downloader code it shows leads to that APK. Before
-// that, a visitor would meet a download that does not exist, or a code that
-// leads elsewhere.
+// Says whether the site can go online: once the latest release carries the
+// APK and the versions for Windows and macOS it offers, and once the
+// Downloader code it shows leads to that APK. Before that, a visitor would
+// meet a download that does not exist, or a code that leads elsewhere.
 //
 // Writes ready=true or ready=false for GitHub Actions, and the reason as a
 // notice. Exits with code 0 either way: waiting is not a failure.
@@ -9,7 +9,8 @@
 import { appendFileSync, readFileSync } from 'node:fs'
 
 const release = JSON.parse(readFileSync(new URL('../src/release.json', import.meta.url), 'utf8'))
-const apkUrl = `${release.repository}/releases/latest/download/${release.apk}`
+const latest = (file) => `${release.repository}/releases/latest/download/${file}`
+const apkUrl = latest(release.apk)
 
 const reasons = []
 
@@ -26,16 +27,18 @@ if (typeof code !== 'string' || !/^\d+$/.test(code)) {
   }
 }
 
-// One byte is enough to know the file is there.
-const response = await fetch(apkUrl, { headers: { Range: 'bytes=0-0' }, redirect: 'follow' })
-await response.body?.cancel()
-if (response.status !== 200 && response.status !== 206) {
-  reasons.push(`no release carries ${release.apk} (HTTP ${response.status})`)
+// One byte is enough to know a file is there.
+for (const file of [release.apk, release.windows, release.macos]) {
+  const response = await fetch(latest(file), { headers: { Range: 'bytes=0-0' }, redirect: 'follow' })
+  await response.body?.cancel()
+  if (response.status !== 200 && response.status !== 206) {
+    reasons.push(`the latest release does not carry ${file} (HTTP ${response.status})`)
+  }
 }
 
 const ready = reasons.length === 0
 if (ready) {
-  console.log('The APK and the Downloader code are there: the site can go online.')
+  console.log('The downloads and the Downloader code are there: the site can go online.')
 } else {
   console.log(`::notice::The site stays offline: ${reasons.join('; ')}.`)
 }

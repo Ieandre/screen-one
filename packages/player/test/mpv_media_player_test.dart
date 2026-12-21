@@ -87,8 +87,12 @@ void main() {
   /// A player of [mpv] that gives up after [dataWait] without data.
   Future<void> startPlayer({Duration? dataWait}) async {
     player = dataWait == null
-        ? MpvMediaPlayer(engine: mpv)
-        : MpvMediaPlayer(engine: mpv, dataWait: dataWait);
+        ? MpvMediaPlayer(engine: mpv, system: TargetPlatform.windows)
+        : MpvMediaPlayer(
+            engine: mpv,
+            dataWait: dataWait,
+            system: TargetPlatform.windows,
+          );
     states = [];
     player.states.listen(states.add);
     await pumpEventQueue();
@@ -128,6 +132,17 @@ void main() {
       mpv.listeners.keys,
       containsAll(['idle-active', 'time-pos', 'track-list', 'sub-text']),
     );
+  });
+
+  test('reads HTTP with FFmpeg on macOS, checking certificates', () async {
+    final mac = _FakeMpv();
+    final player = MpvMediaPlayer(engine: mac, system: TargetPlatform.macOS);
+    await pumpEventQueue();
+
+    expect(mac.properties, isNot(contains('curl-connect-timeout')));
+    expect(mac.properties['tls-verify'], 'yes');
+    expect(mac.properties['tls-ca-file'], MpvMediaPlayer.macOSCertificates);
+    await player.dispose();
   });
 
   test('stops the previous stream, then opens the next', () async {

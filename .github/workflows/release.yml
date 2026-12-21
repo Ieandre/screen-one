@@ -1,9 +1,14 @@
 # Publishes a version of the app (DECISIONS.md, point 2). The project owner
 # pushes a tag vX.Y.Z on a commit of main, equal to the version of
-# app/pubspec.yaml; this builds one APK for every device (32 and 64 bits),
-# signed with the release key, checks the signature, and publishes it as
-# screen-one.apk in the latest release: the address the website and the
-# Downloader code lead to. Then it puts the website up to date.
+# app/pubspec.yaml; this builds, with the TMDB key of the official versions:
+# - one APK for every Android device (32 and 64 bits), signed with the
+#   release key: screen-one.apk;
+# - the Windows version, in a zip: screen-one-windows.zip;
+# - the macOS version, for Apple and Intel chips, signed with the Developer
+#   ID of the project owner and notarized by Apple: screen-one-macos.dmg.
+# Then it publishes the three together in the latest release, the addresses
+# the website and the Downloader code lead to, and puts the website up to
+# date. If one fails, nothing is published.
 name: Release
 
 on:
@@ -18,15 +23,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  android:
-    name: Signed APK
+  version:
+    name: Version
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # The release key lives in this environment, open to v* tags only.
-    environment: release
-    permissions:
-      contents: write
-      actions: write
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,6 +48,16 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  android:
+    name: Signed APK
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The release key lives in this environment, open to v* tags only.
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -105,23 +117,253 @@ jobs:
             echo "::error::The APK is not signed with the release key."
             exit 1
           fi
-          cp "$apk" "$RUNNER_TEMP/screen-one.apk"
+          mkdir -p "$RUNNER_TEMP/out"
+          cp "$apk" "$RUNNER_TEMP/out/screen-one.apk"
 
-      # The latest release: the one releases/latest/download/screen-one.apk
-      # serves. The libmpv releases are never marked latest. Its notes are
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-android
+          path: ${{ runner.temp }}/out/screen-one.apk
+          retention-days: 1
+
+  windows:
+    name: Windows
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 45
+    # For the TMDB key.
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      # The engine of the player, as the CI gets it (app/windows/libmpv.cmake).
+      - name: Download libmpv
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(sed -n 's|.*releases/download/\([^/]*\)/.*|\1|p' app/windows/libmpv.cmake)
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.7z' --dir "$RUNNER_TEMP/libmpv"
+          echo "SCREEN_ONE_LIBMPV_ARCHIVE=$(cygpath -m "$RUNNER_TEMP"/libmpv/*.7z)" >> "$GITHUB_ENV"
+
+      - name: TMDB key
+        shell: bash
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TMDB_API_KEY" ]; then
+            echo "::error::The release environment has no TMDB_API_KEY."
+            exit 1
+          fi
+          jq -n --arg key "$TMDB_API_KEY" '{TMDB_API_KEY: $key}' > "$RUNNER_TEMP/defines.json"
+
+      - name: Build
+        shell: bash
+        working-directory: app
+        run: flutter build windows --release --dart-define-from-file="$RUNNER_TEMP/defines.json"
+
+      - name: Forget the TMDB key
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/defines.json"
+
+      # A folder « Screen One » in the zip: unpacked, it holds the app,
+      # screen_one.exe, and licenses/.
+      - name: Pack
+        shell: pwsh
+        run: |
+          $folder = Join-Path $env:RUNNER_TEMP 'Screen One'
+          Copy-Item -Recurse 'app/build/windows/x64/runner/Release' $folder
+          if (-not (Test-Path (Join-Path $folder 'licenses/libmpv.md'))) {
+            throw 'The licenses of libmpv are missing.'
+          }
+          $out = New-Item -ItemType Directory -Force (Join-Path $env:RUNNER_TEMP 'out')
+          Compress-Archive -Path $folder -DestinationPath (Join-Path $out 'screen-one-windows.zip')
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-windows
+          path: ${{ runner.temp }}/out/screen-one-windows.zip
+          retention-days: 1
+
+  macos:
+    name: macOS, signed and notarized
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 60
+    # The Developer ID of the project owner, the key that notarizes with
+    # Apple, and the TMDB key.
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          cache: true
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/org.screenone.build/libmpv
+          key: libmpv-macos-${{ hashFiles('third_party/media_kit_libs_macos_video/macos/libmpv/libmpv.lock') }}
+
+      # The Developer ID Application certificate and its private key, in a
+      # keychain of this run only.
+      - name: Developer ID
+        env:
+          CERTIFICATE_BASE64: ${{ secrets.APPLE_DEVELOPER_ID_P12_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_P12_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CERTIFICATE_BASE64" ] || [ -z "$CERTIFICATE_PASSWORD" ]; then
+            echo "::error::The release environment has no APPLE_DEVELOPER_ID_P12_BASE64 or APPLE_DEVELOPER_ID_P12_PASSWORD (docs/releases/README.md)."
+            exit 1
+          fi
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          keychain_password="$(openssl rand -hex 24)"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          printf '%s' "$CERTIFICATE_BASE64" | base64 --decode > "$RUNNER_TEMP/developer-id.p12"
+          security import "$RUNNER_TEMP/developer-id.p12" -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/developer-id.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identity=$(security find-identity -v -p codesigning "$keychain" | awk '/Developer ID Application/ { print $2; exit }')
+          if [ -z "$identity" ]; then
+            echo "::error::The certificate is not a Developer ID Application one."
+            exit 1
+          fi
+          echo "SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
+          echo "SIGNING_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+
+      - name: TMDB key
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TMDB_API_KEY" ]; then
+            echo "::error::The release environment has no TMDB_API_KEY."
+            exit 1
+          fi
+          jq -n --arg key "$TMDB_API_KEY" '{TMDB_API_KEY: $key}' > "$RUNNER_TEMP/defines.json"
+
+      - name: Build
+        working-directory: app
+        run: flutter build macos --release --dart-define-from-file="$RUNNER_TEMP/defines.json"
+
+      - name: Forget the TMDB key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/defines.json"
+
+      # Each library inside first, then the app, with the hardened runtime
+      # and a secure timestamp, as notarization asks.
+      - name: Sign
+        run: |
+          set -euo pipefail
+          app="app/build/macos/Build/Products/Release/Screen One.app"
+          find "$app/Contents/Frameworks" -depth \( -name '*.framework' -o -name '*.dylib' \) -print0 |
+            while IFS= read -r -d '' item; do
+              codesign --force --timestamp --options runtime --sign "$SIGNING_IDENTITY" "$item"
+            done
+          codesign --force --timestamp --options runtime \
+            --entitlements app/macos/Runner/Release.entitlements \
+            --sign "$SIGNING_IDENTITY" "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+
+      # The app and a link to Applications, to drag it there.
+      - name: Disk image
+        run: |
+          set -euo pipefail
+          staging="$RUNNER_TEMP/dmg"
+          mkdir -p "$staging" "$RUNNER_TEMP/out"
+          ditto "app/build/macos/Build/Products/Release/Screen One.app" "$staging/Screen One.app"
+          ln -s /Applications "$staging/Applications"
+          dmg="$RUNNER_TEMP/out/screen-one-macos.dmg"
+          hdiutil create -volname "Screen One" -srcfolder "$staging" -fs HFS+ -format UDZO -ov "$dmg"
+          codesign --force --timestamp --sign "$SIGNING_IDENTITY" "$dmg"
+
+      # Apple checks the disk image; its ticket is then stapled to it, so
+      # that a Mac without network opens it too.
+      - name: Notarize
+        env:
+          API_KEY_BASE64: ${{ secrets.APPLE_NOTARY_KEY_P8_BASE64 }}
+          API_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$API_KEY_BASE64" ] || [ -z "$API_KEY_ID" ] || [ -z "$API_ISSUER_ID" ]; then
+            echo "::error::The release environment has no APPLE_NOTARY_KEY_P8_BASE64, APPLE_NOTARY_KEY_ID or APPLE_NOTARY_ISSUER_ID (docs/releases/README.md)."
+            exit 1
+          fi
+          key="$RUNNER_TEMP/notary-key.p8"
+          printf '%s' "$API_KEY_BASE64" | base64 --decode > "$key"
+          dmg="$RUNNER_TEMP/out/screen-one-macos.dmg"
+          xcrun notarytool submit "$dmg" --key "$key" --key-id "$API_KEY_ID" --issuer "$API_ISSUER_ID" \
+            --wait --timeout 45m --output-format json > "$RUNNER_TEMP/notary.json"
+          status=$(jq -r '.status' "$RUNNER_TEMP/notary.json")
+          if [ "$status" != "Accepted" ]; then
+            xcrun notarytool log "$(jq -r '.id' "$RUNNER_TEMP/notary.json")" \
+              --key "$key" --key-id "$API_KEY_ID" --issuer "$API_ISSUER_ID" || true
+            echo "::error::Apple did not accept the disk image: $status."
+            exit 1
+          fi
+          xcrun stapler staple "$dmg"
+          xcrun stapler validate "$dmg"
+          spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg"
+
+      - name: Forget the Developer ID and the notary key
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/notary-key.p8" "$RUNNER_TEMP/developer-id.p12"
+          if [ -n "${SIGNING_KEYCHAIN:-}" ]; then security delete-keychain "$SIGNING_KEYCHAIN"; fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-macos
+          path: ${{ runner.temp }}/out/screen-one-macos.dmg
+          retention-days: 1
+
+  publish:
+    name: Publish
+    needs: [version, android, windows, macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          path: ${{ runner.temp }}/release
+          merge-multiple: true
+
+      # The latest release: the one releases/latest/download/<file> serves.
+      # The libmpv releases are never marked latest. Its notes are
       # docs/releases/<tag>.md when written, else the list of pull requests.
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
+          set -euo pipefail
+          files="$RUNNER_TEMP/release"
           notes="docs/releases/$GITHUB_REF_NAME.md"
           if [ -f "$notes" ]; then
             set -- --notes-file "$notes"
           else
             set -- --generate-notes
           fi
-          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/screen-one.apk" \
+          gh release create "$GITHUB_REF_NAME" \
+            "$files/screen-one.apk" "$files/screen-one-windows.zip" "$files/screen-one-macos.dmg" \
             --verify-tag --latest --title "Screen One $VERSION" "$@"
 
       # A release made with this workflow's token starts no other workflow:

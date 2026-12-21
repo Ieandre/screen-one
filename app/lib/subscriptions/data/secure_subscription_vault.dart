@@ -2,23 +2,19 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:screen_one/device/data/secure_storage.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
-/// The subscriptions, encrypted by the system: with a key of the Android
-/// Keystore, or with the protection of the user's data on Windows
-/// (DECISIONS.md, point 9).
+/// The subscriptions, encrypted by the system ([systemSecureStorage]:
+/// DECISIONS.md, point 9).
 ///
 /// The vault holds every secret of the app: [clear] empties it all.
 final class SecureSubscriptionVault implements SubscriptionVault {
   /// A vault in [storage], or in the system's secure storage.
   const new([FlutterSecureStorage? storage])
-    : _storage = storage ?? const FlutterSecureStorage(aOptions: _android);
+    : _storage = storage ?? systemSecureStorage;
 
   final FlutterSecureStorage _storage;
-
-  /// A key that fails must not erase the subscriptions in silence: the app
-  /// tells it, and offers to enter them again.
-  static const _android = AndroidOptions(resetOnError: false);
 
   /// Before the id of each subscription, in the names of what is kept.
   static const _prefix = 'subscription.';

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Le projet
 
-Screen One : appli IPTV gratuite et open source (MPL-2.0). C'est un lecteur vide : aucun contenu n'est fourni, chaque utilisateur ajoute son propre abonnement. Elle est écrite en Flutter (Dart), pour Windows, Android TV / Google TV et Fire TV sous Fire OS, en français et en anglais.
+Screen One : appli IPTV gratuite et open source (MPL-2.0). C'est un lecteur vide : aucun contenu n'est fourni, chaque utilisateur ajoute son propre abonnement. Elle est écrite en Flutter (Dart), pour Android TV / Google TV, Fire TV sous Fire OS, Windows et macOS, en français et en anglais.
 
 **L'objectif est un code de niveau industriel, prêt pour la production**, que n'importe quel développeur peut reprendre.
 
@@ -21,6 +21,7 @@ Screen One : appli IPTV gratuite et open source (MPL-2.0). C'est un lecteur vide
 - Les étapes 3 (films et séries) et 4 (profils, recherche, paramètres) sont construites, et leurs choix sont validés (2026-12-14, `DECISIONS.md`, point 8).
 - La version 0.1.0 est publiée (2026-12-14). Le site de téléchargement est https://ieandre.github.io/screen-one/ (GitHub Pages, dossier `site/`) ; sur une TV, on tape le code `4682690` dans Downloader.
 - Une version se publie en poussant une étiquette `vX.Y.Z` sur `main`, égale à la version de `app/pubspec.yaml` (`DECISIONS.md`, point 2). Sa note, en anglais, est dans `docs/releases/`.
+- Chaque version publie trois fichiers : l'APK, le zip Windows (non signé) et l'image disque macOS (signée Developer ID et notarisée par Apple). La marche à suivre et les secrets de l'environnement `release` sont dans `docs/releases/README.md` (validé le 2026-12-21, `DECISIONS.md`, point 2).
 - L'étape 5 (finition et sortie) a commencé : la mise à jour intégrée est validée (2026-12-15, `DECISIONS.md`, point 2) et publiée avec la version 0.1.2. Elle reste à essayer pour de vrai au passage à la 0.1.3, sur un appareil qui a la version du site. La taille de la base reste à trancher.
 - Le dossier est un dépôt git relié au dépôt GitHub `screen-one`, **public** depuis le 2026-12-11 (créé privé le 2026-12-09). Tout ce qui est envoyé est visible de tous : le contrôle des fuites passe avant chaque commit.
 - Nom technique de l'appli : `org.screenone.app` (définitif).
@@ -59,7 +60,7 @@ Le dépôt est un espace de travail Dart (pub workspace) : un seul `pubspec.lock
 - **`packages/sorting`** (Dart pur) : rangement des chaînes, titres propres, badges. C'est le portage de `outils/rangement/`, vérifié contre le prototype Python.
 - **`packages/metadata`** (Dart pur) : TMDB, derrière une interface de `core`.
 - **`packages/database`** : base locale et recherche.
-- **`packages/player`** : interface du lecteur ; ExoPlayer (Media3) sur Android, par un module natif en Kotlin, et media_kit sur Windows.
+- **`packages/player`** : interface du lecteur ; ExoPlayer (Media3) sur Android, par un module natif en Kotlin, et media_kit sur Windows et macOS.
 - **`packages/design_system`** : les composants de la planche, avec toutes les valeurs visuelles.
 
 Les paquets s'appellent `screen_one_<module>` (`screen_one_core`…), pour ne jamais entrer en conflit avec un paquet de pub.dev. Les modules sont listés un par un dans le `pubspec.yaml` racine : avec un motif (`packages/*`), la couverture des tests échoue sous Windows.
@@ -81,7 +82,7 @@ Les paquets s'appellent `screen_one_<module>` (`screen_one_core`…), pour ne ja
 |---|---|
 | État des écrans et assemblage | Riverpod 3, avec `riverpod_generator` et `riverpod_lint` |
 | Navigation | go_router |
-| Lecteur vidéo | ExoPlayer (Media3) sur Android, en mode tunnel ; media_kit sur Windows |
+| Lecteur vidéo | ExoPlayer (Media3) sur Android, en mode tunnel ; media_kit sur Windows et macOS, avec un libmpv récent (`third_party/`) |
 | Modèles et JSON | freezed, json_serializable |
 | Base locale | drift sur `sqlite3` (FTS5) ; pas `sqlite3_flutter_libs`, en fin de vie |
 | Identifiants chiffrés | flutter_secure_storage 11 |
@@ -173,7 +174,7 @@ La box de référence est une Xiaomi TV Box S 3e génération. Ses limites s'app
   - les tests et la couverture ;
   - les images de référence ;
   - les licences de toutes les dépendances, indirectes comprises ;
-  - les APK `armeabi-v7a` et `arm64-v8a`, et la version Windows.
+  - les APK `armeabi-v7a` et `arm64-v8a`, et les versions Windows et macOS, qui lisent chacune les vidéos d'essai publiques.
 - Si une vérification échoue, la modification n'entre pas.
 
 **Git**
@@ -214,7 +215,7 @@ dart run tool/check_licenses.dart                            # licences de toute
 
 **Les outils** sont dans `C:/Project-gitlab/tools/` : Flutter, le SDK Android en ligne de commande et un JDK 21 portable.
 - Flutter reçoit son JDK par `flutter config --jdk-dir`. Ne modifie pas le `JAVA_HOME` du poste : d'autres projets l'utilisent.
-- Le poste n'a pas les droits d'administrateur, donc la version Windows ne peut pas y être compilée. Elle l'est par GitHub Actions. Le développement courant se fait sur la box.
+- Le poste n'a pas les droits d'administrateur, donc la version Windows ne peut pas y être compilée. Elle l'est par GitHub Actions, comme la version macOS. Le développement courant se fait sur la box.
 
 ```sh
 export PATH="/c/Project-gitlab/tools/flutter/bin:$PATH"

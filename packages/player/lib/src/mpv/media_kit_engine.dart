@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:screen_one_player/src/media_player.dart';
+import 'package:screen_one_player/src/mpv/macos_graphics.dart';
 import 'package:screen_one_player/src/mpv/mpv_engine.dart';
 
 /// mpv through media_kit.
@@ -31,7 +34,17 @@ final class MediaKitEngine implements MpvEngine {
         ],
       ),
     );
-    return MediaKitEngine._(player, VideoController(player));
+    return MediaKitEngine._(
+      player,
+      VideoController(
+        player,
+        configuration: VideoControllerConfiguration(
+          // On the graphics chip, unless a Mac has no OpenGL there.
+          enableHardwareAcceleration:
+              !Platform.isMacOS || macOSHasAcceleratedOpenGL(),
+        ),
+      ),
+    );
   }
 
   new _(this._player, this._video);

@@ -47,8 +47,8 @@ Future<UpdateDownloads> updateDownloads(Ref ref) async {
 @Riverpod(keepAlive: true)
 UpdateInstaller updateInstaller(Ref ref) => const AndroidUpdateInstaller();
 
-/// Whether this device updates the app by itself: on Android only. The
-/// version for Windows is not published yet.
+/// Whether this device updates the app by itself: on Android only. On
+/// Windows and macOS, a new version is downloaded from the website.
 bool get updatesItself => defaultTargetPlatform == TargetPlatform.android;
 
 /// Where the update of the app stands.

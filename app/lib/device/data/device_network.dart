@@ -6,7 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 /// The network of the device, as its system tells it: on Android, through
-/// `MainActivity`; on Windows, through `wininet`.
+/// `MainActivity`; on macOS, through `MainFlutterWindow`; on Windows,
+/// through `wininet`.
 final class DeviceNetwork implements NetworkStatus {
   /// The network of this device.
   const new();
@@ -15,7 +16,7 @@ final class DeviceNetwork implements NetworkStatus {
 
   @override
   Future<bool?> hasInternet() async {
-    if (Platform.isAndroid) {
+    if (Platform.isAndroid || Platform.isMacOS) {
       return await _channel.invokeMethod<bool>('hasInternet');
     }
     if (Platform.isWindows) return _windowsConnected();
@@ -24,7 +25,7 @@ final class DeviceNetwork implements NetworkStatus {
 
   @override
   Future<void> openSettings() async {
-    if (Platform.isAndroid) {
+    if (Platform.isAndroid || Platform.isMacOS) {
       await _channel.invokeMethod<void>('openNetworkSettings');
     } else if (Platform.isWindows) {
       await Process.start('explorer.exe', const ['ms-settings:network']);

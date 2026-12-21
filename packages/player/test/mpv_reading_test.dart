@@ -223,15 +223,24 @@ void main() {
     expect(linesOf(''), isEmpty);
   });
 
-  test('isRequest reads the requests curl makes', () {
+  test('isRequest reads the requests curl and FFmpeg make', () {
     bool request(String prefix, String text) =>
         isRequest((prefix: prefix, level: 'v', text: text));
 
     expect(request('curl', 'Opening https://tv.example.net/a.m3u8'), isTrue);
     expect(
+      request(
+        'ffmpeg/demuxer',
+        "hls: Opening 'https://tv.example.net/a/720p.m3u8' for reading",
+      ),
+      isTrue,
+    );
+    expect(
       request('cplayer', 'Opening done: https://tv.example.net/'),
       isFalse,
     );
+    // The stream itself, which mpv opens: not a request of a playlist.
+    expect(request('ffmpeg', 'Opening https://tv.example.net/a.m3u8'), isFalse);
     expect(request('curl', 'HTTP/1.1 200 OK'), isFalse);
   });
 

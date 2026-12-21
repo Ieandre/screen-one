@@ -1,16 +1,19 @@
-// Checks the player of the system, ExoPlayer on Android and mpv on Windows,
-// with public test videos: never with a subscription, which allows one
-// connection at a time and is the project owner's to start (CLAUDE.md).
+// Checks the player of the system, ExoPlayer on Android and mpv on Windows
+// and macOS, with public test videos: never with a subscription, which
+// allows one connection at a time and is the project owner's to start
+// (CLAUDE.md).
 //
-// From app/, on the box, then on Windows (the CI runs it there):
+// From app/, on the box, then on Windows and macOS (the CI runs it there):
 //   flutter test integration_test/player_test.dart -d <ip:port>
 //   flutter test integration_test/player_test.dart -d windows
+//   flutter test integration_test/player_test.dart -d macos
 //
 // The timings it prints are measured in debug mode, and depend on the test
 // servers and the network: they tell whether the player works, not how fast
 // it is. Each request to the test servers may take several seconds, hence
 // the long waits.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -39,20 +42,35 @@ final Uri _live = Uri.parse(
   'https://demo.unified-streaming.com/k8s/live/trunk/live.isml/.m3u8',
 );
 
+/// Servers whose certificate must be refused: signed by no one, and out of
+/// date (badssl.com, made to test this).
+final List<Uri> _badCertificates = [
+  Uri.parse('https://self-signed.badssl.com/'),
+  Uri.parse('https://expired.badssl.com/'),
+];
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   late MediaPlayer player;
   late Stopwatch clock;
+  late StreamSubscription<PlaybackState> steps;
 
-  setUp(() async {
+  // One player for every test, as in the app (app_services.dart): with mpv,
+  // a player made just after another one was disposed would no longer hear
+  // FFmpeg tell why a stream failed (MpvMediaPlayer).
+  setUpAll(() async {
     player = platformMediaPlayer();
     // Each switch of the screen's rate blanks some televisions for a second.
     await player.setFrameRateMatching(enabled: false);
+  });
+  tearDownAll(() => player.dispose());
+
+  setUp(() {
     clock = Stopwatch()..start();
     // Each step of the player, with its time: where a slow start loses it.
     var last = '';
-    player.states.listen((state) {
+    steps = player.states.listen((state) {
       final step =
           '${state.phase.name}, picture ${state.hasPicture}, '
           'playing ${state.isPlaying}';
@@ -61,7 +79,10 @@ void main() {
       debugPrint('  ${clock.elapsedMilliseconds} ms: $step');
     });
   });
-  tearDown(() => player.dispose());
+  tearDown(() async {
+    await steps.cancel();
+    await player.stop();
+  });
 
   /// The first state that meets [wanted]; fails on a failure, or after
   /// [timeout].
@@ -144,9 +165,13 @@ void main() {
     );
     report('Italian sound');
     // Sound tracks are told apart by language, so that the switch can be
-    // seen; the tunnel mode may have been left on the way.
+    // seen; the tunnel mode may have been left on the way. The sound plays
+    // on, once the new track has come: mpv may buffer a few seconds for it.
     await Future<void>.delayed(const Duration(seconds: 3));
-    expect(player.state.isPlaying, isTrue);
+    await until(
+      (state) => state.isPlaying,
+      timeout: const Duration(seconds: 30),
+    );
   });
 
   testWidgets('shows the subtitles asked for', (tester) async {
@@ -215,6 +240,22 @@ void main() {
           .timeout(const Duration(seconds: 90));
       return state.failure;
     }
+
+    testWidgets('refuse a server whose certificate is not valid', (
+      tester,
+    ) async {
+      await show(tester);
+
+      // Were the certificate taken, the page of the server would be read,
+      // and found not to be a video.
+      for (final address in _badCertificates) {
+        expect(
+          await failureOf(address),
+          isA<StreamUnreachable>(),
+          reason: '$address',
+        );
+      }
+    });
 
     testWidgets('tell a missing stream, a refused one, and no server', (
       tester,

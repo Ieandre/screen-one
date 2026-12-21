@@ -109,3 +109,14 @@ install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release
   COMPONENT Runtime)
+
+# The licenses of libmpv and of the libraries beside it, as the LGPL asks:
+# in licenses/, next to the executable (DECISIONS.md, point 9).
+set(SCREEN_ONE_THIRD_PARTY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party")
+install(FILES "${SCREEN_ONE_THIRD_PARTY_DIR}/libmpv/windows.md"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}/licenses"
+  RENAME "libmpv.md"
+  COMPONENT Runtime)
+install(DIRECTORY "${SCREEN_ONE_THIRD_PARTY_DIR}/licenses/"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}/licenses"
+  COMPONENT Runtime)

@@ -1,22 +1,19 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:screen_one/device/data/secure_storage.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 /// The parental code and the choice it guards, encrypted by the system as
-/// the subscriptions are: with a key of the Android Keystore, or with the
-/// protection of the user's data on Windows (DECISIONS.md, point 8).
+/// the subscriptions are ([systemSecureStorage]: DECISIONS.md, point 8).
 ///
 /// They lie in the same storage as the subscriptions: when its keys are
 /// lost, emptying it forgets the code too, and the app asks for a new one.
 final class SecureParentalVault implements ParentalVault {
   /// A vault in [storage], or in the system's secure storage.
   const new([FlutterSecureStorage? storage])
-    : _storage = storage ?? const FlutterSecureStorage(aOptions: _android);
+    : _storage = storage ?? systemSecureStorage;
 
   final FlutterSecureStorage _storage;
-
-  /// A key that fails must not erase the code in silence.
-  static const _android = AndroidOptions(resetOnError: false);
 
   static const _code = 'parental.code';
   static const _adults = 'parental.adults';

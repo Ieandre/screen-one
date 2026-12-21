@@ -8,7 +8,7 @@ export const fr: Dictionary = {
   meta: {
     title: 'Screen One — le lecteur IPTV gratuit et open source pour votre TV',
     description:
-      'Screen One est un lecteur IPTV gratuit et open source pour Android TV, Google TV et Fire TV. Ajoutez votre abonnement : le direct, les films et les séries, rangés et beaux.',
+      'Screen One est un lecteur IPTV gratuit et open source pour Android TV, Google TV, Fire TV, Windows et Mac. Ajoutez votre abonnement : le direct, les films et les séries, rangés et beaux.',
   },
   skipToDownload: 'Aller au téléchargement',
   languageSwitch: { label: 'Read in English', other: 'en' },
@@ -104,7 +104,11 @@ export const fr: Dictionary = {
     title: ['Installez-le', 'sur votre TV.'],
     download: 'Télécharger l’APK',
     requirements: 'Android TV, Google TV et Fire TV · Android 7 ou plus récent',
-    windows: 'Windows : bientôt',
+    computers: 'Aussi sur ordinateur',
+    windows: 'Windows',
+    windowsRequirements: 'Windows 10 ou 11, 64 bits',
+    macos: 'Mac',
+    macosRequirements: 'macOS 12 ou plus récent',
     codeLabel: 'Code Downloader',
     erase: 'Effacer',
     go: 'OK',

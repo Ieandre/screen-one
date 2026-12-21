@@ -3936,7 +3936,7 @@
   "@settingsTechSystem": {
     "description": "Technical information: the system of the device."
   },
-  "settingsSystemName": "{name, select, android{Android} windows{Windows} other{{name}}}",
+  "settingsSystemName": "{name, select, android{Android} windows{Windows} macOS{macOS} other{{name}}}",
   "@settingsSystemName": {
     "description": "Technical information: the name of a system.",
     "placeholders": {
