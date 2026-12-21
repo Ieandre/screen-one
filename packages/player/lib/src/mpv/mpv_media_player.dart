@@ -17,6 +17,11 @@ import 'package:screen_one_player/src/playback_state.dart';
 ///
 /// The screen keeps its own frame rate: [setFrameRateMatching] has no
 /// effect yet on computers.
+///
+/// Keep one for the whole app. FFmpeg's messages, which tell why a stream
+/// failed, reach one mpv of the process at a time, and media_kit frees an
+/// mpv 5 s after its player is disposed: a player made within those 5 s
+/// would hear nothing more of FFmpeg once the old mpv is freed.
 final class MpvMediaPlayer implements MediaPlayer {
   /// Creates the player of [system], by default the one the app runs on;
   /// mpv through media_kit, unless [engine] is given.
@@ -433,10 +438,6 @@ final class MpvMediaPlayer implements MediaPlayer {
   }
 
   void _onMessage(MpvMessage message) {
-    // TEMPORARY: what mpv says, in the CI of macOS only.
-    if (const bool.fromEnvironment('SCREEN_ONE_MPV_TRACE')) {
-      debugPrint('mpv ${message.level} ${message.prefix}: ${message.text}');
-    }
     if (!_current) return;
     if (!_loaded && isRequest(message)) _dataCame();
     _failure ??= failureOfMessage(message);

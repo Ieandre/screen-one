@@ -13,6 +13,7 @@
 // it is. Each request to the test servers may take several seconds, hence
 // the long waits.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -53,15 +54,23 @@ void main() {
 
   late MediaPlayer player;
   late Stopwatch clock;
+  late StreamSubscription<PlaybackState> steps;
 
-  setUp(() async {
+  // One player for every test, as in the app (app_services.dart): with mpv,
+  // a player made just after another one was disposed would no longer hear
+  // FFmpeg tell why a stream failed (MpvMediaPlayer).
+  setUpAll(() async {
     player = platformMediaPlayer();
     // Each switch of the screen's rate blanks some televisions for a second.
     await player.setFrameRateMatching(enabled: false);
+  });
+  tearDownAll(() => player.dispose());
+
+  setUp(() {
     clock = Stopwatch()..start();
     // Each step of the player, with its time: where a slow start loses it.
     var last = '';
-    player.states.listen((state) {
+    steps = player.states.listen((state) {
       final step =
           '${state.phase.name}, picture ${state.hasPicture}, '
           'playing ${state.isPlaying}';
@@ -70,7 +79,10 @@ void main() {
       debugPrint('  ${clock.elapsedMilliseconds} ms: $step');
     });
   });
-  tearDown(() => player.dispose());
+  tearDown(() async {
+    await steps.cancel();
+    await player.stop();
+  });
 
   /// The first state that meets [wanted]; fails on a failure, or after
   /// [timeout].
