@@ -256,9 +256,11 @@ class _LaunchCurtainState extends State<LaunchCurtain>
   var _nameStarted = false;
   var _goingUp = false;
 
-  /// The frames waited for the screen just built to be drawn: see
-  /// [_onceDrawn].
-  static const _framesToDraw = 2;
+  /// The frames waited for the screen just built to be drawn, and for the
+  /// graphics chip to catch up and speed up: see [_onceDrawn]. What is
+  /// just built is often drawn the frame after (it fades in from nothing),
+  /// and the chip, idle while the curtain was still, is slow at first.
+  static const _framesToDraw = 4;
 
   /// Animations are turned off on the device.
   var _still = false;
@@ -418,9 +420,9 @@ class _LaunchCurtainState extends State<LaunchCurtain>
     });
   }
 
-  /// Calls [then] once the frame just built is drawn: it is drawn while
-  /// the next one is built, and the one after waits for that drawing to
-  /// end.
+  /// Calls [then] once the frame just built is drawn: a frame is drawn
+  /// while the next one is built, and the one after waits for that drawing
+  /// to end.
   void _onceDrawn(VoidCallback then) {
     var frames = _framesToDraw;
     void next(Duration _) {
