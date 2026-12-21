@@ -3301,6 +3301,20 @@
   "@homeResume": {
     "description": "Home: the row of the movies and episodes started and not finished."
   },
+  "homeLive": "Live TV",
+  "@homeLive": {
+    "description": "Home: the row of the channels watched lately, else those of « My channels », with what they show now."
+  },
+  "homeBecause": "Because you watched {title}",
+  "@homeBecause": {
+    "description": "Home: the row of the titles the metadata source recommends after a title watched lately.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Dune"
+      }
+    }
+  },
   "homeNewMovies": "New movies",
   "@homeNewMovies": {
     "description": "Home: the row of the movies last added to the catalog."
