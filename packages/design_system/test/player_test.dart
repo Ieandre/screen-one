@@ -477,6 +477,19 @@ void main() {
         tester.getSize(find.byType(NextEpisodeCard)).width,
         NextEpisodeCard.width,
       );
+      final play = find
+          .ancestor(
+            of: find.text('Lire maintenant'),
+            matching: find.byType(AnimatedContainer),
+          )
+          .first;
+      for (final text in ['Lire maintenant', '8 s']) {
+        expect(
+          tester.getCenter(find.text(text)).dy,
+          closeTo(tester.getCenter(play).dy, 1),
+          reason: '$text sits in the middle of its button',
+        );
+      }
 
       await tester.tap(find.text('Lire maintenant'));
       await tester.tap(find.text('Regarder le générique'));

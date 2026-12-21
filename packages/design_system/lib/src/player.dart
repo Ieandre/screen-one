@@ -1208,6 +1208,7 @@ class NextEpisodeCard extends StatelessWidget {
                         : null,
                   ),
                   child: Stack(
+                    alignment: AlignmentDirectional.centerStart,
                     children: [
                       Positioned.fill(
                         child: Align(
