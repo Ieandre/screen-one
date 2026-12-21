@@ -371,7 +371,7 @@ class _LaunchCurtainState extends State<LaunchCurtain>
   void _check() {
     if (!mounted || _lifting) return;
     final waiting = !widget.ready || _holds.any((hold) => !hold.picture);
-    if (!waiting) _nameComesOut(drawn: false);
+    if (!waiting) _nameComesOut();
     if (waiting || !_name.isCompleted) {
       _pictureWait?.cancel();
       _pictureWait = null;
@@ -384,19 +384,14 @@ class _LaunchCurtainState extends State<LaunchCurtain>
     }
   }
 
-  /// The name comes out from behind the 1, once: at once if the first
-  /// screen is [drawn], else a few frames later, once it is. The first
-  /// drawing of a screen is long (its letters, its pictures): the name
-  /// does not wait behind it.
-  void _nameComesOut({bool drawn = true}) {
+  /// The name comes out from behind the 1, once, a few frames later: once
+  /// the screen as it is is drawn. The first drawing of a screen is long
+  /// (its letters, its pictures): the name does not wait behind it.
+  void _nameComesOut() {
     if (!mounted || _nameStarted) return;
     _nameStarted = true;
     if (_still) {
       _name.value = 1;
-      return;
-    }
-    if (drawn) {
-      _name.forward().ignore();
       return;
     }
     _onceDrawn(() {

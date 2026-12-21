@@ -52,21 +52,25 @@ void main() {
   /// A frame: an animation is done the frame after its last moment.
   const frame = Duration(milliseconds: 16);
 
-  /// Lets the name come out from behind the 1, once it can: the screen
-  /// ready is drawn first, in a few frames.
-  Future<void> nameOut(WidgetTester tester) async {
-    for (var drawn = 0; drawn < 6; drawn++) {
+  /// Lets the screen, as it is, be drawn, in a few frames: the curtain
+  /// waits for it before it moves.
+  Future<void> drawn(WidgetTester tester) async {
+    for (var frames = 0; frames < 6; frames++) {
       await tester.pump();
     }
+  }
+
+  /// Lets the name come out from behind the 1, once it can: the screen
+  /// ready is drawn first.
+  Future<void> nameOut(WidgetTester tester) async {
+    await drawn(tester);
     await tester.pump(ScreenOneMotion.curtainName + frame);
   }
 
   /// Lets the curtain go up, once it can, until the logo is in its place:
   /// the screen as it is then is drawn first, in a few frames.
   Future<void> glide(WidgetTester tester) async {
-    for (var drawn = 0; drawn < 6; drawn++) {
-      await tester.pump();
-    }
+    await drawn(tester);
     await tester.pump(ScreenOneMotion.curtainGlide);
   }
 
@@ -143,7 +147,7 @@ void main() {
   ) async {
     await open(tester, ready: false);
     await tester.pump(ScreenOneMotion.curtainLate);
-    await tester.pump();
+    await drawn(tester);
     await tester.pump(ScreenOneMotion.curtainName + frame);
     expect(logoRect(tester).center, inMiddle);
   });
@@ -184,6 +188,7 @@ void main() {
     await nameOut(tester);
     await tester.pump(const Duration(seconds: 5));
     // Late, the name came out all the same.
+    await drawn(tester);
     await tester.pump(ScreenOneMotion.curtainName + frame);
     expect(logoRect(tester).center, inMiddle);
     expect(screenLogoDrawn(tester), isFalse);
@@ -204,7 +209,7 @@ void main() {
     );
     // The screen ready is drawn first, in a few frames; then the curtain
     // goes up.
-    for (var drawn = 0; drawn < 4; drawn++) {
+    for (var frames = 0; frames < 4; frames++) {
       await tester.pump();
     }
     expect(settling(tester).filterQuality, isNull);
@@ -278,9 +283,7 @@ void main() {
     tester,
   ) async {
     await open(tester, ready: true);
-    for (var drawn = 0; drawn < 6; drawn++) {
-      await tester.pump();
-    }
+    await drawn(tester);
     await tester.pump(ScreenOneMotion.curtainName ~/ 2);
     expect(logoRect(tester).center.dy, 540);
     expect(logoRect(tester).height, ScreenOneLogo.largeHeight);
@@ -310,6 +313,7 @@ void main() {
     expect(hold, isNotNull);
     await nameOut(tester);
     await tester.pump(const Duration(seconds: 10));
+    await drawn(tester);
     await tester.pump(ScreenOneMotion.curtainName + frame);
     expect(logoRect(tester).center, inMiddle);
 
@@ -367,9 +371,7 @@ void main() {
     await open(tester, ready: true, screen: screen());
     await nameOut(tester);
     // The screen is drawn first, in a few frames; then the curtain goes up.
-    for (var drawn = 0; drawn < 6; drawn++) {
-      await tester.pump();
-    }
+    await drawn(tester);
     await tester.pump(const Duration(milliseconds: 100));
     expect(logo, findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
