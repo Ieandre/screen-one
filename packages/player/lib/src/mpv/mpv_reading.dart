@@ -228,10 +228,16 @@ List<String> linesOf(String text) => [
     if (line.trim().isNotEmpty) line.trim(),
 ];
 
-/// Whether [message] tells of a new request to the server: curl says so as
-/// it opens each one, once the server answered the one before.
+/// Whether [message] tells of a new request to the server, once it answered
+/// the one before: curl says so as it opens each one (Windows), and FFmpeg
+/// as a playlist opens its parts (macOS, where FFmpeg reads HTTP).
 bool isRequest(MpvMessage message) =>
-    message.prefix == 'curl' && message.text.startsWith('Opening ');
+    (message.prefix == 'curl' && message.text.startsWith('Opening ')) ||
+    (message.prefix.startsWith('ffmpeg') && _partOpened.hasMatch(message.text));
+
+/// FFmpeg opens a part of a stream, such as a playlist of HLS or one of its
+/// segments: `hls: Opening '<address>' for reading`.
+final _partOpened = RegExp(r"^\w+: Opening '[^']*' for reading$");
 
 /// The failure [message] tells of, if any: its kind only, never its text,
 /// which may hold the address of the stream.
