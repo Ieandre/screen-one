@@ -43,7 +43,8 @@ Toute décision est jugée à cette aune : **l'utilisateur ne doit jamais avoir 
 - PC Windows
 - Appareils Android TV / Google TV (box, clés HDMI)
 - Amazon Fire TV sous Fire OS (voir point 2)
-- Plus tard, si besoin : macOS, Linux, mobile (sans réécriture)
+- ✅ (2026-12-21, validé par le porteur du projet) Mac : macOS 12 ou plus récent, puces Apple et Intel. Le porteur du projet a un Mac et un compte de développeur Apple.
+- Plus tard, si besoin : Linux, mobile (sans réécriture)
 
 **Appareil de test de référence** : box du porteur du projet (achetée environ 60 €), **Xiaomi TV Box S 3e génération** (modèle MiTV-AFMU0). Relevé par adb le 2026-12-07 :
 - Google TV, Android 14 (API 34) ; Amlogic S905X5M, GPU Mali-G310 (OpenGL ES 3.2, Vulkan 1.3).
@@ -53,7 +54,7 @@ Toute décision est jugée à cette aune : **l'utilisateur ne doit jamais avoir 
 - Décodage matériel : H.264, HEVC, AV1, MPEG-2, Dolby Vision (entre autres).
 - Stockage : 26 Go, dont 23 Go libres.
 
-**Technologie retenue : Flutter (Dart) ; lecteur ExoPlayer (Media3) sur Android, media_kit (libmpv) sur Windows** (lecteur revu le 2026-12-08, voir plus bas et point 8)
+**Technologie retenue : Flutter (Dart) ; lecteur ExoPlayer (Media3) sur Android, media_kit (libmpv) sur Windows et macOS** (lecteur revu le 2026-12-08, voir plus bas et point 8 ; macOS ajouté le 2026-12-21)
 - Un seul code pour Windows et Android TV.
 - ~~Même moteur de lecture (mpv) sur toutes les plateformes~~ : principe abandonné le 2026-12-08. Sur la box, seul ExoPlayer affiche la vraie 4K et le HDR (essais de l'étape 0, point 8). Les deux lecteurs restent derrière l'interface de `packages/player`.
 - Décodage matériel : Direct3D 11 sur Windows (media_kit), MediaCodec sur Android (ExoPlayer).
@@ -75,7 +76,7 @@ Toute décision est jugée à cette aune : **l'utilisateur ne doit jamais avoir 
   - APK pour `armeabi-v7a` et `arm64-v8a` ; Android 7.0 (API 24) au minimum (voir point 9).
   - Images décodées à leur taille d'affichage, cache d'images borné, chargement paresseux.
   - Catalogue stocké dans une base locale (SQLite) et paginé, jamais chargé entièrement en mémoire (un catalogue IPTV peut dépasser 50 000 titres).
-- Identifiants des sources stockés de façon chiffrée (Windows Credential Manager / Android Keystore).
+- Identifiants des sources stockés de façon chiffrée (Windows Credential Manager / Android Keystore / trousseau de macOS).
 - Interface multilingue (i18n) prévue dès le départ.
 
 ---
@@ -93,6 +94,7 @@ Toute décision est jugée à cette aune : **l'utilisateur ne doit jamais avoir 
   - Sur la TV : le **code Downloader `4682690`** (raccourcisseur gratuit d'AFTVnews, l'éditeur de Downloader), qui mène au dernier APK publié, validé et créé le 2026-12-14. Il reste le même à chaque nouvelle version. Le site l'affiche en grand.
   - **Signature** (validée le 2026-12-14) : une seule clé pour tous les APK publiés, créée le 2026-12-14 (RSA 4096, valable jusqu'en 2054, alias `screen-one`). Android n'accepte une mise à jour que si elle porte la même signature : la perdre empêcherait toute mise à jour. Elle n'est jamais versionnée. Elle est rangée sur le poste du porteur du projet, hors du dépôt, avec une copie de secours à sa charge. Sur GitHub, une copie est dans les secrets de l'environnement `release`, réservé aux étiquettes `v*`. Sans elle (pull requests, versions d'essai), l'APK est signé avec la clé de debug.
   - **Publication d'une version** (validée le 2026-12-14) : le porteur du projet pousse une étiquette `vX.Y.Z` sur un commit de `main`, égale à la version de `app/pubspec.yaml`. La compilation automatique (`.github/workflows/release.yml`) fabrique alors **un seul APK pour tous les appareils** (32 et 64 bits), signé avec la clé, vérifie sa signature, le publie sur GitHub sous le nom `screen-one.apk` comme dernière version, puis met le site à jour. Les autres publications du dépôt (moteur libmpv de la version Windows) ne sont jamais marquées « dernière version » : l'adresse du dernier APK, celle du site et du code Downloader, n'en dépend pas.
+    - ✅ (2026-12-21, validé par le porteur du projet) La même étiquette publie aussi les versions pour ordinateur, dans la même version GitHub : `screen-one-windows.zip` et `screen-one-macos.dmg` (voir « Ordinateurs » plus bas). Les trois sont fabriqués ensemble, avec la clé TMDB des versions officielles ; si l'un échoue, rien n'est publié. Le site ne se met en ligne que si la dernière version porte les trois. La marche à suivre et les secrets de l'environnement `release` (clé des APK, clé TMDB, certificat Developer ID, clé de notarisation d'Apple) sont dans `docs/releases/README.md`.
   - **Mise à jour intégrée** ✅ (validée le 2026-12-15, publiée avec la version 0.1.2), sur Android seulement :
     - **Où l'appli l'apprend** : la dernière version publiée sur GitHub, par son API, 30 s après l'ouverture, puis une fois par jour tant que l'appli reste ouverte, et quand on le demande. Seul le numéro de la dernière version est demandé ; rien n'est envoyé.
     - **Ce qu'elle dit** : une fois par version, en bas des pages, « Screen One 0.1.2 est disponible : Paramètres › À propos ». Pas sur un écran posé au-dessus des pages (vidéo, fiche), ni sur les Paramètres. Dans « À propos », la première ligne « Rechercher une mise à jour » devient « Installer la mise à jour », avec la version.
@@ -101,11 +103,13 @@ Toute décision est jugée à cette aune : **l'utilisateur ne doit jamais avoir 
     - Une erreur se dit en une ligne, puis s'explique dans le panneau, avec « Réessayer » : serveur injoignable, fichier abîmé, place manquante, installation refusée.
     - Nouvelle autorisation Android : `REQUEST_INSTALL_PACKAGES`. La politique de confidentialité la cite, avec la demande faite à GitHub.
     - Stores (plus tard) : Google Play interdit qu'une appli se mette à jour seule. Leurs versions n'auront ni cette autorisation ni la mise à jour intégrée (variante de compilation à prévoir).
-    - Windows : rien pour l'instant, sa version n'est pas publiée.
+    - Windows et macOS : pas de mise à jour intégrée pour l'instant. Une nouvelle version se télécharge sur le site.
     - À vérifier : une vraie mise à jour, d'une version publiée à la suivante, sur un appareil Android qui a la version du site. La box a une version signée avec la clé de debug : elle ne peut pas se mettre à jour ainsi. La première occasion sera le passage de la 0.1.2 à la 0.1.3.
 - Google Play (Android TV / Google TV).
 - Amazon Appstore (Fire TV).
-- Windows : installeur signé, Microsoft Store à confirmer.
+- **Ordinateurs** ✅ (2026-12-21, validé par le porteur du projet) : d'abord par le site, comme l'APK, avec deux boutons sous celui de l'APK.
+  - Windows : un zip, **non signé pour l'instant** (`screen-one-windows.zip`) : on le décompresse où l'on veut et on ouvre `screen_one.exe`. SmartScreen avertit la première fois (« Informations complémentaires », puis « Exécuter quand même »). Plus tard : installeur signé, Microsoft Store à confirmer.
+  - Mac : une image disque (`screen-one-macos.dmg`), **signée avec le Developer ID** du porteur du projet et **notarisée par Apple** : macOS l'ouvre sans avertissement. On glisse Screen One dans Applications. Mac App Store plus tard.
 
 **Fire TV : uniquement les appareils sous Fire OS** (basé sur Android : Fire TV Cube, téléviseurs Fire TV, anciennes clés).
 Les appareils sous **Vega OS** (Linux, non Android : Fire TV Stick 4K Select, Fire TV Stick HD 2026 et futures clés) n'exécutent pas d'applications Android : hors périmètre, il faudrait une application séparée.
@@ -982,7 +986,7 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
     - ✅ (2026-12-09, validé par le porteur du projet) La base iptv-org est **intégrée à l'appli**, réduite aux champs utiles (3 Mo, 0,5 Mo une fois compressée), et mise à jour avec elle : le rangement marche hors ligne et ne dépend d'aucun serveur extérieur.
   - `metadata` (Dart pur) : TMDB, derrière l'interface définie dans `core` ;
   - `database` : base locale et recherche ;
-  - `player` : interface du lecteur ; ExoPlayer sur Android, par un module natif en Kotlin, et media_kit sur Windows ;
+  - `player` : interface du lecteur ; ExoPlayer sur Android, par un module natif en Kotlin, et media_kit sur Windows et macOS ;
   - `design_system` : les composants de la planche, avec leurs valeurs (couleurs, tailles, arrondis, durées).
 - ✅ (2026-12-09, validé par le porteur du projet) Les paquets s'appellent `screen_one_<module>` (`screen_one_core`, `screen_one_sources`…), pour ne jamais entrer en conflit avec un paquet de pub.dev du même nom.
 - Sens des dépendances : `core` ne dépend de rien ; les autres modules dépendent de `core` et pas les uns des autres (toute exception est notée ici) ; seule `app` les assemble. Les modules en Dart pur n'importent pas Flutter : ils se testent vite et sans écran.
@@ -1015,8 +1019,14 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
     - Version fixée et vérifiée par son empreinte SHA-256 (`app/windows/libmpv.cmake`) ; on ne la change que volontairement, par une pull request. mpv-winbuild ne garde ses versions qu'environ un mois : l'archive retenue est copiée dans une « release » du dépôt `screen-one`, où la compilation la prend.
     - Première version : `20261209-git-afd386480c`, en x86_64 de base (sans exiger AVX2). La DLL pèse 103 Mo : cela compte pour la version Windows, pas pour l'APK.
     - L'appli parle à mpv directement, jamais par le `open` de media_kit : il écrit les adresses des flux, donc les identifiants, dans un fichier temporaire.
-    - À faire pour la sortie de la version Windows (étape 5) : livrer avec l'appli la licence et le code source de libmpv et de FFmpeg (ou une offre écrite), comme le demande la LGPL.
-    - À revoir avec la version Windows : la bibliothèque d'affichage ANGLE fournie par media_kit (2021 ; elle ne lit que les dessins de l'appli, pas les flux) et la vérification des certificats HTTPS, que mpv ne fait pas par défaut.
+    - Licences (fait le 2026-12-21) : la notice de libmpv (`third_party/libmpv/windows.md` : ses parties, leurs licences, où trouver leur code source, et une offre écrite de l'envoyer) et le texte de chaque licence (`third_party/licenses/`) sont installés dans `licenses/`, à côté de `screen_one.exe`, comme le demande la LGPL.
+    - Certificats HTTPS (vérifié le 2026-12-21) : `tls-verify=yes`, avec le magasin de certificats de Windows. Un essai de la compilation automatique ouvre des adresses au certificat invalide et attend un refus (`app/integration_test/player_test.dart`).
+    - À revoir : la bibliothèque d'affichage ANGLE fournie par media_kit (2021 ; elle ne lit que les dessins de l'appli, pas les flux).
+  - macOS : **media_kit** aussi. ⏳ (2026-12-21, proposé au porteur du projet ; la pull request qui ajoute la version macOS l'applique)
+    - **Moteur libmpv récent**, pour la même raison que sous Windows : celui de `media_kit_libs_macos_video` (pub.dev, libmpv-darwin-build v0.6.0) est mpv 0.36 avec FFmpeg 6.0, de 2023. L'appli prend la version LGPL de **MPVKit** 1.1.1 (github.com/mpvkit/MPVKit, publiée le 2026-12-14) : mpv 0.42.0 et FFmpeg 9.1, sans parties GPL.
+    - MPVKit ne fournit que des bibliothèques statiques. `third_party/media_kit_libs_macos_video`, un paquet du même nom que celui de pub.dev (c'est ce nom que `media_kit_video` cherche), télécharge ses parties, vérifie chacune par son SHA-256 (`libmpv.lock`) et les assemble en une seule bibliothèque dynamique, `Mpv.framework`, pour les puces Apple et Intel. Elle reste un fichier séparé et remplaçable, comme le demande la LGPL. Sa notice (`third_party/libmpv/macos.md`) et les textes des licences sont dedans.
+    - Certificats HTTPS : FFmpeg y passe par GnuTLS, qui ne lit pas le magasin de certificats de macOS. Le lecteur donne donc `tls-verify=yes` et `tls-ca-file=/etc/ssl/cert.pem`, la liste des autorités de macOS. Même essai que sous Windows.
+    - Identifiants : flutter_secure_storage, dans le trousseau de session, sans le « trousseau à protection des données », qui demanderait un profil de provisionnement. L'appli est isolée (« App Sandbox ») ; elle a le droit d'ouvrir des connexions et d'en recevoir (serveur du QR code).
   - Mise en couches sur Android : l'activité dessine Flutter sur une surface transparente, au-dessus de la surface vidéo. Pas de « platform view ».
 - Aucune dépendance aux services Google : les Fire TV n'en ont pas.
 - ✅ (2026-12-09, validé par le porteur du projet) **Pas de Material** : depuis Flutter 3.50, les composants Material sont un paquet à part (`material_ui`). Le design de l'appli est entièrement sur mesure (`design_system`) : l'appli s'appuie sur les briques de base de Flutter (`WidgetsApp`) et n'ajoute pas ce paquet.
@@ -1066,7 +1076,7 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
   - écrans : parcours à la télécommande simulés (flèches, OK, retour) ;
   - parcours complets : `integration_test` sur un émulateur Android TV dans GitHub (64 bits seulement) ; la version 32 bits se vérifie sur la box avant chaque sortie ;
   - doublures de test : `mocktail`.
-- Compilation automatique (GitHub Actions) à chaque pull request : mise en forme, analyse, tests et couverture, images de référence, licences de toutes les dépendances (indirectes comprises) comparées à une liste autorisée (MIT, ISC, BSD, Apache-2.0, MPL-2.0, Zlib, OFL pour les polices…), APK `armeabi-v7a` et `arm64-v8a`, version Windows, site de téléchargement (analyse, compilation, licences). Si un point échoue, la modification n'entre pas.
+- Compilation automatique (GitHub Actions) à chaque pull request : mise en forme, analyse, tests et couverture, images de référence, licences de toutes les dépendances (indirectes comprises) comparées à une liste autorisée (MIT, ISC, BSD, Apache-2.0, MPL-2.0, Zlib, OFL pour les polices…), APK `armeabi-v7a` et `arm64-v8a`, versions Windows et macOS (chacune lit les vidéos d'essai publiques), site de téléchargement (analyse, compilation, licences). Si un point échoue, la modification n'entre pas.
 - Contrôle des fuites (`outils/check_secrets.py`) lancé automatiquement avant chaque commit, sur le poste : le `.env` n'existe que là.
 - Fluidité : chaque écran est mesuré en mode profil sur la box (voir « Performance » ci-dessus).
 - Pour Claude : mise en forme et analyse lancées automatiquement après chaque fichier modifié.

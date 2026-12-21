@@ -6,12 +6,12 @@
   <a href="https://github.com/Ieandre/screen-one/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Ieandre/screen-one/ci.yml?branch=main&style=flat-square&label=CI&labelColor=16161A"></a>
   <a href="LICENSE"><img alt="License: MPL-2.0" src="https://img.shields.io/badge/license-MPL--2.0-E3C07E?style=flat-square&labelColor=16161A"></a>
   <a href="https://flutter.dev"><img alt="Flutter 3.50" src="https://img.shields.io/badge/Flutter-3.50-E3C07E?style=flat-square&logo=flutter&logoColor=F5F5F7&labelColor=16161A"></a>
-  <img alt="Android TV, Google TV, Fire TV, Windows" src="https://img.shields.io/badge/Android%20TV%20%C2%B7%20Google%20TV%20%C2%B7%20Fire%20TV%20%C2%B7%20Windows-E3C07E?style=flat-square&labelColor=16161A&label=runs%20on">
+  <img alt="Android TV, Google TV, Fire TV, Windows, macOS" src="https://img.shields.io/badge/Android%20TV%20%C2%B7%20Google%20TV%20%C2%B7%20Fire%20TV%20%C2%B7%20Windows%20%C2%B7%20macOS-E3C07E?style=flat-square&labelColor=16161A&label=runs%20on">
   <img alt="English and French" src="https://img.shields.io/badge/English%20%C2%B7%20Fran%C3%A7ais-E3C07E?style=flat-square&labelColor=16161A&label=speaks">
 </p>
 
 <p align="center">
-  <strong>Screen One</strong> is a free and open-source IPTV player for Android TV, Google TV, Fire TV and Windows.<br>
+  <strong>Screen One</strong> is a free and open-source IPTV player for Android TV, Google TV, Fire TV, Windows and macOS.<br>
   It gives your own subscription the finish of the great streaming services.
 </p>
 
@@ -30,7 +30,7 @@
 > **Screen One ships no content.** It is an empty player: you add your own subscription, as Xtream Codes, an M3U playlist or an XMLTV guide. It does not provide, sell or promote any channel or provider.
 
 > [!IMPORTANT]
-> Screen One is in active development. Its latest version is on the [website](https://ieandre.github.io/screen-one/): on a TV, type the code **4682690** in Downloader. Once installed, it finds its new versions by itself and installs them when you confirm. The [roadmap](#roadmap) shows what comes next.
+> Screen One is in active development. Its latest version is on the [website](https://ieandre.github.io/screen-one/): on a TV, type the code **4682690** in Downloader. Once installed on Android, it finds its new versions by itself and installs them when you confirm; on Windows and macOS, a new version is downloaded from the website. The [roadmap](#roadmap) shows what comes next.
 
 ## Screens
 
@@ -102,7 +102,7 @@ Screen One is measured on a mid-range TV box with a 32-bit system and less than 
 | Search | under 50 ms per key |
 | Android app, 32-bit | 35 MB |
 
-Each costly effect, such as blur, shadows or continuous motion, has a lighter version for weaker devices. On Android, ExoPlayer plays in tunnel mode on its own hardware plane, for true 4K and HDR; Windows uses media_kit.
+Each costly effect, such as blur, shadows or continuous motion, has a lighter version for weaker devices. On Android, ExoPlayer plays in tunnel mode on its own hardware plane, for true 4K and HDR; Windows and macOS use mpv, through media_kit.
 
 ## Platforms
 
@@ -111,6 +111,9 @@ Each costly effect, such as blur, shadows or continuous motion, has a lighter ve
 | Android TV, Google TV | Android 7.0 (API 24) or later, 32 or 64-bit |
 | Fire TV | Fire OS 6 or later (Fire TV devices on Vega OS do not run Android apps) |
 | Windows | Windows 10 or 11, 64-bit |
+| macOS | macOS 12 or later, Apple or Intel chip |
+
+On Windows, the app comes as a zip: unpack it anywhere and open `screen_one.exe`. It is not signed yet, so Windows SmartScreen warns the first time (« More info », then « Run anyway »). On macOS, it comes as a disk image, signed and notarized by Apple: drag Screen One to Applications.
 
 The app speaks English and French. Films and series details come in the same language, from [TMDB](https://www.themoviedb.org).
 
@@ -148,9 +151,9 @@ To build the Android apps, 32 and 64-bit:
 cd app && flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
 ```
 
-The Windows version is built by the CI.
+The Windows and macOS versions are built by the CI. On a Mac with Xcode and CocoaPods, `cd app && flutter build macos` builds the macOS one: the first time, `third_party/media_kit_libs_macos_video` downloads its video engine, checked by its SHA-256.
 
-Built this way, the APKs are signed with your debug key, unless `app/android/key.properties` names a release key. Published versions are built and signed by `.github/workflows/release.yml`, from a `vX.Y.Z` tag on `main`, with the release key of the project, kept out of the repository; the [website](site/) offers the latest one.
+Built this way, the APKs are signed with your debug key, unless `app/android/key.properties` names a release key. Published versions are built and signed by `.github/workflows/release.yml`, from a `vX.Y.Z` tag on `main`, with the release key of the project, kept out of the repository: the APK, the Windows zip and the macOS disk image, signed with the Developer ID of the project and notarized by Apple. The [website](site/) offers the latest ones.
 
 ## Architecture
 
@@ -185,8 +188,9 @@ flowchart TD
 | `packages/sorting` | Channel sorting, clean titles, badges. Pure Dart. |
 | `packages/metadata` | TMDB metadata. Pure Dart. |
 | `packages/database` | Local database and search, on SQLite. |
-| `packages/player` | The player interface: ExoPlayer (Media3) on Android, media_kit on Windows. |
+| `packages/player` | The player interface: ExoPlayer (Media3) on Android, media_kit on Windows and macOS. |
 | `packages/design_system` | Components and visual values of the design board. |
+| `third_party/` | The video engine of macOS, its licenses and those of Windows. |
 | `tool/` | Repository checks: coverage, licenses. |
 | `design/` | Sources of the design board and of the logo. |
 | `docs/readme/` | The pictures of this page, and how to make them again. |
@@ -208,7 +212,7 @@ Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) lists t
 
 - Films and series details and artwork come from [TMDB](https://www.themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB.
 - The screenshots show the app in French, with a real subscription. Artwork and titles belong to their owners.
-- Playback relies on [ExoPlayer](https://github.com/androidx/media) (Jetpack Media3) and [media_kit](https://github.com/media-kit/media-kit).
+- Playback relies on [ExoPlayer](https://github.com/androidx/media) (Jetpack Media3), [media_kit](https://github.com/media-kit/media-kit) and [mpv](https://mpv.io), with [FFmpeg](https://ffmpeg.org). On Windows, mpv comes from [mpv-winbuild](https://github.com/zhongfly/mpv-winbuild); on macOS, from [MPVKit](https://github.com/mpvkit/MPVKit). Their licenses are in [`third_party/`](third_party/).
 - Type is set in [Inter and Inter Tight](https://rsms.me/inter/), under the SIL Open Font License.
 
 ## License
