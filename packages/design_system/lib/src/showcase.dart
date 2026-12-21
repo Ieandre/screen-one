@@ -686,7 +686,11 @@ class ShowcaseRows extends StatelessWidget {
     tween: Tween(end: -selected * ShowcaseMetrics.rowStep),
     duration: ScreenOneMotion.showcaseRows,
     curve: ScreenOneMotion.curve,
-    builder: (context, shift, _) => Stack(
+    // The rows are built once; each frame of the move only shifts them
+    // (CLAUDE.md, « Performance »).
+    builder: (context, shift, child) =>
+        Transform.translate(offset: Offset(0, shift), child: child),
+    child: Stack(
       clipBehavior: Clip.none,
       children: [
         for (
@@ -698,10 +702,7 @@ class ShowcaseRows extends StatelessWidget {
             key: ValueKey(index),
             left: 0,
             right: 0,
-            top:
-                ShowcaseMetrics.rowsTop +
-                index * ShowcaseMetrics.rowStep +
-                shift,
+            top: ShowcaseMetrics.rowsTop + index * ShowcaseMetrics.rowStep,
             child: AnimatedOpacity(
               // Rows above are gone; the others show as their cards say,
               // without a layer of their own (CLAUDE.md, « Performance »).
@@ -773,13 +774,17 @@ class _Row extends StatelessWidget {
               tween: Tween(end: -first * ShowcaseMetrics.cardStep),
               duration: ScreenOneMotion.showcaseRow,
               curve: ScreenOneMotion.curve,
-              builder: (context, slide, _) => Stack(
+              // The cards are built once; each frame of the slide only
+              // shifts them (CLAUDE.md, « Performance »).
+              builder: (context, slide, child) =>
+                  Transform.translate(offset: Offset(slide, 0), child: child),
+              child: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   for (final index in cards)
                     Positioned(
                       key: ValueKey(index),
-                      left: index * ShowcaseMetrics.cardStep + slide,
+                      left: index * ShowcaseMetrics.cardStep,
                       top: 0,
                       width: ShowcaseMetrics.card.width,
                       height: ShowcaseMetrics.card.height,

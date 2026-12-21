@@ -97,7 +97,9 @@ abstract final class CurtainMetrics {
 ///
 /// It takes over from the launch screen of Android: S¹ alone in the
 /// middle, [markHeight] tall. The name then comes out from behind the 1,
-/// and the logo waits there.
+/// and the logo waits there. The name comes out once the first screen is
+/// built and drawn under the curtain, or once the opening takes long:
+/// built and drawn while the name moves, it would make it jerk.
 ///
 /// The curtain goes up once:
 /// - [ready] says the app has built the first screen;
@@ -251,6 +253,11 @@ class _LaunchCurtainState extends State<LaunchCurtain>
   var _lifting = false;
   var _landed = false;
   var _checking = false;
+  var _nameStarted = false;
+
+  /// The frames waited for once the first screen is ready, before the name
+  /// comes out: see [_nameComesOut].
+  static const _framesToDraw = 2;
 
   /// Animations are turned off on the device.
   var _still = false;
@@ -301,18 +308,12 @@ class _LaunchCurtainState extends State<LaunchCurtain>
     });
     _lateTimer = Timer(ScreenOneMotion.curtainLate, () {
       _isLate = true;
+      _nameComesOut();
       _followWait();
     });
     // The first frame shows S¹ alone, as Android did: the name comes out
-    // from the next one.
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (_still) {
-        _name.value = 1;
-      } else {
-        _name.forward();
-      }
-    });
+    // once the first screen is ready.
+    _scheduleCheck();
   }
 
   @override
@@ -367,6 +368,7 @@ class _LaunchCurtainState extends State<LaunchCurtain>
   void _check() {
     if (!mounted || _lifting) return;
     final waiting = !widget.ready || _holds.any((hold) => !hold.picture);
+    if (!waiting) _nameComesOut(drawn: false);
     if (waiting || !_name.isCompleted) {
       _pictureWait?.cancel();
       _pictureWait = null;
@@ -377,6 +379,40 @@ class _LaunchCurtainState extends State<LaunchCurtain>
     } else {
       _pictureWait ??= Timer(ScreenOneMotion.curtainPictureWait, _goUp);
     }
+  }
+
+  /// The name comes out from behind the 1, once: at once if the first
+  /// screen is [drawn], else a few frames later, once it is. The first
+  /// drawing of a screen is long (its letters, its pictures): the name
+  /// does not wait behind it.
+  void _nameComesOut({bool drawn = true}) {
+    if (!mounted || _nameStarted) return;
+    _nameStarted = true;
+    if (_still) {
+      _name.value = 1;
+      return;
+    }
+    if (drawn) {
+      _name.forward().ignore();
+      return;
+    }
+    // The frame just built is drawn while the next one is built; the one
+    // after waits for that drawing to end.
+    var frames = _framesToDraw;
+    void next(Duration _) {
+      if (!mounted || _name.isAnimating || _name.isCompleted) return;
+      if (--frames > 0) {
+        SchedulerBinding.instance
+          ..addPostFrameCallback(next)
+          ..scheduleFrame();
+      } else {
+        _name.forward().ignore();
+      }
+    }
+
+    SchedulerBinding.instance
+      ..addPostFrameCallback(next)
+      ..scheduleFrame();
   }
 
   void _goUp() {
@@ -420,7 +456,13 @@ class _LaunchCurtainState extends State<LaunchCurtain>
 
   @override
   Widget build(BuildContext context) {
-    final settles = !_still && Effects.of(context) == EffectsLevel.full;
+    // The screen settles as the curtain goes up; down, it is hidden, and
+    // drawn as it is.
+    final settles =
+        !_still &&
+        _lifting &&
+        !_landed &&
+        Effects.of(context) == EffectsLevel.full;
     return _CurtainScope(
       curtain: this,
       landed: _landed,
@@ -437,6 +479,10 @@ class _LaunchCurtainState extends State<LaunchCurtain>
                           (CurtainMetrics.settle - 1) *
                               (1 - _settle.evaluate(_lift))
                     : 1,
+                // Drawn once at its own size, then scaled as a picture: drawn
+                // at a new scale on each frame, its letters would be drawn
+                // again each time (see `whileGrowing`).
+                filterQuality: settles ? FilterQuality.medium : null,
                 child: screens,
               ),
               child: RepaintBoundary(child: widget.child),

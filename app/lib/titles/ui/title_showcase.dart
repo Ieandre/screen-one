@@ -117,8 +117,10 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
   final _columns = <Object, int>{};
 
   /// The card whose title the banner and the backdrop show: the one
-  /// selected once the remote stopped.
-  (Object, int)? _shownAt;
+  /// selected once the remote stopped. Only the banner and the backdrop
+  /// follow it: the rows are not built again when it changes (CLAUDE.md,
+  /// « Performance »).
+  final _shownAt = ValueNotifier<(Object, int)?>(null);
 
   Timer? _settle;
 
@@ -183,15 +185,16 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
     _opening?.release();
     _settle?.cancel();
     _patience?.cancel();
+    _shownAt.dispose();
     super.dispose();
   }
 
   void _select(TitleShelf shelf, int column) {
     final shelves = _shelves;
-    if (_shownAt == null && shelves.isNotEmpty) {
+    if (_shownAt.value == null && shelves.isNotEmpty) {
       // The banner keeps the title it shows until the selection stops.
       final current = shelves[_rowOf(shelves)];
-      _shownAt = (current.id, _columnOf(current));
+      _shownAt.value = (current.id, _columnOf(current));
     }
     setState(() {
       _rowId = shelf.id;
@@ -199,7 +202,7 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
     });
     _settle?.cancel();
     _settle = Timer(ScreenOneMotion.backdropWait, () {
-      if (mounted) setState(() => _shownAt = (shelf.id, column));
+      if (mounted) _shownAt.value = (shelf.id, column);
     });
   }
 
@@ -277,11 +280,12 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
   }
 
   /// The title the banner shows: the one of the card selected once the
-  /// remote stopped; the last title of its row for a card « Tout voir ».
-  RowTitle? _shownTitle(List<TitleShelf> shelves) {
+  /// remote stopped, [shownAt]; the last title of its row for a card
+  /// « Tout voir ».
+  RowTitle? _shownTitle(List<TitleShelf> shelves, (Object, int)? shownAt) {
     if (shelves.isEmpty) return null;
     final at =
-        _shownAt ??
+        shownAt ??
         (shelves[_rowOf(shelves)].id, _columnOf(shelves[_rowOf(shelves)]));
     final shelf = shelves.firstWhere(
       (shelf) => shelf.id == at.$1,
@@ -299,7 +303,6 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
         url == null ? null : NetworkPicture(url, cache: cache);
     final shelves = _shelves;
     final row = _rowOf(shelves);
-    final shown = _shownTitle(shelves);
     final waiting =
         shelves.isEmpty && widget.shelves.any((shelf) => !shelf.isRead);
     return Actions(
@@ -316,21 +319,32 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
         onKeyEvent: _onKey,
         onFocusChange: _focusChanged,
         child: ShowcaseLayout(
-          backdrop: TitleBackdrop(image: picture(shown?.backdrop)),
+          backdrop: ValueListenableBuilder(
+            valueListenable: _shownAt,
+            builder: (context, shownAt, _) => TitleBackdrop(
+              image: picture(_shownTitle(shelves, shownAt)?.backdrop),
+            ),
+          ),
           logo: ScreenOneLogo.small(text.appTitle),
           hero: SkeletonSwitch(
             skeleton: const ShowcaseHeroSkeleton(),
             child: waiting
                 ? null
-                : shown == null
-                ? const SizedBox.shrink()
-                : ShowcaseHeroSwitch(
-                    id: (shown.work.kind, shown.work.key),
-                    child: _ShowcaseBanner(
-                      title: shown,
-                      text: text,
-                      picture: picture,
-                    ),
+                : ValueListenableBuilder(
+                    valueListenable: _shownAt,
+                    builder: (context, shownAt, _) {
+                      final shown = _shownTitle(shelves, shownAt);
+                      return shown == null
+                          ? const SizedBox.shrink()
+                          : ShowcaseHeroSwitch(
+                              id: (shown.work.kind, shown.work.key),
+                              child: _ShowcaseBanner(
+                                title: shown,
+                                text: text,
+                                picture: picture,
+                              ),
+                            );
+                    },
                   ),
           ),
           rows: SkeletonSwitch(
