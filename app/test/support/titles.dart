@@ -299,6 +299,7 @@ final class MemoryWorks implements WorkRepository {
     required MetadataLanguage metadata,
     WorkOrder order = WorkOrder.added,
     Genre? genre,
+    WorkFilter filter = const WorkFilter(),
     AgeLimit? ages,
     int offset = 0,
     int limit = 40,
@@ -310,11 +311,14 @@ final class MemoryWorks implements WorkRepository {
             _rated(work, ages))
           _title(work, metadata),
     ];
+    bool hasGenre(CatalogTitle title, Genre genre) =>
+        title.work.genres.contains(genre) ||
+        (title.metadata?.genres.contains(genre) ?? false);
     final shown = [
       for (final title in found)
-        if (genre == null ||
-            title.work.genres.contains(genre) ||
-            (title.metadata?.genres.contains(genre) ?? false))
+        if ((genre == null || hasGenre(title, genre)) &&
+            _kept(title, filter) &&
+            !filter.withoutGenres.any((genre) => hasGenre(title, genre)))
           title,
     ];
     int compare(CatalogTitle a, CatalogTitle b) => switch (order) {
@@ -335,6 +339,40 @@ final class MemoryWorks implements WorkRepository {
         return by != 0 ? by : a.$1.compareTo(b.$1);
       });
     return [for (final (_, title) in ranked.skip(offset).take(limit)) title];
+  }
+
+  /// Whether [filter] keeps [title], but its genres left out and its
+  /// scope: the catalogs of the tests are small.
+  static bool _kept(CatalogTitle title, WorkFilter filter) {
+    final summary = title.metadata;
+    final languages = filter.originalLanguages;
+    if (languages.isNotEmpty &&
+        !languages.contains(summary?.originalLanguage)) {
+      return false;
+    }
+    final votes = summary?.voteCount;
+    if (filter.minVotes case final least? when votes == null || votes < least) {
+      return false;
+    }
+    if (filter.maxVotes case final most? when votes == null || votes > most) {
+      return false;
+    }
+    final rating = summary?.voteAverage;
+    if (filter.minRating case final least?
+        when rating == null || rating < least) {
+      return false;
+    }
+    final year = summary?.releaseDate?.year ?? title.work.year;
+    if (filter.releasedFrom case final from?
+        when year == null || year < from.year) {
+      return false;
+    }
+    if (filter.releasedBefore case final before?
+        when year == null || year >= before.year) {
+      return false;
+    }
+    return !filter.uhd ||
+        title.work.versions.any((version) => version.tags.uhd);
   }
 
   static double _rating(CatalogTitle title) {

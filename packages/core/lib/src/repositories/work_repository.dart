@@ -5,6 +5,7 @@ import 'package:screen_one_core/src/sources/xtream_source.dart';
 import 'package:screen_one_core/src/titles/genre.dart';
 import 'package:screen_one_core/src/titles/watching.dart';
 import 'package:screen_one_core/src/titles/work.dart';
+import 'package:screen_one_core/src/titles/work_filter.dart';
 
 /// The orders the works of the catalog can be read in.
 enum WorkOrder {
@@ -37,9 +38,9 @@ abstract interface class WorkRepository {
   Future<void> replace(SourceId source, CatalogKind kind, List<Work> works);
 
   /// A page of the works of [kind], in [order]: those held by a list in one
-  /// of [languages] (all of them when empty), of [genre] when given, with
-  /// their metadata in [metadata]; for a child's profile, only those
-  /// [ages] lets show.
+  /// of [languages] (all of them when empty), of [genre] when given, that
+  /// [filter] keeps, with their metadata in [metadata]; for a child's
+  /// profile, only those [ages] lets show.
   Future<List<CatalogTitle>> titles(
     SourceId source,
     CatalogKind kind, {
@@ -47,6 +48,7 @@ abstract interface class WorkRepository {
     required MetadataLanguage metadata,
     WorkOrder order = WorkOrder.added,
     Genre? genre,
+    WorkFilter filter = const WorkFilter(),
     int offset = 0,
     int limit = 40,
     AgeLimit? ages,
