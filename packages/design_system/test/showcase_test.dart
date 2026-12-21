@@ -196,33 +196,28 @@ void main() {
       expect(find.text('Second'), findsOneWidget);
     });
 
-    testWidgets('fades part by part, never as a whole', (tester) async {
+    testWidgets('fades as a picture of itself, drawn once', (tester) async {
       Widget banner(String title) => ShowcaseHeroSwitch(
         id: title,
-        child: ShowcaseHero(title: title, info: '2026', overview: 'Résumé'),
+        child: ShowcaseHero(title: title, overview: 'Résumé'),
       );
-      double shown(String text) => tester
-          .widget<FadeTransition>(
-            find
-                .ancestor(
-                  of: find.text(text),
-                  matching: find.byType(FadeTransition),
-                )
-                .first,
+      bool asPicture(String title) => tester
+          .widget<SnapshotWidget>(
+            find.ancestor(
+              of: find.text(title),
+              matching: find.byType(SnapshotWidget),
+            ),
           )
-          .opacity
-          .value;
+          .controller
+          .allowSnapshotting;
       await show(tester, banner('Premier'));
+      expect(asPicture('Premier'), isFalse);
       await show(tester, banner('Second'));
-      await tester.pump(
-        ScreenOneMotion.heroWait + ScreenOneMotion.heroFade ~/ 2,
-      );
-      expect(find.byType(Opacity), findsNothing);
-      expect(shown('Second'), allOf(greaterThan(0), lessThan(1)));
-      expect(shown('Résumé'), shown('Second'));
-      expect(shown('2026'), shown('Second'));
+      await tester.pump(ScreenOneMotion.heroLeave ~/ 2);
+      expect(asPicture('Premier'), isTrue);
+      expect(asPicture('Second'), isTrue);
       await tester.pumpAndSettle();
-      expect(shown('Résumé'), 1);
+      expect(asPicture('Second'), isFalse);
     });
   });
 
