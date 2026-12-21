@@ -117,7 +117,12 @@ export interface Dictionary {
     readonly title: readonly string[]
     readonly download: string
     readonly requirements: string
+    /** The versions for computers, under the requirements of the TV. */
+    readonly computers: string
     readonly windows: string
+    readonly windowsRequirements: string
+    readonly macos: string
+    readonly macosRequirements: string
     readonly codeLabel: string
     readonly erase: string
     readonly go: string

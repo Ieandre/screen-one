@@ -1,6 +1,6 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { ButtonLink } from '../components/Button'
-import { APK_URL, DOWNLOADER_CODE } from '../config'
+import { APK_URL, DOWNLOADER_CODE, MACOS_URL, WINDOWS_URL } from '../config'
 import { useI18n } from '../i18n/context'
 import { useReducedMotion, useSeenOnce } from '../lib/hooks'
 import styles from './Install.module.css'
@@ -22,7 +22,7 @@ const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve,
 /**
  * How to install the app. On the TV, the Downloader code types itself on a
  * keypad, key after key, as the remote will; on a computer, the APK is one
- * button away.
+ * button away, and so are the versions for Windows and macOS.
  */
 export function Install() {
   const { t } = useI18n()
@@ -119,7 +119,20 @@ export function Install() {
             {t.install.download}
           </ButtonLink>
           <p className={styles.requirements}>{t.install.requirements}</p>
-          <p className={styles.windows}>{t.install.windows}</p>
+          <div className={styles.computers}>
+            <p className={styles.computersLabel}>{t.install.computers}</p>
+            <div className={styles.computerLinks}>
+              <ButtonLink href={WINDOWS_URL} variant="glass" size="small" icon="download">
+                {t.install.windows}
+              </ButtonLink>
+              <ButtonLink href={MACOS_URL} variant="glass" size="small" icon="download">
+                {t.install.macos}
+              </ButtonLink>
+            </div>
+            <p className={styles.computersRequirements}>
+              {t.install.windowsRequirements} · {t.install.macosRequirements}
+            </p>
+          </div>
         </div>
       </div>
 

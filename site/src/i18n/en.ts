@@ -8,7 +8,7 @@ export const en: Dictionary = {
   meta: {
     title: 'Screen One — the free and open-source IPTV player for your TV',
     description:
-      'Screen One is a free and open-source IPTV player for Android TV, Google TV and Fire TV. Add your subscription: live TV, films and series, sorted and beautiful.',
+      'Screen One is a free and open-source IPTV player for Android TV, Google TV, Fire TV, Windows and Mac. Add your subscription: live TV, films and series, sorted and beautiful.',
   },
   skipToDownload: 'Skip to download',
   languageSwitch: { label: 'Lire en français', other: 'fr' },
@@ -103,7 +103,11 @@ export const en: Dictionary = {
     title: ['Get it', 'on your TV.'],
     download: 'Download the APK',
     requirements: 'Android TV, Google TV and Fire TV · Android 7 or later',
-    windows: 'Windows: coming soon',
+    computers: 'Also on computers',
+    windows: 'Windows',
+    windowsRequirements: 'Windows 10 or 11, 64-bit',
+    macos: 'Mac',
+    macosRequirements: 'macOS 12 or later',
     codeLabel: 'Downloader code',
     erase: 'Delete',
     go: 'Go',

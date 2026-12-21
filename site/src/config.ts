@@ -15,6 +15,12 @@ export const REPOSITORY_URL: string = release.repository
  */
 export const APK_URL = `${REPOSITORY_URL}/releases/latest/download/${release.apk}`
 
+/** The Windows version of the latest version: a zip, served the same way. */
+export const WINDOWS_URL = `${REPOSITORY_URL}/releases/latest/download/${release.windows}`
+
+/** The macOS version of the latest version: a disk image, served the same way. */
+export const MACOS_URL = `${REPOSITORY_URL}/releases/latest/download/${release.macos}`
+
 /** The license of the code. */
 export const LICENSE_URL = `${REPOSITORY_URL}/blob/main/LICENSE`
 
