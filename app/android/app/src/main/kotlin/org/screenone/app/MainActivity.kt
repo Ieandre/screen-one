@@ -1,13 +1,19 @@
 package org.screenone.app
 
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
+import android.graphics.Region
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.widget.FrameLayout
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterSurfaceView
 import io.flutter.embedding.android.RenderMode
 import io.flutter.embedding.android.TransparencyMode
 import io.flutter.embedding.engine.FlutterEngine
@@ -35,6 +41,22 @@ class MainActivity : FlutterActivity() {
     override fun getRenderMode() = RenderMode.surface
 
     override fun getTransparencyMode() = TransparencyMode.transparent
+
+    /**
+     * Puts the Flutter surface just under the window rather than over it, still over the picture of the player: the
+     * window shows it through a hole ([SeeThrough]), and the system no longer composes the window. Over it, the
+     * transparent surface left the window under it to be composed again at each frame, by the graphics processor on
+     * many devices, which took from the app's own drawing (CLAUDE.md, « Performance »).
+     */
+    override fun onFlutterSurfaceViewCreated(flutterSurfaceView: FlutterSurfaceView) {
+        super.onFlutterSurfaceViewCreated(flutterSurfaceView)
+        flutterSurfaceView.setZOrderMediaOverlay(true)
+    }
+
+    /** The Flutter view, which [FlutterActivity] sets, in a [SeeThrough]. */
+    override fun setContentView(view: View) {
+        super.setContentView(SeeThrough(this).apply { addView(view, MATCH_PARENT, MATCH_PARENT) })
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -88,5 +110,23 @@ class MainActivity : FlutterActivity() {
                 continue
             }
         }
+    }
+}
+
+/**
+ * Tells the window that it is transparent over its whole area: the surfaces under the window, Flutter's and the
+ * player's, show through it, and the system leaves the window out. The Flutter surface tells the window the contrary,
+ * to keep the highlight of TalkBack (flutter/flutter#73413), which the Flutter screens cover anyway.
+ */
+private class SeeThrough(context: Context) : FrameLayout(context) {
+    private val location = IntArray(2)
+
+    override fun gatherTransparentRegion(region: Region?): Boolean {
+        super.gatherTransparentRegion(region)
+        if (region != null && width > 0 && height > 0) {
+            getLocationInWindow(location)
+            region.op(location[0], location[1], location[0] + width, location[1] + height, Region.Op.UNION)
+        }
+        return false
     }
 }

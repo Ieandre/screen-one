@@ -90,6 +90,34 @@ void main() {
       await tester.pump(ScreenOneMotion.titleBackdrop);
       expect(find.byType(RawImage), findsNothing);
     });
+
+    testWidgets('lays two pictures at most, when the titles go by quickly', (
+      tester,
+    ) async {
+      const next = TestPicture(width: 1920, height: 1080);
+      const last = TestPicture(width: 960, height: 540);
+      await onScreen(tester, const TitleBackdrop(image: backdrop));
+      await tester.pump();
+      await tester.pump(ScreenOneMotion.titleBackdrop);
+      await onScreen(tester, const TitleBackdrop(image: next));
+      await tester.pump();
+      await tester.pump(ScreenOneMotion.titleBackdrop ~/ 2);
+      expect(find.byType(RawImage), findsNWidgets(2));
+
+      // The last one comes while the next one fades in: what shows is drawn
+      // in one picture, of the shape of the screen, under it.
+      await onScreen(tester, const TitleBackdrop(image: last));
+      await tester.pump();
+      final shown = tester.widgetList<RawImage>(find.byType(RawImage));
+      expect(shown, hasLength(2));
+      expect(
+        (shown.first.image!.width, shown.first.image!.height),
+        (1920, 1080),
+      );
+      await tester.pump(ScreenOneMotion.titleBackdrop ~/ 2);
+      await tester.pump(ScreenOneMotion.titleBackdrop);
+      expect(find.byType(RawImage), findsOneWidget);
+    });
   });
 
   group('the backdrop of a title, when its picture is late', () {
@@ -167,6 +195,30 @@ void main() {
       expect(find.text('Premier'), findsNothing);
       expect(find.text('Second'), findsOneWidget);
     });
+
+    testWidgets('fades as a picture of itself, drawn once', (tester) async {
+      Widget banner(String title) => ShowcaseHeroSwitch(
+        id: title,
+        child: ShowcaseHero(title: title, overview: 'Résumé'),
+      );
+      bool asPicture(String title) => tester
+          .widget<SnapshotWidget>(
+            find.ancestor(
+              of: find.text(title),
+              matching: find.byType(SnapshotWidget),
+            ),
+          )
+          .controller
+          .allowSnapshotting;
+      await show(tester, banner('Premier'));
+      expect(asPicture('Premier'), isFalse);
+      await show(tester, banner('Second'));
+      await tester.pump(ScreenOneMotion.heroLeave ~/ 2);
+      expect(asPicture('Premier'), isTrue);
+      expect(asPicture('Second'), isTrue);
+      await tester.pumpAndSettle();
+      expect(asPicture('Second'), isFalse);
+    });
   });
 
   group('the rows', () {
@@ -220,6 +272,33 @@ void main() {
       expect(left, ScreenOneSpace.screenMargin + ShowcaseMetrics.cardStep);
       expect(find.byKey(const ValueKey('A 5')), findsOneWidget);
       expect(find.byKey(const ValueKey('A 4')), findsNothing);
+    });
+
+    testWidgets('fade as a picture of themselves, when their cards stay', (
+      tester,
+    ) async {
+      final rows = [
+        for (final title in ['A', 'B', 'C', 'D']) row(title),
+      ];
+      bool asPicture(String title) => tester
+          .widget<SnapshotWidget>(
+            find.ancestor(
+              of: find.text(title),
+              matching: find.byType(SnapshotWidget),
+            ),
+          )
+          .controller
+          .allowSnapshotting;
+      await onScreen(tester, ShowcaseRows(selected: 0, rows: rows));
+      await tester.pumpAndSettle();
+      await onScreen(tester, ShowcaseRows(selected: 1, rows: rows));
+      await tester.pump(ScreenOneMotion.showcaseRowFade ~/ 2);
+      // C comes into view as it was; A, its card no longer selected, goes.
+      expect(asPicture('C'), isTrue);
+      expect(asPicture('A'), isFalse);
+      expect(asPicture('B'), isFalse);
+      await tester.pumpAndSettle();
+      expect(asPicture('C'), isFalse);
     });
 
     testWidgets('dim the row selected while the menu is in use', (

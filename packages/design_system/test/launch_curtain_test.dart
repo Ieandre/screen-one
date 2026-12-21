@@ -52,16 +52,25 @@ void main() {
   /// A frame: an animation is done the frame after its last moment.
   const frame = Duration(milliseconds: 16);
 
-  /// Lets the name come out from behind the 1.
+  /// Lets the screen, as it is, be drawn, in a few frames: the curtain
+  /// waits for it before it moves.
+  Future<void> drawn(WidgetTester tester) async {
+    for (var frames = 0; frames < 6; frames++) {
+      await tester.pump();
+    }
+  }
+
+  /// Lets the name come out from behind the 1, once it can: the screen
+  /// ready is drawn first.
   Future<void> nameOut(WidgetTester tester) async {
-    await tester.pump();
+    await drawn(tester);
     await tester.pump(ScreenOneMotion.curtainName + frame);
   }
 
-  /// Lets the curtain go up, once it can, until the logo is in its place.
+  /// Lets the curtain go up, once it can, until the logo is in its place:
+  /// the screen as it is then is drawn first, in a few frames.
   Future<void> glide(WidgetTester tester) async {
-    await tester.pump();
-    await tester.pump();
+    await drawn(tester);
     await tester.pump(ScreenOneMotion.curtainGlide);
   }
 
@@ -82,33 +91,65 @@ void main() {
       .evaluate()
       .isNotEmpty;
 
-  /// The scale the screen is drawn at, under the curtain.
-  double settle(WidgetTester tester) => tester
-      .widget<Transform>(
-        find
-            .ancestor(
-              of: find.byKey(const ValueKey('screen')),
-              matching: find.byType(Transform),
-            )
-            .first,
-      )
-      .transform
-      .getMaxScaleOnAxis();
+  /// What scales the screen, under the curtain.
+  Transform settling(WidgetTester tester) => tester.widget<Transform>(
+    find
+        .ancestor(
+          of: find.byKey(const ValueKey('screen')),
+          matching: find.byType(Transform),
+        )
+        .first,
+  );
 
-  testWidgets('takes over from Android with S¹ alone in the middle, then '
-      'the name comes out from behind the 1', (tester) async {
-    await open(tester, ready: false);
+  /// The scale the screen is drawn at, under the curtain.
+  double settle(WidgetTester tester) =>
+      settling(tester).transform.getMaxScaleOnAxis();
+
+  /// S¹ is alone in the middle: the name, to its right, is still hidden.
+  void expectMarkAlone(WidgetTester tester) {
     final mark = logoRect(tester);
-    expect(mark.height, ScreenOneLogo.largeHeight);
-    // S¹ alone is in the middle: the name, to its right, is still hidden.
     final scale = mark.height / LogoArt.height;
     expect(mark.left + LogoArt.symbolWidth * scale / 2, 960);
     expect(mark.center.dy, 540);
+  }
+
+  testWidgets('takes over from Android with S¹ alone in the middle, then '
+      'the name comes out from behind the 1', (tester) async {
+    await open(tester, ready: true);
+    expect(logoRect(tester).height, ScreenOneLogo.largeHeight);
+    expectMarkAlone(tester);
 
     await nameOut(tester);
     final lockup = logoRect(tester);
     expect(lockup.center, inMiddle);
     expect(find.bySemanticsLabel(name), findsOneWidget);
+  });
+
+  testWidgets('keeps S¹ alone until the screen is ready, and drawn', (
+    tester,
+  ) async {
+    await open(tester, ready: false);
+    await tester.pump(ScreenOneMotion.curtainLate ~/ 2);
+    expectMarkAlone(tester);
+
+    await open(tester, ready: true);
+    // Its first drawing is long: the name waits for it.
+    await tester.pump();
+    await tester.pump(ScreenOneMotion.curtainName);
+    expectMarkAlone(tester);
+
+    await nameOut(tester);
+    expect(logoRect(tester).center, inMiddle);
+  });
+
+  testWidgets('lets the name come out when the opening takes long', (
+    tester,
+  ) async {
+    await open(tester, ready: false);
+    await tester.pump(ScreenOneMotion.curtainLate);
+    await drawn(tester);
+    await tester.pump(ScreenOneMotion.curtainName + frame);
+    expect(logoRect(tester).center, inMiddle);
   });
 
   testWidgets('starts as tall as the S Android drew', (tester) async {
@@ -146,9 +187,14 @@ void main() {
     );
     await nameOut(tester);
     await tester.pump(const Duration(seconds: 5));
+    // Late, the name came out all the same.
+    await drawn(tester);
+    await tester.pump(ScreenOneMotion.curtainName + frame);
     expect(logoRect(tester).center, inMiddle);
     expect(screenLogoDrawn(tester), isFalse);
-    expect(settle(tester), CurtainMetrics.settle);
+    // Hidden, the screen is drawn as it is.
+    expect(settle(tester), 1);
+    expect(settling(tester).filterQuality, isNull);
 
     await open(
       tester,
@@ -161,7 +207,25 @@ void main() {
         ),
       ),
     );
-    await glide(tester);
+    // The screen ready is drawn first, in a few frames; then the curtain
+    // goes up.
+    for (var frames = 0; frames < 4; frames++) {
+      await tester.pump();
+    }
+    expect(settling(tester).filterQuality, isNull);
+    await tester.pump();
+    await tester.pump();
+    expect(settle(tester), CurtainMetrics.settle);
+    await tester.pump(ScreenOneMotion.curtainGlide ~/ 2);
+    // It settles, scaled as a picture: its letters are not drawn again at
+    // each scale.
+    expect(
+      settle(tester),
+      allOf(greaterThan(1), lessThan(CurtainMetrics.settle)),
+    );
+    expect(settling(tester).filterQuality, FilterQuality.medium);
+
+    await tester.pump(ScreenOneMotion.curtainGlide ~/ 2);
     expect(logoRect(tester), atTop);
     expect(screenLogoDrawn(tester), isFalse);
 
@@ -169,6 +233,7 @@ void main() {
     expect(logo, findsNothing);
     expect(screenLogoDrawn(tester), isTrue);
     expect(settle(tester), 1);
+    expect(settling(tester).filterQuality, isNull);
   });
 
   testWidgets('keeps a skeleton under it still until the opening is over', (
@@ -218,7 +283,7 @@ void main() {
     tester,
   ) async {
     await open(tester, ready: true);
-    await tester.pump();
+    await drawn(tester);
     await tester.pump(ScreenOneMotion.curtainName ~/ 2);
     expect(logoRect(tester).center.dy, 540);
     expect(logoRect(tester).height, ScreenOneLogo.largeHeight);
@@ -248,6 +313,8 @@ void main() {
     expect(hold, isNotNull);
     await nameOut(tester);
     await tester.pump(const Duration(seconds: 10));
+    await drawn(tester);
+    await tester.pump(ScreenOneMotion.curtainName + frame);
     expect(logoRect(tester).center, inMiddle);
 
     hold!.release();
@@ -303,7 +370,8 @@ void main() {
 
     await open(tester, ready: true, screen: screen());
     await nameOut(tester);
-    await tester.pump();
+    // The screen is drawn first, in a few frames; then the curtain goes up.
+    await drawn(tester);
     await tester.pump(const Duration(milliseconds: 100));
     expect(logo, findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);

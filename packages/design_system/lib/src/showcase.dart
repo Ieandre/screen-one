@@ -253,14 +253,18 @@ class _TitleBackdropState extends State<TitleBackdrop>
     _listener = null;
   }
 
-  /// [picture] under the veils, in one image of its size.
+  /// [picture] under the veils, in one image of its size. Each veil is
+  /// drawn only where it shows.
   ui.Image _prepare(ui.Image picture) {
     final size = Size(picture.width.toDouble(), picture.height.toDouble());
     final rect = Offset.zero & size;
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder)..drawImage(picture, Offset.zero, Paint());
     for (final veil in _veils) {
-      canvas.drawRect(rect, Paint()..shader = veil.createShader(rect));
+      canvas.drawRect(
+        veil.reach(rect),
+        Paint()..shader = veil.gradient.createShader(rect),
+      );
     }
     final drawing = recorder.endRecording();
     final image = drawing.toImageSync(picture.width, picture.height);
@@ -277,6 +281,7 @@ class _TitleBackdropState extends State<TitleBackdrop>
       image?.dispose();
       return;
     }
+    _flatten();
     final fade = AnimationController(
       vsync: this,
       duration: ScreenOneMotion.titleBackdrop,
@@ -294,6 +299,72 @@ class _TitleBackdropState extends State<TitleBackdrop>
       }
       _zoomFollowsEffects();
     });
+  }
+
+  /// Draws what shows in one picture, when a picture is still fading in:
+  /// the next one comes over two pictures at most, not over every one still
+  /// fading in, as it does when the titles go by quickly (CLAUDE.md,
+  /// « Performance »). The picture, of the shape of the screen, is zoomed as
+  /// the others: nothing changes on the screen.
+  void _flatten() {
+    if (_layers.length < 2) return;
+    final screen = _askedAt;
+    final widest = _layers.fold(
+      0,
+      (widest, layer) => max(widest, layer.image?.width ?? 0),
+    );
+    ui.Image? flat;
+    if (screen != null && !screen.isEmpty && widest > 0) {
+      final size = Size(
+        widest.toDouble(),
+        (widest * screen.height / screen.width).roundToDouble(),
+      );
+      final rect = Offset.zero & size;
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)
+        ..drawRect(rect, Paint()..color = ScreenOneColors.background);
+      for (final layer in _layers) {
+        final opacity = layer.fade.value;
+        final image = layer.image;
+        if (opacity == 0) continue;
+        if (image == null) {
+          canvas.drawRect(
+            rect,
+            Paint()
+              ..color = ScreenOneColors.background.withValues(
+                alpha: ScreenOneColors.background.a * opacity,
+              ),
+          );
+        } else {
+          paintImage(
+            canvas: canvas,
+            rect: rect,
+            image: image,
+            fit: BoxFit.cover,
+            opacity: opacity,
+          );
+        }
+      }
+      final drawing = recorder.endRecording();
+      flat = drawing.toImageSync(size.width.toInt(), size.height.toInt());
+      drawing.dispose();
+    }
+    final covered = List.of(_layers);
+    _layers
+      ..clear()
+      ..add(
+        _BackdropLayer(
+          flat,
+          AnimationController(
+            vsync: this,
+            duration: ScreenOneMotion.titleBackdrop,
+            value: 1,
+          ),
+        ),
+      );
+    for (final old in covered) {
+      old.dispose();
+    }
   }
 
   @override
@@ -323,33 +394,52 @@ class _TitleBackdropState extends State<TitleBackdrop>
   );
 
   /// The veils of the mockups: from the left, from the bottom, from the top.
-  static final List<Gradient> _veils = [
-    _veil(
+  static const List<_Veil> _veils = [
+    _Veil(
       begin: Alignment.centerLeft,
       end: Alignment.centerRight,
       stops: [0, 0.26, 0.52, 0.66],
       opacities: [0.9, 0.66, 0.18, 0],
     ),
-    _veil(
+    _Veil(
       begin: Alignment.bottomCenter,
       end: Alignment.topCenter,
       stops: [0, 0.26, 0.48, 0.6],
       opacities: [0.97, 0.82, 0.25, 0],
     ),
-    _veil(
+    _Veil(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       stops: [0, 0.18],
       opacities: [0.6, 0],
     ),
   ];
+}
 
-  static Gradient _veil({
-    required Alignment begin,
-    required Alignment end,
-    required List<double> stops,
-    required List<double> opacities,
-  }) => LinearGradient(
+/// A veil of the mockups: from one side to the other, a gradient of the veil
+/// color, clear from its last stop on.
+@immutable
+final class _Veil {
+  const new({
+    required this.begin,
+    required this.end,
+    required this.stops,
+    required this.opacities,
+  });
+
+  /// The side it comes from.
+  final Alignment begin;
+
+  /// The opposite side.
+  final Alignment end;
+
+  /// Where its opacities are, from [begin] (0) to [end] (1).
+  final List<double> stops;
+
+  /// Its opacity at each stop, the last one 0.
+  final List<double> opacities;
+
+  Gradient get gradient => LinearGradient(
     begin: begin,
     end: end,
     stops: stops,
@@ -358,6 +448,26 @@ class _TitleBackdropState extends State<TitleBackdrop>
         ScreenOneColors.veil.withValues(alpha: opacity),
     ],
   );
+
+  /// The part of [rect] it darkens: from its side to its last stop.
+  Rect reach(Rect rect) {
+    assert(opacities.last == 0, 'A veil is clear at its last stop.');
+    final from = begin.withinRect(rect);
+    final to = Offset.lerp(from, end.withinRect(rect), stops.last)!;
+    return from.dy == to.dy
+        ? Rect.fromLTRB(
+            min(from.dx, to.dx),
+            rect.top,
+            max(from.dx, to.dx),
+            rect.bottom,
+          )
+        : Rect.fromLTRB(
+            rect.left,
+            min(from.dy, to.dy),
+            rect.right,
+            max(from.dy, to.dy),
+          );
+  }
 }
 
 final class _BackdropLayer {
@@ -560,6 +670,10 @@ class _ProgressBar extends StatelessWidget {
 /// The banner of the title selected, fading from one title to the next:
 /// the old one fades out going up, the new one, after a while, fades in
 /// coming down.
+///
+/// While it comes or leaves, a banner is drawn once into a picture, which
+/// fades and moves: fading the banner as it is would draw it apart, then
+/// lay it over the screen, at each frame (CLAUDE.md, « Performance »).
 class ShowcaseHeroSwitch extends StatelessWidget {
   /// Shows [child], the banner of the title [id].
   const new({required this.id, required this.child, super.key});
@@ -594,14 +708,84 @@ class ShowcaseHeroSwitch extends StatelessWidget {
     reverseDuration: ScreenOneMotion.heroLeave,
     layoutBuilder: (current, previous) =>
         Stack(alignment: Alignment.topLeft, children: [...previous, ?current]),
-    transitionBuilder: (child, animation) => AnimatedBuilder(
+    transitionBuilder: (child, animation) =>
+        _SwitchingHero(animation: animation, child: child),
+    child: KeyedSubtree(key: ValueKey(id), child: child),
+  );
+}
+
+/// A banner coming or leaving as [animation] goes, drawn once into a
+/// picture meanwhile.
+class _SwitchingHero extends StatefulWidget {
+  const new({required this.animation, required this.child});
+
+  final Animation<double> animation;
+  final Widget child;
+
+  /// How far around the banner the shadows of its text reach: three times
+  /// their blur, past which they can no longer be seen. The picture takes
+  /// them in.
+  static final double _shadowReach = [
+    for (final shadow
+        in ScreenOneShowcaseText.heroOverview.shadows ?? const <Shadow>[])
+      shadow.offset.distance +
+          3 * Shadow.convertRadiusToSigma(shadow.blurRadius),
+  ].fold(0, max);
+
+  @override
+  State<_SwitchingHero> createState() => _SwitchingHeroState();
+}
+
+class _SwitchingHeroState extends State<_SwitchingHero> {
+  final _picture = SnapshotController();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.animation.addStatusListener(_follow);
+    _follow(widget.animation.status);
+  }
+
+  @override
+  void didUpdateWidget(_SwitchingHero oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.animation == oldWidget.animation) return;
+    oldWidget.animation.removeStatusListener(_follow);
+    widget.animation.addStatusListener(_follow);
+    _follow(widget.animation.status);
+  }
+
+  @override
+  void dispose() {
+    widget.animation.removeStatusListener(_follow);
+    _picture.dispose();
+    super.dispose();
+  }
+
+  /// A picture while the banner comes or leaves; the banner itself once it
+  /// is in.
+  void _follow(AnimationStatus status) =>
+      _picture.allowSnapshotting = status.isAnimating;
+
+  @override
+  Widget build(BuildContext context) {
+    final animation = widget.animation;
+    final reach = _SwitchingHero._shadowReach;
+    return AnimatedBuilder(
       animation: animation,
-      child: child,
+      child: Transform.translate(
+        offset: Offset(-reach, -reach),
+        child: SnapshotWidget(
+          controller: _picture,
+          mode: SnapshotMode.permissive,
+          child: Padding(padding: EdgeInsets.all(reach), child: widget.child),
+        ),
+      ),
       builder: (context, child) {
         final leaving = animation.status == AnimationStatus.reverse;
         final t = animation.value;
-        final shown = leaving ? t : _fade.transform(t);
-        final place = leaving ? t : _move.transform(t);
+        final shown = leaving ? t : ShowcaseHeroSwitch._fade.transform(t);
+        final place = leaving ? t : ShowcaseHeroSwitch._move.transform(t);
         return Opacity(
           opacity: shown,
           child: Transform.translate(
@@ -610,9 +794,8 @@ class ShowcaseHeroSwitch extends StatelessWidget {
           ),
         );
       },
-    ),
-    child: KeyedSubtree(key: ValueKey(id), child: child),
-  );
+    );
+  }
 }
 
 /// A row of the showcase: its title, and its cards, built as they come
@@ -686,7 +869,11 @@ class ShowcaseRows extends StatelessWidget {
     tween: Tween(end: -selected * ShowcaseMetrics.rowStep),
     duration: ScreenOneMotion.showcaseRows,
     curve: ScreenOneMotion.curve,
-    builder: (context, shift, _) => Stack(
+    // The rows are built once; each frame of the move only shifts them
+    // (CLAUDE.md, « Performance »).
+    builder: (context, shift, child) =>
+        Transform.translate(offset: Offset(0, shift), child: child),
+    child: Stack(
       clipBehavior: Clip.none,
       children: [
         for (
@@ -698,22 +885,15 @@ class ShowcaseRows extends StatelessWidget {
             key: ValueKey(index),
             left: 0,
             right: 0,
-            top:
-                ShowcaseMetrics.rowsTop +
-                index * ShowcaseMetrics.rowStep +
-                shift,
-            child: AnimatedOpacity(
+            top: ShowcaseMetrics.rowsTop + index * ShowcaseMetrics.rowStep,
+            child: _RowFade(
               // Rows above are gone; the others show as their cards say,
               // without a layer of their own (CLAUDE.md, « Performance »).
-              opacity: index < selected || index > selected + 1 ? 0 : 1,
-              duration: ScreenOneMotion.showcaseRowFade,
-              curve: ScreenOneMotion.ease,
-              child: _Row(
-                row: rows[index],
-                state: index == selected
-                    ? (underMenu ? _RowState.underMenu : _RowState.selected)
-                    : _RowState.next,
-              ),
+              shown: index >= selected && index <= selected + 1,
+              row: rows[index],
+              state: index == selected
+                  ? (underMenu ? _RowState.underMenu : _RowState.selected)
+                  : _RowState.next,
             ),
           ),
       ],
@@ -722,6 +902,68 @@ class ShowcaseRows extends StatelessWidget {
 }
 
 enum _RowState { selected, underMenu, next }
+
+/// A row of [ShowcaseRows], [shown] or gone, fading from one to the other.
+///
+/// A row whose cards stay as they are fades as a picture of itself, drawn
+/// once: fading it as it is would draw it apart, then lay it over the
+/// screen, at each frame (CLAUDE.md, « Performance »). Should its cards
+/// change all the same, the picture is drawn again.
+class _RowFade extends StatefulWidget {
+  const new({required this.shown, required this.row, required this.state});
+
+  final bool shown;
+  final ShowcaseRow row;
+  final _RowState state;
+
+  /// How far below a row the shadows of its cards reach: three times their
+  /// blur, past which they can no longer be seen.
+  static final double _shadowReach = ScreenOneShadows.picture
+      .map((shadow) => shadow.offset.dy + 3 * shadow.blurSigma)
+      .reduce(max);
+
+  @override
+  State<_RowFade> createState() => _RowFadeState();
+}
+
+class _RowFadeState extends State<_RowFade> {
+  final _picture = SnapshotController();
+
+  @override
+  void didUpdateWidget(_RowFade oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final still =
+        widget.state == oldWidget.state &&
+        widget.row.column == oldWidget.row.column;
+    if (widget.shown != oldWidget.shown) {
+      _picture.allowSnapshotting = still;
+    } else if (!still) {
+      _picture.allowSnapshotting = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _picture.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+    opacity: widget.shown ? 1 : 0,
+    duration: ScreenOneMotion.showcaseRowFade,
+    curve: ScreenOneMotion.ease,
+    onEnd: () => _picture.allowSnapshotting = false,
+    child: SnapshotWidget(
+      controller: _picture,
+      mode: SnapshotMode.permissive,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: _RowFade._shadowReach),
+        child: _Row(row: widget.row, state: widget.state),
+      ),
+    ),
+  );
+}
 
 class _Row extends StatelessWidget {
   const new({required this.row, required this.state});
@@ -773,13 +1015,17 @@ class _Row extends StatelessWidget {
               tween: Tween(end: -first * ShowcaseMetrics.cardStep),
               duration: ScreenOneMotion.showcaseRow,
               curve: ScreenOneMotion.curve,
-              builder: (context, slide, _) => Stack(
+              // The cards are built once; each frame of the slide only
+              // shifts them (CLAUDE.md, « Performance »).
+              builder: (context, slide, child) =>
+                  Transform.translate(offset: Offset(slide, 0), child: child),
+              child: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   for (final index in cards)
                     Positioned(
                       key: ValueKey(index),
-                      left: index * ShowcaseMetrics.cardStep + slide,
+                      left: index * ShowcaseMetrics.cardStep,
                       top: 0,
                       width: ShowcaseMetrics.card.width,
                       height: ShowcaseMetrics.card.height,
