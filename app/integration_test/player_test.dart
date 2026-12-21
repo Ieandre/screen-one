@@ -165,9 +165,13 @@ void main() {
     );
     report('Italian sound');
     // Sound tracks are told apart by language, so that the switch can be
-    // seen; the tunnel mode may have been left on the way.
+    // seen; the tunnel mode may have been left on the way. The sound plays
+    // on, once the new track has come: mpv may buffer a few seconds for it.
     await Future<void>.delayed(const Duration(seconds: 3));
-    expect(player.state.isPlaying, isTrue);
+    await until(
+      (state) => state.isPlaying,
+      timeout: const Duration(seconds: 30),
+    );
   });
 
   testWidgets('shows the subtitles asked for', (tester) async {
