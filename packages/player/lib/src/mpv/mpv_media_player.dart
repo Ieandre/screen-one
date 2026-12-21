@@ -433,6 +433,10 @@ final class MpvMediaPlayer implements MediaPlayer {
   }
 
   void _onMessage(MpvMessage message) {
+    // TEMPORARY: what mpv says, in the CI of macOS only.
+    if (const bool.fromEnvironment('SCREEN_ONE_MPV_TRACE')) {
+      debugPrint('mpv ${message.level} ${message.prefix}: ${message.text}');
+    }
     if (!_current) return;
     if (!_loaded && isRequest(message)) _dataCame();
     _failure ??= failureOfMessage(message);

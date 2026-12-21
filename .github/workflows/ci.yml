@@ -252,7 +252,7 @@ jobs:
       # only place where the macOS player plays for real.
       - name: Player on public test videos
         working-directory: app
-        run: flutter test integration_test/player_test.dart -d macos --reporter expanded
+        run: flutter test integration_test/player_test.dart -d macos --reporter expanded --dart-define=SCREEN_ONE_MPV_TRACE=true
       # What macOS saw of the app: its crash reports, and what its sandbox
       # refused.
       - name: Crash reports and sandbox refusals
