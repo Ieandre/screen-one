@@ -191,13 +191,19 @@ void main() {
     test('finds the titles, the last word typed only', () async {
       final worker = await SearchWorker.start(File('${folder.path}/s.db'));
       addTearDown(worker.close);
-      await worker.prepare(request(''));
 
+      // Typed while the search gets ready, as on opening the search: the
+      // letters reach the isolate while it reads the database, and wait
+      // behind it. Typed once it is ready, the first letter could be
+      // searched before the next one reaches the isolate, on a slow
+      // machine.
+      final ready = worker.prepare(request(''));
       final answers = await Future.wait([
         worker.find(request('d')),
         worker.find(request('du')),
         worker.find(request('dune')),
       ]);
+      await ready;
 
       // Typed fast: the first letters are not searched.
       expect(answers.take(2), [null, null]);
