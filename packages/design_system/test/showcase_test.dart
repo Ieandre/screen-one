@@ -90,6 +90,34 @@ void main() {
       await tester.pump(ScreenOneMotion.titleBackdrop);
       expect(find.byType(RawImage), findsNothing);
     });
+
+    testWidgets('lays two pictures at most, when the titles go by quickly', (
+      tester,
+    ) async {
+      const next = TestPicture(width: 1920, height: 1080);
+      const last = TestPicture(width: 960, height: 540);
+      await onScreen(tester, const TitleBackdrop(image: backdrop));
+      await tester.pump();
+      await tester.pump(ScreenOneMotion.titleBackdrop);
+      await onScreen(tester, const TitleBackdrop(image: next));
+      await tester.pump();
+      await tester.pump(ScreenOneMotion.titleBackdrop ~/ 2);
+      expect(find.byType(RawImage), findsNWidgets(2));
+
+      // The last one comes while the next one fades in: what shows is drawn
+      // in one picture, of the shape of the screen, under it.
+      await onScreen(tester, const TitleBackdrop(image: last));
+      await tester.pump();
+      final shown = tester.widgetList<RawImage>(find.byType(RawImage));
+      expect(shown, hasLength(2));
+      expect(
+        (shown.first.image!.width, shown.first.image!.height),
+        (1920, 1080),
+      );
+      await tester.pump(ScreenOneMotion.titleBackdrop ~/ 2);
+      await tester.pump(ScreenOneMotion.titleBackdrop);
+      expect(find.byType(RawImage), findsOneWidget);
+    });
   });
 
   group('the backdrop of a title, when its picture is late', () {

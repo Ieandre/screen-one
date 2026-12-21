@@ -253,14 +253,18 @@ class _TitleBackdropState extends State<TitleBackdrop>
     _listener = null;
   }
 
-  /// [picture] under the veils, in one image of its size.
+  /// [picture] under the veils, in one image of its size. Each veil is
+  /// drawn only where it shows.
   ui.Image _prepare(ui.Image picture) {
     final size = Size(picture.width.toDouble(), picture.height.toDouble());
     final rect = Offset.zero & size;
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder)..drawImage(picture, Offset.zero, Paint());
     for (final veil in _veils) {
-      canvas.drawRect(rect, Paint()..shader = veil.createShader(rect));
+      canvas.drawRect(
+        veil.reach(rect),
+        Paint()..shader = veil.gradient.createShader(rect),
+      );
     }
     final drawing = recorder.endRecording();
     final image = drawing.toImageSync(picture.width, picture.height);
@@ -277,6 +281,7 @@ class _TitleBackdropState extends State<TitleBackdrop>
       image?.dispose();
       return;
     }
+    _flatten();
     final fade = AnimationController(
       vsync: this,
       duration: ScreenOneMotion.titleBackdrop,
@@ -294,6 +299,72 @@ class _TitleBackdropState extends State<TitleBackdrop>
       }
       _zoomFollowsEffects();
     });
+  }
+
+  /// Draws what shows in one picture, when a picture is still fading in:
+  /// the next one comes over two pictures at most, not over every one still
+  /// fading in, as it does when the titles go by quickly (CLAUDE.md,
+  /// « Performance »). The picture, of the shape of the screen, is zoomed as
+  /// the others: nothing changes on the screen.
+  void _flatten() {
+    if (_layers.length < 2) return;
+    final screen = _askedAt;
+    final widest = _layers.fold(
+      0,
+      (widest, layer) => max(widest, layer.image?.width ?? 0),
+    );
+    ui.Image? flat;
+    if (screen != null && !screen.isEmpty && widest > 0) {
+      final size = Size(
+        widest.toDouble(),
+        (widest * screen.height / screen.width).roundToDouble(),
+      );
+      final rect = Offset.zero & size;
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)
+        ..drawRect(rect, Paint()..color = ScreenOneColors.background);
+      for (final layer in _layers) {
+        final opacity = layer.fade.value;
+        final image = layer.image;
+        if (opacity == 0) continue;
+        if (image == null) {
+          canvas.drawRect(
+            rect,
+            Paint()
+              ..color = ScreenOneColors.background.withValues(
+                alpha: ScreenOneColors.background.a * opacity,
+              ),
+          );
+        } else {
+          paintImage(
+            canvas: canvas,
+            rect: rect,
+            image: image,
+            fit: BoxFit.cover,
+            opacity: opacity,
+          );
+        }
+      }
+      final drawing = recorder.endRecording();
+      flat = drawing.toImageSync(size.width.toInt(), size.height.toInt());
+      drawing.dispose();
+    }
+    final covered = List.of(_layers);
+    _layers
+      ..clear()
+      ..add(
+        _BackdropLayer(
+          flat,
+          AnimationController(
+            vsync: this,
+            duration: ScreenOneMotion.titleBackdrop,
+            value: 1,
+          ),
+        ),
+      );
+    for (final old in covered) {
+      old.dispose();
+    }
   }
 
   @override
@@ -323,33 +394,52 @@ class _TitleBackdropState extends State<TitleBackdrop>
   );
 
   /// The veils of the mockups: from the left, from the bottom, from the top.
-  static final List<Gradient> _veils = [
-    _veil(
+  static const List<_Veil> _veils = [
+    _Veil(
       begin: Alignment.centerLeft,
       end: Alignment.centerRight,
       stops: [0, 0.26, 0.52, 0.66],
       opacities: [0.9, 0.66, 0.18, 0],
     ),
-    _veil(
+    _Veil(
       begin: Alignment.bottomCenter,
       end: Alignment.topCenter,
       stops: [0, 0.26, 0.48, 0.6],
       opacities: [0.97, 0.82, 0.25, 0],
     ),
-    _veil(
+    _Veil(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       stops: [0, 0.18],
       opacities: [0.6, 0],
     ),
   ];
+}
 
-  static Gradient _veil({
-    required Alignment begin,
-    required Alignment end,
-    required List<double> stops,
-    required List<double> opacities,
-  }) => LinearGradient(
+/// A veil of the mockups: from one side to the other, a gradient of the veil
+/// color, clear from its last stop on.
+@immutable
+final class _Veil {
+  const new({
+    required this.begin,
+    required this.end,
+    required this.stops,
+    required this.opacities,
+  });
+
+  /// The side it comes from.
+  final Alignment begin;
+
+  /// The opposite side.
+  final Alignment end;
+
+  /// Where its opacities are, from [begin] (0) to [end] (1).
+  final List<double> stops;
+
+  /// Its opacity at each stop, the last one 0.
+  final List<double> opacities;
+
+  Gradient get gradient => LinearGradient(
     begin: begin,
     end: end,
     stops: stops,
@@ -358,6 +448,26 @@ class _TitleBackdropState extends State<TitleBackdrop>
         ScreenOneColors.veil.withValues(alpha: opacity),
     ],
   );
+
+  /// The part of [rect] it darkens: from its side to its last stop.
+  Rect reach(Rect rect) {
+    assert(opacities.last == 0, 'A veil is clear at its last stop.');
+    final from = begin.withinRect(rect);
+    final to = Offset.lerp(from, end.withinRect(rect), stops.last)!;
+    return from.dy == to.dy
+        ? Rect.fromLTRB(
+            min(from.dx, to.dx),
+            rect.top,
+            max(from.dx, to.dx),
+            rect.bottom,
+          )
+        : Rect.fromLTRB(
+            rect.left,
+            min(from.dy, to.dy),
+            rect.right,
+            max(from.dy, to.dy),
+          );
+  }
 }
 
 final class _BackdropLayer {
