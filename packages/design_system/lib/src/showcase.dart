@@ -554,6 +554,9 @@ class ShowcaseHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final rating = this.rating;
     final progress = this.progress;
+    final shown = _HeroFade.maybeOf(context);
+    Widget part(Widget child) =>
+        shown == null ? child : FadeTransition(opacity: shown, child: child);
     final name = Text(
       title,
       maxLines: 2,
@@ -571,64 +574,72 @@ class ShowcaseHero extends StatelessWidget {
             height: ShowcaseMetrics.heroLogo.height,
             child: Align(
               alignment: Alignment.bottomLeft,
-              child: EvenLogo(
-                logo: logo,
-                bounds: ShowcaseMetrics.heroLogo,
-                area: ShowcaseMetrics.heroLogoArea,
-                overDark: true,
-                fallback: name,
+              child: part(
+                EvenLogo(
+                  logo: logo,
+                  bounds: ShowcaseMetrics.heroLogo,
+                  area: ShowcaseMetrics.heroLogoArea,
+                  overDark: true,
+                  fallback: name,
+                ),
               ),
             ),
           ),
           if (rating != null || info.isNotEmpty || badges.isNotEmpty)
-            Row(
-              spacing: ShowcaseMetrics.infoGap,
-              children: [
-                if (rating != null)
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      right: ShowcaseMetrics.ratingAfter,
+            part(
+              Row(
+                spacing: ShowcaseMetrics.infoGap,
+                children: [
+                  if (rating != null)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        right: ShowcaseMetrics.ratingAfter,
+                      ),
+                      child: RatingLine(score: rating),
                     ),
-                    child: RatingLine(score: rating),
-                  ),
-                if (info.isNotEmpty)
-                  Flexible(
-                    child: Text(
-                      info,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ScreenOneShowcaseText.heroInfo,
+                  if (info.isNotEmpty)
+                    Flexible(
+                      child: Text(
+                        info,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: ScreenOneShowcaseText.heroInfo,
+                      ),
                     ),
-                  ),
-                if (badges.isNotEmpty) VersionBadges(badges),
-              ],
+                  if (badges.isNotEmpty) VersionBadges(badges),
+                ],
+              ),
             ),
           if (overview.isNotEmpty)
             ConstrainedBox(
               constraints: const BoxConstraints(
                 maxWidth: ShowcaseMetrics.overviewWidth,
               ),
-              child: Text(
-                overview,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: ScreenOneShowcaseText.heroOverview,
+              child: part(
+                Text(
+                  overview,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: ScreenOneShowcaseText.heroOverview,
+                ),
               ),
             ),
           if (progress != null)
-            Row(
-              spacing: ShowcaseMetrics.progressGap,
-              children: [
-                _ProgressBar(progress.clamp(0, 1)),
-                Flexible(
-                  child: Text(
-                    progressLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ScreenOneShowcaseText.heroProgress,
+            part(
+              Row(
+                spacing: ShowcaseMetrics.progressGap,
+                children: [
+                  _ProgressBar(progress.clamp(0, 1)),
+                  Flexible(
+                    child: Text(
+                      progressLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ScreenOneShowcaseText.heroProgress,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
         ],
       ),
@@ -670,6 +681,11 @@ class _ProgressBar extends StatelessWidget {
 /// The banner of the title selected, fading from one title to the next:
 /// the old one fades out going up, the new one, after a while, fades in
 /// coming down.
+///
+/// The parts of a [ShowcaseHero] fade each on its own: as they never lie
+/// over one another, it shows the same as the banner fading as a whole,
+/// which would be drawn apart, then laid over the screen, at each frame
+/// (CLAUDE.md, « Performance »).
 class ShowcaseHeroSwitch extends StatelessWidget {
   /// Shows [child], the banner of the title [id].
   const new({required this.id, required this.child, super.key});
@@ -698,31 +714,61 @@ class ShowcaseHeroSwitch extends StatelessWidget {
     curve: ScreenOneMotion.curve,
   );
 
+  /// How much each banner shows, for its animation.
+  static final _shown = Expando<_HeroShown>();
+
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
     duration: _total,
     reverseDuration: ScreenOneMotion.heroLeave,
     layoutBuilder: (current, previous) =>
         Stack(alignment: Alignment.topLeft, children: [...previous, ?current]),
-    transitionBuilder: (child, animation) => AnimatedBuilder(
-      animation: animation,
-      child: child,
-      builder: (context, child) {
-        final leaving = animation.status == AnimationStatus.reverse;
-        final t = animation.value;
-        final shown = leaving ? t : _fade.transform(t);
-        final place = leaving ? t : _move.transform(t);
-        return Opacity(
-          opacity: shown,
-          child: Transform.translate(
+    transitionBuilder: (child, animation) => _HeroFade(
+      shown: _shown[animation] ??= _HeroShown(animation),
+      child: AnimatedBuilder(
+        animation: animation,
+        child: child,
+        builder: (context, child) {
+          final leaving = animation.status == AnimationStatus.reverse;
+          final t = animation.value;
+          final place = leaving ? t : _move.transform(t);
+          return Transform.translate(
             offset: Offset(0, -ShowcaseMetrics.heroRise * (1 - place)),
             child: child,
-          ),
-        );
-      },
+          );
+        },
+      ),
     ),
     child: KeyedSubtree(key: ValueKey(id), child: child),
   );
+}
+
+/// How much a banner shows as it switches: the one leaving fades out at
+/// once, the one coming fades in after a while.
+final class _HeroShown extends Animation<double>
+    with AnimationWithParentMixin<double> {
+  new(this.parent);
+
+  @override
+  final Animation<double> parent;
+
+  @override
+  double get value => parent.status == AnimationStatus.reverse
+      ? parent.value
+      : ShowcaseHeroSwitch._fade.transform(parent.value);
+}
+
+/// How much the banner under it shows, for its parts to fade.
+class _HeroFade extends InheritedWidget {
+  const new({required this.shown, required super.child});
+
+  final Animation<double> shown;
+
+  static Animation<double>? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_HeroFade>()?.shown;
+
+  @override
+  bool updateShouldNotify(_HeroFade oldWidget) => shown != oldWidget.shown;
 }
 
 /// A row of the showcase: its title, and its cards, built as they come

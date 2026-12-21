@@ -195,6 +195,35 @@ void main() {
       expect(find.text('Premier'), findsNothing);
       expect(find.text('Second'), findsOneWidget);
     });
+
+    testWidgets('fades part by part, never as a whole', (tester) async {
+      Widget banner(String title) => ShowcaseHeroSwitch(
+        id: title,
+        child: ShowcaseHero(title: title, info: '2026', overview: 'Résumé'),
+      );
+      double shown(String text) => tester
+          .widget<FadeTransition>(
+            find
+                .ancestor(
+                  of: find.text(text),
+                  matching: find.byType(FadeTransition),
+                )
+                .first,
+          )
+          .opacity
+          .value;
+      await show(tester, banner('Premier'));
+      await show(tester, banner('Second'));
+      await tester.pump(
+        ScreenOneMotion.heroWait + ScreenOneMotion.heroFade ~/ 2,
+      );
+      expect(find.byType(Opacity), findsNothing);
+      expect(shown('Second'), allOf(greaterThan(0), lessThan(1)));
+      expect(shown('Résumé'), shown('Second'));
+      expect(shown('2026'), shown('Second'));
+      await tester.pumpAndSettle();
+      expect(shown('Résumé'), 1);
+    });
   });
 
   group('the rows', () {
