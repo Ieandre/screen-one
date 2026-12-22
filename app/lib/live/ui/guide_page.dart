@@ -24,6 +24,7 @@ import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
 import 'package:screen_one/search/state/search_session.dart';
+import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -117,6 +118,16 @@ class _GuidePageState extends ConsumerState<GuidePage> {
       _navigator.follow(ref.read(clockProvider).now());
       unawaited(_navigator.openOnLastWatched());
     });
+    // The first import brings the programmes last: their rows say meanwhile
+    // that they are not known.
+    final import = ref.read(catalogImportProvider);
+    if (import != null &&
+        import.awaits(ImportPart.guide) &&
+        !import.awaits(ImportPart.channels)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _say(AppLocalizations.of(context).guideComing);
+      });
+    }
     // At the opening, once a day: « Votre abonnement expire dans 5 jours ».
     ref.listenManual(accountCheckProvider.select((it) => it.endsIn), (_, days) {
       if (days == null) return;
@@ -626,7 +637,12 @@ class _GuidePageState extends ConsumerState<GuidePage> {
             topRow: min(focus.topRow, max(0, rows.length - GuideFocus.shown)),
             now: minutes(now),
             window: minutes(focus.window),
-            empty: listed == null ? '' : text.emptyOf(focus.list),
+            empty: listed == null
+                ? ''
+                : text.emptyDuring(
+                    ref.watch(catalogImportProvider),
+                    focus.list,
+                  ),
             row: (context, index) => _GuideLine(
               live: rows[index],
               focus: focus,

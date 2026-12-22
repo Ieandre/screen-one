@@ -130,7 +130,11 @@ final class CountryPicking {
 }
 
 /// The countries of the subscription kept, to tick, as the second step of
-/// the first sorting: null without an Xtream subscription.
+/// the first sorting: null without an Xtream subscription, or before its
+/// channels are there.
+///
+/// The channels are read once: an import that ends meanwhile does not undo
+/// what is being ticked.
 @riverpod
 class CountryPicker extends _$CountryPicker {
   SourceId? _source;
@@ -140,10 +144,12 @@ class CountryPicker extends _$CountryPicker {
     final source = (await ref.watch(activeXtreamSourceProvider.future))?.id;
     _source = source;
     if (source == null) return null;
-    final channels = await ref.watch(channelRepositoryProvider.future);
+    final channels = await ref.read(channelRepositoryProvider.future);
     final choices = await ref.watch(countryChoiceRepositoryProvider.future);
+    final counts = await channels.countries(source);
+    if (counts.isEmpty) return null;
     return CountryPicking.of(
-      await channels.countries(source),
+      counts,
       suggestions: suggestedCountriesOf(ref.watch(deviceRegionProvider)),
       chosen: await choices.shown(source),
     );

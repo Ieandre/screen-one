@@ -135,12 +135,16 @@ final Set<LogicalKeyboardKey> _okKeys = {
 class TitleShowcase extends ConsumerStatefulWidget {
   /// The showcase of [shelves]; [onReturn] is called each time the page is
   /// selected again, after another screen.
-  const new({required this.shelves, this.onReturn, super.key});
+  const new({required this.shelves, this.empty, this.onReturn, super.key});
 
   /// The rows, from the top; empty ones are left out. A row still being
   /// read holds the rows under it, for [rowsPatience] at most: rows do not
   /// come above the one selected.
   final List<TitleShelf> shelves;
+
+  /// In place of the banner while there is no row to show: why. Without
+  /// it, skeletons while the rows are read, then nothing.
+  final Widget? empty;
 
   /// Called when the page is selected again: what was watched, and My
   /// list, may have changed.
@@ -427,8 +431,12 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
         );
       },
     );
+    // Nothing to read yet, and the page knows why: no skeleton then.
+    final empty = shelves.isEmpty ? widget.empty : null;
     final waiting =
-        shelves.isEmpty && widget.shelves.any((shelf) => !shelf.isRead);
+        shelves.isEmpty &&
+        empty == null &&
+        widget.shelves.any((shelf) => !shelf.isRead);
     return Actions(
       actions: {
         GoBackIntent: CallbackAction<GoBackIntent>(
@@ -464,23 +472,24 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
             skeleton: const ShowcaseHeroSkeleton(),
             child: waiting
                 ? null
-                : followShown(
-                    (channel, title) => channel != null
-                        ? ShowcaseHeroSwitch(
-                            id: channel.channel.key,
-                            child: LiveShowcaseBanner(live: channel),
-                          )
-                        : title == null
-                        ? const SizedBox.shrink()
-                        : ShowcaseHeroSwitch(
-                            id: (title.work.kind, title.work.key),
-                            child: _ShowcaseBanner(
-                              title: title,
-                              text: text,
-                              picture: picture,
-                            ),
-                          ),
-                  ),
+                : empty ??
+                      followShown(
+                        (channel, title) => channel != null
+                            ? ShowcaseHeroSwitch(
+                                id: channel.channel.key,
+                                child: LiveShowcaseBanner(live: channel),
+                              )
+                            : title == null
+                            ? const SizedBox.shrink()
+                            : ShowcaseHeroSwitch(
+                                id: (title.work.kind, title.work.key),
+                                child: _ShowcaseBanner(
+                                  title: title,
+                                  text: text,
+                                  picture: picture,
+                                ),
+                              ),
+                      ),
           ),
           rows: SkeletonSwitch(
             skeleton: const ShowcaseRowsSkeleton(),

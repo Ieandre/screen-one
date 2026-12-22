@@ -239,13 +239,15 @@ final class MyChannelsPicking {
 /// The countries « Mes chaînes » of the subscription kept starts from,
 /// from the country of the device and the countries shown (DECISIONS.md,
 /// point 8, « Au-delà de la France »). No country without an Xtream
-/// subscription.
+/// subscription, or before its channels are there.
+///
+/// The channels are read once, as `CountryPicker` does.
 @riverpod
 Future<MyChannelsCountries> myChannelsCountries(Ref ref) async {
   final region = ref.watch(deviceRegionProvider);
   final source = (await ref.watch(activeXtreamSourceProvider.future))?.id;
   if (source == null) return (numbering: null, shown: const <String>[]);
-  final channels = await ref.watch(channelRepositoryProvider.future);
+  final channels = await ref.read(channelRepositoryProvider.future);
   final choices = await ref.watch(countryChoiceRepositoryProvider.future);
   final counts = await channels.countries(source);
   final shown = CountryPicking.of(
@@ -264,7 +266,9 @@ Future<MyChannelsCountries> myChannelsCountries(Ref ref) async {
 }
 
 /// « Mes chaînes » of the subscription kept, as the third step of the
-/// first sorting sets it: null without an Xtream subscription.
+/// first sorting sets it: null without an Xtream subscription, or before
+/// its channels are there. An import that ends meanwhile does not undo what
+/// is being set.
 @riverpod
 class MyChannelsPicker extends _$MyChannelsPicker {
   SourceId? _source;
@@ -274,11 +278,12 @@ class MyChannelsPicker extends _$MyChannelsPicker {
     final source = (await ref.watch(activeXtreamSourceProvider.future))?.id;
     _source = source;
     if (source == null) return null;
-    final channels = await ref.watch(channelRepositoryProvider.future);
+    final channels = await ref.read(channelRepositoryProvider.future);
     final mine = await ref.watch(myChannelsRepositoryProvider.future);
     final (:numbering, :shown) = await ref.watch(
       myChannelsCountriesProvider.future,
     );
+    if (shown.isEmpty) return null;
     // Without a numbering, the general channels of the countries shown.
     final suggested = numbering == null
         ? await channels.channelsOfGenre(

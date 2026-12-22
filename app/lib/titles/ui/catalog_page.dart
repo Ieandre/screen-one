@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one/titles/state/catalog_rows.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
+import 'package:screen_one/titles/ui/catalog_message.dart';
 import 'package:screen_one/titles/ui/title_showcase.dart';
 import 'package:screen_one/titles/ui/title_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -36,6 +38,9 @@ class CatalogPage extends ConsumerWidget {
     TitleShelf shelf(Object id, String title, List<RowTitle> candidates) =>
         TitleShelf(id: id, title: title, titles: dealer.deal(candidates));
     return TitleShowcase(
+      empty: catalogMessageOf(text, ref.watch(catalogImportProvider), {
+        if (kind == CatalogKind.movie) ImportPart.movies else ImportPart.series,
+      }),
       shelves: [
         for (final row in catalogRows(kind))
           switch (row) {

@@ -90,10 +90,13 @@ class ButtonRow extends StatelessWidget {
 /// [logo] at the top left.
 class FirstLaunchFrame extends StatelessWidget {
   /// [child] under the small [logo].
-  const new({required this.logo, required this.child, super.key});
+  const new({required this.logo, required this.child, this.corner, super.key});
 
   /// A small `ScreenOneLogo`.
   final Widget logo;
+
+  /// At the top right, facing the logo: an `ImportFollower`.
+  final Widget? corner;
 
   /// The screen.
   final Widget child;
@@ -109,6 +112,12 @@ class FirstLaunchFrame extends StatelessWidget {
         top: _logoTop,
         child: ExcludeSemantics(child: logo),
       ),
+      if (corner case final corner?)
+        Positioned(
+          right: ScreenOneSpace.screenMargin,
+          top: _logoTop,
+          child: corner,
+        ),
     ],
   );
 }

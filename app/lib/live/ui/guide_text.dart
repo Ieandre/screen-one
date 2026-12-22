@@ -6,6 +6,7 @@ import 'package:screen_one/live/state/guide_lists.dart';
 import 'package:screen_one/live/state/guide_panels.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/ui/live_text.dart';
+import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -117,6 +118,14 @@ extension GuideWording on AppLocalizations {
     RecentList() => guideEmptyRecent,
     GenreList(whole: true, genre: ChannelGenre.events) => guideEmptyEvents,
     GenreList() || ProviderList() => guideEmptyGenre,
+  };
+
+  /// What the grid says of [list], empty, while [import] is known: the
+  /// channels may be on their way, or may not have come.
+  String emptyDuring(ImportProgress? import, LiveList list) => switch (import) {
+    final it? when it.awaits(ImportPart.channels) => guideEmptyComing,
+    final it? when it.lacks(ImportPart.channels) => guideEmptyFailed,
+    _ => emptyOf(list),
   };
 
   /// The cell [slot] of [channel], in a grid from [gridStart], at [now].

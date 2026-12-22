@@ -571,6 +571,38 @@ class _Zoomed extends AnimatedWidget {
   }
 }
 
+/// In place of the banner, when there is no title to show: why, and what
+/// to do.
+class ShowcaseMessage extends StatelessWidget {
+  /// [title], then [text] under it.
+  const new({required this.title, required this.text, super.key});
+
+  /// What it says first: « Votre catalogue arrive ».
+  final String title;
+
+  /// What comes, or what to do.
+  final String text;
+
+  static const _gap = 18.0;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: SizedBox(
+      width: ShowcaseMetrics.heroWidth,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        spacing: _gap,
+        children: [
+          Text(title, style: ScreenOneShowcaseText.messageTitle),
+          Text(text, style: ScreenOneShowcaseText.messageText),
+        ],
+      ),
+    ),
+  );
+}
+
 /// The banner of the title selected: its logo, its rating and its line of
 /// details, its summary, and how far it was watched.
 class ShowcaseHero extends StatelessWidget {

@@ -126,6 +126,162 @@ void main() {
     await second;
   });
 
+  group('another subscription, asked for while an import runs', () {
+    final second = Subscription.xtream(
+      xtream.source.copyWith(id: const SourceId('second')),
+      modifiedAt: xtream.modifiedAt,
+    ) as XtreamSubscription;
+
+    test('waits for its turn, and tells its own progress', () async {
+      final container = containerWith(
+        kept: [xtream, second],
+        catalog: ImportedCatalog({}),
+      );
+      final notifier = container.read(catalogImportProvider.notifier);
+      final first = notifier.start(xtream);
+      await pumpEventQueue();
+      final waiting = notifier.start(second);
+      importer.tell(const PartReady(ImportPart.channels, 5));
+      await pumpEventQueue();
+
+      expect(importer.runs, hasLength(1));
+      expect(partsOf(container.read(catalogImportProvider)), [
+        next,
+        next,
+        next,
+        next,
+      ]);
+
+      await importer.end();
+      expect(await first, isTrue);
+      await pumpEventQueue();
+      expect(importer.runs.map((run) => run.$1.id.value), ['test', 'second']);
+      await endImport();
+      expect(await waiting, isTrue);
+      expect(container.read(catalogImportProvider)!.failed, isEmpty);
+    });
+
+    test('is not imported once deleted', () async {
+      final container = containerWith(kept: [xtream]);
+      final notifier = container.read(catalogImportProvider.notifier);
+      final first = notifier.start(xtream);
+      await pumpEventQueue();
+      final waiting = notifier.start(second);
+      await endImport();
+      await first;
+
+      expect(await waiting, isFalse);
+      expect(importer.runs, hasLength(1));
+      expect(container.read(catalogImportProvider)!.ended, isTrue);
+    });
+
+    test('is imported again when its address changed meanwhile', () async {
+      final edited = Subscription.xtream(
+        xtream.source.copyWith(password: 'changed'),
+        modifiedAt: xtream.modifiedAt,
+      ) as XtreamSubscription;
+      final container = containerWith(kept: [edited]);
+      final notifier = container.read(catalogImportProvider.notifier);
+      final first = notifier.start(xtream);
+      await pumpEventQueue();
+      final again = notifier.start(edited);
+      await endImport();
+      await first;
+      await pumpEventQueue();
+
+      expect(importer.runs.last.$1, edited);
+      await endImport();
+      expect(await again, isTrue);
+    });
+  });
+
+  test('retries the channels once the rest is there', () async {
+    final container = containerWith(catalog: ImportedCatalog({}));
+    final notifier = container.read(catalogImportProvider.notifier);
+    ImportProgress progress() => container.read(catalogImportProvider)!;
+    final first = notifier.start(xtream);
+    await pumpEventQueue();
+    importer
+      ..tell(
+        const PartFailed(
+          ImportPart.channels,
+          SourceFailure.serverUnreachable(),
+        ),
+      )
+      ..tell(const PartBegun(ImportPart.movies));
+    await pumpEventQueue();
+    expect(progress().lacks(ImportPart.channels), isTrue);
+    expect(progress().awaits(ImportPart.movies), isTrue);
+
+    final again = notifier.retry();
+    expect(partsOf(progress()), [next, running, next, next]);
+    // Asked once already.
+    expect(await notifier.retry(), isFalse);
+    expect(importer.runs, hasLength(1));
+
+    importer
+      ..tell(const PartReady(ImportPart.movies, 1))
+      ..tell(const PartReady(ImportPart.series, 1))
+      ..tell(const PartReady(ImportPart.guide, 1));
+    await importer.end();
+    await first;
+    await pumpEventQueue();
+    expect(importer.runs.last.$2, {ImportPart.channels, ImportPart.guide});
+    await endImport();
+    expect(await again, isTrue);
+    expect(progress().failed, isEmpty);
+  });
+
+  test('an import that ends without a word is not left running', () async {
+    final container = containerWith();
+    final started = container
+        .read(catalogImportProvider.notifier)
+        .start(xtream);
+    await pumpEventQueue();
+    importer.tell(const PartBegun(ImportPart.channels));
+    await importer.end();
+    await started;
+
+    expect(partsOf(container.read(catalogImportProvider)), [
+      failed,
+      failed,
+      failed,
+      failed,
+    ]);
+  });
+
+  test('the first import shows each part as it comes', () async {
+    final container = containerWith(catalog: ImportedCatalog({}));
+    int revision() => container.read(catalogRevisionProvider);
+    final started = container
+        .read(catalogImportProvider.notifier)
+        .start(xtream);
+    await pumpEventQueue();
+    importer.tell(const PartReady(ImportPart.channels, 1));
+    await pumpEventQueue();
+    expect(revision(), 1);
+    importer.tell(const PartReady(ImportPart.movies, 1));
+    await pumpEventQueue();
+    expect(revision(), 2);
+    await importer.end();
+    await started;
+  });
+
+  test('an update shows once, at its end', () async {
+    final container = containerWith();
+    int revision() => container.read(catalogRevisionProvider);
+    final started = container
+        .read(catalogImportProvider.notifier)
+        .start(xtream);
+    await pumpEventQueue();
+    importer.tell(const PartReady(ImportPart.channels, 1));
+    await pumpEventQueue();
+    expect(revision(), 0);
+    await importer.end();
+    await started;
+    expect(revision(), 1);
+  });
+
   test('fails what was not ready when it stops', () async {
     final container = containerWith();
 
@@ -268,7 +424,12 @@ void main() {
       expect(importer.runs.single.$2, {ImportPart.movies, ImportPart.series});
       await endImport();
       await tester.pump();
-      expect(revision(), 1);
+      // The movies, the series, then the end.
+      expect(revision(), 3);
+      catalog.imported.addAll({
+        CatalogKind.movie: DateTime(2026, 12, 10, 21, 47),
+        CatalogKind.series: DateTime(2026, 12, 10, 21, 47),
+      });
       // Asked again, it does not look twice as often.
       await notifier.keepUpToDate(resuming: true);
       expect(importer.runs, hasLength(1));
@@ -284,7 +445,8 @@ void main() {
       expect(importer.runs.last.$2, ImportPart.values.toSet());
       await endImport();
       await tester.pump();
-      expect(revision(), 2);
+      // An update shows once.
+      expect(revision(), 4);
 
       container.dispose();
     });

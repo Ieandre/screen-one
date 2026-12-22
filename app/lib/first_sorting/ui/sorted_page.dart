@@ -48,7 +48,7 @@ class _SortedPageState extends ConsumerState<SortedPage> {
       if (overview case AsyncData(:final value?)) {
         _revealLedger(value);
       } else if (overview case AsyncData(value: null) || AsyncError()) {
-        _leaveIfNothingToSort();
+        _leaveNothingToSort();
       }
     }, fireImmediately: true);
   }
@@ -71,15 +71,18 @@ class _SortedPageState extends ConsumerState<SortedPage> {
     });
   }
 
-  /// Without channels sorted, nor sorting on the way: the page the app opens
-  /// on.
-  void _leaveIfNothingToSort() {
+  /// Without channels sorted: back to « Dernière étape » while they are on
+  /// their way, or when they did not come, for it says so; else the page the
+  /// app opens on.
+  void _leaveNothingToSort() {
     final channels = ref
         .read(catalogImportProvider)
         ?.parts[ImportPart.channels];
-    if (channels == PartState.next || channels == PartState.running) return;
+    final path = channels == null || channels == PartState.ready
+        ? ref.read(openingPageProvider).path
+        : lastStepPath;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.go(ref.read(openingPageProvider).path);
+      if (mounted) context.go(path);
     });
   }
 

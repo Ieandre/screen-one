@@ -39,10 +39,15 @@ class _MyChannelsPageState extends ConsumerState<MyChannelsPage> {
   void initState() {
     super.initState();
     ref.listenManual(myChannelsPickerProvider, (_, picking) {
-      // Nothing to number: the page the app opens on.
+      // Nothing to number: the page the app opens on, or back.
       if (picking case AsyncData(value: null) || AsyncError()) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) context.go(ref.read(openingPageProvider).path);
+          if (!mounted) return;
+          if (widget.fromSettings) {
+            context.pop();
+          } else {
+            context.go(ref.read(openingPageProvider).path);
+          }
         });
       }
     }, fireImmediately: true);

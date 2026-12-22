@@ -9,17 +9,29 @@ part of 'country_picker.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The countries of the subscription kept, to tick, as the second step of
-/// the first sorting: null without an Xtream subscription.
+/// the first sorting: null without an Xtream subscription, or before its
+/// channels are there.
+///
+/// The channels are read once: an import that ends meanwhile does not undo
+/// what is being ticked.
 
 @ProviderFor(CountryPicker)
 final countryPickerProvider = CountryPickerProvider._();
 
 /// The countries of the subscription kept, to tick, as the second step of
-/// the first sorting: null without an Xtream subscription.
+/// the first sorting: null without an Xtream subscription, or before its
+/// channels are there.
+///
+/// The channels are read once: an import that ends meanwhile does not undo
+/// what is being ticked.
 final class CountryPickerProvider
     extends $AsyncNotifierProvider<CountryPicker, CountryPicking?> {
   /// The countries of the subscription kept, to tick, as the second step of
-  /// the first sorting: null without an Xtream subscription.
+  /// the first sorting: null without an Xtream subscription, or before its
+  /// channels are there.
+  ///
+  /// The channels are read once: an import that ends meanwhile does not undo
+  /// what is being ticked.
   CountryPickerProvider._()
     : super(
         from: null,
@@ -39,10 +51,14 @@ final class CountryPickerProvider
   CountryPicker create() => CountryPicker();
 }
 
-String _$countryPickerHash() => r'2e9c17ad100bc8d9779d592e764f3b1885fe5ebd';
+String _$countryPickerHash() => r'a234376eb12b36dd09ef67a17deb8087b89bdd59';
 
 /// The countries of the subscription kept, to tick, as the second step of
-/// the first sorting: null without an Xtream subscription.
+/// the first sorting: null without an Xtream subscription, or before its
+/// channels are there.
+///
+/// The channels are read once: an import that ends meanwhile does not undo
+/// what is being ticked.
 
 abstract class _$CountryPicker extends $AsyncNotifier<CountryPicking?> {
   FutureOr<CountryPicking?> build();

@@ -449,6 +449,18 @@
   "@checkLimitsDetail": {
     "description": "Check line, on the right: a playlist does not say its expiry nor its screens."
   },
+  "checkPlaylistTitle": "This link is not enough yet",
+  "@checkPlaylistTitle": {
+    "description": "Check screen: title when a plain link to a list was read: the app cannot import it yet."
+  },
+  "checkPlaylistImport": "Import of the list",
+  "@checkPlaylistImport": {
+    "description": "Check screen, for a plain link to a list: the line that says it cannot be imported yet."
+  },
+  "checkPlaylistImportDetail": "not possible yet with a plain link: enter your credentials",
+  "@checkPlaylistImportDetail": {
+    "description": "Check screen, for a plain link to a list: what to do instead."
+  },
   "entryMissingServer": "The server address is missing",
   "@entryMissingServer": {
     "description": "Entry of a subscription: the server field is empty."
@@ -513,6 +525,10 @@
   "@importNotReceivedTitle": {
     "description": "Import screen: the title when the channels could not be received. It is imported again at the next launch."
   },
+  "importPartialTitle": "Part of the catalog is missing",
+  "@importPartialTitle": {
+    "description": "Import screen: title once the import is over, when some of the channels, the movies or the series did not arrive."
+  },
   "importChannels": "Channels",
   "@importChannels": {
     "description": "Import screen: the line of the live channels."
@@ -553,9 +569,41 @@
   "@importLater": {
     "description": "Import screen: goes on without creating profiles now."
   },
+  "importGoOn": "Continue",
+  "@importGoOn": {
+    "description": "Import screen, for a subscription added after the first one: goes on to the first sorting."
+  },
   "importContinues": "The import goes on in the background",
   "@importContinues": {
     "description": "Import screen: said when Back is pressed; the screen stays."
+  },
+  "importStay": "Your subscription is saved: the setup goes on here",
+  "@importStay": {
+    "description": "Import screen: said when Back is pressed once the import is over; the screen stays."
+  },
+  "importFollowList": "Import: reading the list",
+  "@importFollowList": {
+    "description": "Top right of the setup screens: the channels are being imported."
+  },
+  "importFollowMovies": "Importing the movies",
+  "@importFollowMovies": {
+    "description": "Top right of the setup screens: the movies are being imported."
+  },
+  "importFollowSeries": "Importing the series",
+  "@importFollowSeries": {
+    "description": "Top right of the setup screens: the series are being imported."
+  },
+  "importFollowGuide": "Importing the TV guide",
+  "@importFollowGuide": {
+    "description": "Top right of the setup screens: the TV guide is being imported."
+  },
+  "importFollowDone": "Catalog complete",
+  "@importFollowDone": {
+    "description": "Top right of the setup screens: the whole catalog is there."
+  },
+  "importFollowPartial": "Catalog incomplete",
+  "@importFollowPartial": {
+    "description": "Top right of the setup screens: the import is over, but a part did not arrive."
   },
   "lastStepTitle": "Last step",
   "@lastStepTitle": {
@@ -564,6 +612,22 @@
   "lastStepLead": "Your countries and your channels.",
   "@lastStepLead": {
     "description": "Before the first sorting: what comes."
+  },
+  "lastStepWaiting": "Your channels are on their way: one more moment.",
+  "@lastStepWaiting": {
+    "description": "Before the first sorting: under the title, until the channels are there."
+  },
+  "lastStepWait": "One moment: your channels are on their way",
+  "@lastStepWait": {
+    "description": "Before the first sorting: notification when the button is pressed before the channels are there."
+  },
+  "lastStepFailedTitle": "Your channels did not arrive",
+  "@lastStepFailedTitle": {
+    "description": "Before the first sorting: title when the channels could not be received."
+  },
+  "lastStepFailedLead": "Try again now, or later: Screen One will also try again by itself.",
+  "@lastStepFailedLead": {
+    "description": "Before the first sorting: under the title, when the channels could not be received."
   },
   "lastStepContinue": "Continue",
   "@lastStepContinue": {
@@ -767,11 +831,11 @@
   "@sortingSettings": {
     "description": "First sorting: the button for the settings of the sorting."
   },
-  "sortingSettingsLater": "Sorting settings: Settings › Channels",
+  "sortingSettingsLater": "Sorting settings: Settings › Live and TV guide",
   "@sortingSettingsLater": {
     "description": "First sorting: where the settings of the sorting are."
   },
-  "sortingResumeLater": "The setup resumes in Settings › Channels",
+  "sortingResumeLater": "The setup resumes in Settings › Live and TV guide",
   "@sortingResumeLater": {
     "description": "First sorting: Back on its first step."
   },
@@ -1514,6 +1578,18 @@
   "guideEmptyEvents": "No event announced tonight.",
   "@guideEmptyEvents": {
     "description": "TV guide, in place of the channels: no match tonight."
+  },
+  "guideEmptyComing": "Your channels are on their way: they will show here by themselves.",
+  "@guideEmptyComing": {
+    "description": "TV guide: in place of the grid, while the channels are imported for the first time."
+  },
+  "guideEmptyFailed": "Your channels did not arrive. Try again in Settings › Subscriptions › Update now.",
+  "@guideEmptyFailed": {
+    "description": "TV guide: in place of the grid, when the channels could not be received."
+  },
+  "guideComing": "The TV guide is on its way: the programmes will show by themselves",
+  "@guideComing": {
+    "description": "TV guide: notification at its opening, while the programmes are imported for the first time."
   },
   "guideAdded": "Added to My channels · No. {number} · {name}",
   "@guideAdded": {
@@ -3331,6 +3407,22 @@
   "@homeBinge": {
     "description": "Home: the row of the best rated series of the catalog."
   },
+  "catalogComingTitle": "Your catalog is on its way",
+  "@catalogComingTitle": {
+    "description": "Home, Films, Séries: title in place of the rows, during the first import."
+  },
+  "catalogComing": "The movies and the series will show here by themselves.",
+  "@catalogComing": {
+    "description": "Home, Films, Séries: under the title, during the first import."
+  },
+  "catalogFailedTitle": "Your catalog did not arrive",
+  "@catalogFailedTitle": {
+    "description": "Home, Films, Séries: title in place of the rows, when the first import failed."
+  },
+  "catalogFailed": "Try again in Settings › Subscriptions › Update now.",
+  "@catalogFailed": {
+    "description": "Home, Films, Séries: under the title, when the first import failed."
+  },
   "titleGenre": "{genre, select, action{Action} adventure{Adventure} animation{Animation} comedy{Comedy} crime{Crime} documentary{Documentary} drama{Drama} family{Family} fantasy{Fantasy} history{History} horror{Horror} kids{Kids} music{Music} mystery{Mystery} news{News} reality{Reality} romance{Romance} scienceFiction{Science fiction} soap{Soap} talk{Talk} thriller{Thriller} tvMovie{TV movie} war{War} western{Western} other{Other}}",
   "@titleGenre": {
     "description": "A genre of movies or series, from the name of its value in the app.",
@@ -3581,6 +3673,10 @@
   "settingsUpdateBusy": "An update is already running",
   "@settingsUpdateBusy": {
     "description": "Notification: another import runs already."
+  },
+  "settingsChannelsComing": "Your channels are not there yet",
+  "@settingsChannelsComing": {
+    "description": "Settings: notification when Mes chaînes or the countries are opened before the channels are imported."
   },
   "settingsAutoUpdate": "Automatic update",
   "@settingsAutoUpdate": {

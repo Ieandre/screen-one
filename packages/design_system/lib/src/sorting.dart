@@ -706,6 +706,7 @@ class LastStepLayout extends StatelessWidget {
     required this.title,
     required this.lead,
     required this.actions,
+    this.notification,
     super.key,
   });
 
@@ -718,6 +719,10 @@ class LastStepLayout extends StatelessWidget {
   /// The buttons: a `ButtonRow`.
   final Widget actions;
 
+  /// A `NotificationToast`, centered at the top.
+  final Widget? notification;
+
+  static const _notificationTop = 56.0;
   static const _titleTop = 560.0;
   static const _leadTop = 674.0;
   static const _leadWidth = 860.0;
@@ -740,9 +745,19 @@ class LastStepLayout extends StatelessWidget {
           left: left,
           top: _leadTop,
           width: _leadWidth,
-          child: Text(lead, style: ScreenOneSortingText.lastStepLead),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(lead, style: ScreenOneSortingText.lastStepLead),
+          ),
         ),
         Positioned(left: left, top: _actionsTop, child: actions),
+        if (notification case final notification?)
+          Positioned(
+            left: 0,
+            top: _notificationTop,
+            right: 0,
+            child: Center(child: notification),
+          ),
       ],
     );
   }

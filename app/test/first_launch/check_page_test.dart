@@ -11,7 +11,6 @@ import 'package:screen_one/first_launch/ui/check_page.dart';
 import 'package:screen_one/first_launch/ui/import_page.dart';
 import 'package:screen_one/first_launch/ui/remote_entry_page.dart';
 import 'package:screen_one/first_launch/ui/welcome_page.dart';
-import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -159,7 +158,7 @@ void main() {
     expect(lines(tester), hasLength(5));
   });
 
-  testWidgets('checks a playlist, and says what it does not give', (
+  testWidgets('checks a playlist, and says it is not enough yet', (
     tester,
   ) async {
     await openCheck(
@@ -169,12 +168,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NotificationToast), findsNothing);
-    expect(title(tester), text.checkRecognized);
+    expect(title(tester), text.checkPlaylistTitle);
     expect(lines(tester), [
       (text.checkLinkDone, 'lists.example.org', done),
       (text.checkListDone, null, done),
       (text.checkGuide, text.checkGuideMissing, done),
       (text.checkLimits, text.checkLimitsDetail, done),
+      (
+        text.checkPlaylistImport,
+        text.checkPlaylistImportDetail,
+        CheckLineState.failed,
+      ),
     ]);
   });
 
@@ -210,7 +214,7 @@ void main() {
     expect(find.byType(ImportPage), findsOneWidget);
   });
 
-  testWidgets('keeps a playlist, and goes Home: not imported yet', (
+  testWidgets('does not keep a playlist: the entry is edited instead', (
     tester,
   ) async {
     await openCheck(
@@ -219,11 +223,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await press(tester, LogicalKeyboardKey.enter);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    // The caret of the entry blinks: no settling.
+    await tester.pump();
+    await tester.pump(ScreenOneMotion.menuSlide);
 
-    expect(vault.kept.single, isA<PlaylistSubscription>());
+    expect(vault.kept, isEmpty);
     expect(importer.runs, isEmpty);
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(RemoteEntryPage), findsOneWidget);
   });
 
   testWidgets('says when the subscription could not be kept', (tester) async {

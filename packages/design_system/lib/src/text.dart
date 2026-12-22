@@ -682,6 +682,30 @@ abstract final class ScreenOneShowcaseText {
     color: ScreenOneColors.posterSubtitle,
     leadingDistribution: TextLeadingDistribution.even,
   );
+
+  /// In place of the banner, without a title to show: « Votre catalogue
+  /// arrive ».
+  static const messageTitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 48,
+    height: 56 / 48,
+    letterSpacing: 48 * -0.02,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Under [messageTitle]: what comes, or what to do.
+  static const messageText = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 24,
+    height: 34 / 24,
+    color: ScreenOneColors.textSecondary,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 }
 
 /// Text of « Ma liste » (`MaListe.dc.html`).
