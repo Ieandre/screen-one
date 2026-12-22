@@ -129,30 +129,6 @@ void main() {
     );
   });
 
-  testWidgets('says why it is empty', (tester) async {
-    await onScreen(
-      tester,
-      const PosterGrid(
-        title: 'Ma liste',
-        tabs: [],
-        count: 0,
-        selected: null,
-        poster: _noPoster,
-        keyOf: _noKey,
-        empty: EmptyGrid(
-          title: 'Ma liste est vide',
-          text: 'Ajoutez un film ou une série avec + sur sa fiche.',
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Ma liste est vide'), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.byType(EmptyGrid)).dy,
-      PosterGridMetrics.emptyTop,
-    );
-  });
-
   testWidgets('a tap reaches a poster scrolled into view', (tester) async {
     final names = numbered(80);
     String? pressed;
@@ -299,10 +275,5 @@ void main() {
     );
   });
 }
-
-Widget _noPoster(BuildContext context, int index, bool selected) =>
-    const SizedBox.shrink();
-
-Object _noKey(int index) => index;
 
 void _nothing() {}

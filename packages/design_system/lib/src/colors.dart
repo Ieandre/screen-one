@@ -215,9 +215,6 @@ abstract final class ScreenOneColors {
 
   /// See [ambientVeilClear].
   static const Color ambientVeilDark = background;
-
-  /// The round mark of a grid with nothing in it.
-  static const emptyMark = Color(0x14FFFFFF);
 }
 
 /// When a title's logo can be read over the dark backdrops (`EvenLogo`).

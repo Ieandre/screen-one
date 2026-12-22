@@ -55,41 +55,12 @@ Future<void> main() async {
             ),
           ),
         ),
-        GoldenTestScenario(
-          name: '« Ma liste », empty, a tab selected',
-          child: const _Screen(
-            PosterGrid(
-              title: 'Ma liste',
-              tabs: [
-                ChoiceTab(
-                  label: 'Tout',
-                  current: true,
-                  selected: true,
-                  onPressed: _none,
-                ),
-              ],
-              count: 0,
-              selected: null,
-              poster: _noPoster,
-              keyOf: _noKey,
-              empty: EmptyGrid(
-                title: 'Ma liste est vide',
-                text: 'Ajoutez un film ou une série avec + sur sa fiche.',
-              ),
-            ),
-          ),
-        ),
       ],
     ),
   );
 }
 
 void _none() {}
-
-Widget _noPoster(BuildContext context, int index, bool selected) =>
-    const SizedBox.shrink();
-
-Object _noKey(int index) => index;
 
 const _poster = TestPicture();
 

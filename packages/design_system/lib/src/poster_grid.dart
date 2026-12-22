@@ -3,7 +3,6 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
-import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/menu_layout.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
@@ -35,9 +34,6 @@ abstract final class PosterGridMetrics {
   /// Between two tabs.
   static const tabGap = 6.0;
 
-  /// The top of what a grid with nothing in it says.
-  static const emptyTop = 360.0;
-
   /// The line at the top of the screen once the poster at [selected] is:
   /// the line above the selected one, so that one shows whole with its
   /// title.
@@ -46,7 +42,7 @@ abstract final class PosterGridMetrics {
 }
 
 /// A grid of posters, eight to a line, under its [title] and its [tabs]
-/// (`Catalogue.dc.html`): « Action » sorted « Populaires », « Ma liste ».
+/// (`Catalogue.dc.html`): « Action » sorted « Populaires ».
 ///
 /// The grid scrolls to keep the poster [selected] in view, with the line
 /// above it; only the lines in view and around them are built, so a grid
@@ -65,7 +61,6 @@ class PosterGrid extends StatelessWidget {
     required this.poster,
     required this.keyOf,
     this.ambient,
-    this.empty,
     this.waiting = false,
     super.key,
   });
@@ -73,7 +68,7 @@ class PosterGrid extends StatelessWidget {
   /// Its title: « Action ».
   final String title;
 
-  /// The tabs on the right: the orders, or the kinds of « Ma liste ».
+  /// The tabs on the right: the orders.
   final List<Widget> tabs;
 
   /// How many posters it holds, as far as they are known.
@@ -93,9 +88,6 @@ class PosterGrid extends StatelessWidget {
   /// The picture of the poster whose color fills the screen behind the
   /// grid.
   final ImageProvider? ambient;
-
-  /// What shows when the grid holds nothing: « Ma liste est vide ».
-  final Widget? empty;
 
   /// Its first posters are still on their way: while it holds none, a
   /// skeleton stands in for them.
@@ -191,13 +183,6 @@ class PosterGrid extends StatelessWidget {
             ),
           ),
         ),
-        if (count == 0 && empty != null)
-          Positioned(
-            left: 0,
-            right: 0,
-            top: PosterGridMetrics.emptyTop,
-            child: empty!,
-          ),
       ],
     );
     // Scrolled down, its posters pass under the hint of the menu.
@@ -232,61 +217,6 @@ class _GridSkeleton extends StatelessWidget {
           ),
       ],
     ),
-  );
-}
-
-/// What a grid with nothing in it says, under a round mark +: « Ma liste
-/// est vide », « Ajoutez un film ou une série avec + sur sa fiche. ».
-class EmptyGrid extends StatelessWidget {
-  /// [title], then [text] under it.
-  const new({required this.title, required this.text, super.key});
-
-  /// What it says first.
-  final String title;
-
-  /// How to fill the grid.
-  final String text;
-
-  static const _mark = 92.0;
-  static const _sign = 40.0;
-  static const _gap = 18.0;
-  static const _titleGap = 10.0;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    spacing: _gap,
-    children: [
-      const SizedBox.square(
-        dimension: _mark,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: ScreenOneColors.emptyMark,
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: ScreenOneIcon(
-              ScreenOneIcons.add,
-              size: _sign,
-              color: ScreenOneColors.text,
-            ),
-          ),
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.only(top: _titleGap),
-        child: Text(
-          title,
-          textAlign: TextAlign.center,
-          style: ScreenOneShowcaseText.emptyTitle,
-        ),
-      ),
-      Text(
-        text,
-        textAlign: TextAlign.center,
-        style: ScreenOneShowcaseText.emptyText,
-      ),
-    ],
   );
 }
 
