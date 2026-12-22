@@ -13,7 +13,7 @@ export const policy: Policy = {
       'Screen One ne collecte rien sur vous : ni compte, ni serveur, ni publicité, ni statistiques. Ce que l’appli garde reste sur votre appareil.',
   },
   title: 'Confidentialité',
-  updated: 'Mise à jour le 15 décembre 2026',
+  updated: 'Mise à jour le 22 décembre 2026',
   lead: 'Screen One ne collecte rien sur vous.',
   leadMore:
     'L’appli n’a ni compte ni serveur, ni publicité ni statistiques : nous ne recevons aucune donnée, jamais.',
@@ -58,6 +58,14 @@ export const policy: Policy = {
       blocks: [
         'Quand vous scannez le QR code de la TV, votre téléphone envoie l’abonnement directement à la TV, par votre Wi-Fi, sans passer par Internet. La TV ne l’attend que tant que le QR code est à l’écran.',
       ],
+    },
+    {
+      title: 'La recherche par la voix',
+      blocks: [
+        'Sur les appareils qui le permettent, vous pouvez dire ce que vous cherchez. C’est le système de votre appareil qui écoute, avec son propre écran, et seulement quand vous appuyez sur le micro. Sur Google TV et Android TV, c’est en général Google : votre voix peut lui être envoyée pour être comprise, et sa propre politique s’applique.',
+        'Screen One n’entend pas votre voix : l’appli reçoit seulement le texte, et s’en sert comme si vous l’aviez tapé.',
+      ],
+      links: [{ label: 'Les règles de confidentialité de Google', href: policyLinks.google }],
     },
     {
       title: 'Ce que l’appli ne fait pas',

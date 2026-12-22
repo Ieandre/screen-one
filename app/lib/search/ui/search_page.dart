@@ -15,6 +15,7 @@ import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
 import 'package:screen_one/search/data/people_search.dart';
 import 'package:screen_one/search/state/search_session.dart';
+import 'package:screen_one/search/state/voice_search.dart';
 import 'package:screen_one/search/ui/search_wording.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
 import 'package:screen_one/titles/ui/title_text.dart';
@@ -43,6 +44,9 @@ final RegExp _typable = RegExp(r"^[\p{L}\p{N} '\-]$", unicode: true);
 
 /// Where the remote is in the search.
 enum _Area {
+  /// On the microphone, in the field: only where the device can listen.
+  voice,
+
   /// On the keyboard.
   keyboard,
 
@@ -50,7 +54,10 @@ enum _Area {
   results,
 
   /// In the titles of a person, the keyboard hidden.
-  person,
+  person;
+
+  /// On a card, not on what the search is asked with.
+  bool get onCards => this == results || this == person;
 }
 
 /// The rows of the search, to tell them apart while they come and go.
@@ -100,7 +107,10 @@ final class _Line {
 ///
 /// With the remote:
 /// - on the keyboard, OK types the key; right from its last column goes to
-///   the results, up from its first row to the menu;
+///   the results, up from its first row to the microphone, or to the menu
+///   where the device cannot listen;
+/// - on the microphone, OK has the device listen, then searches what it
+///   heard; up goes to the menu;
 /// - in the results, OK opens the title, plays the channel or the
 ///   programme on air, sets the guide on a programme to come or on a
 ///   country, opens the titles of a person, or searches a recent search
@@ -131,6 +141,20 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   PersonFound? _person;
   ({_RowId? row, Map<_RowId, int> columns})? _leftAt;
 
+  /// The device can listen: the microphone shows.
+  var _voiceOffered = false;
+
+  /// The device is listening.
+  var _listening = false;
+
+  /// What is searched was said, not typed.
+  var _said = false;
+
+  /// What is said at the bottom of the screen.
+  String _message = '';
+  var _messageShown = false;
+  Timer? _hideMessage;
+
   /// The page has the selection, not the menu.
   var _inPage = true;
 
@@ -159,12 +183,18 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   @override
   void dispose() {
     _ambientWait?.cancel();
+    _hideMessage?.cancel();
     super.dispose();
   }
 
-  /// Where the remote is: on the keyboard while there are no results.
-  _Area get _where =>
-      _area != _Area.keyboard && _lines.isEmpty ? _Area.keyboard : _area;
+  /// Where the remote is: while there are no results, on what the search was
+  /// asked with, the keyboard or the microphone.
+  _Area get _where {
+    final area = _area.onCards && _lines.isEmpty
+        ? (_said ? _Area.voice : _Area.keyboard)
+        : _area;
+    return area == _Area.voice && !_voiceOffered ? _Area.keyboard : area;
+  }
 
   int get _row {
     final index = _lines.indexWhere((line) => line.id == _rowId);
@@ -178,6 +208,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
   void _search(String typed) {
     setState(() {
+      _said = false;
       _rowId = null;
       _columns.clear();
       if (_where == _Area.person) {
@@ -218,6 +249,48 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     }
   }
 
+  // ---------- The voice
+
+  /// Has the device listen, then searches what it heard.
+  Future<void> _listen() async {
+    if (_listening) return;
+    final voice = ref.read(voiceInputProvider);
+    if (voice == null) return;
+    setState(() => _area = _Area.voice);
+    _listening = true;
+    final text = AppLocalizations.of(context);
+    final language = Localizations.localeOf(context).toLanguageTag();
+    final String? heard;
+    try {
+      heard = await voice.listen(
+        language: language,
+        prompt: text.searchPlaceholder,
+      );
+    } on VoiceFailure catch (failure) {
+      if (mounted) _say(text.voiceFailureOf(failure));
+      return;
+    } finally {
+      _listening = false;
+    }
+    if (heard == null || !mounted) return;
+    _search(typedFrom(heard));
+    setState(() {
+      _said = true;
+      _area = _Area.results;
+    });
+  }
+
+  void _say(String message) {
+    setState(() {
+      _message = message;
+      _messageShown = true;
+    });
+    _hideMessage?.cancel();
+    _hideMessage = Timer(ScreenOneMotion.notification, () {
+      if (mounted) setState(() => _messageShown = false);
+    });
+  }
+
   // ---------- The remote
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -242,9 +315,26 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     }
     final direction = _directions[key];
     if (direction == null) return KeyEventResult.ignored;
-    return _where == _Area.keyboard
-        ? _moveOnKeyboard(direction)
-        : _moveInResults(direction);
+    return switch (_where) {
+      _Area.voice => _moveOnVoice(direction),
+      _Area.keyboard => _moveOnKeyboard(direction),
+      _Area.results || _Area.person => _moveInResults(direction),
+    };
+  }
+
+  KeyEventResult _moveOnVoice(TraversalDirection direction) {
+    switch (direction) {
+      case TraversalDirection.up:
+        // The menu answers.
+        return KeyEventResult.ignored;
+      case TraversalDirection.down:
+        setState(() => _area = _Area.keyboard);
+      case TraversalDirection.right:
+        if (_lines.isNotEmpty) setState(() => _area = _Area.results);
+      case TraversalDirection.left:
+        break;
+    }
+    return KeyEventResult.handled;
   }
 
   KeyEventResult _moveOnKeyboard(TraversalDirection direction) {
@@ -256,8 +346,12 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       });
       return KeyEventResult.handled;
     }
-    // Up from the first row: the menu answers.
-    if (direction == TraversalDirection.up) return KeyEventResult.ignored;
+    if (direction == TraversalDirection.up) {
+      // Up from the first row: the microphone, else the menu answers.
+      if (!_voiceOffered) return KeyEventResult.ignored;
+      setState(() => _area = _Area.voice);
+      return KeyEventResult.handled;
+    }
     if (_lines.isNotEmpty) setState(() => _area = _Area.results);
     return KeyEventResult.handled;
   }
@@ -286,23 +380,26 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   }
 
   void _select(_Line line, [int? column]) => setState(() {
-    if (_where == _Area.keyboard) _area = _Area.results;
+    if (!_where.onCards) _area = _Area.results;
     _rowId = line.id;
     _columns[line.id] = column ?? _columnOf(line);
   });
 
   void _ok() {
-    if (_where == _Area.keyboard) {
-      _pressKey(_key);
-      return;
+    switch (_where) {
+      case _Area.voice:
+        unawaited(_listen());
+      case _Area.keyboard:
+        _pressKey(_key);
+      case _Area.results || _Area.person:
+        final line = _lines[_row];
+        line.press(_columnOf(line));
     }
-    final line = _lines[_row];
-    line.press(_columnOf(line));
   }
 
   void _tap(_Line line, int index) {
     final selected =
-        _where != _Area.keyboard &&
+        _where.onCards &&
         _lines[_row].id == line.id &&
         _columnOf(line) == index;
     if (selected) {
@@ -313,7 +410,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   }
 
   /// Back: from the titles of a person to the results, from the results to
-  /// the keyboard; from there, the menu answers.
+  /// the keyboard; from there, or from the microphone, the menu answers.
   void _back() {
     switch (_where) {
       case _Area.person:
@@ -329,7 +426,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         });
       case _Area.results:
         setState(() => _area = _Area.keyboard);
-      case _Area.keyboard:
+      case _Area.keyboard || _Area.voice:
         Actions.maybeInvoke(context, const GoBackIntent());
     }
   }
@@ -609,7 +706,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   /// The poster that colors the background: the one selected, or the
   /// first one shown.
   Uri? _posterIn(List<_Line> lines, _Area where) {
-    if (where != _Area.keyboard && lines.isNotEmpty) {
+    if (where.onCards && lines.isNotEmpty) {
       final line = lines[_row];
       if (line.posterOf case final poster?) return poster(_columnOf(line));
     }
@@ -640,9 +737,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     ImageProvider? picture(Uri? url) =>
         url == null ? null : NetworkPicture(url, cache: cache);
     final results = ref.watch(searchSessionProvider);
+    _voiceOffered = ref.watch(voiceSearchOfferedProvider).value ?? false;
     final lines = _lines = _linesOf(text, results, picture);
     final where = _where;
-    final active = _inPage && where != _Area.keyboard;
+    final active = _inPage && where.onCards;
     _follow(_posterIn(lines, where));
     final findings = results.findings;
     final nothing =
@@ -674,6 +772,13 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           field: SearchQueryBar(
             query: results.typed,
             placeholder: text.searchPlaceholder,
+            voice: _voiceOffered
+                ? SearchVoiceButton(
+                    label: text.searchVoice,
+                    selected: _inPage && where == _Area.voice,
+                    onPressed: () => unawaited(_listen()),
+                  )
+                : null,
           ),
           keyboard: SearchKeyboard(
             selected: _inPage && where == _Area.keyboard ? _key : null,
@@ -709,6 +814,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   style: ScreenOneSearchText.noResult,
                 )
               : null,
+          notification: NotificationToast(_message, visible: _messageShown),
         ),
       ),
     );

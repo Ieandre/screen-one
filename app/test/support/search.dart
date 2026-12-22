@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:screen_one/search/data/search_engine.dart';
+import 'package:screen_one/search/data/voice_input.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 /// « Recherches récentes », kept in memory.
@@ -99,4 +102,39 @@ final class MatchedTitles implements TitleSearchRepository {
 
   @override
   Future<List<String>> vocabulary() async => const [];
+}
+
+/// A device that listens, or not, and hears what it is told: [heard].
+final class FakeVoice implements VoiceInput {
+  /// It listens when [available].
+  new({this.available = true});
+
+  /// Whether it can listen.
+  final bool available;
+
+  /// What it hears; nothing when null.
+  String? heard;
+
+  /// What [listen] throws, if anything.
+  VoiceFailure? failure;
+
+  /// Holds what it hears, until completed.
+  Completer<void>? hold;
+
+  /// The language and the prompt of each time it listened.
+  final List<(String, String)> asked = [];
+
+  @override
+  Future<bool> isAvailable() async => available;
+
+  @override
+  Future<String?> listen({
+    required String language,
+    required String prompt,
+  }) async {
+    asked.add((language, prompt));
+    await hold?.future;
+    if (failure case final failure?) throw failure;
+    return heard;
+  }
 }

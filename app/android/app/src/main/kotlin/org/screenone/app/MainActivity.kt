@@ -24,10 +24,12 @@ import io.flutter.plugin.common.MethodChannel
  * definition of the stream (screen_one_player, DECISIONS.md, point 9). The screens paint their own background.
  *
  * It also tells the app what the system knows of the network (`DeviceNetwork`), installs its new versions
- * ([AppUpdater]), and hands the launch screen of the system over to the opening of the app without a fade.
+ * ([AppUpdater]), has the system listen to the viewer for the search ([VoiceSearch]), and hands the launch screen of
+ * the system over to the opening of the app without a fade.
  */
 class MainActivity : FlutterActivity() {
     private var updater: AppUpdater? = null
+    private var voice: VoiceSearch? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -76,11 +78,25 @@ class MainActivity : FlutterActivity() {
         this.updater = updater
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.screenone.app/update")
             .setMethodCallHandler(updater::handle)
+        val voice = VoiceSearch(this)
+        this.voice?.close()
+        this.voice = voice
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.screenone.app/voice")
+            .setMethodCallHandler(voice::handle)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (voice?.onActivityResult(requestCode, resultCode, data) == true) return
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onDestroy() {
         updater?.close()
         updater = null
+        voice?.close()
+        voice = null
         super.onDestroy()
     }
 

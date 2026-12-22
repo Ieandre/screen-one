@@ -14,6 +14,12 @@ extension SearchWording on AppLocalizations {
     SearchGroup.countries => searchCountries,
   };
 
+  /// What a notification says of [failure], in a line.
+  String voiceFailureOf(VoiceFailure failure) => switch (failure) {
+    VoiceOffline() => searchVoiceOffline,
+    VoiceUnavailable() => searchVoiceUnavailable,
+  };
+
   /// What a person of [gender] did for the titles of the catalog, in the
   /// order directing, creating, acting: « Réalisatrice et actrice ».
   String rolesOf(PersonGender gender, Set<PersonRole> roles) {

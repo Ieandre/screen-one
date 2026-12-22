@@ -43,6 +43,10 @@ Future<void> main() async {
           ),
         ),
         GoldenTestScenario(
+          name: 'before typing, the microphone selected',
+          child: _Screen(field: '', voice: true, rows: [_posters('Tendances')]),
+        ),
+        GoldenTestScenario(
           name: 'results, a channel selected',
           child: _Screen(
             field: 'canal',
@@ -136,7 +140,8 @@ SearchRow _posters(String title) => SearchRow(
 );
 
 /// The search, on the screen of the TV: the keyboard and [rows], with [row]
-/// selected when given, else the key [selectedKey].
+/// selected when given, else the key [selectedKey]; with [voice], the
+/// microphone, selected.
 class _Screen extends StatelessWidget {
   const new({
     required this.field,
@@ -145,6 +150,7 @@ class _Screen extends StatelessWidget {
     this.selectedKey,
     this.person,
     this.empty,
+    this.voice = false,
   });
 
   final String field;
@@ -153,6 +159,7 @@ class _Screen extends StatelessWidget {
   final int? selectedKey;
   final Widget? person;
   final String? empty;
+  final bool voice;
 
   @override
   Widget build(BuildContext context) {
@@ -169,6 +176,13 @@ class _Screen extends StatelessWidget {
           field: SearchQueryBar(
             query: field,
             placeholder: 'Film, série, chaîne ou programme',
+            voice: voice
+                ? const SearchVoiceButton(
+                    label: 'Rechercher par la voix',
+                    selected: true,
+                    onPressed: _none,
+                  )
+                : null,
           ),
           keyboard: SearchKeyboard(
             selected: row == null ? selectedKey : null,

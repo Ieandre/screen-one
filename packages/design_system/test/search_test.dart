@@ -390,6 +390,40 @@ void main() {
     });
   });
 
+  testWidgets('the microphone takes the place of the magnifier', (
+    tester,
+  ) async {
+    var pressed = 0;
+    Widget bar({required bool voice}) => SearchQueryBar(
+      query: '',
+      placeholder: 'Film ou série',
+      voice: voice
+          ? SearchVoiceButton(
+              label: 'Rechercher par la voix',
+              selected: true,
+              onPressed: () => pressed++,
+            )
+          : null,
+    );
+    Finder icon(IconShape shape) => find.byWidgetPredicate(
+      (widget) => widget is ScreenOneIcon && widget.shape == shape,
+    );
+
+    await show(tester, bar(voice: false));
+    expect(icon(ScreenOneIcons.search), findsOneWidget);
+    expect(find.byType(SearchVoiceButton), findsNothing);
+
+    await show(tester, bar(voice: true));
+    expect(icon(ScreenOneIcons.search), findsNothing);
+    expect(icon(ScreenOneIcons.microphone), findsOneWidget);
+    // Its name is for screen readers only.
+    expect(find.text('Rechercher par la voix'), findsNothing);
+    expect(find.bySemanticsLabel('Rechercher par la voix'), findsOneWidget);
+    expect(find.bySemanticsLabel('Film ou série'), findsOneWidget);
+    await tester.tap(find.byType(SearchVoiceButton));
+    expect(pressed, 1);
+  });
+
   testWidgets('the screen says when nothing answers', (tester) async {
     await _showScreen(
       tester,

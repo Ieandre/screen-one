@@ -100,6 +100,7 @@ void main() {
         ScreenOneIcons.add,
         ScreenOneIcons.subtitles,
         ScreenOneIcons.search,
+        ScreenOneIcons.microphone,
         ScreenOneIcons.settings,
         ScreenOneIcons.globe,
         ScreenOneIcons.cross,

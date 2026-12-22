@@ -17,6 +17,7 @@ import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/picture_cache.dart';
 import 'package:screen_one/search/data/people_search.dart';
 import 'package:screen_one/search/state/search_session.dart';
+import 'package:screen_one/search/state/voice_search.dart';
 import 'package:screen_one/search/ui/search_page.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
 import 'package:screen_one/titles/state/title_source.dart' hide titleSource;
@@ -92,6 +93,7 @@ void main() {
   late FakeMetadata metadata;
   late MatchedTitles matched;
   late _Navigator navigator;
+  FakeVoice? voice;
   late GoRouter router;
   late int backs;
   Uri? opened;
@@ -104,6 +106,7 @@ void main() {
     metadata = FakeMetadata();
     matched = MatchedTitles();
     navigator = _Navigator();
+    voice = null;
     search.answers['grand'] = (query) => LocalFindings(
       query: query,
       films: [(title: _matched(voyage, 1001), score: 92)],
@@ -169,6 +172,7 @@ void main() {
           ),
           recentSearchesRepositoryProvider.overrideWith((ref) async => recent),
           searchTrendsProvider.overrideWith((ref) async => trends),
+          voiceInputProvider.overrideWithValue(voice),
           titleSourceProvider.overrideWith((ref) async => titleSource),
           liveSourceProvider.overrideWith((ref) async => titleSource),
           liveCountriesProvider.overrideWith((ref) async => {'FR'}),
@@ -330,6 +334,121 @@ void main() {
     // Nothing to go to on the right.
     await press(tester, LogicalKeyboardKey.arrowRight, times: 6);
     expect(keySelected(tester), 5);
+  });
+
+  group('the voice', () {
+    bool? microphone(WidgetTester tester) => tester
+        .widgetList<SearchVoiceButton>(find.byType(SearchVoiceButton))
+        .singleOrNull
+        ?.selected;
+
+    testWidgets('is not offered where the device cannot listen', (
+      tester,
+    ) async {
+      voice = FakeVoice(available: false);
+      await show(tester);
+
+      expect(microphone(tester), isNull);
+      // Up from the first row: the menu answers.
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(keySelected(tester), 0);
+    });
+
+    testWidgets('searches what was said, and goes to the results', (
+      tester,
+    ) async {
+      voice = FakeVoice()..heard = 'Grand';
+      await show(tester);
+      expect(microphone(tester), isFalse);
+      expect(keySelected(tester), 0);
+
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(microphone(tester), isTrue);
+      expect(keySelected(tester), isNull);
+      await press(tester, LogicalKeyboardKey.select);
+
+      expect(voice!.asked, [('fr', 'Film, série, chaîne ou programme')]);
+      expect(query(tester), 'grand');
+      expect(search.asked, ['grand']);
+      expect(rows(tester).active, isTrue);
+      expect(microphone(tester), isFalse);
+
+      // Back on the keyboard, then to the menu.
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(keySelected(tester), 0);
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      expect(rows(tester).active, isTrue);
+      await press(tester, LogicalKeyboardKey.escape);
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(backs, 1);
+    });
+
+    testWidgets('stays on the microphone when nothing answers, to say it '
+        'again', (tester) async {
+      voice = FakeVoice()..heard = 'zzz';
+      await show(tester);
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      await press(tester, LogicalKeyboardKey.select);
+
+      expect(find.text('Aucun résultat pour « zzz ».'), findsOneWidget);
+      expect(microphone(tester), isTrue);
+      await press(tester, LogicalKeyboardKey.select);
+      expect(voice!.asked, hasLength(2));
+
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(microphone(tester), isFalse);
+      expect(keySelected(tester), 0);
+    });
+
+    testWidgets('changes nothing when nothing was heard', (tester) async {
+      voice = FakeVoice();
+      await show(tester);
+      await type(tester, 'grand');
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      await press(tester, LogicalKeyboardKey.select);
+
+      expect(query(tester), 'grand');
+      expect(microphone(tester), isTrue);
+    });
+
+    testWidgets('says when the device could not listen', (tester) async {
+      voice = FakeVoice()..failure = const VoiceFailure.unavailable();
+      await show(tester);
+      NotificationToast toast() =>
+          tester.widget<NotificationToast>(find.byType(NotificationToast));
+      expect(toast().visible, isFalse);
+
+      await tester.tap(find.byType(SearchVoiceButton));
+      await tester.pump();
+      await tester.pump();
+      expect(toast().message, 'La recherche vocale ne répond pas.');
+      expect(toast().visible, isTrue);
+      await tester.pump(ScreenOneMotion.notification);
+      expect(toast().visible, isFalse);
+      await tester.pumpAndSettle();
+
+      voice!.failure = const VoiceFailure.offline();
+      await press(tester, LogicalKeyboardKey.select);
+      expect(toast().message, 'La recherche vocale a besoin d’Internet.');
+      await tester.pump(ScreenOneMotion.notification);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('listens once at a time', (tester) async {
+      final hold = Completer<void>();
+      voice = FakeVoice()..hold = hold;
+      await show(tester);
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      await press(tester, LogicalKeyboardKey.select, times: 2);
+      expect(voice!.asked, hasLength(1));
+
+      hold.complete();
+      await tester.pumpAndSettle();
+      await press(tester, LogicalKeyboardKey.select);
+      expect(voice!.asked, hasLength(2));
+    });
   });
 
   testWidgets('opens the page of a title, and keeps the search', (

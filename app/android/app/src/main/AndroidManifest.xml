@@ -48,8 +48,12 @@
             android:name="flutterEmbedding"
             android:value="2" />
     </application>
-    <!-- Lets the Flutter engine query the activities that can process text (ProcessTextPlugin). -->
     <queries>
+        <!-- Lets the search know whether the system can listen to the viewer (VoiceSearch). -->
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <!-- Lets the Flutter engine query the activities that can process text (ProcessTextPlugin). -->
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT" />
             <data android:mimeType="text/plain" />

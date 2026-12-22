@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/widgets.dart';
+import 'package:screen_one_design_system/src/buttons.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
@@ -180,9 +181,16 @@ abstract final class ScreenOneSearchText {
 
 /// What is searched for, on the whole width: the magnifier, what is typed
 /// with its caret, or what to type, over a champagne line.
+///
+/// Where the device can listen, [voice] takes the place of the magnifier.
 class SearchQueryBar extends StatelessWidget {
   /// The field, showing [query], or [placeholder] while it is empty.
-  const new({required this.query, required this.placeholder, super.key});
+  const new({
+    required this.query,
+    required this.placeholder,
+    this.voice,
+    super.key,
+  });
 
   /// What was typed.
   final String query;
@@ -190,53 +198,101 @@ class SearchQueryBar extends StatelessWidget {
   /// What it says while nothing is typed.
   final String placeholder;
 
+  /// The button that has the device listen: a [SearchVoiceButton].
+  final Widget? voice;
+
   static const _icon = 40.0;
   static const _iconGap = 22.0;
   static const _line = 2.0;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    textField: true,
-    label: placeholder,
-    value: query,
-    child: ExcludeSemantics(
-      child: Container(
-        height: SearchMetrics.fieldHeight,
-        decoration: const BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: ScreenOneColors.champagne, width: _line),
+  Widget build(BuildContext context) => Container(
+    height: SearchMetrics.fieldHeight,
+    decoration: const BoxDecoration(
+      border: Border(
+        bottom: BorderSide(color: ScreenOneColors.champagne, width: _line),
+      ),
+    ),
+    child: Row(
+      children: [
+        voice ??
+            const ExcludeSemantics(
+              child: ScreenOneIcon(
+                ScreenOneIcons.search,
+                size: _icon,
+                color: ScreenOneColors.champagne,
+              ),
+            ),
+        const SizedBox(width: _iconGap),
+        Expanded(
+          child: Semantics(
+            container: true,
+            textField: true,
+            label: placeholder,
+            value: query,
+            child: ExcludeSemantics(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      query,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.fade,
+                      style: ScreenOneListText.searchQuery,
+                    ),
+                  ),
+                  const _Caret(),
+                  if (query.isEmpty)
+                    Flexible(
+                      child: Text(
+                        placeholder,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: ScreenOneSearchText.placeholder,
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
-        child: Row(
-          children: [
-            const ScreenOneIcon(
-              ScreenOneIcons.search,
-              size: _icon,
-              color: ScreenOneColors.champagne,
-            ),
-            const SizedBox(width: _iconGap),
-            Flexible(
-              child: Text(
-                query,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.fade,
-                style: ScreenOneListText.searchQuery,
-              ),
-            ),
-            const _Caret(),
-            if (query.isEmpty)
-              Flexible(
-                child: Text(
-                  placeholder,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ScreenOneSearchText.placeholder,
-                ),
-              ),
-          ],
-        ),
-      ),
+      ],
+    ),
+  );
+}
+
+/// The button of the field that has the device listen, in place of the
+/// magnifier: a microphone, in glass, white once selected.
+class SearchVoiceButton extends StatelessWidget {
+  /// The microphone, [selected] or not by the screen, which [label] names
+  /// for screen readers.
+  const new({
+    required this.label,
+    required this.selected,
+    required this.onPressed,
+    super.key,
+  });
+
+  /// « Rechercher par la voix ».
+  final String label;
+
+  /// The remote is on it.
+  final bool selected;
+
+  /// What a tap does.
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    // Apart from the field, for screen readers.
+    container: true,
+    child: RoundButton(
+      icon: ScreenOneIcons.microphone,
+      label: label,
+      labelShown: false,
+      selected: selected,
+      onPressed: onPressed,
     ),
   );
 }
@@ -1223,6 +1279,7 @@ class SearchLayout extends StatelessWidget {
     required this.results,
     this.person,
     this.empty,
+    this.notification,
     super.key,
   });
 
@@ -1247,6 +1304,9 @@ class SearchLayout extends StatelessWidget {
 
   /// In place of the results, when there are none: « Aucun résultat ».
   final Widget? empty;
+
+  /// At the bottom, over the rest: a `NotificationToast`.
+  final Widget? notification;
 
   static const _personRise = 16.0;
 
@@ -1312,6 +1372,13 @@ class SearchLayout extends StatelessWidget {
               ),
               child: person,
             ),
+          ),
+        if (notification case final notification?)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: ScreenOneSpace.notificationBottom,
+            child: Center(child: notification),
           ),
       ],
     );
