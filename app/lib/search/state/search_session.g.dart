@@ -192,6 +192,72 @@ final class SearchTrendsProvider
 
 String _$searchTrendsHash() => r'effba89bc75931e29e3286203cfa3bdf162ff39c';
 
+/// Where the search was opened from. From the TV guide, it starts over, the
+/// live channels come before the films and series, and Back goes back to the
+/// guide.
+
+@ProviderFor(SearchOpening)
+final searchOpeningProvider = SearchOpeningProvider._();
+
+/// Where the search was opened from. From the TV guide, it starts over, the
+/// live channels come before the films and series, and Back goes back to the
+/// guide.
+final class SearchOpeningProvider
+    extends $NotifierProvider<SearchOpening, SearchOpened> {
+  /// Where the search was opened from. From the TV guide, it starts over, the
+  /// live channels come before the films and series, and Back goes back to the
+  /// guide.
+  SearchOpeningProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'searchOpeningProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$searchOpeningHash();
+
+  @$internal
+  @override
+  SearchOpening create() => SearchOpening();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SearchOpened value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SearchOpened>(value),
+    );
+  }
+}
+
+String _$searchOpeningHash() => r'deaca5d8e1f32f2e8930dcacaf2d3c0576c046a5';
+
+/// Where the search was opened from. From the TV guide, it starts over, the
+/// live channels come before the films and series, and Back goes back to the
+/// guide.
+
+abstract class _$SearchOpening extends $Notifier<SearchOpened> {
+  SearchOpened build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<SearchOpened, SearchOpened>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<SearchOpened, SearchOpened>,
+              SearchOpened,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The search, while the app runs: what was typed, and what it found.
 ///
 /// The device is searched at each letter; the people, on the metadata
@@ -240,7 +306,7 @@ final class SearchSessionProvider
   }
 }
 
-String _$searchSessionHash() => r'c0d5e37c8e0fa1ec95f5b8306e43058aff8187ae';
+String _$searchSessionHash() => r'9c0811b8e920ba9db914d339959c059a5dc1e9af';
 
 /// The search, while the app runs: what was typed, and what it found.
 ///

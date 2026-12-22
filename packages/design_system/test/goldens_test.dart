@@ -1354,6 +1354,7 @@ Future<void> main() async {
           child: const GuidePillRow(
             selected: 0,
             pills: [
+              GuidePill.icon(ScreenOneIcons.search, label: 'Recherche'),
               GuidePill('Mes chaînes', count: '12', selected: true),
               GuidePill('Récentes', count: '4'),
               GuidePill(
@@ -1487,6 +1488,12 @@ Future<void> main() async {
               GuideBackdrop(name: 'France 2', logo: _logo),
               GuideBackdrop(name: 'Novo19'),
             ],
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'behind the guide, the picture of the programme',
+          child: const GuidePicture(
+            image: TestPicture(width: 1280, height: 720),
           ),
         ),
       ],

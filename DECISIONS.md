@@ -1014,6 +1014,21 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - l'ouverture à froid jusqu'à l'accueil complet (budget 3 s), avec trois rangées de plus ;
     - la fluidité dans les rangées : une fiche demandée en avance est décodée sur le fil de l'interface.
   - Écarté par le porteur du projet (2026-12-21) : les touches Menu et Lecture sur les cartes. La fiche de la box (point 8) cite une touche Menu, mais elle vient d'un fichier générique du système : la télécommande n'en a probablement pas.
+- ✅ (2026-12-22, demandé par le porteur du projet) **Guide TV : trouver une chaîne sans fouiller, et ne plus perdre sa place** :
+  - **Recherche** : une loupe, première de la rangée du guide, ouvre la recherche de l'appli.
+  - **Ouverture** : le guide s'ouvre sur la dernière chaîne regardée, dans la liste d'où elle a été lancée (déjà décidé au point 6). Après un zapping, il revient sur la chaîne qu'on regarde, et non sur celle du départ.
+  - **Image du programme** : en grand derrière le guide quand le guide TV en fournit une ; sinon, le logo de la chaîne, comme avant.
+  - **Retour** : depuis la grille, il revient à maintenant, puis à la rangée des genres, puis au menu.
+  - **Place gardée** : chaque liste se retrouve là où on l'a laissée quand on change de genre.
+  - ⏳ Détails à valider :
+    - une seule recherche, celle de l'appli, au lieu de la recherche propre au guide de la maquette. Ouverte depuis le guide, elle repart de zéro, montre les chaînes, les programmes et les pays avant les films et les séries, et Retour ramène au guide ;
+    - « Récentes » repart toujours du haut : la dernière chaîne regardée y est la première. Une liste du fournisseur choisie dans son volet aussi ;
+    - changer de pays oublie les places gardées ;
+    - une chaîne retirée de sa liste est cherchée dans Mes chaînes, puis dans son genre au retour d'une lecture ;
+    - une image de moins de 640 px de large, ou presque aussi haute que large, n'est pas agrandie : le logo reste ;
+    - l'image ne bouge pas (pas de lent zoom), car la grille défile par-dessus ;
+    - l'association avec TMDB pour les programmes sans image (proposition du point 6) n'est pas faite.
+  - **À mesurer sur la box** : la fluidité du guide avec les images en grand. L'image et ses voiles sont assemblés une seule fois, et elle attend que la sélection s'arrête (0,3 s).
 
 **Poste de développement** (PC Windows du porteur du projet) : SDK Flutter, SDK Android en ligne de commande (sans Android Studio) et JDK 21 portable, installés dans un dossier d'outils local. Le `JAVA_HOME` du poste, utilisé par d'autres projets, n'est pas modifié : Flutter reçoit son JDK par `flutter config --jdk-dir`. Le poste n'a pas les droits d'administrateur : Visual Studio (charge « Développement Desktop en C++ ») et le mode développeur de Windows, nécessaires pour compiler la version Windows, n'y sont pas installables. La version Windows est donc compilée par GitHub Actions et seulement lancée sur le PC ; le développement courant se fait sur la box, avec le rechargement à chaud par le réseau.
 

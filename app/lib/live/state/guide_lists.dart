@@ -111,6 +111,12 @@ sealed class PillTarget {
   const new();
 }
 
+/// The search: OK opens it, on the live channels first.
+final class OpenSearchPill extends PillTarget {
+  /// The search.
+  const new();
+}
+
 /// A pill of a list, or back to the genres: the pills that the guide and
 /// the mini-guide share.
 sealed class ShelfPill extends PillTarget {
@@ -238,13 +244,14 @@ List<ShelfPill> pillsOf(GuideShelf shelf, {ChannelGenre? opened}) {
   ];
 }
 
-/// The pills of the guide (`GuideTV.dc.html`): the visit, if any, the
-/// pills of [pillsOf], then « Pays et régions » and « Listes du
+/// The pills of the guide (`GuideTV.dc.html`): the search, the visit, if
+/// any, the pills of [pillsOf], then « Pays et régions » and « Listes du
 /// fournisseur »; within the genre [opened], back, then its lists.
 List<PillTarget> guidePillsOf(GuideShelf shelf, {ChannelGenre? opened}) {
   final shared = pillsOf(shelf, opened: opened);
   if (shared.firstOrNull is BackPill) return shared;
   return [
+    const OpenSearchPill(),
     if (shelf.visit case final visit?) VisitPill(visit),
     ...shared,
     CountriesPill(shelf.countries),

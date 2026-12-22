@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/badges.dart';
@@ -261,9 +263,9 @@ class GuideHero extends StatelessWidget {
   }
 }
 
-/// What the guide shows behind the selected programme, until it has its
-/// picture: the [logo] of the channel, large, or its [name], on a soft
-/// glow; it fades from one channel to the next.
+/// What the guide shows behind the selected programme when it has no
+/// picture (see [GuidePicture]): the [logo] of the channel, large, or its
+/// [name], on a soft glow; it fades from one channel to the next.
 class GuideBackdrop extends StatelessWidget {
   /// The channel [name], showing [logo] if any.
   const new({required this.name, this.logo, super.key});
@@ -334,6 +336,242 @@ class GuideBackdrop extends StatelessWidget {
   }
 }
 
+/// The picture of the selected programme, large behind the guide, over the
+/// logo of its channel; it fades from one programme to the next.
+///
+/// The picture and the veils over it are drawn once into one image
+/// (CLAUDE.md, « Fond préparé »), as high as the veils let it show: the
+/// lower half of the screen, where the grid moves, is left alone. One fade
+/// runs at a time, so two pictures at most lie over each other.
+///
+/// Without a picture, or when it is too small or too narrow to be shown
+/// large, nothing is drawn: the [GuideBackdrop] shows.
+class GuidePicture extends StatefulWidget {
+  /// The picture [image].
+  const new({required this.image, super.key});
+
+  /// The picture of the programme, if any.
+  final ImageProvider? image;
+
+  /// Its size on the board: below, the veils hide it.
+  static const size = Size(1920, 584);
+
+  /// Where the picture lies on the board, filled.
+  static const _frame = Rect.fromLTWH(180, -24, 1780, 1001);
+
+  /// The screen the veils lie on.
+  static const _screen = Rect.fromLTWH(0, 0, 1920, 1080);
+
+  /// The smallest picture shown large, in pixels: a thumbnail would blur.
+  static const _minWidth = 640;
+
+  /// The narrowest picture shown large, its width over its height: little
+  /// would be seen of a poster.
+  static const _minRatio = 1.2;
+
+  @override
+  State<GuidePicture> createState() => _GuidePictureState();
+}
+
+class _GuidePictureState extends State<GuidePicture>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _fade;
+
+  /// The picture shown, prepared, and the one it covers while it fades in.
+  ui.Image? _front;
+  ui.Image? _back;
+
+  /// The picture to show once the fade under way ends, if [_waiting]; none
+  /// to show the logo.
+  ui.Image? _next;
+  var _waiting = false;
+
+  ImageStream? _stream;
+  ImageStreamListener? _listener;
+
+  /// The image asked for, and the pixels in a board unit it was asked at.
+  ImageProvider? _asked;
+  double? _askedAt;
+
+  /// Fades the last picture out when the next one is late: it would lie
+  /// under the text of another programme.
+  Timer? _late;
+
+  @override
+  void initState() {
+    super.initState();
+    _fade = AnimationController(vsync: this, duration: ScreenOneMotion.backdrop)
+      ..addStatusListener(_onFade);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(GuidePicture oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.image != oldWidget.image) _load();
+  }
+
+  @override
+  void dispose() {
+    _stopListening();
+    _fade.dispose();
+    _front?.dispose();
+    _back?.dispose();
+    _next?.dispose();
+    super.dispose();
+  }
+
+  void _load() {
+    final image = widget.image;
+    final density = MediaQuery.devicePixelRatioOf(context);
+    if (image == _asked && density == _askedAt) return;
+    _asked = image;
+    _askedAt = density;
+    _stopListening();
+    // The picture that waits is of another programme.
+    _next?.dispose();
+    _next = null;
+    if (image == null) {
+      _show(null);
+      return;
+    }
+    // Never decoded larger than it is shown, nor larger than it is.
+    final width = (GuidePicture._frame.width * density).ceil();
+    final stream = ResizeImage(
+      image,
+      width: width,
+      height: (GuidePicture._frame.height * density).ceil(),
+      policy: ResizeImagePolicy.fit,
+    ).resolve(createLocalImageConfiguration(context));
+    var arrived = false;
+    final listener = ImageStreamListener(
+      (info, _) {
+        arrived = true;
+        _late?.cancel();
+        final picture = info.image;
+        final large =
+            picture.width >= min(GuidePicture._minWidth, width) &&
+            picture.width >= picture.height * GuidePicture._minRatio;
+        _show(large ? _prepare(picture, density) : null);
+        info.dispose();
+      },
+      onError: (_, _) {
+        // Common: the addresses of a guide often point to nothing, and the
+        // cache of the pictures says so in the log. The logo shows.
+        arrived = true;
+        _late?.cancel();
+        _show(null);
+      },
+    );
+    _stream = stream..addListener(listener);
+    _listener = listener;
+    if (!arrived) {
+      _late = Timer(ScreenOneMotion.backdropWait, () => _show(null));
+    }
+  }
+
+  void _stopListening() {
+    _late?.cancel();
+    _late = null;
+    if (_listener case final listener?) _stream?.removeListener(listener);
+    _stream = null;
+    _listener = null;
+  }
+
+  /// [picture] in its place under the veils, in one image: no larger than
+  /// the picture needs, at [density] pixels in a board unit at most.
+  static ui.Image _prepare(ui.Image picture, double density) {
+    final scale = min(density, picture.width / GuidePicture._frame.width);
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)
+      ..scale(scale)
+      ..drawRect(
+        GuidePicture._screen,
+        Paint()..color = ScreenOneColors.background,
+      );
+    paintImage(
+      canvas: canvas,
+      rect: GuidePicture._frame,
+      image: picture,
+      fit: BoxFit.cover,
+    );
+    // A little beyond the screen: the last pixels of the image may be a part
+    // of a board unit, and would show without their veils.
+    for (final veil in GuideVeils._veils) {
+      canvas.drawRect(
+        GuidePicture._screen.inflate(4),
+        Paint()..shader = veil.createShader(GuidePicture._screen),
+      );
+    }
+    final drawing = recorder.endRecording();
+    final image = drawing.toImageSync(
+      (GuidePicture.size.width * scale).ceil(),
+      (GuidePicture.size.height * scale).ceil(),
+    );
+    drawing.dispose();
+    return image;
+  }
+
+  /// Fades to [image], or to the logo without one: at once, or when the
+  /// fade under way ends.
+  void _show(ui.Image? image) {
+    if (_fade.isAnimating) {
+      _next?.dispose();
+      _next = image;
+      _waiting = true;
+      return;
+    }
+    if (image == null) {
+      if (_front != null) _fade.reverse();
+      return;
+    }
+    setState(() {
+      _back = _front;
+      _front = image;
+    });
+    _fade.forward(from: 0);
+  }
+
+  void _onFade(AnimationStatus status) {
+    // `forward(from: 0)` first says it is dismissed: nothing ended.
+    if (status.isAnimating || (status.isDismissed && _back != null)) return;
+    setState(() {
+      _back?.dispose();
+      _back = null;
+      if (status.isDismissed) {
+        _front?.dispose();
+        _front = null;
+      }
+    });
+    if (!_waiting) return;
+    final next = _next;
+    _next = null;
+    _waiting = false;
+    _show(next);
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox.fromSize(
+    size: GuidePicture.size,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        if (_back case final back?) RawImage(image: back, fit: BoxFit.fill),
+        if (_front case final front?)
+          FadeTransition(
+            opacity: _fade,
+            child: RawImage(image: front, fit: BoxFit.fill),
+          ),
+      ],
+    ),
+  );
+}
+
 /// The veils over what lies behind the guide, that keep its text
 /// readable: drawn once.
 class GuideVeils extends StatelessWidget {
@@ -368,14 +606,16 @@ class GuideVeils extends StatelessWidget {
     stops: [0, 0.16],
   );
 
+  /// The veils, one over the other.
+  static const List<Gradient> _veils = [_left, _bottom, _top];
+
   @override
-  Widget build(BuildContext context) => const RepaintBoundary(
+  Widget build(BuildContext context) => RepaintBoundary(
     child: Stack(
       fit: StackFit.expand,
       children: [
-        DecoratedBox(decoration: BoxDecoration(gradient: _left)),
-        DecoratedBox(decoration: BoxDecoration(gradient: _bottom)),
-        DecoratedBox(decoration: BoxDecoration(gradient: _top)),
+        for (final veil in _veils)
+          DecoratedBox(decoration: BoxDecoration(gradient: veil)),
       ],
     ),
   );
@@ -393,8 +633,8 @@ enum GuidePillLook {
   back,
 }
 
-/// A pill of the row above the guide: a list of channels, a genre, or
-/// back to the genres.
+/// A pill of the row above the guide: a list of channels, a genre, back to
+/// the genres, or an icon alone.
 class GuidePill extends StatelessWidget {
   /// The pill [name].
   const new(
@@ -407,10 +647,27 @@ class GuidePill extends StatelessWidget {
     this.close = false,
     this.semanticsLabel,
     super.key,
-  });
+  }) : icon = null;
 
-  /// « Mes chaînes », « Sport ».
+  /// The pill of an [icon] alone, read out as [label]: the search.
+  const new icon(
+    IconShape this.icon, {
+    required String label,
+    this.selected = false,
+    super.key,
+  }) : name = '',
+       value = '',
+       count = null,
+       look = GuidePillLook.rest,
+       drill = false,
+       close = false,
+       semanticsLabel = label;
+
+  /// « Mes chaînes », « Sport »; empty for an [icon].
   final String name;
+
+  /// What it shows in place of a name, if anything.
+  final IconShape? icon;
 
   /// After [name], fainter: what is chosen in it.
   final String value;
@@ -435,6 +692,8 @@ class GuidePill extends StatelessWidget {
 
   static const _height = 50.0;
   static const _padding = EdgeInsets.symmetric(horizontal: 22);
+  static const _iconPadding = EdgeInsets.symmetric(horizontal: 16);
+  static const _iconAlone = 26.0;
   static const _gap = 10.0;
   static const _backIcon = 20.0;
   static const _drillIcon = 16.0;
@@ -465,6 +724,7 @@ class GuidePill extends StatelessWidget {
             GuidePillLook.rest => (_rest, _restText, _restSub),
           };
     final count = this.count;
+    final icon = this.icon;
     final pill = SmoothScale(
       scale: selected ? ScreenOneScale.pill : 1,
       duration: ScreenOneMotion.bar,
@@ -473,7 +733,7 @@ class GuidePill extends StatelessWidget {
         duration: ScreenOneMotion.color,
         curve: ScreenOneMotion.ease,
         height: _height,
-        padding: _padding,
+        padding: icon == null ? _padding : _iconPadding,
         decoration: BoxDecoration(
           color: background,
           borderRadius: BorderRadius.circular(_height / 2),
@@ -488,7 +748,10 @@ class GuidePill extends StatelessWidget {
                 size: _backIcon,
                 color: color,
               ),
-            Text(name, style: ScreenOneGuideText.pill.copyWith(color: color)),
+            if (icon != null)
+              ScreenOneIcon(icon, size: _iconAlone, color: color)
+            else
+              Text(name, style: ScreenOneGuideText.pill.copyWith(color: color)),
             if (value.isNotEmpty)
               Text(
                 value,
@@ -1359,7 +1622,8 @@ class GuideGrid extends StatelessWidget {
 }
 
 /// The TV guide (`GuideTV.dc.html`), laid out on the board: what lies
-/// behind, the [logo] of the app and the [clock], the [hero] of the
+/// behind, the [backdrop] and the [picture] over it, the [logo] of the app
+/// and the [clock], the [hero] of the
 /// programme selected, the [pills] of the lists, the [counter] and the
 /// [ruler], then the [grid]; the [numberEntry] while a number is typed, a
 /// [panel], and a [notification].
@@ -1375,6 +1639,7 @@ class GuideLayout extends StatelessWidget {
     required this.counter,
     required this.ruler,
     required this.grid,
+    this.picture,
     this.numberEntry,
     this.panel,
     this.notification,
@@ -1408,6 +1673,9 @@ class GuideLayout extends StatelessWidget {
   /// A [GuideGrid].
   final Widget grid;
 
+  /// A [GuidePicture].
+  final Widget? picture;
+
   /// A `LiveNumberCard`, while a number is typed.
   final Widget? numberEntry;
 
@@ -1433,6 +1701,7 @@ class GuideLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final picture = this.picture;
     final numberEntry = this.numberEntry;
     final panel = this.panel;
     final notification = this.notification;
@@ -1440,6 +1709,12 @@ class GuideLayout extends StatelessWidget {
       children: [
         Positioned(left: _backdrop.dx, top: _backdrop.dy, child: backdrop),
         const Positioned.fill(child: IgnorePointer(child: GuideVeils())),
+        if (picture != null)
+          Positioned(
+            left: 0,
+            top: 0,
+            child: IgnorePointer(child: RepaintBoundary(child: picture)),
+          ),
         Positioned(left: _margin, top: ScreenOneSpace.logoTop, child: logo),
         Positioned(
           right: _margin,

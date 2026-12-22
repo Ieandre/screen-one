@@ -80,6 +80,28 @@ final class SearchResults {
   bool get hasQuery => SearchText(typed).joined.isNotEmpty;
 }
 
+/// How the search was last opened: from the TV guide, or from the menu, and
+/// how many times it was from the guide.
+typedef SearchOpened = ({bool fromGuide, int times});
+
+/// Where the search was opened from. From the TV guide, it starts over, the
+/// live channels come before the films and series, and Back goes back to the
+/// guide.
+@Riverpod(keepAlive: true)
+class SearchOpening extends _$SearchOpening {
+  @override
+  SearchOpened build() => (fromGuide: false, times: 0);
+
+  /// Opened from the TV guide: nothing is typed yet.
+  void fromGuide() {
+    ref.read(searchSessionProvider.notifier).clear();
+    state = (fromGuide: true, times: state.times + 1);
+  }
+
+  /// Opened from the menu: as it was left.
+  void fromMenu() => state = (fromGuide: false, times: state.times);
+}
+
 /// The search, while the app runs: what was typed, and what it found.
 ///
 /// The device is searched at each letter; the people, on the metadata
@@ -97,6 +119,13 @@ class SearchSession extends _$SearchSession {
   SearchResults build() {
     ref.onDispose(() => _peopleWait?.cancel());
     return const SearchResults();
+  }
+
+  /// Forgets what was typed, and what it found.
+  void clear() {
+    _asked++;
+    _peopleWait?.cancel();
+    state = const SearchResults();
   }
 
   /// Reads ahead what the search keeps in memory, before the first letter;
