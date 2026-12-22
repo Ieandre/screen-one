@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/first_launch/state/setup.dart';
 import 'package:screen_one/first_sorting/state/my_channels_picker.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
@@ -38,6 +39,8 @@ class _MyChannelsPageState extends ConsumerState<MyChannelsPage> {
   @override
   void initState() {
     super.initState();
+    final setup = ref.read(setupProvider.notifier);
+    if (!widget.fromSettings) unawaited(setup.reached(SetupStep.channels));
     ref.listenManual(myChannelsPickerProvider, (_, picking) {
       // Nothing to number: the page the app opens on, or back.
       if (picking case AsyncData(value: null) || AsyncError()) {
@@ -46,6 +49,7 @@ class _MyChannelsPageState extends ConsumerState<MyChannelsPage> {
           if (widget.fromSettings) {
             context.pop();
           } else {
+            if (!picking.hasError) unawaited(setup.finish());
             context.go(ref.read(openingPageProvider).path);
           }
         });
@@ -81,6 +85,10 @@ class _MyChannelsPageState extends ConsumerState<MyChannelsPage> {
   Future<void> _leave(String path) async {
     await ref.read(myChannelsPickerProvider.notifier).save();
     if (!mounted) return;
+    // « Mes chaînes » is set: nothing is left to go on with.
+    if (widget.fromSettings || path == goodShowPath) {
+      unawaited(ref.read(setupProvider.notifier).finish());
+    }
     if (widget.fromSettings) {
       context.pop();
     } else {

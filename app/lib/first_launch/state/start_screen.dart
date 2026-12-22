@@ -1,4 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:screen_one/first_launch/state/setup.dart';
+import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/settings/state/app_settings.dart';
 import 'package:screen_one/subscriptions/state/active_subscription.dart';
@@ -18,6 +20,10 @@ enum StartScreen {
   /// « Qui regarde ? », then the page of the menu the app opens on: a
   /// subscription is kept, and the device has two profiles or more.
   whoIsWatching,
+
+  /// The setup of the subscription in use, left before its end: it goes on
+  /// where it was ([Setup]).
+  setup,
 }
 
 /// The screen the app opens on, once the kept subscriptions are read, and
@@ -25,13 +31,21 @@ enum StartScreen {
 @riverpod
 Future<StartScreen> startScreen(Ref ref) async {
   final vault = ref.watch(subscriptionVaultProvider);
-  await ref.read(appSettingsProvider.future);
+  final settings = await ref.read(appSettingsProvider.future);
   try {
     final kept = await vault.read();
     if (kept.isEmpty) return StartScreen.welcome;
-    // A first profile, if the first launch was left before one was made.
-    final list = ref.read(profileListProvider.notifier);
-    await list.makeFirst();
+    final before = await ref.read(profileListProvider.future);
+    final setup = await ref
+        .read(setupProvider.notifier)
+        .resume(
+          activeAmong(kept, settings.activeSource),
+          withProfiles: before.isNotEmpty,
+        );
+    // From the import on, the setup makes the first profile itself.
+    if (setup == importPath) return StartScreen.setup;
+    await ref.read(profileListProvider.notifier).makeFirst();
+    if (setup != null) return StartScreen.setup;
     final profiles = await ref.read(profileListProvider.future);
     return profiles.length >= 2 ? StartScreen.whoIsWatching : StartScreen.home;
   } on VaultUnreadable {

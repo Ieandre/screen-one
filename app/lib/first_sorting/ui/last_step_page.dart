@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/first_launch/state/setup.dart';
 import 'package:screen_one/first_launch/ui/import_follow.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
+import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// « Dernière étape » (`PremierLancement.dc.html`): a short pause before
@@ -30,6 +32,14 @@ class _LastStepPageState extends ConsumerState<LastStepPage> {
   var _messageShown = false;
   Timer? _hideMessage;
 
+  Setup get _setup => ref.read(setupProvider.notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_setup.reached(SetupStep.sorting));
+  }
+
   @override
   void dispose() {
     _hideMessage?.cancel();
@@ -47,8 +57,17 @@ class _LastStepPageState extends ConsumerState<LastStepPage> {
   /// Back to the import, which goes on.
   void _back() => context.go(importPath);
 
-  /// Without channels, or for later: the page the app opens on.
-  void _leave() => context.go(ref.read(openingPageProvider).path);
+  /// Without channels, the setup ends here: the page the app opens on.
+  void _leave() {
+    unawaited(_setup.finish());
+    context.go(ref.read(openingPageProvider).path);
+  }
+
+  /// « Plus tard »: at an opening of the app that finds the channels.
+  void _later() {
+    unawaited(_setup.reached(SetupStep.later));
+    context.go(ref.read(openingPageProvider).path);
+  }
 
   void _retry() => unawaited(ref.read(catalogImportProvider.notifier).retry());
 
@@ -102,7 +121,7 @@ class _LastStepPageState extends ConsumerState<LastStepPage> {
                     ),
                   ),
                   if (failed)
-                    GlassButton(label: text.importLater, onPressed: _leave),
+                    GlassButton(label: text.importLater, onPressed: _later),
                 ],
               ),
               notification: NotificationToast(

@@ -44,6 +44,7 @@ class SubscriptionAdmin extends _$SubscriptionAdmin {
                 ? null
                 : settings.activeSource,
             updates: {...settings.updates}..remove(id),
+            setups: {...settings.setups}..remove(id),
           ),
         );
     // In the background: its import, if one runs, ends first.

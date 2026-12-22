@@ -50,6 +50,7 @@ void main() {
         reserve: PlaybackReserve.long,
         activeSource: _source,
         updates: {_source: CatalogUpdate.onDemand},
+        setups: {_other: SetupStep.countries},
       );
 
       expect(DeviceSettings.fromEntries(settings.entries), settings);
@@ -62,6 +63,7 @@ void main() {
         language: 'fr',
         activeSource: _source,
         updates: {_source: CatalogUpdate.everyLaunch},
+        setups: {_source: SetupStep.sorting},
       );
 
       expect(settings.entries, {
@@ -78,6 +80,7 @@ void main() {
         'advanced.reserve': 'normal',
         'subscriptions.active': 'source-1',
         'subscription.source-1.update': 'everyLaunch',
+        'subscription.source-1.setup': 'sorting',
       });
     });
 
@@ -89,6 +92,7 @@ void main() {
         'playback.ending': '',
         'subscriptions.active': '',
         'subscription.source-1.update': 'hourly',
+        'subscription.source-1.setup': 'almost',
         'subscription..update': 'nightly',
         'subscription.source-2': 'onDemand',
         'something.else': 'value',
@@ -124,6 +128,14 @@ void main() {
       expect(SettingKeys.updateSource('playback.quality'), isNull);
       expect(SettingKeys.updateSource('subscription.source-1'), isNull);
       expect(SettingKeys.updateSource('subscription..update'), isNull);
+      expect(SettingKeys.updateSource('subscription.update'), isNull);
+      expect(SettingKeys.updateSource('subscription.source-1.setup'), isNull);
+    });
+
+    test('tell the source of the key of its setup', () {
+      expect(SettingKeys.setup(_source), 'subscription.source-1.setup');
+      expect(SettingKeys.setupSource('subscription.source-1.setup'), _source);
+      expect(SettingKeys.setupSource('subscription.source-1.update'), isNull);
     });
   });
 }

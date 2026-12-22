@@ -109,6 +109,26 @@ enum CatalogUpdate {
 /// stream plays first: its original version.
 const String originalAudio = 'original';
 
+/// Where the setup of a subscription stands, for the app to go on from
+/// there when it was closed before the end.
+enum SetupStep {
+  /// The import is followed, and the profiles are made.
+  profiles,
+
+  /// « Dernière étape », and what the sorting did.
+  sorting,
+
+  /// The countries to show.
+  countries,
+
+  /// « Mes chaînes ».
+  channels,
+
+  /// Left for later, as the channels did not come: it goes on once they
+  /// are there.
+  later,
+}
+
 /// The settings of the device (Paramètres), with their defaults
 /// (DECISIONS.md, point 6, « Maquette des paramètres »).
 ///
@@ -168,6 +188,10 @@ abstract class DeviceSettings with _$DeviceSettings {
     /// When the catalog of each subscription is imported again; nightly for
     /// one not listed.
     @Default(<SourceId, CatalogUpdate>{}) Map<SourceId, CatalogUpdate> updates,
+
+    /// Where the setup of each subscription stands; one not listed is set
+    /// up.
+    @Default(<SourceId, SetupStep>{}) Map<SourceId, SetupStep> setups,
   }) = _DeviceSettings;
 
   /// The settings stored as [entries]: a setting missing, or that cannot
@@ -220,6 +244,10 @@ abstract class DeviceSettings with _$DeviceSettings {
           ?SettingKeys.updateSource(key): ?CatalogUpdate.values
               .asNameMap()[value],
       },
+      setups: {
+        for (final MapEntry(:key, :value) in entries.entries)
+          ?SettingKeys.setupSource(key): ?SetupStep.values.asNameMap()[value],
+      },
     );
   }
 }
@@ -268,23 +296,31 @@ abstract final class SettingKeys {
   /// [DeviceSettings.activeSource].
   static const activeSource = 'subscriptions.active';
 
-  static const _updatePrefix = 'subscription.';
+  static const _sourcePrefix = 'subscription.';
   static const _updateSuffix = '.update';
+  static const _setupSuffix = '.setup';
 
   /// The key of when the catalog of [source] is imported again.
   static String update(SourceId source) =>
-      '$_updatePrefix${source.value}$_updateSuffix';
+      '$_sourcePrefix${source.value}$_updateSuffix';
 
   /// The source whose update [key] tells, if it is the key of one.
-  static SourceId? updateSource(String key) {
-    if (!key.startsWith(_updatePrefix) || !key.endsWith(_updateSuffix)) {
-      return null;
-    }
-    final id = key.substring(
-      _updatePrefix.length,
-      key.length - _updateSuffix.length,
-    );
-    return id.isEmpty ? null : SourceId(id);
+  static SourceId? updateSource(String key) => _sourceOf(key, _updateSuffix);
+
+  /// The key of where the setup of [source] stands.
+  static String setup(SourceId source) =>
+      '$_sourcePrefix${source.value}$_setupSuffix';
+
+  /// The source whose setup [key] tells, if it is the key of one.
+  static SourceId? setupSource(String key) => _sourceOf(key, _setupSuffix);
+
+  static SourceId? _sourceOf(String key, String suffix) {
+    if (!key.startsWith(_sourcePrefix) || !key.endsWith(suffix)) return null;
+    // The two may overlap, in a key that names no source.
+    final end = key.length - suffix.length;
+    return end <= _sourcePrefix.length
+        ? null
+        : SourceId(key.substring(_sourcePrefix.length, end));
   }
 }
 
@@ -313,6 +349,8 @@ extension DeviceSettingsEntries on DeviceSettings {
     SettingKeys.activeSource: ?activeSource?.value,
     for (final MapEntry(:key, :value) in updates.entries)
       SettingKeys.update(key): value.name,
+    for (final MapEntry(:key, :value) in setups.entries)
+      SettingKeys.setup(key): value.name,
   };
 
   /// What changes from these settings to [next], by key: the new value, or
