@@ -129,8 +129,9 @@ void main() {
     expect(await container.read(liveCountriesProvider.future), {'FR', 'INT'});
     expect(focus().list, const GenreList(ChannelGenre.general));
     expect(focus().zone, GuideZone.pills);
-    // The visit, « Mes chaînes », « Récentes », then the first genre.
-    expect(focus().pill, 3);
+    // The search, the visit, « Mes chaînes », « Récentes », then the first
+    // genre.
+    expect(focus().pill, 4);
     expect(await names(const GenreList(ChannelGenre.general)), ['Globo']);
     expect(await container.read(providerCategoriesProvider.future), [
       (id: '30', name: 'AM | BRAZIL', channels: 2, entries: 4),
@@ -142,7 +143,7 @@ void main() {
     await navigator().visit('XX');
 
     expect(focus().list, const MineList());
-    expect(focus().pill, 1);
+    expect(focus().pill, 2);
   });
 
   test('ending a visit keeps the whole genre of a part of one', () async {
@@ -159,8 +160,8 @@ void main() {
     expect(container.read(countryVisitProvider), isNull);
     expect(focus().list, const GenreList(ChannelGenre.sports));
     expect(focus().zone, GuideZone.pills);
-    // « Mes chaînes », « Récentes », Généralistes, then Sport.
-    expect(focus().pill, 3);
+    // The search, « Mes chaînes », « Récentes », Généralistes, then Sport.
+    expect(focus().pill, 4);
     expect(await names(const GenreList(ChannelGenre.sports)), [
       'beIN SPORTS 1',
     ]);
@@ -177,7 +178,7 @@ void main() {
     navigator().show(_brazil);
     await navigator().endVisit();
     expect(focus().list, const MineList());
-    expect(focus().pill, 0);
+    expect(focus().pill, 1);
   });
 
   test(

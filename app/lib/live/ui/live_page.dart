@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/live/state/guide_focus.dart';
 import 'package:screen_one/live/state/guide_lists.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
@@ -213,7 +214,7 @@ class _LivePageState extends ConsumerState<LivePage> {
       _hideBanner?.cancel();
       setState(() => _bannerShown = false);
     } else {
-      context.go(MenuPage.live.path);
+      _toGuide();
     }
   }
 
@@ -308,7 +309,23 @@ class _LivePageState extends ConsumerState<LivePage> {
     };
   }
 
-  void _toGuide() => context.go(MenuPage.live.path);
+  /// To the TV guide, on the channel being watched.
+  void _toGuide() {
+    final tuning = ref.read(liveSessionProvider(widget.start)).value;
+    if (tuning != null) {
+      unawaited(
+        ref
+            .read(guideNavigatorProvider.notifier)
+            .showWatched(
+              tuning.channel.channel,
+              list: tuning.list,
+              position: tuning.position,
+              channels: tuning.channels.length,
+            ),
+      );
+    }
+    context.go(MenuPage.live.path);
+  }
 
   void _openDetails() => setState(() => _details = true);
 

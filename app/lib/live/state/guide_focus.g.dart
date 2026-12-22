@@ -9,17 +9,17 @@ part of 'guide_focus.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// What the remote does in the TV guide: it stays where it was left while
-/// the app runs.
+/// the app runs, in each list, and follows the channel watched.
 
 @ProviderFor(GuideNavigator)
 final guideNavigatorProvider = GuideNavigatorProvider._();
 
 /// What the remote does in the TV guide: it stays where it was left while
-/// the app runs.
+/// the app runs, in each list, and follows the channel watched.
 final class GuideNavigatorProvider
     extends $NotifierProvider<GuideNavigator, GuideFocus> {
   /// What the remote does in the TV guide: it stays where it was left while
-  /// the app runs.
+  /// the app runs, in each list, and follows the channel watched.
   GuideNavigatorProvider._()
     : super(
         from: null,
@@ -47,10 +47,10 @@ final class GuideNavigatorProvider
   }
 }
 
-String _$guideNavigatorHash() => r'6c3120fdfcc362f61dbc73e07641bc83a6b0eb54';
+String _$guideNavigatorHash() => r'30758fb59e7a3008dbd5ef0aba751bcd01755ac7';
 
 /// What the remote does in the TV guide: it stays where it was left while
-/// the app runs.
+/// the app runs, in each list, and follows the channel watched.
 
 abstract class _$GuideNavigator extends $Notifier<GuideFocus> {
   GuideFocus build();

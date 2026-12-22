@@ -672,6 +672,26 @@ void main() {
         [SearchGroup.series, SearchGroup.channels, SearchGroup.films],
       );
     });
+
+    test('from the TV guide, puts the live channels first', () {
+      expect(
+        orderSearchGroups(liveFirst: true, {
+          SearchGroup.films: 100,
+          SearchGroup.people: 95,
+          SearchGroup.channels: 50,
+          SearchGroup.programs: 60,
+          SearchGroup.countries: 40,
+          SearchGroup.series: 0,
+        }),
+        [
+          SearchGroup.programs,
+          SearchGroup.channels,
+          SearchGroup.countries,
+          SearchGroup.films,
+          SearchGroup.people,
+        ],
+      );
+    });
   });
 
   group('LocalSearch', () {

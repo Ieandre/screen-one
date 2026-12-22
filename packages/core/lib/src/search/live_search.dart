@@ -25,18 +25,27 @@ enum SearchGroup {
   programs,
 
   /// « Pays et régions ».
-  countries,
+  countries;
+
+  /// Of the live channels, not of the films and series.
+  bool get isLive => this == channels || this == programs || this == countries;
 }
 
 /// The rows that have results, the one whose first result answers best
 /// first, then in the order of [SearchGroup]: [best] gives the score of
-/// the first result of each row.
-List<SearchGroup> orderSearchGroups(Map<SearchGroup, int> best) {
+/// the first result of each row. With [liveFirst], for a search opened from
+/// the TV guide, those of the live channels come before the others.
+List<SearchGroup> orderSearchGroups(
+  Map<SearchGroup, int> best, {
+  bool liveFirst = false,
+}) {
   return [
     for (final group in SearchGroup.values)
       if (best[group] case final score? when score > 0) group,
   ]..sort(
-    (a, b) => best[a] != best[b]
+    (a, b) => liveFirst && a.isLive != b.isLive
+        ? (a.isLive ? -1 : 1)
+        : best[a] != best[b]
         ? best[b]!.compareTo(best[a]!)
         : a.index.compareTo(b.index),
   );

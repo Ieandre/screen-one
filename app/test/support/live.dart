@@ -286,10 +286,14 @@ final class MemoryRecentChannels implements RecentChannelsRepository {
   /// The channels watched of each source, the last first.
   final Map<SourceId, List<RecentChannel>> kept = {};
 
+  /// What reading them throws, if anything.
+  Exception? failure;
+
   @override
-  Future<List<RecentChannel>> recent(SourceId source) async => [
-    ...?kept[source],
-  ];
+  Future<List<RecentChannel>> recent(SourceId source) async {
+    if (failure case final failure?) throw failure;
+    return [...?kept[source]];
+  }
 
   @override
   Future<void> watched(
