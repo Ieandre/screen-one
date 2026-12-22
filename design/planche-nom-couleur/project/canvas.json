@@ -264,6 +264,32 @@
       "x": 4000,
       "y": 0,
       "title": "Attente longue — après une mise à jour de l’appli"
+    },
+    "ImagesAujourdhui.dc.html": {
+      "h": 1080,
+      "page": "images",
+      "title": "Aujourd’hui",
+      "w": 1920,
+      "x": 0,
+      "y": 0,
+      "is_interactive": true
+    },
+    "ImagesProposition.dc.html": {
+      "h": 1080,
+      "page": "images",
+      "title": "Proposition",
+      "w": 1920,
+      "x": 2000,
+      "y": 0,
+      "is_interactive": true
+    },
+    "ImagesCas.dc.html": {
+      "h": 1080,
+      "page": "images",
+      "title": "Les cas, côte à côte",
+      "w": 1920,
+      "x": 4000,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -297,7 +323,9 @@
     "lecteur-titre",
     "lecteur-mode-emploi",
     "direct-titre",
-    "direct-mode-emploi"
+    "direct-mode-emploi",
+    "images-titre",
+    "images-mode-emploi"
   ],
   "notes": {
     "accueil-mode-emploi": {
@@ -486,6 +514,23 @@
       "x": 6000,
       "y": 0,
       "text": "Mode d’emploi : chaque écran se joue tout seul quand il s’affiche. Cliquez dedans, puis Entrée pour rejouer, ↓ pour rejouer au ralenti (×4). Les boutons en pointillés font de même à la souris.\n\nCe qui se passe :\n1. Dès l’appui sur l’icône, Android affiche S¹ au centre, sur le fond de l’appli : c’est l’écran du système, posé avant même que l’appli démarre.\n2. Vers 1 s, l’appli prend le relais avec la même image, au pixel près, puis « Screen One » se déroule depuis le 1.\n3. Dès que l’écran d’arrivée est prêt (fond et premières images déjà décodés), le logo glisse à sa place pendant que l’image s’allume et que la rangée monte. La télécommande répond dès ce moment : un appui termine l’animation.\n\nRègles :\n- La durée suit le vrai chargement, elle n’est jamais allongée pour le spectacle (2,5 s sur la box).\n- Toute première ouverture : le logo glisse jusqu’à sa place sur Bienvenue, sans changer de taille.\n- « Qui regarde ? » (deux profils ou plus) : cet écran n’a pas de logo, le logo s’efface en fondu.\n- Au-delà de 3 s : un filet champagne avance sous le logo. « Mise à jour de Screen One » seulement après une nouvelle version de l’appli (45 s en vrai, accéléré ici).\n- Sans son. Ni lueur, ni particules, ni roue qui tourne.\n- Niveau d’effets allégé : mêmes étapes, sans le léger recul du fond."
+    },
+    "images-titre": {
+      "kind": "title1",
+      "maxW": 5920,
+      "page": "images",
+      "w": 240,
+      "x": 0,
+      "y": -320,
+      "text": "Quand une image manque — direction B"
+    },
+    "images-mode-emploi": {
+      "fill": "orange",
+      "page": "images",
+      "w": 480,
+      "x": 6000,
+      "y": 0,
+      "text": "Mode d’emploi : bouton Play sur « Aujourd’hui » ou « Proposition », cliquez dedans, puis les flèches. Mêmes titres, dans le même ordre : comparez.\n\n1. Seulement l’affiche (film pas encore reconnu, ou sans image de fond) : le haut de l’affiche devient le fond, fondu dans ses propres couleurs. Son titre est le plus souvent en bas, donc hors cadre.\n\n2. Pas de logo : le nom prend une taille selon sa longueur, et ce qui suit « : » ou un tiret passe en dessous, plus petit.\n\n3. Aucune image : une couleur sombre, toujours la même pour un titre, et son nom. Aussi pour les affiches des grilles.\n\nÀ juger : DreamQuil (dernier film) et Fanny (3e série), dont l’affiche porte son titre en haut ou au milieu. Ce sont les moins bons cas.\n\nTitres et images : ceux de la liste de test. Violent Night 2, Wrong One, L’Homme à la hotte et DreamQuil sont montrés comme avant leur rapprochement avec TMDB."
     }
   },
   "order": [
@@ -518,9 +563,16 @@
     "CompListes.dc.html",
     "Ouverture.dc.html",
     "OuverturePremiere.dc.html",
-    "OuvertureLongue.dc.html"
+    "OuvertureLongue.dc.html",
+    "ImagesAujourdhui.dc.html",
+    "ImagesProposition.dc.html",
+    "ImagesCas.dc.html"
   ],
   "pages": [
+    {
+      "id": "images",
+      "name": "Quand une image manque"
+    },
     {
       "id": "composants",
       "name": "Composants"
