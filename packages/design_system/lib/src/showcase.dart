@@ -595,8 +595,8 @@ class ShowcaseMessage extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: _gap,
         children: [
-          Text(title, style: ScreenOneShowcaseText.emptyTitle),
-          Text(text, style: ScreenOneShowcaseText.emptyText),
+          Text(title, style: ScreenOneShowcaseText.messageTitle),
+          Text(text, style: ScreenOneShowcaseText.messageText),
         ],
       ),
     ),
