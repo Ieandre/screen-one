@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -262,11 +266,106 @@ void main() {
     });
   });
 
+  group('the picture of the programme', () {
+    const wide = TestPicture(width: 1280, height: 720);
+    const other = TestPicture(width: 1920, height: 1080);
+
+    Future<void> show(WidgetTester tester, ImageProvider? image) async {
+      await onScreen(tester, GuidePicture(image: image));
+      await tester.pump();
+    }
+
+    List<ui.Image> shown(WidgetTester tester) => [
+      for (final raw in tester.widgetList<RawImage>(find.byType(RawImage)))
+        raw.image!,
+    ];
+
+    testWidgets('is drawn once with its veils, down to where they hide it', (
+      tester,
+    ) async {
+      await show(tester, wide);
+      await tester.pump(ScreenOneMotion.backdrop);
+      final image = shown(tester).single;
+      // No larger than the picture needs.
+      expect(image.width, (1920 * 1280 / 1780).ceil());
+      expect(image.width / image.height, closeTo(1920 / 584, 0.01));
+
+      final pixels = (await tester.runAsync(image.toByteData))!;
+      int red(int x, int y) => pixels.getUint8((y * image.width + x) * 4);
+      expect(red(image.width - 10, image.height * 2 ~/ 3), greaterThan(60));
+      // The text, and the grid: dark.
+      expect(red(20, image.height ~/ 2), lessThan(20));
+      expect(red(image.width - 10, image.height - 1), lessThan(8));
+    });
+
+    testWidgets('leaves the logo when there is none, or it is too small, too '
+        'narrow or missing', (tester) async {
+      for (final image in <TestPicture?>[
+        null,
+        const TestPicture(width: 320, height: 180),
+        const TestPicture(width: 1000, height: 1500),
+        const TestPicture(width: 1280, height: 720, fails: true),
+      ]) {
+        await show(tester, image);
+        await tester.pumpAndSettle();
+        expect(shown(tester), isEmpty, reason: '$image');
+      }
+    });
+
+    testWidgets('fades over the last one, then lets it go', (tester) async {
+      await show(tester, wide);
+      await tester.pumpAndSettle();
+      await show(tester, other);
+      await tester.pump(ScreenOneMotion.backdrop ~/ 2);
+      expect(shown(tester), hasLength(2));
+      await tester.pumpAndSettle();
+      expect(shown(tester).single.width, (1920 * 1920 / 1780).ceil());
+
+      await show(tester, null);
+      await tester.pump(ScreenOneMotion.backdrop ~/ 2);
+      expect(shown(tester), hasLength(1));
+      await tester.pumpAndSettle();
+      expect(shown(tester), isEmpty);
+    });
+
+    testWidgets('waits for the fade under way: two pictures at most', (
+      tester,
+    ) async {
+      const last = TestPicture(width: 960, height: 540);
+      await show(tester, wide);
+      await tester.pumpAndSettle();
+      await show(tester, other);
+      await tester.pump(ScreenOneMotion.backdrop ~/ 2);
+      await show(tester, last);
+      expect(shown(tester), hasLength(2));
+      await tester.pumpAndSettle();
+      expect(shown(tester).single.width, (1920 * 960 / 1780).ceil());
+    });
+
+    testWidgets('goes when the next one is late, until it comes', (
+      tester,
+    ) async {
+      final late = _LatePicture();
+      await show(tester, wide);
+      await tester.pumpAndSettle();
+      await show(tester, late);
+      expect(shown(tester), hasLength(1));
+      await tester.pump(ScreenOneMotion.backdropWait);
+      await tester.pumpAndSettle();
+      expect(shown(tester), isEmpty);
+
+      late.arrive();
+      await tester.pumpAndSettle();
+      expect(shown(tester), hasLength(1));
+    });
+  });
+
   testWidgets('the layout puts each part in its place', (tester) async {
     await onScreen(
       tester,
       GuideLayout(
         backdrop: const GuideBackdrop(name: 'France 2'),
+        picture: const GuidePicture(image: null),
         logo: const ScreenOneLogo.small('Screen One'),
         clock: '21:47',
         day: 'Jeudi 10 décembre',
@@ -299,6 +398,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(tester.getTopLeft(find.byType(GuidePicture)), Offset.zero);
     expect(tester.getTopLeft(find.byType(GuideHero)), const Offset(120, 140));
     expect(
       tester.getTopLeft(find.byType(GuidePillRow)),
@@ -314,4 +414,31 @@ void main() {
     expect(tester.getTopRight(find.text('21:47').first).dx, 1920 - 120);
     expect(find.byType(LiveNumberCard), findsOneWidget);
   });
+}
+
+/// A picture that comes only when told to.
+class _LatePicture extends ImageProvider<_LatePicture> {
+  final _info = Completer<ImageInfo>();
+
+  /// The picture comes.
+  void arrive() {
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawRect(
+      const Rect.fromLTWH(0, 0, 1280, 720),
+      Paint()..color = const Color(0xFF1F3B5C),
+    );
+    _info.complete(
+      ImageInfo(image: recorder.endRecording().toImageSync(1280, 720)),
+    );
+  }
+
+  @override
+  Future<_LatePicture> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _LatePicture key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(_info.future);
 }
