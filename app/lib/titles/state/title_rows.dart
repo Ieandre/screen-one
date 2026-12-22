@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/titles/state/title_services.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_metadata/screen_one_metadata.dart';
 import 'package:screen_one_sorting/screen_one_sorting.dart';
 
 part 'title_rows.g.dart';
@@ -37,6 +38,13 @@ final class RowTitle {
 
   /// Its poster: the one of the metadata source, else the provider's.
   Uri? get poster => title.metadata?.poster ?? title.work.poster;
+
+  /// Its poster, large enough to stand in for a backdrop on the whole
+  /// screen.
+  Uri? get screenPoster => switch (poster) {
+    final poster? => largePoster(poster),
+    null => null,
+  };
 }
 
 /// The details of the title [id] of [kind] on the metadata source, through

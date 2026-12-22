@@ -349,6 +349,16 @@ Future<void> main() async {
           ),
         ),
         GoldenTestScenario(
+          name: 'without a picture',
+          child: const _Room(
+            Poster(
+              title: 'Berserk - La Bataille de Doldrey',
+              image: null,
+              onPressed: _none,
+            ),
+          ),
+        ),
+        GoldenTestScenario(
           name: 'selected, light effects',
           child: const Effects(
             level: EffectsLevel.light,
@@ -1897,6 +1907,28 @@ Future<void> main() async {
             info: '2026 · Science-fiction',
           ),
         ),
+        GoldenTestScenario(
+          name: 'banner, a long name in two',
+          child: const ShowcaseHero(
+            title: 'Noir comme neige : Chute libre',
+            info: '2026 · Crime · 1 h 27',
+          ),
+        ),
+        for (final (name, title, poster) in [
+          ('card, a poster only', 'Fjord', _poster),
+          ('card, no picture', 'Berserk - La Bataille de Doldrey', null),
+        ])
+          GoldenTestScenario(
+            name: name,
+            child: _Room(
+              ShowcaseCard(
+                title: title,
+                image: null,
+                poster: poster,
+                state: ShowcaseCardState.inRow,
+              ),
+            ),
+          ),
         for (final (name, state, progress) in [
           ('card, selected', ShowcaseCardState.selected, 0.41),
           ('card, in the row', ShowcaseCardState.inRow, null),

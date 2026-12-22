@@ -7,6 +7,7 @@ import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/launch_curtain.dart';
+import 'package:screen_one_design_system/src/missing_pictures.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
@@ -46,10 +47,14 @@ class Poster extends StatelessWidget {
 
   static const _captionWidth = 250.0;
 
+  /// Around the name that stands in for the picture.
+  static const _nameInset = 16.0;
+
   /// The title, under the poster when it is selected.
   final String title;
 
-  /// Its picture; without it, the poster stays dark.
+  /// Its picture; without it, its name over a dark color stands in for it
+  /// (`ImagesCas.dc.html`).
   final ImageProvider? image;
 
   /// Its rating, if shown: « 8,5 ».
@@ -106,6 +111,23 @@ class Poster extends StatelessWidget {
               scale: ScreenOneScale.poster,
               shadows: ScreenOneShadows.picture,
               selectedShadows: ScreenOneShadows.posterSelected,
+              ground: TitleGround.of(title),
+              standIn: ExcludeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.all(_nameInset),
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: TitleName(
+                      title,
+                      place: TitleNamePlace.poster,
+                      room: const Size(
+                        width - 2 * _nameInset,
+                        height - 2 * _nameInset,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
           Positioned(
@@ -701,10 +723,13 @@ class PictureCard extends StatefulWidget {
     this.progress,
     this.shaded = false,
     this.foreground,
+    this.ground,
+    this.standIn,
     super.key,
   });
 
-  /// The picture; without it, the card stays dark.
+  /// The picture; without it, or if it cannot be loaded, [ground] and
+  /// [standIn] show.
   final ImageProvider? image;
 
   /// Its size, at rest.
@@ -742,6 +767,13 @@ class PictureCard extends StatefulWidget {
 
   /// Over the picture, moving with it: the logo of a title.
   final Widget? foreground;
+
+  /// The color in place of a missing picture; without it, the card stays
+  /// dark.
+  final TitleGround? ground;
+
+  /// Over [ground], in place of a missing picture: the name of a title.
+  final Widget? standIn;
 
   @override
   State<PictureCard> createState() => _PictureCardState();
@@ -805,23 +837,34 @@ class _PictureCardState extends State<PictureCard>
               null,
               image,
             ),
-      builder: (context, picture, {required failed}) =>
-          TweenAnimationBuilder<PictureLook>(
-            tween: _LookTween(end: widget.look),
-            duration: ScreenOneMotion.lift,
-            curve: ScreenOneMotion.ease,
-            builder: (context, look, _) => CustomPaint(
-              size: widget.size,
-              painter: _CardPainter(
-                picture: picture,
-                look: look,
-                radius: widget.radius,
-                progress: widget.progress,
-                shaded: widget.shaded,
-                glint: full ? _glintPosition : null,
-              ),
+      builder: (context, picture, {required failed}) {
+        final missing = image == null || failed;
+        final painted = TweenAnimationBuilder<PictureLook>(
+          tween: _LookTween(end: widget.look),
+          duration: ScreenOneMotion.lift,
+          curve: ScreenOneMotion.ease,
+          builder: (context, look, _) => CustomPaint(
+            size: widget.size,
+            painter: _CardPainter(
+              picture: picture,
+              ground: missing ? widget.ground : null,
+              look: look,
+              radius: widget.radius,
+              progress: widget.progress,
+              shaded: widget.shaded,
+              glint: full ? _glintPosition : null,
             ),
           ),
+        );
+        final standIn = widget.standIn;
+        if (!missing || standIn == null) return painted;
+        return Stack(
+          children: [
+            painted,
+            Positioned.fill(child: standIn),
+          ],
+        );
+      },
     );
     final foreground = widget.foreground;
     final shown = foreground == null
@@ -866,6 +909,7 @@ class _PictureCardState extends State<PictureCard>
 class _CardPainter extends CustomPainter {
   new({
     required this.picture,
+    required this.ground,
     required this.look,
     required this.radius,
     required this.progress,
@@ -874,6 +918,7 @@ class _CardPainter extends CustomPainter {
   }) : super(repaint: glint);
 
   final ImageInfo? picture;
+  final TitleGround? ground;
   final PictureLook look;
   final double radius;
   final double? progress;
@@ -916,7 +961,10 @@ class _CardPainter extends CustomPainter {
         colorFilter: ColorFilter.matrix(look.matrix),
       );
     }
-    if (shaded) {
+    final ground = this.ground;
+    ground?.paintCard(canvas, rect, look);
+    // A name reads on the ground as it is: no shade.
+    if (shaded && ground == null) {
       canvas.drawRect(
         rect,
         Paint()
@@ -998,6 +1046,7 @@ class _CardPainter extends CustomPainter {
   @override
   bool shouldRepaint(_CardPainter oldDelegate) =>
       picture != oldDelegate.picture ||
+      ground != oldDelegate.ground ||
       look != oldDelegate.look ||
       radius != oldDelegate.radius ||
       progress != oldDelegate.progress ||

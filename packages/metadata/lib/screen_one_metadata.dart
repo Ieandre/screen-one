@@ -2,5 +2,5 @@
 /// screen_one_core.
 library;
 
-export 'src/tmdb_images.dart' show TmdbImageSize;
+export 'src/tmdb_images.dart' show TmdbImageSize, largePoster;
 export 'src/tmdb_metadata_service.dart';

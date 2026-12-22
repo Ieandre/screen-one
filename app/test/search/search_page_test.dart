@@ -309,7 +309,8 @@ void main() {
       'Pays et régions',
       'Chaînes',
     ]);
-    expect(find.text('Le Grand Voyage'), findsOneWidget);
+    // Under its poster, and in place of its picture, which it has not.
+    expect(find.text('Le Grand Voyage'), findsNWidgets(2));
     expect(find.text('7,5'), findsOneWidget);
     expect(find.text('Brésil'), findsOneWidget);
     expect(find.text('TF1 · En direct'), findsOneWidget);

@@ -287,7 +287,7 @@ void main() {
   group('the rows', () {
     Widget poster(BuildContext context, int index, bool selected) => Poster(
       title: 'Titre $index',
-      image: null,
+      image: const TestPicture(),
       selected: selected,
       onPressed: () {},
     );

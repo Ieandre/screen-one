@@ -147,7 +147,7 @@ Les identifiants de test ne sont **jamais** versionnés : fichier local ignoré 
 - Import complet dans SQLite avec progression, puis rafraîchissement en arrière-plan ; rangée « Nouveautés » à partir des dates d'ajout.
 - Guide TV : XMLTV lu au fil de l'eau, fenêtre d'hier à J+3, complété par l'API Xtream.
   - ✅ (2026-12-22, demandé par le porteur du projet) **Guide de secours automatique** : quand le guide du fournisseur a des trous sur les chaînes françaises, l'appli les comble d'elle-même avec un guide ouvert à tous, **XML TV Fr** (xmltvfr.fr). Constaté ce jour-là : le guide du fournisseur de test s'arrêtait dans la nuit pour TF1, France 2, M6…
-  - ⏳ (2026-12-22, à valider par le porteur du projet) Les règles :
+  - ✅ (validé le 2026-12-22) Les règles :
     - il ne fait que combler : un programme du fournisseur n'est jamais remplacé, et un programme de secours est coupé là où il le rencontre. Un guide ajouté à la main (« Autre adresse ») n'est jamais complété ;
     - il n'est téléchargé (9 Mo) que si la France est affichée et qu'au moins 3 chaînes numérotées de la TNT n'ont pas de programme pendant plus de 2 h sur les 12 h à venir. Un jour normal, il en manque une : rien n'est téléchargé. Le site dit que sa bande passante lui coûte cher ;
     - il est lu à la mise à jour des chaînes, une fois par nuit ; s'il ne répond pas, le guide du fournisseur reste tel quel ;
@@ -226,6 +226,14 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
 - Espacement (2026-12-08, retour du porteur du projet) : le titre d'une rangée reste à au moins 12 px de l'élément sélectionné, une fois grossi et soulevé. Écart de 38 px sur l'accueil et sur Films et Séries, de 34 px dans la recherche.
 - À vérifier sur la vraie TV pendant le développement : visibilité de la sélection à 3 m (ajouter un liseré clair si l'effet de relief seul ne suffit pas).
 - Risque technique à lever dès les premiers jours : fluidité des fonds plein écran sur la box Xiaomi (préchargement, images à la bonne taille, changement de fond seulement quand la sélection s'arrête).
+
+**Quand une image manque** (même canevas, page « Quand une image manque » ; tableaux `ImagesProposition` et `ImagesCas`) : ✅ **validée (2026-12-22)**
+- Constaté sur la liste de test : sur les 80 derniers films français, 12 n'ont pas de logo utilisable et 2 pas d'image de fond ; un titre pas encore reconnu n'a que l'affiche du fournisseur, et 4 % des films n'ont même pas d'affiche.
+- **Seulement l'affiche** : elle devient l'image de fond, nette à droite, et se fond à gauche dans ses propres couleurs, floutées. Même principe sur les cartes, le bandeau et la fiche. L'image est composée une seule fois, comme les autres fonds.
+- **Pas de logo** : le nom prend une taille selon sa longueur ; ce qui suit « : » ou un tiret passe en dessous, plus petit.
+- **Aucune image** : une couleur sombre, toujours la même pour un titre, et son nom. Aussi pour les affiches des grilles et de la recherche.
+- Les chaînes ne changent pas : sans image, leur carte reste sombre, avec leur logo ou leur nom.
+- Limite acceptée : une affiche qui porte son titre en haut ou au milieu le montre deux fois.
 
 **Maquette Films, Séries et Ma liste** (même canevas, page « Films, séries et Ma liste » ; 2026-12-08) : ✅ **validée**
 - Films et Séries : même écran que l'accueil B, avec des rangées par genre.

@@ -14,6 +14,7 @@ import 'package:screen_one/pictures/data/network_picture.dart';
 import 'package:screen_one/titles/state/title_logic.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
 import 'package:screen_one/titles/state/title_source.dart';
+import 'package:screen_one/titles/ui/title_backdrop.dart';
 import 'package:screen_one/titles/ui/title_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -444,13 +445,18 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
         child: ShowcaseLayout(
           backdrop: followShown(
             (channel, title) => Consumer(
-              builder: (context, ref, _) => TitleBackdrop(
-                image: picture(
-                  channel == null
-                      ? title?.backdrop
-                      : onAirOf(ref, channel)?.program.image,
-                ),
-              ),
+              builder: (context, ref, _) => channel != null
+                  ? TitleBackdrop(
+                      image: picture(onAirOf(ref, channel)?.program.image),
+                    )
+                  : TitleBackdrop(
+                      image: backdropOf(
+                        title?.backdrop,
+                        poster: title?.screenPoster,
+                        picture: picture,
+                      ),
+                      ground: title == null ? null : TitleGround.of(title.name),
+                    ),
             ),
           ),
           logo: ScreenOneLogo.small(text.appTitle),
@@ -590,6 +596,7 @@ class _ShowcaseTitleCard extends ConsumerWidget {
     return ShowcaseCard(
       title: title.name,
       image: picture(title.backdrop),
+      poster: picture(title.poster),
       logo: picture(logo),
       progress: _progressOf(title),
       state: state,

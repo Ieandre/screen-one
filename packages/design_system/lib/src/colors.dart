@@ -15,6 +15,25 @@ abstract final class ScreenOneColors {
   /// In place of a picture that is missing or not loaded yet.
   static const missingImage = Color(0xFF141418);
 
+  /// Behind a title without any picture: each a light, at the top right,
+  /// and the dark around it (`ImagesCas.dc.html`).
+  static const List<(Color, Color)> titleGrounds = [
+    (Color(0xFF34415A), Color(0xFF0E1219)),
+    (Color(0xFF4A3238), Color(0xFF150F11)),
+    (Color(0xFF33463C), Color(0xFF0D1310)),
+    (Color(0xFF4A3E30), Color(0xFF15110D)),
+    (Color(0xFF3C3654), Color(0xFF100E18)),
+  ];
+
+  /// What follows the name of a title, under it, in the banner: 78 %.
+  static const heroSubtitle = Color(0xC7F5F5F7);
+
+  /// The same on a card: 82 %.
+  static const cardSubtitle = Color(0xD1F5F5F7);
+
+  /// The same on a poster: 72 %.
+  static const posterSubtitle = Color(0xB8F5F5F7);
+
   /// The shapes of a skeleton, in place of what is on its way: white, 8 %.
   /// Over the background, as dark as a missing picture; over a backdrop,
   /// it lets it show through.
