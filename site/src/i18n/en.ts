@@ -108,6 +108,8 @@ export const en: Dictionary = {
     windowsRequirements: 'Windows 10 or 11, 64-bit',
     macos: 'Mac',
     macosRequirements: 'macOS 12 or later',
+    macosFirstOpening:
+      'On a Mac, if it is blocked: System Settings › Privacy & Security › Open Anyway.',
     codeLabel: 'Downloader code',
     erase: 'Delete',
     go: 'Go',

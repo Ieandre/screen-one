@@ -4,8 +4,8 @@
 # - one APK for every Android device (32 and 64 bits), signed with the
 #   release key: screen-one.apk;
 # - the Windows version, in a zip: screen-one-windows.zip;
-# - the macOS version, for Apple and Intel chips, signed with the Developer
-#   ID of the project owner and notarized by Apple: screen-one-macos.dmg.
+# - the macOS version, for Apple and Intel chips, in a disk image, not signed
+#   by a Developer ID yet: screen-one-macos.dmg.
 # Then it publishes the three together in the latest release, the addresses
 # the website and the Downloader code lead to, and puts the website up to
 # date. If one fails, nothing is published.
@@ -193,12 +193,11 @@ jobs:
           retention-days: 1
 
   macos:
-    name: macOS, signed and notarized
+    name: macOS
     needs: version
     runs-on: macos-latest
     timeout-minutes: 60
-    # The Developer ID of the project owner, the key that notarizes with
-    # Apple, and the TMDB key.
+    # For the TMDB key.
     environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -211,36 +210,6 @@ jobs:
         with:
           path: ~/Library/Caches/org.screenone.build/libmpv
           key: libmpv-macos-${{ hashFiles('third_party/media_kit_libs_macos_video/macos/libmpv/libmpv.lock') }}
-
-      # The Developer ID Application certificate and its private key, in a
-      # keychain of this run only.
-      - name: Developer ID
-        env:
-          CERTIFICATE_BASE64: ${{ secrets.APPLE_DEVELOPER_ID_P12_BASE64 }}
-          CERTIFICATE_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_P12_PASSWORD }}
-        run: |
-          set -euo pipefail
-          if [ -z "$CERTIFICATE_BASE64" ] || [ -z "$CERTIFICATE_PASSWORD" ]; then
-            echo "::error::The release environment has no APPLE_DEVELOPER_ID_P12_BASE64 or APPLE_DEVELOPER_ID_P12_PASSWORD (docs/releases/README.md)."
-            exit 1
-          fi
-          keychain="$RUNNER_TEMP/release.keychain-db"
-          keychain_password="$(openssl rand -hex 24)"
-          security create-keychain -p "$keychain_password" "$keychain"
-          security set-keychain-settings -lut 21600 "$keychain"
-          security unlock-keychain -p "$keychain_password" "$keychain"
-          printf '%s' "$CERTIFICATE_BASE64" | base64 --decode > "$RUNNER_TEMP/developer-id.p12"
-          security import "$RUNNER_TEMP/developer-id.p12" -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
-          rm -f "$RUNNER_TEMP/developer-id.p12"
-          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain" > /dev/null
-          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
-          identity=$(security find-identity -v -p codesigning "$keychain" | awk '/Developer ID Application/ { print $2; exit }')
-          if [ -z "$identity" ]; then
-            echo "::error::The certificate is not a Developer ID Application one."
-            exit 1
-          fi
-          echo "SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
-          echo "SIGNING_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
 
       - name: TMDB key
         env:
@@ -261,20 +230,17 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/defines.json"
 
-      # Each library inside first, then the app, with the hardened runtime
-      # and a secure timestamp, as notarization asks.
-      - name: Sign
+      # Xcode signs the app ad hoc, with no certificate: Apple chips open
+      # nothing without at least that. macOS still asks the viewer to allow
+      # the app the first time (docs/releases/README.md).
+      - name: Ad hoc signature, for both chips
         run: |
           set -euo pipefail
           app="app/build/macos/Build/Products/Release/Screen One.app"
-          find "$app/Contents/Frameworks" -depth \( -name '*.framework' -o -name '*.dylib' \) -print0 |
-            while IFS= read -r -d '' item; do
-              codesign --force --timestamp --options runtime --sign "$SIGNING_IDENTITY" "$item"
-            done
-          codesign --force --timestamp --options runtime \
-            --entitlements app/macos/Runner/Release.entitlements \
-            --sign "$SIGNING_IDENTITY" "$app"
           codesign --verify --deep --strict --verbose=2 "$app"
+          archs=$(lipo -archs "$app/Contents/MacOS/Screen One")
+          echo "Screen One: $archs"
+          [[ " $archs " == *" arm64 "* && " $archs " == *" x86_64 "* ]]
 
       # The app and a link to Applications, to drag it there.
       - name: Disk image
@@ -286,42 +252,6 @@ jobs:
           ln -s /Applications "$staging/Applications"
           dmg="$RUNNER_TEMP/out/screen-one-macos.dmg"
           hdiutil create -volname "Screen One" -srcfolder "$staging" -fs HFS+ -format UDZO -ov "$dmg"
-          codesign --force --timestamp --sign "$SIGNING_IDENTITY" "$dmg"
-
-      # Apple checks the disk image; its ticket is then stapled to it, so
-      # that a Mac without network opens it too.
-      - name: Notarize
-        env:
-          API_KEY_BASE64: ${{ secrets.APPLE_NOTARY_KEY_P8_BASE64 }}
-          API_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
-          API_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
-        run: |
-          set -euo pipefail
-          if [ -z "$API_KEY_BASE64" ] || [ -z "$API_KEY_ID" ] || [ -z "$API_ISSUER_ID" ]; then
-            echo "::error::The release environment has no APPLE_NOTARY_KEY_P8_BASE64, APPLE_NOTARY_KEY_ID or APPLE_NOTARY_ISSUER_ID (docs/releases/README.md)."
-            exit 1
-          fi
-          key="$RUNNER_TEMP/notary-key.p8"
-          printf '%s' "$API_KEY_BASE64" | base64 --decode > "$key"
-          dmg="$RUNNER_TEMP/out/screen-one-macos.dmg"
-          xcrun notarytool submit "$dmg" --key "$key" --key-id "$API_KEY_ID" --issuer "$API_ISSUER_ID" \
-            --wait --timeout 45m --output-format json > "$RUNNER_TEMP/notary.json"
-          status=$(jq -r '.status' "$RUNNER_TEMP/notary.json")
-          if [ "$status" != "Accepted" ]; then
-            xcrun notarytool log "$(jq -r '.id' "$RUNNER_TEMP/notary.json")" \
-              --key "$key" --key-id "$API_KEY_ID" --issuer "$API_ISSUER_ID" || true
-            echo "::error::Apple did not accept the disk image: $status."
-            exit 1
-          fi
-          xcrun stapler staple "$dmg"
-          xcrun stapler validate "$dmg"
-          spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg"
-
-      - name: Forget the Developer ID and the notary key
-        if: always()
-        run: |
-          rm -f "$RUNNER_TEMP/notary-key.p8" "$RUNNER_TEMP/developer-id.p12"
-          if [ -n "${SIGNING_KEYCHAIN:-}" ]; then security delete-keychain "$SIGNING_KEYCHAIN"; fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

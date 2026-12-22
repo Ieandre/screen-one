@@ -109,6 +109,8 @@ export const fr: Dictionary = {
     windowsRequirements: 'Windows 10 ou 11, 64 bits',
     macos: 'Mac',
     macosRequirements: 'macOS 12 ou plus récent',
+    macosFirstOpening:
+      'Sur Mac, si l’ouverture est bloquée : Réglages Système › Confidentialité et sécurité › Ouvrir quand même.',
     codeLabel: 'Code Downloader',
     erase: 'Effacer',
     go: 'OK',

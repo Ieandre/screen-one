@@ -239,6 +239,16 @@ jobs:
       - name: Build
         working-directory: app
         run: flutter build macos --release
+      # As release.yml checks it: Apple chips open nothing without at least
+      # this signature, which Xcode makes with no certificate.
+      - name: Ad hoc signature, for both chips
+        run: |
+          set -euo pipefail
+          app="app/build/macos/Build/Products/Release/Screen One.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          archs=$(lipo -archs "$app/Contents/MacOS/Screen One")
+          echo "Screen One: $archs"
+          [[ " $archs " == *" arm64 "* && " $archs " == *" x86_64 "* ]]
       - name: The engine of the player is the recent one, for both chips
         run: |
           set -euo pipefail
