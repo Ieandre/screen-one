@@ -62,6 +62,15 @@ abstract final class ScreenOneRadius {
   /// The small posters fanned out on the card « Tout voir ».
   static const fanPoster = 8.0;
 
+  /// Posters of the wall of « Ma liste ».
+  static const wallPoster = 12.0;
+
+  /// Posters of the single file of « Ma liste », at rest: they grow.
+  static const filePoster = 13.0;
+
+  /// The posters beside « Ma liste est vide ».
+  static const emptyPoster = 16.0;
+
   /// The card under a channel's logo.
   static const logoCard = 18.0;
 
@@ -304,6 +313,14 @@ abstract final class ScreenOneMotion {
   /// places when the order changes, with [curve].
   static const gridMove = Duration(milliseconds: 620);
 
+  /// The posters of « Ma liste » making room for the one selected, with
+  /// [curve].
+  static const myListMove = Duration(milliseconds: 520);
+
+  /// What « Ma liste » says of a title waits for the remote to stop this
+  /// long: the titles passed by are never built.
+  static const myListWait = Duration(milliseconds: 140);
+
   /// The color behind a grid of posters, from one poster to the next.
   static const ambient = Duration(milliseconds: 900);
 
@@ -340,6 +357,12 @@ abstract final class ScreenOneScale {
 
   /// A poster, selected.
   static const poster = 1.09;
+
+  /// A poster of the wall of « Ma liste », selected.
+  static const wallPoster = 1.08;
+
+  /// A poster of the single file of « Ma liste », selected.
+  static const filePoster = 1.4;
 
   /// A selected card of the showcase rows.
   static const card = 1.09;

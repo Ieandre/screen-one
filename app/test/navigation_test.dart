@@ -1,12 +1,14 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/menu_shell.dart';
 import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/titles/state/my_list.dart';
 import 'package:screen_one/titles/ui/catalog_page.dart';
 import 'package:screen_one/titles/ui/genre_grid_page.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -21,6 +23,7 @@ void main() {
   Future<void> start(
     WidgetTester tester, {
     MenuPage opening = MenuPage.home,
+    List<Override> overrides = const [],
   }) async {
     exits = 0;
     final messenger = tester.binding.defaultBinaryMessenger
@@ -31,7 +34,12 @@ void main() {
     addTearDown(
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
-    await openApp(tester, MemoryVault([aSubscription]), opening: opening);
+    await openApp(
+      tester,
+      MemoryVault([aSubscription]),
+      opening: opening,
+      overrides: overrides,
+    );
     await tester.pumpAndSettle();
   }
 
@@ -170,6 +178,27 @@ void main() {
     expect(menuShown(tester), isFalse);
     await press(tester, LogicalKeyboardKey.arrowUp);
     expect(selectedItem(), MenuPage.films);
+  });
+
+  testWidgets('a page that opens another gives it the selection, even one '
+      'already seen', (tester) async {
+    await start(
+      tester,
+      opening: MenuPage.films,
+      overrides: [myListProvider.overrideWithBuild((ref, _) => const [])],
+    );
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    final steps = MenuPage.myList.index - MenuPage.films.index;
+    for (var step = 0; step < steps; step++) {
+      await press(tester, LogicalKeyboardKey.arrowRight);
+    }
+    await press(tester, LogicalKeyboardKey.select);
+    expect(find.byType(MyListEmpty), findsOneWidget);
+
+    await press(tester, LogicalKeyboardKey.select);
+    expect(current(tester), MenuPage.films);
+    expect(menuShown(tester), isFalse);
+    expect(pageSelected(tester), isTrue);
   });
 
   testWidgets('goes back down to the page, as it was', (tester) async {

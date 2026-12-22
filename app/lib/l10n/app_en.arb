@@ -3439,6 +3439,54 @@
   "@myListEmptyHint": {
     "description": "Under « Ma liste est vide »: how to fill it."
   },
+  "myListStarted": "Continue watching",
+  "@myListStarted": {
+    "description": "« Ma liste », above the posters of the titles started and not finished."
+  },
+  "myListToWatch": "To watch",
+  "@myListToWatch": {
+    "description": "« Ma liste », above the posters of the titles not started."
+  },
+  "myListWatchedPart": "Watched",
+  "@myListWatchedPart": {
+    "description": "« Ma liste », above the posters of the titles seen already."
+  },
+  "myListWatched": "Watched",
+  "@myListWatched": {
+    "description": "« Ma liste », after the length of a title: it was seen already."
+  },
+  "myListWatchAgain": "Watch again",
+  "@myListWatchAgain": {
+    "description": "« Ma liste », main button of a title seen already: plays it from its start."
+  },
+  "myListRemove": "Remove",
+  "@myListRemove": {
+    "description": "« Ma liste », under the button ✓: takes the title off the list."
+  },
+  "myListRemoveSpoken": "Remove from My List",
+  "@myListRemoveSpoken": {
+    "description": "« Ma liste », what screen readers say of the button ✓."
+  },
+  "myListPutBack": "Put back",
+  "@myListPutBack": {
+    "description": "« Ma liste », under the button +, once the title was taken off: puts it back."
+  },
+  "myListPutBackSpoken": "Put back in My List",
+  "@myListPutBackSpoken": {
+    "description": "« Ma liste », what screen readers say of the button +."
+  },
+  "myListNoMovie": "No movie in the list",
+  "@myListNoMovie": {
+    "description": "« Ma liste », notification: the tab « Films » has nothing to show."
+  },
+  "myListNoSeries": "No series in the list",
+  "@myListNoSeries": {
+    "description": "« Ma liste », notification: the tab « Séries » has nothing to show."
+  },
+  "myListSeeMovies": "See the movies",
+  "@myListSeeMovies": {
+    "description": "« Ma liste » with nothing in it: the button that opens the page Films."
+  },
   "settingsSectionSubscriptions": "Subscriptions",
   "@settingsSectionSubscriptions": {
     "description": "Settings, section: the subscriptions."
