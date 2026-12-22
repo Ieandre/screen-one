@@ -1205,9 +1205,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   /// Edits « Mes chaînes » or the countries shown, on their screen of the
-  /// first sorting; the guide reads them again.
-  /// Opens the screen of the first sorting at [path], once there are
-  /// channels to choose from.
+  /// first sorting; the guide reads them again. Before the channels are
+  /// there, there is nothing to choose from: it says so.
   Future<void> _edit(String path) async {
     if (ref.read(liveCountryCountsProvider).value?.isEmpty ?? false) {
       _say(_text.settingsChannelsComing);

@@ -10,6 +10,7 @@ import 'package:screen_one/first_launch/ui/welcome_page.dart';
 import 'package:screen_one/first_sorting/ui/countries_page.dart';
 import 'package:screen_one/first_sorting/ui/my_channels_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/pictures/data/picture_cache.dart';
 import 'package:screen_one/settings/data/app_version.dart';
@@ -685,6 +686,23 @@ void main() {
       Uri.parse(link.link),
       Uri.parse('https://ieandre.github.io/screen-one/privacy/?lang=en'),
     );
+  });
+
+  testWidgets('before the channels are there, says so instead of opening an '
+      'empty screen', (tester) async {
+    await showSettings(
+      tester,
+      overrides: [
+        liveCountryCountsProvider.overrideWith((ref) async => const {}),
+      ],
+    );
+    await openSection(tester, 3);
+    await press(tester, LogicalKeyboardKey.enter);
+
+    expect(find.byType(MyChannelsPage), findsNothing);
+    expect(find.text(text.settingsChannelsComing), findsOneWidget);
+    expect(selectedRow(tester), text.settingsMyChannels);
+    await tester.pump(ScreenOneMotion.notification);
   });
 
   testWidgets('« Live and TV guide » leads to « My channels » and the '

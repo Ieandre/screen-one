@@ -81,7 +81,7 @@ void main() {
     expect(tester.widget<NotReady>(find.byType(NotReady)).ready, isFalse);
 
     // There: the same button goes on, the movies still arriving.
-    channels.figures = sortedFigures;
+    channels.arrived = sortedFigures;
     importer
       ..tell(const PartReady(ImportPart.channels, 24))
       ..tell(const PartBegun(ImportPart.movies));
@@ -202,6 +202,57 @@ void main() {
     expect(find.text(text.catalogFailedTitle), findsOneWidget);
   });
 
+  testWidgets('the guide says that the channels arrive, or did not', (
+    tester,
+  ) async {
+    final channels = LateChannels();
+    await openImporting(tester, MenuPage.live.path, channels: channels);
+    expect(find.text(text.guideEmptyComing), findsOneWidget);
+
+    importer.tell(
+      const PartFailed(ImportPart.channels, SourceFailure.serverUnreachable()),
+    );
+    await settle(tester);
+    expect(find.text(text.guideEmptyComing), findsNothing);
+    expect(find.text(text.guideEmptyFailed), findsOneWidget);
+  });
+
+  testWidgets('the guide opened before its programmes says they arrive', (
+    tester,
+  ) async {
+    await openImporting(tester, importPath, channels: aList());
+    importer.tell(const PartReady(ImportPart.channels, 24));
+    await settle(tester);
+    GoRouter.of(tester.element(find.byType(ImportLayout)))
+        .go(MenuPage.live.path);
+    await settle(tester);
+
+    expect(find.text(text.guideComing), findsOneWidget);
+    await tester.pump(ScreenOneMotion.notification);
+  });
+
+  testWidgets('the profiles are made while the import is followed', (
+    tester,
+  ) async {
+    await openImporting(tester, profilesPath);
+    // Nothing told yet: the channels come first.
+    expect(find.text(text.importFollowList), findsOneWidget);
+
+    importer
+      ..tell(const PartReady(ImportPart.channels, 24))
+      ..tell(const PartReady(ImportPart.movies, 1))
+      ..tell(const PartBegun(ImportPart.series));
+    await settle(tester);
+    expect(find.text(text.importFollowSeries), findsOneWidget);
+
+    importer
+      ..tell(const PartReady(ImportPart.series, 1))
+      ..tell(const PartReady(ImportPart.guide, 1));
+    await importer.end();
+    await settle(tester);
+    expect(find.text(text.importFollowDone), findsOneWidget);
+  });
+
   testWidgets('a subscription added later goes straight to the sorting', (
     tester,
   ) async {
@@ -263,13 +314,16 @@ const SortingFigures sortedFigures = (
   typos: 0,
 );
 
-/// Channels not sorted yet, until their [figures] are set.
+/// Channels not sorted yet, until they [arrived].
 final class LateChannels extends SortedSource {
   /// Channels to come.
   new() : super(genreCounts: const {ChannelGenre.general: 24});
 
+  /// What the sorting found, once it is done.
+  SortingFigures? arrived;
+
   @override
-  SortingFigures? figures;
+  SortingFigures? get figures => arrived;
 }
 
 /// Lets the screens move, without waiting for the import to stand still.
