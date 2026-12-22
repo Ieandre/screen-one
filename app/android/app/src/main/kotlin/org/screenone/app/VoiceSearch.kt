@@ -2,7 +2,9 @@ package org.screenone.app
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.speech.RecognizerIntent
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -48,13 +50,31 @@ internal class VoiceSearch(private val activity: Activity) : AutoCloseable {
         pending = null
     }
 
-    private fun available() =
-        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).resolveActivity(activity.packageManager) != null
+    private fun available() = listener() != null
+
+    /**
+     * The screen that listens; null when the device has none.
+     *
+     * Several apps may have one: Google TV has its search and its speech synthesis. The system would then ask the viewer
+     * which to open, each time: the search of the TV is taken, else the first.
+     */
+    private fun listener(): ComponentName? {
+        val manager = activity.packageManager
+        val request = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        val screens = manager.queryIntentActivities(request, PackageManager.MATCH_DEFAULT_ONLY)
+            .map { ComponentName(it.activityInfo.packageName, it.activityInfo.name) }
+        // The only one, or the one the viewer chose; the question of the system is not one of them.
+        val chosen = request.resolveActivity(manager)
+        return screens.find { it == chosen }
+            ?: screens.find { it.packageName == TV_SEARCH }
+            ?: screens.firstOrNull()
+    }
 
     private fun listen(language: String?, prompt: String?, result: MethodChannel.Result) {
         // A request the system never answered is over.
         close()
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .setComponent(listener())
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
         if (language != null) intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, spoken(language))
@@ -83,6 +103,9 @@ internal class VoiceSearch(private val activity: Activity) : AutoCloseable {
     private companion object {
         /** Tells the answer of the system from those the plugins wait for. */
         const val REQUEST = 0x5631
+
+        /** The search of Google TV and Android TV. */
+        const val TV_SEARCH = "com.google.android.katniss"
 
         // What the app is told: `AndroidVoiceInput`.
         const val OFFLINE = "offline"
