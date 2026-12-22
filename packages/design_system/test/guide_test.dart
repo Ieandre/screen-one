@@ -296,6 +296,8 @@ void main() {
       // The text, and the grid: dark.
       expect(red(20, image.height ~/ 2), lessThan(20));
       expect(red(image.width - 10, image.height - 1), lessThan(8));
+      // Up to the last column, even when it is a part of a board unit.
+      expect(red(image.width - 1, image.height - 1), lessThan(8));
     });
 
     testWidgets('leaves the logo when there is none, or it is too small, too '

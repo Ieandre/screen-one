@@ -500,9 +500,11 @@ class _GuidePictureState extends State<GuidePicture>
       image: picture,
       fit: BoxFit.cover,
     );
+    // A little beyond the screen: the last pixels of the image may be a part
+    // of a board unit, and would show without their veils.
     for (final veil in GuideVeils._veils) {
       canvas.drawRect(
-        GuidePicture._screen,
+        GuidePicture._screen.inflate(4),
         Paint()..shader = veil.createShader(GuidePicture._screen),
       );
     }
