@@ -116,8 +116,8 @@ void main() {
       expect(chosenPill(inner, const GenreList(ChannelGenre.sports)), 1);
     });
 
-    test('of the guide add the visit, the countries and the provider’s '
-        'lists', () {
+    test('of the guide add the search, the visit, the countries and the '
+        'provider’s lists', () {
       final visiting = (
         mine: 5,
         recent: 2,
@@ -129,6 +129,7 @@ void main() {
 
       final pills = guidePillsOf(visiting);
       expect(pills, [
+        const OpenSearchPill(),
         const VisitPill('BR'),
         const ListPill(MineList(), 5),
         const ListPill(RecentList(), 2),
@@ -138,9 +139,10 @@ void main() {
       ]);
       expect(pills.toSet(), hasLength(pills.length));
       expect(pills.last, isNot(const CategoriesPill(32)));
-      expect(pills[4], isNot(const CountriesPill(['FR'])));
-      expect(pills.first, isNot(const VisitPill('BE')));
+      expect(pills[5], isNot(const CountriesPill(['FR'])));
+      expect(pills[1], isNot(const VisitPill('BE')));
       expect(guidePillsOf(shelf), [
+        const OpenSearchPill(),
         ...pillsOf(shelf),
         const CountriesPill([]),
         const CategoriesPill(0),
@@ -151,8 +153,8 @@ void main() {
       );
 
       // A list of the provider: its pill. Else the first list.
-      expect(chosenPill(pills, const ProviderList('1', 'EU | FRANCE')), 5);
-      expect(chosenPill(pills, const GenreList(ChannelGenre.kids)), 1);
+      expect(chosenPill(pills, const ProviderList('1', 'EU | FRANCE')), 6);
+      expect(chosenPill(pills, const GenreList(ChannelGenre.kids)), 2);
       expect(chosenPill(const [CountriesPill([])], const MineList()), 0);
     });
   });

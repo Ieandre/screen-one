@@ -20,8 +20,10 @@ import 'package:screen_one/live/ui/guide_text.dart';
 import 'package:screen_one/live/ui/live_text.dart';
 import 'package:screen_one/live/ui/number_typing.dart';
 import 'package:screen_one/navigation/go_back.dart';
+import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
+import 'package:screen_one/search/state/search_session.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -36,6 +38,10 @@ typedef _GuideView = ({
   List<GuideTimeSlot> slots,
 });
 
+/// What lies behind the guide: a channel, and the picture of the programme
+/// selected on it, if any.
+typedef _Behind = ({SortedChannel channel, Uri? picture});
+
 /// The keys that press what is selected.
 final Set<LogicalKeyboardKey> _okKeys = {
   LogicalKeyboardKey.enter,
@@ -49,8 +55,9 @@ final Set<LogicalKeyboardKey> _okKeys = {
 /// their programmes.
 ///
 /// With the remote:
-/// - on the pills, ← and → change the list at once, OK opens the
-///   subgroups of a genre or goes down to its channels;
+/// - on the pills, ← and → change the list at once, each one where it was
+///   left, OK opens the search or the subgroups of a genre, or goes down to
+///   its channels;
 /// - in the grid, ← and → move from programme to programme, then to the
 ///   channel; ↑ and ↓ from row to row, keeping the time;
 /// - OK on a programme watches its channel; on a channel, adds it to « Mes
@@ -60,7 +67,11 @@ final Set<LogicalKeyboardKey> _okKeys = {
 ///   panel: ↑ and ↓ move from row to row, ← and → from action to action,
 ///   ← past the first one closes it, OK does the action lit, and a letter
 ///   goes to the next country whose name starts with it;
-/// - Back closes the panel, goes back to now, then to the menu.
+/// - Back closes the panel, goes back to now, then to the pills, then to
+///   the menu.
+///
+/// It opens on the last channel watched, and comes back from a channel on
+/// it.
 class GuidePage extends ConsumerStatefulWidget {
   /// The guide.
   const new({super.key});
@@ -78,9 +89,9 @@ class _GuidePageState extends ConsumerState<GuidePage> {
   var _messageShown = false;
   Timer? _hideMessage;
 
-  /// The channel behind the guide, and the one it waits to show.
-  SortedChannel? _backdrop;
-  SortedChannel? _backdropNext;
+  /// What lies behind the guide, and what it waits to show.
+  _Behind? _backdrop;
+  _Behind? _backdropNext;
   Timer? _backdropWait;
 
   late _GuideView _view;
@@ -103,7 +114,9 @@ class _GuidePageState extends ConsumerState<GuidePage> {
     // Opened again, or back from a channel: at now, unless the viewer went
     // to another time.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _navigator.follow(ref.read(clockProvider).now());
+      if (!mounted) return;
+      _navigator.follow(ref.read(clockProvider).now());
+      unawaited(_navigator.openOnLastWatched());
     });
     // The first import brings the programmes last: their rows say meanwhile
     // that they are not known.
@@ -146,13 +159,13 @@ class _GuidePageState extends ConsumerState<GuidePage> {
     });
   }
 
-  /// Behind the guide, [channel], once the remote stops on it a while.
-  void _follow(SortedChannel? channel) {
-    if (channel == _backdropNext) return;
-    _backdropNext = channel;
+  /// Behind the guide, [behind], once the remote stops on it a while.
+  void _follow(_Behind? behind) {
+    if (behind == _backdropNext) return;
+    _backdropNext = behind;
     _backdropWait?.cancel();
     if (_backdrop == null) {
-      _backdrop = channel;
+      _backdrop = behind;
       return;
     }
     _backdropWait = Timer(ScreenOneMotion.backdropWait, () {
@@ -182,8 +195,9 @@ class _GuidePageState extends ConsumerState<GuidePage> {
     );
   }
 
-  /// Back: closes the panel, forgets the number typed, else goes out of a
-  /// genre or back to now. False when the menu is to answer.
+  /// Back: closes the panel, forgets the number typed, else goes back to
+  /// now, to the pills, and out of a genre. False when the menu is to
+  /// answer.
   bool _back() {
     if (_panel != null) {
       _closePanel();
@@ -192,9 +206,23 @@ class _GuidePageState extends ConsumerState<GuidePage> {
     if (_number.forget()) return true;
     final (:focus, :now, :rows, :shelf, :slots, row: _) = _view;
     return switch (focus.zone) {
-      GuideZone.pills => _navigator.pillBack(shelf, rows: rows.length),
-      GuideZone.grid => rows.isNotEmpty && _navigator.backToNow(slots, now),
+      GuideZone.pills => _navigator.pillBack(shelf),
+      // Without a channel, nothing is selected there: the menu.
+      GuideZone.grid when rows.isEmpty => false,
+      GuideZone.grid => _backInGrid(slots, now, shelf),
     };
+  }
+
+  /// Back in the grid: to now, else to the pills.
+  bool _backInGrid(List<GuideTimeSlot> slots, DateTime now, GuideShelf shelf) {
+    if (!_navigator.backToNow(slots, now)) _navigator.toPills(shelf);
+    return true;
+  }
+
+  /// Opens the search, on the live channels first.
+  void _openSearch() {
+    ref.read(searchOpeningProvider.notifier).fromGuide();
+    context.go(MenuPage.search.path);
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -240,12 +268,14 @@ class _GuidePageState extends ConsumerState<GuidePage> {
     };
   }
 
-  /// OK on the pill selected: the visit ends, a panel opens, or the
-  /// navigator answers.
+  /// OK on the pill selected: the search or a panel opens, the visit ends,
+  /// or the navigator answers.
   void _pressPill() {
     final (:focus, :shelf, now: _, rows: _, row: _, slots: _) = _view;
     final pills = guidePillsOf(shelf, opened: focus.opened);
     switch (pills.elementAtOrNull(focus.pill)) {
+      case OpenSearchPill():
+        _openSearch();
       case VisitPill():
         unawaited(_endVisit());
       case CountriesPill():
@@ -544,7 +574,15 @@ class _GuidePageState extends ConsumerState<GuidePage> {
       shelf: shelf,
       slots: slots,
     );
-    _follow(selected?.channel);
+    // While its programmes are read, what lies behind waits.
+    if (selected == null) {
+      _follow(null);
+    } else if (programs != null) {
+      _follow((
+        channel: selected.channel,
+        picture: _slotOf(focus, slots, now)?.program?.program.image,
+      ));
+    }
     final inGrid = focus.zone == GuideZone.grid && rows.isNotEmpty;
     double minutes(DateTime time) =>
         GuideTimes.minutesBetween(focus.gridStart, time);
@@ -565,9 +603,10 @@ class _GuidePageState extends ConsumerState<GuidePage> {
         onKeyEvent: _onKey,
         child: GuideLayout(
           backdrop: GuideBackdrop(
-            name: backdrop?.name ?? '',
-            logo: _logoOf(backdrop),
+            name: backdrop?.channel.name ?? '',
+            logo: _picture(backdrop?.channel.logo),
           ),
+          picture: GuidePicture(image: _picture(backdrop?.picture)),
           logo: ScreenOneLogo.small(text.appTitle),
           clock: text.clockOf(now),
           day: text.dayOf(now),
@@ -595,7 +634,7 @@ class _GuidePageState extends ConsumerState<GuidePage> {
           ),
           grid: GuideGrid(
             rowCount: rows.length,
-            topRow: focus.topRow,
+            topRow: min(focus.topRow, max(0, rows.length - GuideFocus.shown)),
             now: minutes(now),
             window: minutes(focus.window),
             empty: listed == null
@@ -624,13 +663,22 @@ class _GuidePageState extends ConsumerState<GuidePage> {
     );
   }
 
-  ImageProvider? _logoOf(SortedChannel? channel) => switch (channel?.logo) {
-    null => null,
-    final logo => NetworkPicture(
-      logo,
-      cache: ref.watch(pictureCacheProvider.future),
-    ),
-  };
+  /// The picture at [address].
+  ImageProvider? _picture(Uri? address) => address == null
+      ? null
+      : NetworkPicture(address, cache: ref.watch(pictureCacheProvider.future));
+
+  /// The cell of [slots] the guide tells about at the top: the one selected,
+  /// or the one on air while the remote is on the channel.
+  static GuideTimeSlot? _slotOf(
+    GuideFocus focus,
+    List<GuideTimeSlot> slots,
+    DateTime now,
+  ) => slots.isEmpty
+      ? null
+      : slots[focus.onChannel
+            ? slotAt(slots, now)
+            : focus.selectedIn(slots, now)];
 
   Widget _hero(
     AppLocalizations text,
@@ -641,7 +689,9 @@ class _GuidePageState extends ConsumerState<GuidePage> {
   ) {
     final channel = live.channel;
     final info = text.channelInfoOf(live, home);
-    if (loading || slots.isEmpty) {
+    final (:focus, :now, rows: _, row: _, shelf: _, slots: _) = _view;
+    final slot = _slotOf(focus, slots, now);
+    if (loading || slot == null) {
       return GuideHero(
         state: '',
         channel: channel.name,
@@ -650,11 +700,6 @@ class _GuidePageState extends ConsumerState<GuidePage> {
         titleMuted: true,
       );
     }
-    final (:focus, :now, rows: _, row: _, shelf: _, slots: _) = _view;
-    final slot =
-        slots[focus.onChannel
-            ? slotAt(slots, now)
-            : focus.selectedIn(slots, now)];
     final hero = text.heroOf(live, slot, now: now, home: home);
     return GuideHero(
       state: hero.state,
@@ -682,6 +727,11 @@ class _GuidePageState extends ConsumerState<GuidePage> {
       pills: [
         for (final (index, pill) in pills.indexed)
           switch (pill) {
+            OpenSearchPill() => GuidePill.icon(
+              ScreenOneIcons.search,
+              label: text.menuSearch,
+              selected: inPills && index == focus.pill,
+            ),
             BackPill(:final genre) => GuidePill(
               text.genreName(genre),
               look: GuidePillLook.back,

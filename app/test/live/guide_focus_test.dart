@@ -11,6 +11,7 @@ import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 import '../support/kept.dart';
+import '../support/live.dart';
 import '../support/profiles.dart';
 import '../support/settings.dart';
 import '../support/sorting.dart';
@@ -40,6 +41,7 @@ void main() {
   const bein = ChannelSubgroup.brand('beIN SPORTS');
   final now = _at(21, 47);
   late MemoryMyChannels mine;
+  late MemoryRecentChannels recent;
   late ProviderContainer container;
   late List<GuideTimeSlot> slots;
 
@@ -50,6 +52,7 @@ void main() {
 
   setUp(() {
     mine = MemoryMyChannels();
+    recent = MemoryRecentChannels();
     mine.kept[aSubscription.id] = {tf1.key: 1, 'FR/Arte': 7};
     container = ProviderContainer(
       overrides: [
@@ -60,6 +63,7 @@ void main() {
         ),
         ...sorted(SortedSource(sortedChannels: [tf1, _france2])),
         myChannelsRepositoryProvider.overrideWith((ref) => mine),
+        recentChannelsRepositoryProvider.overrideWith((ref) => recent),
         clockProvider.overrideWithValue(ManualClock(now)),
       ],
     );
@@ -174,7 +178,23 @@ void main() {
       ..rowStep(-1, rows: 8, shelf: shelf);
     expect(focus().row, 0);
     expect(focus().zone, GuideZone.pills);
-    expect(focus().pill, 0);
+    // « Mes chaînes », after the search.
+    expect(focus().pill, 1);
+  });
+
+  test('a list that became shorter moves from its last row', () {
+    const shelf = (
+      mine: 8,
+      recent: 0,
+      genres: <GuideGenre>[],
+      visit: null,
+      countries: <String>[],
+      categories: 0,
+    );
+    navigator()
+      ..showRow(const MineList(), 7, rows: 8)
+      ..rowStep(-1, rows: 3, shelf: shelf);
+    expect(focus().row, 1);
   });
 
   test('the pills change the list at once, and open the lists of a '
@@ -204,7 +224,7 @@ void main() {
       ..toPills(shelf)
       ..pillStep(1, shelf);
     expect(focus().list, const RecentList());
-    expect(focus().pill, 1);
+    expect(focus().pill, 2);
 
     // Nothing in it: OK stays on the pills.
     navigator().pillPress(shelf);
@@ -229,15 +249,162 @@ void main() {
     expect(focus().opened, ChannelGenre.sports);
     expect(focus().pill, 2);
 
-    expect(navigator().pillBack(shelf, rows: 2), isTrue);
+    expect(navigator().pillBack(shelf), isTrue);
     expect(focus().opened, isNull);
-    expect(focus().pill, 3);
-    expect(navigator().pillBack(shelf, rows: 2), isTrue);
-    expect(focus().zone, GuideZone.grid);
-    // Nothing to go down to: the menu answers.
-    navigator().toPills(shelf);
-    expect(navigator().pillBack(shelf, rows: 0), isTrue);
-    expect(navigator().pillBack(shelf, rows: 0), isFalse);
+    expect(focus().pill, 4);
+    // The menu answers.
+    expect(navigator().pillBack(shelf), isFalse);
+    expect(focus().zone, GuideZone.pills);
+
+    // To the search, before « Mes chaînes »: the list shown stays.
+    navigator()
+      ..pillStep(-1, shelf)
+      ..pillStep(-1, shelf)
+      ..pillStep(-1, shelf);
+    expect(focus().list, const MineList());
+    navigator().pillStep(-1, shelf);
+    expect(focus().pill, 0);
+    expect(focus().list, const MineList());
+    // The page opens it.
+    navigator().pillPress(shelf);
+    expect(focus().zone, GuideZone.pills);
+  });
+
+  group('each list', () {
+    const news = GenreList(ChannelGenre.news);
+
+    test('is found again where it was left', () {
+      navigator()
+        ..showRow(const MineList(), 6, rows: 8)
+        ..show(news);
+      expect(focus().row, 0);
+      expect(focus().topRow, 0);
+
+      navigator()
+        ..showRow(news, 3, rows: 9)
+        ..show(const MineList());
+      expect(focus().row, 6);
+      expect(focus().topRow, 2);
+
+      navigator().show(news);
+      expect(focus().row, 3);
+      expect(focus().topRow, 0);
+    });
+
+    test('starts from its first row when asked, and « Récentes » always', () {
+      navigator()
+        ..showRow(news, 3, rows: 9)
+        ..showRow(const RecentList(), 2, rows: 4)
+        ..show(news, fromTop: true);
+      expect(focus().row, 0);
+      navigator().show(const RecentList());
+      expect(focus().row, 0);
+    });
+
+    test('starts over in another country', () async {
+      navigator()
+        ..showRow(news, 3, rows: 9)
+        ..show(const MineList());
+      await navigator().visit('BR');
+      navigator().show(news);
+      expect(focus().row, 0);
+    });
+  });
+
+  group('the channel watched', () {
+    const general = GenreList(ChannelGenre.general);
+
+    Future<void> watched(SortedChannel channel, LiveList list) =>
+        recent.watched(aSubscription.id, channel.key, list: list.id, at: now);
+
+    test('is where the guide opens, once', () async {
+      await watched(_france2, general);
+      await navigator().openOnLastWatched();
+      expect(focus().list, general);
+      expect(focus().row, 1);
+      expect(focus().zone, GuideZone.grid);
+
+      // Then the guide stays where the viewer leaves it.
+      navigator().show(const MineList());
+      await navigator().openOnLastWatched();
+      expect(focus().list, const MineList());
+    });
+
+    test('is looked for in « Mes chaînes » when its list no longer has '
+        'it', () async {
+      mine.kept[aSubscription.id] = {tf1.key: 1, _france2.key: 2};
+      await watched(_france2, const GenreList(ChannelGenre.kids));
+      await navigator().openOnLastWatched();
+      expect(focus().list, const MineList());
+      expect(focus().row, 1);
+    });
+
+    test('changes nothing when it is nowhere, or when there is none', () async {
+      final before = focus();
+      await navigator().openOnLastWatched();
+      expect(focus(), before);
+    });
+
+    test('changes nothing once the guide was set on a programme', () async {
+      await watched(_france2, general);
+      navigator().showAt(const MineList(), 0, rows: 1, at: _at(23));
+      await navigator().openOnLastWatched();
+      expect(focus().list, const MineList());
+      expect(focus().at, _at(23));
+    });
+
+    test('changes nothing if the viewer moved meanwhile', () async {
+      await watched(_france2, general);
+      final opening = navigator().openOnLastWatched();
+      navigator().show(const GenreList(ChannelGenre.news));
+      await opening;
+      expect(focus().list, const GenreList(ChannelGenre.news));
+    });
+
+    test('changes nothing when what was watched cannot be read', () async {
+      recent.failure = Exception('unreadable');
+      final before = focus();
+      await navigator().openOnLastWatched();
+      expect(focus(), before);
+    });
+
+    test('is where the guide comes back', () async {
+      final back = navigator().showWatched(
+        _france2,
+        list: general,
+        position: 1,
+        channels: 2,
+      );
+      // At once.
+      expect(focus().list, general);
+      expect(focus().row, 1);
+      await back;
+      expect(focus().row, 1);
+    });
+
+    test('comes first in « Récentes »', () async {
+      await watched(tf1, general);
+      await watched(_france2, const RecentList());
+      await navigator().showWatched(
+        _france2,
+        list: const RecentList(),
+        position: 1,
+        channels: 2,
+      );
+      expect(focus().list, const RecentList());
+      expect(focus().row, 0);
+    });
+
+    test('is shown in its genre when it is out of the list', () async {
+      await navigator().showWatched(
+        _france2,
+        list: const MineList(),
+        position: null,
+        channels: 1,
+      );
+      expect(focus().list, general);
+      expect(focus().row, 1);
+    });
   });
 
   test('a genre opened from the top keeps a part of it already shown', () {
@@ -259,9 +426,9 @@ void main() {
     navigator()
       ..show(const GenreList.subgroup(ChannelGenre.sports, bein))
       ..toPills(shelf)
-      ..pillBack(shelf, rows: 2);
+      ..pillBack(shelf);
     expect(focus().opened, isNull);
-    expect(focus().pill, 2);
+    expect(focus().pill, 3);
 
     navigator().pillPress(shelf);
     expect(focus().opened, ChannelGenre.sports);

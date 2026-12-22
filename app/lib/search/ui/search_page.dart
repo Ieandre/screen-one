@@ -118,7 +118,8 @@ final class _Line {
 ///   country, opens the titles of a person, or searches a recent search
 ///   again; left from the first card goes back to the keyboard;
 /// - Back goes from the titles of a person to the results, from the
-///   results to the keyboard, then to the menu.
+///   results to the keyboard, then to the menu, or to the TV guide when it
+///   opened the search.
 class SearchPage extends ConsumerStatefulWidget {
   /// The search.
   const new({super.key});
@@ -179,6 +180,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   @override
   void initState() {
     super.initState();
+    ref.listenManual(searchOpeningProvider, (_, opened) {
+      if (opened.fromGuide) _startOver();
+    });
     // What the search keeps in memory is read before the first letter.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_session.prepare(countryName: _countryName));
@@ -210,6 +214,20 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
   int _columnOf(_Line line) =>
       (_columns[line.id] ?? 0).clamp(0, line.count - 1);
+
+  /// Opened again from the TV guide: on the first key of the keyboard.
+  void _startOver() {
+    _stopListening();
+    setState(() {
+      _area = _Area.keyboard;
+      _key = 0;
+      _said = false;
+      _rowId = null;
+      _columns.clear();
+      _person = null;
+      _leftAt = null;
+    });
+  }
 
   // ---------- Typing
 
@@ -459,7 +477,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
   /// Back: stops listening; else, from the titles of a person to the results,
   /// from the results to the keyboard; from there, or from the microphone,
-  /// the menu answers.
+  /// to the TV guide if it opened the search, else the menu answers.
   void _back() {
     if (_listening != null) {
       _stopListening();
@@ -479,6 +497,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         });
       case _Area.results:
         setState(() => _area = _Area.keyboard);
+      case _Area.keyboard || _Area.voice
+          when ref.read(searchOpeningProvider).fromGuide:
+        context.go(MenuPage.live.path);
       case _Area.keyboard || _Area.voice:
         Actions.maybeInvoke(context, const GoBackIntent());
     }
@@ -598,7 +619,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final groups = orderSearchGroups({
       ...findings.best,
       if (people.isNotEmpty) SearchGroup.people: people.first.score,
-    });
+    }, liveFirst: ref.watch(searchOpeningProvider).fromGuide);
     return [
       for (final group in groups)
         switch (group) {

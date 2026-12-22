@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -12,11 +13,14 @@ import 'package:screen_one/live/ui/live_page.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/menu_shell.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/pictures/data/network_picture.dart';
+import 'package:screen_one/search/state/search_session.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import '../support/kept.dart';
 import '../support/live.dart';
+import '../support/search.dart';
 import '../support/sorting.dart';
 
 const _france2 = SortedChannel(
@@ -76,12 +80,14 @@ void main() {
   final text = lookupAppLocalizations(const Locale('en'));
   final at = DateTime(2026, 12, 10, 21, 47);
   late MemoryMyChannels mine;
+  late MemoryRecentChannels recent;
   late MemoryGuide guide;
   late MemoryCountryChoices countries;
 
   setUp(() {
     countries = MemoryCountryChoices();
     mine = MemoryMyChannels();
+    recent = MemoryRecentChannels();
     guide = MemoryGuide();
     mine.kept[aSubscription.id] = {tf1.key: 1, _france2.key: 2, _m6.key: 6};
     guide.kept['France2.fr'] = [
@@ -110,9 +116,11 @@ void main() {
 
   /// Opens the app, then the guide unless [onHome], with the channels of
   /// [source]; the provider says what [account] tells of the subscription.
+  /// On a programme on air, its dot breathes: nothing [settles].
   Future<GoRouter> open(
     WidgetTester tester, {
     bool onHome = false,
+    bool settles = true,
     SortedSource? source,
     FakeAccount? account,
     MemoryNotices? notices,
@@ -130,15 +138,23 @@ void main() {
           countries: countries,
         ),
         myChannelsRepositoryProvider.overrideWith((ref) => mine),
-        recentChannelsRepositoryProvider.overrideWith(
-          (ref) => MemoryRecentChannels(),
+        recentChannelsRepositoryProvider.overrideWith((ref) => recent),
+        searchBackendProvider.overrideWith((ref) async => ScriptedSearch()),
+        recentSearchesRepositoryProvider.overrideWith(
+          (ref) async => MemoryRecentSearches(),
         ),
+        searchTrendsProvider.overrideWith((ref) async => const []),
         guideRepositoryProvider.overrideWith((ref) => guide),
         mediaPlayerProvider.overrideWithValue(FakePlayer()),
         clockProvider.overrideWithValue(ManualClock(at)),
       ],
     );
-    await tester.pumpAndSettle();
+    if (settles) {
+      await tester.pumpAndSettle();
+    } else {
+      await answer(tester);
+      await tester.pump(const Duration(seconds: 1));
+    }
     await answer(tester);
     return GoRouter.of(tester.element(find.byType(MenuShell)));
   }
@@ -213,7 +229,9 @@ void main() {
     expect(find.byType(LivePage), findsOneWidget);
   });
 
-  testWidgets('Back goes back to now, then to the menu', (tester) async {
+  testWidgets('Back goes back to now, to the pills, then to the menu', (
+    tester,
+  ) async {
     await open(tester);
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.arrowRight);
@@ -225,7 +243,107 @@ void main() {
     expect(menuShown(tester), isFalse);
 
     await press(tester, LogicalKeyboardKey.escape);
+    expect(menuShown(tester), isFalse);
+    expect(layout(tester).counter, text.guideChannels(3));
+
+    // Down again: on the same channel.
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    expect(layout(tester).counter, text.livePosition(2, 3));
+
+    await press(tester, LogicalKeyboardKey.escape);
+    await press(tester, LogicalKeyboardKey.escape);
     expect(menuShown(tester), isTrue);
+  });
+
+  testWidgets('opens on the last channel watched, and comes back on the one '
+      'zapped to', (tester) async {
+    await recent.watched(
+      aSubscription.id,
+      _france2.key,
+      list: const MineList().id,
+      at: at,
+    );
+    final router = await open(tester, settles: false);
+    expect(layout(tester).counter, text.livePosition(2, 3));
+
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(find.byType(LivePage), findsOneWidget);
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    // The banner first, then the guide.
+    await press(tester, LogicalKeyboardKey.escape);
+    await press(tester, LogicalKeyboardKey.escape);
+    await answer(tester);
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      MenuPage.live.path,
+    );
+    expect(layout(tester).counter, text.livePosition(3, 3));
+    expect(hero(tester).title, 'M6');
+  });
+
+  testWidgets('the first pill opens the search; Back goes back to the guide', (
+    tester,
+  ) async {
+    final router = await open(tester);
+    String path() => router.routerDelegate.currentConfiguration.uri.path;
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(GuidePage)),
+    );
+
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    // Twice: the second time, it starts over.
+    for (var i = 0; i < 2; i++) {
+      await press(tester, LogicalKeyboardKey.arrowLeft);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(path(), MenuPage.search.path);
+      expect(menuShown(tester), isFalse);
+      expect(container.read(searchSessionProvider).typed, '');
+      expect(container.read(searchOpeningProvider).fromGuide, isTrue);
+
+      // The remote is on the first key of its keyboard.
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(container.read(searchSessionProvider).typed, 'a');
+
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(path(), MenuPage.live.path);
+      expect(menuShown(tester), isFalse);
+      // On the pill of the search, as it was left.
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      expect(layout(tester).counter, text.guideChannels(3));
+    }
+
+    // From the menu, the search is as it was left, and Back shows the menu.
+    await press(tester, LogicalKeyboardKey.arrowUp);
+    for (var i = MenuPage.live.index; i > MenuPage.search.index; i--) {
+      await press(tester, LogicalKeyboardKey.arrowLeft);
+    }
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(path(), MenuPage.search.path);
+    expect(container.read(searchSessionProvider).typed, 'a');
+    expect(container.read(searchOpeningProvider).fromGuide, isFalse);
+    await press(tester, LogicalKeyboardKey.escape);
+    expect(path(), MenuPage.search.path);
+    expect(menuShown(tester), isTrue);
+  });
+
+  testWidgets('shows the picture of the programme once the remote stops on '
+      'it', (tester) async {
+    final picture = Uri.parse('https://pictures.example/rugby.jpg');
+    final programs = guide.kept['France2.fr']!;
+    programs[0] = programs[0].copyWith(image: picture);
+    await open(tester);
+    ImageProvider? shown() => (layout(tester).picture! as GuidePicture).image;
+    expect(shown(), isNull);
+
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    expect(shown(), isNull);
+    await tester.pump(ScreenOneMotion.backdropWait);
+    expect((shown()! as NetworkPicture).url, picture);
+
+    // The next programme has none: the logo of the channel.
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    await tester.pump(ScreenOneMotion.backdropWait);
+    expect(shown(), isNull);
   });
 
   testWidgets('OK on a channel takes it out of « Mes chaînes », or adds it', (
@@ -361,20 +479,21 @@ void main() {
       await answer(tester);
     }
 
-    /// Opens the guide, then the pill [index] of the top row.
+    /// Opens the guide, then the pill [index] of the top row, from « Mes
+    /// chaînes », the second one.
     Future<GoRouter> openOn(WidgetTester tester, int index) async {
       final router = await open(tester, source: _world());
       await press(tester, LogicalKeyboardKey.arrowUp);
-      for (var i = 0; i < index; i++) {
+      for (var i = 1; i < index; i++) {
         await press(tester, LogicalKeyboardKey.arrowRight);
       }
       return router;
     }
 
-    // The pills: « Mes chaînes », « Récentes », Généralistes, Info, then
-    // the countries and the provider's lists.
-    const countriesPill = 4;
-    const categoriesPill = 5;
+    // The pills: the search, « Mes chaînes », « Récentes », Généralistes,
+    // Info, then the countries and the provider’s lists.
+    const countriesPill = 5;
+    const categoriesPill = 6;
 
     testWidgets('OK on « Pays et régions » opens its panel; a country is '
         'visited, until its pill ends the visit', (tester) async {
@@ -408,9 +527,9 @@ void main() {
       await press(tester, LogicalKeyboardKey.enter);
       expect(panelOpen(tester), isFalse);
       expect(message(tester), text.guideVisitStarted('Brazil'));
-      expect(pills(tester).first.name, 'Brazil');
-      expect(pills(tester).first.value, text.guideVisit);
-      expect(pills(tester).first.close, isTrue);
+      expect(pills(tester)[1].name, 'Brazil');
+      expect(pills(tester)[1].value, text.guideVisit);
+      expect(pills(tester)[1].close, isTrue);
       expect(layout(tester).counter, text.guideChannels(1));
       expect(find.text('Globo'), findsWidgets);
 
@@ -420,7 +539,7 @@ void main() {
       }
       await press(tester, LogicalKeyboardKey.enter);
       expect(message(tester), text.guideVisitEnded('France, International'));
-      expect(pills(tester).first.name, text.liveListMine);
+      expect(pills(tester)[1].name, text.liveListMine);
       expect(countries.kept, isEmpty);
     });
 

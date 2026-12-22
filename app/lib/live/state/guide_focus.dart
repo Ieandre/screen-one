@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/live/state/guide_grid.dart';
@@ -12,6 +13,8 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 part 'guide_focus.g.dart';
+
+final _log = Logger('GuideFocus');
 
 /// Where the remote is in the TV guide.
 enum GuideZone {
@@ -190,11 +193,20 @@ final class GuideFocus {
 }
 
 /// What the remote does in the TV guide: it stays where it was left while
-/// the app runs.
+/// the app runs, in each list, and follows the channel watched.
 @Riverpod(keepAlive: true)
 class GuideNavigator extends _$GuideNavigator {
+  /// Where each list was left: coming back to one finds its row again.
+  final _places = <LiveList, ({int row, int topRow})>{};
+
+  /// The guide was set on a channel, a programme or a country: it no
+  /// longer opens on the last channel watched.
+  var _placed = false;
+
   @override
   GuideFocus build() {
+    // Other countries, whoever asks for them: the lists hold other channels.
+    ref.listen(countryVisitProvider, (_, _) => _places.clear());
     final now = ref.read(clockProvider).now();
     return GuideFocus(
       list: const MineList(),
@@ -203,19 +215,31 @@ class GuideNavigator extends _$GuideNavigator {
     );
   }
 
-  /// Shows [list] from its first row, at now.
-  void show(LiveList list, {int? pill, GuideZone? zone}) => state = state._with(
-    list: list,
-    row: 0,
-    topRow: 0,
-    at: null,
-    onChannel: false,
-    pill: pill,
-    zone: zone,
-  );
+  /// Shows [list] at now, where it was left; from its first row the first
+  /// time, or when [fromTop]. « Récentes » always start with the last
+  /// channel watched.
+  void show(LiveList list, {int? pill, GuideZone? zone, bool fromTop = false}) {
+    _keepPlace();
+    final place = fromTop || list is RecentList ? null : _places[list];
+    state = state._with(
+      list: list,
+      row: place?.row ?? 0,
+      topRow: place?.topRow ?? 0,
+      at: null,
+      onChannel: false,
+      pill: pill,
+      zone: zone,
+    );
+  }
+
+  /// Keeps where the list shown is left.
+  void _keepPlace() =>
+      _places[state.list] = (row: state.row, topRow: state.topRow);
 
   /// Goes to [row] of [list], which has [rows], in the grid.
   void showRow(LiveList list, int row, {required int rows}) {
+    _placed = true;
+    _keepPlace();
     final focus = state;
     state = focus._with(
       list: list,
@@ -236,6 +260,8 @@ class GuideNavigator extends _$GuideNavigator {
     required int rows,
     required DateTime at,
   }) {
+    _placed = true;
+    _keepPlace();
     final now = ref.read(clockProvider).now();
     final moved = state._with(gridStart: GuideTimes.gridStartAt(now));
     state = moved._with(
@@ -258,6 +284,96 @@ class GuideNavigator extends _$GuideNavigator {
       gridStart: GuideTimes.gridStartAt(now),
       window: GuideTimes.windowAt(now),
     );
+  }
+
+  // ---------- The channel watched
+
+  /// The first time the guide shows while the app runs: on the last channel
+  /// watched, in the list it was watched from (DECISIONS.md, point 6). OK
+  /// then watches it again.
+  Future<void> openOnLastWatched() async {
+    if (_placed) return;
+    _placed = true;
+    final before = state;
+    try {
+      final source = await ref.once(liveSourceProvider.future);
+      if (source == null || !ref.mounted) return;
+      final recent = await ref.once(recentChannelsRepositoryProvider.future);
+      final last = (await recent.recent(source.id)).firstOrNull;
+      if (last == null || !ref.mounted) return;
+      await _showIn(
+        [LiveList.parse(last.list), const MineList()],
+        last.channel,
+        before: before,
+      );
+    } on Exception catch (error, stack) {
+      // The guide says itself that it cannot be read: it only opens on its
+      // first channel.
+      _log.warning(
+        ref
+            .read(redactorProvider)
+            .redact('The last channel could not be read: $error'),
+        null,
+        stack,
+      );
+    }
+  }
+
+  /// Back from watching [channel], zapped to through [list], where it was
+  /// at [position] of [channels] channels, if it was in it: the guide shows
+  /// it there. Else, in « Mes chaînes » or in its genre.
+  Future<void> showWatched(
+    SortedChannel channel, {
+    required LiveList list,
+    required int? position,
+    required int channels,
+  }) async {
+    // At once, before the lists are read again: « Récentes » have it first.
+    if (position != null) {
+      showRow(list, list is RecentList ? 0 : position, rows: channels);
+    }
+    try {
+      await _showIn(
+        [list, const MineList(), GenreList(channel.genre)],
+        channel.key,
+        before: state,
+      );
+    } on Exception catch (error, stack) {
+      _log.warning(
+        ref
+            .read(redactorProvider)
+            .redact('The channel watched could not be shown: $error'),
+        null,
+        stack,
+      );
+    }
+  }
+
+  /// Goes to the channel whose key is [key], in the first of [lists] that
+  /// holds it, unless the viewer moved since [before].
+  Future<void> _showIn(
+    List<LiveList> lists,
+    String key, {
+    required GuideFocus before,
+  }) async {
+    for (final list in lists) {
+      final channels = await ref.once(liveChannelsProvider(list).future);
+      if (!ref.mounted) return;
+      final focus = state;
+      if (focus.list != before.list ||
+          focus.row != before.row ||
+          focus.zone != before.zone ||
+          focus.onChannel != before.onChannel ||
+          focus.at != before.at) {
+        return;
+      }
+      final row = channels.indexWhere((live) => live.channel.key == key);
+      if (row < 0) continue;
+      if (list != focus.list || row != focus.row) {
+        showRow(list, row, rows: channels.length);
+      }
+      return;
+    }
   }
 
   // ---------- The pills
@@ -288,13 +404,17 @@ class GuideNavigator extends _$GuideNavigator {
   }
 
   /// OK on the pill selected: into a genre, back out of it, or down to the
-  /// channels of a list. The visit and the panels are for the page.
+  /// channels of a list. The search, the visit and the panels are for the
+  /// page.
   void pillPress(GuideShelf shelf) {
     final focus = state;
     final pills = guidePillsOf(shelf, opened: focus.opened);
     if (focus.pill >= pills.length) return;
     switch (pills[focus.pill]) {
-      case VisitPill() || CountriesPill() || CategoriesPill():
+      case OpenSearchPill() ||
+          VisitPill() ||
+          CountriesPill() ||
+          CategoriesPill():
         return;
       case BackPill():
         _closeGenre(shelf);
@@ -317,15 +437,10 @@ class GuideNavigator extends _$GuideNavigator {
     }
   }
 
-  /// Back on the pills: out of a genre, else down to the [rows] of the
-  /// list. False when there is nothing to do.
-  bool pillBack(GuideShelf shelf, {required int rows}) {
-    if (state.opened != null) {
-      _closeGenre(shelf);
-      return true;
-    }
-    if (rows == 0) return false;
-    state = state._with(zone: GuideZone.grid);
+  /// Back on the pills: out of a genre. False when the menu is to answer.
+  bool pillBack(GuideShelf shelf) {
+    if (state.opened == null) return false;
+    _closeGenre(shelf);
     return true;
   }
 
@@ -345,6 +460,7 @@ class GuideNavigator extends _$GuideNavigator {
   /// Visits [country] (`GuideTV.dc.html`): the guide shows its first
   /// genre, on the pills.
   Future<void> visit(String country) async {
+    _placed = true;
     ref.read(countryVisitProvider.notifier).start(country);
     final shelf = await readShelf(ref);
     if (!ref.mounted) return;
@@ -380,7 +496,8 @@ class GuideNavigator extends _$GuideNavigator {
   /// the last country shown.
   Future<bool> hideCountry(String country) async {
     if (!await chooseCountryOf(ref, country, shown: false)) return false;
-    if (ref.mounted) await _settle(wholeGenre: false, toPills: false);
+    if (!ref.mounted) return true;
+    await _settle(wholeGenre: false, toPills: false);
     return true;
   }
 
@@ -392,6 +509,7 @@ class GuideNavigator extends _$GuideNavigator {
       list,
       pill: chosenPill(guidePillsOf(shelf), list),
       zone: category.channels > 0 ? GuideZone.grid : GuideZone.pills,
+      fromTop: true,
     );
   }
 
@@ -428,6 +546,7 @@ class GuideNavigator extends _$GuideNavigator {
   /// Shows [list] of [shelf]; on its pill when [toPills], else on « Pays
   /// et régions ».
   void _land(LiveList list, GuideShelf shelf, {required bool toPills}) {
+    _places.clear();
     final focus = state;
     final pills = guidePillsOf(shelf);
     final same = list == focus.list;
@@ -486,11 +605,14 @@ class GuideNavigator extends _$GuideNavigator {
   /// [shelf]. The time selected stays.
   void rowStep(int step, {required int rows, required GuideShelf shelf}) {
     final focus = state;
-    if (focus.row + step < 0) {
+    final last = max(rows - 1, 0);
+    // The list may have become shorter since the row was selected.
+    final from = min(focus.row, last);
+    if (from + step < 0) {
       toPills(shelf);
       return;
     }
-    final row = min(max(focus.row + step, 0), max(rows - 1, 0));
+    final row = min(from + step, last);
     if (row == focus.row) return;
     state = focus._with(row: row, topRow: focus._topFor(row, rows));
   }

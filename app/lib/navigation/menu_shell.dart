@@ -11,6 +11,7 @@ import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/profiles/ui/profile_looks.dart';
+import 'package:screen_one/search/state/search_session.dart';
 import 'package:screen_one/update/state/app_update.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -85,11 +86,21 @@ class _MenuShellState extends ConsumerState<MenuShell> {
   @override
   void didUpdateWidget(MenuShell oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_toPageOnceShown && _current != oldWidget.shell.currentIndex) {
+    if (_current == oldWidget.shell.currentIndex) return;
+    if (_toPageOnceShown) {
       _toPageOnceShown = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _toPage();
       });
+    } else {
+      // From a page to another without the menu, as from the TV guide to the
+      // search: the page left loses the remote once the focus settles, and
+      // one shown before does not take it by itself.
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => scheduleMicrotask(() {
+          if (mounted && _page.hasPrimaryFocus) _page.nextFocus();
+        }),
+      );
     }
   }
 
@@ -138,6 +149,9 @@ class _MenuShellState extends ConsumerState<MenuShell> {
       return;
     }
     _toPageOnceShown = true;
+    if (index == MenuPage.search.index) {
+      ref.read(searchOpeningProvider.notifier).fromMenu();
+    }
     widget.shell.goBranch(index);
   }
 
