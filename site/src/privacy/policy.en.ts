@@ -12,7 +12,7 @@ export const policy: Policy = {
       'Screen One collects nothing about you: no account, no server, no ads, no analytics. What the app keeps stays on your device.',
   },
   title: 'Privacy',
-  updated: 'Updated on December 15, 2026',
+  updated: 'Updated on December 22, 2026',
   lead: 'Screen One collects nothing about you.',
   leadMore:
     'The app has no account and no server, no ads and no analytics: we receive no data, ever.',
@@ -59,6 +59,14 @@ export const policy: Policy = {
       ],
     },
     {
+      title: 'Search by voice',
+      blocks: [
+        'On the devices that allow it, you can say what you are looking for. The speech service of your device does the listening, and only when you press the microphone. On Google TV and Android TV, that is usually Google: your voice may be sent to it to be understood, and its own policy applies.',
+        'Screen One does not hear your voice: the app only receives the text, and uses it as if you had typed it.',
+      ],
+      links: [{ label: 'Google’s privacy policy', href: policyLinks.google }],
+    },
+    {
       title: 'What the app does not do',
       blocks: [
         {
@@ -75,7 +83,7 @@ export const policy: Policy = {
     {
       title: 'Permissions',
       blocks: [
-        'On Android, the app only asks for access to the internet and to the state of the connection, to reach the services above, to keep the screen on during playback, and to install its own updates, which Android always asks you to confirm. It has no access to your files, microphone, camera or location.',
+        'On Android, the app only asks for access to the internet and to the state of the connection, to reach the services above, to keep the screen on during playback, and to install its own updates, which Android always asks you to confirm. It also asks for the microphone the first time you search by voice, and only uses it for that: you can refuse, and everything else works. It has no access to your files, camera or location.',
       ],
     },
     {

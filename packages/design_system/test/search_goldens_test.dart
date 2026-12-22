@@ -43,6 +43,14 @@ Future<void> main() async {
           ),
         ),
         GoldenTestScenario(
+          name: 'the device listens',
+          child: _Screen(
+            field: 'Le port',
+            voice: true,
+            rows: [_posters('Tendances')],
+          ),
+        ),
+        GoldenTestScenario(
           name: 'results, a channel selected',
           child: _Screen(
             field: 'canal',
@@ -118,6 +126,9 @@ Future<void> main() async {
 
 void _none() {}
 
+/// The voice, while the device listens.
+const _voice = AlwaysStoppedAnimation<double>(0.5);
+
 const _poster = TestPicture();
 const _photo = TestPicture(width: 240, height: 360);
 
@@ -136,7 +147,8 @@ SearchRow _posters(String title) => SearchRow(
 );
 
 /// The search, on the screen of the TV: the keyboard and [rows], with [row]
-/// selected when given, else the key [selectedKey].
+/// selected when given, else the key [selectedKey]; with [voice], the
+/// microphone, while the device listens.
 class _Screen extends StatelessWidget {
   const new({
     required this.field,
@@ -145,6 +157,7 @@ class _Screen extends StatelessWidget {
     this.selectedKey,
     this.person,
     this.empty,
+    this.voice = false,
   });
 
   final String field;
@@ -153,6 +166,7 @@ class _Screen extends StatelessWidget {
   final int? selectedKey;
   final Widget? person;
   final String? empty;
+  final bool voice;
 
   @override
   Widget build(BuildContext context) {
@@ -169,6 +183,14 @@ class _Screen extends StatelessWidget {
           field: SearchQueryBar(
             query: field,
             placeholder: 'Film, série, chaîne ou programme',
+            voice: voice
+                ? const SearchVoiceButton(
+                    label: 'Rechercher par la voix',
+                    level: _voice,
+                    selected: true,
+                    onPressed: _none,
+                  )
+                : null,
           ),
           keyboard: SearchKeyboard(
             selected: row == null ? selectedKey : null,

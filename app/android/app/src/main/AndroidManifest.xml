@@ -4,10 +4,15 @@
     <!-- The update of the app, from its published versions: the system still asks the viewer
          (AppUpdater, DECISIONS.md, point 2). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- The search by voice: the speech service of the system listens, once the viewer allows it
+         (VoiceSearch). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- Runs on TV boxes (no touchscreen) as well as on other Android devices. -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- The permission alone would keep the stores from offering the app to a box without a microphone. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <!-- banner: the logo the TV launchers show in their row of apps.
          allowBackup, fullBackupContent and dataExtractionRules: credentials are never backed up.
@@ -48,8 +53,12 @@
             android:name="flutterEmbedding"
             android:value="2" />
     </application>
-    <!-- Lets the Flutter engine query the activities that can process text (ProcessTextPlugin). -->
     <queries>
+        <!-- Lets the search find the speech service of the system (VoiceSearch). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <!-- Lets the Flutter engine query the activities that can process text (ProcessTextPlugin). -->
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT" />
             <data android:mimeType="text/plain" />

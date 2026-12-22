@@ -312,6 +312,9 @@ enum RoundButtonSize {
   /// On the page of a title: 80 units.
   page(80),
 
+  /// In the field of the search: 72 units.
+  field(72),
+
   /// In the player: 64 units. Selected, it widens at once to show its label.
   player(64);
 
@@ -336,6 +339,7 @@ class RoundButton extends StatelessWidget {
     this.autofocus = false,
     this.selected,
     this.overVideo = false,
+    this.labelShown = true,
     super.key,
   });
 
@@ -364,6 +368,10 @@ class RoundButton extends StatelessWidget {
   /// Laid over the video, in the player: tinted glass, never blurred.
   final bool overVideo;
 
+  /// Shows its label under it once selected, on the page of a title; screen
+  /// readers say it anyway.
+  final bool labelShown;
+
   static const _ring = Color(0x2EFFFFFF);
   static const _light = Color(0x1FFFFFFF);
   static const _labelGap = 16.0;
@@ -377,7 +385,7 @@ class RoundButton extends StatelessWidget {
     label: label,
     selected: selected,
     builder: (context, selected) => switch (size) {
-      RoundButtonSize.page => _page(selected),
+      RoundButtonSize.page || RoundButtonSize.field => _page(selected),
       RoundButtonSize.player => _player(selected),
     },
   );
@@ -414,28 +422,29 @@ class RoundButton extends StatelessWidget {
         ),
         // Under the button, outside its place: the buttons beside it stay
         // where they are.
-        Positioned(
-          top: diameter + _labelGap,
-          left: -diameter * 3,
-          right: -diameter * 3,
-          // The button itself tells screen readers its label.
-          child: AnimatedOpacity(
-            opacity: selected ? 1 : 0,
-            duration: ScreenOneMotion.color,
-            curve: ScreenOneMotion.ease,
-            child: ExcludeSemantics(
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                softWrap: false,
-                style: ScreenOneText.label.copyWith(
-                  color: ScreenOneColors.text,
+        if (labelShown)
+          Positioned(
+            top: diameter + _labelGap,
+            left: -diameter * 3,
+            right: -diameter * 3,
+            // The button itself tells screen readers its label.
+            child: AnimatedOpacity(
+              opacity: selected ? 1 : 0,
+              duration: ScreenOneMotion.color,
+              curve: ScreenOneMotion.ease,
+              child: ExcludeSemantics(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: ScreenOneText.label.copyWith(
+                    color: ScreenOneColors.text,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
       ],
     );
   }

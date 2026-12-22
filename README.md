@@ -70,7 +70,7 @@ Controls that fade away fast. Playback resumes where you stopped, picks the audi
 
 ### One search, simple settings
 
-Films, series, actors, channels and tonight's programs in a single search that forgives typos and accents. The settings fit in two columns, each choice one press away.
+Films, series, actors, channels and tonight's programs in a single search that forgives typos and accents. On Google TV, say it instead of typing it. The settings fit in two columns, each choice one press away.
 
 <p align="center">
   <img src="docs/readme/screenshots/search.webp" alt="The search, with the on-screen keyboard" width="49%">
@@ -130,7 +130,7 @@ Each step ends on an exit criterion rather than a date, and the riskiest work co
 | 4 | Profiles, kids profile and parental code, search, settings | Done |
 | 5 | Polish and release: built-in updates, smoothness pass, beta on more devices, then the stores | In progress |
 
-**Later:** replay, program reminders, trailers, skip intro, external subtitles, Dolby and DTS passthrough, voice search, MAG and Stalker portals, sync between devices.
+**Later:** replay, program reminders, trailers, skip intro, external subtitles, Dolby and DTS passthrough, MAG and Stalker portals, sync between devices.
 
 ## Building from source
 

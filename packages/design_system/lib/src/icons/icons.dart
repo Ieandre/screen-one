@@ -186,6 +186,13 @@ abstract final class ScreenOneIcons {
     stroke: 1.9,
   );
 
+  /// The microphone: the search by voice.
+  static const microphone = IconShape.stroked(
+    'M12 3a3 3 0 0 0-3 3v5.5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z '
+    'M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3',
+    stroke: 1.9,
+  );
+
   /// Settings.
   static const settings = IconShape.stroked(
     'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z '

@@ -6,6 +6,7 @@ import 'package:screen_one/home/ui/home_page.dart';
 import 'package:screen_one/live/ui/guide_page.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/search/state/search_session.dart';
+import 'package:screen_one/search/state/voice_search.dart';
 import 'package:screen_one/search/ui/search_page.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -19,6 +20,7 @@ void main() {
       MemoryVault([aSubscription]),
       overrides: [
         searchBackendProvider.overrideWith((ref) async => ScriptedSearch()),
+        voiceInputProvider.overrideWithValue(null),
       ],
     );
     await tester.pumpAndSettle();

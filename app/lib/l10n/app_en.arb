@@ -4421,6 +4421,26 @@
   "@searchPlaceholder": {
     "description": "Search: what the empty field says can be searched."
   },
+  "searchVoice": "Search by voice",
+  "@searchVoice": {
+    "description": "Search: the name of the microphone button beside the field, for screen readers; OK has the device listen, then OK again ends it."
+  },
+  "searchVoicePrompt": "Say a title, an actor or a channel",
+  "@searchVoicePrompt": {
+    "description": "Search: what the empty field says while the device listens, before any word is understood."
+  },
+  "searchVoiceOffline": "Voice search needs the internet.",
+  "@searchVoiceOffline": {
+    "description": "Search, notification: the device could not reach the network to understand what was said."
+  },
+  "searchVoiceRefused": "Screen One isn’t allowed to use the microphone.",
+  "@searchVoiceRefused": {
+    "description": "Search, notification: the viewer did not allow the app the microphone."
+  },
+  "searchVoiceUnavailable": "Voice search isn’t responding.",
+  "@searchVoiceUnavailable": {
+    "description": "Search, notification: the device could not listen, or did not answer."
+  },
   "searchSpace": "Space",
   "@searchSpace": {
     "description": "Search, keyboard: the key that types a space."
