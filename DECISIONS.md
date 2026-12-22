@@ -245,14 +245,26 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
   - Tris en haut à droite : Populaires (ordre TMDB), Récents, Mieux notés (les titres sans note, sous 50 votes, en dernier), A à Z (sans tenir compte des accents). Le tri choisi est gardé pour chaque genre.
   - Changer de tri fait glisser les affiches jusqu'à leur nouvelle place.
   - Le fond prend la couleur dominante de l'affiche sélectionnée, assombrie, en fondu.
-- Ma liste : la même grille, avec les titres ajoutés par + sur la fiche, le plus récent en premier.
-  - Filtres Tout, Films, Séries ; « Film » ou « Série » sous le titre sélectionné.
-  - État vide : « Ma liste est vide » et « Ajoutez un film ou une série avec + sur sa fiche. »
+- Ma liste : elle a désormais son propre écran, voir « Maquette de Ma liste ».
 - Navigation : en haut depuis la première rangée ou depuis les tris, le menu ; Échap dans une grille de genre revient aux rangées.
 - Aucun compteur de titres, comme au premier lancement.
 - Contenus réels : titres populaires TMDB de chaque genre, gardés seulement s'ils sont dans la liste de test (titre ou titre original, année à un an près). Badges 4K/HD et VF/VOSTFR d'après la liste. Les rangées Tendances et Nouveautés reprennent les titres de l'accueil B.
 - Dans la maquette, les affiches d'une grille sont regroupées en une seule image. L'application les chargera une à une, à la taille d'affichage, avec un cache.
 - Images téléchargées dans `design/maquette-films/images/` (exclues de git).
+
+**Maquette de Ma liste** (même canevas, page « Ma liste » ; 2026-12-22) : ✅ **validée**
+- Elle remplace la grille du 2026-12-08, trop proche de Films et Séries. Pour chaque titre sélectionné, on voit l'affiche en grand et l'essentiel de sa fiche : note, année, durée ou nombre de saisons, genres, résumé. Un titre seul ne dit pas toujours de quoi il s'agit.
+- **La mise en page dépend du nombre de titres**, tous onglets confondus :
+  - jusqu'à 6 : une file de très grandes affiches. Celle qui est sélectionnée s'ouvre, sa fiche à côté, et les autres s'écartent ;
+  - de 7 à 10 : un mur de 5 colonnes, tout visible d'un coup, avec la fiche à gauche ;
+  - à partir de 11 : un mur de 6 colonnes, qui défile.
+  - Le choix se fait en arrivant sur l'écran : il ne change pas pendant qu'on retire des titres.
+- **Ordre** : à continuer, à voir, déjà vus ; dans chaque groupe, le dernier ajouté d'abord. La file nomme les groupes quand il y en a plusieurs. Les titres déjà vus sont assombris.
+- **Boutons** : « Lecture », « Reprendre » ou « Revoir » lance la lecture directement (avec l'épisode pour une série) ; ✓ retire le titre.
+  - Un titre retiré reste en place, assombri, tant qu'on ne l'a pas quitté : on peut le remettre d'un appui.
+- **Télécommande** : OK sur une affiche ouvre la fiche complète. Dans la file, les boutons sont en dessous (↓) ; sur le mur, à gauche de la première colonne (←). Retour ramène à la première affiche, puis au menu.
+- **Onglets** Tout, Films, Séries en haut à droite. S'il n'y a rien du genre choisi, une notification le dit et l'onglet ne change pas.
+- **Vide** : « Ma liste est vide », « Ajoutez un film ou une série avec + sur sa fiche. », un bouton « Voir les films » et trois affiches du catalogue.
 
 **Maquette de la recherche** (même canevas, page « Recherche » ; 2026-12-08) : ✅ **validée**
 - Une seule recherche, ouverte par la loupe du menu : films, séries, acteurs et réalisateurs, chaînes, programmes de ce soir et pays.
@@ -832,7 +844,11 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - le tri de la grille d'un genre est gardé tant que l'appli tourne, pas d'une ouverture à l'autre ;
     - la grille est lue par pages de 48 titres, quatre lignes en avance ;
     - la couleur derrière la grille est la teinte moyenne de l'affiche sélectionnée, assombrie.
-  - **Ma liste** : le dernier ajouté d'abord ; onglets Tout, Films, Séries ; vide, elle dit « Ma liste est vide », sans onglets ; sous chaque affiche, l'année puis « Film » ou « Série ».
+  - **Ma liste** : écran refait le 2026-12-22 (point 6, « Maquette de Ma liste »). Précisions :
+    - une série dont le dernier épisode regardé est terminé est « à continuer » tant qu'il reste un épisode ; elle est « déjà vue » après le dernier. Si ses épisodes ne sont pas encore connus, elle est « à continuer » ;
+    - si la lecture ne peut pas partir de cet écran (le fournisseur ne donne pas les épisodes), le bouton ouvre la fiche ;
+    - un titre remis dans la liste reprend sa place exacte ;
+    - sur l'accueil, la rangée « Ma liste » ne change pas : le dernier ajouté d'abord.
 - ✅ (2026-12-14, validé par le porteur du projet) Passe d'essais sur la box (pull request #46) :
   - **Grilles et rangées** : l'ordre de chaque œuvre (popularité, note, date de sortie) est gardé dans la base, avec un index par ordre. Une page de grille se lit en 0,05 à 0,2 s sur la box, au lieu de 0,3 à 11 s.
   - **Versions d'une œuvre** : gardées sous une forme compacte (55 Mo → 9 Mo pour la liste de test). La mise à jour de la base (version 12) regroupe une fois les œuvres : environ 45 s sur la box, une seule fois, pendant lesquelles l'accueil reste vide.

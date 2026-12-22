@@ -424,9 +424,9 @@ class GridOrder extends _$GridOrder {
   }
 }
 
-/// The works of « Ma liste », of [kind] when given, the last added first.
+/// The works of « Ma liste », the last added first: its row of the home.
 @riverpod
-Future<List<RowTitle>> myListTitles(Ref ref, CatalogKind? kind) async {
+Future<List<RowTitle>> myListTitles(Ref ref) async {
   ref
     ..watch(catalogRevisionProvider)
     ..watch(titleRevisionProvider);
@@ -436,7 +436,7 @@ Future<List<RowTitle>> myListTitles(Ref ref, CatalogKind? kind) async {
   final works = await ref.watch(workRepositoryProvider.future);
   final list = await ref.watch(myListRepositoryProvider.future);
   final ages = await ref.watch(ageLimitProvider.future);
-  final entries = await list.entries(source, kind: kind);
+  final entries = await list.entries(source);
   return [
     for (final title in await titlesInOrder(
       works,

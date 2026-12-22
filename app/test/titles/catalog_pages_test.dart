@@ -13,7 +13,6 @@ import 'package:screen_one/titles/state/catalog_rows.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
 import 'package:screen_one/titles/ui/catalog_page.dart';
 import 'package:screen_one/titles/ui/genre_grid_page.dart';
-import 'package:screen_one/titles/ui/my_list_page.dart';
 import 'package:screen_one/titles/ui/title_showcase.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -67,8 +66,8 @@ void main() {
   }
 
   /// Shows [at] in [world], under a router laid out as the app's: the
-  /// pages Films, Séries and « Ma liste », the grids of the genres under
-  /// Films, and the pages of the titles.
+  /// pages Films and Séries, the grids of the genres under Films, and the
+  /// pages of the titles.
   Future<GoRouter> showPages(
     WidgetTester tester,
     TitleWorld world, {
@@ -105,10 +104,6 @@ void main() {
           builder: (context, state) => page(
             const CatalogPage(kind: CatalogKind.series, path: '/series'),
           ),
-        ),
-        GoRoute(
-          path: '/my-list',
-          builder: (context, state) => page(const MyListPage()),
         ),
         GoRoute(
           path: titlePath,
@@ -463,83 +458,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(skeleton, findsNothing);
     expect(find.byType(Poster), findsOneWidget);
-  });
-
-  group('« Ma liste »', () {
-    testWidgets('stands a skeleton in for its titles, then says it is empty', (
-      tester,
-    ) async {
-      final read = Completer<List<RowTitle>>();
-      await showPages(
-        tester,
-        aWorld(),
-        at: '/my-list',
-        overrides: [
-          myListTitlesProvider(null).overrideWith((ref) => read.future),
-        ],
-      );
-      final skeleton = find.descendant(
-        of: find.byType(PosterGrid),
-        matching: find.byType(Skeleton),
-      );
-      expect(skeleton, findsOneWidget);
-      expect(find.text('Ma liste est vide'), findsNothing);
-
-      read.complete(const []);
-      await tester.pumpAndSettle();
-      expect(skeleton, findsNothing);
-      expect(find.text('Ma liste est vide'), findsOneWidget);
-    });
-
-    testWidgets('says how to fill it, when empty', (tester) async {
-      await showPages(tester, aWorld(), at: '/my-list');
-      expect(find.text('Ma liste est vide'), findsOneWidget);
-      expect(find.byType(ChoiceTab), findsNothing);
-    });
-
-    testWidgets('shows the last added first, and its tabs choose the kind', (
-      tester,
-    ) async {
-      final world = aWorld(more: [neighbours]);
-      world.cache.summaries[(CatalogKind.series, 3003, 'fr')] =
-          neighboursDetails.summary;
-      world.myList.works
-        ..add((CatalogKind.movie, const WorkKey('action 1|1901')))
-        ..add((CatalogKind.series, neighbours.key));
-      await showPages(tester, world, at: '/my-list');
-      expect(posters(tester), ['Les Voisins', 'Action 1']);
-      expect(selectedPoster(tester), 'Les Voisins');
-      expect(
-        tester
-            .widgetList<Poster>(find.byType(Poster))
-            .firstWhere((poster) => poster.title == 'Les Voisins')
-            .detail,
-        '2025 · Série',
-      );
-
-      await press(tester, LogicalKeyboardKey.arrowUp);
-      expect(tabs(tester), ('Tout', 'Tout'));
-      await press(tester, LogicalKeyboardKey.arrowRight);
-      await press(tester, LogicalKeyboardKey.select);
-      expect(posters(tester), ['Action 1']);
-      await press(tester, LogicalKeyboardKey.arrowRight);
-      await press(tester, LogicalKeyboardKey.select);
-      expect(posters(tester), ['Les Voisins']);
-    });
-
-    testWidgets('is read again when selected again', (tester) async {
-      final world = aWorld();
-      world.myList.works.add((
-        CatalogKind.movie,
-        const WorkKey('action 1|1901'),
-      ));
-      final router = await showPages(tester, world, at: '/my-list');
-      await press(tester, LogicalKeyboardKey.select);
-      // Added from the page of a title.
-      world.myList.works.add((CatalogKind.movie, const WorkKey('rire|2020')));
-      router.pop();
-      await tester.pumpAndSettle();
-      expect(posters(tester), ['Rire', 'Action 1']);
-    });
   });
 }

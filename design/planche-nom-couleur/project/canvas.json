@@ -290,6 +290,42 @@
       "w": 1920,
       "x": 4000,
       "y": 0
+    },
+    "MaListeCourte.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "ma-liste",
+      "title": "Trois titres — la file",
+      "w": 1920,
+      "x": 0,
+      "y": 0
+    },
+    "MaListe.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "ma-liste",
+      "title": "Dix titres — le mur",
+      "w": 1920,
+      "x": 2000,
+      "y": 0
+    },
+    "MaListeLongue.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "ma-liste",
+      "w": 1920,
+      "y": 0,
+      "title": "Soixante titres — le mur resserré",
+      "x": 4000
+    },
+    "MaListeVide.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "ma-liste",
+      "title": "Liste vide",
+      "w": 1920,
+      "x": 6000,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -325,7 +361,9 @@
     "direct-titre",
     "direct-mode-emploi",
     "images-titre",
-    "images-mode-emploi"
+    "images-mode-emploi",
+    "ma-liste-titre",
+    "ma-liste-mode-emploi"
   ],
   "notes": {
     "accueil-mode-emploi": {
@@ -531,6 +569,23 @@
       "x": 6000,
       "y": 0,
       "text": "Mode d’emploi : bouton Play sur « Aujourd’hui » ou « Proposition », cliquez dedans, puis les flèches. Mêmes titres, dans le même ordre : comparez.\n\n1. Seulement l’affiche (film pas encore reconnu, ou sans image de fond) : le haut de l’affiche devient le fond, fondu dans ses propres couleurs. Son titre est le plus souvent en bas, donc hors cadre.\n\n2. Pas de logo : le nom prend une taille selon sa longueur, et ce qui suit « : » ou un tiret passe en dessous, plus petit.\n\n3. Aucune image : une couleur sombre, toujours la même pour un titre, et son nom. Aussi pour les affiches des grilles.\n\nÀ juger : DreamQuil (dernier film) et Fanny (3e série), dont l’affiche porte son titre en haut ou au milieu. Ce sont les moins bons cas.\n\nTitres et images : ceux de la liste de test. Violent Night 2, Wrong One, L’Homme à la hotte et DreamQuil sont montrés comme avant leur rapprochement avec TMDB."
+    },
+    "ma-liste-titre": {
+      "kind": "title1",
+      "maxW": 7920,
+      "page": "ma-liste",
+      "w": 240,
+      "x": 0,
+      "y": -320,
+      "text": "Ma liste — les affiches du hall"
+    },
+    "ma-liste-mode-emploi": {
+      "fill": "orange",
+      "page": "ma-liste",
+      "w": 480,
+      "x": 8000,
+      "y": 0,
+      "text": "Mode d’emploi : bouton Play sur un écran, cliquez dedans, puis pilotez comme avec une télécommande (flèches, Entrée, Échap).\n\nL’idée : les affiches de votre liste, exposées comme dans le hall d’un cinéma, avec toujours la fiche de celle qu’on sélectionne. Plus la liste est longue, plus les affiches se resserrent :\n• jusqu’à 6 titres : une seule file, en très grand, la fiche s’ouvre à côté de l’affiche ;\n• de 7 à 10 : un mur de 5 colonnes, la fiche reste à gauche et tout tient sans défiler ;\n• au-delà : le même mur, en 6 colonnes, 18 affiches à la fois.\nLa forme dépend de toute la liste, pas du filtre, et ne change jamais pendant qu’on est sur l’écran.\n\nSur le mur : les flèches vont d’affiche en affiche ; ← depuis la première colonne mène à Lecture et à ✓. Dans la file : ↓. Entrée sur une affiche : la fiche complète.\n✓ retire le titre. Il reste là, estompé, tant qu’on ne le quitte pas : Entrée à nouveau le remet.\n↑ depuis la première ligne : Tout, Films, Séries, puis le menu.\n\nOrdre : les titres commencés (avec leur barre), ceux à voir, puis les déjà vus, assombris.\n\nTitres, affiches, notes et résumés : TMDB. Ce qui est commencé ou déjà vu est inventé."
     }
   },
   "order": [
@@ -566,9 +621,17 @@
     "OuvertureLongue.dc.html",
     "ImagesAujourdhui.dc.html",
     "ImagesProposition.dc.html",
-    "ImagesCas.dc.html"
+    "ImagesCas.dc.html",
+    "MaListeCourte.dc.html",
+    "MaListe.dc.html",
+    "MaListeLongue.dc.html",
+    "MaListeVide.dc.html"
   ],
   "pages": [
+    {
+      "id": "ma-liste",
+      "name": "Ma liste"
+    },
     {
       "id": "images",
       "name": "Quand une image manque"

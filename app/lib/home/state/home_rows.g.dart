@@ -74,7 +74,7 @@ final class HomeRowProvider
   }
 }
 
-String _$homeRowHash() => r'74c741e9ecd47bb83317b3dbdcc374c7759705f8';
+String _$homeRowHash() => r'b1a392777beaa138a73140a3ec6f790239e58226';
 
 /// The titles of the row [row] of the home, in the languages shown: those
 /// of a row [dealtRow] deals, the row takes its own among them. Read again
