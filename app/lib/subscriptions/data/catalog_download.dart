@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:logging/logging.dart';
+import 'package:screen_one/subscriptions/data/guide_gaps.dart';
+import 'package:screen_one/subscriptions/data/open_guide.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 import 'package:screen_one_sorting/screen_one_sorting.dart';
@@ -77,7 +79,9 @@ final class PartFailed extends ImportNews {
 ///   one begins. Any other error stops the import, and is thrown.
 /// - The guide keeps the programs of the channels received, when they were
 ///   received now. It is read from [guideLinks], the user's own guide,
-///   when there are any, else from the provider.
+///   when there are any, else from the provider. When the provider's guide
+///   says nothing of the main channels of a country shown, [openGuide]
+///   fills its gaps, if it is a guide of that country.
 ///
 /// Heavy work: it runs away from the interface (see `CatalogImporter`).
 Future<void> downloadCatalog(
@@ -91,6 +95,7 @@ Future<void> downloadCatalog(
   String? home,
   Set<ImportPart> parts = const {...ImportPart.values},
   List<Uri> guideLinks = const [],
+  OpenGuideReader? openGuide,
 }) async {
   Future<void> run(ImportPart part, Future<int> Function() import) async {
     if (!parts.contains(part)) return;
@@ -129,6 +134,7 @@ Future<void> downloadCatalog(
   // The guide identifiers of the channels, when they are received now.
   final guideIds = <String>{};
   Set<String>? channels;
+  var sortedNow = const <SortedChannel>[];
   await run(ImportPart.channels, () async {
     final categories = await client.categories(CatalogKind.live).toList();
     final entries = <LiveEntry>[];
@@ -153,6 +159,7 @@ Future<void> downloadCatalog(
       ),
       references: references,
     );
+    sortedNow = sorted.channels;
     final summary = sorted.summary;
     await ChannelStore(database).replace(
       source,
@@ -219,13 +226,30 @@ Future<void> downloadCatalog(
       source: source,
       clock: clock,
     );
+    // The user's own guide is a choice: nothing is added to it.
+    final filling = openGuide != null && guideLinks.isEmpty
+        ? _fillingOf(
+            openGuide.guide,
+            sortedNow,
+            shown: await CountryChoiceStore(database).shown(source),
+            home: home,
+          )
+        : null;
     try {
-      final count = await import.add(
-        guides.read(
-          guideLinks.isEmpty ? client.guideUrls : guideLinks,
-          keepChannel: channels?.contains,
-        ),
+      var count = await import.add(
+        guides
+            .read(
+              guideLinks.isEmpty ? client.guideUrls : guideLinks,
+              keepChannel: channels?.contains,
+            )
+            .map((item) {
+              if (item is GuideProgram) filling?.gaps.note(item);
+              return item;
+            }),
       );
+      if (filling != null && filling.isNeeded(clock.now())) {
+        count += await _fill(import, openGuide!, filling.gaps);
+      }
       await import.commit();
       return count;
     } on Object {
@@ -233,6 +257,52 @@ Future<void> downloadCatalog(
       rethrow;
     }
   });
+}
+
+/// What [guide] would fill in, among the channels just [sorted]: null when
+/// its country is not one of those [shown], or [home] before any choice.
+GuideFilling? _fillingOf(
+  OpenGuide guide,
+  List<SortedChannel> sorted, {
+  required Set<String>? shown,
+  required String? home,
+}) => (shown ?? {?home}).contains(guide.country)
+    ? GuideFilling([
+        for (final channel in sorted)
+          if (channel.country == guide.country) channel,
+      ])
+    : null;
+
+/// Adds to [import] the programs of the open guide that fall in [gaps].
+/// Returns how many. Without it, the guide of the provider stays as it is.
+Future<int> _fill(
+  GuideImport import,
+  OpenGuideReader openGuide,
+  GuideGaps gaps,
+) async {
+  final guide = openGuide.guide;
+  try {
+    final count = await import.add(
+      openGuide.client
+          .read([
+            guide.link,
+          ], keepChannel: (id) => gaps.concerns(guide.listed(id)))
+          .expand(
+            (item) => switch (item) {
+              GuideProgram(:final channelId) => [
+                ?gaps.fill(item.copyWith(channelId: guide.listed(channelId))),
+              ],
+              // The names and the logos are those of the provider.
+              GuideChannel() => const <GuideItem>[],
+            },
+          ),
+    );
+    _log.info('The guide had gaps: $count programs added.');
+    return count;
+  } on SourceFailure catch (failure) {
+    _log.warning('The gaps of the guide could not be filled: $failure');
+    return 0;
+  }
 }
 
 /// How far the clock of the provider's server is ahead of UTC: the times of

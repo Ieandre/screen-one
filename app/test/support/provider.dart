@@ -15,7 +15,8 @@ final DateTime providerNow = DateTime(2026, 12, 9, 12);
 ///
 /// [failing] lists the actions it answers with a server error, such as
 /// `get_vod_streams`, and `xmltv.php` for the guide. It also gives the
-/// guide at [ownGuidePath], as a guide of the user's own would be.
+/// guide at [ownGuidePath], as a guide of the user's own would be, and
+/// another one at [openGuidePath].
 final class FakeProvider {
   new _(this._server);
 
@@ -35,6 +36,9 @@ final class FakeProvider {
 
   /// Where it gives the guide, as another address would.
   static const ownGuidePath = 'my-guide.xml';
+
+  /// Where it gives a guide that anyone can read: both channels, now.
+  static const openGuidePath = 'open-guide.xml';
 
   /// The actions answered with a server error.
   final Set<String> failing = {};
@@ -57,13 +61,16 @@ final class FakeProvider {
 
   Response _answer(Request request) {
     final action = switch (request.url.path) {
-      final path && ('xmltv.php' || ownGuidePath) => path,
+      final path && ('xmltv.php' || ownGuidePath || openGuidePath) => path,
       _ => request.url.queryParameters['action'] ?? 'account',
     };
     asked.add(action);
     if (failing.contains(action)) return Response.internalServerError();
     if (action case 'xmltv.php' || ownGuidePath) {
       return Response.ok(_guide, headers: {'content-type': 'text/xml'});
+    }
+    if (action == openGuidePath) {
+      return Response.ok(_openGuide, headers: {'content-type': 'text/xml'});
     }
     return Response.ok(
       jsonEncode(switch (action) {
@@ -128,6 +135,22 @@ String _programme(String channel, String title, int start) {
   return '<programme channel="$channel" start="${time(start)}" '
       'stop="${time(start + 1)}"><title>$title</title></programme>';
 }
+
+/// Programs of the open guide: on TF1, one that the provider gives too, and
+/// one on Wednesday at noon; on France 2, under an old identifier, one at
+/// the same time; and one for a channel the provider does not list.
+final _openGuide =
+    '''
+<?xml version="1.0" encoding="UTF-8"?>
+<tv>
+<channel id="C1"><display-name>TF1 (open)</display-name></channel>
+<channel id="old2"><display-name>France 2</display-name></channel>
+${_programme('C1', 'Journal (open)', 20)}
+${_programme('C1', 'Midday news', 36)}
+${_programme('old2', 'Midday show', 36)}
+${_programme('c3', 'Not listed', 36)}
+</tv>
+''';
 
 /// Programs for TF1 and for a channel the provider does not list.
 final _guide =

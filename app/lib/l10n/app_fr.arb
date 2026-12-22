@@ -715,7 +715,7 @@
   "settingsSoftwareEmpty": "Aucune licence à afficher",
   "settingsPrivacy": "Confidentialité",
   "settingsPrivacyValue": "Identifiants gardés sur l’appareil",
-  "settingsPrivacyText": "Vos identifiants restent chiffrés sur cet appareil. Screen One n’a ni compte ni serveur : l’appli ne parle qu’à votre fournisseur, à TMDB pour les fiches des films et des séries, et à GitHub, où ses nouvelles versions sont publiées. La politique complète est sur notre site : scannez ce code avec votre téléphone.",
+  "settingsPrivacyText": "Vos identifiants restent chiffrés sur cet appareil. Screen One n’a ni compte ni serveur : l’appli ne parle qu’à votre fournisseur, à TMDB pour les fiches des films et des séries, à XML TV Fr quand le guide des chaînes françaises a des trous, et à GitHub, où ses nouvelles versions sont publiées. La politique complète est sur notre site : scannez ce code avec votre téléphone.",
   "settingsPrivacyQr": "QR code de la politique de confidentialité",
   "settingsTmdbNotice": "Films et séries : informations et images fournies par TMDB. Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.",
   "updateCheck": "Rechercher une mise à jour",

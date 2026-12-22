@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:screen_one/subscriptions/data/catalog_download.dart';
+import 'package:screen_one/subscriptions/data/open_guide.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 import 'package:screen_one_sorting/screen_one_sorting.dart';
@@ -122,6 +123,9 @@ Future<void> _import(
     clock: clock,
     userAgent: source.userAgent ?? 'ScreenOne',
   );
+  // Apart: what the provider asks the app to call itself is not told to
+  // others.
+  final openGuides = XmltvClient(redactor: redactor, clock: clock);
   try {
     await downloadCatalog(
       database,
@@ -134,10 +138,12 @@ Future<void> _import(
       home: home,
       parts: parts,
       guideLinks: source.guides,
+      openGuide: (guide: frenchOpenGuide, client: openGuides),
     );
   } finally {
     client.close();
     guides.close();
+    openGuides.close();
     await database.close();
   }
   Isolate.exit();
