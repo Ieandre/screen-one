@@ -17,6 +17,7 @@ extension SearchWording on AppLocalizations {
   /// What a notification says of [failure], in a line.
   String voiceFailureOf(VoiceFailure failure) => switch (failure) {
     VoiceOffline() => searchVoiceOffline,
+    VoiceRefused() => searchVoiceRefused,
     VoiceUnavailable() => searchVoiceUnavailable,
   };
 

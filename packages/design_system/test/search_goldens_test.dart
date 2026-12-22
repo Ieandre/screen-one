@@ -43,8 +43,12 @@ Future<void> main() async {
           ),
         ),
         GoldenTestScenario(
-          name: 'before typing, the microphone selected',
-          child: _Screen(field: '', voice: true, rows: [_posters('Tendances')]),
+          name: 'the device listens',
+          child: _Screen(
+            field: 'Le port',
+            voice: true,
+            rows: [_posters('Tendances')],
+          ),
         ),
         GoldenTestScenario(
           name: 'results, a channel selected',
@@ -122,6 +126,9 @@ Future<void> main() async {
 
 void _none() {}
 
+/// The voice, while the device listens.
+const _voice = AlwaysStoppedAnimation<double>(0.5);
+
 const _poster = TestPicture();
 const _photo = TestPicture(width: 240, height: 360);
 
@@ -141,7 +148,7 @@ SearchRow _posters(String title) => SearchRow(
 
 /// The search, on the screen of the TV: the keyboard and [rows], with [row]
 /// selected when given, else the key [selectedKey]; with [voice], the
-/// microphone, selected.
+/// microphone, while the device listens.
 class _Screen extends StatelessWidget {
   const new({
     required this.field,
@@ -179,6 +186,7 @@ class _Screen extends StatelessWidget {
             voice: voice
                 ? const SearchVoiceButton(
                     label: 'Rechercher par la voix',
+                    level: _voice,
                     selected: true,
                     onPressed: _none,
                   )

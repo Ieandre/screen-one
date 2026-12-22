@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,7 @@ import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/picture_cache.dart';
 import 'package:screen_one/search/data/people_search.dart';
+import 'package:screen_one/search/data/voice_input.dart';
 import 'package:screen_one/search/state/search_session.dart';
 import 'package:screen_one/search/state/voice_search.dart';
 import 'package:screen_one/search/ui/search_page.dart';
@@ -354,10 +356,23 @@ void main() {
       expect(keySelected(tester), 0);
     });
 
-    testWidgets('searches what was said, and goes to the results', (
+    ValueListenable<double>? level(WidgetTester tester) =>
+        tester.widget<SearchVoiceButton>(find.byType(SearchVoiceButton)).level;
+
+    /// Shows the search, and has the device listen.
+    Future<FakeVoice> listen(WidgetTester tester) async {
+      final device = voice = FakeVoice();
+      await show(tester);
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      await press(tester, LogicalKeyboardKey.select);
+      expect(device.listening, isTrue);
+      return device;
+    }
+
+    testWidgets('writes what is said as it comes, then searches it', (
       tester,
     ) async {
-      voice = FakeVoice()..heard = 'Grand';
+      final device = voice = FakeVoice();
       await show(tester);
       expect(microphone(tester), isFalse);
       expect(keySelected(tester), 0);
@@ -365,13 +380,29 @@ void main() {
       await press(tester, LogicalKeyboardKey.arrowUp);
       expect(microphone(tester), isTrue);
       expect(keySelected(tester), isNull);
+      expect(level(tester), isNull);
       await press(tester, LogicalKeyboardKey.select);
 
-      expect(voice!.asked, [('fr', 'Film, série, chaîne ou programme')]);
+      expect(device.asked, ['fr']);
+      expect(
+        find.text('Dites un titre, un acteur ou une chaîne'),
+        findsOneWidget,
+      );
+      device.voice.add(const VoiceLevel(0.5));
+      await tester.pumpAndSettle();
+      expect(level(tester)?.value, 0.5);
+      device.voice.add(const VoiceWords('Le'));
+      await tester.pumpAndSettle();
+      expect(query(tester), 'Le');
+      expect(search.asked, isEmpty);
+
+      device.say('Grand');
+      await tester.pumpAndSettle();
       expect(query(tester), 'grand');
       expect(search.asked, ['grand']);
       expect(rows(tester).active, isTrue);
       expect(microphone(tester), isFalse);
+      expect(level(tester), isNull);
 
       // Back on the keyboard, then to the menu.
       await press(tester, LogicalKeyboardKey.escape);
@@ -385,17 +416,62 @@ void main() {
       expect(backs, 1);
     });
 
-    testWidgets('stays on the microphone when nothing answers, to say it '
-        'again', (tester) async {
-      voice = FakeVoice()..heard = 'zzz';
-      await show(tester);
+    testWidgets('OK again searches what was heard so far', (tester) async {
+      final device = await listen(tester);
+      device.voice.add(const VoiceWords('grand'));
+      await tester.pumpAndSettle();
+
+      await press(tester, LogicalKeyboardKey.select);
+
+      expect(device.listening, isFalse);
+      expect(search.asked, ['grand']);
+      expect(rows(tester).active, isTrue);
+    });
+
+    testWidgets('Back stops it, and stays on the microphone', (tester) async {
+      final device = await listen(tester);
+      device.voice.add(const VoiceWords('grand'));
+      await tester.pumpAndSettle();
+
+      await press(tester, LogicalKeyboardKey.escape);
+
+      expect(device.listening, isFalse);
+      expect(backs, 0);
+      expect(query(tester), isEmpty);
+      expect(search.asked, isEmpty);
+      expect(microphone(tester), isTrue);
+    });
+
+    testWidgets('an arrow, a letter or Backspace stops it', (tester) async {
+      final device = await listen(tester);
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(device.listening, isFalse);
+      expect(keySelected(tester), 0);
+
       await press(tester, LogicalKeyboardKey.arrowUp);
       await press(tester, LogicalKeyboardKey.select);
+      expect(device.listening, isTrue);
+      await press(tester, LogicalKeyboardKey.backspace);
+      expect(device.listening, isFalse);
+      expect(backs, 0);
+
+      await press(tester, LogicalKeyboardKey.select);
+      expect(device.listening, isTrue);
+      await type(tester, 'g');
+      expect(device.listening, isFalse);
+      expect(query(tester), 'g');
+    });
+
+    testWidgets('stays on the microphone when nothing answers, to say it '
+        'again', (tester) async {
+      final device = await listen(tester);
+      device.say('zzz');
+      await tester.pumpAndSettle();
 
       expect(find.text('Aucun résultat pour « zzz ».'), findsOneWidget);
       expect(microphone(tester), isTrue);
       await press(tester, LogicalKeyboardKey.select);
-      expect(voice!.asked, hasLength(2));
+      expect(device.asked, hasLength(2));
 
       await press(tester, LogicalKeyboardKey.arrowDown);
       expect(microphone(tester), isFalse);
@@ -403,51 +479,53 @@ void main() {
     });
 
     testWidgets('changes nothing when nothing was heard', (tester) async {
-      voice = FakeVoice();
+      final device = voice = FakeVoice();
       await show(tester);
       await type(tester, 'grand');
       await press(tester, LogicalKeyboardKey.arrowUp);
       await press(tester, LogicalKeyboardKey.select);
+      expect(query(tester), isEmpty);
 
+      await device.voice.close();
+      await tester.pumpAndSettle();
       expect(query(tester), 'grand');
       expect(microphone(tester), isTrue);
     });
 
     testWidgets('says when the device could not listen', (tester) async {
-      voice = FakeVoice()..failure = const VoiceFailure.unavailable();
+      final device = voice = FakeVoice();
       await show(tester);
       NotificationToast toast() =>
           tester.widget<NotificationToast>(find.byType(NotificationToast));
       expect(toast().visible, isFalse);
 
-      await tester.tap(find.byType(SearchVoiceButton));
-      await tester.pump();
-      await tester.pump();
-      expect(toast().message, 'La recherche vocale ne répond pas.');
-      expect(toast().visible, isTrue);
-      await tester.pump(ScreenOneMotion.notification);
-      expect(toast().visible, isFalse);
-      await tester.pumpAndSettle();
-
-      voice!.failure = const VoiceFailure.offline();
-      await press(tester, LogicalKeyboardKey.select);
-      expect(toast().message, 'La recherche vocale a besoin d’Internet.');
-      await tester.pump(ScreenOneMotion.notification);
-      await tester.pumpAndSettle();
+      for (final (failure, said) in const [
+        (VoiceFailure.unavailable(), 'La recherche vocale ne répond pas.'),
+        (VoiceFailure.offline(), 'La recherche vocale a besoin d’Internet.'),
+        (
+          VoiceFailure.refused(),
+          'Le micro n’est pas autorisé pour Screen One.',
+        ),
+      ]) {
+        await tester.tap(find.byType(SearchVoiceButton));
+        await tester.pump();
+        device.voice.addError(failure);
+        await tester.pump();
+        await tester.pump();
+        expect(toast().message, said);
+        expect(toast().visible, isTrue);
+        expect(device.listening, isFalse);
+        expect(microphone(tester), isTrue);
+        await tester.pump(ScreenOneMotion.notification);
+        expect(toast().visible, isFalse);
+        await tester.pumpAndSettle();
+      }
     });
 
-    testWidgets('listens once at a time', (tester) async {
-      final hold = Completer<void>();
-      voice = FakeVoice()..hold = hold;
-      await show(tester);
-      await press(tester, LogicalKeyboardKey.arrowUp);
-      await press(tester, LogicalKeyboardKey.select, times: 2);
-      expect(voice!.asked, hasLength(1));
-
-      hold.complete();
-      await tester.pumpAndSettle();
-      await press(tester, LogicalKeyboardKey.select);
-      expect(voice!.asked, hasLength(2));
+    testWidgets('stops when the search goes away', (tester) async {
+      final device = await listen(tester);
+      await tester.pumpWidget(const SizedBox());
+      expect(device.listening, isFalse);
     });
   });
 

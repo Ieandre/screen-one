@@ -78,6 +78,38 @@ String toString() {
 /// @nodoc
 
 
+class VoiceRefused implements VoiceFailure {
+  const VoiceRefused();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is VoiceRefused);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'VoiceFailure.refused()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
 class VoiceUnavailable implements VoiceFailure {
   const VoiceUnavailable();
   

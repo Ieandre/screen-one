@@ -17,6 +17,7 @@ import io.flutter.embedding.android.FlutterSurfaceView
 import io.flutter.embedding.android.RenderMode
 import io.flutter.embedding.android.TransparencyMode
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 /**
@@ -83,13 +84,18 @@ class MainActivity : FlutterActivity() {
         this.voice = voice
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.screenone.app/voice")
             .setMethodCallHandler(voice::handle)
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "org.screenone.app/voice/events")
+            .setStreamHandler(voice)
     }
 
-    @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (voice?.onActivityResult(requestCode, resultCode, data) == true) return
-        @Suppress("DEPRECATION")
-        super.onActivityResult(requestCode, resultCode, data)
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        if (voice?.onPermissionsResult(requestCode, grantResults) == true) return
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    override fun onStop() {
+        voice?.onStop()
+        super.onStop()
     }
 
     override fun onDestroy() {

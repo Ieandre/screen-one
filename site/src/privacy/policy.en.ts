@@ -61,7 +61,7 @@ export const policy: Policy = {
     {
       title: 'Search by voice',
       blocks: [
-        'On the devices that allow it, you can say what you are looking for. The system of your device does the listening, on its own screen, and only when you press the microphone. On Google TV and Android TV, that is usually Google: your voice may be sent to it to be understood, and its own policy applies.',
+        'On the devices that allow it, you can say what you are looking for. The speech service of your device does the listening, and only when you press the microphone. On Google TV and Android TV, that is usually Google: your voice may be sent to it to be understood, and its own policy applies.',
         'Screen One does not hear your voice: the app only receives the text, and uses it as if you had typed it.',
       ],
       links: [{ label: 'Google’s privacy policy', href: policyLinks.google }],
@@ -83,7 +83,7 @@ export const policy: Policy = {
     {
       title: 'Permissions',
       blocks: [
-        'On Android, the app only asks for access to the internet and to the state of the connection, to reach the services above, to keep the screen on during playback, and to install its own updates, which Android always asks you to confirm. It has no access to your files, microphone, camera or location.',
+        'On Android, the app only asks for access to the internet and to the state of the connection, to reach the services above, to keep the screen on during playback, and to install its own updates, which Android always asks you to confirm. It also asks for the microphone the first time you search by voice, and only uses it for that: you can refuse, and everything else works. It has no access to your files, camera or location.',
       ],
     },
     {

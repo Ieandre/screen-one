@@ -104,7 +104,7 @@ final class MatchedTitles implements TitleSearchRepository {
   Future<List<String>> vocabulary() async => const [];
 }
 
-/// A device that listens, or not, and hears what it is told: [heard].
+/// A device that listens, or not: the test says what is heard, in [voice].
 final class FakeVoice implements VoiceInput {
   /// It listens when [available].
   new({this.available = true});
@@ -112,29 +112,28 @@ final class FakeVoice implements VoiceInput {
   /// Whether it can listen.
   final bool available;
 
-  /// What it hears; nothing when null.
-  String? heard;
+  /// The language of each time it listened.
+  final List<String> asked = [];
 
-  /// What [listen] throws, if anything.
-  VoiceFailure? failure;
+  /// What is heard now; closed once the viewer has spoken.
+  late StreamController<VoiceEvent> voice;
 
-  /// Holds what it hears, until completed.
-  Completer<void>? hold;
+  /// It is listening.
+  bool get listening => asked.isNotEmpty && voice.hasListener;
 
-  /// The language and the prompt of each time it listened.
-  final List<(String, String)> asked = [];
+  /// The viewer says [words], then stops speaking.
+  void say(String words) {
+    voice.add(VoiceWords(words));
+    unawaited(voice.close());
+  }
 
   @override
   Future<bool> isAvailable() async => available;
 
   @override
-  Future<String?> listen({
-    required String language,
-    required String prompt,
-  }) async {
-    asked.add((language, prompt));
-    await hold?.future;
-    if (failure case final failure?) throw failure;
-    return heard;
+  Stream<VoiceEvent> listen({required String language}) {
+    asked.add(language);
+    voice = StreamController();
+    return voice.stream;
   }
 }

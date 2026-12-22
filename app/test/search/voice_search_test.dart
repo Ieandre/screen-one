@@ -8,6 +8,7 @@ import 'package:screen_one/search/state/voice_search.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 const _channel = MethodChannel('org.screenone.app/voice');
+const _events = EventChannel('org.screenone.app/voice/events');
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -26,10 +27,26 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
   }
 
-  Future<String?> listen() =>
-      const AndroidVoiceInput().listen(language: 'fr', prompt: 'Film ou série');
+  /// The speech service, that tells what [events] says.
+  void speech(void Function(MockStreamHandlerEventSink events) told) {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          ..setMockStreamHandler(
+            _events,
+            MockStreamHandler.inline(
+              onListen: (language, events) {
+                calls.add(MethodCall('listen', language));
+                told(events);
+              },
+            ),
+          );
+    addTearDown(() => messenger.setMockStreamHandler(_events, null));
+  }
 
-  group('the voice screen of Android', () {
+  Stream<VoiceEvent> listen() =>
+      const AndroidVoiceInput().listen(language: 'fr');
+
+  group('the speech service of Android', () {
     test('is offered when the system has one', () async {
       system((call) => true);
       expect(await const AndroidVoiceInput().isAvailable(), isTrue);
@@ -38,29 +55,45 @@ void main() {
       expect(calls.single.method, 'available');
     });
 
-    test('gives what was heard', () async {
-      system((call) => ' Le Grand Voyage ');
+    test('tells the voice, and the words as they come', () async {
+      calls.clear();
+      speech(
+        (events) => events
+          ..success(0.25)
+          ..success('Le Grand')
+          ..success(' Le Grand Voyage ')
+          ..endOfStream(),
+      );
 
-      expect(await listen(), 'Le Grand Voyage');
-      expect(calls.single.method, 'listen');
-      expect(calls.single.arguments, {
-        'language': 'fr',
-        'prompt': 'Film ou série',
-      });
-    });
-
-    test('hears nothing', () async {
-      for (final heard in [null, '', ' ']) {
-        system((call) => heard);
-        expect(await listen(), isNull);
-      }
+      expect(
+        [
+          await for (final event in listen())
+            switch (event) {
+              VoiceLevel(:final level) => level,
+              VoiceWords(:final words) => words,
+            },
+        ],
+        [0.25, 'Le Grand', 'Le Grand Voyage'],
+      );
+      expect(calls.single.arguments, 'fr');
     });
 
     test('fails in plain words', () async {
-      system((call) => throw PlatformException(code: 'offline'));
-      await expectLater(listen(), throwsA(isA<VoiceOffline>()));
-      system((call) => throw PlatformException(code: 'unavailable'));
-      await expectLater(listen(), throwsA(isA<VoiceUnavailable>()));
+      for (final (code, failure) in const [
+        ('offline', VoiceFailure.offline()),
+        ('refused', VoiceFailure.refused()),
+        ('unavailable', VoiceFailure.unavailable()),
+      ]) {
+        speech(
+          (events) => events
+            ..error(code: code)
+            ..endOfStream(),
+        );
+        await expectLater(
+          listen(),
+          emitsInOrder([emitsError(failure), emitsDone]),
+        );
+      }
     });
   });
 

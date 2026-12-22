@@ -1,97 +1,125 @@
 package org.screenone.app
 
+import android.Manifest
 import android.app.Activity
-import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.Locale
 
 /**
- * Has the system listen to the viewer, for the search.
+ * Has the speech service of the system listen to the viewer, for the search.
  *
- * The system shows its own screen, opens the microphone (the one of the remote, on a TV box) and gives back the text it
- * understood: the app never hears the voice, and needs no permission for the microphone. A device without such a
- * screen tells so ([available]), and the search then offers no voice.
+ * The service opens the microphone (the one of the remote, on a TV box) and gives back the words it understands, as they
+ * come: the app is never handed the sound, though the system asks the viewer to allow it the microphone, once. The app
+ * shows the words itself: the voice screen of Google TV, asked first, understood what was said on the reference box,
+ * then neither showed it nor gave it back.
+ *
+ * The app is told, on an event channel, how loud the voice is (a number, from 0 to 1) and all the words understood so
+ * far (a text); the channel ends once the viewer has spoken, or said nothing.
  */
-internal class VoiceSearch(private val activity: Activity) : AutoCloseable {
-    /** The answer the app waits for, while the system listens. */
-    private var pending: MethodChannel.Result? = null
+internal class VoiceSearch(private val activity: Activity) :
+    EventChannel.StreamHandler,
+    RecognitionListener,
+    AutoCloseable {
+    private val main = Handler(Looper.getMainLooper())
+
+    /** Where the app listens to what is understood, and the language it asked for. */
+    private var sink: EventChannel.EventSink? = null
+    private var language: String? = null
+
+    private var recognizer: SpeechRecognizer? = null
+
+    /** Ends a search whose service says nothing more. */
+    private val giveUp = Runnable { end() }
 
     fun handle(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "available" -> result.success(available())
-            "listen" -> listen(call.argument<String>("language"), call.argument<String>("prompt"), result)
+            "available" -> result.success(SpeechRecognizer.isRecognitionAvailable(activity))
             else -> result.notImplemented()
         }
     }
 
-    /** Takes what the screen of the system answered; false when it is the answer to another request. */
-    fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
+    override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+        sink = events
+        language = arguments as? String
+        if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            start()
+        } else {
+            activity.requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST)
+        }
+    }
+
+    override fun onCancel(arguments: Any?) {
+        sink = null
+        release()
+    }
+
+    /** Takes what the viewer answered for the microphone; false when it is the answer to another request. */
+    fun onPermissionsResult(requestCode: Int, grants: IntArray): Boolean {
         if (requestCode != REQUEST) return false
-        val result = pending ?: return true
-        pending = null
-        when (resultCode) {
-            Activity.RESULT_OK ->
-                result.success(data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull())
-            // Left without a word, or nothing understood.
-            Activity.RESULT_CANCELED, RecognizerIntent.RESULT_NO_MATCH -> result.success(null)
-            RecognizerIntent.RESULT_NETWORK_ERROR -> result.error(OFFLINE, "The speech needs the network.", null)
-            else -> result.error(UNAVAILABLE, "The system could not listen: $resultCode.", null)
+        // Given up meanwhile.
+        if (sink == null) return true
+        when (grants.firstOrNull()) {
+            PackageManager.PERMISSION_GRANTED -> start()
+            // Left without an answer.
+            null -> end()
+            else -> fail(REFUSED, "The viewer does not allow the microphone.")
         }
         return true
     }
 
-    override fun close() {
-        pending?.success(null)
-        pending = null
+    /** Stops listening once the app is out of sight; not while the viewer answers for the microphone. */
+    fun onStop() {
+        if (recognizer != null) end()
     }
 
-    private fun available() = listener() != null
+    override fun close() = end()
 
-    /**
-     * The screen that listens; null when the device has none.
-     *
-     * Several apps may have one: Google TV has its search and its speech synthesis. The system would then ask the viewer
-     * which to open, each time: the search of the TV is taken, else the first.
-     */
-    private fun listener(): ComponentName? {
-        val manager = activity.packageManager
-        val request = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-        val screens = manager.queryIntentActivities(request, PackageManager.MATCH_DEFAULT_ONLY)
-            .map { ComponentName(it.activityInfo.packageName, it.activityInfo.name) }
-        // The only one, or the one the viewer chose; the question of the system is not one of them.
-        val chosen = request.resolveActivity(manager)
-        return screens.find { it == chosen }
-            ?: screens.find { it.packageName == TV_SEARCH }
-            ?: screens.firstOrNull()
-    }
-
-    private fun listen(language: String?, prompt: String?, result: MethodChannel.Result) {
-        // A request the system never answered is over.
-        close()
+    private fun start() {
+        release()
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-            .setComponent(listener())
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH)
+            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-        if (language != null) intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, spoken(language))
-        if (prompt != null) intent.putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
-        pending = result
-        try {
-            activity.startActivityForResult(intent, REQUEST)
-        } catch (missing: ActivityNotFoundException) {
-            fail("No screen of the system listens.")
-        } catch (refused: SecurityException) {
-            fail("The system does not let the app have it listen.")
+        language?.let { intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, spoken(it)) }
+        recognizer = SpeechRecognizer.createSpeechRecognizer(activity).also {
+            it.setRecognitionListener(this)
+            it.startListening(intent)
         }
     }
 
-    private fun fail(message: String) {
-        pending?.error(UNAVAILABLE, message, null)
-        pending = null
+    private fun release() {
+        main.removeCallbacks(giveUp)
+        recognizer?.destroy()
+        recognizer = null
+    }
+
+    private fun end() {
+        release()
+        sink?.endOfStream()
+        sink = null
+    }
+
+    private fun fail(code: String, message: String) {
+        release()
+        sink?.error(code, message, null)
+        sink?.endOfStream()
+        sink = null
+    }
+
+    /** Tells the words of [results], if any. */
+    private fun tell(results: Bundle?) {
+        val words = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+        if (!words.isNullOrBlank()) sink?.success(words)
     }
 
     /** [language] as spoken where the device is, when the device speaks it: « fr-CA » rather than « fr ». */
@@ -100,15 +128,66 @@ internal class VoiceSearch(private val activity: Activity) : AutoCloseable {
         return if (device.language == Locale.forLanguageTag(language).language) device.toLanguageTag() else language
     }
 
+    // ---------- What the speech service says
+
+    override fun onRmsChanged(rmsdB: Float) {
+        sink?.success(((rmsdB - QUIET) / (LOUD - QUIET)).coerceIn(0f, 1f).toDouble())
+    }
+
+    override fun onPartialResults(partialResults: Bundle?) = tell(partialResults)
+
+    override fun onEndOfSpeech() {
+        main.removeCallbacks(giveUp)
+        main.postDelayed(giveUp, ANSWER_MS)
+    }
+
+    override fun onResults(results: Bundle?) {
+        tell(results)
+        end()
+    }
+
+    override fun onError(error: Int) {
+        when (error) {
+            // Nothing said, or nothing understood.
+            SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> end()
+            SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
+                fail(OFFLINE, "The speech service needs the network.")
+            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ->
+                fail(REFUSED, "The speech service may not use the microphone.")
+            SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE ->
+                if (language == null) {
+                    fail(UNAVAILABLE, "The speech service has no language.")
+                } else {
+                    // The language of the device, rather than the one of the app.
+                    language = null
+                    main.post { if (sink != null) start() }
+                }
+            else -> fail(UNAVAILABLE, "The speech service could not listen: $error.")
+        }
+    }
+
+    override fun onReadyForSpeech(params: Bundle?) = Unit
+
+    override fun onBeginningOfSpeech() = Unit
+
+    override fun onBufferReceived(buffer: ByteArray?) = Unit
+
+    override fun onEvent(eventType: Int, params: Bundle?) = Unit
+
     private companion object {
-        /** Tells the answer of the system from those the plugins wait for. */
+        /** Tells the answer for the microphone from those the plugins wait for. */
         const val REQUEST = 0x5631
 
-        /** The search of Google TV and Android TV. */
-        const val TV_SEARCH = "com.google.android.katniss"
+        /** How long the service may take to answer, once the viewer stopped speaking. */
+        const val ANSWER_MS = 4000L
+
+        /** The level of a silence, and of a loud voice, as the speech services tell it. */
+        const val QUIET = -2f
+        const val LOUD = 10f
 
         // What the app is told: `AndroidVoiceInput`.
         const val OFFLINE = "offline"
+        const val REFUSED = "refused"
         const val UNAVAILABLE = "unavailable"
     }
 }

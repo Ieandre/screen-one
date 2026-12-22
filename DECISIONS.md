@@ -163,12 +163,12 @@ Principe : une V1 plus restreinte mais parfaitement finie plutôt qu'une V1 larg
 - *Films et séries* : fiche complète (casting avec photos, note, durée, genres, titres similaires présents dans le catalogue), séries par saison avec vignette et résumé par épisode, progression par épisode, **regroupement des versions** (FR / VOSTFR / MULTI / 4K → une seule fiche avec choix de version), filtrage des catégories par langue, masquage et réorganisation des catégories.
 - *Lecteur* : commandes, avance / recul, reprise automatique, pistes audio et sous-titres avec choix automatique selon la langue préférée, style des sous-titres, épisode suivant automatique avec compte à rebours, format d'image, vitesse, infos techniques.
 - *Direct* : chaînes par catégorie avec programme en cours, guide TV en grille, zapping haut / bas, retour à la chaîne précédente, mini-guide en surimpression, Mes chaînes (liste numérotée qui tient lieu de favoris, voir section 6), rangement automatique des chaînes à l'import.
-- *Recherche* : recherche unique (films, séries, chaînes) tolérante aux fautes et aux accents, clavier à l'écran adapté à la télécommande.
+- *Recherche* : recherche unique (films, séries, chaînes) tolérante aux fautes et aux accents, clavier à l'écran adapté à la télécommande, recherche par la voix là où l'appareil le permet (prévue en V2, avancée le 2026-12-22).
 - *Profils* : plusieurs profils avec avatar (liste et progression propres), profil enfant filtré par classification d'âge, catégories adultes masquées par défaut et déverrouillées par code PIN.
 - *Application* : mises à jour intégrées (APK direct), rapports de plantage avec consentement.
 
 **V2**
-Replay, rappels de programmes, bandes-annonces (bannière et fiche), « Reprendre » sur l'écran d'accueil Google TV, « Passer l'intro », sous-titres externes (OpenSubtitles), son Dolby / DTS transmis à l'ampli, mini-lecteur flottant sur PC, recherche par acteur / réalisateur, recherche vocale, import / export des réglages, portails MAG / Stalker, synchronisation entre appareils (voir point 7).
+Replay, rappels de programmes, bandes-annonces (bannière et fiche), « Reprendre » sur l'écran d'accueil Google TV, « Passer l'intro », sous-titres externes (OpenSubtitles), son Dolby / DTS transmis à l'ampli, mini-lecteur flottant sur PC, recherche par acteur / réalisateur, import / export des réglages, portails MAG / Stalker, synchronisation entre appareils (voir point 7).
 
 **Plus tard ou jamais**
 Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hors connexion (non).
@@ -933,6 +933,12 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
   - Restent ouverts :
     - vitesse sur la box (budget : moins de 50 ms par touche). Sur le PC, avec une liste inventée de 226 000 titres : 7 à 23 ms par touche ;
     - taille de l'index sur la vraie liste (25 Mo avec la liste inventée).
+- ✅ (2026-12-22, validé par le porteur du projet sur la box) **Recherche par la voix** :
+  - **Où** : un micro remplace la loupe, à gauche du champ. ↑ depuis la première rangée du clavier y mène, ↑ encore va au menu.
+  - **Comment** : OK lance l'écoute. Un halo champagne entoure le micro et grandit avec la voix (fixe au niveau d'effets allégé) ; les mots s'écrivent dans le champ, puis la recherche part et la sélection va aux résultats. OK arrête et cherche ce qui est déjà compris ; Retour ou une flèche annule. Sans résultat, la sélection reste sur le micro.
+  - **Qui écoute** : le service vocal d'Android (`SpeechRecognizer`), sans nouvelle dépendance. L'appli ne reçoit que le texte. Le système demande l'accès au micro à la première utilisation ; un refus n'empêche rien d'autre.
+  - **Écran d'écoute de Google écarté** : essayé sur la box, il comprend la voix mais ne rend pas le texte à l'appli, et il se pose par-dessus notre champ.
+  - **Sans service vocal** (PC, et en principe les Fire TV, où Amazon réserve le micro à Alexa) : la loupe reste. À vérifier sur une Fire TV pendant la bêta.
 - ✅ (2026-12-14, validé par le porteur du projet) **Liens entre profils, paramètres et recherche**, une fois les trois branches réunies :
   - **Section « Profils » des Paramètres**, entre « Abonnements » et « Lecture », comme la maquette :
     - les avatars côte à côte, puis « Ajouter » tant qu'il reste de la place. À six profils, ils rétrécissent pour tenir dans la colonne ;

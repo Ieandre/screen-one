@@ -62,7 +62,7 @@ export const policy: Policy = {
     {
       title: 'La recherche par la voix',
       blocks: [
-        'Sur les appareils qui le permettent, vous pouvez dire ce que vous cherchez. C’est le système de votre appareil qui écoute, avec son propre écran, et seulement quand vous appuyez sur le micro. Sur Google TV et Android TV, c’est en général Google : votre voix peut lui être envoyée pour être comprise, et sa propre politique s’applique.',
+        'Sur les appareils qui le permettent, vous pouvez dire ce que vous cherchez. C’est le service vocal de votre appareil qui écoute, et seulement quand vous appuyez sur le micro. Sur Google TV et Android TV, c’est en général Google : votre voix peut lui être envoyée pour être comprise, et sa propre politique s’applique.',
         'Screen One n’entend pas votre voix : l’appli reçoit seulement le texte, et s’en sert comme si vous l’aviez tapé.',
       ],
       links: [{ label: 'Les règles de confidentialité de Google', href: policyLinks.google }],
@@ -84,7 +84,7 @@ export const policy: Policy = {
     {
       title: 'Autorisations',
       blocks: [
-        'Sur Android, l’appli demande seulement l’accès à Internet et à l’état de la connexion, pour joindre les services ci-dessus, de garder l’écran allumé pendant la lecture, et d’installer ses propres mises à jour, ce qu’Android vous demande toujours de confirmer. Elle n’a accès ni à vos fichiers, ni au micro, ni à la caméra, ni à votre position.',
+        'Sur Android, l’appli demande seulement l’accès à Internet et à l’état de la connexion, pour joindre les services ci-dessus, de garder l’écran allumé pendant la lecture, et d’installer ses propres mises à jour, ce qu’Android vous demande toujours de confirmer. Elle demande aussi le micro la première fois que vous cherchez par la voix, et ne s’en sert que pour cela : vous pouvez refuser, et tout le reste marche. Elle n’a accès ni à vos fichiers, ni à la caméra, ni à votre position.',
       ],
     },
     {

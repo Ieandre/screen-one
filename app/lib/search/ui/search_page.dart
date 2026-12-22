@@ -14,6 +14,7 @@ import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
 import 'package:screen_one/search/data/people_search.dart';
+import 'package:screen_one/search/data/voice_input.dart';
 import 'package:screen_one/search/state/search_session.dart';
 import 'package:screen_one/search/state/voice_search.dart';
 import 'package:screen_one/search/ui/search_wording.dart';
@@ -109,8 +110,9 @@ final class _Line {
 /// - on the keyboard, OK types the key; right from its last column goes to
 ///   the results, up from its first row to the microphone, or to the menu
 ///   where the device cannot listen;
-/// - on the microphone, OK has the device listen, then searches what it
-///   heard; up goes to the menu;
+/// - on the microphone, OK has the device listen, until the viewer stops
+///   speaking or presses OK again, then searches what it heard; an arrow or
+///   Back stops it; up goes to the menu;
 /// - in the results, OK opens the title, plays the channel or the
 ///   programme on air, sets the guide on a programme to come or on a
 ///   country, opens the titles of a person, or searches a recent search
@@ -144,8 +146,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   /// The device can listen: the microphone shows.
   var _voiceOffered = false;
 
-  /// The device is listening.
-  var _listening = false;
+  /// The device is listening: what it hears, the words so far, and how
+  /// loud the voice is.
+  StreamSubscription<VoiceEvent>? _listening;
+  String _heard = '';
+  final _level = ValueNotifier<double>(0);
 
   /// What is searched was said, not typed.
   var _said = false;
@@ -184,6 +189,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   void dispose() {
     _ambientWait?.cancel();
     _hideMessage?.cancel();
+    unawaited(_listening?.cancel());
+    _level.dispose();
     super.dispose();
   }
 
@@ -235,6 +242,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   }
 
   void _pressKey(int key) {
+    _stopListening();
     setState(() {
       _area = _Area.keyboard;
       _key = key;
@@ -251,29 +259,62 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
   // ---------- The voice
 
-  /// Has the device listen, then searches what it heard.
-  Future<void> _listen() async {
-    if (_listening) return;
+  /// Has the device listen: the words show in the field as they come, then
+  /// are searched.
+  void _listen() {
     final voice = ref.read(voiceInputProvider);
-    if (voice == null) return;
-    setState(() => _area = _Area.voice);
-    _listening = true;
+    if (voice == null || _listening != null) return;
     final text = AppLocalizations.of(context);
-    final language = Localizations.localeOf(context).toLanguageTag();
-    final String? heard;
-    try {
-      heard = await voice.listen(
-        language: language,
-        prompt: text.searchPlaceholder,
-      );
-    } on VoiceFailure catch (failure) {
-      if (mounted) _say(text.voiceFailureOf(failure));
-      return;
-    } finally {
-      _listening = false;
-    }
-    if (heard == null || !mounted) return;
-    _search(typedFrom(heard));
+    setState(() {
+      _area = _Area.voice;
+      _listening = voice
+          .listen(language: Localizations.localeOf(context).toLanguageTag())
+          .listen(
+            (event) {
+              switch (event) {
+                case VoiceLevel(:final level):
+                  _level.value = level;
+                case VoiceWords(:final words):
+                  setState(() => _heard = words);
+              }
+            },
+            onError: (Object failure) {
+              _stopListening();
+              _say(
+                text.voiceFailureOf(
+                  failure is VoiceFailure
+                      ? failure
+                      : const VoiceFailure.unavailable(),
+                ),
+              );
+            },
+            onDone: _searchHeard,
+            cancelOnError: true,
+          );
+    });
+  }
+
+  /// The microphone is pressed: the device listens, or has heard enough.
+  void _pressVoice() => _listening == null ? _listen() : _searchHeard();
+
+  /// Stops listening, and forgets what was heard.
+  void _stopListening() {
+    final listening = _listening;
+    if (listening == null) return;
+    unawaited(listening.cancel());
+    _level.value = 0;
+    setState(() {
+      _listening = null;
+      _heard = '';
+    });
+  }
+
+  /// Stops listening, and searches what was heard, if anything.
+  void _searchHeard() {
+    final typed = typedFrom(_heard);
+    _stopListening();
+    if (typed.isEmpty) return;
+    _search(typed);
     setState(() {
       _said = true;
       _area = _Area.results;
@@ -297,6 +338,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.backspace) {
+      if (_listening != null) {
+        _stopListening();
+        return KeyEventResult.handled;
+      }
       // Nothing to erase: Back.
       if (ref.read(searchSessionProvider).typed.isEmpty) {
         return KeyEventResult.ignored;
@@ -310,11 +355,13 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     }
     final character = event.character;
     if (character != null && _typable.hasMatch(character)) {
+      _stopListening();
       _type(character.toLowerCase());
       return KeyEventResult.handled;
     }
     final direction = _directions[key];
     if (direction == null) return KeyEventResult.ignored;
+    _stopListening();
     return switch (_where) {
       _Area.voice => _moveOnVoice(direction),
       _Area.keyboard => _moveOnKeyboard(direction),
@@ -388,7 +435,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   void _ok() {
     switch (_where) {
       case _Area.voice:
-        unawaited(_listen());
+        _pressVoice();
       case _Area.keyboard:
         _pressKey(_key);
       case _Area.results || _Area.person:
@@ -398,6 +445,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   }
 
   void _tap(_Line line, int index) {
+    _stopListening();
     final selected =
         _where.onCards &&
         _lines[_row].id == line.id &&
@@ -409,9 +457,14 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     }
   }
 
-  /// Back: from the titles of a person to the results, from the results to
-  /// the keyboard; from there, or from the microphone, the menu answers.
+  /// Back: stops listening; else, from the titles of a person to the results,
+  /// from the results to the keyboard; from there, or from the microphone,
+  /// the menu answers.
   void _back() {
+    if (_listening != null) {
+      _stopListening();
+      return;
+    }
     switch (_where) {
       case _Area.person:
         final left = _leftAt;
@@ -750,6 +803,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         findings.isEmpty &&
         results.people.isEmpty;
     final person = _person;
+    final listening = _listening != null;
     return Actions(
       actions: {
         GoBackIntent: CallbackAction<GoBackIntent>(
@@ -770,13 +824,16 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           ),
           logo: ScreenOneLogo.small(text.appTitle),
           field: SearchQueryBar(
-            query: results.typed,
-            placeholder: text.searchPlaceholder,
+            query: listening ? _heard : results.typed,
+            placeholder: listening
+                ? text.searchVoicePrompt
+                : text.searchPlaceholder,
             voice: _voiceOffered
                 ? SearchVoiceButton(
                     label: text.searchVoice,
                     selected: _inPage && where == _Area.voice,
-                    onPressed: () => unawaited(_listen()),
+                    onPressed: _pressVoice,
+                    level: listening ? _level : null,
                   )
                 : null,
           ),

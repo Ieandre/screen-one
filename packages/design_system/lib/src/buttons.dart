@@ -312,6 +312,9 @@ enum RoundButtonSize {
   /// On the page of a title: 80 units.
   page(80),
 
+  /// In the field of the search: 72 units.
+  field(72),
+
   /// In the player: 64 units. Selected, it widens at once to show its label.
   player(64);
 
@@ -382,7 +385,7 @@ class RoundButton extends StatelessWidget {
     label: label,
     selected: selected,
     builder: (context, selected) => switch (size) {
-      RoundButtonSize.page => _page(selected),
+      RoundButtonSize.page || RoundButtonSize.field => _page(selected),
       RoundButtonSize.player => _player(selected),
     },
   );

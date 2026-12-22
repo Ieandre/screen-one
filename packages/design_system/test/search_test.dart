@@ -424,6 +424,42 @@ void main() {
     expect(pressed, 1);
   });
 
+  testWidgets('a halo grows with the voice while the device listens; still '
+      'with light effects', (tester) async {
+    final level = ValueNotifier<double>(0);
+    addTearDown(level.dispose);
+    Finder halo(Type grown) => find.descendant(
+      of: find.byType(SearchVoiceButton),
+      matching: find.byType(grown),
+    );
+    Widget button({required bool listening}) => SearchVoiceButton(
+      label: 'Rechercher par la voix',
+      selected: true,
+      onPressed: () {},
+      level: listening ? level : null,
+    );
+    double scale() =>
+        tester.widget<AnimatedScale>(halo(AnimatedScale).first).scale;
+
+    await show(tester, button(listening: false));
+    final still = halo(DecoratedBox).evaluate().length;
+
+    await show(tester, button(listening: true));
+    expect(halo(DecoratedBox).evaluate().length, still + 1);
+    final silence = scale();
+    level.value = 1;
+    await tester.pump();
+    expect(scale(), greaterThan(silence));
+    await tester.pumpAndSettle();
+
+    await show(tester, button(listening: true), level: EffectsLevel.light);
+    await tester.pumpAndSettle();
+    expect(halo(DecoratedBox).evaluate().length, still + 1);
+    level.value = 0;
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
   testWidgets('the screen says when nothing answers', (tester) async {
     await _showScreen(
       tester,

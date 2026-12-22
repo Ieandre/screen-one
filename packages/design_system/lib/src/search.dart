@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/buttons.dart';
@@ -264,13 +265,17 @@ class SearchQueryBar extends StatelessWidget {
 
 /// The button of the field that has the device listen, in place of the
 /// magnifier: a microphone, in glass, white once selected.
+///
+/// While the device listens, a champagne halo stands behind it, and grows
+/// with the voice; still with light effects.
 class SearchVoiceButton extends StatelessWidget {
   /// The microphone, [selected] or not by the screen, which [label] names
-  /// for screen readers.
+  /// for screen readers; [level] is the voice, while the device listens.
   const new({
     required this.label,
     required this.selected,
     required this.onPressed,
+    this.level,
     super.key,
   });
 
@@ -283,17 +288,60 @@ class SearchVoiceButton extends StatelessWidget {
   /// What a tap does.
   final VoidCallback onPressed;
 
+  /// How loud the voice is, from 0 to 1, while the device listens; null
+  /// when it does not.
+  final ValueListenable<double>? level;
+
+  /// How large the halo is in a silence, and what a loud voice adds.
+  static const _haloRest = 1.3;
+  static const _haloVoice = 0.35;
+
   @override
   Widget build(BuildContext context) => Semantics(
     // Apart from the field, for screen readers.
     container: true,
-    child: RoundButton(
-      icon: ScreenOneIcons.microphone,
-      label: label,
-      labelShown: false,
-      selected: selected,
-      onPressed: onPressed,
+    child: Stack(
+      alignment: Alignment.center,
+      clipBehavior: Clip.none,
+      children: [
+        if (level case final level?)
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: Effects.of(context) == EffectsLevel.full
+                  ? ValueListenableBuilder(
+                      valueListenable: level,
+                      builder: (context, level, halo) => AnimatedScale(
+                        scale: _haloRest + _haloVoice * level,
+                        duration: ScreenOneMotion.color,
+                        curve: ScreenOneMotion.ease,
+                        child: halo,
+                      ),
+                      child: const _Halo(),
+                    )
+                  : Transform.scale(scale: _haloRest, child: const _Halo()),
+            ),
+          ),
+        RoundButton(
+          icon: ScreenOneIcons.microphone,
+          label: label,
+          labelShown: false,
+          size: RoundButtonSize.field,
+          selected: selected,
+          onPressed: onPressed,
+        ),
+      ],
     ),
+  );
+}
+
+class _Halo extends StatelessWidget {
+  const new();
+
+  static const _color = Color(0x59E3C07E);
+
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(color: _color, shape: BoxShape.circle),
   );
 }
 
