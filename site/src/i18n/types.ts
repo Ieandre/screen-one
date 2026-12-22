@@ -123,6 +123,8 @@ export interface Dictionary {
     readonly windowsRequirements: string
     readonly macos: string
     readonly macosRequirements: string
+    /** How to open the Mac version, which macOS blocks the first time. */
+    readonly macosFirstOpening: string
     readonly codeLabel: string
     readonly erase: string
     readonly go: string

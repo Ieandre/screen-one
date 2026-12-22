@@ -21,7 +21,7 @@ Screen One : appli IPTV gratuite et open source (MPL-2.0). C'est un lecteur vide
 - Les étapes 3 (films et séries) et 4 (profils, recherche, paramètres) sont construites, et leurs choix sont validés (2026-12-14, `DECISIONS.md`, point 8).
 - La version 0.1.0 est publiée (2026-12-14). Le site de téléchargement est https://ieandre.github.io/screen-one/ (GitHub Pages, dossier `site/`) ; sur une TV, on tape le code `4682690` dans Downloader.
 - Une version se publie en poussant une étiquette `vX.Y.Z` sur `main`, égale à la version de `app/pubspec.yaml` (`DECISIONS.md`, point 2). Sa note, en anglais, est dans `docs/releases/`.
-- Chaque version publie trois fichiers : l'APK, le zip Windows (non signé) et l'image disque macOS (signée Developer ID et notarisée par Apple). La marche à suivre et les secrets de l'environnement `release` sont dans `docs/releases/README.md` (validé le 2026-12-21, `DECISIONS.md`, point 2).
+- Chaque version publie trois fichiers : l'APK, le zip Windows et l'image disque macOS (ces deux-là non signés pour l'instant). La marche à suivre et les secrets de l'environnement `release` sont dans `docs/releases/README.md` (validé le 2026-12-22, `DECISIONS.md`, point 2).
 - L'étape 5 (finition et sortie) a commencé : la mise à jour intégrée est validée (2026-12-15, `DECISIONS.md`, point 2) et publiée avec la version 0.1.2. Elle reste à essayer pour de vrai au passage à la 0.1.3, sur un appareil qui a la version du site. La taille de la base reste à trancher.
 - Le dossier est un dépôt git relié au dépôt GitHub `screen-one`, **public** depuis le 2026-12-11 (créé privé le 2026-12-09). Tout ce qui est envoyé est visible de tous : le contrôle des fuites passe avant chaque commit.
 - Nom technique de l'appli : `org.screenone.app` (définitif).

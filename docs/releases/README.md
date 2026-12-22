@@ -11,7 +11,7 @@ official versions:
 |---|---|---|
 | `screen-one.apk` | Android TV, Google TV, Fire TV; 32 and 64-bit | With the release key of the project |
 | `screen-one-windows.zip` | Windows 10 and 11, 64-bit | Not yet |
-| `screen-one-macos.dmg` | macOS 12 or later; Apple and Intel chips | With the Developer ID of the project, and notarized by Apple |
+| `screen-one-macos.dmg` | macOS 12 or later; Apple and Intel chips | Not yet: ad hoc only, which Apple chips require |
 
 It publishes the three together in the latest release, then puts the
 website up to date. If one of them fails, nothing is published.
@@ -32,43 +32,17 @@ gh secret set <NAME> --env release            # typed, hidden
 | `SCREEN_ONE_KEYSTORE_BASE64` | The release key of the APKs, a `.jks` file, in base64 |
 | `SCREEN_ONE_KEYSTORE_PASSWORD` | Its password |
 | `TMDB_API_KEY` | The TMDB key of the official versions |
-| `APPLE_DEVELOPER_ID_P12_BASE64` | The « Developer ID Application » certificate and its private key, a `.p12` file, in base64 |
-| `APPLE_DEVELOPER_ID_P12_PASSWORD` | The password of the `.p12` file |
-| `APPLE_NOTARY_KEY_P8_BASE64` | An App Store Connect API key, a `.p8` file, in base64: Apple notarizes the disk image with it |
-| `APPLE_NOTARY_KEY_ID` | The ID of that key |
-| `APPLE_NOTARY_ISSUER_ID` | The issuer ID of the App Store Connect account |
 
-### The Developer ID certificate
+## The macOS app, not signed yet
 
-On the Mac of the account holder:
+macOS blocks the app the first time, because Apple has not checked it. The
+viewer drags Screen One to Applications, opens it once, then goes to System
+Settings, Privacy & Security, and chooses « Open Anyway ».
 
-1. In Xcode, Settings, Accounts, the team, « Manage Certificates… »: add a
-   « Developer ID Application » certificate, if there is none.
-2. In Keychain Access, « My Certificates »: export « Developer ID
-   Application: … » as a `.p12` file, with a password.
-3. Then, in a terminal:
-
-   ```sh
-   base64 -i developer-id.p12 | gh secret set APPLE_DEVELOPER_ID_P12_BASE64 --env release
-   gh secret set APPLE_DEVELOPER_ID_P12_PASSWORD --env release
-   rm developer-id.p12
-   ```
-
-### The notary key
-
-1. In App Store Connect, Users and Access, Integrations, « App Store Connect
-   API », Team Keys: generate a key with the « Developer » role, and download
-   its `.p8` file (Apple offers it only once).
-2. The page shows the key ID and, above the keys, the issuer ID.
-3. Then:
-
-   ```sh
-   base64 -i AuthKey_XXXXXXXXXX.p8 | gh secret set APPLE_NOTARY_KEY_P8_BASE64 --env release
-   gh secret set APPLE_NOTARY_KEY_ID --env release
-   gh secret set APPLE_NOTARY_ISSUER_ID --env release
-   ```
-
-   Keep the `.p8` file somewhere safe, out of the repository.
+Signing it with a Developer ID and having Apple notarize it removes this
+step. It takes a paid Apple Developer account. The workflow that does it, and
+how to set its five secrets, are in the history of this repository: commit
+`9e8fbdd`, `.github/workflows/release.yml` and `docs/releases/README.md`.
 
 ## Before a release
 

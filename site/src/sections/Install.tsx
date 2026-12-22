@@ -132,6 +132,7 @@ export function Install() {
             <p className={styles.computersRequirements}>
               {t.install.windowsRequirements} · {t.install.macosRequirements}
             </p>
+            <p className={styles.computersRequirements}>{t.install.macosFirstOpening}</p>
           </div>
         </div>
       </div>

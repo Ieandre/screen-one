@@ -113,7 +113,7 @@ Each costly effect, such as blur, shadows or continuous motion, has a lighter ve
 | Windows | Windows 10 or 11, 64-bit |
 | macOS | macOS 12 or later, Apple or Intel chip |
 
-On Windows, the app comes as a zip: unpack it anywhere and open `screen_one.exe`. It is not signed yet, so Windows SmartScreen warns the first time (« More info », then « Run anyway »). On macOS, it comes as a disk image, signed and notarized by Apple: drag Screen One to Applications.
+On Windows, the app comes as a zip: unpack it anywhere and open `screen_one.exe`. It is not signed yet, so Windows SmartScreen warns the first time (« More info », then « Run anyway »). On macOS, it comes as a disk image: drag Screen One to Applications. It is not signed yet either, so macOS blocks it the first time: open it once, then go to System Settings, Privacy & Security, and choose « Open Anyway ».
 
 The app speaks English and French. Films and series details come in the same language, from [TMDB](https://www.themoviedb.org).
 
@@ -153,7 +153,7 @@ cd app && flutter build apk --release --split-per-abi --target-platform android-
 
 The Windows and macOS versions are built by the CI. On a Mac with Xcode and CocoaPods, `cd app && flutter build macos` builds the macOS one: the first time, `third_party/media_kit_libs_macos_video` downloads its video engine, checked by its SHA-256.
 
-Built this way, the APKs are signed with your debug key, unless `app/android/key.properties` names a release key. Published versions are built and signed by `.github/workflows/release.yml`, from a `vX.Y.Z` tag on `main`, with the release key of the project, kept out of the repository: the APK, the Windows zip and the macOS disk image, signed with the Developer ID of the project and notarized by Apple. The [website](site/) offers the latest ones.
+Built this way, the APKs are signed with your debug key, unless `app/android/key.properties` names a release key. Published versions are built by `.github/workflows/release.yml`, from a `vX.Y.Z` tag on `main`: the APK, signed with the release key of the project, kept out of the repository, and the Windows zip and the macOS disk image, not signed yet. The [website](site/) offers the latest ones.
 
 ## Architecture
 
