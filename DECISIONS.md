@@ -110,6 +110,9 @@ Toute décision est jugée à cette aune : **l'utilisateur ne doit jamais avoir 
 - **Ordinateurs** ✅ (2026-12-21, validé par le porteur du projet) : d'abord par le site, comme l'APK, avec deux boutons sous celui de l'APK.
   - Windows : un zip, **non signé pour l'instant** (`screen-one-windows.zip`) : on le décompresse où l'on veut et on ouvre `screen_one.exe`. SmartScreen avertit la première fois (« Informations complémentaires », puis « Exécuter quand même »). Plus tard : installeur signé, Microsoft Store à confirmer.
   - Mac : une image disque (`screen-one-macos.dmg`), **signée avec le Developer ID** du porteur du projet et **notarisée par Apple** : macOS l'ouvre sans avertissement. On glisse Screen One dans Applications. Mac App Store plus tard.
+    - ⏳ (2026-12-22, voulu par le porteur du projet, à faire plus tard) Publier d'abord l'app Mac **non signée**, comme celle de Windows : gratuit, sans compte Apple Developer payant. La signature et la notarisation viendront ensuite.
+      - À modifier : `.github/workflows/release.yml`, `docs/releases/README.md`, le site et le README, avec la marche à suivre pour ouvrir l'app (Réglages Système, Confidentialité et sécurité, « Ouvrir quand même »).
+      - **À faire avant la prochaine version** : la publication exige encore les cinq secrets Apple, absents de l'environnement `release`. Sans ce changement, ou sans ces secrets, rien n'est publié, ni l'APK ni la version Windows.
 
 **Fire TV : uniquement les appareils sous Fire OS** (basé sur Android : Fire TV Cube, téléviseurs Fire TV, anciennes clés).
 Les appareils sous **Vega OS** (Linux, non Android : Fire TV Stick 4K Select, Fire TV Stick HD 2026 et futures clés) n'exécutent pas d'applications Android : hors périmètre, il faudrait une application séparée.
