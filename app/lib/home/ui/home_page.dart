@@ -5,7 +5,9 @@ import 'package:screen_one/app_services.dart';
 import 'package:screen_one/home/state/home_rows.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one/titles/state/catalog_rows.dart';
+import 'package:screen_one/titles/ui/catalog_message.dart';
 import 'package:screen_one/titles/ui/title_showcase.dart';
 import 'package:screen_one/titles/ui/title_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -14,10 +16,11 @@ import 'package:screen_one_core/screen_one_core.dart';
 /// to watch, a title at a time, in rows.
 ///
 /// A row shows once read, and only with something in it: before the
-/// catalog is imported, the home is empty. Rows do not come above the one
-/// selected: a row still being read holds those under it a moment. A title
-/// of the catalog shows in one row only (see [dealtRow]). OK on a channel
-/// of « En direct » watches it, zapping through its list.
+/// catalog is imported, the home says that it is on its way. Rows do not
+/// come above the one selected: a row still being read holds those under it
+/// a moment. A title of the catalog shows in one row only (see
+/// [dealtRow]). OK on a channel of « En direct » watches it, zapping through
+/// its list.
 class HomePage extends ConsumerWidget {
   /// The home.
   const new({super.key});
@@ -42,6 +45,11 @@ class HomePage extends ConsumerWidget {
         theme == null ? '' : text.themeRowOf(theme.kind, theme.theme, day),
     };
     return TitleShowcase(
+      empty: catalogMessageOf(text, ref.watch(catalogImportProvider), const {
+        ImportPart.channels,
+        ImportPart.movies,
+        ImportPart.series,
+      }),
       shelves: [
         for (final row in HomeRow.values)
           ?switch (row) {

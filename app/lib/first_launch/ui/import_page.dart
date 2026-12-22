@@ -4,10 +4,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:screen_one/first_sorting/ui/last_step_page.dart'
+    show LastStepPage;
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
+import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -15,7 +18,10 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 /// (`PremierLancement.dc.html`): where each part stands, without a counter.
 ///
 /// It does not hold the user: the import goes on in the background, and
-/// the buttons go on to the profiles.
+/// the buttons go on to the profiles; for a subscription added after the
+/// first one, straight to the first sorting. The first sorting itself waits
+/// for the channels ([LastStepPage]). What did not arrive can be asked
+/// again.
 class ImportPage extends ConsumerStatefulWidget {
   /// The import screen.
   const new({super.key});
@@ -46,6 +52,9 @@ class _ImportPageState extends ConsumerState<ImportPage> {
   /// The profiles come next, then the first sorting.
   void _createProfiles() => context.go(profilesPath);
 
+  /// The first sorting comes next: the profiles are there already.
+  void _goOn() => context.go(lastStepPath);
+
   /// The first sorting comes next, with a first profile, « Principal ».
   Future<void> _later() async {
     await ref.read(profileListProvider.notifier).makeFirst();
@@ -59,8 +68,12 @@ class _ImportPageState extends ConsumerState<ImportPage> {
     final progress =
         ref.watch(catalogImportProvider) ??
         ImportProgress.starting(const {...ImportPart.values});
-    final channels = progress.parts[ImportPart.channels];
     final count = progress.channels;
+    // Without the guide, the catalog is there all the same.
+    const catalog = {ImportPart.channels, ImportPart.movies, ImportPart.series};
+    final missing = progress.failed.intersection(catalog);
+    // The device has its profiles since its first subscription.
+    final added = (ref.watch(keptSubscriptionsProvider).value?.length ?? 0) > 1;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -77,10 +90,12 @@ class _ImportPageState extends ConsumerState<ImportPage> {
           child: FirstLaunchFrame(
             logo: ScreenOneLogo.small(text.appTitle),
             child: ImportLayout(
-              title: switch (channels) {
-                PartState.failed => text.importNotReceivedTitle,
-                _ when progress.ended => text.importDoneTitle,
-                _ => text.importTitle,
+              title: switch (missing.length) {
+                _ when !progress.ended => text.importTitle,
+                0 => text.importDoneTitle,
+                final count when count == catalog.length =>
+                  text.importNotReceivedTitle,
+                _ => text.importPartialTitle,
               },
               lines: [
                 for (final part in ImportPart.values)
@@ -112,20 +127,30 @@ class _ImportPageState extends ConsumerState<ImportPage> {
               ],
               actions: ButtonRow(
                 children: [
+                  // Always first, and the same button: the selection stays
+                  // on it as the import goes.
                   PrimaryButton(
-                    label: text.importCreateProfiles,
+                    label: added ? text.importGoOn : text.importCreateProfiles,
                     icon: null,
                     autofocus: true,
-                    onPressed: _createProfiles,
+                    onPressed: added ? _goOn : _createProfiles,
                   ),
-                  GlassButton(
-                    label: text.importLater,
-                    onPressed: () => unawaited(_later()),
-                  ),
+                  if (!added)
+                    GlassButton(
+                      label: text.importLater,
+                      onPressed: () => unawaited(_later()),
+                    ),
+                  if (progress.ended && missing.isNotEmpty)
+                    GlassButton(
+                      label: text.checkRetry,
+                      onPressed: () => unawaited(
+                        ref.read(catalogImportProvider.notifier).retry(),
+                      ),
+                    ),
                 ],
               ),
               notification: NotificationToast(
-                text.importContinues,
+                progress.ended ? text.importStay : text.importContinues,
                 visible: _messageShown,
               ),
             ),

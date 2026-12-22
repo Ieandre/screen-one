@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
+import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/pairing.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 
@@ -186,6 +187,73 @@ class _SweepState extends State<_Sweep> with SingleTickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// The import that goes on behind the screens of the setup, at their top
+/// right (`PremierLancement.dc.html`): what is being imported, over a fine
+/// line that fills up.
+class ImportFollower extends StatelessWidget {
+  /// The import, [progress] from 0 to 1, saying [label].
+  const new(this.label, {required this.progress, this.done = false, super.key});
+
+  /// What it says: « Import des films », « Catalogue complet ».
+  final String label;
+
+  /// How much is there, from 0 to 1.
+  final double progress;
+
+  /// Whether the whole catalog is there: ticked.
+  final bool done;
+
+  static const _gap = 10.0;
+  static const _icon = 16.0;
+  static const _line = Size(220, 2);
+  static const _track = Color(0x24F5F5F7);
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    mainAxisSize: MainAxisSize.min,
+    spacing: _gap,
+    children: [
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: _gap,
+        children: [
+          if (done)
+            const ScreenOneIcon(
+              ScreenOneIcons.check,
+              size: _icon,
+              color: ScreenOneColors.champagne,
+            ),
+          Text(
+            label,
+            maxLines: 1,
+            style: ScreenOneFirstLaunchText.importFollower,
+          ),
+        ],
+      ),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(_line.height / 2),
+        child: SizedBox.fromSize(
+          size: _line,
+          child: ColoredBox(
+            color: _track,
+            child: AnimatedFractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: progress.clamp(0, 1),
+              duration: ScreenOneMotion.checkLine,
+              curve: ScreenOneMotion.ease,
+              child: const ColoredBox(
+                color: ScreenOneColors.champagne,
+                child: SizedBox.expand(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 /// The import, laid out on the board: the [title], the [lines] under it,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/first_launch/ui/import_follow.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/opening_page.dart';
@@ -299,6 +300,7 @@ class _ProfilesPageState extends ConsumerState<ProfilesPage> with ShownMessage {
     if (!widget.firstLaunch) return layout;
     return FirstLaunchFrame(
       logo: ScreenOneLogo.small(text.appTitle),
+      corner: const ImportFollow(),
       child: layout,
     );
   }

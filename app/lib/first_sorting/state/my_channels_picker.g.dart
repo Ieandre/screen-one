@@ -11,7 +11,9 @@ part of 'my_channels_picker.dart';
 /// The countries « Mes chaînes » of the subscription kept starts from,
 /// from the country of the device and the countries shown (DECISIONS.md,
 /// point 8, « Au-delà de la France »). No country without an Xtream
-/// subscription.
+/// subscription, or before its channels are there.
+///
+/// The channels are read once, as `CountryPicker` does.
 
 @ProviderFor(myChannelsCountries)
 final myChannelsCountriesProvider = MyChannelsCountriesProvider._();
@@ -19,7 +21,9 @@ final myChannelsCountriesProvider = MyChannelsCountriesProvider._();
 /// The countries « Mes chaînes » of the subscription kept starts from,
 /// from the country of the device and the countries shown (DECISIONS.md,
 /// point 8, « Au-delà de la France »). No country without an Xtream
-/// subscription.
+/// subscription, or before its channels are there.
+///
+/// The channels are read once, as `CountryPicker` does.
 
 final class MyChannelsCountriesProvider
     extends
@@ -34,7 +38,9 @@ final class MyChannelsCountriesProvider
   /// The countries « Mes chaînes » of the subscription kept starts from,
   /// from the country of the device and the countries shown (DECISIONS.md,
   /// point 8, « Au-delà de la France »). No country without an Xtream
-  /// subscription.
+  /// subscription, or before its channels are there.
+  ///
+  /// The channels are read once, as `CountryPicker` does.
   MyChannelsCountriesProvider._()
     : super(
         from: null,
@@ -62,20 +68,26 @@ final class MyChannelsCountriesProvider
 }
 
 String _$myChannelsCountriesHash() =>
-    r'0e6d2f33c6e288b890d0b13e81f380dc78216815';
+    r'5d9b50600e827c58aa429b9c8a9da9a9621143c8';
 
 /// « Mes chaînes » of the subscription kept, as the third step of the
-/// first sorting sets it: null without an Xtream subscription.
+/// first sorting sets it: null without an Xtream subscription, or before
+/// its channels are there. An import that ends meanwhile does not undo what
+/// is being set.
 
 @ProviderFor(MyChannelsPicker)
 final myChannelsPickerProvider = MyChannelsPickerProvider._();
 
 /// « Mes chaînes » of the subscription kept, as the third step of the
-/// first sorting sets it: null without an Xtream subscription.
+/// first sorting sets it: null without an Xtream subscription, or before
+/// its channels are there. An import that ends meanwhile does not undo what
+/// is being set.
 final class MyChannelsPickerProvider
     extends $AsyncNotifierProvider<MyChannelsPicker, MyChannelsPicking?> {
   /// « Mes chaînes » of the subscription kept, as the third step of the
-  /// first sorting sets it: null without an Xtream subscription.
+  /// first sorting sets it: null without an Xtream subscription, or before
+  /// its channels are there. An import that ends meanwhile does not undo what
+  /// is being set.
   MyChannelsPickerProvider._()
     : super(
         from: null,
@@ -95,10 +107,12 @@ final class MyChannelsPickerProvider
   MyChannelsPicker create() => MyChannelsPicker();
 }
 
-String _$myChannelsPickerHash() => r'93c8b911b1494759e07a1b66965ae74fc371150e';
+String _$myChannelsPickerHash() => r'ae4669fc5daaad8cc5556e90b679964ee5500114';
 
 /// « Mes chaînes » of the subscription kept, as the third step of the
-/// first sorting sets it: null without an Xtream subscription.
+/// first sorting sets it: null without an Xtream subscription, or before
+/// its channels are there. An import that ends meanwhile does not undo what
+/// is being set.
 
 abstract class _$MyChannelsPicker extends $AsyncNotifier<MyChannelsPicking?> {
   FutureOr<MyChannelsPicking?> build();

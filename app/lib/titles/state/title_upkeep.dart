@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one/titles/data/stored_works.dart';
 import 'package:screen_one/titles/data/title_matching.dart';
 import 'package:screen_one/titles/state/title_source.dart';
@@ -85,6 +86,10 @@ class TitleUpkeep extends _$TitleUpkeep {
   var _running = false;
   Timer? _next;
 
+  /// The catalog changed since the round began: both kinds may have works
+  /// to match again.
+  var _revised = false;
+
   /// After how many works the rows are first read again: the newest of
   /// both kinds are matched within seconds, and show at once.
   static const shownFirst = [20, 50, 100];
@@ -105,13 +110,26 @@ class TitleUpkeep extends _$TitleUpkeep {
     ref
       ..onDispose(() => _next?.cancel())
       // A new import brings works to match.
-      ..listen(catalogRevisionProvider, (_, _) => _soon());
+      ..listen(catalogRevisionProvider, (_, _) => _catalogChanged());
     return false;
   }
 
   /// Starts keeping the movies and series ready; does nothing if it runs
   /// already.
   Future<void> start() => _run();
+
+  /// Matching waits for the movies and series on their way: the import says
+  /// once more that the catalog changed when it has them.
+  void _catalogChanged() {
+    final import = ref.read(catalogImportProvider);
+    if (import != null &&
+        (import.awaits(ImportPart.movies) ||
+            import.awaits(ImportPart.series))) {
+      return;
+    }
+    _revised = true;
+    _soon();
+  }
 
   void _soon([Duration after = Duration.zero]) {
     _next?.cancel();
@@ -121,10 +139,13 @@ class TitleUpkeep extends _$TitleUpkeep {
   Future<void> _run() async {
     if (_running) return;
     _running = true;
+    _revised = false;
     state = true;
     try {
       final wait = await _round();
-      if (ref.mounted && wait != null) _soon(wait);
+      if (ref.mounted && (wait != null || _revised)) {
+        _soon(_revised ? Duration.zero : wait!);
+      }
     } on Object catch (error, stack) {
       // The database, or the device: tried again later.
       _log.severe('Keeping the titles ready failed: $error', null, stack);
@@ -166,6 +187,12 @@ class TitleUpkeep extends _$TitleUpkeep {
     // both fill from the start, the last added first.
     final left = [CatalogKind.movie, CatalogKind.series];
     while (left.isNotEmpty) {
+      if (_revised) {
+        _revised = false;
+        left
+          ..clear()
+          ..addAll([CatalogKind.movie, CatalogKind.series]);
+      }
       for (final kind in [...left]) {
         if (!ref.mounted) return null;
         final end = await matcher.matchSome(

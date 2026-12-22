@@ -69,7 +69,7 @@ final List<SortingExample> examples = [
 ];
 
 /// The channels of a source, as a sorting left them.
-final class SortedSource implements ChannelRepository {
+base class SortedSource implements ChannelRepository {
   /// Channels with the [figures] of their last sorting, or not sorted yet.
   new({
     this.figures,

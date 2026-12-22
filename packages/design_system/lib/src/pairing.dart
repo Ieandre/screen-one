@@ -414,6 +414,17 @@ class PairingLayout extends StatelessWidget {
 abstract final class ScreenOneFirstLaunchText {
   static const _package = 'screen_one_design_system';
 
+  /// What is being imported behind the setup: « Import des films ».
+  static const importFollower = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 18,
+    height: 24 / 18,
+    color: Color(0xB8F5F5F7),
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
   /// Title of a step: « Ajoutez votre abonnement ».
   static const title = TextStyle(
     package: _package,

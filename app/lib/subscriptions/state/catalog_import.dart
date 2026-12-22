@@ -52,8 +52,9 @@ enum PartState {
 @immutable
 final class ImportProgress {
   /// The import of [parts], each where it stands, with how many [channels]
-  /// arrived once they are ready.
-  const new(this.parts, {this.channels});
+  /// arrived once they are ready; the database had nothing of those
+  /// [awaited] when it began.
+  const new(this.parts, {this.channels, this.awaited = const {}});
 
   /// An import of [importing], about to begin: the other parts are already
   /// in the database.
@@ -68,6 +69,25 @@ final class ImportProgress {
   /// How many channels arrived, once they are ready.
   final int? channels;
 
+  /// The parts the database had nothing of when the import began: until
+  /// they come, the screens have nothing to show of them.
+  final Set<ImportPart> awaited;
+
+  /// Whether [part] is on its way, and nothing of it is there yet.
+  bool awaits(ImportPart part) =>
+      awaited.contains(part) &&
+      (parts[part] == PartState.next || parts[part] == PartState.running);
+
+  /// Whether [part] did not come, and nothing of it is there.
+  bool lacks(ImportPart part) =>
+      awaited.contains(part) && parts[part] == PartState.failed;
+
+  /// The parts that did not come.
+  Set<ImportPart> get failed => {
+    for (final MapEntry(key: part, value: state) in parts.entries)
+      if (state == PartState.failed) part,
+  };
+
   /// Whether every part is in the database, or failed.
   bool get ended => parts.values.every(
     (state) => state == PartState.ready || state == PartState.failed,
@@ -76,32 +96,54 @@ final class ImportProgress {
   /// The progress once [news] is known.
   ImportProgress told(ImportNews news) => switch (news) {
     PartBegun(:final part) => _with(part, PartState.running),
-    PartReady(part: ImportPart.channels, :final count) => ImportProgress({
-      ...parts,
-      ImportPart.channels: PartState.ready,
-    }, channels: count),
+    PartReady(part: ImportPart.channels, :final count) => ImportProgress(
+      {...parts, ImportPart.channels: PartState.ready},
+      channels: count,
+      awaited: awaited,
+    ),
     PartReady(:final part) => _with(part, PartState.ready),
     PartFailed(:final part) => _with(part, PartState.failed),
   };
 
   /// The progress once the import stopped: what was not ready failed.
-  ImportProgress stopped() => ImportProgress({
-    for (final MapEntry(key: part, value: state) in parts.entries)
-      part: state == PartState.ready ? state : PartState.failed,
-  }, channels: channels);
+  ImportProgress stopped() => ImportProgress(
+    {
+      for (final MapEntry(key: part, value: state) in parts.entries)
+        part: state == PartState.ready ? state : PartState.failed,
+    },
+    channels: channels,
+    awaited: awaited,
+  );
 
-  ImportProgress _with(ImportPart part, PartState state) =>
-      ImportProgress({...parts, part: state}, channels: channels);
+  /// The progress once [parts] are to be imported again.
+  ImportProgress again(Set<ImportPart> parts) => ImportProgress(
+    {...this.parts, for (final part in parts) part: PartState.next},
+    channels: channels,
+    awaited: awaited,
+  );
+
+  /// The progress once it is known that the database has nothing of
+  /// [awaited].
+  ImportProgress awaiting(Set<ImportPart> awaited) =>
+      ImportProgress(parts, channels: channels, awaited: awaited);
+
+  ImportProgress _with(ImportPart part, PartState state) => ImportProgress(
+    {...parts, part: state},
+    channels: channels,
+    awaited: awaited,
+  );
 
   @override
   bool operator ==(Object other) =>
       other is ImportProgress &&
       other.channels == channels &&
+      setEquals(other.awaited, awaited) &&
       mapEquals(other.parts, parts);
 
   @override
   int get hashCode => Object.hash(
     channels,
+    Object.hashAllUnordered(awaited),
     Object.hashAll([for (final part in ImportPart.values) parts[part]]),
   );
 }
@@ -115,6 +157,21 @@ Set<ImportPart> missingParts(Map<CatalogKind, DateTime> imported) {
     if (!imported.containsKey(CatalogKind.series)) ImportPart.series,
   };
 }
+
+/// The parts among [importing] that the database has nothing of, given when
+/// each kind was [imported]. The guide comes with the first channels.
+Set<ImportPart> awaitedParts(
+  Set<ImportPart> importing,
+  Map<CatalogKind, DateTime> imported,
+) => {
+  for (final part in importing)
+    if (!imported.containsKey(switch (part) {
+      ImportPart.channels || ImportPart.guide => CatalogKind.live,
+      ImportPart.movies => CatalogKind.movie,
+      ImportPart.series => CatalogKind.series,
+    }))
+      part,
+};
 
 /// The hour of the night, on the device, from which a catalog is due for
 /// its update (`DECISIONS.md`, point 6: « mise à jour automatique, chaque
@@ -149,9 +206,23 @@ class CatalogImport extends _$CatalogImport {
   /// The import that runs, if any.
   Completer<void>? _running;
 
+  /// The subscription last asked for: the one the progress is about.
+  XtreamSubscription? _asked;
+
+  /// Counts what was asked: an import asked before the last one tells its
+  /// progress no longer, and one still waiting for its turn is given up.
+  var _turn = 0;
+
+  /// Parts that failed wait for the end of this import, to be asked again.
+  var _retrying = false;
+
   /// Completes once no import runs: what a deleted subscription leaves is
   /// erased after its import.
-  Future<void> idle() => _running?.future ?? Future.value();
+  Future<void> idle() async {
+    while (_running != null) {
+      await _running!.future;
+    }
+  }
 
   @override
   ImportProgress? build() {
@@ -159,15 +230,68 @@ class CatalogImport extends _$CatalogImport {
     return null;
   }
 
-  /// Imports [parts] of the catalog of [subscription], unless an import
-  /// runs already. Ends with the import, and tells whether it ran.
+  /// Imports [parts] of the catalog of [subscription]. Ends with the
+  /// import, and tells whether it ran.
+  ///
+  /// One import at a time: nothing more when this subscription is being
+  /// imported already; after the import of another one, whose progress is
+  /// told no longer.
   Future<bool> start(
     XtreamSubscription subscription, {
     Set<ImportPart> parts = const {...ImportPart.values},
   }) async {
-    if (state case final progress? when !progress.ended) return false;
+    final busy = _running != null;
+    if (busy && _asked?.source == subscription.source) return false;
+    final turn = ++_turn;
+    _asked = subscription;
+    _retrying = false;
     state = ImportProgress.starting(parts);
+    if (busy) {
+      await idle();
+      if (!ref.mounted || turn != _turn) return false;
+      final kept = await _isKept(subscription.id);
+      if (!ref.mounted || turn != _turn) return false;
+      if (!kept) {
+        state = state!.stopped();
+        return false;
+      }
+    }
+    await _import(subscription, parts, turn);
+    return true;
+  }
+
+  /// Imports again the parts that did not come, once the import that runs,
+  /// if any, is over: « Réessayer ». The guide comes again with the
+  /// channels. Tells whether it imported.
+  Future<bool> retry() async {
+    final subscription = _asked;
+    final failed = state?.failed ?? const {};
+    if (subscription == null || failed.isEmpty) return false;
+    final parts = {
+      ...failed,
+      if (failed.contains(ImportPart.channels)) ImportPart.guide,
+    };
+    final turn = _turn;
+    _retrying = true;
+    state = state!.again(parts);
+    await idle();
+    if (!ref.mounted || turn != _turn) return false;
+    _retrying = false;
+    state = state!.again(parts);
+    await _import(subscription, parts, turn);
+    return true;
+  }
+
+  Future<void> _import(
+    XtreamSubscription subscription,
+    Set<ImportPart> parts,
+    int turn,
+  ) async {
     final running = _running = Completer<void>();
+    void tell(ImportProgress Function(ImportProgress progress) change) {
+      if (ref.mounted && turn == _turn) state = change(state!);
+    }
+
     // Hidden from the logs of this isolate too.
     final source = subscription.source;
     final redactor = ref.read(redactorProvider)
@@ -176,22 +300,48 @@ class CatalogImport extends _$CatalogImport {
     for (final server in source.servers) {
       redactor.addSecret(server.host);
     }
+    // Whether what came last shows already.
+    var shown = false;
     try {
+      final catalog = await ref.read(catalogRepositoryProvider.future);
+      final awaited = awaitedParts(
+        parts,
+        await catalog.importedAt(subscription.id),
+      );
+      tell((progress) => progress.awaiting(awaited));
       final importer = await ref.read(catalogImporterProvider.future);
       await for (final news in importer.run(subscription, parts: parts)) {
-        state = state!.told(news);
+        tell((progress) => progress.told(news));
+        // What the screens had nothing of shows as soon as it is there,
+        // without waiting for the other parts; the guide comes last.
+        if (news case PartReady(:final part)) {
+          shown = part != ImportPart.guide && awaited.contains(part);
+          if (shown) _changed();
+        }
       }
     } on Object catch (error, stack) {
       // Not a part the provider did not give: the database, or the device.
       _log.severe(redactor.redact('The import stopped: $error'), null, stack);
-      state = state!.stopped();
     } finally {
+      // What it did not tell of did not come, unless it is asked again.
+      if (!_retrying) {
+        tell((progress) => progress.ended ? progress : progress.stopped());
+      }
       _running = null;
       running.complete();
     }
     // What reads the catalogs reads them again, the first import included.
-    _changed();
-    return true;
+    if (!shown) _changed();
+  }
+
+  Future<bool> _isKept(SourceId id) async {
+    try {
+      final kept = await ref.read(keptSubscriptionsProvider.future);
+      return kept.any((it) => it.id == id);
+    } on VaultFailure catch (failure) {
+      _log.warning('The subscriptions could not be read: $failure');
+      return false;
+    }
   }
 
   /// Keeps the catalog of the subscription in use up to date while the app
@@ -200,9 +350,18 @@ class CatalogImport extends _$CatalogImport {
   /// catalogs reads them again after each import ([CatalogRevision]).
   Future<void> keepUpToDate({required bool resuming}) async {
     if (_checks != null) return;
-    _checks = Timer.periodic(updateCheckEvery, (_) => unawaited(update()));
+    _checks = Timer.periodic(updateCheckEvery, (_) => unawaited(_look()));
     if (resuming) await resume();
     await update();
+  }
+
+  /// Channels that never came are asked again; else the update, when due.
+  Future<void> _look() async {
+    final imported = await _withKept(
+      (subscription, imported) async =>
+          !imported.containsKey(CatalogKind.live) && await start(subscription),
+    );
+    if (!imported) await update();
   }
 
   void _changed() {

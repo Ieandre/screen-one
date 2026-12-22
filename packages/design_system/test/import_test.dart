@@ -5,6 +5,35 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 import 'helpers.dart';
 
 void main() {
+  group('the import behind the setup', () {
+    testWidgets('says what comes, over a line that fills up', (tester) async {
+      await show(
+        tester,
+        const ImportFollower('Import des films', progress: 0.5),
+      );
+
+      expect(find.text('Import des films'), findsOneWidget);
+      expect(find.byType(ScreenOneIcon), findsNothing);
+      expect(
+        tester
+            .widget<AnimatedFractionallySizedBox>(
+              find.byType(AnimatedFractionallySizedBox),
+            )
+            .widthFactor,
+        0.5,
+      );
+    });
+
+    testWidgets('is ticked once everything is there', (tester) async {
+      await show(
+        tester,
+        const ImportFollower('Catalogue complet', progress: 1, done: true),
+      );
+
+      expect(find.byType(ScreenOneIcon), findsOneWidget);
+    });
+  });
+
   group('a line of the import', () {
     Color colorOf(WidgetTester tester, String text) => tester
         .widget<DefaultTextStyle>(
