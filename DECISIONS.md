@@ -146,6 +146,13 @@ Les identifiants de test ne sont **jamais** versionnés : fichier local ignoré 
 - Ajout d'une source sur TV par QR code (mini serveur local sur la box, saisie sur le téléphone, aucun cloud) ou à la télécommande.
 - Import complet dans SQLite avec progression, puis rafraîchissement en arrière-plan ; rangée « Nouveautés » à partir des dates d'ajout.
 - Guide TV : XMLTV lu au fil de l'eau, fenêtre d'hier à J+3, complété par l'API Xtream.
+  - ✅ (2026-12-22, demandé par le porteur du projet) **Guide de secours automatique** : quand le guide du fournisseur a des trous sur les chaînes françaises, l'appli les comble d'elle-même avec un guide ouvert à tous, **XML TV Fr** (xmltvfr.fr). Constaté ce jour-là : le guide du fournisseur de test s'arrêtait dans la nuit pour TF1, France 2, M6…
+  - ⏳ (2026-12-22, à valider par le porteur du projet) Les règles :
+    - il ne fait que combler : un programme du fournisseur n'est jamais remplacé, et un programme de secours est coupé là où il le rencontre. Un guide ajouté à la main (« Autre adresse ») n'est jamais complété ;
+    - il n'est téléchargé (9 Mo) que si la France est affichée et qu'au moins 3 chaînes numérotées de la TNT n'ont pas de programme pendant plus de 2 h sur les 12 h à venir. Un jour normal, il en manque une : rien n'est téléchargé. Le site dit que sa bande passante lui coûte cher ;
+    - il est lu à la mise à jour des chaînes, une fois par nuit ; s'il ne répond pas, le guide du fournisseur reste tel quel ;
+    - mesuré sur la liste de test, à l'antenne le 22 décembre à 18 h : 23 chaînes de la TNT sur 23 (5 sans lui), 235 chaînes françaises sur 267 (59 sans lui). Sur le PC, le lire prend 1,8 s, contre 3,2 s pour celui du fournisseur ; à mesurer sur la box ;
+    - le site ne publie aucune condition d'utilisation, ni pour ni contre : prévenir son auteur avant la prochaine version. Les autres pays n'ont pas de guide de secours.
 - Infos d'abonnement affichées (expiration, connexions simultanées).
 - Compatibilité : User-Agent personnalisable, en-têtes `#EXTVLCOPT`, HTTP non chiffré autorisé.
 - Saisie d'URL tolérante : avec ou sans `http://`, avec ou sans port, avec ou sans `/` final.

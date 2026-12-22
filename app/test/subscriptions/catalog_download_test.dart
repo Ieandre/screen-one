@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:screen_one/subscriptions/data/catalog_download.dart';
+import 'package:screen_one/subscriptions/data/open_guide.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 import 'package:screen_one_sources/screen_one_sources.dart';
@@ -28,6 +29,8 @@ void main() {
   Future<List<String>> download({
     Set<ImportPart> parts = const {...ImportPart.values},
     List<Uri> guideLinks = const [],
+    bool withOpenGuide = false,
+    String? home,
   }) async {
     final clock = ManualClock(providerNow);
     final redactor = Redactor();
@@ -49,6 +52,19 @@ void main() {
       tell: (news) => told.add(_said(news)),
       parts: parts,
       guideLinks: guideLinks,
+      home: home,
+      openGuide: withOpenGuide
+          ? (
+              guide: OpenGuide(
+                country: 'FR',
+                link: provider.source.servers.single.replace(
+                  path: FakeProvider.openGuidePath,
+                ),
+                renamed: const {'old2': 'c2'},
+              ),
+              client: guides,
+            )
+          : null,
     );
     return told;
   }
@@ -151,6 +167,59 @@ void main() {
     expect(await download(guideLinks: [own]), contains('guide 2'));
     expect(provider.asked, isNot(contains('xmltv.php')));
     expect((await GuideStore(database).coverage(source))!.programs, 2);
+  });
+
+  group('with an open guide', () {
+    /// The titles on air at noon and on Tuesday evening, by channel.
+    Future<Map<String, List<String>>> titles() async => {
+      for (final MapEntry(key: id, value: programs)
+          in (await GuideStore(database).programs(
+            source,
+            ['c1', 'c2'],
+            from: DateTime(2026, 12, 8),
+            until: DateTime(2026, 12, 12),
+          )).entries)
+        id: [for (final program in programs) program.title],
+    };
+
+    test("fills the gaps of the provider's guide", () async {
+      expect((await download(withOpenGuide: true, home: 'FR')).last, 'guide 4');
+      expect(await titles(), {
+        'c1': ['Journal', 'Film', 'Midday news'],
+        'c2': ['Midday show'],
+      });
+    });
+
+    test('follows the countries shown, once chosen', () async {
+      final choices = CountryChoiceStore(database);
+      await choices.choose(source, {'BE'}, at: providerNow);
+      expect((await download(withOpenGuide: true, home: 'FR')).last, 'guide 2');
+      expect(provider.asked, isNot(contains(FakeProvider.openGuidePath)));
+
+      await choices.choose(source, {'FR'}, at: providerNow);
+      expect((await download(withOpenGuide: true)).last, 'guide 4');
+    });
+
+    test("leaves the user's own guide as it is", () async {
+      final own = provider.source.servers.single.replace(
+        path: FakeProvider.ownGuidePath,
+      );
+      expect(
+        (await download(
+          withOpenGuide: true,
+          home: 'FR',
+          guideLinks: [own],
+        )).last,
+        'guide 2',
+      );
+      expect(provider.asked, isNot(contains(FakeProvider.openGuidePath)));
+    });
+
+    test("keeps the provider's guide when it does not answer", () async {
+      provider.failing.add(FakeProvider.openGuidePath);
+      expect((await download(withOpenGuide: true, home: 'FR')).last, 'guide 2');
+      expect((await titles())['c1'], ['Journal', 'Film']);
+    });
   });
 
   test('imports only the parts asked', () async {

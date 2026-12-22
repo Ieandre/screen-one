@@ -43,6 +43,7 @@ export const policy: Policy = {
             'votre fournisseur, pour se connecter avec vos identifiants, charger les chaînes, les films, les séries et le guide TV, et lire les vidéos. Comme avec toute appli de ce type, il voit ce que vous regardez : sa propre politique s’applique ;',
             'les adresses que votre fournisseur indique dans sa liste, pour les logos des chaînes et les affiches, et les guides TV ou les serveurs de secours que vous ajoutez vous-même ;',
             'TMDB, une base de données de films et de séries, pour leurs fiches et leurs images. L’appli lui envoie le titre et l’année tels que votre liste les donne, et la langue de l’appli ; jamais vos identifiants ni l’adresse de votre fournisseur ;',
+            'XML TV Fr (xmltvfr.fr), un guide TV ouvert à tous. Si vous affichez les chaînes françaises et que le guide de votre fournisseur a des trous, l’appli y télécharge le guide de la France, au moment où elle met vos chaînes à jour. Elle ne lui envoie rien : ni vos chaînes, ni ce que vous regardez ;',
             'GitHub, où sont publiées les versions de Screen One. Une fois par jour, et quand vous le demandez dans les paramètres, l’appli lui demande le numéro de la dernière version, sans rien envoyer d’autre. Si vous installez une nouvelle version, elle la télécharge depuis GitHub.',
           ],
         },

@@ -4029,7 +4029,7 @@
   "@settingsPrivacyValue": {
     "description": "About, value of the privacy row."
   },
-  "settingsPrivacyText": "Your credentials stay encrypted on this device. Screen One has no account and no server: the app only talks to your provider, to TMDB for the pages of movies and series, and to GitHub, where its new versions are published. The full policy is on our website: scan this code with your phone.",
+  "settingsPrivacyText": "Your credentials stay encrypted on this device. Screen One has no account and no server: the app only talks to your provider, to TMDB for the pages of movies and series, to XML TV Fr when the guide of the French channels has gaps, and to GitHub, where its new versions are published. The full policy is on our website: scan this code with your phone.",
   "@settingsPrivacyText": {
     "description": "About, text of the privacy panel, over the QR code of the full policy."
   },
