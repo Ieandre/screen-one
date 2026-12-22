@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/first_launch/state/setup.dart';
 import 'package:screen_one/first_sorting/state/sorting_overview.dart';
 import 'package:screen_one/first_sorting/ui/channel_text.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
@@ -78,9 +79,9 @@ class _SortedPageState extends ConsumerState<SortedPage> {
     final channels = ref
         .read(catalogImportProvider)
         ?.parts[ImportPart.channels];
-    final path = channels == null || channels == PartState.ready
-        ? ref.read(openingPageProvider).path
-        : lastStepPath;
+    final over = channels == null || channels == PartState.ready;
+    final path = over ? ref.read(openingPageProvider).path : lastStepPath;
+    if (over) unawaited(ref.read(setupProvider.notifier).finish());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.go(path);
     });

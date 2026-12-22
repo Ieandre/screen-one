@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/first_launch/state/setup.dart';
 import 'package:screen_one/first_launch/state/start_screen.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/account_check.dart';
@@ -88,7 +89,9 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
     }
     if (!mounted) return;
     _onChannel = channel != null;
-    _router.go(channel ?? startPath(start, ref.read(openingPageProvider)));
+    final page = ref.read(openingPageProvider);
+    final setup = ref.read(setupProvider);
+    _router.go(channel ?? startPath(start, page, setup: setup));
   }
 
   /// Checks the subscription at the opening: stopped, its screen shows,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/first_launch/data/subscription_entry.dart';
@@ -13,6 +14,7 @@ import 'package:screen_one/first_launch/ui/remote_entry_page.dart';
 import 'package:screen_one/first_launch/ui/welcome_page.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/settings/state/app_settings.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -212,6 +214,11 @@ void main() {
     expect(importer.runs.single.$1, kept);
     expect(find.byType(CheckPage), findsNothing);
     expect(find.byType(ImportPage), findsOneWidget);
+    // Closed from here on, the app opens on the setup again.
+    final settings = ProviderScope.containerOf(
+      tester.element(find.byType(ImportPage)),
+    ).read(appSettingsProvider).value;
+    expect(settings?.setups, {kept.id: SetupStep.profiles});
   });
 
   testWidgets('does not keep a playlist: the entry is edited instead', (

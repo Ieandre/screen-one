@@ -92,9 +92,9 @@ class _OpeningState extends ConsumerState<Opening> {
       name: AppLocalizations.of(context).appTitle,
       landing: switch (start) {
         StartScreen.welcome => CurtainLanding.welcome,
-        // « Qui regarde ? » and the last channel watched have no logo: they
-        // fade out.
-        StartScreen.whoIsWatching => CurtainLanding.none,
+        // « Qui regarde ? » and the last channel watched have no logo, and
+        // the setup shows it elsewhere: they fade out.
+        StartScreen.whoIsWatching || StartScreen.setup => CurtainLanding.none,
         StartScreen.home ||
         null => onChannel ? CurtainLanding.none : _landingOn(page),
       },

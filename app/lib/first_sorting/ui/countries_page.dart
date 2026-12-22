@@ -4,11 +4,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:screen_one/first_launch/state/setup.dart';
 import 'package:screen_one/first_sorting/state/country_picker.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// The second step of the first sorting, « Quels pays regardez-vous ? »
@@ -33,6 +35,8 @@ class _CountriesPageState extends ConsumerState<CountriesPage> {
   @override
   void initState() {
     super.initState();
+    final setup = ref.read(setupProvider.notifier);
+    if (!widget.fromSettings) unawaited(setup.reached(SetupStep.countries));
     ref.listenManual(countryPickerProvider, (_, picking) {
       // Nothing to choose from: the page the app opens on, or back.
       if (picking case AsyncData(value: null) || AsyncError()) {
@@ -41,6 +45,7 @@ class _CountriesPageState extends ConsumerState<CountriesPage> {
           if (widget.fromSettings) {
             context.pop();
           } else {
+            if (!picking.hasError) unawaited(setup.finish());
             context.go(ref.read(openingPageProvider).path);
           }
         });

@@ -64,10 +64,10 @@ class _ImportPageState extends ConsumerState<ImportPage> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    // Every part waiting, until the import tells.
+    // Without an import, the setup goes on after another launch: all is
+    // there already.
     final progress =
-        ref.watch(catalogImportProvider) ??
-        ImportProgress.starting(const {...ImportPart.values});
+        ref.watch(catalogImportProvider) ?? ImportProgress.starting(const {});
     final count = progress.channels;
     // Without the guide, the catalog is there all the same.
     const catalog = {ImportPart.channels, ImportPart.movies, ImportPart.series};

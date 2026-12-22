@@ -4,10 +4,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/first_launch/data/subscription_entry.dart';
+import 'package:screen_one/first_launch/state/setup.dart';
 import 'package:screen_one/first_launch/state/subscription_check.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one/subscriptions/state/subscription_editing.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -94,6 +96,11 @@ class _CheckPageState extends ConsumerState<CheckPage> {
           );
           context.go(MenuPage.settings.path);
         case XtreamSubscription():
+          final kept = await ref.read(keptSubscriptionsProvider.future);
+          await ref
+              .read(setupProvider.notifier)
+              .begin(subscription.id, another: kept.length > 1);
+          if (!mounted) return;
           // It runs on its own: the import screen only follows it.
           unawaited(
             ref.read(catalogImportProvider.notifier).start(subscription),
