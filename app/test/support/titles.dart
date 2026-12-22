@@ -508,13 +508,20 @@ final class MemoryMyList implements MyListRepository {
   /// The works in the list, in the order they were added.
   final works = <(CatalogKind, WorkKey)>{};
 
+  /// When they were: one minute after the other, unless told.
+  final _addedAt = <(CatalogKind, WorkKey), DateTime>{};
+  var _minutes = 0;
+
   @override
   Future<void> add(
     SourceId source,
     CatalogKind kind,
     WorkKey work, {
     required DateTime at,
-  }) async => works.add((kind, work));
+  }) async {
+    works.add((kind, work));
+    _addedAt[(kind, work)] = at;
+  }
 
   @override
   Future<void> remove(
@@ -522,7 +529,10 @@ final class MemoryMyList implements MyListRepository {
     CatalogKind kind,
     WorkKey work, {
     required DateTime at,
-  }) async => works.remove((kind, work));
+  }) async {
+    works.remove((kind, work));
+    _addedAt.remove((kind, work));
+  }
 
   @override
   Future<bool> contains(
@@ -536,14 +546,17 @@ final class MemoryMyList implements MyListRepository {
     SourceId source, {
     CatalogKind? kind,
   }) async => [
-    for (final (index, (workKind, work)) in works.indexed.toList().reversed)
-      if (kind == null || workKind == kind)
+    for (final work in works)
+      if (kind == null || work.$1 == kind)
         (
-          kind: workKind,
-          work: work,
-          addedAt: titleNow.add(Duration(minutes: index)),
+          kind: work.$1,
+          work: work.$2,
+          addedAt: _addedAt.putIfAbsent(
+            work,
+            () => titleNow.add(Duration(minutes: _minutes++)),
+          ),
         ),
-  ];
+  ]..sort((a, b) => b.addedAt.compareTo(a.addedAt));
 }
 
 /// The choices of versions, in memory.

@@ -38,6 +38,19 @@ class PrimaryButton extends StatelessWidget {
     super.key,
   });
 
+  /// A main button that says [detail] under its [label], without a bar: the
+  /// episode it plays (« S3 · É2 »).
+  const new detailed({
+    required this.label,
+    required this.onPressed,
+    required String this.detail,
+    this.icon = ScreenOneIcons.play,
+    this.focusNode,
+    this.autofocus = false,
+    this.selected,
+    super.key,
+  }) : progress = null;
+
   /// What it says.
   final String label;
 
@@ -50,7 +63,7 @@ class PrimaryButton extends StatelessWidget {
   /// What was seen, from 0 to 1, for « Reprendre ».
   final double? progress;
 
-  /// Where it resumes, for « Reprendre ».
+  /// Under the label: where it resumes, for « Reprendre ».
   final String? detail;
 
   /// Its focus.
@@ -145,7 +158,7 @@ class PrimaryButton extends StatelessWidget {
               ScreenOneIcon(icon),
               const SizedBox(width: 16),
             ],
-            if (progress case final progress?)
+            if (detail case final detail?)
               Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,10 +168,12 @@ class PrimaryButton extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _Bar(progress: progress),
-                      const SizedBox(width: 10),
+                      if (progress case final progress?) ...[
+                        _Bar(progress: progress),
+                        const SizedBox(width: 10),
+                      ],
                       Text(
-                        detail!,
+                        detail,
                         style: ScreenOneText.caption.copyWith(
                           color: _detailInk,
                         ),
@@ -340,6 +355,7 @@ class RoundButton extends StatelessWidget {
     this.selected,
     this.overVideo = false,
     this.labelShown = true,
+    this.spoken,
     super.key,
   });
 
@@ -372,6 +388,10 @@ class RoundButton extends StatelessWidget {
   /// readers say it anyway.
   final bool labelShown;
 
+  /// What screen readers say, when [label] is too short alone: « Retirer de
+  /// Ma liste » for « Retirer ».
+  final String? spoken;
+
   static const _ring = Color(0x2EFFFFFF);
   static const _light = Color(0x1FFFFFFF);
   static const _labelGap = 16.0;
@@ -382,7 +402,7 @@ class RoundButton extends StatelessWidget {
     onPressed: onPressed,
     focusNode: focusNode,
     autofocus: autofocus,
-    label: label,
+    label: spoken ?? label,
     selected: selected,
     builder: (context, selected) => switch (size) {
       RoundButtonSize.page || RoundButtonSize.field => _page(selected),

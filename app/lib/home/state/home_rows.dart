@@ -5,6 +5,7 @@ import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/titles/data/title_pages.dart';
 import 'package:screen_one/titles/state/catalog_rows.dart';
+import 'package:screen_one/titles/state/next_episode.dart';
 import 'package:screen_one/titles/state/title_logic.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
 import 'package:screen_one/titles/state/title_services.dart';
@@ -123,7 +124,7 @@ Future<List<RowTitle>> homeRow(Ref ref, HomeRow row) async {
           row.add(RowTitle(title, progress: progress));
           continue;
         }
-        final next = await _nextEpisode(
+        final after = await afterLastEpisode(
           title.work,
           source: source,
           watched: watched,
@@ -135,7 +136,9 @@ Future<List<RowTitle>> homeRow(Ref ref, HomeRow row) async {
           how: how,
           pages: pages,
         );
-        if (next != null) row.add(RowTitle(title, next: next));
+        if (after?.next case final next?) {
+          row.add(RowTitle(title, next: next));
+        }
       }
       return row;
     case HomeRow.live:
@@ -149,7 +152,7 @@ Future<List<RowTitle>> homeRow(Ref ref, HomeRow row) async {
     case HomeRow.newSeries:
       return await ref.watch(newestTitlesProvider(CatalogKind.series).future);
     case HomeRow.myList:
-      final list = await ref.watch(myListTitlesProvider(null).future);
+      final list = await ref.watch(myListTitlesProvider.future);
       return list.take(myListLength).toList();
     case HomeRow.binge:
       final best = await ref.watch(
@@ -277,41 +280,6 @@ Future<HomeChannels> homeChannels(Ref ref) async {
   const mine = MineList();
   final numbered = await ref.watch(liveChannelsProvider(mine).future);
   return (list: mine, channels: numbered.take(catalogRowLength).toList());
-}
-
-/// The episode the series [work] goes on with, after its last episode
-/// finished, as the page of the version shown lists them, else the page of
-/// another version: only pages kept are read, the home does not wait for
-/// the network. Null when the series ends there, or when none of its pages
-/// was kept.
-Future<WatchKey?> _nextEpisode(
-  Work work, {
-  required SourceId source,
-  required WatchRepository watched,
-  required int? chosen,
-  required VersionChoice how,
-  required TitlePages pages,
-}) async {
-  final versions = work.versions;
-  if (versions.isEmpty) return null;
-  final shown = shownVersion(versions, chosen, how);
-  for (final version in [shown, ...versions.where((one) => one != shown)]) {
-    final episodes = await pages.keptEpisodes(source, version.id);
-    if (episodes == null) continue;
-    final next = episodeAfterLast(
-      placesInOrder(episodes),
-      await watched.ofWork(source, CatalogKind.series, work.key),
-    );
-    if (next == null) return null;
-    final (season, episode) = next;
-    return WatchKey(
-      kind: CatalogKind.series,
-      work: work.key,
-      season: season,
-      episode: episode,
-    );
-  }
-  return null;
 }
 
 /// The items of [lists] taken in turn: the first of each, then the second

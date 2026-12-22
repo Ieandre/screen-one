@@ -682,27 +682,112 @@ abstract final class ScreenOneShowcaseText {
     color: ScreenOneColors.posterSubtitle,
     leadingDistribution: TextLeadingDistribution.even,
   );
+}
 
-  /// What a grid with nothing in it says: « Ma liste est vide ».
-  static const emptyTitle = TextStyle(
+/// Text of « Ma liste » (`MaListe.dc.html`).
+abstract final class ScreenOneMyListText {
+  static const _package = 'screen_one_design_system';
+
+  /// The name of the title selected, beside its poster.
+  static const fileTitle = TextStyle(
     package: _package,
     fontFamily: ScreenOneFonts.titles,
     fontWeight: FontWeight.w600,
     fontSize: 48,
-    height: 56 / 48,
-    letterSpacing: 48 * -0.02,
+    height: 54 / 48,
+    letterSpacing: 48 * -0.025,
     color: ScreenOneColors.text,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
-  /// Under [emptyTitle]: how to fill the grid.
-  static const emptyText = TextStyle(
+  /// What follows « : » in it, under it.
+  static const fileSubtitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w500,
+    fontSize: 30,
+    height: 38 / 30,
+    letterSpacing: 30 * -0.02,
+    color: ScreenOneColors.textBody,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The name of the title selected, at the left of the wall.
+  static const wallTitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w600,
+    fontSize: 46,
+    height: 52 / 46,
+    letterSpacing: 46 * -0.025,
+    color: ScreenOneColors.text,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// What follows « : » in it, under it.
+  static const wallSubtitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w500,
+    fontSize: 28,
+    height: 36 / 28,
+    letterSpacing: 28 * -0.02,
+    color: ScreenOneColors.textBody,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The genres of the title selected.
+  static const genres = TextStyle(
     package: _package,
     fontFamily: ScreenOneFonts.text,
     fontWeight: FontWeight.w400,
-    fontSize: 24,
-    height: 34 / 24,
+    fontSize: 23,
+    height: 32 / 23,
+    color: ScreenOneColors.textBody,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// The summary of the title selected.
+  static const overview = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w400,
+    fontSize: 23,
+    height: 34 / 23,
+    color: ScreenOneColors.heroOverview,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// After its progress bar: « Il reste 1 h 12 ».
+  static const progress = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 20,
+    height: 28 / 20,
+    color: ScreenOneColors.heroInfo,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Above the posters of the single file: « À continuer ».
+  static const part = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 22,
+    height: 30 / 22,
     color: ScreenOneColors.textSecondary,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Under a poster of the single file, or on one without its picture.
+  static const caption = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w600,
+    fontSize: 23,
+    height: 30 / 23,
+    color: ScreenOneColors.text,
     leadingDistribution: TextLeadingDistribution.even,
   );
 }

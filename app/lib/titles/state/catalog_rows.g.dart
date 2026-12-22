@@ -506,12 +506,12 @@ abstract class _$GridOrder extends $Notifier<WorkOrder> {
   }
 }
 
-/// The works of « Ma liste », of [kind] when given, the last added first.
+/// The works of « Ma liste », the last added first: its row of the home.
 
 @ProviderFor(myListTitles)
-final myListTitlesProvider = MyListTitlesFamily._();
+final myListTitlesProvider = MyListTitlesProvider._();
 
-/// The works of « Ma liste », of [kind] when given, the last added first.
+/// The works of « Ma liste », the last added first: its row of the home.
 
 final class MyListTitlesProvider
     extends
@@ -521,27 +521,20 @@ final class MyListTitlesProvider
           FutureOr<List<RowTitle>>
         >
     with $FutureModifier<List<RowTitle>>, $FutureProvider<List<RowTitle>> {
-  /// The works of « Ma liste », of [kind] when given, the last added first.
-  MyListTitlesProvider._({
-    required MyListTitlesFamily super.from,
-    required CatalogKind? super.argument,
-  }) : super(
-         retry: null,
-         name: r'myListTitlesProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
+  /// The works of « Ma liste », the last added first: its row of the home.
+  MyListTitlesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'myListTitlesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$myListTitlesHash();
-
-  @override
-  String toString() {
-    return r'myListTitlesProvider'
-        ''
-        '($argument)';
-  }
 
   @$internal
   @override
@@ -551,41 +544,8 @@ final class MyListTitlesProvider
 
   @override
   FutureOr<List<RowTitle>> create(Ref ref) {
-    final argument = this.argument as CatalogKind?;
-    return myListTitles(ref, argument);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is MyListTitlesProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
+    return myListTitles(ref);
   }
 }
 
-String _$myListTitlesHash() => r'3d2a149927bc434ba2481ca5ca00ab83ee61ad47';
-
-/// The works of « Ma liste », of [kind] when given, the last added first.
-
-final class MyListTitlesFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<List<RowTitle>>, CatalogKind?> {
-  MyListTitlesFamily._()
-    : super(
-        retry: null,
-        name: r'myListTitlesProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  /// The works of « Ma liste », of [kind] when given, the last added first.
-
-  MyListTitlesProvider call(CatalogKind? kind) =>
-      MyListTitlesProvider._(argument: kind, from: this);
-
-  @override
-  String toString() => r'myListTitlesProvider';
-}
+String _$myListTitlesHash() => r'0032d205ba6e0137be9ff6df1b2b7773a5c1817d';

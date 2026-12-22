@@ -12,7 +12,6 @@ import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
 import 'package:screen_one/titles/ui/title_text.dart';
-import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// The keys that press what is selected.
@@ -24,7 +23,7 @@ final Set<LogicalKeyboardKey> _okKeys = {
 };
 
 /// A page of the menu showing titles in a grid, eight to a line, under its
-/// tabs (`Catalogue.dc.html`): the grid of a genre, « Ma liste ».
+/// tabs (`Catalogue.dc.html`): the grid of a genre.
 ///
 /// With the remote:
 /// - in the grid, the arrows move from poster to poster, and up from the
@@ -43,17 +42,14 @@ class TitleGrid extends ConsumerStatefulWidget {
     required this.titles,
     this.onReach,
     this.onBack,
-    this.onReturn,
-    this.empty,
     this.waiting = false,
-    this.withKind = false,
     super.key,
   });
 
-  /// Its title: « Action », « Ma liste ».
+  /// Its title: « Action ».
   final String title;
 
-  /// What the tabs say: the orders, or the kinds of « Ma liste ».
+  /// What the tabs say: the orders.
   final List<String> tabs;
 
   /// The tab in use.
@@ -72,18 +68,9 @@ class TitleGrid extends ConsumerStatefulWidget {
   /// Back, from the grid or its tabs; without it, the menu answers.
   final VoidCallback? onBack;
 
-  /// Called when the page is selected again, after another screen.
-  final VoidCallback? onReturn;
-
-  /// What shows when there is nothing in the grid.
-  final Widget? empty;
-
   /// The first titles are on their way: while there are none, a skeleton
   /// stands in for them.
   final bool waiting;
-
-  /// Each poster says whether it is a movie or a series, after its year.
-  final bool withKind;
 
   /// The lines read ahead of the one selected.
   static const linesAhead = 4;
@@ -104,9 +91,6 @@ class _TitleGridState extends ConsumerState<TitleGrid> {
 
   /// The page has the selection, not the menu.
   var _inPage = true;
-
-  /// The page had the selection once: the next time is a return.
-  var _wasIn = false;
 
   bool get _tabsSelected => _inTabs || widget.titles.isEmpty;
 
@@ -201,25 +185,10 @@ class _TitleGridState extends ConsumerState<TitleGrid> {
     }
   }
 
-  void _focusChanged(bool inPage) {
-    setState(() => _inPage = inPage);
-    if (!inPage) return;
-    if (_wasIn) widget.onReturn?.call();
-    _wasIn = true;
-  }
-
-  /// After the rating, under a poster: its year, and whether it is a movie
-  /// or a series when the grid holds both.
-  String? _detailOf(AppLocalizations text, RowTitle title) {
+  /// After the rating, under a poster: its year.
+  String? _detailOf(RowTitle title) {
     final year = title.work.year ?? title.title.metadata?.releaseDate?.year;
-    final detail = [
-      if (year != null) '$year',
-      if (widget.withKind && title.work.kind == CatalogKind.series)
-        text.myListOneSeries
-      else if (widget.withKind)
-        text.myListMovie,
-    ].join(' · ');
-    return detail.isEmpty ? null : detail;
+    return year == null ? null : '$year';
   }
 
   @override
@@ -251,7 +220,7 @@ class _TitleGridState extends ConsumerState<TitleGrid> {
           title: title.name,
           image: picture(title.poster),
           rating: text.ratingOf(title.title.metadata),
-          detail: _detailOf(text, title),
+          detail: _detailOf(title),
           selected: selected,
           inGrid: true,
           onPressed: () => _tapPoster(index),
@@ -261,7 +230,6 @@ class _TitleGridState extends ConsumerState<TitleGrid> {
       ambient: titles.isEmpty
           ? null
           : picture(titles[_inPage && !inTabs ? selected : 0].poster),
-      empty: widget.empty,
       waiting: widget.waiting,
     );
     final onBack = widget.onBack;
@@ -278,7 +246,7 @@ class _TitleGridState extends ConsumerState<TitleGrid> {
       child: Focus(
         autofocus: true,
         onKeyEvent: _onKey,
-        onFocusChange: _focusChanged,
+        onFocusChange: (inPage) => setState(() => _inPage = inPage),
         child: grid,
       ),
     );
