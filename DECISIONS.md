@@ -227,6 +227,14 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
 - À vérifier sur la vraie TV pendant le développement : visibilité de la sélection à 3 m (ajouter un liseré clair si l'effet de relief seul ne suffit pas).
 - Risque technique à lever dès les premiers jours : fluidité des fonds plein écran sur la box Xiaomi (préchargement, images à la bonne taille, changement de fond seulement quand la sélection s'arrête).
 
+**Quand une image manque** (même canevas, page « Quand une image manque » ; tableaux `ImagesProposition` et `ImagesCas`) : ✅ **validée (2026-12-22)**
+- Constaté sur la liste de test : sur les 80 derniers films français, 12 n'ont pas de logo utilisable et 2 pas d'image de fond ; un titre pas encore reconnu n'a que l'affiche du fournisseur, et 4 % des films n'ont même pas d'affiche.
+- **Seulement l'affiche** : elle devient l'image de fond, nette à droite, et se fond à gauche dans ses propres couleurs, floutées. Même principe sur les cartes, le bandeau et la fiche. L'image est composée une seule fois, comme les autres fonds.
+- **Pas de logo** : le nom prend une taille selon sa longueur ; ce qui suit « : » ou un tiret passe en dessous, plus petit.
+- **Aucune image** : une couleur sombre, toujours la même pour un titre, et son nom. Aussi pour les affiches des grilles et de la recherche.
+- Les chaînes ne changent pas : sans image, leur carte reste sombre, avec leur logo ou leur nom.
+- Limite acceptée : une affiche qui porte son titre en haut ou au milieu le montre deux fois.
+
 **Maquette Films, Séries et Ma liste** (même canevas, page « Films, séries et Ma liste » ; 2026-12-08) : ✅ **validée**
 - Films et Séries : même écran que l'accueil B, avec des rangées par genre.
   - Rangées : Tendances de la semaine, Nouveautés, puis une par genre (Films : Action, Comédie, Science-fiction, Animation ; Séries : Drame, Crime, Science-fiction et fantastique).

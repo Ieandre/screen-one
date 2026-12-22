@@ -183,17 +183,22 @@ void main() {
   });
 
   group('a picture', () {
-    testWidgets('stays dark without its picture', (tester) async {
+    testWidgets('gives way to the name of its title when it has none', (
+      tester,
+    ) async {
+      await show(tester, poster());
+      expect(find.byType(TitleName), findsNothing);
+
       await show(
         tester,
         Poster(title: 'Inconnu', image: null, onPressed: () {}),
       );
 
-      expect(find.byType(PictureCard), findsOneWidget);
+      expect(find.byType(TitleName), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('that cannot be loaded is reported, and stays dark', (
+    testWidgets('that cannot be loaded is reported, and gives way too', (
       tester,
     ) async {
       await show(
@@ -207,7 +212,7 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isA<StateError>());
-      expect(find.byType(PictureCard), findsOneWidget);
+      expect(find.byType(TitleName), findsOneWidget);
     });
 
     testWidgets('changes with its picture', (tester) async {

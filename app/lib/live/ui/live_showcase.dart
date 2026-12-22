@@ -42,6 +42,7 @@ class LiveShowcaseCard extends ConsumerWidget {
     final text = AppLocalizations.of(context);
     final program = onAirOf(ref, live);
     return ShowcaseCard(
+      live: true,
       title: live.channel.name,
       image: picture(program?.program.image),
       logo: picture(live.channel.logo),
@@ -68,6 +69,7 @@ class LiveShowcaseBanner extends ConsumerWidget {
     final said = text.programOf(live.channel, program);
     final guide = program?.program;
     return ShowcaseHero(
+      live: true,
       title: said.title,
       info: [live.channel.name, said.time].join(' · '),
       badges: said.badges,

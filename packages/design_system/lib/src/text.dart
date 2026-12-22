@@ -635,6 +635,54 @@ abstract final class ScreenOneShowcaseText {
     leadingDistribution: TextLeadingDistribution.even,
   );
 
+  /// The name of a title composed in place of its logo, [size] large.
+  static TextStyle titleName(double size, {required double height}) =>
+      TextStyle(
+        package: _package,
+        fontFamily: ScreenOneFonts.titles,
+        fontWeight: FontWeight.w600,
+        fontSize: size,
+        height: height,
+        letterSpacing: size * -0.025,
+        color: ScreenOneColors.text,
+        leadingDistribution: TextLeadingDistribution.even,
+      );
+
+  /// Under the name of a title, in the banner: « Chute libre ».
+  static const heroSubtitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w500,
+    fontSize: 38,
+    height: 44 / 38,
+    letterSpacing: 38 * -0.015,
+    color: ScreenOneColors.heroSubtitle,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Under the name of a title, on its card.
+  static const cardSubtitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.titles,
+    fontWeight: FontWeight.w500,
+    fontSize: 19,
+    height: 24 / 19,
+    letterSpacing: 19 * -0.01,
+    color: ScreenOneColors.cardSubtitle,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Under the name of a title, on its poster.
+  static const posterSubtitle = TextStyle(
+    package: _package,
+    fontFamily: ScreenOneFonts.text,
+    fontWeight: FontWeight.w500,
+    fontSize: 15,
+    height: 19 / 15,
+    color: ScreenOneColors.posterSubtitle,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
   /// What a grid with nothing in it says: « Ma liste est vide ».
   static const emptyTitle = TextStyle(
     package: _package,

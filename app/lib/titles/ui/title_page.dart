@@ -18,9 +18,11 @@ import 'package:screen_one/titles/state/title_page_state.dart' hide titleWork;
 import 'package:screen_one/titles/state/title_playback.dart';
 import 'package:screen_one/titles/state/title_services.dart';
 import 'package:screen_one/titles/state/title_source.dart';
+import 'package:screen_one/titles/ui/title_backdrop.dart';
 import 'package:screen_one/titles/ui/title_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
+import 'package:screen_one_metadata/screen_one_metadata.dart';
 
 final _log = Logger('TitlePage');
 
@@ -503,7 +505,14 @@ class _TitlePageState extends ConsumerState<TitlePage> {
         child: TitlePageLayout(
           zone: _zone,
           series: _series,
-          backdrop: TitleBackdrop(image: picture(view.backdrop)),
+          backdrop: TitleBackdrop(
+            image: backdropOf(
+              view.backdrop,
+              poster: view.backdropWaiting ? null : view.screenPoster,
+              picture: picture,
+            ),
+            ground: view.backdropWaiting ? null : TitleGround.of(view.name),
+          ),
           compactLogo: TitleLogo.compact(
             title: view.name,
             logo: picture(view.details?.logo),
@@ -768,6 +777,7 @@ class _TitlePageState extends ConsumerState<TitlePage> {
           child: ShowcaseCard(
             title: title.metadata?.title ?? title.work.title,
             image: picture(title.metadata?.backdrop ?? title.work.backdrop),
+            poster: picture(title.metadata?.poster ?? title.work.poster),
             state: inZone && index == _similar
                 ? ShowcaseCardState.selected
                 : ShowcaseCardState.inRow,
@@ -1090,6 +1100,19 @@ final class _TitleView {
       title?.work.backdrop ??
       movie?.backdrop ??
       series?.backdrop;
+
+  /// The backdrop may still come: until then, nothing stands in for it.
+  bool get backdropWaiting =>
+      backdrop == null && (pageWaiting || detailsWaiting || name.isEmpty);
+
+  /// The poster, large enough to stand in for a backdrop.
+  Uri? get screenPoster => switch (summary?.poster ??
+      title?.work.poster ??
+      movie?.poster ??
+      series?.poster) {
+    final poster? => largePoster(poster),
+    null => null,
+  };
 
   Duration? get runtime => details?.runtime ?? movie?.duration;
 

@@ -16,6 +16,7 @@ void main() {
   group('sizes', () {
     test('fit a TV screen, never the original', () {
       expect(TmdbImageSize.poster, 'w342');
+      expect(TmdbImageSize.largePoster, 'w780');
       expect(TmdbImageSize.backdrop, 'w1280');
       expect(TmdbImageSize.logo, 'w500');
       expect(TmdbImageSize.profile, 'w185');
@@ -160,5 +161,18 @@ void main() {
         _image('w1280', '/en.jpg'),
       );
     });
+  });
+
+  test('a poster of TMDB is asked larger to fill a screen, others are not', () {
+    expect(
+      largePoster(tmdbImage('/abc.jpg', TmdbImageSize.poster)!),
+      Uri.parse('https://image.tmdb.org/t/p/w780/abc.jpg'),
+    );
+    for (final other in [
+      'https://image.tmdb.org/t/p/w600_and_h900_bestv2/abc.jpg',
+      'https://pictures.example/t/p/w342/abc.jpg',
+    ]) {
+      expect(largePoster(Uri.parse(other)), Uri.parse(other));
+    }
   });
 }

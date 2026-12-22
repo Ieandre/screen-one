@@ -6,6 +6,7 @@ import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/glass.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
+import 'package:screen_one_design_system/src/missing_pictures.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
@@ -637,14 +638,14 @@ class TitleLogo extends StatelessWidget {
           area: _compact
               ? TitlePageMetrics.compactLogoArea
               : TitlePageMetrics.logoArea,
-          fallback: Text(
-            title,
-            maxLines: _compact ? 1 : 2,
-            overflow: TextOverflow.ellipsis,
-            style: _compact
-                ? ScreenOneText.panelTitle
-                : ScreenOneShowcaseText.heroTitle,
-          ),
+          fallback: _compact
+              ? Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ScreenOneText.panelTitle,
+                )
+              : TitleName(title, place: TitleNamePlace.hero, room: bounds),
         ),
       ),
     );

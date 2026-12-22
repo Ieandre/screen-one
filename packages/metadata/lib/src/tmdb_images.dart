@@ -12,6 +12,9 @@ abstract final class TmdbImageSize {
   /// (w92, w154, w185, w342, w500, w780).
   static const poster = 'w342';
 
+  /// Posters filling half a screen, for a title without a backdrop.
+  static const largePoster = 'w780';
+
   /// Backdrops, full screen behind the pages and the banner, under veils
   /// that hide the upscaling (w300, w780, w1280).
   static const backdrop = 'w1280';
@@ -33,11 +36,23 @@ abstract final class TmdbImageSize {
 Uri? tmdbImage(Object? path, String size) {
   final file = readText(path);
   if (file == null) return null;
-  return Uri.https(
-    'image.tmdb.org',
-    '/t/p/$size${file.startsWith('/') ? '' : '/'}$file',
-  );
+  return Uri.https(_host, '/t/p/$size${file.startsWith('/') ? '' : '/'}$file');
 }
+
+/// The [poster] of a title in the size that fills half a screen, when it is
+/// one of TMDB; else as it is.
+Uri largePoster(Uri poster) {
+  const kept = '/t/p/${TmdbImageSize.poster}/';
+  return poster.host == _host && poster.path.startsWith(kept)
+      ? poster.replace(
+          path:
+              '/t/p/${TmdbImageSize.largePoster}/'
+              '${poster.path.substring(kept.length)}',
+        )
+      : poster;
+}
+
+const _host = 'image.tmdb.org';
 
 /// A picture listed in the `images` of a title.
 typedef _Picture = ({String path, String? language, double votes});

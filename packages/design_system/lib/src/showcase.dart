@@ -8,6 +8,7 @@ import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/launch_curtain.dart';
+import 'package:screen_one_design_system/src/missing_pictures.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
@@ -82,6 +83,13 @@ abstract final class ShowcaseMetrics {
   /// From the left of a card to its logo.
   static const cardLogoLeft = 22.0;
 
+  /// The room of the name of a title on its card; [cardNameByPoster] when
+  /// its poster is on the right.
+  static const cardName = Size(404, 172);
+
+  /// See [cardName].
+  static const cardNameByPoster = Size(320, 172);
+
   /// From the bottom of a card to its logo; [cardLogoAboveBar] when it has
   /// a progress bar.
   static const cardLogoBottom = 24.0;
@@ -108,14 +116,17 @@ abstract final class ShowcaseMetrics {
 /// the picture was decoded (CLAUDE.md, « Fond préparé »): the zoom then
 /// moves that image alone. With light effects, it does not zoom.
 ///
-/// Until the first picture is ready, and without one, the background is
-/// plain.
+/// Until the first picture is ready, the background is plain; without one,
+/// or if it cannot be loaded, it is the [ground], if any.
 class TitleBackdrop extends StatefulWidget {
   /// The backdrop showing [image].
-  const new({required this.image, super.key});
+  const new({required this.image, this.ground, super.key});
 
-  /// The backdrop of the title; null for none.
+  /// The backdrop of the title, or a [PosterScene]; null for none.
   final ImageProvider? image;
+
+  /// The color of a title without any picture; null for a plain background.
+  final TitleGround? ground;
 
   @override
   State<TitleBackdrop> createState() => _TitleBackdropState();
@@ -143,6 +154,9 @@ class _TitleBackdropState extends State<TitleBackdrop>
   ImageProvider? _asked;
   Size? _askedAt;
 
+  /// The ground shown in place of the image, if any.
+  TitleGround? _grounded;
+
   /// Fades the last backdrop out when the next picture is late: it would
   /// lie under the text of another title.
   Timer? _late;
@@ -160,7 +174,9 @@ class _TitleBackdropState extends State<TitleBackdrop>
   @override
   void didUpdateWidget(TitleBackdrop oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.image != oldWidget.image) _load();
+    if (widget.image != oldWidget.image || widget.ground != oldWidget.ground) {
+      _load();
+    }
   }
 
   @override
@@ -177,7 +193,7 @@ class _TitleBackdropState extends State<TitleBackdrop>
   /// Zooms while a picture is shown, with full effects only: without one,
   /// nothing moves, and no frame is drawn for it.
   void _zoomFollowsEffects() {
-    final pictured = _layers.any((layer) => layer.image != null);
+    final pictured = _layers.any((layer) => layer.moves);
     if (pictured && Effects.of(context) == EffectsLevel.full) {
       if (!_zoom.isAnimating) _zoom.repeat(reverse: true);
     } else {
@@ -191,14 +207,19 @@ class _TitleBackdropState extends State<TitleBackdrop>
     final image = widget.image;
     final screen =
         MediaQuery.sizeOf(context) * MediaQuery.devicePixelRatioOf(context);
-    if (image == _asked && screen == _askedAt) return;
+    if (image == _asked &&
+        screen == _askedAt &&
+        (image != null || widget.ground == _grounded)) {
+      return;
+    }
     _asked = image;
     _askedAt = screen;
     _stopListening();
     if (image == null) {
-      _show(null);
+      _showGround();
       return;
     }
+    _grounded = null;
     // Never decoded larger than the screen, nor larger than it is.
     final resized = ResizeImage(
       image,
@@ -215,7 +236,12 @@ class _TitleBackdropState extends State<TitleBackdrop>
         _late?.cancel();
         final picture = info.image.clone();
         info.dispose();
-        _show(_prepare(picture));
+        _show(
+          _prepare(
+            picture,
+            side: image is PosterScene ? PosterScene.sideVeil : 1,
+          ),
+        );
         picture.dispose();
       },
       onError: (error, stack) {
@@ -229,7 +255,7 @@ class _TitleBackdropState extends State<TitleBackdrop>
         );
         arrived = true;
         _late?.cancel();
-        if (_asked == image) _show(null);
+        if (_asked == image) _showGround();
       },
     );
     _stream = stream..addListener(listener);
@@ -253,28 +279,53 @@ class _TitleBackdropState extends State<TitleBackdrop>
     _listener = null;
   }
 
-  /// [picture] under the veils, in one image of its size. Each veil is
-  /// drawn only where it shows.
-  ui.Image _prepare(ui.Image picture) {
-    final size = Size(picture.width.toDouble(), picture.height.toDouble());
+  /// Shows the ground of the title, still, in place of its picture; the
+  /// plain background without one.
+  void _showGround() {
+    final ground = _grounded = widget.ground;
+    _show(
+      ground == null ? null : _veiled(_groundSize, ground.paintScreen, side: 0),
+      moves: false,
+    );
+  }
+
+  /// The size a ground is drawn at: the one of a backdrop.
+  static const _groundSize = Size(1280, 720);
+
+  /// [picture] under the veils, the one on the left at [side] of its
+  /// strength, in one image of its size.
+  static ui.Image _prepare(ui.Image picture, {required double side}) => _veiled(
+    Size(picture.width.toDouble(), picture.height.toDouble()),
+    (canvas, _) => canvas.drawImage(picture, Offset.zero, Paint()),
+    side: side,
+  );
+
+  /// What [draw] draws, [size] large, under the veils. Each veil is drawn
+  /// only where it shows.
+  static ui.Image _veiled(
+    Size size,
+    void Function(Canvas canvas, Rect rect) draw, {
+    required double side,
+  }) {
     final rect = Offset.zero & size;
     final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)..drawImage(picture, Offset.zero, Paint());
-    for (final veil in _veils) {
+    final canvas = Canvas(recorder);
+    draw(canvas, rect);
+    for (final veil in [if (side > 0) _sideVeil(side), ..._veils]) {
       canvas.drawRect(
         veil.reach(rect),
         Paint()..shader = veil.gradient.createShader(rect),
       );
     }
     final drawing = recorder.endRecording();
-    final image = drawing.toImageSync(picture.width, picture.height);
+    final image = drawing.toImageSync(size.width.round(), size.height.round());
     drawing.dispose();
     return image;
   }
 
   /// Puts [image] in front, fading in; the layers it covers go once it is
   /// in.
-  void _show(ui.Image? image) {
+  void _show(ui.Image? image, {bool moves = true}) {
     _opening?.release();
     _opening = null;
     if (!mounted) {
@@ -286,7 +337,7 @@ class _TitleBackdropState extends State<TitleBackdrop>
       vsync: this,
       duration: ScreenOneMotion.titleBackdrop,
     );
-    final layer = _BackdropLayer(image, fade);
+    final layer = _BackdropLayer(image, fade, moves: moves);
     setState(() => _layers.add(layer));
     _zoomFollowsEffects();
     fade.forward().whenCompleteOrCancel(() {
@@ -378,10 +429,12 @@ class _TitleBackdropState extends State<TitleBackdrop>
             FadeTransition(
               key: ObjectKey(layer),
               opacity: layer.fade,
-              child: _Zoomed(
-                zoom: _zoomCurve,
-                child: RawImage(image: image, fit: BoxFit.cover),
-              ),
+              child: layer.moves
+                  ? _Zoomed(
+                      zoom: _zoomCurve,
+                      child: RawImage(image: image, fit: BoxFit.cover),
+                    )
+                  : RawImage(image: image, fit: BoxFit.cover),
             )
           else
             FadeTransition(
@@ -393,14 +446,18 @@ class _TitleBackdropState extends State<TitleBackdrop>
     ),
   );
 
-  /// The veils of the mockups: from the left, from the bottom, from the top.
+  /// The veil of the mockups from the left, at [strength].
+  static _Veil _sideVeil(double strength) => _Veil(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    stops: const [0, 0.26, 0.52, 0.66],
+    opacities: [
+      for (final opacity in const [0.9, 0.66, 0.18, 0.0]) opacity * strength,
+    ],
+  );
+
+  /// The other veils of the mockups: from the bottom, from the top.
   static const List<_Veil> _veils = [
-    _Veil(
-      begin: Alignment.centerLeft,
-      end: Alignment.centerRight,
-      stops: [0, 0.26, 0.52, 0.66],
-      opacities: [0.9, 0.66, 0.18, 0],
-    ),
     _Veil(
       begin: Alignment.bottomCenter,
       end: Alignment.topCenter,
@@ -471,10 +528,14 @@ final class _Veil {
 }
 
 final class _BackdropLayer {
-  new(this.image, this.fade);
+  new(this.image, this.fade, {bool moves = true})
+    : moves = moves && image != null;
 
   final ui.Image? image;
   final AnimationController fade;
+
+  /// Whether it zooms: a picture does, a color does not.
+  final bool moves;
 
   void dispose() {
     fade.dispose();
@@ -523,11 +584,16 @@ class ShowcaseHero extends StatelessWidget {
     this.overview = '',
     this.progress,
     this.progressLabel = '',
+    this.live = false,
     super.key,
   });
 
   /// The name of the title, in place of its logo when it has none.
   final String title;
+
+  /// The title is a programme on air: its name is written as it is, not
+  /// composed as a logo.
+  final bool live;
 
   /// Its logo, if any.
   final ImageProvider? logo;
@@ -554,12 +620,21 @@ class ShowcaseHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final rating = this.rating;
     final progress = this.progress;
-    final name = Text(
-      title,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      style: ScreenOneShowcaseText.heroTitle,
-    );
+    final name = live
+        ? Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: ScreenOneShowcaseText.heroTitle,
+          )
+        : TitleName(
+            title,
+            place: TitleNamePlace.hero,
+            room: Size(
+              ShowcaseMetrics.heroWidth,
+              ShowcaseMetrics.heroLogo.height,
+            ),
+          );
     return SizedBox(
       width: ShowcaseMetrics.heroWidth,
       child: Column(
@@ -1199,16 +1274,26 @@ class ShowcaseCard extends StatelessWidget {
     required this.title,
     required this.image,
     required this.state,
+    this.poster,
     this.logo,
     this.progress,
+    this.live = false,
     super.key,
   });
 
   /// The name of the title, in place of its logo when it has none.
   final String title;
 
-  /// Its backdrop; without it, the card stays dark.
+  /// Its backdrop; without it, its [poster] makes one.
   final ImageProvider? image;
+
+  /// Its poster, for a title without a backdrop; without either, a dark
+  /// color stands in for them.
+  final ImageProvider? poster;
+
+  /// The card is a channel's: without a picture it stays dark, and its name
+  /// is written as it is, not composed as a logo.
+  final bool live;
 
   /// How it is shown.
   final ShowcaseCardState state;
@@ -1244,16 +1329,30 @@ class ShowcaseCard extends StatelessWidget {
       ShowcaseCardState.underMenu => ShowcaseMetrics.rowUnderMenuShown,
       ShowcaseCardState.next => ShowcaseMetrics.nextRowShown,
     };
-    final name = Text(
-      title,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      style: ScreenOneShowcaseText.cardTitle.copyWith(
-        color: ScreenOneColors.text.withValues(alpha: shown),
-      ),
-    );
+    final poster = this.poster;
+    final scene = image == null && poster != null
+        ? PosterScene.card(poster)
+        : null;
+    final name = live
+        ? Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: ScreenOneShowcaseText.cardTitle.copyWith(
+              color: ScreenOneColors.text.withValues(alpha: shown),
+            ),
+          )
+        : TitleName(
+            title,
+            place: TitleNamePlace.card,
+            room: scene == null
+                ? ShowcaseMetrics.cardName
+                : ShowcaseMetrics.cardNameByPoster,
+            opacity: shown,
+          );
     return PictureCard(
-      image: image,
+      image: image ?? scene,
+      ground: live ? null : TitleGround.of(title),
       size: ShowcaseMetrics.card,
       radius: ScreenOneRadius.card,
       selected: selected,

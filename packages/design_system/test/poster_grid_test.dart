@@ -40,7 +40,7 @@ void main() {
     keyOf: (index) => names[index],
     poster: (context, index, selected) => Poster(
       title: names[index],
-      image: null,
+      image: const TestPicture(),
       selected: selected,
       inGrid: true,
       onPressed: () {},
@@ -166,7 +166,7 @@ void main() {
         keyOf: (index) => names[index],
         poster: (context, index, selected) => Poster(
           title: names[index],
-          image: null,
+          image: const TestPicture(),
           selected: selected,
           onPressed: () => pressed = names[index],
         ),
