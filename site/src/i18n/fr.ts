@@ -1,4 +1,3 @@
-import { DOWNLOADER_CODE } from '../config'
 import { policy } from '../privacy/policy.fr'
 import type { Dictionary } from './types'
 
@@ -101,24 +100,57 @@ export const fr: Dictionary = {
     ],
   },
   install: {
-    title: ['Installez-le', 'sur votre TV.'],
-    download: 'Télécharger l’APK',
-    requirements: 'Android TV, Google TV et Fire TV · Android 7 ou plus récent',
-    computers: 'Aussi sur ordinateur',
-    windows: 'Windows',
-    windowsRequirements: 'Windows 10 ou 11, 64 bits',
-    macos: 'Mac',
-    macosRequirements: 'macOS 12 ou plus récent',
-    macosFirstOpening:
-      'Sur Mac, si l’ouverture est bloquée : Réglages Système › Confidentialité et sécurité › Ouvrir quand même.',
-    codeLabel: 'Code Downloader',
-    erase: 'Effacer',
-    go: 'OK',
-    tips: [
-      { keys: 'Downloader', title: 'Installez Downloader', text: 'Depuis le store de votre TV. Il est gratuit.' },
-      { keys: DOWNLOADER_CODE ?? '—', title: 'Tapez le code', text: 'Le téléchargement commence aussitôt.' },
-      { keys: 'Installer', title: 'Autorisez l’installation', text: 'Une seule fois, quand la TV le demande.' },
-    ],
+    title: 'Installez-le sur votre',
+    tv: {
+      name: 'TV',
+      typeCode: 'Dans Downloader, tapez',
+      steps: [
+        { title: 'Installez Downloader', text: 'Il est gratuit, dans le store de votre TV.' },
+        { title: 'Tapez le code', text: 'Le téléchargement commence aussitôt.' },
+        { title: 'Autorisez l’installation', text: 'Une seule fois, quand la TV le demande.' },
+      ],
+      requirements: 'Pour Android TV, Google TV et Fire TV, dès Android 7.',
+      preferFile: 'Vous préférez le fichier\u00a0?',
+      download: 'Télécharger l’APK',
+    },
+    pc: {
+      name: 'PC',
+      download: 'Télécharger pour Windows',
+      requirements: 'Windows 10 ou 11, 64 bits',
+      steps: [
+        { title: 'Décompressez le dossier', text: 'Où vous voulez, puis ouvrez screen_one.exe.' },
+        {
+          title: 'Autorisez la première ouverture',
+          text: 'Windows ne connaît pas encore Screen One. Choisissez «\u00a0Informations complémentaires\u00a0», puis «\u00a0Exécuter quand même\u00a0».',
+        },
+      ],
+      warning: {
+        title: 'Windows a protégé votre ordinateur',
+        more: 'Informations complémentaires',
+        allow: 'Exécuter quand même',
+        refuse: 'Ne pas exécuter',
+      },
+    },
+    mac: {
+      name: 'Mac',
+      download: 'Télécharger pour Mac',
+      requirements: 'macOS 12 ou plus récent, puce Apple ou Intel',
+      steps: [
+        {
+          title: 'Glissez Screen One dans Applications',
+          text: 'Puis ouvrez-le\u00a0: macOS le bloque, c’est normal.',
+        },
+        {
+          title: 'Autorisez la première ouverture',
+          text: 'Dans Réglages Système, Confidentialité et sécurité, choisissez «\u00a0Ouvrir quand même\u00a0».',
+        },
+      ],
+      warning: {
+        title: 'Confidentialité et sécurité',
+        text: '«\u00a0Screen One\u00a0» a été bloqué pour protéger votre Mac.',
+        allow: 'Ouvrir quand même',
+      },
+    },
   },
   footer: {
     legal: 'Lecteur gratuit et open source. Screen One ne fournit aucune chaîne ni aucun contenu.',

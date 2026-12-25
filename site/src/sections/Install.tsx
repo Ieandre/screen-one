@@ -1,179 +1,217 @@
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import { ButtonLink } from '../components/Button'
 import { APK_URL, DOWNLOADER_CODE, MACOS_URL, WINDOWS_URL } from '../config'
 import { useI18n } from '../i18n/context'
+import type { Step } from '../i18n/types'
 import { useReducedMotion, useSeenOnce } from '../lib/hooks'
 import styles from './Install.module.css'
 
-/** A digit, the eraser or the key that sends the code. */
-type Key = string
+const devices = ['tv', 'pc', 'mac'] as const
+type Device = (typeof devices)[number]
 
-/** The keypad of a remote: three to a line, the eraser and Go around the 0. */
-const keys: readonly Key[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'erase', '0', 'go']
-
-/** Downloader codes are a few digits long. */
-const longestCode = 8
-
-/** The pace of the remote: the selection moves, then the key is pressed. */
-const pace = { start: 450, move: 230, press: 120, release: 130 }
-
-const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))
+/** The pace of the remote: a pause, then one digit after the other. */
+const pace = { start: 450, digit: 260 }
 
 /**
- * How to install the app. On the TV, the Downloader code types itself on a
- * keypad, key after key, as the remote will; on a computer, the APK is one
- * button away, and so are the versions for Windows and macOS.
+ * How to install the app. The title ends with the device, which is chosen
+ * there: what follows is for that one only.
  */
 export function Install() {
   const { t } = useI18n()
-  const reduced = useReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
-  const boardRef = useRef<HTMLDivElement>(null)
-  const sectionSeen = useSeenOnce(sectionRef, 0.15)
-  const boardSeen = useSeenOnce(boardRef, 0.55)
+  const tabs = useRef<Partial<Record<Device, HTMLButtonElement | null>>>({})
+  const seen = useSeenOnce(sectionRef, 0.15)
+  const [device, setDevice] = useState<Device>('tv')
 
-  const [typed, setTyped] = useState('')
-  const [selected, setSelected] = useState<Key | null>(null)
-  const [pressed, setPressed] = useState(false)
-  const [played, setPlayed] = useState(false)
-
-  useEffect(() => {
-    if (!boardSeen || played || DOWNLOADER_CODE === null) return
-    const code = DOWNLOADER_CODE
-    let cancelled = false
-
-    const tap = async (key: Key) => {
-      setSelected(key)
-      await wait(pace.move)
-      if (cancelled) return false
-      setPressed(true)
-      await wait(pace.press)
-      if (cancelled) return false
-      setPressed(false)
-      return true
-    }
-
-    const play = async () => {
-      setTyped('')
-      if (!reduced) {
-        await wait(pace.start)
-        for (const digit of code) {
-          if (cancelled || !(await tap(digit))) return
-          setTyped((text) => text + digit)
-          await wait(pace.release)
-        }
-        if (cancelled || !(await tap('go'))) return
-        await wait(pace.release)
-      }
-      if (cancelled) return
-      setTyped(code)
-      setSelected(null)
-      setPlayed(true)
-    }
-
-    void play()
-    return () => {
-      cancelled = true
-    }
-  }, [boardSeen, played, reduced])
-
-  const press = (key: Key) => {
-    if (!played) return
-    setSelected(key)
-    if (key === 'go') return
-    setTyped((text) => {
-      if (key === 'erase') return text.slice(0, -1)
-      if (text.length >= longestCode) return text
-      return text + key
-    })
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+    const step = event.key === 'ArrowRight' ? 1 : -1
+    event.preventDefault()
+    const next = devices.at((devices.indexOf(device) + step) % devices.length)
+    if (!next) return
+    setDevice(next)
+    tabs.current[next]?.focus()
   }
-
-  const keyClass = (key: Key) =>
-    [
-      styles.key,
-      key === 'erase' || key === 'go' ? styles.word : '',
-      selected === key ? styles.selected : '',
-      selected === key && pressed ? styles.pressed : '',
-    ].join(' ')
-
-  const label = (key: Key) =>
-    key === 'erase' ? t.install.erase : key === 'go' ? t.install.go : key
 
   return (
     <section
       id="download"
       ref={sectionRef}
-      className={`${styles.install} ${sectionSeen ? styles.seen : ''}`}
+      className={`${styles.install} ${seen ? styles.seen : ''}`}
       aria-labelledby="install-title"
     >
-      <div className={styles.top}>
-        <h2 id="install-title" className={styles.title}>
-          {t.install.title.map((line) => (
-            <span key={line} className={styles.titleLine}>
-              <span className={styles.titleInner}>{line}</span>
-            </span>
-          ))}
-        </h2>
-        <div className={styles.cta}>
-          <ButtonLink href={APK_URL} icon="download">
-            {t.install.download}
-          </ButtonLink>
-          <p className={styles.requirements}>{t.install.requirements}</p>
-          <div className={styles.computers}>
-            <p className={styles.computersLabel}>{t.install.computers}</p>
-            <div className={styles.computerLinks}>
-              <ButtonLink href={WINDOWS_URL} variant="glass" size="small" icon="download">
-                {t.install.windows}
-              </ButtonLink>
-              <ButtonLink href={MACOS_URL} variant="glass" size="small" icon="download">
-                {t.install.macos}
-              </ButtonLink>
-            </div>
-            <p className={styles.computersRequirements}>
-              {t.install.windowsRequirements} · {t.install.macosRequirements}
-            </p>
-            <p className={styles.computersRequirements}>{t.install.macosFirstOpening}</p>
-          </div>
-        </div>
+      <h2 id="install-title" className={styles.title}>
+        <span className={styles.titleInner}>{t.install.title}</span>
+      </h2>
+      <div
+        role="tablist"
+        aria-labelledby="install-title"
+        className={styles.devices}
+        onKeyDown={onKeyDown}
+      >
+        {devices.map((id) => (
+          <button
+            key={id}
+            ref={(element) => {
+              tabs.current[id] = element
+            }}
+            type="button"
+            role="tab"
+            id={`install-tab-${id}`}
+            aria-selected={device === id}
+            aria-controls="install-panel"
+            tabIndex={device === id ? 0 : -1}
+            className={styles.device}
+            onClick={() => setDevice(id)}
+          >
+            {t.install[id].name}
+          </button>
+        ))}
       </div>
 
-      <div ref={boardRef} className={styles.tv}>
-        <div className={styles.keypad} aria-hidden="true">
-          {keys.map((key, order) => (
-            <button
-              key={key}
-              type="button"
-              tabIndex={-1}
-              className={keyClass(key)}
-              style={{ '--order': order } as CSSProperties}
-              onClick={() => press(key)}
-            >
-              {label(key)}
-            </button>
-          ))}
-        </div>
-
-        <div className={styles.side}>
-          <p className={styles.codeLabel}>{t.install.codeLabel}</p>
-          <div className={styles.field} aria-hidden="true">
-            {DOWNLOADER_CODE === null ? (
-              <span className={styles.missing}>—</span>
-            ) : (
-              <span className={styles.typed}>{typed}</span>
-            )}
-            <span className={styles.caret} />
-          </div>
-          <ol className={styles.tips}>
-            {t.install.tips.map((tip) => (
-              <li key={tip.title} className={styles.tip}>
-                <span className={styles.tipKeys}>{tip.keys}</span>
-                <span className={styles.tipTitle}>{tip.title}</span>
-                <span className={styles.tipText}>{tip.text}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <div
+        key={device}
+        role="tabpanel"
+        id="install-panel"
+        aria-labelledby={`install-tab-${device}`}
+        className={styles.panel}
+      >
+        {device === 'tv' && <OnTv />}
+        {device === 'pc' && <OnPc />}
+        {device === 'mac' && <OnMac />}
       </div>
     </section>
   )
+}
+
+/** The code of Downloader, on a TV, and what to do with it. */
+function OnTv() {
+  const { t } = useI18n()
+  const { typeCode, steps, requirements, preferFile, download } = t.install.tv
+  const screenRef = useRef<HTMLDivElement>(null)
+  const typed = useTypedCode(screenRef)
+  return (
+    <>
+      <div className={styles.picture}>
+        <div ref={screenRef} className={`${styles.screen} ${styles.tv}`}>
+          <p className={styles.typeCode}>{typeCode}</p>
+          <p className={styles.code}>
+            <span className="visually-hidden">{DOWNLOADER_CODE ?? '—'}</span>
+            <span aria-hidden="true">{typed}</span>
+            <span className={styles.caret} aria-hidden="true" />
+          </p>
+        </div>
+        <div className={styles.stand} />
+      </div>
+      <div className={styles.words}>
+        <Steps steps={steps} />
+        <p className={styles.file}>
+          {requirements} {preferFile}{' '}
+          <a className={styles.fileLink} href={APK_URL}>
+            {download}
+          </a>
+        </p>
+      </div>
+    </>
+  )
+}
+
+function OnPc() {
+  const { t } = useI18n()
+  const { download, requirements, steps, warning } = t.install.pc
+  return (
+    <>
+      <Computer href={WINDOWS_URL} download={download} requirements={requirements} steps={steps} />
+      <Warning title={warning.title}>
+        <span className={styles.more}>{warning.more}</span>
+        <span className={styles.answers}>
+          <span className={styles.allow}>{warning.allow}</span>
+          <span className={styles.refuse}>{warning.refuse}</span>
+        </span>
+      </Warning>
+    </>
+  )
+}
+
+function OnMac() {
+  const { t } = useI18n()
+  const { download, requirements, steps, warning } = t.install.mac
+  return (
+    <>
+      <Computer href={MACOS_URL} download={download} requirements={requirements} steps={steps} />
+      <Warning title={warning.title}>
+        <span className={styles.blocked}>
+          <span className={styles.blockedText}>{warning.text}</span>
+          <span className={styles.allow}>{warning.allow}</span>
+        </span>
+      </Warning>
+    </>
+  )
+}
+
+function Computer({
+  href,
+  download,
+  requirements,
+  steps,
+}: {
+  href: string
+  download: string
+  requirements: string
+  steps: readonly Step[]
+}) {
+  return (
+    <div className={styles.words}>
+      <ButtonLink href={href} icon="download">
+        {download}
+      </ButtonLink>
+      <p className={styles.requirements}>{requirements}</p>
+      <Steps steps={steps} />
+    </div>
+  )
+}
+
+/** What the system shows at the first opening, and where to press. The
+    steps beside it say the same: screen readers skip it. */
+function Warning({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className={styles.picture} aria-hidden="true">
+      <div className={`${styles.screen} ${styles.warning}`}>
+        <span className={styles.warningTitle}>{title}</span>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function Steps({ steps }: { steps: readonly Step[] }) {
+  return (
+    <ol className={styles.steps}>
+      {steps.map((step) => (
+        <li key={step.title} className={styles.step}>
+          <span className={styles.stepTitle}>{step.title}</span>
+          <span className={styles.stepText}>{step.text}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** The code, typed digit after digit once [ref] is in view. */
+function useTypedCode(ref: RefObject<Element | null>): string {
+  const code = DOWNLOADER_CODE ?? '—'
+  const reduced = useReducedMotion()
+  const seen = useSeenOnce(ref, 0.55)
+  const [length, setLength] = useState(0)
+
+  useEffect(() => {
+    if (!seen || reduced || length >= code.length) return
+    const timer = window.setTimeout(
+      () => setLength(length + 1),
+      length === 0 ? pace.start : pace.digit,
+    )
+    return () => window.clearTimeout(timer)
+  }, [seen, reduced, length, code])
+
+  return reduced ? code : code.slice(0, length)
 }
