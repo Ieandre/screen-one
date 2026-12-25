@@ -1,7 +1,7 @@
 name: screen_one
 description: Free and open-source IPTV player for Android TV, Google TV, Fire TV, Windows and macOS.
 publish_to: none
-version: 0.1.3+4
+version: 0.2.0+5
 
 environment:
   sdk: ^3.14.0
