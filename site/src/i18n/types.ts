@@ -37,11 +37,18 @@ export interface ScreenCopy {
   readonly alt: string
 }
 
-/** A step to install the app, laid out as the tips of « Bonne séance ». */
-export interface Tip {
-  readonly keys: string
+/** A step to install the app. */
+export interface Step {
   readonly title: string
   readonly text: string
+}
+
+/** How to install the app on a computer. */
+export interface ComputerInstall {
+  readonly name: string
+  readonly download: string
+  readonly requirements: string
+  readonly steps: readonly Step[]
 }
 
 /** The title and description of a page, for browsers and search engines. */
@@ -114,21 +121,34 @@ export interface Dictionary {
     readonly items: readonly ScreenCopy[]
   }
   readonly install: {
-    readonly title: readonly string[]
-    readonly download: string
-    readonly requirements: string
-    /** The versions for computers, under the requirements of the TV. */
-    readonly computers: string
-    readonly windows: string
-    readonly windowsRequirements: string
-    readonly macos: string
-    readonly macosRequirements: string
-    /** How to open the Mac version, which macOS blocks the first time. */
-    readonly macosFirstOpening: string
-    readonly codeLabel: string
-    readonly erase: string
-    readonly go: string
-    readonly tips: readonly Tip[]
+    /** Goes on with the name of the device: « TV », « PC » or « Mac ». */
+    readonly title: string
+    readonly tv: {
+      readonly name: string
+      /** Over the Downloader code. */
+      readonly typeCode: string
+      readonly steps: readonly Step[]
+      readonly requirements: string
+      readonly preferFile: string
+      readonly download: string
+    }
+    readonly pc: ComputerInstall & {
+      /** What Windows shows the first time, in its own words. */
+      readonly warning: {
+        readonly title: string
+        readonly more: string
+        readonly allow: string
+        readonly refuse: string
+      }
+    }
+    readonly mac: ComputerInstall & {
+      /** What the settings of macOS show after the first try, in its words. */
+      readonly warning: {
+        readonly title: string
+        readonly text: string
+        readonly allow: string
+      }
+    }
   }
   readonly footer: {
     readonly legal: string

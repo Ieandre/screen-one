@@ -1,4 +1,3 @@
-import { DOWNLOADER_CODE } from '../config'
 import { policy } from '../privacy/policy.en'
 import type { Dictionary } from './types'
 
@@ -100,24 +99,57 @@ export const en: Dictionary = {
     ],
   },
   install: {
-    title: ['Get it', 'on your TV.'],
-    download: 'Download the APK',
-    requirements: 'Android TV, Google TV and Fire TV · Android 7 or later',
-    computers: 'Also on computers',
-    windows: 'Windows',
-    windowsRequirements: 'Windows 10 or 11, 64-bit',
-    macos: 'Mac',
-    macosRequirements: 'macOS 12 or later',
-    macosFirstOpening:
-      'On a Mac, if it is blocked: System Settings › Privacy & Security › Open Anyway.',
-    codeLabel: 'Downloader code',
-    erase: 'Delete',
-    go: 'Go',
-    tips: [
-      { keys: 'Downloader', title: 'Install Downloader', text: 'From your TV’s app store. It is free.' },
-      { keys: DOWNLOADER_CODE ?? '—', title: 'Type the code', text: 'The download starts right away.' },
-      { keys: 'Install', title: 'Allow the install', text: 'Just once, when your TV asks.' },
-    ],
+    title: 'Get it on your',
+    tv: {
+      name: 'TV',
+      typeCode: 'In Downloader, type',
+      steps: [
+        { title: 'Install Downloader', text: 'It is free, in your TV’s app store.' },
+        { title: 'Type the code', text: 'The download starts right away.' },
+        { title: 'Allow the install', text: 'Just once, when your TV asks.' },
+      ],
+      requirements: 'For Android TV, Google TV and Fire TV, from Android 7.',
+      preferFile: 'Rather have the file?',
+      download: 'Download the APK',
+    },
+    pc: {
+      name: 'PC',
+      download: 'Download for Windows',
+      requirements: 'Windows 10 or 11, 64-bit',
+      steps: [
+        { title: 'Unpack the folder', text: 'Anywhere you like, then open screen_one.exe.' },
+        {
+          title: 'Allow the first opening',
+          text: 'Windows does not know Screen One yet. Choose “More info”, then “Run anyway”.',
+        },
+      ],
+      warning: {
+        title: 'Windows protected your PC',
+        more: 'More info',
+        allow: 'Run anyway',
+        refuse: 'Don’t run',
+      },
+    },
+    mac: {
+      name: 'Mac',
+      download: 'Download for Mac',
+      requirements: 'macOS 12 or later, Apple or Intel chip',
+      steps: [
+        {
+          title: 'Drag Screen One to Applications',
+          text: 'Then open it: macOS blocks it, as expected.',
+        },
+        {
+          title: 'Allow the first opening',
+          text: 'In System Settings, Privacy & Security, choose “Open Anyway”.',
+        },
+      ],
+      warning: {
+        title: 'Privacy & Security',
+        text: '“Screen One” was blocked to protect your Mac.',
+        allow: 'Open Anyway',
+      },
+    },
   },
   footer: {
     legal: 'Free and open-source player. Screen One provides no channels and no content.',
