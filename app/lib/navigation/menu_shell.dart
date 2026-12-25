@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -163,7 +162,7 @@ class _MenuShellState extends ConsumerState<MenuShell> {
       _items[opening].requestFocus();
       widget.shell.goBranch(opening);
     } else {
-      unawaited(SystemNavigator.pop());
+      leaveApp();
     }
   }
 
@@ -223,6 +222,8 @@ class _MenuShellState extends ConsumerState<MenuShell> {
         ref.read(appUpdateProvider.notifier).toAnnounce() != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _announceUpdate());
     }
+    // A mouse has no key that opens the menu: it stays, at the top of a page.
+    final menuShown = _menuShown || (_atTop && PointerWatch.inUse(context));
     return BackButtonListener(
       onBackButtonPressed: _systemBack,
       child: Shortcuts(
@@ -234,8 +235,9 @@ class _MenuShellState extends ConsumerState<MenuShell> {
             ),
           },
           child: MenuLayout(
-            menuShown: _menuShown,
-            hintShown: !_menuShown && _atTop,
+            menuShown: menuShown,
+            hintShown: !menuShown && _atTop,
+            onTopEdge: _toMenu,
             hint: UpHint(text.menuHint),
             corner: _corner(text),
             notification: NotificationToast(_message, visible: _messageShown),
@@ -264,7 +266,10 @@ class _MenuShellState extends ConsumerState<MenuShell> {
                 child: FocusScope(
                   node: _page,
                   autofocus: true,
-                  child: widget.shell,
+                  child: Pointed(
+                    onPoint: _menuShown ? _toPage : null,
+                    child: widget.shell,
+                  ),
                 ),
               ),
             ),

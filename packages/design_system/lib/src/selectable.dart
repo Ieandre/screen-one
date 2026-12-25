@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:screen_one_design_system/src/pointer.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 
 /// Something the remote can select and press: it is selected while it has
@@ -6,7 +7,8 @@ import 'package:screen_one_design_system/src/shapes.dart';
 /// click.
 ///
 /// Arrows move the selection: they are the default shortcuts of
-/// `WidgetsApp`.
+/// `WidgetsApp`. Pointing at it with a mouse selects it too; while a text
+/// is typed, it only lights up, and the text keeps the keys.
 class Selectable extends StatefulWidget {
   /// Builds what [builder] gives, selected or not.
   const new({
@@ -46,6 +48,31 @@ class Selectable extends StatefulWidget {
 class _SelectableState extends State<Selectable> {
   var _focused = false;
 
+  /// Under the mouse while a text is typed.
+  var _lit = false;
+
+  FocusNode? _own;
+  FocusNode get _node =>
+      widget.focusNode ?? (_own ??= FocusNode(debugLabel: 'Selectable'));
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  void _point() {
+    if (_focused || widget.onPressed == null) return;
+    final typing =
+        primaryFocus?.context?.findAncestorWidgetOfExactType<EditableText>() !=
+        null;
+    if (!typing) {
+      _node.requestFocus();
+    } else if (!_lit) {
+      setState(() => _lit = true);
+    }
+  }
+
   late final _actions = <Type, Action<Intent>>{
     ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: _press),
     ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
@@ -68,15 +95,25 @@ class _SelectableState extends State<Selectable> {
         child: _tapped(context, selected: chosen, enabled: enabled),
       );
     }
-    final selected = _focused || (SelectedPreview.maybeOf(context) ?? false);
+    final selected =
+        _focused || _lit || (SelectedPreview.maybeOf(context) ?? false);
     return FocusableActionDetector(
-      focusNode: widget.focusNode,
+      focusNode: _node,
       autofocus: widget.autofocus,
       enabled: enabled,
       actions: _actions,
       mouseCursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
       onFocusChange: (focused) => setState(() => _focused = focused),
-      child: _tapped(context, selected: selected, enabled: enabled),
+      child: MouseRegion(
+        opaque: false,
+        onExit: (_) {
+          if (_lit) setState(() => _lit = false);
+        },
+        child: Pointed(
+          onPoint: _point,
+          child: _tapped(context, selected: selected, enabled: enabled),
+        ),
+      ),
     );
   }
 

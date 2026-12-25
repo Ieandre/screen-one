@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/device/computer.dart';
+import 'package:screen_one/device/device_text.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/guide_focus.dart';
 import 'package:screen_one/live/state/guide_lists.dart';
@@ -20,8 +22,10 @@ import 'package:screen_one/live/ui/live_text.dart';
 import 'package:screen_one/live/ui/mini_guide_view.dart';
 import 'package:screen_one/live/ui/number_typing.dart';
 import 'package:screen_one/live/ui/trouble_text.dart';
+import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
+import 'package:screen_one/player/ui/video_mouse.dart';
 import 'package:screen_one/settings/state/playback_settings.dart';
 import 'package:screen_one/settings/ui/subtitle_size.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -133,10 +137,11 @@ class _LivePageState extends ConsumerState<LivePage> {
       }
     }, fireImmediately: true);
     // The stream stops while the app is out of sight: many subscriptions
-    // allow a single connection.
+    // allow a single connection. On a computer, a window covered or put
+    // away goes on playing.
     _lifecycle = AppLifecycleListener(
-      onHide: () => unawaited(_session.suspend()),
-      onShow: () => _session.resume(),
+      onHide: onComputer ? null : () => unawaited(_session.suspend()),
+      onShow: onComputer ? null : () => _session.resume(),
     );
   }
 
@@ -171,6 +176,11 @@ class _LivePageState extends ConsumerState<LivePage> {
       if (mounted) setState(() => _messageShown = false);
     });
   }
+
+  /// The mouse moved: the banner shows, and waits again to go.
+  void _moved() => _bannerShown ? _waitToHideBanner() : _showBanner();
+
+  void _sayVolume() => _say(volumeSaid(context, ref));
 
   void _zap(int step) {
     _session.zap(step);
@@ -393,12 +403,20 @@ class _LivePageState extends ConsumerState<LivePage> {
   /// the channel to « Mes chaînes » or takes it out; else watches it.
   void _pressInMiniGuide(MiniGuideFocus focus, List<LiveChannel> rows) {
     if (rows.isEmpty) return;
-    final live = rows[min(focus.row, rows.length - 1)];
-    if (focus.onStar) {
+    _pressRow(focus.list, min(focus.row, rows.length - 1), star: focus.onStar);
+  }
+
+  /// A click in the mini-guide, on the channel at [row] of [list] or on its
+  /// star.
+  void _pressRow(LiveList list, int row, {bool star = false}) {
+    final rows = ref.read(liveChannelsProvider(list)).value ?? const [];
+    if (row >= rows.length) return;
+    final live = rows[row];
+    if (star) {
       unawaited(_toggleMine(live.channel, by: _miniGuide.toggleMine));
       return;
     }
-    _session.watch(live, list: focus.list, channels: rows);
+    _session.watch(live, list: list, channels: rows);
     _closeMiniGuide();
   }
 
@@ -504,7 +522,10 @@ class _LivePageState extends ConsumerState<LivePage> {
     final failed =
         ref.read(liveSessionProvider(widget.start)).value?.failed ?? false;
     final trouble = failed ? _inTrouble(key) : null;
+    final onVideo = focus == null && option == null && !_details;
     final action = switch (key) {
+      _ when onVideo && videoKey(ref, key, onVolume: _sayVolume) != null =>
+        videoKey(ref, key, onVolume: _sayVolume),
       _ when _details && focus == null => trouble,
       _ when figure != null => () => _number.type(figure),
       _ when !_number.isEmpty && _okKeys.contains(key) => _number.finish,
@@ -541,6 +562,10 @@ class _LivePageState extends ConsumerState<LivePage> {
   Widget build(BuildContext context) {
     final tuning = ref.watch(liveSessionProvider(widget.start)).value;
     final player = ref.watch(mediaPlayerProvider);
+    final onVideo =
+        ref.watch(miniGuideProvider) == null &&
+        ref.watch(liveOptionsFocusProvider) == null &&
+        !_details;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -549,20 +574,29 @@ class _LivePageState extends ConsumerState<LivePage> {
       child: Focus(
         autofocus: true,
         onKeyEvent: _onKey,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
+        child: VideoMouse(
+          arrowShown: _bannerShown || !onVideo || (tuning?.failed ?? false),
+          onMove: _moved,
+          onClick: () {
+            if (ref.read(miniGuideProvider) != null) _closeMiniGuide();
+          },
+          onTouch: () {
             if (ref.read(miniGuideProvider) == null) {
               _showBanner();
             } else {
               _closeMiniGuide();
             }
           },
-          child: Stack(
-            children: [
-              Positioned.fill(child: player.view()),
-              if (tuning != null) Positioned.fill(child: _channel(tuning)),
-            ],
+          onVolume: _sayVolume,
+          child: WithBackButton(
+            onBack: _bannerShown && onVideo ? _toGuide : null,
+            overVideo: true,
+            child: Stack(
+              children: [
+                Positioned.fill(child: player.view()),
+                if (tuning != null) Positioned.fill(child: _channel(tuning)),
+              ],
+            ),
           ),
         ),
       ),
@@ -613,6 +647,7 @@ class _LivePageState extends ConsumerState<LivePage> {
         clock: text.clockOf(now),
       ),
       banner: _banner(text, tuning, programs, now, logo, countries),
+      buttons: onComputer ? _buttons(text, tuning) : null,
       fallback: playback.hasPicture
           ? null
           : LiveFallback(
@@ -638,7 +673,12 @@ class _LivePageState extends ConsumerState<LivePage> {
       panel: MiniGuidePanel(
         child: miniGuide == null
             ? null
-            : MiniGuideView(focus: miniGuide, watching: channel.key),
+            : MiniGuideView(
+                focus: miniGuide,
+                watching: channel.key,
+                onWatch: (row) => _pressRow(miniGuide.list, row),
+                onStar: (row) => _pressRow(miniGuide.list, row, star: true),
+              ),
       ),
       trouble: trouble == null || miniGuide != null
           ? null
@@ -676,6 +716,47 @@ class _LivePageState extends ConsumerState<LivePage> {
     );
   }
 
+  /// What the keys of the remote do, for a mouse.
+  Widget _buttons(AppLocalizations text, LiveTuning tuning) {
+    final previous = tuning.previous;
+    return Row(
+      spacing: PlayerLayout.buttonGap,
+      children: [
+        const SoundControl(lineFirst: true),
+        VideoButton(
+          icon: ScreenOneIcons.channels,
+          label: text.liveChannelList,
+          onPressed: _openMiniGuide,
+        ),
+        if (previous != null)
+          VideoButton(
+            icon: ScreenOneIcons.arrowBack,
+            label: text.troubleBackTo(previous.channel.name),
+            onPressed: () {
+              _session.back();
+              _showBanner();
+            },
+          ),
+        VideoButton(
+          icon: ScreenOneIcons.chevronBack,
+          label: text.liveChannelBefore,
+          onPressed: () => _zap(-1),
+        ),
+        VideoButton(
+          icon: ScreenOneIcons.chevron,
+          label: text.liveChannelAfter,
+          onPressed: () => _zap(1),
+        ),
+        VideoButton(
+          icon: ScreenOneIcons.more,
+          label: text.liveOptionsTitle,
+          onPressed: _openOptions,
+        ),
+        const FullScreenButton(),
+      ],
+    );
+  }
+
   /// The screen of [trouble], over the channel of [tuning], whose [logo]
   /// and [programs] say what was watched.
   Widget _troubleOf(
@@ -706,18 +787,24 @@ class _LivePageState extends ConsumerState<LivePage> {
       text: says.text,
       buttons: [
         for (final (index, action) in actions.indexed)
-          if (index == actions.length - 1)
-            GlassButton.discreet(
-              label: action.label,
-              selected: index == selected,
-              onPressed: () => _tapTrouble(index, action),
-            )
-          else
-            GlassButton(
-              label: action.label,
-              selected: index == selected,
-              onPressed: () => _tapTrouble(index, action),
-            ),
+          Pointed(
+            onPoint: () {
+              if (index != _troubleButton) {
+                setState(() => _troubleButton = index);
+              }
+            },
+            child: index == actions.length - 1
+                ? GlassButton.discreet(
+                    label: action.label,
+                    selected: index == selected,
+                    onPressed: () => _tapTrouble(index, action),
+                  )
+                : GlassButton(
+                    label: action.label,
+                    selected: index == selected,
+                    onPressed: () => _tapTrouble(index, action),
+                  ),
+          ),
       ],
       footer: every != null
           ? TroubleRetry(
@@ -751,7 +838,7 @@ class _LivePageState extends ConsumerState<LivePage> {
     title: text.troubleDetails,
     text: text.troubleDetailsText,
     lines: text.troubleOf(trouble, tuning.channel.channel).details,
-    hint: text.troubleDetailsHint,
+    hint: text.detailsHintHere,
   );
 
   /// The options of the channel of [tuning], [selected] among them.
@@ -767,21 +854,24 @@ class _LivePageState extends ConsumerState<LivePage> {
     final versions = text.versionNames(channel.versions);
     final version = versions[tuning.version];
     final subtitles = text.selectedTrackName(playback.subtitleTracks);
-    LiveOptionRow row(
+    Widget row(
       LiveOption option,
       String label, {
       String? value,
       String? sub,
       bool on = false,
-    }) => LiveOptionRow(
-      label: label,
-      sub: sub,
-      value: value,
-      on: on,
-      selected: option == selected,
-      onPressed: () {
-        if (_options.tap(option)) _pressOption(option);
-      },
+    }) => Pointed(
+      onPoint: () => _options.tap(option),
+      child: LiveOptionRow(
+        label: label,
+        sub: sub,
+        value: value,
+        on: on,
+        selected: option == selected,
+        onPressed: () {
+          if (_options.tap(option)) _pressOption(option);
+        },
+      ),
     );
     return LiveOptions(
       title: text.liveOptionsTitle,

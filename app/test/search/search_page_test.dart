@@ -203,7 +203,9 @@ void main() {
           textStyle: ScreenOneText.body,
           builder: (context, screens) => Effects(
             level: EffectsLevel.light,
-            child: DesignCanvas(child: screens ?? const SizedBox.shrink()),
+            child: DesignCanvas(
+              child: PointerWatch(child: screens ?? const SizedBox.shrink()),
+            ),
           ),
         ),
       ),

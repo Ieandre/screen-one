@@ -4,10 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/device/computer.dart';
+import 'package:screen_one/device/device_text.dart';
 import 'package:screen_one/first_launch/data/entry_reading.dart';
 import 'package:screen_one/first_launch/data/subscription_entry.dart';
 import 'package:screen_one/first_launch/state/remote_entry.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -33,6 +36,9 @@ class _RemoteEntryPageState extends ConsumerState<RemoteEntryPage> {
   final _firstKey = FocusNode();
   final _keyboardArea = FocusNode(canRequestFocus: false, skipTraversal: true);
 
+  /// What a computer types in each field.
+  final _typed = <EntryField, TextEditingController>{};
+
   String? _message;
   var _messageShown = false;
   Timer? _hideMessage;
@@ -51,6 +57,20 @@ class _RemoteEntryPageState extends ConsumerState<RemoteEntryPage> {
       });
     }
     FocusManager.instance.addListener(_selectionMoved);
+    if (onComputer) {
+      final typing = ref.read(_entry);
+      for (final (tab, values) in [
+        (EntryTab.credentials, typing.credentials),
+        (EntryTab.link, typing.link),
+      ]) {
+        for (final (index, field) in Typing(tab: tab).fields.indexed) {
+          _typed[field] = TextEditingController(text: values[index]);
+        }
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _fields[ref.read(_entry).field].requestFocus();
+      });
+    }
   }
 
   /// The caret shows while the selection is on the fields or the keyboard.
@@ -66,6 +86,9 @@ class _RemoteEntryPageState extends ConsumerState<RemoteEntryPage> {
     FocusManager.instance.removeListener(_selectionMoved);
     for (final node in [..._fields, _firstKey, _keyboardArea]) {
       node.dispose();
+    }
+    for (final typed in _typed.values) {
+      typed.dispose();
     }
     _hideMessage?.cancel();
     super.dispose();
@@ -129,11 +152,12 @@ class _RemoteEntryPageState extends ConsumerState<RemoteEntryPage> {
     final notifier = ref.read(_entry.notifier);
     final message = _message;
     return Focus(
-      onKeyEvent: _onKey,
+      canRequestFocus: !onComputer,
+      onKeyEvent: onComputer ? null : _onKey,
       child: FirstLaunchFrame(
         logo: ScreenOneLogo.small(text.appTitle),
         child: EntryLayout(
-          title: text.entryTitle,
+          title: text.typedTitle,
           tabs: [
             for (final tab in EntryTab.values)
               ChoiceTab(
@@ -150,35 +174,34 @@ class _RemoteEntryPageState extends ConsumerState<RemoteEntryPage> {
           ],
           fields: [
             for (final (index, field) in typing.fields.indexed)
-              TypedField(
-                label: switch (field) {
-                  EntryField.server => text.phoneServer,
-                  EntryField.username => text.phoneUsername,
-                  EntryField.password => text.phonePassword,
-                  EntryField.playlist => text.phonePlaylist,
-                  EntryField.guide => text.phoneGuide,
-                },
-                value: field == EntryField.password
-                    ? '•' * typing.values[index].characters.length
-                    : typing.values[index],
-                placeholder: field == EntryField.guide
-                    ? text.phoneOptional
-                    : null,
-                active: _typing && index == typing.field,
-                autofocus: index == typing.field,
-                focusNode: _fields[index],
-                // To the keyboard, typing in this field: pressed with the
-                // remote, or touched.
-                onPressed: () {
-                  notifier.select(index);
-                  _firstKey.requestFocus();
-                },
-              ),
+              if (onComputer)
+                _typedField(text, index, field)
+              else
+                TypedField(
+                  label: _labelOf(text, field),
+                  value: field == EntryField.password
+                      ? '•' * typing.values[index].characters.length
+                      : typing.values[index],
+                  placeholder: field == EntryField.guide
+                      ? text.phoneOptional
+                      : null,
+                  active: _typing && index == typing.field,
+                  autofocus: index == typing.field,
+                  focusNode: _fields[index],
+                  // To the keyboard, typing in this field: pressed with the
+                  // remote, or touched.
+                  onPressed: () {
+                    notifier.select(index);
+                    _firstKey.requestFocus();
+                  },
+                ),
           ],
-          keyboard: Focus(
-            focusNode: _keyboardArea,
-            child: _keyboard(text, typing, notifier),
-          ),
+          keyboard: onComputer
+              ? null
+              : Focus(
+                  focusNode: _keyboardArea,
+                  child: _keyboard(text, typing, notifier),
+                ),
           actions: ButtonRow(
             children: [
               PrimaryButton(
@@ -186,7 +209,7 @@ class _RemoteEntryPageState extends ConsumerState<RemoteEntryPage> {
                 icon: null,
                 onPressed: () => _verify(text),
               ),
-              GlassButton(label: text.entryBackToQr, onPressed: _backToQrCode),
+              GlassButton(label: text.toPhone, onPressed: _backToQrCode),
             ],
           ),
           notification: message == null
@@ -196,6 +219,40 @@ class _RemoteEntryPageState extends ConsumerState<RemoteEntryPage> {
       ),
     );
   }
+
+  static String _labelOf(AppLocalizations text, EntryField field) =>
+      switch (field) {
+        EntryField.server => text.phoneServer,
+        EntryField.username => text.phoneUsername,
+        EntryField.password => text.phonePassword,
+        EntryField.playlist => text.phonePlaylist,
+        EntryField.guide => text.phoneGuide,
+      };
+
+  Widget _typedField(AppLocalizations text, int index, EntryField field) =>
+      TypedField.typed(
+        key: ValueKey(field),
+        label: _labelOf(text, field),
+        placeholder: field == EntryField.guide ? text.phoneOptional : null,
+        focusNode: _fields[index],
+        input: (style, caret) => ScreenOneTextInput(
+          controller: _typed[field]!,
+          focusNode: _fields[index],
+          style: style,
+          caretHeight: caret,
+          longest: RemoteEntry.longest,
+          hidden: field == EntryField.password,
+          onChanged: (typed) => ref.read(_entry.notifier).write(index, typed),
+          onSubmitted: () {
+            if (index + 1 < ref.read(_entry).fields.length) {
+              _fields[index + 1].requestFocus();
+            } else {
+              _verify(text);
+            }
+          },
+          onCancel: () => Actions.maybeInvoke(context, const GoBackIntent()),
+        ),
+      );
 
   Widget _keyboard(AppLocalizations text, Typing typing, RemoteEntry notifier) {
     TypingKey key(String character) {

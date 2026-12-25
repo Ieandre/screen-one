@@ -92,41 +92,44 @@ class _LastStepPageState extends ConsumerState<LastStepPage> {
               onInvoke: (_) => _back(),
             ),
           },
-          child: FirstLaunchFrame(
-            logo: ScreenOneLogo.small(text.appTitle),
-            corner: const ImportFollow(),
-            child: LastStepLayout(
-              title: failed ? text.lastStepFailedTitle : text.lastStepTitle,
-              lead: switch (channels) {
-                PartState.ready => text.lastStepLead,
-                PartState.failed => text.lastStepFailedLead,
-                _ => text.lastStepWaiting,
-              },
-              actions: ButtonRow(
-                children: [
-                  // Always the same button: the selection stays on it.
-                  NotReady(
-                    ready: ready || failed,
-                    child: PrimaryButton(
-                      label: failed ? text.checkRetry : text.lastStepContinue,
-                      icon: null,
-                      autofocus: true,
-                      onPressed: switch (channels) {
-                        // A subscription without channels: nothing to sort.
-                        PartState.ready when import?.channels == 0 => _leave,
-                        PartState.ready => () => context.go(sortedPath),
-                        PartState.failed => _retry,
-                        _ => _sayWait,
-                      },
+          child: WithBackButton(
+            onBack: _back,
+            child: FirstLaunchFrame(
+              logo: ScreenOneLogo.small(text.appTitle),
+              corner: const ImportFollow(),
+              child: LastStepLayout(
+                title: failed ? text.lastStepFailedTitle : text.lastStepTitle,
+                lead: switch (channels) {
+                  PartState.ready => text.lastStepLead,
+                  PartState.failed => text.lastStepFailedLead,
+                  _ => text.lastStepWaiting,
+                },
+                actions: ButtonRow(
+                  children: [
+                    // Always the same button: the selection stays on it.
+                    NotReady(
+                      ready: ready || failed,
+                      child: PrimaryButton(
+                        label: failed ? text.checkRetry : text.lastStepContinue,
+                        icon: null,
+                        autofocus: true,
+                        onPressed: switch (channels) {
+                          // A subscription without channels: nothing to sort.
+                          PartState.ready when import?.channels == 0 => _leave,
+                          PartState.ready => () => context.go(sortedPath),
+                          PartState.failed => _retry,
+                          _ => _sayWait,
+                        },
+                      ),
                     ),
-                  ),
-                  if (failed)
-                    GlassButton(label: text.importLater, onPressed: _later),
-                ],
-              ),
-              notification: NotificationToast(
-                text.lastStepWait,
-                visible: _messageShown,
+                    if (failed)
+                      GlassButton(label: text.importLater, onPressed: _later),
+                  ],
+                ),
+                notification: NotificationToast(
+                  text.lastStepWait,
+                  visible: _messageShown,
+                ),
               ),
             ),
           ),

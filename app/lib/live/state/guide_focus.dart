@@ -130,7 +130,7 @@ final class GuideFocus {
   }
 
   /// The first row in sight to show [row] of [rows], from [topRow].
-  int _topFor(int row, int rows, {int? from}) {
+  int _topFor(int row, int rows, {int? from, int shown = shown}) {
     var top = from ?? topRow;
     if (row < top) top = row;
     if (row > top + shown - 1) top = row - shown + 1;
@@ -199,6 +199,9 @@ class GuideNavigator extends _$GuideNavigator {
   /// Where each list was left: coming back to one finds its row again.
   final _places = <LiveList, ({int row, int topRow})>{};
 
+  /// The rows in sight.
+  int _inSight = GuideFocus.shown;
+
   /// The guide was set on a channel, a programme or a country: it no
   /// longer opens on the last channel watched.
   var _placed = false;
@@ -246,7 +249,12 @@ class GuideNavigator extends _$GuideNavigator {
       zone: GuideZone.grid,
       opened: null,
       row: row,
-      topRow: focus._topFor(row, rows, from: list == focus.list ? null : 0),
+      topRow: focus._topFor(
+        row,
+        rows,
+        from: list == focus.list ? null : 0,
+        shown: _inSight,
+      ),
       at: null,
       onChannel: false,
     );
@@ -270,7 +278,7 @@ class GuideNavigator extends _$GuideNavigator {
       zone: GuideZone.grid,
       opened: null,
       row: row,
-      topRow: moved._topFor(row, rows, from: 0),
+      topRow: moved._topFor(row, rows, from: 0, shown: _inSight),
       at: at,
       onChannel: false,
     );
@@ -401,6 +409,14 @@ class GuideNavigator extends _$GuideNavigator {
     } else {
       state = focus._with(pill: index);
     }
+  }
+
+  /// The mouse is on the pill at [index]: selected, its list waits for the
+  /// click.
+  void pointPill(int index) {
+    final focus = state;
+    if (focus.zone == GuideZone.pills && focus.pill == index) return;
+    state = focus._with(zone: GuideZone.pills, pill: index);
   }
 
   /// OK on the pill selected: into a genre, back out of it, or down to the
@@ -614,7 +630,10 @@ class GuideNavigator extends _$GuideNavigator {
     }
     final row = min(from + step, last);
     if (row == focus.row) return;
-    state = focus._with(row: row, topRow: focus._topFor(row, rows));
+    state = focus._with(
+      row: row,
+      topRow: focus._topFor(row, rows, shown: _inSight),
+    );
   }
 
   /// Whether the guide shows now, with the programme on air selected in
@@ -641,6 +660,54 @@ class GuideNavigator extends _$GuideNavigator {
       onChannel: false,
     );
     return true;
+  }
+
+  // ---------- The mouse
+
+  /// The guide shows [rows] rows: more in a tall window than on a TV.
+  // ignore: use_setters_to_change_properties, a notifier has no setter.
+  void showsRows(int rows) => _inSight = rows;
+
+  /// The mouse is on [row]: on its channel, or on its programme from [at],
+  /// null for the one at now. Nothing moves under the mouse.
+  void point(int row, {DateTime? at, bool onChannel = false}) {
+    final focus = state;
+    final from = at == null ? null : _latest(at, focus.window);
+    state = focus._with(
+      zone: GuideZone.grid,
+      row: row,
+      at: onChannel ? focus.at : from,
+      onChannel: onChannel,
+    );
+  }
+
+  /// The wheel: [step] rows further, among [rows]. What is selected stays
+  /// at its place on the screen.
+  void scrollRows(int step, {required int rows}) {
+    final focus = state;
+    final top = (focus.topRow + step).clamp(0, max<int>(0, rows - _inSight));
+    if (top == focus.topRow) return;
+    state = focus._with(
+      topRow: top,
+      row: (focus.row + top - focus.topRow).clamp(0, max<int>(0, rows - 1)),
+    );
+  }
+
+  /// The wheel sideways, or an arrow of the ruler: [step] half hours
+  /// further, at [now].
+  void scrollTime(int step, DateTime now) {
+    final focus = state;
+    final window = focus._windowAt(
+      focus._minutesOf(focus.window) + step * GuideMetrics.step,
+    );
+    if (window == focus.window) return;
+    state = focus._with(
+      window: window,
+      onChannel: false,
+      at: window == GuideTimes.windowAt(now)
+          ? null
+          : focus.focusTime(now).add(window.difference(focus.window)),
+    );
   }
 
   // ---------- « Mes chaînes »

@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/device/computer.dart';
+import 'package:screen_one/device/state/full_screen.dart';
 import 'package:screen_one/first_launch/state/setup.dart';
 import 'package:screen_one/first_launch/state/start_screen.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
@@ -126,6 +129,11 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
       ..ensureVisualUpdate();
   }
 
+  /// The Back button of a mouse does as the remote's.
+  Future<void> _goBack() async {
+    await _router.backButtonDispatcher.invokeCallback(Future.syncValue(false));
+  }
+
   @override
   void dispose() {
     _router.routerDelegate.removeListener(_routeChanged);
@@ -147,16 +155,26 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
       // background the glass is frosted with; clear under a live channel.
       // The opening covers them until the first one is ready.
       builder: (context, screens) => DesignCanvas(
-        child: Opening(
-          start: _shown,
-          onChannel: _onChannel,
-          screens: GlassBackdrop(
-            background: ColoredBox(
-              color: _video
-                  ? ScreenOneColors.clear
-                  : ScreenOneColors.background,
+        child: PointerWatch(
+          onBack: () => unawaited(_goBack()),
+          child: CallbackShortcuts(
+            bindings: {
+              if (onComputer)
+                const SingleActivator(LogicalKeyboardKey.f11): () =>
+                    unawaited(ref.read(fullScreenProvider.notifier).toggle()),
+            },
+            child: Opening(
+              start: _shown,
+              onChannel: _onChannel,
+              screens: GlassBackdrop(
+                background: ColoredBox(
+                  color: _video
+                      ? ScreenOneColors.clear
+                      : ScreenOneColors.background,
+                ),
+                child: screens ?? const SizedBox.shrink(),
+              ),
             ),
-            child: screens ?? const SizedBox.shrink(),
           ),
         ),
       ),

@@ -5,13 +5,16 @@ import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/buttons.dart';
 import 'package:screen_one_design_system/src/colors.dart';
+import 'package:screen_one_design_system/src/design_canvas.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/keys.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
+import 'package:screen_one_design_system/src/pointer.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
+import 'package:screen_one_design_system/src/text_input.dart';
 
 /// Where the parts of the search lie (`Recherche.dc.html`), in board units.
 abstract final class SearchMetrics {
@@ -190,6 +193,7 @@ class SearchQueryBar extends StatelessWidget {
     required this.query,
     required this.placeholder,
     this.voice,
+    this.input,
     super.key,
   });
 
@@ -201,6 +205,10 @@ class SearchQueryBar extends StatelessWidget {
 
   /// The button that has the device listen: a [SearchVoiceButton].
   final Widget? voice;
+
+  /// Where a computer types, in place of [query], from the look of the text
+  /// and the height of its caret.
+  final ScreenOneTextInput Function(TextStyle style, double caret)? input;
 
   static const _icon = 40.0;
   static const _iconGap = 22.0;
@@ -226,41 +234,70 @@ class SearchQueryBar extends StatelessWidget {
             ),
         const SizedBox(width: _iconGap),
         Expanded(
-          child: Semantics(
-            container: true,
-            textField: true,
-            label: placeholder,
-            value: query,
-            child: ExcludeSemantics(
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      query,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.fade,
-                      style: ScreenOneListText.searchQuery,
+          child: input != null
+              ? _typed(input!)
+              : Semantics(
+                  container: true,
+                  textField: true,
+                  label: placeholder,
+                  value: query,
+                  child: ExcludeSemantics(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            query,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.fade,
+                            style: ScreenOneListText.searchQuery,
+                          ),
+                        ),
+                        const _Caret(),
+                        if (query.isEmpty)
+                          Flexible(
+                            child: Text(
+                              placeholder,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: ScreenOneSearchText.placeholder,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  const _Caret(),
-                  if (query.isEmpty)
-                    Flexible(
-                      child: Text(
-                        placeholder,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: ScreenOneSearchText.placeholder,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
+                ),
         ),
       ],
     ),
   );
+
+  Widget _typed(ScreenOneTextInput Function(TextStyle, double) input) {
+    final field = input(ScreenOneListText.searchQuery, _CaretState._height);
+    return Semantics(
+      container: true,
+      label: placeholder,
+      child: ListenableBuilder(
+        listenable: field.controller,
+        builder: (context, field) => Stack(
+          alignment: AlignmentDirectional.centerStart,
+          children: [
+            if (query.isEmpty)
+              IgnorePointer(
+                child: Text(
+                  placeholder,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ScreenOneSearchText.placeholder,
+                ),
+              ),
+            field!,
+          ],
+        ),
+        child: field,
+      ),
+    );
+  }
 }
 
 /// The button of the field that has the device listen, in place of the
@@ -515,22 +552,23 @@ class SearchKeyboard extends StatelessWidget {
 /// How the cards of a row of results look.
 enum SearchRowKind {
   /// Pills of text: the recent searches, the countries.
-  text(height: 150, step: 0, before: 0, shown: 0),
+  text(height: 150, step: 0, before: 0, shown: 0, itemHeight: 58),
 
   /// Posters: the films and series.
-  poster(height: 444, step: 213, before: 3, shown: 6),
+  poster(height: 444, step: 213, before: 3, shown: 6, itemHeight: 284),
 
   /// Cards of 16:9: the channels and the programmes of tonight.
-  card(height: 334, step: 324, before: 2, shown: 4),
+  card(height: 334, step: 324, before: 2, shown: 4, itemHeight: 169),
 
   /// Round photos: the actors and directors.
-  person(height: 316, step: 174, before: 4, shown: 7);
+  person(height: 316, step: 174, before: 4, shown: 7, itemHeight: 120);
 
   new({
     required this.height,
     required this.step,
     required this.before,
     required this.shown,
+    required this.itemHeight,
   });
 
   /// From the top of the row to the top of the next one.
@@ -544,6 +582,10 @@ enum SearchRowKind {
 
   /// The cards in sight at once.
   final int shown;
+
+  /// The height of the picture of an item: the arrows of a mouse are half
+  /// way down it.
+  final double itemHeight;
 }
 
 /// A row of results: its title, and its cards, built as they come into
@@ -602,6 +644,9 @@ class SearchRows extends StatelessWidget {
   /// Rows built below the top of the one selected: those in sight.
   static const _below = 800.0;
 
+  /// How much of a row may stay under the screen at the end of the list.
+  static const _peek = 40.0;
+
   @override
   Widget build(BuildContext context) {
     final tops = <double>[];
@@ -611,7 +656,25 @@ class SearchRows extends StatelessWidget {
       top += row.kind.height;
     }
     final row = rows.isEmpty ? 0 : selected.clamp(0, rows.length - 1);
-    final shift = active && rows.isNotEmpty ? -tops[row] : 0.0;
+    final below =
+        _below +
+        max(0, MediaQuery.sizeOf(context).height - DesignCanvas.height);
+    final view = below - _peek;
+    final last = tops.indexWhere((from) => top - from <= view);
+    return ItemScroll(
+      wanted: active ? row : 0,
+      most: last < 0 ? max(0, rows.length - 1) : last,
+      builder: (context, first) => _from(tops, first, row: row, below: below),
+    );
+  }
+
+  Widget _from(
+    List<double> tops,
+    int first, {
+    required int row,
+    required double below,
+  }) {
+    final shift = rows.isNotEmpty ? -tops[first] : 0.0;
     return TweenAnimationBuilder<double>(
       tween: Tween(end: shift),
       duration: ScreenOneMotion.showcaseRows,
@@ -620,14 +683,14 @@ class SearchRows extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           for (final (index, searchRow) in rows.indexed)
-            if (index >= row - 1 && tops[index] + shift < _below)
+            if (index >= first - 1 && tops[index] + shift < below)
               Positioned(
                 key: ValueKey(index),
                 left: 0,
                 right: 0,
                 top: tops[index] + shifted,
                 child: AnimatedOpacity(
-                  opacity: active && index < row ? 0 : 1,
+                  opacity: index < first ? 0 : 1,
                   duration: ScreenOneMotion.showcaseRowFade,
                   curve: ScreenOneMotion.ease,
                   child: _Row(row: searchRow, selected: active && index == row),
@@ -706,19 +769,35 @@ class _Cards extends StatelessWidget {
   final int column;
   final bool selected;
 
+  /// The width of the results on a TV.
+  static const double _tvWidth = DesignCanvas.width - SearchMetrics.resultsLeft;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final kind = row.kind;
+      final wider = max(0, constraints.maxWidth - _tvWidth) / kind.step;
+      final inView = max(1, constraints.maxWidth ~/ kind.step);
+      return ItemScroll.row(
+        wanted: max(0, column - kind.before - wider.floor()),
+        most: max(0, row.count - inView),
+        page: max(1, inView - 1),
+        arrowsHeight: kind.itemHeight,
+        builder: (context, first) =>
+            _from(context, first, shown: kind.shown + wider.ceil()),
+      );
+    },
+  );
+
+  Widget _from(BuildContext context, int first, {required int shown}) {
     final kind = row.kind;
-    final first = max(0, column - kind.before);
+    final from = max(0, first - 1);
+    final to = min(row.count, first + shown + 1);
     final cards = [
-      for (
-        var index = max(0, first - 1);
-        index < min(row.count, first + kind.shown + 1);
-        index++
-      )
+      for (var index = from; index < to; index++)
         if (index != column) index,
       // The card selected comes last, to grow over its neighbours.
-      if (column < row.count) column,
+      if (column >= from && column < to) column,
     ];
     return TweenAnimationBuilder<double>(
       tween: Tween(end: -first * kind.step),
@@ -775,6 +854,8 @@ class _PillStripState extends State<_PillStrip> {
   }
 
   void _reveal() {
+    // A mouse scrolls it itself: the pills do not slide under it.
+    if (mounted && PointerWatch.inUse(context)) return;
     final pill = _keys[widget.column]?.currentContext;
     if (!mounted || pill == null || !_scroll.hasClients) return;
     final box = pill.findRenderObject();
@@ -794,25 +875,28 @@ class _PillStripState extends State<_PillStrip> {
   }
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
+  Widget build(BuildContext context) => StripScroll(
     controller: _scroll,
-    scrollDirection: Axis.horizontal,
-    physics: const NeverScrollableScrollPhysics(),
-    clipBehavior: Clip.none,
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: _gap,
-      children: [
-        for (var index = 0; index < widget.row.count; index++)
-          KeyedSubtree(
-            key: _keys.putIfAbsent(index, GlobalKey.new),
-            child: widget.row.item(
-              context,
-              index,
-              widget.selected && index == widget.column,
+    child: SingleChildScrollView(
+      controller: _scroll,
+      scrollDirection: Axis.horizontal,
+      physics: const NeverScrollableScrollPhysics(),
+      clipBehavior: Clip.none,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: _gap,
+        children: [
+          for (var index = 0; index < widget.row.count; index++)
+            KeyedSubtree(
+              key: _keys.putIfAbsent(index, GlobalKey.new),
+              child: widget.row.item(
+                context,
+                index,
+                widget.selected && index == widget.column,
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     ),
   );
 }
@@ -1323,8 +1407,8 @@ class SearchLayout extends StatelessWidget {
     required this.background,
     required this.logo,
     required this.field,
-    required this.keyboard,
     required this.results,
+    this.keyboard,
     this.person,
     this.empty,
     this.notification,
@@ -1341,7 +1425,7 @@ class SearchLayout extends StatelessWidget {
   final Widget field;
 
   /// The keyboard: a [SearchKeyboard].
-  final Widget keyboard;
+  final Widget? keyboard;
 
   /// The person whose titles show, in place of the keyboard: a
   /// [SearchPersonHeader].
@@ -1362,6 +1446,11 @@ class SearchLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final person = this.person;
     final empty = this.empty;
+    final keyboard = this.keyboard;
+    // Without a keyboard nor a person, the results have the whole width.
+    final left = keyboard == null && person == null
+        ? ScreenOneSpace.screenMargin - SearchMetrics.resultsInset
+        : SearchMetrics.resultsLeft;
     return Stack(
       children: [
         Positioned.fill(child: background),
@@ -1377,7 +1466,7 @@ class SearchLayout extends StatelessWidget {
           child: field,
         ),
         Positioned(
-          left: SearchMetrics.resultsLeft,
+          left: left,
           right: 0,
           top: SearchMetrics.contentTop,
           bottom: 0,
@@ -1385,24 +1474,25 @@ class SearchLayout extends StatelessWidget {
         ),
         if (empty != null)
           Positioned(
-            left: SearchMetrics.resultsLeft + SearchMetrics.resultsInset,
+            left: left + SearchMetrics.resultsInset,
             right: ScreenOneSpace.screenMargin,
             top: SearchMetrics.contentTop,
             child: empty,
           ),
-        Positioned(
-          left: ScreenOneSpace.screenMargin,
-          top: SearchMetrics.contentTop,
-          child: AnimatedOpacity(
-            opacity: person == null ? 1 : 0,
-            duration: ScreenOneMotion.showcaseRowFade,
-            curve: ScreenOneMotion.ease,
-            child: ExcludeFocus(
-              excluding: person != null,
-              child: IgnorePointer(ignoring: person != null, child: keyboard),
+        if (keyboard != null)
+          Positioned(
+            left: ScreenOneSpace.screenMargin,
+            top: SearchMetrics.contentTop,
+            child: AnimatedOpacity(
+              opacity: person == null ? 1 : 0,
+              duration: ScreenOneMotion.showcaseRowFade,
+              curve: ScreenOneMotion.ease,
+              child: ExcludeFocus(
+                excluding: person != null,
+                child: IgnorePointer(ignoring: person != null, child: keyboard),
+              ),
             ),
           ),
-        ),
         if (person != null)
           Positioned(
             left: ScreenOneSpace.screenMargin,

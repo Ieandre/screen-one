@@ -25,7 +25,7 @@ class WelcomePage extends ConsumerWidget {
             label: text.welcomeStart,
             icon: null,
             autofocus: true,
-            onPressed: () => context.push(addSubscriptionPath),
+            onPressed: () => context.push(newSubscriptionPath),
           ),
           GlassButton(
             label: text.languageName,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,12 +17,14 @@ import 'package:screen_one/player/state/playback_plan.dart';
 import 'package:screen_one/player/state/player_rules.dart';
 import 'package:screen_one/player/ui/player_page.dart';
 import 'package:screen_one/player/ui/player_text.dart';
+import 'package:screen_one/player/ui/video_mouse.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 import 'package:screen_one_player/screen_one_player.dart';
 
 import '../support/kept.dart';
 import '../support/live.dart';
+import '../support/mouse.dart';
 import '../support/settings.dart';
 
 /// How far movies and episodes were watched, kept in memory.
@@ -911,6 +914,134 @@ void main() {
       await answer(tester);
       expect(player.opened, hasLength(2));
       expect(player.opened.last.startAt, const Duration(minutes: 12));
+    });
+  });
+
+  group('with a mouse, on a computer', () {
+    const picture = Offset(960, 480);
+
+    /// Plays the episode, the picture there.
+    Future<(GoRouter, Mouse)> playing(WidgetTester tester) async {
+      useWindow(tester);
+      final router = await play(tester, _seriesPlan());
+      player.emit(
+        const PlaybackState(
+          phase: PlaybackPhase.ready,
+          playWhenReady: true,
+          hasPicture: true,
+          duration: Duration(minutes: 50),
+          position: Duration(minutes: 10),
+        ),
+      );
+      await answer(tester);
+      return (router, await Mouse.plug(tester));
+    }
+
+    testWidgets('the arrow goes with the controls, and moving it brings them '
+        'back', (tester) async {
+      final (_, mouse) = await playing(tester);
+      await tester.pump(PlayerRules.controlsShown);
+      await answer(tester);
+      expect(controlsShown(tester), isFalse);
+      expect(mouse.cursor, SystemMouseCursors.none);
+
+      await mouse.moveTo(picture);
+      await answer(tester);
+      expect(controlsShown(tester), isTrue);
+      expect(mouse.cursor, isNot(SystemMouseCursors.none));
+    }, variant: computers);
+
+    testWidgets('a click pauses and plays, a double click takes the full '
+        'screen', (tester) async {
+      final window = FakeWindow(tester);
+      final (_, mouse) = await playing(tester);
+
+      await mouse.clickAt(picture);
+      await answer(tester);
+      expect(player.state.playWhenReady, isFalse);
+      expect(window.fullScreen, isFalse);
+      await tester.pump(kDoubleTapTimeout);
+
+      await mouse.clickAt(picture);
+      await mouse.clickAt(picture);
+      await answer(tester);
+      expect(player.state.playWhenReady, isFalse);
+      expect(window.fullScreen, isTrue);
+      await tester.pump(kDoubleTapTimeout);
+    }, variant: computers);
+
+    testWidgets('a click on the bar goes there', (tester) async {
+      final (_, mouse) = await playing(tester);
+      final bar = tester.getRect(find.byType(PlaybackBar));
+
+      await mouse.clickAt(bar.center);
+      await tester.pump(Duration.zero);
+      await answer(tester);
+      expect(player.seeks.single.inSeconds, closeTo(25 * 60, 5));
+    }, variant: computers);
+
+    testWidgets('F takes the full screen, Escape gives it back before leaving '
+        'the video', (tester) async {
+      final window = FakeWindow(tester);
+      final (router, _) = await playing(tester);
+
+      await press(tester, LogicalKeyboardKey.keyF);
+      expect(window.fullScreen, isTrue);
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(window.fullScreen, isFalse);
+      expect(inPlayer(router), isTrue);
+    }, variant: computers);
+
+    testWidgets('Space pauses; the wheel and M change the volume, and say it', (
+      tester,
+    ) async {
+      final (_, mouse) = await playing(tester);
+      await press(tester, LogicalKeyboardKey.space);
+      expect(player.state.playWhenReady, isFalse);
+
+      await mouse.wheel(picture, const Offset(0, 100));
+      await answer(tester);
+      expect(player.volumes.last, closeTo(1 - volumeStep, 0.001));
+      expect(message(tester), text.playerVolume(95));
+
+      await press(tester, LogicalKeyboardKey.keyM);
+      expect(player.volumes.last, 0);
+      expect(message(tester), text.playerVolume(0));
+      await press(tester, LogicalKeyboardKey.keyM);
+      expect(player.volumes.last, closeTo(1 - volumeStep, 0.001));
+    }, variant: computers);
+
+    testWidgets('the button at the top goes back', (tester) async {
+      final (router, mouse) = await playing(tester);
+      await mouse.moveTo(picture);
+      await answer(tester);
+
+      await mouse.click(find.byType(MouseBackButton));
+      await tester.pumpAndSettle();
+      expect(inPlayer(router), isFalse);
+    }, variant: computers);
+
+    testWidgets('it plays on when the window is hidden', (tester) async {
+      await playing(tester);
+
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await answer(tester);
+      expect(player.state.phase, PlaybackPhase.ready);
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    }, variant: computers);
+
+    testWidgets('a TV has neither the volume nor the full screen', (
+      tester,
+    ) async {
+      await playing(tester);
+      expect(find.byType(VolumeControl), findsNothing);
+      expect(find.byType(FullScreenButton), findsNothing);
+      await press(tester, LogicalKeyboardKey.keyM);
+      expect(player.volumes, isEmpty);
     });
   });
 }

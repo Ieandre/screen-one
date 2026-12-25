@@ -72,6 +72,12 @@ Toute décision est jugée à cette aune : **l'utilisateur ne doit jamais avoir 
 **Principes découlant de ce choix**
 - Interface pensée **télécommande d'abord** : tout se pilote avec flèches / OK / retour (gestion explicite du focus). Sur PC, clavier + souris.
   - **Touche Retour** ✅ (2026-12-09, décision du porteur du projet) : dans une page, Retour remonte au menu du haut, sur la page en cours (comme dans les maquettes). Dans le menu, Retour ramène sur l'Accueil ; dans le menu de l'Accueil, il quitte l'appli, comme sur Google TV et Netflix. Les maquettes ne permettaient jamais de quitter avec Retour, ce que Google demande en principe aux applis TV. Sur PC, Échap et Retour arrière (effacement) jouent le rôle de Retour.
+  - **Souris et clavier sur ordinateur** ✅ (2026-12-25, demandé par le porteur du projet, sans maquette) : une seule interface pour tous les appareils, et une vraie prise en main à la souris. Rien ne change sur une TV.
+    - Survoler une case la sélectionne sans faire glisser la rangée ; un seul clic ouvre ; un clic droit propose ce qu'on peut en faire (Ma liste, Marquer comme vu, Mes chaînes). La molette, le pavé tactile et les flèches aux bords font défiler.
+    - Retour : un bouton rond en haut à gauche dès qu'une souris sert, et le bouton Précédent de la souris. Échap ne ferme jamais l'appli sur ordinateur : la fenêtre a son propre bouton.
+    - Lecture : bouger la souris montre les commandes, le curseur se cache avec elles. Clic : pause (films et séries) ; double-clic ou F : plein écran, F11 partout ; Échap quitte d'abord le plein écran ; Espace : pause ; molette et M : volume. La barre se clique et se fait glisser. Le volume est celui de l'appli ; il vaut jusqu'à sa fermeture.
+    - Saisie : de vrais champs de texte (coller, sélectionner), sans le clavier de l'écran. L'abonnement se saisit d'abord à l'ordinateur ; le téléphone et son QR code restent proposés.
+    - Fenêtre : elle se rouvre où elle a été fermée, 960 × 540 au moins. Une vidéo continue quand la fenêtre est réduite ou couverte ; sur une TV, quitter l'appli l'arrête toujours.
 - **Appareils modestes visés** : beaucoup d'appareils Android TV ont 1 à 2 Go de RAM et un système 32 bits même sur une puce 64 bits.
   - APK pour `armeabi-v7a` et `arm64-v8a` ; Android 7.0 (API 24) au minimum (voir point 9).
   - Images décodées à leur taille d'affichage, cache d'images borné, chargement paresseux.
@@ -527,7 +533,7 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
   - ← : retour à la chaîne précédente (bascule entre les deux dernières) ;
   - → : options de la chaîne (Mes chaînes, Version, audio, sous-titres, format d'image, informations techniques). Version : « Auto » par défaut ou choix manuel ; une version en panne bascule sur la suivante ;
   - Entrée : mini-guide. À gauche, la liste des chaînes avec le programme en cours et sa progression ; à droite, l'image, le résumé et les trois programmes à suivre de la chaîne sélectionnée. ← ouvre les genres puis les sous-groupes ; → puis Entrée sur l'étoile ajoute à Mes chaînes ; Entrée lance la chaîne, et le zapping continue dans cette liste ;
-  - sur PC, trois boutons ronds dans le bandeau (mini-guide, chaîne précédente, options) pour la souris.
+  - sur ordinateur, des boutons ronds sous le bandeau, pour la souris : volume, mini-guide, dernière chaîne regardée, chaîne précédente et suivante, options, plein écran (2026-12-25 ; il y en avait trois de prévus).
 - **Logos des chaînes** : toujours sur la même carte sombre. Un logo trop sombre pour le fond (luminance moyenne < 0,2) voit ses parties grises ou noires passer en blanc ; ses couleurs sont gardées (le point rouge de France 2 reste rouge). Sans logo, le nom de la chaîne s'affiche en typographie. C'est le cas de nombreuses chaînes de la maquette, qui n'utilise pas les logos du fournisseur.
 - **Images des programmes** (proposition) : celles du guide XMLTV quand il en fournit, sinon une association TMDB pour les films et séries (même principe que le catalogue). À défaut, le logo de la chaîne sur un fond sombre neutre.
 - Risques à vérifier sur la box : fluidité de la grille avec des milliers de chaînes (virtualisation) et temps de zapping réel des flux.
@@ -802,7 +808,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - si une chaîne est lancée avant la réponse, c'est l'écran de panne de la chaîne qui prévient ;
     - la vérification toutes les heures ne se fait que tant que l'abonnement est arrêté ;
     - l'avertissement de fin (sept jours avant) dit « aujourd'hui » et « demain » les deux derniers jours.
-  - Reportés : la recherche d'un pays (étape 4, avec la recherche) et les boutons à la souris du bandeau sous Windows.
+  - Reportés : la recherche d'un pays (étape 4, avec la recherche) et les boutons à la souris du bandeau (faits le 2026-12-25, point 1).
 
 **Étape 3 — Films et séries** : rapprochement TMDB, accueil B, fiches, regroupement des versions, lecteur complet (reprise, pistes automatiques, épisode suivant).
 - ✅ (2026-12-14, validé par le porteur du projet) **L'ouverture**, construite d'après sa maquette (point 6) :

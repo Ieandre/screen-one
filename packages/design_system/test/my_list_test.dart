@@ -90,7 +90,7 @@ void main() {
         MyListMetrics.wallScroll(
           count: count,
           columns: columns,
-          selected: selected,
+          first: selected ~/ columns - 1,
         );
 
     test('keeps the line above the one selected in view', () {

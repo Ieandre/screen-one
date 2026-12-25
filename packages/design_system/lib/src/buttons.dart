@@ -3,6 +3,7 @@ import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/glass.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
+import 'package:screen_one_design_system/src/pointer.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
@@ -331,7 +332,13 @@ enum RoundButtonSize {
   field(72),
 
   /// In the player: 64 units. Selected, it widens at once to show its label.
-  player(64);
+  player(64),
+
+  /// Going back with a mouse, in the margin of a screen.
+  back(56),
+
+  /// The arrows of the ruler of the TV guide.
+  small(44);
 
   new(this.diameter);
 
@@ -395,6 +402,7 @@ class RoundButton extends StatelessWidget {
   static const _ring = Color(0x2EFFFFFF);
   static const _light = Color(0x1FFFFFFF);
   static const _labelGap = 16.0;
+  static const _pointedGap = 8.0;
   static const _iconSize = 30.0;
 
   @override
@@ -405,12 +413,20 @@ class RoundButton extends StatelessWidget {
     label: spoken ?? label,
     selected: selected,
     builder: (context, selected) => switch (size) {
-      RoundButtonSize.page || RoundButtonSize.field => _page(selected),
+      RoundButtonSize.page ||
+      RoundButtonSize.field ||
+      RoundButtonSize.back ||
+      RoundButtonSize.small => _page(selected),
+      // Under a mouse, it does not widen: its neighbours would slide.
+      RoundButtonSize.player when PointerWatch.inUse(context) => _page(
+        selected,
+        labelGap: _pointedGap,
+      ),
       RoundButtonSize.player => _player(selected),
     },
   );
 
-  Widget _page(bool selected) {
+  Widget _page(bool selected, {double labelGap = _labelGap}) {
     final diameter = size.diameter;
     return Stack(
       clipBehavior: Clip.none,
@@ -424,6 +440,7 @@ class RoundButton extends StatelessWidget {
               t: t,
               height: diameter,
               glass: true,
+              overVideo: overVideo,
               tint: ScreenOneColors.roundButtonRest,
               ring: _ring,
               light: _light,
@@ -444,7 +461,7 @@ class RoundButton extends StatelessWidget {
         // where they are.
         if (labelShown)
           Positioned(
-            top: diameter + _labelGap,
+            top: diameter + labelGap,
             left: -diameter * 3,
             right: -diameter * 3,
             // The button itself tells screen readers its label.

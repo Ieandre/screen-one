@@ -2,9 +2,11 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
+import 'package:screen_one_design_system/src/design_canvas.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
+import 'package:screen_one_design_system/src/pointer.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
@@ -409,6 +411,8 @@ class _TrackColumnState extends State<_TrackColumn> {
     if (!mounted || selected == null || selected >= _keys.length) return;
     final row = _keys[selected].currentContext;
     if (row == null || !row.mounted) return;
+    // A mouse scrolls it itself: the rows do not slide under it.
+    if (PointerWatch.inUse(context)) return;
     Scrollable.ensureVisible(
       row,
       alignment: 0.5,
@@ -440,17 +444,20 @@ class _TrackColumnState extends State<_TrackColumn> {
         ),
         const SizedBox(height: _TrackColumn._titleGap),
         Expanded(
-          child: SingleChildScrollView(
+          child: WheelScroll(
             controller: _scroll,
-            physics: const NeverScrollableScrollPhysics(),
-            clipBehavior: Clip.none,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: _TrackColumn._gap,
-              children: [
-                for (final (i, row) in rows.indexed)
-                  KeyedSubtree(key: _keys[i], child: row),
-              ],
+            child: SingleChildScrollView(
+              controller: _scroll,
+              physics: const NeverScrollableScrollPhysics(),
+              clipBehavior: Clip.none,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: _TrackColumn._gap,
+                children: [
+                  for (final (i, row) in rows.indexed)
+                    KeyedSubtree(key: _keys[i], child: row),
+                ],
+              ),
             ),
           ),
         ),
@@ -512,8 +519,8 @@ class TrackRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final sub = this.sub;
     final ink = selected ? ScreenOneColors.onSelection : ScreenOneColors.text;
-    return GestureDetector(
-      onTap: onPressed,
+    return Pointed(
+      onPressed: onPressed,
       child: Semantics(
         button: true,
         selected: chosen,
@@ -610,6 +617,7 @@ class SubtitleSync extends StatelessWidget {
     required this.value,
     required this.buttons,
     this.barSelected = true,
+    this.onStep,
     super.key,
   });
 
@@ -640,6 +648,9 @@ class SubtitleSync extends StatelessWidget {
 
   /// Its height, at the bottom of the screen.
   static const height = 380.0;
+
+  /// A click on an arrow: earlier (−1) or later (1).
+  final ValueChanged<int>? onStep;
 
   /// How much « Remettre à zéro » shows while there is nothing to reset.
   static const idleButtonOpacity = 0.45;
@@ -703,169 +714,185 @@ class SubtitleSync extends StatelessWidget {
     const half = _barWidth / 2;
     final knobX = half + position.clamp(-1.0, 1.0) * half;
     final line = barSelected ? _lineSelected : _line;
-    Widget arrow(IconShape icon, SyncSide side) => AnimatedOpacity(
-      opacity: barSelected ? 1 : _arrowRest,
-      duration: ScreenOneMotion.color,
-      child: Container(
-        width: _arrow,
-        height: _arrow,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: _sideColor(side), width: _arrowRing),
+    Widget arrow(IconShape icon, SyncSide side) => Pointed(
+      onPressed: switch (onStep) {
+        null => null,
+        final onStep => () => onStep(side == SyncSide.earlier ? -1 : 1),
+      },
+      child: AnimatedOpacity(
+        opacity: barSelected ? 1 : _arrowRest,
+        duration: ScreenOneMotion.color,
+        child: Container(
+          width: _arrow,
+          height: _arrow,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: _sideColor(side), width: _arrowRing),
+          ),
+          alignment: Alignment.center,
+          child: ScreenOneIcon(icon, size: _arrowIcon, color: _sideColor(side)),
         ),
-        alignment: Alignment.center,
-        child: ScreenOneIcon(icon, size: _arrowIcon, color: _sideColor(side)),
       ),
     );
     return SizedBox(
       height: height,
       child: DecoratedBox(
         decoration: const BoxDecoration(gradient: _background),
-        child: Stack(
-          children: [
-            Positioned(
-              left: PlayerLayout.margin,
-              top: _titleTop,
-              child: Text(title, style: ScreenOnePlayerText.syncTitle),
-            ),
-            Positioned(
-              right: PlayerLayout.margin,
-              top: _hintTop,
-              child: Text(hint, style: ScreenOnePlayerText.syncHint),
-            ),
-            Positioned(
-              left: PlayerLayout.margin,
-              top: _sideTop,
-              width: _sideWidth,
-              child: Text(
-                earlier,
-                textAlign: TextAlign.right,
-                maxLines: 2,
-                style: ScreenOnePlayerText.syncSide.copyWith(
-                  color: _sideColor(SyncSide.earlier),
+        // Its parts are laid out for 16:9: in the middle of a wider screen.
+        child: Center(
+          child: SizedBox(
+            width: DesignCanvas.width,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: PlayerLayout.margin,
+                  top: _titleTop,
+                  child: Text(title, style: ScreenOnePlayerText.syncTitle),
                 ),
-              ),
-            ),
-            Positioned(
-              left: _earlierArrow,
-              top: _arrowTop,
-              child: arrow(ScreenOneIcons.arrowBack, SyncSide.earlier),
-            ),
-            Positioned(
-              left: _barLeft,
-              top: _barTop,
-              width: _barWidth,
-              height: _barHeight,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: (_barHeight - _lineSelected) / 2,
-                    height: _lineSelected,
-                    child: Center(
-                      child: AnimatedContainer(
-                        duration: ScreenOneMotion.bar,
+                Positioned(
+                  right: PlayerLayout.margin,
+                  top: _hintTop,
+                  child: Text(hint, style: ScreenOnePlayerText.syncHint),
+                ),
+                Positioned(
+                  left: PlayerLayout.margin,
+                  top: _sideTop,
+                  width: _sideWidth,
+                  child: Text(
+                    earlier,
+                    textAlign: TextAlign.right,
+                    maxLines: 2,
+                    style: ScreenOnePlayerText.syncSide.copyWith(
+                      color: _sideColor(SyncSide.earlier),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: _earlierArrow,
+                  top: _arrowTop,
+                  child: arrow(ScreenOneIcons.arrowBack, SyncSide.earlier),
+                ),
+                Positioned(
+                  left: _barLeft,
+                  top: _barTop,
+                  width: _barWidth,
+                  height: _barHeight,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: (_barHeight - _lineSelected) / 2,
+                        height: _lineSelected,
+                        child: Center(
+                          child: AnimatedContainer(
+                            duration: ScreenOneMotion.bar,
+                            height: line,
+                            decoration: BoxDecoration(
+                              color: _track,
+                              borderRadius: BorderRadius.circular(
+                                _lineSelected,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: half - _tick.width / 2,
+                        top: (_barHeight - _tick.height) / 2,
+                        child: Container(
+                          width: _tick.width,
+                          height: _tick.height,
+                          decoration: BoxDecoration(
+                            color: _tickColor,
+                            borderRadius: BorderRadius.circular(
+                              _tick.width / 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: min(half, knobX),
+                        width: (knobX - half).abs(),
+                        top: (_barHeight - line) / 2,
                         height: line,
-                        decoration: BoxDecoration(
-                          color: _track,
-                          borderRadius: BorderRadius.circular(_lineSelected),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: ScreenOneColors.champagne,
+                            borderRadius: BorderRadius.circular(_lineSelected),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                  Positioned(
-                    left: half - _tick.width / 2,
-                    top: (_barHeight - _tick.height) / 2,
-                    child: Container(
-                      width: _tick.width,
-                      height: _tick.height,
-                      decoration: BoxDecoration(
-                        color: _tickColor,
-                        borderRadius: BorderRadius.circular(_tick.width / 2),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: min(half, knobX),
-                    width: (knobX - half).abs(),
-                    top: (_barHeight - line) / 2,
-                    height: line,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: ScreenOneColors.champagne,
-                        borderRadius: BorderRadius.circular(_lineSelected),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: knobX - _knob / 2,
-                    top: (_barHeight - _knob) / 2,
-                    child: AnimatedScale(
-                      scale: barSelected ? 1.15 : 0.85,
-                      duration: ScreenOneMotion.grow,
-                      curve: ScreenOneMotion.curve,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: ScreenOneColors.selection,
-                          shape: BoxShape.circle,
-                          boxShadow: full
-                              ? ScreenOneShadows.playbackKnob
-                              : null,
+                      Positioned(
+                        left: knobX - _knob / 2,
+                        top: (_barHeight - _knob) / 2,
+                        child: AnimatedScale(
+                          scale: barSelected ? 1.15 : 0.85,
+                          duration: ScreenOneMotion.grow,
+                          curve: ScreenOneMotion.curve,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: ScreenOneColors.selection,
+                              shape: BoxShape.circle,
+                              boxShadow: full
+                                  ? ScreenOneShadows.playbackKnob
+                                  : null,
+                            ),
+                            child: const SizedBox.square(dimension: _knob),
+                          ),
                         ),
-                        child: const SizedBox.square(dimension: _knob),
+                      ),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  left: _laterArrow,
+                  top: _arrowTop,
+                  child: arrow(ScreenOneIcons.arrowForward, SyncSide.later),
+                ),
+                Positioned(
+                  left: _laterLeft,
+                  top: _sideTop,
+                  width: _sideWidth,
+                  child: Text(
+                    later,
+                    maxLines: 2,
+                    style: ScreenOnePlayerText.syncSide.copyWith(
+                      color: _sideColor(SyncSide.later),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: _valueTop,
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      value,
+                      textAlign: TextAlign.center,
+                      style: ScreenOnePlayerText.syncValue.copyWith(
+                        color: position == 0
+                            ? ScreenOneColors.text
+                            : ScreenOneColors.champagne,
                       ),
                     ),
                   ),
-                ],
-              ),
-            ),
-            Positioned(
-              left: _laterArrow,
-              top: _arrowTop,
-              child: arrow(ScreenOneIcons.arrowForward, SyncSide.later),
-            ),
-            Positioned(
-              left: _laterLeft,
-              top: _sideTop,
-              width: _sideWidth,
-              child: Text(
-                later,
-                maxLines: 2,
-                style: ScreenOnePlayerText.syncSide.copyWith(
-                  color: _sideColor(SyncSide.later),
                 ),
-              ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              top: _valueTop,
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  value,
-                  textAlign: TextAlign.center,
-                  style: ScreenOnePlayerText.syncValue.copyWith(
-                    color: position == 0
-                        ? ScreenOneColors.text
-                        : ScreenOneColors.champagne,
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: _buttonsTop,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: _buttonGap,
+                    children: buttons,
                   ),
                 ),
-              ),
+              ],
             ),
-            Positioned(
-              left: 0,
-              right: 0,
-              top: _buttonsTop,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: _buttonGap,
-                children: buttons,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -917,10 +944,14 @@ class EpisodeDrawer extends StatelessWidget {
   static const double _step = EpisodeThumbnail.width + _cardGap;
   static const _kept = 2;
   static const _inSight = 5;
+  static const _pictureHeight = 180.0;
 
   @override
   Widget build(BuildContext context) {
-    final first = max(0, selected - _kept);
+    final width = MediaQuery.sizeOf(context).width - PlayerLayout.margin;
+    final inView = max(1, width ~/ _step);
+    // A screen wider than 16:9 shows more.
+    final shown = max(_inSight, (width / _step).ceil());
     return SizedBox(
       height: height,
       child: DecoratedBox(
@@ -941,28 +972,34 @@ class EpisodeDrawer extends StatelessWidget {
               ),
               const SizedBox(height: _rowGap),
               Expanded(
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(end: first * _step),
-                  duration: ScreenOneMotion.pickScroll,
-                  curve: ScreenOneMotion.curve,
-                  builder: (context, offset, _) {
-                    final from = max(0, (offset / _step).floor() - 1);
-                    final to = min(
-                      episodes,
-                      (offset / _step).ceil() + _inSight + 1,
-                    );
-                    return Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        for (var i = from; i < to; i++)
-                          Positioned(
-                            left: i * _step - offset,
-                            top: 0,
-                            child: episode(context, i),
-                          ),
-                      ],
-                    );
-                  },
+                child: ItemScroll.row(
+                  wanted: max(0, selected - _kept),
+                  most: max(0, episodes - inView),
+                  page: max(1, inView - 1),
+                  arrowsHeight: _pictureHeight,
+                  builder: (context, first) => TweenAnimationBuilder<double>(
+                    tween: Tween(end: first * _step),
+                    duration: ScreenOneMotion.pickScroll,
+                    curve: ScreenOneMotion.curve,
+                    builder: (context, offset, _) {
+                      final from = max(0, (offset / _step).floor() - 1);
+                      final to = min(
+                        episodes,
+                        (offset / _step).ceil() + shown + 1,
+                      );
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          for (var i = from; i < to; i++)
+                            Positioned(
+                              left: i * _step - offset,
+                              top: 0,
+                              child: episode(context, i),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
             ],
@@ -1174,8 +1211,8 @@ class NextEpisodeCard extends StatelessWidget {
             style: ScreenOnePlayerText.nextOverview,
           ),
           const SizedBox(height: _buttonsGap),
-          GestureDetector(
-            onTap: onPlay,
+          Pointed(
+            onPressed: onPlay,
             child: Semantics(
               button: true,
               selected: playSelected,
@@ -1246,8 +1283,8 @@ class NextEpisodeCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: _buttonGap),
-          GestureDetector(
-            onTap: onCredits,
+          Pointed(
+            onPressed: onCredits,
             child: Semantics(
               button: true,
               selected: creditsSelected,

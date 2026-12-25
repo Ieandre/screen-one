@@ -772,7 +772,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         end: SettingEnd.none,
         onPressed: () {
           ref.read(subscriptionEditingProvider.notifier).edit(id);
-          unawaited(context.push<void>(addSubscriptionPath));
+          unawaited(context.push<void>(newSubscriptionPath));
         },
       ),
       _Row(
@@ -812,7 +812,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         end: SettingEnd.none,
         onPressed: () {
           ref.read(subscriptionEditingProvider.notifier).add();
-          unawaited(context.push<void>(addSubscriptionPath));
+          unawaited(context.push<void>(newSubscriptionPath));
         },
       ),
     ];

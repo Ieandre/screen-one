@@ -218,26 +218,29 @@ class _ProfilesPageState extends ConsumerState<ProfilesPage> with ShownMessage {
               onInvoke: (_) => _back(),
             ),
           },
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: ExcludeFocus(excluding: _panelOpen, child: screen),
-              ),
-              if (!widget.firstLaunch)
+          child: WithBackButton(
+            onBack: _back,
+            child: Stack(
+              children: [
                 Positioned.fill(
-                  child: AdultContentPanel(
-                    open: _adultsOpen,
-                    onClose: _closeAdults,
+                  child: ExcludeFocus(excluding: _panelOpen, child: screen),
+                ),
+                if (!widget.firstLaunch)
+                  Positioned.fill(
+                    child: AdultContentPanel(
+                      open: _adultsOpen,
+                      onClose: _closeAdults,
+                    ),
+                  ),
+                Positioned.fill(
+                  child: ParentalCodePanel(
+                    task: _codeTask,
+                    onDone: _codeDone,
+                    onClose: _closeCode,
                   ),
                 ),
-              Positioned.fill(
-                child: ParentalCodePanel(
-                  task: _codeTask,
-                  onDone: _codeDone,
-                  onClose: _closeCode,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

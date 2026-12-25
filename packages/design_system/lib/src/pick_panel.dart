@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
+import 'package:screen_one_design_system/src/pointer.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
@@ -32,6 +33,8 @@ class PickPanel extends StatelessWidget {
     this.action = 0,
     this.onRowTap,
     this.onActionTap,
+    this.onRowPoint,
+    this.onActionPoint,
     super.key,
   });
 
@@ -55,6 +58,12 @@ class PickPanel extends StatelessWidget {
 
   /// A tap on an action of the [selected] row.
   final ValueChanged<int>? onActionTap;
+
+  /// The mouse is on a row.
+  final ValueChanged<int>? onRowPoint;
+
+  /// The mouse is on an action of the row selected.
+  final ValueChanged<int>? onActionPoint;
 
   /// Its width.
   static const width = 840.0;
@@ -96,39 +105,48 @@ class PickPanel extends StatelessWidget {
             width: _listWidth,
             height: rowsShown * _step,
             child: ClipRect(
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: firstShown(selected, rows.length) * _step),
-                duration: ScreenOneMotion.pickScroll,
-                curve: ScreenOneMotion.curve,
-                builder: (context, offset, _) {
-                  final first = max(0, (offset / _step).floor());
-                  final last = min(
-                    rows.length - 1,
-                    ((offset + rowsShown * _step) / _step).ceil() - 1,
-                  );
-                  return Stack(
-                    children: [
-                      for (var index = first; index <= last; index++)
-                        Positioned(
-                          key: ValueKey(index),
-                          top: index * _step - offset,
-                          left: 0,
-                          right: 0,
-                          height: _rowHeight,
-                          child: _PickLine(
-                            rows[index],
-                            selected: index == selected,
-                            action: action,
-                            onTap: switch (onRowTap) {
-                              null => null,
-                              final onTap => () => onTap(index),
-                            },
-                            onActionTap: onActionTap,
+              child: ItemScroll(
+                wanted: firstShown(selected, rows.length),
+                most: max(0, rows.length - rowsShown),
+                builder: (context, top) => TweenAnimationBuilder<double>(
+                  tween: Tween(end: top * _step),
+                  duration: ScreenOneMotion.pickScroll,
+                  curve: ScreenOneMotion.curve,
+                  builder: (context, offset, _) {
+                    final first = max(0, (offset / _step).floor());
+                    final last = min(
+                      rows.length - 1,
+                      ((offset + rowsShown * _step) / _step).ceil() - 1,
+                    );
+                    return Stack(
+                      children: [
+                        for (var index = first; index <= last; index++)
+                          Positioned(
+                            key: ValueKey(index),
+                            top: index * _step - offset,
+                            left: 0,
+                            right: 0,
+                            height: _rowHeight,
+                            child: _PickLine(
+                              rows[index],
+                              selected: index == selected,
+                              action: action,
+                              onTap: switch (onRowTap) {
+                                null => null,
+                                final onTap => () => onTap(index),
+                              },
+                              onActionTap: onActionTap,
+                              onPoint: switch (onRowPoint) {
+                                null => null,
+                                final onPoint => () => onPoint(index),
+                              },
+                              onActionPoint: onActionPoint,
+                            ),
                           ),
-                        ),
-                    ],
-                  );
-                },
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -148,6 +166,8 @@ class _PickLine extends StatelessWidget {
     required this.action,
     required this.onTap,
     required this.onActionTap,
+    required this.onPoint,
+    required this.onActionPoint,
   });
 
   final PickRow row;
@@ -155,6 +175,8 @@ class _PickLine extends StatelessWidget {
   final int action;
   final VoidCallback? onTap;
   final ValueChanged<int>? onActionTap;
+  final VoidCallback? onPoint;
+  final ValueChanged<int>? onActionPoint;
 
   static const _radius = 16.0;
   static const _rest = Color(0x0DFFFFFF);
@@ -172,9 +194,9 @@ class _PickLine extends StatelessWidget {
     final (:label, :sub, :ticked, :actions) = row;
     final color = selected ? ScreenOneColors.onSelection : ScreenOneColors.text;
     final acting = selected && actions.isNotEmpty;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
+    return Pointed(
+      onPoint: onPoint,
+      onPressed: onTap,
       child: AnimatedContainer(
         duration: ScreenOneMotion.color,
         curve: ScreenOneMotion.ease,
@@ -222,6 +244,10 @@ class _PickLine extends StatelessWidget {
                     null => null,
                     final onTap => () => onTap(index),
                   },
+                  onPoint: switch (onActionPoint) {
+                    null => null,
+                    final onPoint => () => onPoint(index),
+                  },
                 )
             else if (ticked)
               SizedBox.square(
@@ -245,20 +271,26 @@ class _PickLine extends StatelessWidget {
 
 /// An action of the row selected in a [PickPanel]: « Parcourir ».
 class _PickAction extends StatelessWidget {
-  const new(this.label, {required this.lit, required this.onTap});
+  const new(
+    this.label, {
+    required this.lit,
+    required this.onTap,
+    required this.onPoint,
+  });
 
   final String label;
   final bool lit;
   final VoidCallback? onTap;
+  final VoidCallback? onPoint;
 
   static const _height = 48.0;
   static const _padding = EdgeInsets.symmetric(horizontal: 18);
   static const _rest = Color(0x12000000);
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: onTap,
+  Widget build(BuildContext context) => Pointed(
+    onPoint: onPoint,
+    onPressed: onTap,
     child: SmoothScale(
       scale: lit ? ScreenOneScale.pickAction : 1,
       duration: ScreenOneMotion.pickAction,

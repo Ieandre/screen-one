@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/device/device_text.dart';
 import 'package:screen_one/first_launch/data/phone_form.dart';
 import 'package:screen_one/first_launch/state/phone_pairing.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
@@ -53,7 +54,7 @@ class _AddSubscriptionPageState extends ConsumerState<AddSubscriptionPage> {
     final open = pairing.value;
     // Without a phone, or without a home network.
     final remote = GlassButton(
-      label: text.addRemote,
+      label: text.typeIt,
       autofocus: true,
       onPressed: () => context.pushReplacement(remoteEntryPath),
     );
@@ -68,7 +69,7 @@ class _AddSubscriptionPageState extends ConsumerState<AddSubscriptionPage> {
               // the TV.
               lead: pairing.isLoading && !pairing.hasError
                   ? text.addLead
-                  : text.addNoNetwork,
+                  : text.noNetworkHere,
               actions: remote,
             ),
     );
@@ -99,7 +100,7 @@ class _AddSubscriptionPageState extends ConsumerState<AddSubscriptionPage> {
       code: pairing.code,
     ),
     received: ReceivedColumn(
-      title: text.addReceivedTitle,
+      title: text.receivedHere,
       lines: switch (pairing.entry) {
         EnteredLink(:final playlist, :final guide) => [
           ReceivedLine(text.phonePlaylist, value: playlist),

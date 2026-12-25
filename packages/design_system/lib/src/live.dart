@@ -458,6 +458,7 @@ class LiveLayout extends StatelessWidget {
     this.trouble,
     this.numberEntry,
     this.notification,
+    this.buttons,
     super.key,
   });
 
@@ -501,8 +502,12 @@ class LiveLayout extends StatelessWidget {
   /// A `NotificationToast`.
   final Widget? notification;
 
+  /// What a mouse presses, with the banner.
+  final Widget? buttons;
+
   static const _bannerTop = 770.0;
   static const _bannerSink = 24.0;
+  static const _buttonsTop = 916.0;
   static const _numberTop = 124.0;
   static const _techTop = 196.0;
   static const _subtitlesBottom = 96.0;
@@ -600,6 +605,15 @@ class LiveLayout extends StatelessWidget {
             ),
           ),
         ),
+        if (buttons case final buttons?)
+          Positioned(
+            right: ScreenOneSpace.playerMargin,
+            top: _buttonsTop,
+            child: IgnorePointer(
+              ignoring: !bannerShown,
+              child: fading(buttons),
+            ),
+          ),
         AnimatedPositioned(
           left: 0,
           right: 0,

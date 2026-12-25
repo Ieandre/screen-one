@@ -56,10 +56,18 @@ void main() {
     expect(canvas.devicePixelRatio, 2);
   });
 
-  testWidgets('keeps the width of a window of another shape', (tester) async {
+  testWidgets('is taller in a window taller than 16:9', (tester) async {
     await showOn(tester, physical: const Size(1024, 768), ratio: 1);
 
     expect(laidOut, const Size(1920, 1440));
+  });
+
+  testWidgets('is wider, never lower, on a screen wider than 16:9', (
+    tester,
+  ) async {
+    await showOn(tester, physical: const Size(3440, 1440), ratio: 1);
+
+    expect(laidOut, const Size(2580, 1080));
   });
 
   testWidgets('shows nothing in a window shrunk to nothing', (tester) async {

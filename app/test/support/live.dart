@@ -108,6 +108,9 @@ final class FakePlayer implements MediaPlayer {
   /// The speeds asked for, in order.
   final List<double> speeds = [];
 
+  /// The volumes asked for, in order.
+  final List<double> volumes = [];
+
   /// The delays of the subtitles asked for, in order.
   final List<Duration> delays = [];
 
@@ -246,6 +249,9 @@ final class FakePlayer implements MediaPlayer {
       ),
     );
   }
+
+  @override
+  Future<void> setVolume(double volume) async => volumes.add(volume);
 
   @override
   Future<void> setSpeed(double speed) async {

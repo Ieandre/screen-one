@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/device/computer.dart';
 import 'package:screen_one/first_launch/data/entry_reading.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/settings/state/own_api_key.dart';
@@ -60,6 +61,9 @@ class _SettingsEntryPageState extends State<SettingsEntryPage> {
   final _keyboardArea = FocusNode(canRequestFocus: false, skipTraversal: true);
 
   late String _value = widget.entry.start;
+
+  /// What a computer types.
+  late final _typed = TextEditingController(text: widget.entry.start);
   var _capitals = false;
 
   String? _message;
@@ -73,6 +77,7 @@ class _SettingsEntryPageState extends State<SettingsEntryPage> {
   void initState() {
     super.initState();
     FocusManager.instance.addListener(_selectionMoved);
+    if (onComputer) _field.requestFocus();
   }
 
   /// The caret shows while the selection is on the field or the keyboard.
@@ -86,6 +91,7 @@ class _SettingsEntryPageState extends State<SettingsEntryPage> {
     for (final node in [_field, _firstKey, _keyboardArea]) {
       node.dispose();
     }
+    _typed.dispose();
     _hideMessage?.cancel();
     super.dispose();
   }
@@ -148,23 +154,41 @@ class _SettingsEntryPageState extends State<SettingsEntryPage> {
     final text = AppLocalizations.of(context);
     final message = _message;
     return Focus(
-      onKeyEvent: _onKey,
+      canRequestFocus: !onComputer,
+      onKeyEvent: onComputer ? null : _onKey,
       child: FirstLaunchFrame(
         logo: ScreenOneLogo.small(text.appTitle),
         child: EntryLayout(
           title: widget.entry.title,
           tabs: const [],
           fields: [
-            TypedField(
-              label: widget.entry.title,
-              value: _value,
-              active: _field.hasFocus || _keyboardArea.hasFocus,
-              autofocus: true,
-              focusNode: _field,
-              onPressed: _firstKey.requestFocus,
-            ),
+            if (onComputer)
+              TypedField.typed(
+                label: widget.entry.title,
+                focusNode: _field,
+                input: (style, caret) => ScreenOneTextInput(
+                  controller: _typed,
+                  focusNode: _field,
+                  style: style,
+                  caretHeight: caret,
+                  onChanged: (typed) => _value = typed,
+                  onSubmitted: () => _save(text),
+                  onCancel: context.pop,
+                ),
+              )
+            else
+              TypedField(
+                label: widget.entry.title,
+                value: _value,
+                active: _field.hasFocus || _keyboardArea.hasFocus,
+                autofocus: true,
+                focusNode: _field,
+                onPressed: _firstKey.requestFocus,
+              ),
           ],
-          keyboard: Focus(focusNode: _keyboardArea, child: _keyboard(text)),
+          keyboard: onComputer
+              ? null
+              : Focus(focusNode: _keyboardArea, child: _keyboard(text)),
           actions: ButtonRow(
             children: [
               PrimaryButton(

@@ -6,16 +6,22 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/device/computer.dart';
+import 'package:screen_one/device/device_text.dart';
+import 'package:screen_one/device/state/full_screen.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/live_programs.dart';
 import 'package:screen_one/live/state/live_trouble.dart';
 import 'package:screen_one/live/ui/live_text.dart';
+import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
 import 'package:screen_one/player/state/playback_plan.dart';
 import 'package:screen_one/player/state/player_rules.dart';
 import 'package:screen_one/player/state/player_session.dart';
+import 'package:screen_one/player/state/sound_volume.dart';
 import 'package:screen_one/player/ui/player_text.dart';
+import 'package:screen_one/player/ui/video_mouse.dart';
 import 'package:screen_one/settings/state/playback_settings.dart';
 import 'package:screen_one/settings/ui/subtitle_size.dart';
 import 'package:screen_one/titles/state/title_source.dart';
@@ -44,10 +50,25 @@ enum _Zone { bar, buttons }
 enum _Panel { none, tracks, options, episodes, sync }
 
 /// The round buttons under the bar, in their order.
-enum _Button { playPause, back, forward, episodes, tracks, next, options }
+enum _Button {
+  playPause,
+  back,
+  forward,
+  volume,
+  episodes,
+  tracks,
+  next,
+  options,
+  fullScreen,
+}
 
 /// The buttons at the left of the row.
-const Set<_Button> _left = {_Button.playPause, _Button.back, _Button.forward};
+const Set<_Button> _left = {
+  _Button.playPause,
+  _Button.back,
+  _Button.forward,
+  _Button.volume,
+};
 
 /// The rows of the panel « Options de lecture ».
 enum _Option { format, speed, technical }
@@ -157,10 +178,11 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       }
     });
     // The video stops while the app is out of sight: many subscriptions
-    // allow a single connection.
+    // allow a single connection. On a computer, a window covered or put
+    // away goes on playing.
     _lifecycle = AppLifecycleListener(
-      onHide: () => unawaited(_session.suspend()),
-      onShow: () => unawaited(_session.resume()),
+      onHide: onComputer ? null : () => unawaited(_session.suspend()),
+      onShow: onComputer ? null : () => unawaited(_session.resume()),
     );
     _waitToHide();
   }
@@ -222,6 +244,19 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     _waitToHide();
   }
 
+  /// The mouse moved: the controls show, and wait again to go.
+  void _moved() => _controls ? _waitToHide() : _showControls();
+
+  /// A click on the video: pauses or resumes it, or closes what is open.
+  void _clicked() {
+    final view = _view;
+    if (view == null || view.trouble != null) return;
+    if (_panel != _Panel.none) return _back();
+    if (!view.ending) _togglePlay(showControls: true);
+  }
+
+  void _sayVolume() => _say(volumeSaid(context, ref));
+
   void _hide() {
     _hideControls?.cancel();
     setState(() {
@@ -235,10 +270,12 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     _Button.playPause,
     _Button.back,
     _Button.forward,
+    if (onComputer) _Button.volume,
     if (view.isSeries) _Button.episodes,
     _Button.tracks,
     if (view.isSeries && view.next != null) _Button.next,
     _Button.options,
+    if (onComputer) _Button.fullScreen,
   ];
 
   /// Back, Escape: closes the panel, hides the controls, then leaves.
@@ -312,12 +349,17 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     if (duration != null && duration > Duration.zero && to >= duration) {
       to = duration - const Duration(seconds: 1);
     }
+    _aimAt(to, jump: jump, wait: PlayerRules.seekWait);
+  }
+
+  /// Goes to [to] after [wait]: the presses of a remote add up.
+  void _aimAt(Duration to, {required Duration wait, String? jump}) {
     setState(() {
       _aim = to;
       _jump = jump;
     });
     _seek?.cancel();
-    _seek = Timer(PlayerRules.seekWait, () => unawaited(_session.seekTo(to)));
+    _seek = Timer(wait, () => unawaited(_session.seekTo(to)));
     _bubble?.cancel();
     _bubble = Timer(PlayerRules.bubbleShown, () {
       if (!mounted) return;
@@ -327,6 +369,15 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       });
     });
     _showControls();
+  }
+
+  /// A click on the bar, at [share] of the video.
+  void _seekToShare(double share) {
+    final duration = _player.state.duration;
+    if (duration == null || duration <= Duration.zero) return;
+    final last = duration - const Duration(seconds: 1);
+    final to = duration * share;
+    _aimAt(to > last ? last : to, wait: Duration.zero);
   }
 
   void _press(PlayerView view, _Button button) {
@@ -341,6 +392,10 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
         );
       case _Button.forward:
         _seekBy(PlayerRules.buttonStep, text.jumpOf(PlayerRules.buttonStep, 1));
+      case _Button.volume:
+        ref.read(soundVolumeProvider.notifier).toggleMute();
+      case _Button.fullScreen:
+        unawaited(ref.read(fullScreenProvider.notifier).toggle());
       case _Button.episodes:
         setState(() {
           _episode = view.index;
@@ -410,6 +465,16 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       _ when _okKeys.contains(key) => () => _pressTrack(audio, subtitles),
       _ => null,
     };
+  }
+
+  /// The mouse is on the row [row] of the column [column].
+  void _pointTrack(int column, int row) {
+    final rows = column == 0 ? (row, _trackRows.$2) : (_trackRows.$1, row);
+    if (column == _trackColumn && rows == _trackRows) return;
+    setState(() {
+      _trackColumn = column;
+      _trackRows = rows;
+    });
   }
 
   void _pressTrack(List<MediaTrack> audio, List<MediaTrack> subtitles) {
@@ -674,6 +739,9 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
 
   /// What [key] does on the video, the controls shown or not.
   VoidCallback? _onVideo(PlayerView view, LogicalKeyboardKey key) {
+    if (onComputer && key == LogicalKeyboardKey.space) {
+      return () => _togglePlay(showControls: true);
+    }
     final ok = _okKeys.contains(key);
     if (!_controls) {
       return ok ? _togglePlay : () => _showControls(zone: _Zone.bar);
@@ -712,6 +780,12 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     final key = event.logicalKey;
+    if (_panel == _Panel.none) {
+      if (videoKey(ref, key, onVolume: _sayVolume) case final action?) {
+        if (event is KeyDownEvent) action();
+        return KeyEventResult.handled;
+      }
+    }
     if (_backKeys.contains(key)) {
       if (event is KeyDownEvent) _back();
       return KeyEventResult.handled;
@@ -757,24 +831,35 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       child: Focus(
         autofocus: true,
         onKeyEvent: _onKey,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _showControls,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              player.view(),
-              if (view == null)
-                Center(
-                  child: LoadingRing(
-                    label: AppLocalizations.of(context).liveConnecting,
-                  ),
-                )
-              else if (view.trouble case final trouble?)
-                _troubleOf(view, trouble)
-              else
-                _screen(view),
-            ],
+        child: VideoMouse(
+          arrowShown:
+              _controls ||
+              _panel != _Panel.none ||
+              view?.trouble != null ||
+              (view?.ending ?? false),
+          onMove: _moved,
+          onClick: _clicked,
+          onTouch: _showControls,
+          onVolume: _sayVolume,
+          child: WithBackButton(
+            onBack: _controls || view?.trouble != null ? _leave : null,
+            overVideo: true,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                player.view(),
+                if (view == null)
+                  Center(
+                    child: LoadingRing(
+                      label: AppLocalizations.of(context).liveConnecting,
+                    ),
+                  )
+                else if (view.trouble case final trouble?)
+                  _troubleOf(view, trouble)
+                else
+                  _screen(view),
+              ],
+            ),
           ),
         ),
       ),
@@ -851,6 +936,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                     selected: controls && _zone == _Zone.bar,
                     aim: _aim,
                     jump: _jump,
+                    onSeek: _seekToShare,
                   ),
                 ),
                 ..._buttonRows(view),
@@ -924,20 +1010,37 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
         _Button.tracks => (ScreenOneIcons.subtitles, text.playerTracks),
         _Button.next => (ScreenOneIcons.next, text.playerNext),
         _Button.options => (ScreenOneIcons.more, text.playerOptions),
+        // They have their own look.
+        _Button.volume || _Button.fullScreen => (ScreenOneIcons.more, ''),
       };
-      return RoundButton(
-        icon: icon,
-        label: label,
-        size: RoundButtonSize.player,
-        overVideo: true,
-        selected: _zone == _Zone.buttons && index == selected,
-        onPressed: () {
-          setState(() {
-            _zone = _Zone.buttons;
-            _button = index;
-          });
-          _showControls();
-          _press(view, button);
+      final on = _zone == _Zone.buttons && index == selected;
+      return Pointed(
+        onPoint: () {
+          if (!on) {
+            setState(() {
+              _zone = _Zone.buttons;
+              _button = index;
+            });
+          }
+        },
+        child: switch (button) {
+          _Button.volume => SoundControl(selected: on),
+          _Button.fullScreen => FullScreenButton(selected: on),
+          _ => RoundButton(
+            icon: icon,
+            label: label,
+            size: RoundButtonSize.player,
+            overVideo: true,
+            selected: on,
+            onPressed: () {
+              setState(() {
+                _zone = _Zone.buttons;
+                _button = index;
+              });
+              _showControls();
+              _press(view, button);
+            },
+          ),
         },
       );
     }
@@ -999,71 +1102,87 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       selectedSubtitles: _trackColumn == 1 ? _trackRows.$2 : null,
       audio: [
         for (final (index, track) in audio.indexed)
-          TrackRow(
-            label: text.trackLabelOf(track, number: index + 1),
-            sub: text.audioFormatOf(track),
-            chosen: track.isSelected,
-            selected: on(0, index),
+          Pointed(
+            onPoint: () => _pointTrack(0, index),
+            child: TrackRow(
+              label: text.trackLabelOf(track, number: index + 1),
+              sub: text.audioFormatOf(track),
+              chosen: track.isSelected,
+              selected: on(0, index),
+              onPressed: () {
+                setState(() {
+                  _trackColumn = 0;
+                  _trackRows = (index, _trackRows.$2);
+                });
+                _pressTrack(audio, subtitles);
+              },
+            ),
+          ),
+      ],
+      subtitles: [
+        Pointed(
+          onPoint: () => _pointTrack(1, 0),
+          child: TrackRow(
+            label: text.playerSubtitlesNone,
+            chosen: shown == null,
+            selected: on(1, 0),
             onPressed: () {
               setState(() {
-                _trackColumn = 0;
-                _trackRows = (index, _trackRows.$2);
+                _trackColumn = 1;
+                _trackRows = (_trackRows.$1, 0);
               });
               _pressTrack(audio, subtitles);
             },
           ),
-      ],
-      subtitles: [
-        TrackRow(
-          label: text.playerSubtitlesNone,
-          chosen: shown == null,
-          selected: on(1, 0),
-          onPressed: () {
-            setState(() {
-              _trackColumn = 1;
-              _trackRows = (_trackRows.$1, 0);
-            });
-            _pressTrack(audio, subtitles);
-          },
         ),
         for (final (index, track) in subtitles.indexed)
-          TrackRow(
-            label: text.trackLabelOf(track, number: index + 1),
-            sub: text.subtitleVariantOf(track),
-            chosen: track.isSelected,
-            selected: on(1, index + 1),
-            onPressed: () {
-              setState(() {
-                _trackColumn = 1;
-                _trackRows = (_trackRows.$1, index + 1);
-              });
-              _pressTrack(audio, subtitles);
-            },
+          Pointed(
+            onPoint: () => _pointTrack(1, index + 1),
+            child: TrackRow(
+              label: text.trackLabelOf(track, number: index + 1),
+              sub: text.subtitleVariantOf(track),
+              chosen: track.isSelected,
+              selected: on(1, index + 1),
+              onPressed: () {
+                setState(() {
+                  _trackColumn = 1;
+                  _trackRows = (_trackRows.$1, index + 1);
+                });
+                _pressTrack(audio, subtitles);
+              },
+            ),
           ),
       ],
       sync: shown == null
           ? null
-          : TrackRow(
-              label: text.playerSync,
-              sub: text.syncOf(delay),
-              subOn: delay != Duration.zero,
-              opens: true,
-              selected: on(1, subtitles.length + 1),
-              onPressed: _openSync,
+          : Pointed(
+              onPoint: () => _pointTrack(1, subtitles.length + 1),
+              child: TrackRow(
+                label: text.playerSync,
+                sub: text.syncOf(delay),
+                subOn: delay != Duration.zero,
+                opens: true,
+                selected: on(1, subtitles.length + 1),
+                onPressed: _openSync,
+              ),
             ),
     );
   }
 
   Widget _optionsPanel(PlayerView view) {
     final text = AppLocalizations.of(context);
-    LiveOptionRow row(_Option option, String label, String value) =>
-        LiveOptionRow(
-          label: label,
-          value: value,
-          on: true,
-          selected: _option == option,
-          onPressed: () => _pressOption(option),
-        );
+    Widget row(_Option option, String label, String value) => Pointed(
+      onPoint: () {
+        if (option != _option) setState(() => _option = option);
+      },
+      child: LiveOptionRow(
+        label: label,
+        value: value,
+        on: true,
+        selected: _option == option,
+        onPressed: () => _pressOption(option),
+      ),
+    );
     return LiveOptions(
       title: text.playerOptions,
       rows: [
@@ -1111,21 +1230,26 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
             : text.durationOf(duration);
         final episode = item.episode ?? at + 1;
         final keptDuration = kept?.duration ?? Duration.zero;
-        return EpisodeThumbnail(
-          label: state == null
-              ? text.playerEpisodeNumber(episode)
-              : text.playerEpisodeLabel(episode, state),
-          title: item.episodeTitle ?? item.title,
-          image: _picture(item.picture),
-          selected: index == _episode,
-          progress: kept == null
-              ? null
-              : kept.finished
-              ? 1
-              : keptDuration > Duration.zero
-              ? kept.position.inSeconds / keptDuration.inSeconds
-              : null,
-          onPressed: () => _pressEpisode(view, index),
+        return Pointed(
+          onPoint: () {
+            if (index != _episode) setState(() => _episode = index);
+          },
+          child: EpisodeThumbnail(
+            label: state == null
+                ? text.playerEpisodeNumber(episode)
+                : text.playerEpisodeLabel(episode, state),
+            title: item.episodeTitle ?? item.title,
+            image: _picture(item.picture),
+            selected: index == _episode,
+            progress: kept == null
+                ? null
+                : kept.finished
+                ? 1
+                : keptDuration > Duration.zero
+                ? kept.position.inSeconds / keptDuration.inSeconds
+                : null,
+            onPressed: () => _pressEpisode(view, index),
+          ),
         );
       },
     );
@@ -1136,7 +1260,8 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     final delay = Duration(milliseconds: _syncTenths * 100);
     return SubtitleSync(
       title: text.playerSyncTitle,
-      hint: text.playerSyncHint,
+      hint: text.syncHintHere,
+      onStep: _syncStep,
       earlier: text.playerSyncEarlierSide,
       later: text.playerSyncLaterSide,
       position: SubtitleSync.positionOf(_syncTenths, SyncSteps.most),
@@ -1165,6 +1290,13 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
             },
           ),
         ),
+        if (onComputer)
+          GlassButton(
+            label: text.playerSyncKeep,
+            selected: false,
+            overVideo: true,
+            onPressed: _keepSync,
+          ),
       ],
     );
   }
@@ -1229,18 +1361,24 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
         text: says.text,
         buttons: [
           for (final (index, action) in actions.indexed)
-            if (index == actions.length - 1)
-              GlassButton.discreet(
-                label: action.label,
-                selected: index == selected,
-                onPressed: () => tap(index, action),
-              )
-            else
-              GlassButton(
-                label: action.label,
-                selected: index == selected,
-                onPressed: () => tap(index, action),
-              ),
+            Pointed(
+              onPoint: () {
+                if (index != _troubleButton) {
+                  setState(() => _troubleButton = index);
+                }
+              },
+              child: index == actions.length - 1
+                  ? GlassButton.discreet(
+                      label: action.label,
+                      selected: index == selected,
+                      onPressed: () => tap(index, action),
+                    )
+                  : GlassButton(
+                      label: action.label,
+                      selected: index == selected,
+                      onPressed: () => tap(index, action),
+                    ),
+            ),
         ],
         footer: every != null
             ? TroubleRetry(
@@ -1260,7 +1398,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                 title: text.troubleDetails,
                 text: text.troubleDetailsText,
                 lines: says.details,
-                hint: text.troubleDetailsHint,
+                hint: text.detailsHintHere,
               )
             : null,
       ),
@@ -1391,11 +1529,17 @@ class _ClockView extends ConsumerWidget {
 
 /// The playback bar: it alone follows the position, twice a second.
 class _BarView extends ConsumerWidget {
-  const new({required this.selected, this.aim, this.jump});
+  const new({
+    required this.selected,
+    required this.onSeek,
+    this.aim,
+    this.jump,
+  });
 
   final bool selected;
   final Duration? aim;
   final String? jump;
+  final ValueChanged<double> onSeek;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1426,6 +1570,8 @@ class _BarView extends ConsumerWidget {
       selected: selected,
       aim: aim == null ? null : text.timeOf(aim),
       jump: jump,
+      onSeek: length > Duration.zero ? onSeek : null,
+      timeAt: (share) => text.timeOf(length * share),
     );
   }
 }

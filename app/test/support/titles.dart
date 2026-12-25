@@ -863,9 +863,11 @@ Future<GoRouter> showTitle(
         builder: (context, screens) => Effects(
           level: EffectsLevel.light,
           child: DesignCanvas(
-            child: GlassBackdrop(
-              background: const ColoredBox(color: ScreenOneColors.background),
-              child: screens ?? const SizedBox.shrink(),
+            child: PointerWatch(
+              child: GlassBackdrop(
+                background: const ColoredBox(color: ScreenOneColors.background),
+                child: screens ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         ),

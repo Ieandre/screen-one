@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:screen_one/device/device_text.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -25,10 +26,8 @@ final class PhonePages {
     final name = tvName;
     final forTv = name == null
         ? ''
-        : '<p class="lead">${_e(text.phoneForTv(name))}</p>';
-    final next = name == null
-        ? text.phoneNextOnTheTv
-        : text.phoneNextOnTv(name);
+        : '<p class="lead">${_e(text.phoneForDevice(name))}</p>';
+    final next = text.phoneNextHere(name);
     return _page(
       nonce: nonce,
       script: _script,
@@ -55,7 +54,7 @@ final class PhonePages {
     </div>
     <button class="send" type="submit">
       <span class="spin" hidden></span>
-      <span id="send">${_e(text.phoneSend)}</span>
+      <span id="send">${_e(text.phoneSendHere)}</span>
       <span id="sending" hidden>${_e(text.phoneSending)}</span>
     </button>
   </form>
@@ -70,7 +69,7 @@ final class PhonePages {
   </button>
 </section>
 <div class="toast" id="toast" role="status" hidden>
-  ${_e(text.phoneTvLost)}
+  ${_e(text.phoneLostHere)}
 </div>''',
     );
   }
@@ -82,8 +81,8 @@ final class PhonePages {
     body:
         '''
 <section>
-  <h1>${_e(text.phoneCodeTitle)}</h1>
-  <p class="lead">${_e(text.phoneCodeLead)}</p>
+  <h1>${_e(text.phoneCodeTitleHere)}</h1>
+  <p class="lead">${_e(text.phoneCodeLeadHere)}</p>
   <form method="get" action="/" class="fields">
     <div class="field${wrong ? ' missing' : ''}">
       <label for="code">${_e(text.phoneCode)}</label>
@@ -91,7 +90,7 @@ final class PhonePages {
         <input id="code" name="code" inputmode="numeric" pattern="[0-9]*"
           maxlength="4" autocomplete="one-time-code" required autofocus>
       </div>
-      ${wrong ? '<span class="message">${_e(text.phoneCodeWrong)}</span>' : ''}
+      ${wrong ? '<span class="message">${_e(text.phoneCodeWrongHere)}</span>' : ''}
     </div>
     <button class="send" type="submit">${_e(text.phoneContinue)}</button>
   </form>
@@ -102,7 +101,7 @@ final class PhonePages {
   String get _note =>
       '''
 <p class="note">${ScreenOnePhonePage.lockIcon}
-  <span>${_e(text.phoneLocalOnly)}</span></p>''';
+  <span>${_e(text.phoneLocalOnlyHere)}</span></p>''';
 
   String _page({required String nonce, required String body, String? script}) =>
       '''

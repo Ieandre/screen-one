@@ -2,10 +2,12 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
+import 'package:screen_one_design_system/src/design_canvas.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/menu_layout.dart';
 import 'package:screen_one_design_system/src/missing_pictures.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
+import 'package:screen_one_design_system/src/pointer.dart';
 import 'package:screen_one_design_system/src/poster_grid.dart';
 import 'package:screen_one_design_system/src/progress.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
@@ -25,9 +27,6 @@ abstract final class MyListMetrics {
 
   /// Between the two buttons.
   static const buttonGap = 16.0;
-
-  /// The width between the margins of the screen.
-  static const double view = 1920 - 2 * ScreenOneSpace.screenMargin;
 
   // The single file.
 
@@ -82,27 +81,41 @@ abstract final class MyListMetrics {
       ? (poster: const Size(212, 318), gap: 30)
       : (poster: const Size(175, 262), gap: 26);
 
-  /// How far down a wall of [count] posters, [columns] to a line, is
-  /// scrolled for the one at [selected]: the line above it shows whole.
+  /// The columns of a wall of [columns] at 16:9, on a canvas [width] wide.
+  static int columnsIn(double width, int columns) {
+    final (:poster, :gap) = wallOf(columns);
+    return columns +
+        max(0, (width - DesignCanvas.width) ~/ (poster.width + gap));
+  }
+
+  /// How far down a wall of [count] posters, [columns] to a line, scrolls
+  /// for its line [first] to be the first one in view, on a canvas [height]
+  /// tall: it stops at its end.
   static double wallScroll({
     required int count,
     required int columns,
-    required int selected,
+    required int first,
+    double height = DesignCanvas.height,
   }) {
     final (:poster, :gap) = wallOf(columns);
     final step = poster.height + gap;
-    final height = (count / columns).ceil() * step - gap;
-    final most = max<double>(0, height - wallView);
-    return ((selected ~/ columns - 1) * step).clamp(0, most);
+    final wall = (count / columns).ceil() * step - gap;
+    final most = max<double>(0, wall - wallViewIn(height));
+    return (first * step).clamp(0, most);
   }
+
+  /// The height of the wall in view, on a canvas [height] tall.
+  static double wallViewIn(double height) =>
+      wallView + max(0, height - DesignCanvas.height);
 
   /// Where the posters of the single file hang, from the left of the
   /// screen, when the one at [selected] is open: each poster is in one of
   /// the [parts]. The names of the parts follow, in their order.
   static ({List<double> posters, List<double> names}) fileOf(
     List<int> parts,
-    int selected,
-  ) {
+    int selected, {
+    double width = DesignCanvas.width,
+  }) {
     final lefts = <double>[];
     final from = <int, double>{};
     final to = <int, double>{};
@@ -118,7 +131,10 @@ abstract final class MyListMetrics {
     }
     final scroll = parts.isEmpty
         ? 0.0
-        : min(lefts[selected], max<double>(0, x - view));
+        : min(
+            lefts[selected],
+            max<double>(0, x - width + 2 * ScreenOneSpace.screenMargin),
+          );
     double onScreen(double left) => ScreenOneSpace.screenMargin + left - scroll;
     return (
       posters: [for (final left in lefts) onScreen(left)],
@@ -140,6 +156,8 @@ final class MyListPoster {
     required this.title,
     required this.image,
     required this.onPressed,
+    this.onPoint,
+    this.onMenu,
     this.detail = '',
     this.progress,
     this.part = 0,
@@ -158,6 +176,12 @@ final class MyListPoster {
 
   /// What pressing it does.
   final VoidCallback onPressed;
+
+  /// The mouse is on it.
+  final VoidCallback? onPoint;
+
+  /// It is right clicked, at a place of the screen.
+  final ValueChanged<Offset>? onMenu;
 
   /// Under its title, in the single file: « 2026 · Film ».
   final String detail;
@@ -293,7 +317,11 @@ class MyListFile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final parts = [for (final poster in posters) poster.part];
-    final places = MyListMetrics.fileOf(parts, selected);
+    final places = MyListMetrics.fileOf(
+      parts,
+      selected,
+      width: MediaQuery.sizeOf(context).width,
+    );
     final shownParts = {...parts}.toList();
     final open = posters[selected];
     final sheetLeft = places.posters[selected] + MyListMetrics.fileSheetLeft;
@@ -352,24 +380,28 @@ class MyListFile extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          _ListPoster(
-            poster: poster,
-            selected: isOpen,
-            ringed: isOpen && ringed,
-            size: size,
-            room: open,
-            radius: ScreenOneRadius.filePoster,
-            scale: ScreenOneScale.filePoster,
-            origin: Alignment.centerLeft,
-            // The bar of the poster open is beside it, with its label.
-            progress: isOpen ? null : poster.progress,
-            look: poster.removed
-                ? _removed
-                : isOpen
-                ? _open
-                : poster.watched
-                ? _watched
-                : _look,
+          Hovered(
+            builder: (context, hovered) => _ListPoster(
+              poster: poster,
+              selected: isOpen,
+              ringed: isOpen && ringed,
+              size: size,
+              room: open,
+              radius: ScreenOneRadius.filePoster,
+              scale: ScreenOneScale.filePoster,
+              origin: Alignment.centerLeft,
+              // The bar of the poster open is beside it, with its label.
+              progress: isOpen ? null : poster.progress,
+              look: poster.removed
+                  ? _removed
+                  : isOpen
+                  ? _open
+                  : hovered
+                  ? _open
+                  : poster.watched
+                  ? _watched
+                  : _look,
+            ),
           ),
           Positioned(
             left: 0,
@@ -479,21 +511,32 @@ class MyListWall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (poster: size, :gap) = MyListMetrics.wallOf(columns);
-    final step = size.height + gap;
-    final scroll = MyListMetrics.wallScroll(
+    final height = MediaQuery.sizeOf(context).height;
+    final lines = (posters.length / columns).ceil();
+    double scrollOf(int first) => MyListMetrics.wallScroll(
       count: posters.length,
       columns: columns,
-      selected: selected,
+      first: first,
+      height: height,
     );
+    return ItemScroll(
+      wanted: max(0, selected ~/ columns - 1),
+      most: (scrollOf(lines) / (size.height + gap)).ceil(),
+      builder: (context, first) => _wallFrom(scrollOf(first), lines, height),
+    );
+  }
+
+  Widget _wallFrom(double scroll, int lines, double height) {
+    final (poster: size, :gap) = MyListMetrics.wallOf(columns);
+    final step = size.height + gap;
     // The last scroll stops a little short of a line.
     final firstLine = (scroll / step).round();
-    final inView = (MyListMetrics.wallView / step).ceil();
+    final inView = (MyListMetrics.wallViewIn(height) / step).ceil();
     final from = max(0, (firstLine - _linesAround) * columns);
     final to = min(
       posters.length,
       (firstLine + inView + _linesAround) * columns,
     );
-    final lines = (posters.length / columns).ceil();
     Widget placed(int index) => AnimatedPositioned(
       key: ValueKey(posters[index].id),
       left: _around + (index % columns) * (size.width + gap),
@@ -643,53 +686,57 @@ class _ListPoster extends StatelessWidget {
   static const _nameInset = 14.0;
 
   @override
-  Widget build(BuildContext context) => Selectable(
-    onPressed: poster.onPressed,
-    label: poster.title,
-    selected: ringed,
-    builder: (context, _) => ExcludeSemantics(
-      child: SizedBox.fromSize(
-        size: room ?? size,
-        child: Align(
-          alignment: origin,
-          child: PictureCard(
-            image: poster.image,
-            size: size,
-            radius: radius,
-            selected: selected,
-            look: look,
-            lift: 0,
-            scale: scale,
-            origin: origin,
-            shadows: ScreenOneShadows.picture,
-            selectedShadows: ScreenOneShadows.posterSelected,
-            progress: progress,
-            ground: TitleGround.of(poster.title),
-            standIn: Padding(
-              padding: const EdgeInsets.all(_nameInset),
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                child: TitleName(
-                  poster.title,
-                  place: TitleNamePlace.poster,
-                  room: Size(
-                    size.width - 2 * _nameInset,
-                    size.height - 2 * _nameInset,
+  Widget build(BuildContext context) => Pointed(
+    onPoint: poster.onPoint,
+    onMenu: poster.onMenu,
+    child: Selectable(
+      onPressed: poster.onPressed,
+      label: poster.title,
+      selected: ringed,
+      builder: (context, _) => ExcludeSemantics(
+        child: SizedBox.fromSize(
+          size: room ?? size,
+          child: Align(
+            alignment: origin,
+            child: PictureCard(
+              image: poster.image,
+              size: size,
+              radius: radius,
+              selected: selected,
+              look: look,
+              lift: 0,
+              scale: scale,
+              origin: origin,
+              shadows: ScreenOneShadows.picture,
+              selectedShadows: ScreenOneShadows.posterSelected,
+              progress: progress,
+              ground: TitleGround.of(poster.title),
+              standIn: Padding(
+                padding: const EdgeInsets.all(_nameInset),
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: TitleName(
+                    poster.title,
+                    place: TitleNamePlace.poster,
+                    room: Size(
+                      size.width - 2 * _nameInset,
+                      size.height - 2 * _nameInset,
+                    ),
                   ),
                 ),
               ),
-            ),
-            // Always there: a poster selected does not start over.
-            foreground: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(radius),
-                border: ringed
-                    ? Border.all(
-                        color: ScreenOneColors.selection,
-                        // The ring grows with the poster.
-                        width: _ring / scale,
-                      )
-                    : null,
+              // Always there: a poster selected does not start over.
+              foreground: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(radius),
+                  border: ringed
+                      ? Border.all(
+                          color: ScreenOneColors.selection,
+                          // The ring grows with the poster.
+                          width: _ring / scale,
+                        )
+                      : null,
+                ),
               ),
             ),
           ),

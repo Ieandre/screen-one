@@ -45,41 +45,44 @@ class GoodShowPage extends ConsumerWidget {
           actions: {
             GoBackIntent: CallbackAction<GoBackIntent>(onInvoke: (_) => back()),
           },
-          child: FirstLaunchFrame(
-            logo: ScreenOneLogo.small(text.appTitle),
-            child: GoodShowLayout(
-              title: text.goodShowTitle,
-              tips: [
-                GoodShowTip(
-                  text.goodShowZapKeys,
-                  title: text.goodShowZapTitle,
-                  text: text.goodShowZapText,
-                  first: true,
-                ),
-                GoodShowTip(
-                  text.goodShowNumberKeys,
-                  title: text.goodShowNumberTitle,
-                  text: numberText(text, examples),
-                ),
-                GoodShowTip(
-                  text.goodShowSearchKeys,
-                  title: text.goodShowSearchTitle,
-                  text: text.goodShowSearchText,
-                ),
-              ],
-              actions: ButtonRow(
-                children: [
-                  PrimaryButton(
-                    label: text.goodShowGuide,
-                    icon: null,
-                    autofocus: true,
-                    onPressed: () => context.go(MenuPage.live.path),
+          child: WithBackButton(
+            onBack: back,
+            child: FirstLaunchFrame(
+              logo: ScreenOneLogo.small(text.appTitle),
+              child: GoodShowLayout(
+                title: text.goodShowTitle,
+                tips: [
+                  GoodShowTip(
+                    text.goodShowZapKeys,
+                    title: text.goodShowZapTitle,
+                    text: text.goodShowZapText,
+                    first: true,
                   ),
-                  GlassButton(
-                    label: text.goodShowReview,
-                    onPressed: () => context.go(sortedPath),
+                  GoodShowTip(
+                    text.goodShowNumberKeys,
+                    title: text.goodShowNumberTitle,
+                    text: numberText(text, examples),
+                  ),
+                  GoodShowTip(
+                    text.goodShowSearchKeys,
+                    title: text.goodShowSearchTitle,
+                    text: text.goodShowSearchText,
                   ),
                 ],
+                actions: ButtonRow(
+                  children: [
+                    PrimaryButton(
+                      label: text.goodShowGuide,
+                      icon: null,
+                      autofocus: true,
+                      onPressed: () => context.go(MenuPage.live.path),
+                    ),
+                    GlassButton(
+                      label: text.goodShowReview,
+                      onPressed: () => context.go(sortedPath),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

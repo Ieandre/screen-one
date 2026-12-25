@@ -267,6 +267,42 @@ abstract final class ScreenOneIcons {
     stroke: 2.4,
     roundJoins: true,
   );
+
+  /// The sound, on a computer: a speaker and its waves.
+  static const volume = IconShape.stroked(
+    'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z '
+    'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11',
+    stroke: 1.8,
+    roundJoins: true,
+  );
+
+  /// No sound: a speaker and a cross.
+  static const muted = IconShape.stroked(
+    'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z M15.5 9.5l5 5M20.5 9.5l-5 5',
+    stroke: 1.8,
+    roundJoins: true,
+  );
+
+  /// To the full screen: four corners, outwards.
+  static const fullScreen = IconShape.stroked(
+    'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+    stroke: 1.8,
+    roundJoins: true,
+  );
+
+  /// Out of the full screen: four corners, inwards.
+  static const windowed = IconShape.stroked(
+    'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
+    stroke: 1.8,
+    roundJoins: true,
+  );
+
+  /// The channels, in the mini-guide: a list.
+  static const channels = IconShape.stroked(
+    'M4 6.5h2M4 12h2M4 17.5h2M9.5 6.5H20M9.5 12H20M9.5 17.5H20',
+    stroke: 2,
+    roundJoins: true,
+  );
 }
 
 /// An icon, in the color of the text around it, as SVG's `currentColor`.

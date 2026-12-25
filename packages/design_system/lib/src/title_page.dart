@@ -3,11 +3,13 @@ import 'dart:math';
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/badges.dart';
 import 'package:screen_one_design_system/src/colors.dart';
+import 'package:screen_one_design_system/src/design_canvas.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/glass.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/missing_pictures.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
+import 'package:screen_one_design_system/src/pointer.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/skeleton.dart';
@@ -422,7 +424,7 @@ class TitlePageLayout extends StatelessWidget {
   /// At the bottom, over the page: a `NotificationToast`.
   final Widget? notification;
 
-  double get _shift => switch (zone) {
+  double _shiftOf(TitlePageZone zone) => switch (zone) {
     TitlePageZone.buttons => 0,
     TitlePageZone.seasons ||
     TitlePageZone.episodes => TitlePageMetrics.episodesShift,
@@ -433,8 +435,38 @@ class TitlePageLayout extends StatelessWidget {
     TitlePageZone.similar => TitlePageMetrics.similarShift,
   };
 
+  /// How much of a section must fit in the screen for it to show there.
+  static const _sectionPeek = 280.0;
+
+  /// Where the page stops as it scrolls: the first zone of each place.
+  List<TitlePageZone> get _stops => [
+    TitlePageZone.buttons,
+    if (series && (seasons != null || episodes != null)) TitlePageZone.seasons,
+    if (cast != null) TitlePageZone.cast,
+    if (similar != null) TitlePageZone.similar,
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final stops = _stops;
+    final stop = stops.indexWhere((stop) => _shiftOf(stop) == _shiftOf(zone));
+    return ItemScroll(
+      wanted: max(0, stop),
+      most: stops.length - 1,
+      builder: (context, at) => _pageAt(context, stops[at]),
+    );
+  }
+
+  /// The page, scrolled to [zone].
+  Widget _pageAt(BuildContext context, TitlePageZone zone) {
+    final height = MediaQuery.sizeOf(context).height;
+    // In a window taller than 16:9, what fits under the zone shows too.
+    double shownIn(double top, double shown) {
+      if (height <= DesignCanvas.height) return shown;
+      final place = top - _shiftOf(zone);
+      return place >= 0 && place + _sectionPeek <= height ? 1 : shown;
+    }
+
     final top = zone == TitlePageZone.buttons;
     final nearEpisodes =
         zone == TitlePageZone.seasons || zone == TitlePageZone.episodes;
@@ -470,7 +502,7 @@ class TitlePageLayout extends StatelessWidget {
           ),
         ),
         TweenAnimationBuilder<double>(
-          tween: Tween(end: -_shift),
+          tween: Tween(end: -_shiftOf(zone)),
           duration: TitlePageMotion.slide,
           curve: ScreenOneMotion.curve,
           builder: (context, shift, page) =>
@@ -488,11 +520,11 @@ class TitlePageLayout extends StatelessWidget {
                   left: TitlePageMetrics.left,
                   top: TitlePageMetrics.seasonsTop,
                   child: _Section(
-                    shown: switch (zone) {
+                    shown: shownIn(TitlePageMetrics.seasonsTop, switch (zone) {
                       TitlePageZone.buttons => TitlePageMetrics.tabsPeek,
                       TitlePageZone.seasons || TitlePageZone.episodes => 1,
                       _ => 0,
-                    },
+                    }),
                     child: seasons,
                   ),
                 ),
@@ -501,11 +533,14 @@ class TitlePageLayout extends StatelessWidget {
                   left: TitlePageMetrics.left,
                   top: TitlePageMetrics.episodesTop,
                   child: _Section(
-                    shown: top
-                        ? TitlePageMetrics.episodesPeek
-                        : nearEpisodes
-                        ? 1
-                        : 0,
+                    shown: shownIn(
+                      TitlePageMetrics.episodesTop,
+                      top
+                          ? TitlePageMetrics.episodesPeek
+                          : nearEpisodes
+                          ? 1
+                          : 0,
+                    ),
                     child: episodes,
                   ),
                 ),
@@ -515,18 +550,26 @@ class TitlePageLayout extends StatelessWidget {
                   top: series
                       ? TitlePageMetrics.seriesCastTop
                       : TitlePageMetrics.movieCastTop,
-                  child: _Section(shown: castShown, child: cast),
+                  child: _Section(
+                    shown: shownIn(
+                      series
+                          ? TitlePageMetrics.seriesCastTop
+                          : TitlePageMetrics.movieCastTop,
+                      castShown,
+                    ),
+                    child: cast,
+                  ),
                 ),
               if (similar != null)
                 Positioned(
                   left: TitlePageMetrics.left,
                   top: TitlePageMetrics.similarTop,
                   child: _Section(
-                    shown: switch (zone) {
+                    shown: shownIn(TitlePageMetrics.similarTop, switch (zone) {
                       TitlePageZone.similar => 1,
                       TitlePageZone.cast => TitlePageMetrics.nearShown,
                       _ => 0,
-                    },
+                    }),
                     child: similar,
                   ),
                 ),
@@ -537,13 +580,17 @@ class TitlePageLayout extends StatelessWidget {
                       ? TitlePageMetrics.seriesInfoTop
                       : TitlePageMetrics.movieInfoTop,
                   child: _Section(
-                    shown:
-                        zone ==
-                            (series
-                                ? TitlePageZone.cast
-                                : TitlePageZone.similar)
-                        ? 1
-                        : 0,
+                    shown: shownIn(
+                      series
+                          ? TitlePageMetrics.seriesInfoTop
+                          : TitlePageMetrics.movieInfoTop,
+                      zone ==
+                              (series
+                                  ? TitlePageZone.cast
+                                  : TitlePageZone.similar)
+                          ? 1
+                          : 0,
+                    ),
                     child: info,
                   ),
                 ),
@@ -882,12 +929,42 @@ class TitleRow extends StatelessWidget {
   final int after;
 
   /// The items built before [first], for the row to slide out of view.
+  /// How many items [step] apart show whole on a canvas [width] wide.
+  static int inViewIn(double width, double step) =>
+      max(1, (width - 2 * TitlePageMetrics.left) ~/ step);
+
   static const _before = 2;
+
+  /// From the ends of the row to its arrows.
+  static const _arrowEdge = 12.0;
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final inView = inViewIn(width, step);
+    return ItemScroll.row(
+      wanted: first,
+      most: max(first, count - inView),
+      page: max(1, inView - 1),
+      arrowsEdge: _arrowEdge,
+      builder: (context, first) => SizedBox(
+        width: width - TitlePageMetrics.left,
+        height: itemSize.height,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(left: 0, top: 0, child: _from(context, first, width)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _from(BuildContext context, int first, double width) {
     final from = max(0, first - _before);
-    final to = min(count, first + after + 1);
+    // On a screen wider than 16:9, more show.
+    final wider = max(0, ((width - DesignCanvas.width) / step).ceil());
+    final to = min(count, first + after + wider + 1);
     return TweenAnimationBuilder<double>(
       tween: Tween(end: -first * step),
       duration: TitlePageMotion.row,
@@ -993,8 +1070,8 @@ class CastCard extends StatelessWidget {
     final photo = this.photo;
     final role = this.role;
     final decoded = (photoSize * _scale * ratio).ceil();
-    return GestureDetector(
-      onTap: onPressed,
+    return Pointed(
+      onPressed: onPressed,
       child: SizedBox(
         width: width,
         child: Column(
@@ -1110,12 +1187,14 @@ class SeasonTabs extends StatelessWidget {
       spacing: TitlePageMetrics.tabGap,
       children: [
         for (var index = first; index < last; index++)
-          SeasonTab(
+          Hovered(
             key: ValueKey(index),
-            label: labels[index],
-            current: index == current,
-            selected: selected && index == current,
-            onPressed: onPressed == null ? null : () => onPressed(index),
+            builder: (context, hovered) => SeasonTab(
+              label: labels[index],
+              current: index == current,
+              selected: hovered || (selected && index == current),
+              onPressed: onPressed == null ? null : () => onPressed(index),
+            ),
           ),
         if (info.isNotEmpty)
           Padding(
@@ -1168,8 +1247,8 @@ class SeasonTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final full = Effects.of(context) == EffectsLevel.full;
-    return GestureDetector(
-      onTap: onPressed,
+    return Pointed(
+      onPressed: onPressed,
       child: SmoothScale(
         scale: selected ? ScreenOneScale.mainButton : 1,
         duration: ScreenOneMotion.grow,
@@ -1413,8 +1492,8 @@ class EpisodeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final watched = this.watched;
-    return GestureDetector(
-      onTap: onPressed,
+    return Pointed(
+      onPressed: onPressed,
       child: SizedBox(
         width: width,
         child: Column(
@@ -1654,6 +1733,8 @@ class _TitlePanelState extends State<TitlePanel> {
     if (selected == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || selected >= _rows.length) return;
+      // A mouse scrolls it itself: the rows do not slide under it.
+      if (PointerWatch.inUse(context)) return;
       final row = _rows[selected].currentContext;
       if (row == null) return;
       Scrollable.ensureVisible(
@@ -1758,8 +1839,8 @@ class TitlePanelRow extends StatelessWidget {
     final sub = this.sub;
     final chip = this.chip;
     final leading = this.leading;
-    return GestureDetector(
-      onTap: onPressed,
+    return Pointed(
+      onPressed: onPressed,
       child: SmoothScale(
         scale: selected ? ScreenOneScale.option : 1,
         duration: ScreenOneMotion.grow,
