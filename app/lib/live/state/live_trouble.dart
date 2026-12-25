@@ -1,28 +1,23 @@
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:screen_one/app_services.dart';
-import 'package:screen_one/live/data/live_streams.dart';
+import 'package:screen_one/subscriptions/state/subscription_client.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 part 'live_trouble.g.dart';
 
 final _log = Logger('LiveTrouble');
 
-/// What the provider of [source] says of the subscription, asked anew each
-/// time it is read: see `XtreamClient.account`. It is asked once: the
-/// trouble screen tries again itself.
+/// What the provider says of [subscription], asked anew each time it is
+/// read: see `SubscriptionClient.account`. It is asked once: the trouble
+/// screen tries again itself.
 @Riverpod(retry: _askOnce)
-Future<AccountInfo> liveAccount(Ref ref, XtreamSource source) async {
-  final streams = LiveStreams(
-    source,
-    redactor: ref.read(redactorProvider),
-    clock: ref.read(clockProvider),
-  );
+Future<AccountInfo> liveAccount(Ref ref, Subscription subscription) async {
+  final client = await openClient(ref, subscription);
   try {
-    return await streams.account();
+    return await client.account();
   } finally {
-    streams.close();
+    client.close();
   }
 }
 

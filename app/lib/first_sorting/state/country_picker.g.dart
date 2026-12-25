@@ -9,7 +9,7 @@ part of 'country_picker.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The countries of the subscription kept, to tick, as the second step of
-/// the first sorting: null without an Xtream subscription, or before its
+/// the first sorting: null without a subscription, or before its
 /// channels are there.
 ///
 /// The channels are read once: an import that ends meanwhile does not undo
@@ -19,7 +19,7 @@ part of 'country_picker.dart';
 final countryPickerProvider = CountryPickerProvider._();
 
 /// The countries of the subscription kept, to tick, as the second step of
-/// the first sorting: null without an Xtream subscription, or before its
+/// the first sorting: null without a subscription, or before its
 /// channels are there.
 ///
 /// The channels are read once: an import that ends meanwhile does not undo
@@ -27,7 +27,7 @@ final countryPickerProvider = CountryPickerProvider._();
 final class CountryPickerProvider
     extends $AsyncNotifierProvider<CountryPicker, CountryPicking?> {
   /// The countries of the subscription kept, to tick, as the second step of
-  /// the first sorting: null without an Xtream subscription, or before its
+  /// the first sorting: null without a subscription, or before its
   /// channels are there.
   ///
   /// The channels are read once: an import that ends meanwhile does not undo
@@ -51,10 +51,10 @@ final class CountryPickerProvider
   CountryPicker create() => CountryPicker();
 }
 
-String _$countryPickerHash() => r'a234376eb12b36dd09ef67a17deb8087b89bdd59';
+String _$countryPickerHash() => r'f65d44de70f757fa6ab263e9f5aa29f629b568e3';
 
 /// The countries of the subscription kept, to tick, as the second step of
-/// the first sorting: null without an Xtream subscription, or before its
+/// the first sorting: null without a subscription, or before its
 /// channels are there.
 ///
 /// The channels are read once: an import that ends meanwhile does not undo

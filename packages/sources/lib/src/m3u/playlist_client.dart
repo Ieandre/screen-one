@@ -55,10 +55,11 @@ final class PlaylistClient {
   /// Every entry of the playlist.
   ///
   /// Once the playlist is read, [onGuideUrls] receives the TV guide links it
-  /// announces, if any.
+  /// announces, if any. With [headOnly], it stops before the first entry.
   Stream<PlaylistEntry> entries({
     void Function(List<Uri> guideUrls)? onGuideUrls,
     CancelToken? cancelToken,
+    bool headOnly = false,
   }) async* {
     final (response, index) = await getFromFirstAnswering<ResponseBody>(
       _dio,
@@ -68,7 +69,23 @@ final class PlaylistClient {
       cancelToken: cancelToken,
     );
     _linkIndex = index;
-    yield* guardList(_read(response.data!.stream, onGuideUrls), 'playlist');
+    yield* guardList(
+      _read(response.data!.stream, onGuideUrls, headOnly: headOnly),
+      'playlist',
+    );
+  }
+
+  /// The TV guide links the playlist announces before its first entry,
+  /// without reading the rest.
+  Future<List<Uri>> guideUrls({CancelToken? cancelToken}) async {
+    var announced = const <Uri>[];
+    final head = entries(
+      onGuideUrls: (urls) => announced = urls,
+      cancelToken: cancelToken,
+      headOnly: true,
+    );
+    await head.drain<void>();
+    return announced;
   }
 
   /// Closes the network connections. The client cannot be used afterwards.
@@ -76,8 +93,9 @@ final class PlaylistClient {
 
   Stream<PlaylistEntry> _read(
     Stream<Uint8List> body,
-    void Function(List<Uri> guideUrls)? onGuideUrls,
-  ) async* {
+    void Function(List<Uri> guideUrls)? onGuideUrls, {
+    required bool headOnly,
+  }) async* {
     final reader = M3uReader();
     final lines = body
         .cast<List<int>>()
@@ -85,7 +103,9 @@ final class PlaylistClient {
         .transform(const LineSplitter());
     await for (final line in lines) {
       final entry = reader.addLine(line);
-      if (entry != null) yield entry;
+      if (entry == null) continue;
+      if (headOnly) break;
+      yield entry;
     }
     reader.close();
     if (reader.skipped > 0) {

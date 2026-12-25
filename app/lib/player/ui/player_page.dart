@@ -18,6 +18,7 @@ import 'package:screen_one/player/state/player_session.dart';
 import 'package:screen_one/player/ui/player_text.dart';
 import 'package:screen_one/settings/state/playback_settings.dart';
 import 'package:screen_one/settings/ui/subtitle_size.dart';
+import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 import 'package:screen_one_player/screen_one_player.dart';
 
@@ -1348,7 +1349,8 @@ class _TechView extends ConsumerWidget {
         ref.watch(playerPlaybackProvider).value ?? const PlaybackState();
     return LiveTechCard(
       title: title,
-      lines: AppLocalizations.of(context).playerTechOf(playback),
+      lines: AppLocalizations.of(context)
+          .playerTechOf(playback, ref.watch(titleSourceProvider).value),
     );
   }
 }

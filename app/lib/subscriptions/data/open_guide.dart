@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:screen_one/subscriptions/data/guide_gaps.dart';
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_sorting/screen_one_sorting.dart';
 import 'package:screen_one_sources/screen_one_sources.dart';
 
 /// A TV guide of one country that anyone can read, for the days when the
@@ -83,5 +84,72 @@ final class GuideFilling {
       ),
     );
     return _main.isNotEmpty && lacking.length >= min(_several, _main.length);
+  }
+}
+
+/// The identifier, in the guide kept, of a channel named [name] that its
+/// provider gives none.
+String guideIdOfName(String name) => 'name:${nameKey(name)}';
+
+/// Which channels of an open guide are those of a playlist, told by their
+/// names: a playlist seldom gives their identifiers in a guide.
+///
+/// A channel found by its identifier is not looked for by its name, and
+/// each is given the programs of one channel of the guide at most.
+final class GuideNames {
+  /// Looks in [_guide] for those of [channels] that are of its country.
+  new(this._guide, List<SortedChannel> channels) {
+    for (final channel in channels) {
+      if (channel.country != _guide.country || channel.guideIds.isEmpty) {
+        continue;
+      }
+      _wanted.putIfAbsent(nameKey(channel.name), () => channel.guideIds);
+      _ids.addAll(channel.guideIds.map((id) => id.toLowerCase()));
+    }
+  }
+
+  final OpenGuide _guide;
+
+  /// The identifiers of the channels wanted, by the key of their name.
+  final _wanted = <String, List<String>>{};
+  final _ids = <String>{};
+
+  /// What the channels of the guide are called here, by their identifier
+  /// there.
+  final _found = <String, String>{};
+
+  /// The identifiers already given programs.
+  final _taken = <String>{};
+
+  /// The channels found by name only, until all are noted.
+  final _byName = <(String, List<String>)>[];
+
+  /// Notes [channel], of the guide. They all come before the programs.
+  void note(GuideChannel channel) {
+    final listed = _guide.listed(channel.id).toLowerCase();
+    if (_ids.contains(listed)) {
+      _found[channel.id] = listed;
+      _taken.add(listed);
+      return;
+    }
+    for (final name in channel.names) {
+      if (_wanted[nameKey(name)] case final ids?) {
+        _byName.add((channel.id, ids));
+        return;
+      }
+    }
+  }
+
+  /// What the channel [channelId] of the guide is called here; null when it
+  /// is none of those wanted.
+  String? listed(String channelId) {
+    for (final (id, ids) in _byName) {
+      final wanted = ids.map((id) => id.toLowerCase()).toList();
+      if (wanted.any(_taken.contains)) continue;
+      _found[id] = wanted.first;
+      _taken.add(wanted.first);
+    }
+    _byName.clear();
+    return _found[channelId];
   }
 }

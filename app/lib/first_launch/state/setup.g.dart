@@ -61,7 +61,7 @@ final class SetupProvider extends $NotifierProvider<Setup, String?> {
   }
 }
 
-String _$setupHash() => r'cc5f1bc7c6127e317bf2f615972035cf439e0baf';
+String _$setupHash() => r'82a72ab66dfc2dc738a0070034beb9f015d571bb';
 
 /// The setup of the subscription in use: its profiles, its countries,
 /// « Mes chaînes ». Its state is where it goes on at this opening, when the

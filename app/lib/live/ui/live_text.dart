@@ -5,6 +5,7 @@ import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/state/live_programs.dart';
 import 'package:screen_one/live/state/live_session.dart';
 import 'package:screen_one/live/ui/trouble_text.dart';
+import 'package:screen_one/subscriptions/ui/source_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 import 'package:screen_one_player/screen_one_player.dart';
@@ -230,8 +231,12 @@ extension LiveWording on AppLocalizations {
 
   /// The technical information of the stream of [tuning], as [playback]
   /// tells it: the version, the picture, the sound, the data received
-  /// ahead, and the kind of source. Never its address.
-  List<LiveTechLine> techOf(LiveTuning tuning, PlaybackState playback) {
+  /// ahead, and the kind of [source]. Never its address.
+  List<LiveTechLine> techOf(
+    LiveTuning tuning,
+    PlaybackState playback,
+    Subscription? source,
+  ) {
     final versions = tuning.channel.channel.versions;
     final version = versionNames(versions)[tuning.version];
     final position = tuning.version + 1;
@@ -252,7 +257,7 @@ extension LiveWording on AppLocalizations {
       if (audio case (final index, final track))
         (label: liveTechAudio, value: audioText(track, number: index + 1)),
       (label: liveTechBuffer, value: liveTechSeconds(buffered)),
-      (label: liveTechSource, value: liveTechXtream),
+      (label: liveTechSource, value: sourceKindOf(source)),
     ];
   }
 

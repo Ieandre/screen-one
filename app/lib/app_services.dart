@@ -68,6 +68,11 @@ Future<CatalogRepository> catalogRepository(Ref ref) async {
   return CatalogStore(await ref.watch(localDatabaseProvider.future));
 }
 
+/// Where the videos of the playlists are.
+@Riverpod(keepAlive: true)
+Future<PlaylistVideoRepository> playlistVideoRepository(Ref ref) async =>
+    PlaylistVideoStore(await ref.watch(localDatabaseProvider.future));
+
 /// The live channels of the sources, once sorted.
 @Riverpod(keepAlive: true)
 Future<ChannelRepository> channelRepository(Ref ref) async {

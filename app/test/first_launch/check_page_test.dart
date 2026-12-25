@@ -160,9 +160,7 @@ void main() {
     expect(lines(tester), hasLength(5));
   });
 
-  testWidgets('checks a playlist, and says it is not enough yet', (
-    tester,
-  ) async {
+  testWidgets('checks a playlist, keeps it, and imports it', (tester) async {
     await openCheck(
       tester,
       const EnteredLink(playlist: 'https://lists.example.org/fr.m3u'),
@@ -170,18 +168,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NotificationToast), findsNothing);
-    expect(title(tester), text.checkPlaylistTitle);
+    expect(title(tester), text.checkRecognized);
     expect(lines(tester), [
       (text.checkLinkDone, 'lists.example.org', done),
       (text.checkListDone, null, done),
       (text.checkGuide, text.checkGuideMissing, done),
       (text.checkLimits, text.checkLimitsDetail, done),
-      (
-        text.checkPlaylistImport,
-        text.checkPlaylistImportDetail,
-        CheckLineState.failed,
-      ),
     ]);
+
+    await press(tester, LogicalKeyboardKey.enter);
+
+    final kept = vault.kept.single as PlaylistSubscription;
+    expect(kept.source.playlists, [
+      Uri.parse('https://lists.example.org/fr.m3u'),
+    ]);
+    expect(importer.runs.single.$1, kept);
+    expect(find.byType(ImportPage), findsOneWidget);
   });
 
   testWidgets('asks to wait for the end of the check', (tester) async {
@@ -219,25 +221,6 @@ void main() {
       tester.element(find.byType(ImportPage)),
     ).read(appSettingsProvider).value;
     expect(settings?.setups, {kept.id: SetupStep.profiles});
-  });
-
-  testWidgets('does not keep a playlist: the entry is edited instead', (
-    tester,
-  ) async {
-    await openCheck(
-      tester,
-      const EnteredLink(playlist: 'https://lists.example.org/fr.m3u'),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    // The caret of the entry blinks: no settling.
-    await tester.pump();
-    await tester.pump(ScreenOneMotion.menuSlide);
-
-    expect(vault.kept, isEmpty);
-    expect(importer.runs, isEmpty);
-    expect(find.byType(RemoteEntryPage), findsOneWidget);
   });
 
   testWidgets('says when the subscription could not be kept', (tester) async {

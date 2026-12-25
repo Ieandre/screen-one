@@ -1,8 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/subscriptions/state/subscription_client.dart';
 import 'package:screen_one/titles/data/title_pages.dart';
 import 'package:screen_one/titles/state/title_source.dart';
-import 'package:screen_one_sources/screen_one_sources.dart';
 
 part 'title_services.g.dart';
 
@@ -15,16 +15,16 @@ Future<TitlePages> titlePages(Ref ref) async => TitlePages(
 );
 
 /// The client of the source of the movies and the series: its pages and
-/// the addresses of its videos. Null before a subscription is added.
+/// what plays its videos. Null before a subscription is added.
 @riverpod
-Future<XtreamClient?> titleClient(Ref ref) async {
+Future<SubscriptionClient?> titleClient(Ref ref) async {
   final source = await ref.watch(titleSourceProvider.future);
   if (source == null) return null;
-  final client = XtreamClient(
-    source: source,
-    redactor: ref.watch(redactorProvider),
-    clock: ref.watch(clockProvider),
-  );
-  ref.onDispose(client.close);
+  final client = await openClient(ref, source);
+  if (ref.mounted) {
+    ref.onDispose(client.close);
+  } else {
+    client.close();
+  }
   return client;
 }

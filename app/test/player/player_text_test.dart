@@ -11,6 +11,8 @@ import 'package:screen_one/player/ui/player_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_player/screen_one_player.dart';
 
+import '../support/titles.dart';
+
 void main() {
   final en = lookupAppLocalizations(const Locale('en'));
   final fr = lookupAppLocalizations(const Locale('fr'));
@@ -103,6 +105,7 @@ void main() {
           MediaTrack(id: 'a', language: 'fr', codec: 'ac3', isSelected: true),
         ],
       ),
+      titleSubscription,
     );
     expect(lines.last, (label: en.liveTechSource, value: en.liveTechXtream));
     expect(lines.map((line) => line.label), contains(en.liveTechAudio));

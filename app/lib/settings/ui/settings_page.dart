@@ -710,7 +710,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       XtreamSubscription(:final source) => (source.servers, source.guides),
       PlaylistSubscription(:final source) => (source.playlists, source.guides),
     };
-    final xtream = active is XtreamSubscription;
     final update = settings.updateOf(id);
     return [
       _Shown(
@@ -724,50 +723,45 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ),
         ),
       ),
-      if (xtream) ...[
-        _Row(
-          text.settingsUpdateNow,
-          end: SettingEnd.none,
-          onPressed: () => unawaited(_updateNow()),
-        ),
-        _Row(
-          text.settingsAutoUpdate,
-          value: text.updateName(update),
-          onPressed: () => _open(
-            _Sheet(
-              title: text.settingsAutoUpdateTitle,
-              choices: [
-                for (final mode in CatalogUpdate.values) text.updateName(mode),
-              ],
-              current: update.index,
-              onChoose: (index) => _change(
-                (settings) => settings.copyWith(
-                  updates: {
-                    ...settings.updates,
-                    id: CatalogUpdate.values[index],
-                  },
-                ),
+      _Row(
+        text.settingsUpdateNow,
+        end: SettingEnd.none,
+        onPressed: () => unawaited(_updateNow()),
+      ),
+      _Row(
+        text.settingsAutoUpdate,
+        value: text.updateName(update),
+        onPressed: () => _open(
+          _Sheet(
+            title: text.settingsAutoUpdateTitle,
+            choices: [
+              for (final mode in CatalogUpdate.values) text.updateName(mode),
+            ],
+            current: update.index,
+            onChoose: (index) => _change(
+              (settings) => settings.copyWith(
+                updates: {...settings.updates, id: CatalogUpdate.values[index]},
               ),
             ),
           ),
         ),
-        _Row(
-          text.settingsGuide,
-          value: guides.isEmpty
-              ? text.settingsGuideProvided
-              : _hostOf(guides.first),
-          onPressed: () => _open(
-            _Sheet(
-              title: text.settingsGuide,
-              text: text.settingsGuideText,
-              choices: [text.settingsGuideProvided, text.settingsGuideOther],
-              current: guides.isEmpty ? 0 : 1,
-              onChoose: (index) =>
-                  unawaited(_chooseGuide(id, own: index == 1, before: guides)),
-            ),
+      ),
+      _Row(
+        text.settingsGuide,
+        value: guides.isEmpty
+            ? text.settingsGuideProvided
+            : _hostOf(guides.first),
+        onPressed: () => _open(
+          _Sheet(
+            title: text.settingsGuide,
+            text: text.settingsGuideText,
+            choices: [text.settingsGuideProvided, text.settingsGuideOther],
+            current: guides.isEmpty ? 0 : 1,
+            onChoose: (index) =>
+                unawaited(_chooseGuide(id, own: index == 1, before: guides)),
           ),
         ),
-      ],
+      ),
       _Row(
         text.settingsBackups,
         value: text.settingsBackupsCount(servers.length - 1),
@@ -857,8 +851,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   /// What is known of [active]: its end, its screens, its last update.
   String _factsOf(AppLocalizations text, Subscription active) {
     final facts = <String>[];
-    if (active case XtreamSubscription(:final source)) {
-      if (ref.watch(liveAccountProvider(source)).value case final account?) {
+    // A playlist says neither its end nor its screens.
+    if (active is XtreamSubscription) {
+      if (ref.watch(liveAccountProvider(active)).value case final account?) {
         facts.add(switch (account.expiresAt) {
           null => text.checkNoEnd,
           final end => text.checkActiveUntil(end),
@@ -869,16 +864,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           );
         }
       }
-      final importing = ref.watch(catalogImportProvider);
-      facts.add(
-        importing != null && !importing.ended
-            ? text.settingsUpdating
-            : text.updatedOf(
-                ref.watch(lastUpdateProvider(active.id)).value,
-                ref.read(clockProvider).now(),
-              ),
-      );
     }
+    final importing = ref.watch(catalogImportProvider);
+    facts.add(
+      importing != null && !importing.ended
+          ? text.settingsUpdating
+          : text.updatedOf(
+              ref.watch(lastUpdateProvider(active.id)).value,
+              ref.read(clockProvider).now(),
+            ),
+    );
     return facts.join(' · ');
   }
 
@@ -1139,10 +1134,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   List<_Line> _live(AppLocalizations text) {
     final settings = _values;
-    final xtream =
-        ref.watch(activeSubscriptionProvider).value is XtreamSubscription;
+    final subscribed = ref.watch(activeSubscriptionProvider).value != null;
     return [
-      if (xtream) ...[
+      if (subscribed) ...[
         _Row(
           text.settingsMyChannels,
           value: switch (ref.watch(myNumbersProvider).value) {
@@ -1195,7 +1189,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ),
         ),
       ),
-      if (xtream)
+      if (subscribed)
         _Row(
           text.settingsRedoSorting,
           end: SettingEnd.none,

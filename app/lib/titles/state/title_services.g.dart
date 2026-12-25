@@ -52,24 +52,26 @@ final class TitlePagesProvider
 String _$titlePagesHash() => r'5be6e0ef4631fa21cbd9c3f6cd1fcc8e5d0b6f7a';
 
 /// The client of the source of the movies and the series: its pages and
-/// the addresses of its videos. Null before a subscription is added.
+/// what plays its videos. Null before a subscription is added.
 
 @ProviderFor(titleClient)
 final titleClientProvider = TitleClientProvider._();
 
 /// The client of the source of the movies and the series: its pages and
-/// the addresses of its videos. Null before a subscription is added.
+/// what plays its videos. Null before a subscription is added.
 
 final class TitleClientProvider
     extends
         $FunctionalProvider<
-          AsyncValue<XtreamClient?>,
-          XtreamClient?,
-          FutureOr<XtreamClient?>
+          AsyncValue<SubscriptionClient?>,
+          SubscriptionClient?,
+          FutureOr<SubscriptionClient?>
         >
-    with $FutureModifier<XtreamClient?>, $FutureProvider<XtreamClient?> {
+    with
+        $FutureModifier<SubscriptionClient?>,
+        $FutureProvider<SubscriptionClient?> {
   /// The client of the source of the movies and the series: its pages and
-  /// the addresses of its videos. Null before a subscription is added.
+  /// what plays its videos. Null before a subscription is added.
   TitleClientProvider._()
     : super(
         from: null,
@@ -86,14 +88,14 @@ final class TitleClientProvider
 
   @$internal
   @override
-  $FutureProviderElement<XtreamClient?> $createElement(
+  $FutureProviderElement<SubscriptionClient?> $createElement(
     $ProviderPointer pointer,
   ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<XtreamClient?> create(Ref ref) {
+  FutureOr<SubscriptionClient?> create(Ref ref) {
     return titleClient(ref);
   }
 }
 
-String _$titleClientHash() => r'19a7a8f68f076b9b686ca6d6b3a986ad13f8cc9e';
+String _$titleClientHash() => r'313e0520a592deb2f694aefc08ec019fb54a38e7';

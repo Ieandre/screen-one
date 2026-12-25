@@ -312,8 +312,8 @@ void main() {
 
       final resumed = container.read(catalogImportProvider.notifier).resume();
       await pumpEventQueue();
-      // Not the playlist: it is not imported yet.
-      expect(importer.runs.single.$1, xtream);
+      // The one in use only, a playlist as any other.
+      expect(importer.runs.single.$1, playlist);
       expect(importer.runs.single.$2, {ImportPart.movies, ImportPart.series});
       await importer.end();
       await resumed;
@@ -364,7 +364,7 @@ void main() {
 
       final updated = container.read(catalogImportProvider.notifier).update();
       await pumpEventQueue();
-      expect(importer.runs.single.$1, xtream);
+      expect(importer.runs.single.$1, playlist);
       expect(importer.runs.single.$2, ImportPart.values.toSet());
       await endImport();
       expect(await updated, isTrue);

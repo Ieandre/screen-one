@@ -18,11 +18,11 @@ final liveSourceProvider = LiveSourceProvider._();
 final class LiveSourceProvider
     extends
         $FunctionalProvider<
-          AsyncValue<XtreamSource?>,
-          XtreamSource?,
-          FutureOr<XtreamSource?>
+          AsyncValue<Subscription?>,
+          Subscription?,
+          FutureOr<Subscription?>
         >
-    with $FutureModifier<XtreamSource?>, $FutureProvider<XtreamSource?> {
+    with $FutureModifier<Subscription?>, $FutureProvider<Subscription?> {
   /// The subscription whose channels the screens show; null without one.
   LiveSourceProvider._()
     : super(
@@ -40,17 +40,17 @@ final class LiveSourceProvider
 
   @$internal
   @override
-  $FutureProviderElement<XtreamSource?> $createElement(
+  $FutureProviderElement<Subscription?> $createElement(
     $ProviderPointer pointer,
   ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<XtreamSource?> create(Ref ref) {
+  FutureOr<Subscription?> create(Ref ref) {
     return liveSource(ref);
   }
 }
 
-String _$liveSourceHash() => r'7473dc5760839a67a8066c80b89a8fadbf3b5653';
+String _$liveSourceHash() => r'ec875e40c9197531bbf1afa0dcdd55793b5b5dd2';
 
 /// The countries and regions the viewer shows: a channel of another one
 /// is foreign, and the banner says its country. Before a choice, the

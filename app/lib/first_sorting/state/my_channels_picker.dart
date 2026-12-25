@@ -238,14 +238,14 @@ final class MyChannelsPicking {
 
 /// The countries « Mes chaînes » of the subscription kept starts from,
 /// from the country of the device and the countries shown (DECISIONS.md,
-/// point 8, « Au-delà de la France »). No country without an Xtream
+/// point 8, « Au-delà de la France »). No country without a
 /// subscription, or before its channels are there.
 ///
 /// The channels are read once, as `CountryPicker` does.
 @riverpod
 Future<MyChannelsCountries> myChannelsCountries(Ref ref) async {
   final region = ref.watch(deviceRegionProvider);
-  final source = (await ref.watch(activeXtreamSourceProvider.future))?.id;
+  final source = (await ref.watch(activeSubscriptionProvider.future))?.id;
   if (source == null) return (numbering: null, shown: const <String>[]);
   final channels = await ref.read(channelRepositoryProvider.future);
   final choices = await ref.watch(countryChoiceRepositoryProvider.future);
@@ -266,7 +266,7 @@ Future<MyChannelsCountries> myChannelsCountries(Ref ref) async {
 }
 
 /// « Mes chaînes » of the subscription kept, as the third step of the
-/// first sorting sets it: null without an Xtream subscription, or before
+/// first sorting sets it: null without a subscription, or before
 /// its channels are there. An import that ends meanwhile does not undo what
 /// is being set.
 @riverpod
@@ -275,7 +275,7 @@ class MyChannelsPicker extends _$MyChannelsPicker {
 
   @override
   Future<MyChannelsPicking?> build() async {
-    final source = (await ref.watch(activeXtreamSourceProvider.future))?.id;
+    final source = (await ref.watch(activeSubscriptionProvider.future))?.id;
     _source = source;
     if (source == null) return null;
     final channels = await ref.read(channelRepositoryProvider.future);

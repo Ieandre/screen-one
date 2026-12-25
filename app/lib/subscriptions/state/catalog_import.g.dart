@@ -53,7 +53,7 @@ final class CatalogImporterProvider
   }
 }
 
-String _$catalogImporterHash() => r'8238bfac465f76f03a1cc9c041152c3bfa3c848e';
+String _$catalogImporterHash() => r'cadea01fb761448be270a7caed59f8b017ee6679';
 
 /// The import of the catalog of a subscription, while it runs and once it
 /// ended; null before. One import at a time.
@@ -94,7 +94,7 @@ final class CatalogImportProvider
   }
 }
 
-String _$catalogImportHash() => r'4a45b6bee24900b7d58244797c49c173533ff8ec';
+String _$catalogImportHash() => r'11a7c9721b4019eb652e33731e666b86b57aceeb';
 
 /// The import of the catalog of a subscription, while it runs and once it
 /// ended; null before. One import at a time.

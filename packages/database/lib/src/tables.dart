@@ -146,6 +146,51 @@ class CatalogImports extends Table {
   Set<Column<Object>> get primaryKey => {source, kind};
 }
 
+/// Where the videos of the playlists are, and the episodes of their series:
+/// a playlist gives them with its list, where an API is asked for them.
+///
+/// Never a whole address, which holds the credentials: [place] is the number
+/// of what is kept encrypted, in the `VideoPlaceVault` of `core`.
+@DataClassName('PlaylistVideoRow')
+@TableIndex(name: 'playlist_videos_series', columns: {#source, #seriesId})
+class PlaylistVideos extends Table {
+  /// The source the video belongs to: its key in [Sources].
+  IntColumn get source => integer()();
+
+  /// The part of the catalog.
+  IntColumn get kind => intEnum<CatalogKind>()();
+
+  /// The identifier of the channel, the movie or the episode.
+  IntColumn get itemId => integer()();
+
+  /// The number of its place, in the vault.
+  IntColumn get place => integer()();
+
+  /// The name of its file there; empty when the place says it all.
+  TextColumn get file => text()();
+
+  /// Episodes: the identifier of the series.
+  IntColumn get seriesId => integer().nullable()();
+
+  /// Episodes: the number of the season.
+  IntColumn get season => integer().nullable()();
+
+  /// Episodes: the number in the season.
+  IntColumn get number => integer().nullable()();
+
+  /// Episodes: the title.
+  TextColumn get title => text().nullable()();
+
+  /// Episodes: a picture.
+  TextColumn get picture => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {source, kind, itemId};
+
+  @override
+  bool get withoutRowId => true;
+}
+
 /// The channels of each stored TV guide.
 @DataClassName('GuideChannelRow')
 class GuideChannels extends Table {

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:screen_one/subscriptions/data/subscription_client.dart';
 import 'package:screen_one/titles/data/title_pages.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_sources/screen_one_sources.dart';
@@ -86,11 +87,14 @@ void main() {
         // connection does.
         final port = ReceivePort();
         addTearDown(port.close);
-        final client = XtreamClient(
-          source: titleSource,
-          redactor: Redactor(),
-          clock: world.clock,
-          dio: Dio()..httpClientAdapter = _Holding(port),
+        final client = XtreamSubscriptionClient.over(
+          titleSource,
+          XtreamClient(
+            source: titleSource,
+            redactor: Redactor(),
+            clock: world.clock,
+            dio: Dio()..httpClientAdapter = _Holding(port),
+          ),
         );
         addTearDown(client.close);
         final long = neighboursInfo.copyWith(
@@ -128,12 +132,15 @@ void main() {
         TitlePages(metadata: world.metadata, cache: cache, clock: world.clock);
 
     /// The client of a provider whose page of the series lists [episodes].
-    XtreamClient answering(List<(int, int)> episodes) {
-      final client = XtreamClient(
-        source: titleSource,
-        redactor: Redactor(),
-        clock: world.clock,
-        dio: Dio()..httpClientAdapter = _Answering(episodes),
+    SubscriptionClient answering(List<(int, int)> episodes) {
+      final client = XtreamSubscriptionClient.over(
+        titleSource,
+        XtreamClient(
+          source: titleSource,
+          redactor: Redactor(),
+          clock: world.clock,
+          dio: Dio()..httpClientAdapter = _Answering(episodes),
+        ),
       );
       addTearDown(client.close);
       return client;

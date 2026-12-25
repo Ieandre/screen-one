@@ -511,6 +511,7 @@ void main() {
           'query TEXT NOT NULL, modified_at INTEGER NOT NULL, '
           'PRIMARY KEY (search_key))';
       for (final statement in [
+        dropTableOfVersion17,
         'DROP TABLE recent_searches',
         table,
         "INSERT INTO recent_searches VALUES ('dune', 'Dune', 1765659600)",

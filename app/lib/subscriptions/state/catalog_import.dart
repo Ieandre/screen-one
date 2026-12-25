@@ -10,7 +10,9 @@ import 'package:screen_one/settings/state/app_settings.dart';
 import 'package:screen_one/settings/state/device_region.dart';
 import 'package:screen_one/subscriptions/data/catalog_importer.dart';
 import 'package:screen_one/subscriptions/state/active_subscription.dart';
+import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_sources/screen_one_sources.dart';
 
 export 'package:screen_one/subscriptions/data/catalog_importer.dart'
     show ImportPart;
@@ -27,6 +29,7 @@ Future<CatalogImporter> catalogImporter(Ref ref) async =>
       await ref.watch(databaseFileProvider.future),
       references: () async =>
           (await rootBundle.load(referencesAsset)).buffer.asUint8List(),
+      places: ref.watch(videoPlaceVaultProvider),
       home: homeCountryOf(ref.watch(deviceRegionProvider)),
     );
 
@@ -207,7 +210,7 @@ class CatalogImport extends _$CatalogImport {
   Completer<void>? _running;
 
   /// The subscription last asked for: the one the progress is about.
-  XtreamSubscription? _asked;
+  Subscription? _asked;
 
   /// Counts what was asked: an import asked before the last one tells its
   /// progress no longer, and one still waiting for its turn is given up.
@@ -237,11 +240,11 @@ class CatalogImport extends _$CatalogImport {
   /// imported already; after the import of another one, whose progress is
   /// told no longer.
   Future<bool> start(
-    XtreamSubscription subscription, {
+    Subscription subscription, {
     Set<ImportPart> parts = const {...ImportPart.values},
   }) async {
     final busy = _running != null;
-    if (busy && _asked?.source == subscription.source) return false;
+    if (busy && (_asked?.hasSourceOf(subscription) ?? false)) return false;
     final turn = ++_turn;
     _asked = subscription;
     _retrying = false;
@@ -283,7 +286,7 @@ class CatalogImport extends _$CatalogImport {
   }
 
   Future<void> _import(
-    XtreamSubscription subscription,
+    Subscription subscription,
     Set<ImportPart> parts,
     int turn,
   ) async {
@@ -293,12 +296,19 @@ class CatalogImport extends _$CatalogImport {
     }
 
     // Hidden from the logs of this isolate too.
-    final source = subscription.source;
-    final redactor = ref.read(redactorProvider)
-      ..addSecret(source.username)
-      ..addSecret(source.password);
-    for (final server in source.servers) {
-      redactor.addSecret(server.host);
+    final redactor = ref.read(redactorProvider);
+    switch (subscription) {
+      case XtreamSubscription(:final source):
+        redactor
+          ..addSecret(source.username)
+          ..addSecret(source.password);
+        for (final server in source.servers) {
+          redactor.addSecret(server.host);
+        }
+      case PlaylistSubscription(:final source):
+        for (final link in [...source.playlists, ...source.guides]) {
+          addLinkSecrets(redactor, link);
+        }
     }
     // Whether what came last shows already.
     var shown = false;
@@ -407,16 +417,16 @@ class CatalogImport extends _$CatalogImport {
   Future<bool> updateNow() =>
       _withKept((subscription, imported) => _startOnce(subscription));
 
-  Future<bool> _startOnce(XtreamSubscription subscription) {
+  Future<bool> _startOnce(Subscription subscription) {
     _updatedThisLaunch.add(subscription.id);
     return start(subscription);
   }
 
-  /// Gives [visit] the Xtream subscription in use, with when each part of
+  /// Gives [visit] the subscription in use, with when each part of
   /// its catalog was imported. Tells whether it imported.
   Future<bool> _withKept(
     Future<bool> Function(
-      XtreamSubscription subscription,
+      Subscription subscription,
       Map<CatalogKind, DateTime> imported,
     )
     visit,
@@ -424,7 +434,7 @@ class CatalogImport extends _$CatalogImport {
     final redactor = ref.read(redactorProvider);
     try {
       final active = await ref.read(activeSubscriptionProvider.future);
-      if (active is! XtreamSubscription) return false;
+      if (active == null) return false;
       final catalog = await ref.read(catalogRepositoryProvider.future);
       return await visit(active, await catalog.importedAt(active.id));
     } on VaultFailure catch (failure) {

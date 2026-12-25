@@ -3,6 +3,7 @@ import 'package:screen_one/live/ui/live_text.dart';
 import 'package:screen_one/live/ui/trouble_text.dart';
 import 'package:screen_one/player/state/playback_plan.dart';
 import 'package:screen_one/player/state/player_session.dart';
+import 'package:screen_one/subscriptions/ui/source_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 import 'package:screen_one_player/screen_one_player.dart';
@@ -104,9 +105,12 @@ extension PlayerWording on AppLocalizations {
   };
 
   /// The technical information of the video, as [playback] tells it: the
-  /// picture, the sound, the data received ahead, and the kind of source.
+  /// picture, the sound, the data received ahead, and the kind of [source].
   /// Never its address.
-  List<LiveTechLine> playerTechOf(PlaybackState playback) {
+  List<LiveTechLine> playerTechOf(
+    PlaybackState playback,
+    Subscription? source,
+  ) {
     final video = playback.video;
     final audio = playback.audioTracks.indexed
         .where((track) => track.$2.isSelected)
@@ -118,7 +122,7 @@ extension PlayerWording on AppLocalizations {
       if (audio case (final index, final track))
         (label: liveTechAudio, value: audioText(track, number: index + 1)),
       (label: liveTechBuffer, value: liveTechSeconds(buffered)),
-      (label: liveTechSource, value: liveTechXtream),
+      (label: liveTechSource, value: sourceKindOf(source)),
     ];
   }
 

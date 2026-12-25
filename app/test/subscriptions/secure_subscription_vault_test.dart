@@ -83,6 +83,54 @@ void main() {
     expect((kept.single as XtreamSubscription).source.guides, isEmpty);
   });
 
+  group('the places of the videos of a playlist', () {
+    const vault = SecureSubscriptionVault();
+    const source = SourceId('source-2');
+    const places = {
+      4: VideoPlace(
+        before: 'http://tv.example.net/live/alice/s3cret/',
+        after: '?t=1',
+        headers: {'Referer': 'http://r.example'},
+      ),
+      7: VideoPlace(before: 'http://tv.example.net/'),
+    };
+
+    test('are kept and read back, apart from the subscriptions', () async {
+      expect(await vault.places(source), isEmpty);
+
+      await vault.keep(playlist);
+      await vault.keepPlaces(source, places);
+
+      expect(await vault.places(source), places);
+      expect(await vault.places(const SourceId('source-1')), isEmpty);
+      expect(await vault.read(), [playlist]);
+    });
+
+    test('go with their subscription', () async {
+      await vault.keepPlaces(source, places);
+      await vault.forget(source);
+      expect(await vault.places(source), isEmpty);
+    });
+
+    test('go when it is entered again as credentials', () async {
+      const same = SourceId('source-1');
+      await vault.keepPlaces(same, places);
+      await vault.keep(xtream);
+      expect(await vault.places(same), isEmpty);
+    });
+
+    test('that cannot be read are told', () async {
+      for (final kept in ['?', 'e30=', 'H4sIAAAAAAAAA6uuBQBDv6ajAgAAAA==']) {
+        FlutterSecureStorage.setMockInitialValues({'places.source-2': kept});
+        await expectLater(
+          vault.places(source),
+          throwsA(isA<VaultFailure>()),
+          reason: kept,
+        );
+      }
+    });
+  });
+
   test('reads only the subscriptions among what is kept', () async {
     FlutterSecureStorage.setMockInitialValues({'other': 'value'});
 

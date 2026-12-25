@@ -58,8 +58,8 @@ void main() {
       peopleSearchProvider.overrideWith(
         (ref) async => PeopleSearch(metadata, matched),
       ),
-      titleSourceProvider.overrideWith((ref) async => titleSource),
-      liveSourceProvider.overrideWith((ref) async => titleSource),
+      titleSourceProvider.overrideWith((ref) async => titleSubscription),
+      liveSourceProvider.overrideWith((ref) async => titleSubscription),
       liveCountriesProvider.overrideWith((ref) async => {'FR'}),
       liveCountryCountsProvider.overrideWith((ref) async => {'FR': 3, 'BR': 1}),
       myNumbersProvider.overrideWith((ref) async => {tf1.key: 1}),

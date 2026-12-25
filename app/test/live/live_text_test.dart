@@ -11,6 +11,7 @@ import 'package:screen_one/live/ui/trouble_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_player/screen_one_player.dart';
 
+import '../support/kept.dart';
 import '../support/sorting.dart';
 
 void main() {
@@ -293,7 +294,7 @@ void main() {
         ],
       );
 
-      expect(fr.techOf(tuning(), playback), [
+      expect(fr.techOf(tuning(), playback, aSubscription), [
         (label: 'Version', value: 'FHD · 1 sur 2 · choix automatique'),
         (label: 'Vidéo', value: 'H.264 · 1920×1080 · 50 i/s'),
         (label: 'Audio', value: 'AAC 2.0 · Français'),
@@ -304,11 +305,15 @@ void main() {
 
     test('tells only what is known', () {
       expect(
-        fr.techOf(tuning(version: 1, manual: true), const PlaybackState()),
+        fr.techOf(
+          tuning(version: 1, manual: true),
+          const PlaybackState(),
+          aPlaylist,
+        ),
         [
           (label: 'Version', value: 'HD · 2 sur 2 · choix manuel'),
           (label: 'Mémoire tampon', value: '0,0 s'),
-          (label: 'Source', value: 'Xtream Codes'),
+          (label: 'Source', value: 'Liste M3U'),
         ],
       );
     });

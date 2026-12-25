@@ -3,6 +3,7 @@
 library;
 
 export 'src/catalog/catalog_entries.dart';
+export 'src/catalog/listed_video.dart';
 export 'src/catalog/playlist_entry.dart';
 export 'src/catalog/provider_details.dart';
 export 'src/channels/sorted_channel.dart';
@@ -33,6 +34,7 @@ export 'src/repositories/metadata_cache.dart';
 export 'src/repositories/my_channels_repository.dart';
 export 'src/repositories/notice_repository.dart';
 export 'src/repositories/personal_repositories.dart';
+export 'src/repositories/playlist_video_repository.dart';
 export 'src/repositories/recent_channels_repository.dart';
 export 'src/repositories/recent_searches_repository.dart';
 export 'src/repositories/settings_repository.dart';
@@ -50,6 +52,7 @@ export 'src/settings/device_settings.dart';
 export 'src/sources/account.dart';
 export 'src/sources/playlist_source.dart';
 export 'src/sources/subscription.dart';
+export 'src/sources/video_place.dart';
 export 'src/sources/xtream_source.dart';
 export 'src/titles/clean_title.dart';
 export 'src/titles/genre.dart';

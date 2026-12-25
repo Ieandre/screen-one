@@ -39,6 +39,7 @@ CREATE VIRTUAL TABLE catalog_search USING fts5(
     Categories,
     CatalogItems,
     CatalogImports,
+    PlaylistVideos,
     GuideChannels,
     GuidePrograms,
     GuideImports,
@@ -123,9 +124,9 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
   /// their versions kept in a few bytes each. 13: the profiles, and the
   /// age ratings of the titles. 14: the settings of the device. 15: the
   /// search index of the works, and « Recherches récentes ». 16: those of
-  /// each profile.
+  /// each profile. 17: the videos of the playlists.
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   /// The key of [source] in the catalog tables, or null when it has none
   /// yet.
@@ -212,6 +213,10 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
       }
       // 16: « Recherches récentes » of each profile.
       if (from < 16) await _searchesOfProfiles(migrator, from);
+      if (from < 17) {
+        await migrator.createTable(playlistVideos);
+        await migrator.createIndex(playlistVideosSeries);
+      }
     },
   );
 

@@ -36,8 +36,9 @@ class KeptSubscriptions extends _$KeptSubscriptions {
   }
 }
 
-/// The subscription in use: the one chosen in the settings, else the first
-/// Xtream subscription kept, else the first one; null without any.
+/// The subscription in use, whose channels, movies and series the screens
+/// show: the one chosen in the settings, else the first one kept; null
+/// without any.
 @Riverpod(keepAlive: true)
 Future<Subscription?> activeSubscription(Ref ref) async {
   final kept = await ref.watch(keptSubscriptionsProvider.future);
@@ -48,17 +49,6 @@ Future<Subscription?> activeSubscription(Ref ref) async {
 }
 
 /// The subscription in use among [kept]: [chosen] when it is kept, else
-/// the first Xtream subscription, else the first one.
+/// the first one.
 Subscription? activeAmong(List<Subscription> kept, SourceId? chosen) =>
-    kept.where((it) => it.id == chosen).firstOrNull ??
-    kept.whereType<XtreamSubscription>().firstOrNull ??
-    kept.firstOrNull;
-
-/// The Xtream source in use, whose channels, movies and series the screens
-/// show; null without one.
-@Riverpod(keepAlive: true)
-Future<XtreamSource?> activeXtreamSource(Ref ref) async =>
-    switch (await ref.watch(activeSubscriptionProvider.future)) {
-      XtreamSubscription(:final source) => source,
-      _ => null,
-    };
+    kept.where((it) => it.id == chosen).firstOrNull ?? kept.firstOrNull;

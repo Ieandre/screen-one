@@ -13,6 +13,7 @@ import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
 import 'package:screen_one/player/state/playback_plan.dart';
+import 'package:screen_one/subscriptions/ui/source_text.dart';
 import 'package:screen_one/titles/state/title_logic.dart';
 import 'package:screen_one/titles/state/title_page_state.dart' hide titleWork;
 import 'package:screen_one/titles/state/title_playback.dart';
@@ -420,12 +421,17 @@ class _TitlePageState extends ConsumerState<TitlePage> {
     if (title == null || version == null) return;
     final client = await ref.read(titleClientProvider.future);
     final source = await ref.read(titleSourceProvider.future);
-    if (client == null || source == null || !mounted) return;
+    if (client == null || source == null) return;
+    final request = await client.movie(
+      version.id,
+      extension: version.extension ?? view.movie?.extension,
+    );
+    if (!mounted) return;
+    if (request == null) return _say(AppLocalizations.of(context).titleGone);
     final plan = moviePlan(
-      client: client,
-      source: source,
+      request: request,
+      source: source.id,
       work: title.work,
-      version: version,
       title: view.name,
       language: ref.read(viewerLanguageProvider),
       info: view.movie,
@@ -445,10 +451,12 @@ class _TitlePageState extends ConsumerState<TitlePage> {
     if (title == null || index < 0 || index >= view.episodes.length) return;
     final client = await ref.read(titleClientProvider.future);
     final source = await ref.read(titleSourceProvider.future);
-    if (client == null || source == null || !mounted) return;
+    if (client == null || source == null) return;
+    final requests = await client.episodes(view.episodes);
+    if (!mounted) return;
     final plan = seriesPlan(
-      client: client,
-      source: source,
+      requests: requests,
+      source: source.id,
       work: title.work,
       episodes: view.episodes,
       start: index,
@@ -462,6 +470,7 @@ class _TitlePageState extends ConsumerState<TitlePage> {
       logo: view.details?.logo,
       fromStart: fromStart,
     );
+    if (plan == null) return _say(AppLocalizations.of(context).titleGone);
     await _play(plan);
   }
 
@@ -802,7 +811,10 @@ class _TitlePageState extends ConsumerState<TitlePage> {
         ),
       if (certification != null)
         (label: text.titleInfoCertification, value: certification),
-      (label: text.titleInfoSource, value: text.liveTechXtream),
+      (
+        label: text.titleInfoSource,
+        value: text.sourceKindOf(ref.watch(titleSourceProvider).value),
+      ),
       if (version != null) ...[
         (
           label: text.titleInfoVersion,
@@ -867,7 +879,10 @@ class _TitlePageState extends ConsumerState<TitlePage> {
             TitlePanelLine(label: line.label, value: line.value)
         else
           TitlePanelLine(value: text.titleTechNothing),
-        TitlePanelLine(label: text.liveTechSource, value: text.liveTechXtream),
+        TitlePanelLine(
+          label: text.liveTechSource,
+          value: text.sourceKindOf(ref.watch(titleSourceProvider).value),
+        ),
       ],
     ),
   };

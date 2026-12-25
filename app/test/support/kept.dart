@@ -27,6 +27,36 @@ final Subscription aSubscription = Subscription.xtream(
   modifiedAt: DateTime.utc(2026, 12, 9),
 );
 
+/// A subscription given as a playlist, invented for the tests.
+final Subscription aPlaylist = Subscription.playlist(
+  PlaylistSource(
+    id: const SourceId('list'),
+    playlists: [Uri.parse('https://lists.example.org/fr.m3u')],
+  ),
+  modifiedAt: DateTime.utc(2026, 12, 9),
+);
+
+/// The places of the videos of the playlists, in memory.
+final class MemoryPlaces implements VideoPlaceVault {
+  /// What it holds.
+  final Map<SourceId, Map<int, VideoPlace>> kept = {};
+
+  /// What [places] and [keepPlaces] throw, if anything.
+  VaultFailure? failure;
+
+  @override
+  Future<Map<int, VideoPlace>> places(SourceId source) async {
+    if (failure case final failure?) throw failure;
+    return kept[source] ?? const {};
+  }
+
+  @override
+  Future<void> keepPlaces(SourceId source, Map<int, VideoPlace> places) async {
+    if (failure case final failure?) throw failure;
+    kept[source] = places;
+  }
+}
+
 /// A vault in memory, that keeps [kept], or fails as told.
 final class MemoryVault implements SubscriptionVault {
   /// A vault that holds [kept].

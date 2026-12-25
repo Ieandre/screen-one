@@ -62,6 +62,20 @@ void main() {
     expect(network.requests[1].headers['User-Agent'], 'VLC/3.0.21');
   });
 
+  test('reads only the head of the playlist for its guide links', () async {
+    network = FakeNetwork(
+      (request) => textAnswer('$_playlist#EXTINF:-1,Broken\nnot an address\n'),
+    );
+    final logged = <LogRecord>[];
+    final logs = Logger.root.onRecord.listen(logged.add);
+    addTearDown(logs.cancel);
+
+    expect(await client().guideUrls(), [
+      Uri.parse('http://epg.example.net/guide.xml.gz'),
+    ]);
+    expect(logged, isEmpty, reason: 'the broken entry was not reached');
+  });
+
   test('gives the TV guide links announced by the playlist', () async {
     List<Uri>? guides;
 

@@ -103,7 +103,7 @@ Future<SortingOverview?> overviewOf(
 }
 
 /// What the sorting did with the list of the subscription kept, once its
-/// channels are sorted: null until then, or without an Xtream
+/// channels are sorted: null until then, or without a
 /// subscription.
 @riverpod
 Future<SortingOverview?> sortingOverview(Ref ref) async {
@@ -113,7 +113,7 @@ Future<SortingOverview?> sortingOverview(Ref ref) async {
       (progress) => progress?.parts[ImportPart.channels],
     ),
   );
-  final subscription = await ref.watch(activeXtreamSourceProvider.future);
+  final subscription = await ref.watch(activeSubscriptionProvider.future);
   if (subscription == null) return null;
   final overview = await overviewOf(
     await ref.watch(channelRepositoryProvider.future),

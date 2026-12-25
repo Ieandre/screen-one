@@ -15,8 +15,8 @@ part 'live_channels.g.dart';
 
 /// The subscription whose channels the screens show; null without one.
 @riverpod
-Future<XtreamSource?> liveSource(Ref ref) =>
-    ref.watch(activeXtreamSourceProvider.future);
+Future<Subscription?> liveSource(Ref ref) =>
+    ref.watch(activeSubscriptionProvider.future);
 
 /// The countries and regions the viewer shows: a channel of another one
 /// is foreign, and the banner says its country. Before a choice, the

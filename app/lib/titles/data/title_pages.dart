@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:isolate';
 
 import 'package:logging/logging.dart';
+import 'package:screen_one/subscriptions/data/subscription_client.dart';
 import 'package:screen_one_core/screen_one_core.dart';
-import 'package:screen_one_sources/screen_one_sources.dart';
 
 final _log = Logger('TitlePages');
 
@@ -137,13 +137,13 @@ final class TitlePages {
   /// [client]. Throws a [SourceFailure] when the provider cannot give it
   /// and none was kept.
   Future<MovieInfo> movie(
-    XtreamClient client,
+    SubscriptionClient client,
     SourceId source,
     int streamId,
   ) async {
     final info = await _providerText(
       'provider|${source.value}|movie|$streamId',
-      movieAge,
+      client.pagesOnDevice ? null : movieAge,
       () async => jsonEncode((await client.movieInfo(streamId)).toJson()),
     );
     return MovieInfo.fromJson(_object(info));
@@ -153,13 +153,13 @@ final class TitlePages {
   /// [client]. Throws a [SourceFailure] when the provider cannot give it
   /// and none was kept.
   Future<SeriesInfo> series(
-    XtreamClient client,
+    SubscriptionClient client,
     SourceId source,
     int seriesId,
   ) async {
     final info = await _providerText(
       _seriesKey(source, seriesId),
-      seriesAge,
+      client.pagesOnDevice ? null : seriesAge,
       () async => jsonEncode((await client.seriesInfo(seriesId)).toJson()),
     );
     // A long series runs to hundreds of kilobytes: read on another isolate.
@@ -234,15 +234,18 @@ final class TitlePages {
     }
   }
 
+  /// As [_metadataText], for the provider. Without an [age], what was kept
+  /// is only used when it cannot be asked again.
   Future<String> _providerText(
     String key,
-    Duration age,
+    Duration? age,
     Future<String> Function() ask,
   ) async {
     final kept = await _cache.read(key);
-    if (kept != null && !_old(kept, age)) return kept.text;
+    if (kept != null && age != null && !_old(kept, age)) return kept.text;
     try {
       final text = await ask();
+      if (text == kept?.text) return text;
       await _cache.write(key, text, at: _clock.now());
       _written++;
       _episodes.remove(key);

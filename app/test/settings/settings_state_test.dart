@@ -338,7 +338,7 @@ void main() {
       final container = containerWith([_playlist, aSubscription, _other]);
       expect(
         (await container.read(activeSubscriptionProvider.future))?.id,
-        aSubscription.id,
+        _playlist.id,
       );
 
       await container.read(subscriptionAdminProvider.notifier).use(_other.id);
@@ -349,7 +349,7 @@ void main() {
         _other.id,
       );
       expect(
-        (await container.read(activeXtreamSourceProvider.future))?.id,
+        (await container.read(activeSubscriptionProvider.future))?.id,
         _other.id,
       );
     });

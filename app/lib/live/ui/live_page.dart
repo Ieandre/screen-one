@@ -628,7 +628,11 @@ class _LivePageState extends ConsumerState<LivePage> {
       technical: _technical && trouble == null
           ? LiveTechCard(
               title: text.liveTechTitle,
-              lines: text.techOf(tuning, playback),
+              lines: text.techOf(
+                tuning,
+                playback,
+                ref.watch(liveSourceProvider).value,
+              ),
             )
           : null,
       panel: MiniGuidePanel(

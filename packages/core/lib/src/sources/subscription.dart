@@ -28,4 +28,16 @@ extension SubscriptionId on Subscription {
     XtreamSubscription(:final source) => source.id,
     PlaylistSubscription(:final source) => source.id,
   };
+
+  /// Whether [other] has the same source, whenever each was changed.
+  bool hasSourceOf(Subscription other) => switch ((this, other)) {
+    (XtreamSubscription(:final source), XtreamSubscription(source: final it)) =>
+      source == it,
+    (
+      PlaylistSubscription(:final source),
+      PlaylistSubscription(source: final it),
+    ) =>
+      source == it,
+    _ => false,
+  };
 }
