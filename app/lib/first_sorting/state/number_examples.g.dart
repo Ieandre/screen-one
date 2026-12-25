@@ -55,4 +55,4 @@ final class NumberExamplesProvider
   }
 }
 
-String _$numberExamplesHash() => r'de84c7730dc6bf7bca3b983481a5436a202eea56';
+String _$numberExamplesHash() => r'cf0216824eb8a717a5b3059284b49a2406d68d7e';

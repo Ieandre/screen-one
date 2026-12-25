@@ -214,7 +214,7 @@ Stream<List<String>> playerSubtitles(Ref ref) => ref
 class PlayerSession extends _$PlayerSession {
   WatchRepository? _watched;
   TitleChoiceRepository? _choices;
-  XtreamSource? _source;
+  Subscription? _source;
   late Clock _clock;
   StreamSubscription<PlaybackState>? _states;
   Timer? _keep;

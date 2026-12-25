@@ -40,6 +40,21 @@ final class FakeProvider {
   /// Where it gives a guide that anyone can read: both channels, now.
   static const openGuidePath = 'open-guide.xml';
 
+  /// Where it gives a playlist, [playlist].
+  static const playlistPath = 'lists/s3cret/all.m3u';
+
+  /// The playlist it gives, its `SERVER` replaced by its address.
+  String playlist = '';
+
+  /// The subscription to that playlist.
+  PlaylistSubscription get playlistSubscription => Subscription.playlist(
+    PlaylistSource(
+      id: const SourceId('list'),
+      playlists: [Uri.parse('http://localhost:${_server.port}/$playlistPath')],
+    ),
+    modifiedAt: DateTime.utc(2026, 12, 9),
+  ) as PlaylistSubscription;
+
   /// The actions answered with a server error.
   final Set<String> failing = {};
 
@@ -61,13 +76,20 @@ final class FakeProvider {
 
   Response _answer(Request request) {
     final action = switch (request.url.path) {
-      final path && ('xmltv.php' || ownGuidePath || openGuidePath) => path,
+      final path &&
+          ('xmltv.php' || ownGuidePath || openGuidePath || playlistPath) =>
+        path,
       _ => request.url.queryParameters['action'] ?? 'account',
     };
     asked.add(action);
     if (failing.contains(action)) return Response.internalServerError();
     if (action case 'xmltv.php' || ownGuidePath) {
       return Response.ok(_guide, headers: {'content-type': 'text/xml'});
+    }
+    if (action == playlistPath) {
+      return Response.ok(
+        playlist.replaceAll('SERVER', 'http://localhost:${_server.port}'),
+      );
     }
     if (action == openGuidePath) {
       return Response.ok(_openGuide, headers: {'content-type': 'text/xml'});

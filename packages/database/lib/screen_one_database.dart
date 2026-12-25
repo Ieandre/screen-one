@@ -3,6 +3,7 @@ library;
 
 export 'src/catalog/catalog_import.dart';
 export 'src/catalog/catalog_store.dart';
+export 'src/catalog/playlist_video_store.dart';
 export 'src/channels/channel_store.dart';
 export 'src/countries/country_choice_store.dart';
 export 'src/database.dart';

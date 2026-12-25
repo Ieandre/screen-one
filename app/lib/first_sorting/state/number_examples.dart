@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_sorting/state/my_channels_picker.dart';
 import 'package:screen_one/subscriptions/state/active_subscription.dart';
+import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_sorting/screen_one_sorting.dart';
 
 part 'number_examples.g.dart';
@@ -42,7 +43,7 @@ List<NumberExample> numberExamplesOf(
 /// kept for the subscription.
 @riverpod
 Future<List<NumberExample>> numberExamples(Ref ref) async {
-  final source = (await ref.watch(activeXtreamSourceProvider.future))?.id;
+  final source = (await ref.watch(activeSubscriptionProvider.future))?.id;
   if (source == null) return const [];
   final mine = await ref.watch(myChannelsRepositoryProvider.future);
   final (:numbering, shown: _) = await ref.watch(

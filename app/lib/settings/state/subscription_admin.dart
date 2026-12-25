@@ -119,7 +119,7 @@ class SubscriptionAdmin extends _$SubscriptionAdmin {
         modifiedAt: now,
       ),
     };
-    if (after.sourceEquals(before)) return;
+    if (after.hasSourceOf(before)) return;
     await ref.read(keptSubscriptionsProvider.notifier).keep(after);
   }
 
@@ -146,18 +146,4 @@ class SubscriptionAdmin extends _$SubscriptionAdmin {
     }
     if (ref.mounted) ref.read(catalogRevisionProvider.notifier).changed();
   }
-}
-
-/// Compares subscriptions by their source, whenever they were changed.
-extension on Subscription {
-  bool sourceEquals(Subscription other) => switch ((this, other)) {
-    (XtreamSubscription(:final source), XtreamSubscription(source: final it)) =>
-      source == it,
-    (
-      PlaylistSubscription(:final source),
-      PlaylistSubscription(source: final it),
-    ) =>
-      source == it,
-    _ => false,
-  };
 }

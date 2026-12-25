@@ -34,6 +34,31 @@ SortedChannel channel(String name, List<int> streams) => SortedChannel(
   ],
 );
 
+/// The channels of a playlist, by identifier, given once [held] is over.
+final class _HeldVideos implements PlaylistVideoRepository {
+  new(this.files);
+
+  final Map<int, String> files;
+  Completer<void>? held;
+
+  @override
+  Future<Map<int, VideoSpot>> spots(
+    SourceId source,
+    CatalogKind kind,
+    Iterable<int> ids,
+  ) async {
+    await held?.future;
+    return {
+      for (final id in ids)
+        if (files[id] case final file?) id: (place: 0, file: file),
+    };
+  }
+
+  @override
+  Future<List<ProviderEpisode>> episodes(SourceId source, int seriesId) async =>
+      const [];
+}
+
 final SourceId _source = aSubscription.id;
 final _at = DateTime.utc(2026, 12, 10, 20, 30);
 
@@ -279,16 +304,22 @@ void main() {
     test('zaps round the list, and back to the channel before', () async {
       await watch(const MineList());
       final session = sessionOf(const MineList())..zap(1);
+      await settle();
       expect(player.streamId, 21);
       session
         ..zap(-1)
         ..zap(-1);
+      await settle();
       expect(player.streamId, 61);
+      // Zapped past before it could open: TF1 never took the connection.
+      expect(player.opened, hasLength(3));
       session.zap(1);
+      await settle();
       expect(player.streamId, 11);
       expect(tuning(const MineList()).previous?.channel, m6);
 
       session.back();
+      await settle();
       expect(player.streamId, 61);
       expect(tuning(const MineList()).previous?.channel, tf1);
     });
@@ -306,6 +337,7 @@ void main() {
       expect(tuning(const RecentList()).notice, isA<NumberMissing>());
 
       await session.tuneNumber(6);
+      await settle();
       expect(player.streamId, 61);
       final now = tuning(const RecentList());
       expect(now.list, const MineList());
@@ -316,6 +348,7 @@ void main() {
       session.back();
       expect(tuning(const RecentList()).position, isNull);
       session.zap(1);
+      await settle();
       expect(player.streamId, 11);
     });
 
@@ -357,6 +390,7 @@ void main() {
       await settle();
       expect(player.opened, hasLength(3));
       await session.tuneNumber(1);
+      await settle();
       expect(player.streamId, 11);
       expect(tuning(const MineList()).failed, isFalse);
     });
@@ -455,6 +489,7 @@ void main() {
       await session.suspend();
       expect(player.stops, 1);
       session.resume();
+      await settle();
 
       expect(player.streamId, 11);
       expect(recent.kept[_source], hasLength(1));
@@ -483,6 +518,77 @@ void main() {
       await settle();
 
       expect(states.read().value?.hasPicture, isTrue);
+    });
+  });
+
+  group('a playlist', () {
+    late _HeldVideos videos;
+    late MemoryPlaces places;
+
+    setUp(() {
+      videos = _HeldVideos({11: '11.ts', 12: '12.ts', 21: '21.ts'});
+      places = MemoryPlaces()
+        ..kept[aPlaylist.id] = {
+          0: const VideoPlace(before: 'http://tv.example.net/a/'),
+        };
+      mine.kept[aPlaylist.id] = mine.kept[_source]!;
+      container = ProviderContainer(
+        overrides: [
+          ...settingsOverrides(settings: settings),
+          titleLanguageProvider.overrideWithValue('fr'),
+          ...profiled(),
+          subscriptionVaultProvider.overrideWithValue(MemoryVault([aPlaylist])),
+          videoPlaceVaultProvider.overrideWithValue(places),
+          playlistVideoRepositoryProvider.overrideWith((ref) => videos),
+          ...sorted(SortedSource(sortedChannels: [tf1, france2, m6, arte])),
+          myChannelsRepositoryProvider.overrideWith((ref) => mine),
+          recentChannelsRepositoryProvider.overrideWith((ref) => recent),
+          mediaPlayerProvider.overrideWithValue(player),
+          clockProvider.overrideWithValue(ManualClock(_at)),
+          ...troubleOverrides(network, account),
+        ],
+      );
+      addTearDown(container.dispose);
+    });
+
+    test('plays its channels, from their address', () async {
+      await watch(const MineList());
+      await settle();
+      expect(
+        '${player.opened.single.address}',
+        'http://tv.example.net/a/11.ts',
+      );
+    });
+
+    test('says when no version is in the list any more', () async {
+      videos.files.clear();
+      await watch(const MineList());
+      await settle();
+
+      expect(player.opened, isEmpty);
+      expect(tuning(const MineList()).failed, isTrue);
+    });
+
+    test('goes on with the next version when one left the list', () async {
+      videos.files.remove(11);
+      await watch(const MineList());
+      await settle();
+      expect(player.opened.single.address.path, '/a/12.ts');
+    });
+
+    test('does not take a failure of the channel left for the next', () async {
+      await watch(const MineList());
+      await settle();
+      final held = videos.held = Completer<void>();
+      sessionOf(const MineList()).zap(1);
+      player.fails();
+      await settle();
+      expect(tuning(const MineList()).failed, isFalse);
+
+      held.complete();
+      await settle();
+      expect(player.opened.last.address.path, '/a/21.ts');
+      expect(tuning(const MineList()).failed, isFalse);
     });
   });
 
@@ -594,6 +700,7 @@ void main() {
         expect((cut.allowed, cut.used, cut.cut), (1, 1, true));
 
         sessionOf(const MineList()).retry();
+        await settle();
         player.fails(const PlaybackFailure.refused(status: 403));
         await settle();
         expect((now().trouble! as ScreensTrouble).cut, isFalse);
@@ -611,6 +718,7 @@ void main() {
         expect(now().notice, isNull);
 
         session.retry();
+        await settle();
         expect(now().failed, isFalse);
         expect(player.opened, hasLength(2));
         player.fails();
@@ -622,11 +730,13 @@ void main() {
 
         // Tried again by the app itself: nothing said, until it plays.
         session.retry(byViewer: false);
+        await settle();
         player.fails();
         await settle();
         expect(now().notice, isNull);
         network.internet = true;
         session.retry(byViewer: false);
+        await settle();
         player.plays();
         await settle();
         expect(
@@ -660,10 +770,12 @@ void main() {
 
       await session.suspend();
       session.retry();
+      await settle();
       expect(player.opened, hasLength(1));
       expect(now().failed, isTrue);
 
       session.resume();
+      await settle();
       expect(player.opened, hasLength(2));
       expect(now().failed, isFalse);
     });

@@ -53,11 +53,15 @@ Future<PlaybackPlan?> resumePlan(
     final info = version.extension == null
         ? await ref.watch(titleMovieInfoProvider(version.id).future)
         : null;
+    final request = await client.movie(
+      version.id,
+      extension: version.extension ?? info?.extension,
+    );
+    if (request == null) return null;
     return moviePlan(
-      client: client,
-      source: source,
+      request: request,
+      source: source.id,
       work: title.work,
-      version: version,
       title: name,
       language: language,
       info: info,
@@ -81,8 +85,8 @@ Future<PlaybackPlan?> resumePlan(
       ? null
       : await _soon(pages.season(id, season, metadata));
   return seriesPlan(
-    client: client,
-    source: source,
+    requests: await client.episodes(episodes),
+    source: source.id,
     work: title.work,
     episodes: episodes,
     start: start,

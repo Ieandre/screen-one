@@ -64,6 +64,37 @@ List<Object?> stagedRow(CatalogEntry entry) => switch (entry) {
   ],
 };
 
+/// The values of the staged row of [video], in the order of the columns of
+/// the staging table: kind, item id, place, file, series, season, number,
+/// title, picture.
+List<Object?> stagedVideo(ListedVideo video) => switch (video) {
+  ListedChannel(:final entry, :final spot) => [
+    CatalogKind.live.index,
+    entry.streamId,
+    spot.place,
+    spot.file,
+    ...[null, null, null, null, null],
+  ],
+  ListedMovie(:final entry, :final spot) => [
+    CatalogKind.movie.index,
+    entry.streamId,
+    spot.place,
+    spot.file,
+    ...[null, null, null, null, null],
+  ],
+  ListedEpisode(:final seriesId, :final episode, :final spot) => [
+    CatalogKind.series.index,
+    episode.id,
+    spot.place,
+    spot.file,
+    seriesId,
+    episode.season,
+    episode.number,
+    episode.title,
+    episode.picture?.toString(),
+  ],
+};
+
 /// The entry stored in [row].
 CatalogEntry entryOf(CatalogItemRow row) => switch (row.kind) {
   CatalogKind.live => liveOf(row),

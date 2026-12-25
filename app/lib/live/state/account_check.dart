@@ -70,7 +70,8 @@ class AccountCheck extends _$AccountCheck {
     _again?.cancel();
     _again = null;
     final source = await ref.once(liveSourceProvider.future);
-    if (source == null || !ref.mounted) return null;
+    // A playlist says nothing of the subscription.
+    if (source is! XtreamSubscription || !ref.mounted) return null;
     final clock = ref.read(clockProvider);
     AccountTrouble? trouble;
     int? endsIn;
@@ -114,7 +115,7 @@ class AccountCheck extends _$AccountCheck {
     );
   }
 
-  Future<bool> _saidToday(XtreamSource source, DateTime now) async {
+  Future<bool> _saidToday(Subscription source, DateTime now) async {
     final notices = await ref.read(noticeRepositoryProvider.future);
     final said = await notices.givenAt(source.id, endsSoonNotice);
     return said != null && sameDay(said, now);

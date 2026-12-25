@@ -50,4 +50,4 @@ final class OpeningChannelProvider
   }
 }
 
-String _$openingChannelHash() => r'fe4886c88f14c4f1570096397e3328dd7ba73b5b';
+String _$openingChannelHash() => r'cdce83b305c11dcf57f3af81d28c92356b0d9b83';

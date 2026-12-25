@@ -14,6 +14,7 @@ import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/picture_cache.dart';
 import 'package:screen_one/player/state/playback_plan.dart';
+import 'package:screen_one/subscriptions/data/subscription_client.dart';
 import 'package:screen_one/titles/state/title_services.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one/titles/ui/title_page.dart';
@@ -24,6 +25,12 @@ import 'package:screen_one_sources/screen_one_sources.dart';
 import 'profiles.dart';
 
 /// The source of the tests: an invented server.
+final Subscription titleSubscription = Subscription.xtream(
+  titleSource,
+  modifiedAt: DateTime.utc(2026, 12, 9),
+);
+
+/// The source of [titleSubscription].
 final XtreamSource titleSource = XtreamSource(
   id: const SourceId('test'),
   servers: [Uri.parse('http://tv.example.net:8080')],
@@ -767,6 +774,12 @@ final class TitleWorld {
     dio: Dio()..httpClientAdapter = Unreachable(),
   );
 
+  /// The same, as the app asks it.
+  late final SubscriptionClient titleClient = XtreamSubscriptionClient.over(
+    titleSource,
+    client,
+  );
+
   /// Keeps what was watched of the episode or the movie [key].
   void watch(
     WatchKey key, {
@@ -785,8 +798,8 @@ final class TitleWorld {
   /// The overrides that make the app read this world.
   List<Override> get overrides => [
     clockProvider.overrideWithValue(clock),
-    titleSourceProvider.overrideWith((ref) async => titleSource),
-    titleClientProvider.overrideWith((ref) async => client),
+    titleSourceProvider.overrideWith((ref) async => titleSubscription),
+    titleClientProvider.overrideWith((ref) async => titleClient),
     workRepositoryProvider.overrideWith((ref) async => works),
     metadataCacheProvider.overrideWith((ref) async => cache),
     watchRepositoryProvider.overrideWith((ref) async => watched),

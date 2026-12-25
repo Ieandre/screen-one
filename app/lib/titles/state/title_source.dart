@@ -16,9 +16,9 @@ part 'title_source.g.dart';
 /// The source whose movies and series are shown: the subscription in use.
 /// Null before one is added; read again after each import.
 @Riverpod(keepAlive: true)
-Future<XtreamSource?> titleSource(Ref ref) {
+Future<Subscription?> titleSource(Ref ref) {
   ref.watch(catalogRevisionProvider);
-  return ref.watch(activeXtreamSourceProvider.future);
+  return ref.watch(activeSubscriptionProvider.future);
 }
 
 /// The language of the interface, as the app speaks it: the one chosen, or

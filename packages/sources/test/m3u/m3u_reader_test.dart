@@ -13,6 +13,21 @@ import 'package:test/test.dart';
 }
 
 void main() {
+  test('tells a movie by its file, even before a slash', () {
+    final reader = M3uReader()..addLine('#EXTINF:-1,Dune');
+    expect(
+      reader.addLine('http://tv.example.net/a/5.MKV/')!.kind,
+      CatalogKind.movie,
+    );
+  });
+
+  test('reads attributes without quotes, and leaves out broken ones', () {
+    final reader = M3uReader()
+      ..addLine('#EXTINF:-1 =x tvg-id = c1 tvg-chno=7 group-title="TNT,TF1');
+    final entry = reader.addLine('http://tv.example.net/1.ts')!;
+    expect((entry.guideId, entry.number, entry.group), ('c1', 7, null));
+  });
+
   test('reads a full entry', () {
     final (entries, _) = read('''
 #EXTM3U

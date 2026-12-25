@@ -4,6 +4,7 @@ import 'package:screen_one_sorting/src/data/house_channels.dart';
 import 'package:screen_one_sorting/src/genres.dart';
 import 'package:screen_one_sorting/src/matches.dart';
 import 'package:screen_one_sorting/src/names.dart';
+import 'package:screen_one_sorting/src/playlist_groups.dart';
 import 'package:screen_one_sorting/src/references.dart';
 import 'package:screen_one_sorting/src/similarity.dart';
 import 'package:screen_one_sorting/src/text.dart';
@@ -118,16 +119,23 @@ void _addNew(List<String> list, Iterable<String> items) {
 /// It reproduces the prototype in `outils/rangement/rangement.py`, checked
 /// on the test list. Run it away from the interface: a list of 30,000
 /// entries takes about a second.
+///
+/// With [playlist], the categories are the groups of a playlist, that have
+/// no common form (see `readGroup`). A channel whose country nothing tells
+/// is then of [home] when the dictionary knows it there.
 SortingResult sortChannels({
   required List<CatalogCategory> categories,
   required List<LiveEntry> entries,
   required MatchClocks clocks,
   ReferenceChannels? references,
+  bool playlist = false,
+  String? home,
 }) {
+  final read = playlist ? readGroup : readCategory;
   final infos = <String, CategoryInfo>{
-    for (final category in categories) category.id: readCategory(category.name),
+    for (final category in categories) category.id: read(category.name),
   };
-  final unknown = readCategory('');
+  final unknown = read('');
   final found = <(String, String), _Channel>{};
   var separators = 0;
   var junk = 0;
@@ -142,7 +150,7 @@ SortingResult sortChannels({
       separators++;
       continue;
     }
-    final name = readEntryName(raw);
+    final name = readEntryName(playlist ? entryNameOfPlaylist(raw) : raw);
     if (name.base.isEmpty) {
       junk++;
       continue;
@@ -166,18 +174,23 @@ SortingResult sortChannels({
                   categoryGenre == ChannelGenre.events)
         ? ChannelGenre.events
         : null;
-    final key = (
-      category.country,
-      nameKey(name.base) + (caribbean ? '|car' : ''),
-    );
+    var country = category.country;
+    if (playlist && country == Regions.international) {
+      country =
+          countryOfEntry(name, entry.guideId) ??
+          (home != null && _houseChannelOf(home, name.base) != null
+              ? home
+              : country);
+    }
+    final key = (country, nameKey(name.base) + (caribbean ? '|car' : ''));
     final channel = found[key] ??= _Channel(
       key,
-      category.country,
+      country,
       name.base,
       caribbean,
       CategoryInfo(
         name: category.name,
-        country: category.country,
+        country: country,
         genre: categoryGenre,
         subgroup: category.subgroup,
       ),
@@ -363,7 +376,9 @@ _Sorted _sort(
 ) {
   final country = channel.country;
   final french = frenchSpeaking.contains(country);
-  final house = channel.caribbean ? null : _houseChannel(channel);
+  final house = channel.caribbean
+      ? null
+      : _houseChannelOf(country, channel.base);
   final guideIds = [for (final id in channel.guideIds) lower(id)];
   final reference = house == null
       ? references.find(channel.base, country, guideIds)
@@ -439,11 +454,12 @@ _Sorted _sort(
 ChannelSubgroup? _brand(String name) =>
     name.isEmpty ? null : ChannelSubgroup.brand(name);
 
-HouseChannel? _houseChannel(_Channel channel) {
-  final key = nameKey(channel.base);
-  final alias = houseAliases[channel.country]?[key];
-  return _house[(channel.country, key)] ??
-      (alias == null ? null : _house[(channel.country, nameKey(alias))]);
+/// The channel of the dictionary called [name] in [country], if any.
+HouseChannel? _houseChannelOf(String country, String name) {
+  final key = nameKey(name);
+  final alias = houseAliases[country]?[key];
+  return _house[(country, key)] ??
+      (alias == null ? null : _house[(country, nameKey(alias))]);
 }
 
 /// Subgroups of a single channel are dropped, except in regions: a

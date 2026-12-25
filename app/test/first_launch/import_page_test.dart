@@ -45,7 +45,7 @@ void main() {
     // Ends with the test.
     container
         .read(catalogImportProvider.notifier)
-        .start(aSubscription as XtreamSubscription)
+        .start(aSubscription)
         .ignore();
     GoRouter.of(context).go(importPath);
     await settle(tester);

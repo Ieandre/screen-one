@@ -175,8 +175,8 @@ void main() {
           recentSearchesRepositoryProvider.overrideWith((ref) async => recent),
           searchTrendsProvider.overrideWith((ref) async => trends),
           voiceInputProvider.overrideWithValue(voice),
-          titleSourceProvider.overrideWith((ref) async => titleSource),
-          liveSourceProvider.overrideWith((ref) async => titleSource),
+          titleSourceProvider.overrideWith((ref) async => titleSubscription),
+          liveSourceProvider.overrideWith((ref) async => titleSubscription),
           liveCountriesProvider.overrideWith((ref) async => {'FR'}),
           liveCountryCountsProvider.overrideWith(
             (ref) async => {'FR': 3, 'BR': 1},

@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:screen_one/subscriptions/data/catalog_download.dart';
 import 'package:screen_one/subscriptions/data/open_guide.dart';
+import 'package:screen_one/subscriptions/data/playlist_download.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 import 'package:screen_one_sorting/screen_one_sorting.dart';
@@ -19,10 +20,7 @@ abstract interface class CatalogImporter {
   /// Imports [parts] of the catalog of [subscription], and tells how it
   /// goes. The stream ends with the import; it fails when the import stops
   /// on an error other than a part the provider did not give.
-  Stream<ImportNews> run(
-    XtreamSubscription subscription, {
-    Set<ImportPart> parts,
-  });
+  Stream<ImportNews> run(Subscription subscription, {Set<ImportPart> parts});
 }
 
 /// The import stopped on an error, in its own isolate.
@@ -47,18 +45,25 @@ final class IsolateCatalogImporter implements CatalogImporter {
   /// channels with the help of the reference channels [_references] give:
   /// the iptv-org database, reduced and compressed. The examples of the
   /// sorting show the channels of [_home], the country of the device,
-  /// first.
-  const new(this._file, {required this._references, this._home});
+  /// first. The places of the videos of a playlist are kept in [_places].
+  const new(
+    this._file, {
+    required this._references,
+    required this._places,
+    this._home,
+  });
 
   final File _file;
 
   final Future<Uint8List> Function() _references;
 
+  final VideoPlaceVault _places;
+
   final String? _home;
 
   @override
   Stream<ImportNews> run(
-    XtreamSubscription subscription, {
+    Subscription subscription, {
     Set<ImportPart> parts = const {...ImportPart.values},
   }) {
     final news = StreamController<ImportNews>();
@@ -69,6 +74,8 @@ final class IsolateCatalogImporter implements CatalogImporter {
       switch (message) {
         case ImportNews():
           news.add(message);
+        case _PlacesFound():
+          unawaited(_keep(subscription.id, message));
         case [final Object? error, final Object? stack]:
           news.addError(ImportStopped('$error', '$stack'));
         case null:
@@ -80,13 +87,21 @@ final class IsolateCatalogImporter implements CatalogImporter {
       await Isolate.spawn(
         _import,
         (
-          port.sendPort,
-          subscription.source,
-          _file.path,
-          parts,
-          // Read only when the channels are sorted now.
-          parts.contains(ImportPart.channels) ? await _references() : null,
-          _home,
+          port: port.sendPort,
+          subscription: subscription,
+          path: _file.path,
+          parts: parts,
+          // Read only when the channels are sorted now: a playlist brings
+          // them with the rest.
+          references:
+              parts.contains(ImportPart.channels) ||
+                  subscription is PlaylistSubscription
+              ? await _references()
+              : null,
+          home: _home,
+          places: subscription is PlaylistSubscription
+              ? await _places.places(subscription.id)
+              : const <int, VideoPlace>{},
         ),
         onError: port.sendPort,
         onExit: port.sendPort,
@@ -106,47 +121,121 @@ final class IsolateCatalogImporter implements CatalogImporter {
     );
     return news.stream;
   }
+
+  Future<void> _keep(SourceId source, _PlacesFound found) async {
+    try {
+      await _places.keepPlaces(source, found.places);
+      found.reply.send(null);
+    } on VaultFailure catch (failure) {
+      found.reply.send(failure);
+    }
+  }
 }
 
+/// The places of the videos of a playlist, to keep encrypted: only the
+/// interface can. [reply] is told what went wrong, or null.
+final class _PlacesFound {
+  const new(this.places, this.reply);
+
+  final Map<int, VideoPlace> places;
+  final SendPort reply;
+}
+
+/// What the isolate of an import is given.
+typedef _Job = ({
+  SendPort port,
+  Subscription subscription,
+  String path,
+  Set<ImportPart> parts,
+  Uint8List? references,
+  String? home,
+  Map<int, VideoPlace> places,
+});
+
 /// The import, in its own isolate: what it tells goes through the port.
-Future<void> _import(
-  (SendPort, XtreamSource, String, Set<ImportPart>, Uint8List?, String?) job,
-) async {
-  final (port, source, path, parts, references, home) = job;
+Future<void> _import(_Job job) async {
   const clock = SystemClock();
   // Logs of this isolate hide what the source registers in it.
   final redactor = Redactor();
-  final database = ScreenOneDatabase.openHere(File(path));
-  final client = XtreamClient(source: source, redactor: redactor, clock: clock);
+  final database = ScreenOneDatabase.openHere(File(job.path));
   final guides = XmltvClient(
     redactor: redactor,
     clock: clock,
-    userAgent: source.userAgent ?? 'ScreenOne',
+    userAgent:
+        switch (job.subscription) {
+          XtreamSubscription(:final source) => source.userAgent,
+          PlaylistSubscription(:final source) => source.userAgent,
+        } ??
+        'ScreenOne',
   );
   // Apart: what the provider asks the app to call itself is not told to
   // others.
   final openGuides = XmltvClient(redactor: redactor, clock: clock);
+  final openGuide = (guide: frenchOpenGuide, client: openGuides);
+  final references = switch (job.references) {
+    null => null,
+    final compressed => readReferences(compressed),
+  };
   try {
-    await downloadCatalog(
-      database,
-      source: source.id,
-      client: client,
-      guides: guides,
-      clock: clock,
-      tell: port.send,
-      references: references == null ? null : readReferences(references),
-      home: home,
-      parts: parts,
-      guideLinks: source.guides,
-      openGuide: (guide: frenchOpenGuide, client: openGuides),
-    );
+    switch (job.subscription) {
+      case XtreamSubscription(:final source):
+        final client = XtreamClient(
+          source: source,
+          redactor: redactor,
+          clock: clock,
+        );
+        try {
+          await downloadCatalog(
+            database,
+            source: source.id,
+            client: client,
+            guides: guides,
+            clock: clock,
+            tell: job.port.send,
+            references: references,
+            home: job.home,
+            parts: job.parts,
+            guideLinks: source.guides,
+            openGuide: openGuide,
+          );
+        } finally {
+          client.close();
+        }
+      case PlaylistSubscription(:final source):
+        final client = PlaylistClient(source: source, redactor: redactor);
+        try {
+          await downloadPlaylist(
+            database,
+            source: source.id,
+            client: client,
+            guides: guides,
+            clock: clock,
+            tell: job.port.send,
+            known: job.places,
+            keepPlaces: (places) => _askToKeep(job.port, places),
+            references: references,
+            home: job.home,
+            parts: job.parts,
+            guideLinks: source.guides,
+            openGuide: openGuide,
+          );
+        } finally {
+          client.close();
+        }
+    }
   } finally {
-    client.close();
     guides.close();
     openGuides.close();
     await database.close();
   }
   Isolate.exit();
+}
+
+/// Asks the interface to keep [places], and waits until it has.
+Future<void> _askToKeep(SendPort interface, Map<int, VideoPlace> places) async {
+  final reply = ReceivePort();
+  interface.send(_PlacesFound(places, reply.sendPort));
+  if (await reply.first case final VaultFailure failure) throw failure;
 }
 
 /// The reference channels of [compressed]: the iptv-org database, reduced

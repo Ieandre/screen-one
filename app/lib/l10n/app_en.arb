@@ -449,18 +449,6 @@
   "@checkLimitsDetail": {
     "description": "Check line, on the right: a playlist does not say its expiry nor its screens."
   },
-  "checkPlaylistTitle": "This link is not enough yet",
-  "@checkPlaylistTitle": {
-    "description": "Check screen: title when a plain link to a list was read: the app cannot import it yet."
-  },
-  "checkPlaylistImport": "Import of the list",
-  "@checkPlaylistImport": {
-    "description": "Check screen, for a plain link to a list: the line that says it cannot be imported yet."
-  },
-  "checkPlaylistImportDetail": "not possible yet with a plain link: enter your credentials",
-  "@checkPlaylistImportDetail": {
-    "description": "Check screen, for a plain link to a list: what to do instead."
-  },
   "entryMissingServer": "The server address is missing",
   "@entryMissingServer": {
     "description": "Entry of a subscription: the server field is empty."
@@ -2005,6 +1993,10 @@
   "@liveTechXtream": {
     "description": "Technical information: a source reached through the Xtream Codes API."
   },
+  "liveTechPlaylist": "M3U playlist",
+  "@liveTechPlaylist": {
+    "description": "Technical information: a source given as the link of a playlist."
+  },
   "troubleRetryIn": "Trying again by itself in {seconds} s",
   "@troubleRetryIn": {
     "description": "Trouble screen: the app tries again by itself in this many seconds.",
@@ -3302,6 +3294,10 @@
   "titleTechNothing": "The provider gives no technical information about this version.",
   "@titleTechNothing": {
     "description": "Page of a title, technical information: there is none."
+  },
+  "titleGone": "No longer in your list",
+  "@titleGone": {
+    "description": "Page of a title: it cannot be played, the last update of the catalog no longer has it."
   },
   "titleSeason": "Season {number}",
   "@titleSeason": {

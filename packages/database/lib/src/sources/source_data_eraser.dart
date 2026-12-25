@@ -71,6 +71,7 @@ final class SourceDataEraser implements SourceEraser {
     });
     if (key != null) {
       await _deleteRows('works', 'source', key);
+      await _deleteVideos(key);
       for (final guide in guides) {
         await _deleteRows('guide_programs', 'guide', guide);
         await _deleteRows('guide_channels', 'guide', guide);
@@ -89,6 +90,21 @@ final class SourceDataEraser implements SourceEraser {
     _database.notifyUpdates({
       for (final table in _database.allTables) TableUpdate.onTable(table),
     });
+  }
+
+  /// Deletes the videos of the playlist [source], a chunk at a time. Their
+  /// table has no row number: its key stands for it.
+  Future<void> _deleteVideos(int source) async {
+    int deleted;
+    do {
+      deleted = await _database.customUpdate(
+        'DELETE FROM playlist_videos WHERE (source, kind, item_id) IN '
+        '(SELECT source, kind, item_id FROM playlist_videos '
+        'WHERE source = ? LIMIT ?)',
+        variables: [Variable.withInt(source), Variable.withInt(_rowsAtOnce)],
+        updateKind: UpdateKind.delete,
+      );
+    } while (deleted > 0);
   }
 
   /// Deletes the rows of [table] whose [column] is [value], a chunk at a

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -9,7 +10,8 @@ import 'package:screen_one_core/screen_one_core.dart';
 /// DECISIONS.md, point 9).
 ///
 /// The vault holds every secret of the app: [clear] empties it all.
-final class SecureSubscriptionVault implements SubscriptionVault {
+final class SecureSubscriptionVault
+    implements SubscriptionVault, VideoPlaceVault {
   /// A vault in [storage], or in the system's secure storage.
   const new([FlutterSecureStorage? storage])
     : _storage = storage ?? systemSecureStorage;
@@ -18,6 +20,9 @@ final class SecureSubscriptionVault implements SubscriptionVault {
 
   /// Before the id of each subscription, in the names of what is kept.
   static const _prefix = 'subscription.';
+
+  /// Before the id of a playlist, in the name of the places of its videos.
+  static const _placesPrefix = 'places.';
 
   /// The version of what is kept, to read older versions after a change.
   static const _format = 1;
@@ -38,16 +43,89 @@ final class SecureSubscriptionVault implements SubscriptionVault {
   }
 
   @override
-  Future<void> keep(Subscription subscription) => _writing(
-    () => _storage.write(
+  Future<void> keep(Subscription subscription) => _writing(() async {
+    await _storage.write(
       key: '$_prefix${subscription.id.value}',
       value: jsonEncode(_encode(subscription)),
-    ),
-  );
+    );
+    // Entered again as credentials: its links hold secrets no longer used.
+    if (subscription is XtreamSubscription) await _dropPlaces(subscription.id);
+  });
+
+  Future<void> _dropPlaces(SourceId id) async {
+    final key = '$_placesPrefix${id.value}';
+    if (await _storage.containsKey(key: key)) await _storage.delete(key: key);
+  }
 
   @override
-  Future<void> forget(SourceId id) =>
-      _writing(() => _storage.delete(key: '$_prefix${id.value}'));
+  Future<void> forget(SourceId id) => _writing(() async {
+    await _storage.delete(key: '$_prefix${id.value}');
+    await _dropPlaces(id);
+  });
+
+  // Compressed: a playlist whose videos share little has thousands of
+  // places, much alike.
+  @override
+  Future<Map<int, VideoPlace>> places(SourceId source) async {
+    try {
+      final kept = await _storage.read(key: '$_placesPrefix${source.value}');
+      if (kept == null) return const {};
+      final json = jsonDecode(utf8.decode(gzip.decode(base64Decode(kept))));
+      return _decodePlaces(json);
+    } on PlatformException catch (_, stack) {
+      Error.throwWithStackTrace(const VaultFailure.unreadable(), stack);
+    } on FormatException catch (_, stack) {
+      Error.throwWithStackTrace(const VaultFailure.unreadable(), stack);
+    }
+  }
+
+  @override
+  Future<void> keepPlaces(SourceId source, Map<int, VideoPlace> places) =>
+      _writing(
+        () => _storage.write(
+          key: '$_placesPrefix${source.value}',
+          value: base64Encode(
+            gzip.encode(
+              utf8.encode(
+                jsonEncode({
+                  'format': _format,
+                  'places': [
+                    for (final MapEntry(key: number, value: place)
+                        in places.entries)
+                      [number, place.before, place.after, place.headers],
+                  ],
+                }),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  /// Throws a [FormatException] when [json] is not what [keepPlaces] wrote.
+  static Map<int, VideoPlace> _decodePlaces(Object? json) {
+    if (json case {'format': _format, 'places': final List<Object?> places}) {
+      return Map.fromEntries(places.map(_decodePlace));
+    }
+    throw const FormatException('Not places');
+  }
+
+  static MapEntry<int, VideoPlace> _decodePlace(Object? json) => switch (json) {
+    [
+      final int number,
+      final String before,
+      final String after,
+      final Map<String, Object?> headers,
+    ] =>
+      MapEntry(
+        number,
+        VideoPlace(
+          before: before,
+          after: after,
+          headers: headers.cast<String, String>(),
+        ),
+      ),
+    _ => throw const FormatException('Not a place'),
+  };
 
   @override
   Future<void> clear() => _writing(_storage.deleteAll);

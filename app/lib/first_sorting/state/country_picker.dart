@@ -130,7 +130,7 @@ final class CountryPicking {
 }
 
 /// The countries of the subscription kept, to tick, as the second step of
-/// the first sorting: null without an Xtream subscription, or before its
+/// the first sorting: null without a subscription, or before its
 /// channels are there.
 ///
 /// The channels are read once: an import that ends meanwhile does not undo
@@ -141,7 +141,7 @@ class CountryPicker extends _$CountryPicker {
 
   @override
   Future<CountryPicking?> build() async {
-    final source = (await ref.watch(activeXtreamSourceProvider.future))?.id;
+    final source = (await ref.watch(activeSubscriptionProvider.future))?.id;
     _source = source;
     if (source == null) return null;
     final channels = await ref.read(channelRepositoryProvider.future);

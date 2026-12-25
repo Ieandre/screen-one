@@ -7,3 +7,8 @@ part 'subscription_vault.g.dart';
 /// Where the subscriptions are kept, encrypted. Tests keep them in memory.
 @Riverpod(keepAlive: true)
 SubscriptionVault subscriptionVault(Ref ref) => const SecureSubscriptionVault();
+
+/// Where the places of the videos of the playlists are kept, encrypted.
+/// Tests keep them in memory.
+@Riverpod(keepAlive: true)
+VideoPlaceVault videoPlaceVault(Ref ref) => const SecureSubscriptionVault();

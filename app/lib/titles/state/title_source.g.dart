@@ -20,11 +20,11 @@ final titleSourceProvider = TitleSourceProvider._();
 final class TitleSourceProvider
     extends
         $FunctionalProvider<
-          AsyncValue<XtreamSource?>,
-          XtreamSource?,
-          FutureOr<XtreamSource?>
+          AsyncValue<Subscription?>,
+          Subscription?,
+          FutureOr<Subscription?>
         >
-    with $FutureModifier<XtreamSource?>, $FutureProvider<XtreamSource?> {
+    with $FutureModifier<Subscription?>, $FutureProvider<Subscription?> {
   /// The source whose movies and series are shown: the subscription in use.
   /// Null before one is added; read again after each import.
   TitleSourceProvider._()
@@ -43,17 +43,17 @@ final class TitleSourceProvider
 
   @$internal
   @override
-  $FutureProviderElement<XtreamSource?> $createElement(
+  $FutureProviderElement<Subscription?> $createElement(
     $ProviderPointer pointer,
   ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<XtreamSource?> create(Ref ref) {
+  FutureOr<Subscription?> create(Ref ref) {
     return titleSource(ref);
   }
 }
 
-String _$titleSourceHash() => r'a8f18a4f9898b7c3b8fa0cf5e9d88a228a412a70';
+String _$titleSourceHash() => r'a8f1420fee06ddd76471f3ed669470fbb8c05c7c';
 
 /// The language of the interface, as the app speaks it: the one chosen, or
 /// the device's own when the app speaks it.

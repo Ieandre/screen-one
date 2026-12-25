@@ -142,6 +142,10 @@ Les identifiants de test ne sont **jamais** versionnés : fichier local ignoré 
 
 **Décisions**
 - Formats V1 : API Xtream Codes (prioritaire) + M3U/M3U8 + guide TV XMLTV. Portails MAG / Stalker en V2.
+- ✅ (2026-12-25, validé par le porteur du projet) **Import des listes M3U** :
+  - un simple lien donne les chaînes, les films et les séries. Les épisodes (« Nom S01 E02 ») sont regroupés en séries et en saisons ; un épisode dont le nom ne se lit pas va dans les films ;
+  - **les adresses sont coupées en deux** : le début et les paramètres, qui portent les identifiants, vont dans le coffre chiffré, une fois par début commun ; la base ne garde que la fin (`12345.mkv`). Aucune nouvelle dépendance. Limite connue : une liste qui donne un jeton différent à chaque vidéo remplit le coffre ;
+  - **guide TV** : celui que la liste annonce est pris de lui-même. Sinon, si la France est affichée, le guide de secours remplit les chaînes françaises, reconnues aussi par leur nom. Les autres restent sans programme, et un guide s'ajoute dans Paramètres.
 - Détection d'un lien M3U de type Xtream (`get.php?username=…&password=…`) → bascule proposée vers l'API Xtream.
 - Plusieurs sources enregistrées, une seule active, bascule rapide ; favoris et historique propres à chaque source.
 - Ajout d'une source sur TV par QR code (mini serveur local sur la box, saisie sur le téléphone, aucun cloud) ou à la télécommande.
@@ -552,7 +556,7 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
   - Adresse tolérante : « http:// » est ajouté s'il manque, avec un message.
   - Un lien qui contient les identifiants est reconnu et traité comme des identifiants, pour avoir aussi films, séries et guide TV.
   - Un simple lien dit ce qu'il ne fournit pas : guide TV à ajouter, expiration et écrans non communiqués.
-  - ✅ (2026-12-22, validé par le porteur du projet) **En attendant l'import des listes M3U**, un simple lien n'est pas enregistré : la vérification dit « Ce lien ne suffit pas encore » et propose de saisir ses identifiants. À retirer quand cet import existera.
+  - ✅ (2026-12-25, validé par le porteur du projet ; remplace « Ce lien ne suffit pas encore ») Un simple lien est vérifié, enregistré puis importé comme des identifiants (point 3, « Import des listes M3U »).
   - Erreurs en clair (« Il manque le nom d'utilisateur », « Cette adresse ne ressemble pas à celle d'un serveur »), et la sélection va sur le champ en cause.
 - **Import** :
   - un mur d'affiches plat, qui dérive lentement, se remplit à des places dispersées, films puis séries. Les cases encore vides restent sombres, sans animation ;

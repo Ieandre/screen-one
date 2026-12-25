@@ -312,6 +312,53 @@ final class CatalogRepositoryProvider
 
 String _$catalogRepositoryHash() => r'0f6a5de6eed2f1a86fc5cbdda832ed21ed58aafd';
 
+/// Where the videos of the playlists are.
+
+@ProviderFor(playlistVideoRepository)
+final playlistVideoRepositoryProvider = PlaylistVideoRepositoryProvider._();
+
+/// Where the videos of the playlists are.
+
+final class PlaylistVideoRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<PlaylistVideoRepository>,
+          PlaylistVideoRepository,
+          FutureOr<PlaylistVideoRepository>
+        >
+    with
+        $FutureModifier<PlaylistVideoRepository>,
+        $FutureProvider<PlaylistVideoRepository> {
+  /// Where the videos of the playlists are.
+  PlaylistVideoRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'playlistVideoRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$playlistVideoRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<PlaylistVideoRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<PlaylistVideoRepository> create(Ref ref) {
+    return playlistVideoRepository(ref);
+  }
+}
+
+String _$playlistVideoRepositoryHash() =>
+    r'a537e6d6d2487cf5d9758954f0c75f3f8f952f73';
+
 /// The live channels of the sources, once sorted.
 
 @ProviderFor(channelRepository)

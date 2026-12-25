@@ -87,29 +87,22 @@ class _CheckPageState extends ConsumerState<CheckPage> {
       if (!mounted) return;
       // Edited from the settings: kept under the same id.
       final edited = subscription.id == editing;
-      switch (subscription) {
-        case XtreamSubscription() when edited:
-          // Edited from the settings: its catalog again, in the background,
-          // and back to them.
-          unawaited(
-            ref.read(catalogImportProvider.notifier).start(subscription),
-          );
-          context.go(MenuPage.settings.path);
-        case XtreamSubscription():
-          final kept = await ref.read(keptSubscriptionsProvider.future);
-          await ref
-              .read(setupProvider.notifier)
-              .begin(subscription.id, another: kept.length > 1);
-          if (!mounted) return;
-          // It runs on its own: the import screen only follows it.
-          unawaited(
-            ref.read(catalogImportProvider.notifier).start(subscription),
-          );
-          context.go(importPath);
-        case PlaylistSubscription():
-          // Not reached: a playlist is not imported yet, nor kept.
-          break;
+      final import = ref.read(catalogImportProvider.notifier);
+      if (edited) {
+        // Edited from the settings: its catalog again, in the background,
+        // and back to them.
+        unawaited(import.start(subscription));
+        context.go(MenuPage.settings.path);
+        return;
       }
+      final kept = await ref.read(keptSubscriptionsProvider.future);
+      await ref
+          .read(setupProvider.notifier)
+          .begin(subscription.id, another: kept.length > 1);
+      if (!mounted) return;
+      // It runs on its own: the import screen only follows it.
+      unawaited(import.start(subscription));
+      context.go(importPath);
     } on VaultFailure {
       // The encrypted storage of the device failed: kept nothing.
       if (mounted) _say(text.checkNotKept);
@@ -124,16 +117,12 @@ class _CheckPageState extends ConsumerState<CheckPage> {
     final progress = ref.watch(_check);
     final reading = progress.reading;
     final message = _message;
-    // A plain link is not imported yet: said here, rather than an app that
-    // stays empty.
-    final notYet = reading is PlaylistPlan && progress.recognized;
     return FirstLaunchFrame(
       logo: ScreenOneLogo.small(text.appTitle),
       child: CheckLayout(
         title: switch (reading) {
           EntryProblem() => _problem(text, reading),
           _ when progress.failure != null => text.checkNotRecognized,
-          _ when notYet => text.checkPlaylistTitle,
           _ when progress.recognized => text.checkRecognized,
           _ => text.checkTitle,
         },
@@ -142,12 +131,6 @@ class _CheckPageState extends ConsumerState<CheckPage> {
             for (final MapEntry(key: step, value: state)
                 in progress.lines.entries)
               _line(text, reading, progress, step, state),
-          if (notYet)
-            CheckLine(
-              text.checkPlaylistImport,
-              detail: text.checkPlaylistImportDetail,
-              state: CheckLineState.failed,
-            ),
         ],
         actions: ButtonRow(
           children: [
@@ -162,7 +145,6 @@ class _CheckPageState extends ConsumerState<CheckPage> {
                 label: switch (reading) {
                   EntryProblem() => text.checkEdit,
                   _ when progress.failure != null => text.checkRetry,
-                  _ when notYet => text.checkEdit,
                   _ => text.checkImport,
                 },
                 icon: null,
@@ -171,13 +153,12 @@ class _CheckPageState extends ConsumerState<CheckPage> {
                   EntryProblem() => _edit,
                   _ when progress.failure != null =>
                     ref.read(_check.notifier).retry,
-                  _ when notYet => _edit,
                   _ when progress.recognized => () => unawaited(_keep(text)),
                   _ => () => _say(text.checkWait),
                 },
               ),
             ),
-            if (reading is CheckPlan && !notYet)
+            if (reading is CheckPlan)
               GlassButton(label: text.checkEdit, onPressed: _edit),
           ],
         ),

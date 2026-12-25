@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:logging/logging.dart';
-import 'package:screen_one/subscriptions/data/guide_gaps.dart';
+import 'package:screen_one/subscriptions/data/import_steps.dart';
 import 'package:screen_one/subscriptions/data/open_guide.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
@@ -150,39 +150,17 @@ Future<void> downloadCatalog(
       ),
     );
     channels = guideIds;
-    final sorted = sortChannels(
+    sortedNow = await storeSortedChannels(
+      database,
+      source: source,
       categories: categories,
       entries: entries,
-      clocks: MatchClocks(
-        now: clock.now(),
-        serverOffset: await _serverOffset(client),
-      ),
+      clock: clock,
+      serverOffset: await _serverOffset(client),
       references: references,
+      home: home,
     );
-    sortedNow = sorted.channels;
-    final summary = sorted.summary;
-    await ChannelStore(database).replace(
-      source,
-      sorted.channels,
-      figures: (
-        entries: summary.entries,
-        categories: summary.categories,
-        separators: summary.separators,
-        junk: summary.junk,
-        typos: summary.typos,
-      ),
-      at: clock.now(),
-      examples: pickExamples(
-        categories: categories,
-        entries: entries,
-        result: sorted,
-        now: clock.now(),
-        home: home,
-      ),
-    );
-    return sorted.channels
-        .where((channel) => channel.genre != ChannelGenre.adult)
-        .length;
+    return countShown(sortedNow);
   });
   // Movies and series, then their works: one for all the versions of a
   // title (DECISIONS.md, point 4).
@@ -220,89 +198,21 @@ Future<void> downloadCatalog(
     );
     return count;
   });
-  await run(ImportPart.guide, () async {
-    final import = await GuideImport.begin(
+  await run(
+    ImportPart.guide,
+    () => importGuide(
       database,
       source: source,
+      guides: guides,
       clock: clock,
-    );
-    // The user's own guide is a choice: nothing is added to it.
-    final filling = openGuide != null && guideLinks.isEmpty
-        ? _fillingOf(
-            openGuide.guide,
-            sortedNow,
-            shown: await CountryChoiceStore(database).shown(source),
-            home: home,
-          )
-        : null;
-    try {
-      var count = await import.add(
-        guides
-            .read(
-              guideLinks.isEmpty ? client.guideUrls : guideLinks,
-              keepChannel: channels?.contains,
-            )
-            .map((item) {
-              if (item is GuideProgram) filling?.gaps.note(item);
-              return item;
-            }),
-      );
-      if (filling != null && filling.isNeeded(clock.now())) {
-        count += await _fill(import, openGuide!, filling.gaps);
-      }
-      await import.commit();
-      return count;
-    } on Object {
-      await import.abandon();
-      rethrow;
-    }
-  });
-}
-
-/// What [guide] would fill in, among the channels just [sorted]: null when
-/// its country is not one of those [shown], or [home] before any choice.
-GuideFilling? _fillingOf(
-  OpenGuide guide,
-  List<SortedChannel> sorted, {
-  required Set<String>? shown,
-  required String? home,
-}) => (shown ?? {?home}).contains(guide.country)
-    ? GuideFilling([
-        for (final channel in sorted)
-          if (channel.country == guide.country) channel,
-      ])
-    : null;
-
-/// Adds to [import] the programs of the open guide that fall in [gaps].
-/// Returns how many. Without it, the guide of the provider stays as it is.
-Future<int> _fill(
-  GuideImport import,
-  OpenGuideReader openGuide,
-  GuideGaps gaps,
-) async {
-  final guide = openGuide.guide;
-  try {
-    final count = await import.add(
-      openGuide.client
-          .read([
-            guide.link,
-          ], keepChannel: (id) => gaps.concerns(guide.listed(id)))
-          .expand(
-            (item) => switch (item) {
-              GuideProgram(:final channelId) => [
-                ?gaps.fill(item.copyWith(channelId: guide.listed(channelId))),
-              ],
-              // The names and the logos are those of the provider.
-              GuideChannel() => const <GuideItem>[],
-            },
-          ),
-    );
-    _log.info('The guide had gaps: $count programs added.');
-    return count;
-  } on SourceFailure catch (failure) {
-    _log.warning('The gaps of the guide could not be filled: $failure');
-    return 0;
-  }
+      links: guideLinks.isEmpty ? client.guideUrls : guideLinks,
+      channels: channels,
+      // The user's own guide is a choice: nothing is added to it.
+      openGuide: guideLinks.isEmpty ? openGuide : null,
+      sorted: sortedNow,
+      home: home,
+    ),
+  );
 }
 
 /// How far the clock of the provider's server is ahead of UTC: the times of

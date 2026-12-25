@@ -39,7 +39,7 @@ class Setup extends _$Setup {
     Subscription? subscription, {
     required bool withProfiles,
   }) async {
-    if (subscription is! XtreamSubscription) return state = null;
+    if (subscription == null) return state = null;
     final settings = await ref.read(appSettingsProvider.future);
     return state = switch (settings.setups[subscription.id]) {
       null => null,

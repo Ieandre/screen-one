@@ -1929,6 +1929,626 @@ class CatalogImportsCompanion extends UpdateCompanion<CatalogImportRow> {
   }
 }
 
+class $PlaylistVideosTable extends PlaylistVideos
+    with TableInfo<$PlaylistVideosTable, PlaylistVideoRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlaylistVideosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<int> source = GeneratedColumn<int>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<CatalogKind, int> kind =
+      GeneratedColumn<int>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<CatalogKind>($PlaylistVideosTable.$converterkind);
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<int> itemId = GeneratedColumn<int>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _placeMeta = const VerificationMeta('place');
+  @override
+  late final GeneratedColumn<int> place = GeneratedColumn<int>(
+    'place',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fileMeta = const VerificationMeta('file');
+  @override
+  late final GeneratedColumn<String> file = GeneratedColumn<String>(
+    'file',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seriesIdMeta = const VerificationMeta(
+    'seriesId',
+  );
+  @override
+  late final GeneratedColumn<int> seriesId = GeneratedColumn<int>(
+    'series_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _seasonMeta = const VerificationMeta('season');
+  @override
+  late final GeneratedColumn<int> season = GeneratedColumn<int>(
+    'season',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _numberMeta = const VerificationMeta('number');
+  @override
+  late final GeneratedColumn<int> number = GeneratedColumn<int>(
+    'number',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pictureMeta = const VerificationMeta(
+    'picture',
+  );
+  @override
+  late final GeneratedColumn<String> picture = GeneratedColumn<String>(
+    'picture',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    source,
+    kind,
+    itemId,
+    place,
+    file,
+    seriesId,
+    season,
+    number,
+    title,
+    picture,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'playlist_videos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlaylistVideoRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('place')) {
+      context.handle(
+        _placeMeta,
+        place.isAcceptableOrUnknown(data['place']!, _placeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_placeMeta);
+    }
+    if (data.containsKey('file')) {
+      context.handle(
+        _fileMeta,
+        file.isAcceptableOrUnknown(data['file']!, _fileMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fileMeta);
+    }
+    if (data.containsKey('series_id')) {
+      context.handle(
+        _seriesIdMeta,
+        seriesId.isAcceptableOrUnknown(data['series_id']!, _seriesIdMeta),
+      );
+    }
+    if (data.containsKey('season')) {
+      context.handle(
+        _seasonMeta,
+        season.isAcceptableOrUnknown(data['season']!, _seasonMeta),
+      );
+    }
+    if (data.containsKey('number')) {
+      context.handle(
+        _numberMeta,
+        number.isAcceptableOrUnknown(data['number']!, _numberMeta),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('picture')) {
+      context.handle(
+        _pictureMeta,
+        picture.isAcceptableOrUnknown(data['picture']!, _pictureMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {source, kind, itemId};
+  @override
+  PlaylistVideoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlaylistVideoRow(
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source'],
+      )!,
+      kind: $PlaylistVideosTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}item_id'],
+      )!,
+      place: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}place'],
+      )!,
+      file: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file'],
+      )!,
+      seriesId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}series_id'],
+      ),
+      season: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}season'],
+      ),
+      number: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}number'],
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      picture: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}picture'],
+      ),
+    );
+  }
+
+  @override
+  $PlaylistVideosTable createAlias(String alias) {
+    return $PlaylistVideosTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<CatalogKind, int, int> $converterkind =
+      const EnumIndexConverter<CatalogKind>(CatalogKind.values);
+  @override
+  bool get withoutRowId => true;
+}
+
+class PlaylistVideoRow extends DataClass
+    implements Insertable<PlaylistVideoRow> {
+  /// The source the video belongs to: its key in [Sources].
+  final int source;
+
+  /// The part of the catalog.
+  final CatalogKind kind;
+
+  /// The identifier of the channel, the movie or the episode.
+  final int itemId;
+
+  /// The number of its place, in the vault.
+  final int place;
+
+  /// The name of its file there; empty when the place says it all.
+  final String file;
+
+  /// Episodes: the identifier of the series.
+  final int? seriesId;
+
+  /// Episodes: the number of the season.
+  final int? season;
+
+  /// Episodes: the number in the season.
+  final int? number;
+
+  /// Episodes: the title.
+  final String? title;
+
+  /// Episodes: a picture.
+  final String? picture;
+  const PlaylistVideoRow({
+    required this.source,
+    required this.kind,
+    required this.itemId,
+    required this.place,
+    required this.file,
+    this.seriesId,
+    this.season,
+    this.number,
+    this.title,
+    this.picture,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source'] = Variable<int>(source);
+    {
+      map['kind'] = Variable<int>(
+        $PlaylistVideosTable.$converterkind.toSql(kind),
+      );
+    }
+    map['item_id'] = Variable<int>(itemId);
+    map['place'] = Variable<int>(place);
+    map['file'] = Variable<String>(file);
+    if (!nullToAbsent || seriesId != null) {
+      map['series_id'] = Variable<int>(seriesId);
+    }
+    if (!nullToAbsent || season != null) {
+      map['season'] = Variable<int>(season);
+    }
+    if (!nullToAbsent || number != null) {
+      map['number'] = Variable<int>(number);
+    }
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    if (!nullToAbsent || picture != null) {
+      map['picture'] = Variable<String>(picture);
+    }
+    return map;
+  }
+
+  PlaylistVideosCompanion toCompanion(bool nullToAbsent) {
+    return PlaylistVideosCompanion(
+      source: Value(source),
+      kind: Value(kind),
+      itemId: Value(itemId),
+      place: Value(place),
+      file: Value(file),
+      seriesId: seriesId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(seriesId),
+      season: season == null && nullToAbsent
+          ? const Value.absent()
+          : Value(season),
+      number: number == null && nullToAbsent
+          ? const Value.absent()
+          : Value(number),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
+      picture: picture == null && nullToAbsent
+          ? const Value.absent()
+          : Value(picture),
+    );
+  }
+
+  factory PlaylistVideoRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlaylistVideoRow(
+      source: serializer.fromJson<int>(json['source']),
+      kind: $PlaylistVideosTable.$converterkind.fromJson(
+        serializer.fromJson<int>(json['kind']),
+      ),
+      itemId: serializer.fromJson<int>(json['itemId']),
+      place: serializer.fromJson<int>(json['place']),
+      file: serializer.fromJson<String>(json['file']),
+      seriesId: serializer.fromJson<int?>(json['seriesId']),
+      season: serializer.fromJson<int?>(json['season']),
+      number: serializer.fromJson<int?>(json['number']),
+      title: serializer.fromJson<String?>(json['title']),
+      picture: serializer.fromJson<String?>(json['picture']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'source': serializer.toJson<int>(source),
+      'kind': serializer.toJson<int>(
+        $PlaylistVideosTable.$converterkind.toJson(kind),
+      ),
+      'itemId': serializer.toJson<int>(itemId),
+      'place': serializer.toJson<int>(place),
+      'file': serializer.toJson<String>(file),
+      'seriesId': serializer.toJson<int?>(seriesId),
+      'season': serializer.toJson<int?>(season),
+      'number': serializer.toJson<int?>(number),
+      'title': serializer.toJson<String?>(title),
+      'picture': serializer.toJson<String?>(picture),
+    };
+  }
+
+  PlaylistVideoRow copyWith({
+    int? source,
+    CatalogKind? kind,
+    int? itemId,
+    int? place,
+    String? file,
+    Value<int?> seriesId = const Value.absent(),
+    Value<int?> season = const Value.absent(),
+    Value<int?> number = const Value.absent(),
+    Value<String?> title = const Value.absent(),
+    Value<String?> picture = const Value.absent(),
+  }) => PlaylistVideoRow(
+    source: source ?? this.source,
+    kind: kind ?? this.kind,
+    itemId: itemId ?? this.itemId,
+    place: place ?? this.place,
+    file: file ?? this.file,
+    seriesId: seriesId.present ? seriesId.value : this.seriesId,
+    season: season.present ? season.value : this.season,
+    number: number.present ? number.value : this.number,
+    title: title.present ? title.value : this.title,
+    picture: picture.present ? picture.value : this.picture,
+  );
+  PlaylistVideoRow copyWithCompanion(PlaylistVideosCompanion data) {
+    return PlaylistVideoRow(
+      source: data.source.present ? data.source.value : this.source,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      place: data.place.present ? data.place.value : this.place,
+      file: data.file.present ? data.file.value : this.file,
+      seriesId: data.seriesId.present ? data.seriesId.value : this.seriesId,
+      season: data.season.present ? data.season.value : this.season,
+      number: data.number.present ? data.number.value : this.number,
+      title: data.title.present ? data.title.value : this.title,
+      picture: data.picture.present ? data.picture.value : this.picture,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlaylistVideoRow(')
+          ..write('source: $source, ')
+          ..write('kind: $kind, ')
+          ..write('itemId: $itemId, ')
+          ..write('place: $place, ')
+          ..write('file: $file, ')
+          ..write('seriesId: $seriesId, ')
+          ..write('season: $season, ')
+          ..write('number: $number, ')
+          ..write('title: $title, ')
+          ..write('picture: $picture')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    source,
+    kind,
+    itemId,
+    place,
+    file,
+    seriesId,
+    season,
+    number,
+    title,
+    picture,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlaylistVideoRow &&
+          other.source == this.source &&
+          other.kind == this.kind &&
+          other.itemId == this.itemId &&
+          other.place == this.place &&
+          other.file == this.file &&
+          other.seriesId == this.seriesId &&
+          other.season == this.season &&
+          other.number == this.number &&
+          other.title == this.title &&
+          other.picture == this.picture);
+}
+
+class PlaylistVideosCompanion extends UpdateCompanion<PlaylistVideoRow> {
+  final Value<int> source;
+  final Value<CatalogKind> kind;
+  final Value<int> itemId;
+  final Value<int> place;
+  final Value<String> file;
+  final Value<int?> seriesId;
+  final Value<int?> season;
+  final Value<int?> number;
+  final Value<String?> title;
+  final Value<String?> picture;
+  const PlaylistVideosCompanion({
+    this.source = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.place = const Value.absent(),
+    this.file = const Value.absent(),
+    this.seriesId = const Value.absent(),
+    this.season = const Value.absent(),
+    this.number = const Value.absent(),
+    this.title = const Value.absent(),
+    this.picture = const Value.absent(),
+  });
+  PlaylistVideosCompanion.insert({
+    required int source,
+    required CatalogKind kind,
+    required int itemId,
+    required int place,
+    required String file,
+    this.seriesId = const Value.absent(),
+    this.season = const Value.absent(),
+    this.number = const Value.absent(),
+    this.title = const Value.absent(),
+    this.picture = const Value.absent(),
+  }) : source = Value(source),
+       kind = Value(kind),
+       itemId = Value(itemId),
+       place = Value(place),
+       file = Value(file);
+  static Insertable<PlaylistVideoRow> custom({
+    Expression<int>? source,
+    Expression<int>? kind,
+    Expression<int>? itemId,
+    Expression<int>? place,
+    Expression<String>? file,
+    Expression<int>? seriesId,
+    Expression<int>? season,
+    Expression<int>? number,
+    Expression<String>? title,
+    Expression<String>? picture,
+  }) {
+    return RawValuesInsertable({
+      if (source != null) 'source': source,
+      if (kind != null) 'kind': kind,
+      if (itemId != null) 'item_id': itemId,
+      if (place != null) 'place': place,
+      if (file != null) 'file': file,
+      if (seriesId != null) 'series_id': seriesId,
+      if (season != null) 'season': season,
+      if (number != null) 'number': number,
+      if (title != null) 'title': title,
+      if (picture != null) 'picture': picture,
+    });
+  }
+
+  PlaylistVideosCompanion copyWith({
+    Value<int>? source,
+    Value<CatalogKind>? kind,
+    Value<int>? itemId,
+    Value<int>? place,
+    Value<String>? file,
+    Value<int?>? seriesId,
+    Value<int?>? season,
+    Value<int?>? number,
+    Value<String?>? title,
+    Value<String?>? picture,
+  }) {
+    return PlaylistVideosCompanion(
+      source: source ?? this.source,
+      kind: kind ?? this.kind,
+      itemId: itemId ?? this.itemId,
+      place: place ?? this.place,
+      file: file ?? this.file,
+      seriesId: seriesId ?? this.seriesId,
+      season: season ?? this.season,
+      number: number ?? this.number,
+      title: title ?? this.title,
+      picture: picture ?? this.picture,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (source.present) {
+      map['source'] = Variable<int>(source.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<int>(
+        $PlaylistVideosTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<int>(itemId.value);
+    }
+    if (place.present) {
+      map['place'] = Variable<int>(place.value);
+    }
+    if (file.present) {
+      map['file'] = Variable<String>(file.value);
+    }
+    if (seriesId.present) {
+      map['series_id'] = Variable<int>(seriesId.value);
+    }
+    if (season.present) {
+      map['season'] = Variable<int>(season.value);
+    }
+    if (number.present) {
+      map['number'] = Variable<int>(number.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (picture.present) {
+      map['picture'] = Variable<String>(picture.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlaylistVideosCompanion(')
+          ..write('source: $source, ')
+          ..write('kind: $kind, ')
+          ..write('itemId: $itemId, ')
+          ..write('place: $place, ')
+          ..write('file: $file, ')
+          ..write('seriesId: $seriesId, ')
+          ..write('season: $season, ')
+          ..write('number: $number, ')
+          ..write('title: $title, ')
+          ..write('picture: $picture')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $GuideChannelsTable extends GuideChannels
     with TableInfo<$GuideChannelsTable, GuideChannelRow> {
   @override
@@ -12466,6 +13086,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $CatalogItemsTable catalogItems = $CatalogItemsTable(this);
   late final $CatalogImportsTable catalogImports = $CatalogImportsTable(this);
+  late final $PlaylistVideosTable playlistVideos = $PlaylistVideosTable(this);
   late final $GuideChannelsTable guideChannels = $GuideChannelsTable(this);
   late final $GuideProgramsTable guidePrograms = $GuideProgramsTable(this);
   late final $GuideImportsTable guideImports = $GuideImportsTable(this);
@@ -12502,6 +13123,10 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   late final Index catalogItemsAdded = Index(
     'catalog_items_added',
     'CREATE INDEX catalog_items_added ON catalog_items (source, kind, added_at)',
+  );
+  late final Index playlistVideosSeries = Index(
+    'playlist_videos_series',
+    'CREATE INDEX playlist_videos_series ON playlist_videos (source, series_id)',
   );
   late final Index sortedChannelsByCountry = Index(
     'sorted_channels_by_country',
@@ -12552,6 +13177,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     categories,
     catalogItems,
     catalogImports,
+    playlistVideos,
     guideChannels,
     guidePrograms,
     guideImports,
@@ -12576,6 +13202,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     catalogItemsKey,
     catalogItemsCategory,
     catalogItemsAdded,
+    playlistVideosSeries,
     sortedChannelsByCountry,
     pictureFilesByUse,
     worksKey,
@@ -13599,6 +14226,315 @@ typedef $$CatalogImportsTableProcessedTableManager =
         >,
       ),
       CatalogImportRow,
+      PrefetchHooks Function()
+    >;
+typedef $$PlaylistVideosTableCreateCompanionBuilder =
+    PlaylistVideosCompanion Function({
+      required int source,
+      required CatalogKind kind,
+      required int itemId,
+      required int place,
+      required String file,
+      Value<int?> seriesId,
+      Value<int?> season,
+      Value<int?> number,
+      Value<String?> title,
+      Value<String?> picture,
+    });
+typedef $$PlaylistVideosTableUpdateCompanionBuilder =
+    PlaylistVideosCompanion Function({
+      Value<int> source,
+      Value<CatalogKind> kind,
+      Value<int> itemId,
+      Value<int> place,
+      Value<String> file,
+      Value<int?> seriesId,
+      Value<int?> season,
+      Value<int?> number,
+      Value<String?> title,
+      Value<String?> picture,
+    });
+
+class $$PlaylistVideosTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $PlaylistVideosTable> {
+  $$PlaylistVideosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<CatalogKind, CatalogKind, int> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get place => $composableBuilder(
+    column: $table.place,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get file => $composableBuilder(
+    column: $table.file,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seriesId => $composableBuilder(
+    column: $table.seriesId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get picture => $composableBuilder(
+    column: $table.picture,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PlaylistVideosTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $PlaylistVideosTable> {
+  $$PlaylistVideosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get place => $composableBuilder(
+    column: $table.place,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get file => $composableBuilder(
+    column: $table.file,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seriesId => $composableBuilder(
+    column: $table.seriesId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get picture => $composableBuilder(
+    column: $table.picture,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PlaylistVideosTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $PlaylistVideosTable> {
+  $$PlaylistVideosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<CatalogKind, int> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<int> get place =>
+      $composableBuilder(column: $table.place, builder: (column) => column);
+
+  GeneratedColumn<String> get file =>
+      $composableBuilder(column: $table.file, builder: (column) => column);
+
+  GeneratedColumn<int> get seriesId =>
+      $composableBuilder(column: $table.seriesId, builder: (column) => column);
+
+  GeneratedColumn<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => column);
+
+  GeneratedColumn<int> get number =>
+      $composableBuilder(column: $table.number, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get picture =>
+      $composableBuilder(column: $table.picture, builder: (column) => column);
+}
+
+class $$PlaylistVideosTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $PlaylistVideosTable,
+          PlaylistVideoRow,
+          $$PlaylistVideosTableFilterComposer,
+          $$PlaylistVideosTableOrderingComposer,
+          $$PlaylistVideosTableAnnotationComposer,
+          $$PlaylistVideosTableCreateCompanionBuilder,
+          $$PlaylistVideosTableUpdateCompanionBuilder,
+          (
+            PlaylistVideoRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $PlaylistVideosTable,
+              PlaylistVideoRow
+            >,
+          ),
+          PlaylistVideoRow,
+          PrefetchHooks Function()
+        > {
+  $$PlaylistVideosTableTableManager(
+    _$ScreenOneDatabase db,
+    $PlaylistVideosTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlaylistVideosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlaylistVideosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlaylistVideosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> source = const Value.absent(),
+                Value<CatalogKind> kind = const Value.absent(),
+                Value<int> itemId = const Value.absent(),
+                Value<int> place = const Value.absent(),
+                Value<String> file = const Value.absent(),
+                Value<int?> seriesId = const Value.absent(),
+                Value<int?> season = const Value.absent(),
+                Value<int?> number = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String?> picture = const Value.absent(),
+              }) => PlaylistVideosCompanion(
+                source: source,
+                kind: kind,
+                itemId: itemId,
+                place: place,
+                file: file,
+                seriesId: seriesId,
+                season: season,
+                number: number,
+                title: title,
+                picture: picture,
+              ),
+          createCompanionCallback:
+              ({
+                required int source,
+                required CatalogKind kind,
+                required int itemId,
+                required int place,
+                required String file,
+                Value<int?> seriesId = const Value.absent(),
+                Value<int?> season = const Value.absent(),
+                Value<int?> number = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String?> picture = const Value.absent(),
+              }) => PlaylistVideosCompanion.insert(
+                source: source,
+                kind: kind,
+                itemId: itemId,
+                place: place,
+                file: file,
+                seriesId: seriesId,
+                season: season,
+                number: number,
+                title: title,
+                picture: picture,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlaylistVideosTable, PlaylistVideoRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $PlaylistVideosTable,
+                    PlaylistVideoRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PlaylistVideosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $PlaylistVideosTable,
+      PlaylistVideoRow,
+      $$PlaylistVideosTableFilterComposer,
+      $$PlaylistVideosTableOrderingComposer,
+      $$PlaylistVideosTableAnnotationComposer,
+      $$PlaylistVideosTableCreateCompanionBuilder,
+      $$PlaylistVideosTableUpdateCompanionBuilder,
+      (
+        PlaylistVideoRow,
+        BaseReferences<
+          _$ScreenOneDatabase,
+          $PlaylistVideosTable,
+          PlaylistVideoRow
+        >,
+      ),
+      PlaylistVideoRow,
       PrefetchHooks Function()
     >;
 typedef $$GuideChannelsTableCreateCompanionBuilder =
@@ -19158,6 +20094,8 @@ class $ScreenOneDatabaseManager {
       $$CatalogItemsTableTableManager(_db, _db.catalogItems);
   $$CatalogImportsTableTableManager get catalogImports =>
       $$CatalogImportsTableTableManager(_db, _db.catalogImports);
+  $$PlaylistVideosTableTableManager get playlistVideos =>
+      $$PlaylistVideosTableTableManager(_db, _db.playlistVideos);
   $$GuideChannelsTableTableManager get guideChannels =>
       $$GuideChannelsTableTableManager(_db, _db.guideChannels);
   $$GuideProgramsTableTableManager get guidePrograms =>

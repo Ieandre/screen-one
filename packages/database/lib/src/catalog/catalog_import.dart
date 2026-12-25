@@ -9,6 +9,9 @@ import 'package:screen_one_database/src/database.dart';
 /// Rows written to the staging file at once.
 const _chunkSize = 2000;
 
+const _videoColumns =
+    'kind, item_id, place, file, series_id, season, number, title, picture';
+
 const _stagingColumns =
     'kind, item_id, name, category_id, image, added_at, rating, number, '
     'guide_id, archive_days, extension, genre, released_at';
@@ -47,6 +50,12 @@ final class CatalogImport {
         number INTEGER, guide_id TEXT, archive_days INTEGER NOT NULL,
         extension TEXT, genre TEXT, released_at INTEGER
       )''');
+    await database.customStatement('''
+      CREATE TABLE staging.videos (
+        kind INTEGER NOT NULL, item_id INTEGER NOT NULL,
+        place INTEGER NOT NULL, file TEXT NOT NULL, series_id INTEGER,
+        season INTEGER, number INTEGER, title TEXT, picture TEXT
+      )''');
     await database.customStatement('PRAGMA staging.journal_mode = OFF');
     await database.customStatement(
       'INSERT OR IGNORE INTO sources (source_id) VALUES (?)',
@@ -65,6 +74,9 @@ final class CatalogImport {
   final _categories = <CatalogKind, List<CatalogCategory>>{};
   final _counts = <CatalogKind, int>{};
   var _closed = false;
+
+  /// Whether the parts received are those of a playlist.
+  var _playlist = false;
 
   /// Sets the categories of [kind]. The categories of a part not given here
   /// stay as they are; their counts are updated.
@@ -92,6 +104,65 @@ final class CatalogImport {
     void Function(int count)? onProgress,
   }) => _stage(CatalogKind.series, entries, onProgress);
 
+  /// Receives the videos of a playlist, all its parts at once, as they
+  /// come. [series] is read once they are all received: they tell it.
+  ///
+  /// A playlist does not say when a title was added: it is when an import
+  /// first saw it, but for the titles of the first import.
+  Future<void> addPlaylist(
+    Stream<ListedVideo> videos, {
+    required Iterable<SeriesEntry> Function() series,
+  }) async {
+    _checkOpen();
+    if (_counts.isNotEmpty) throw StateError('A part was already received.');
+    _playlist = true;
+    _counts.addAll({for (final kind in CatalogKind.values) kind: 0});
+    var chunk = <ListedVideo>[];
+    Future<void> flush() async {
+      final rows = chunk;
+      chunk = [];
+      await _database.batch((batch) {
+        for (final video in rows) {
+          if (_entryOf(video) case final entry?) _stageItem(batch, entry);
+          batch.customStatement(
+            'INSERT INTO staging.videos ($_videoColumns) '
+            'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            stagedVideo(video),
+          );
+        }
+      });
+    }
+
+    await for (final video in videos) {
+      if (_entryOf(video) case final entry?) {
+        final kind = entry is LiveEntry ? CatalogKind.live : CatalogKind.movie;
+        _counts[kind] = _counts[kind]! + 1;
+      }
+      chunk.add(video);
+      if (chunk.length >= _chunkSize) await flush();
+    }
+    await flush();
+    await _database.batch((batch) {
+      for (final entry in series()) {
+        _stageItem(batch, entry);
+        _counts[CatalogKind.series] = _counts[CatalogKind.series]! + 1;
+      }
+    });
+  }
+
+  static CatalogEntry? _entryOf(ListedVideo video) => switch (video) {
+    ListedChannel(:final entry) => entry,
+    ListedMovie(:final entry) => entry,
+    ListedEpisode() => null,
+  };
+
+  static void _stageItem(Batch batch, CatalogEntry entry) =>
+      batch.customStatement(
+        'INSERT INTO staging.items ($_stagingColumns) '
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        stagedRow(entry),
+      );
+
   /// Replaces the parts received, then frees the staging file.
   ///
   /// The app can commit the live channels first, so that they are ready
@@ -106,6 +177,10 @@ final class CatalogImport {
       // whole is ten times faster (1 s against 13 s for 160,000 movies, on a
       // PC). A first import adds; a refresh rebuilds.
       final replacing = await _holdsAny(_counts.keys);
+      if (_playlist) {
+        await _dateNewTitles(now);
+        await _replaceVideos();
+      }
       for (final kind in _counts.keys) {
         await _replaceEntries(kind, now, indexNames: !replacing);
       }
@@ -135,6 +210,38 @@ final class CatalogImport {
         )
         .getSingle();
     return row.read<bool>('held');
+  }
+
+  /// Dates the titles staged: those the catalog holds keep their date, the
+  /// others are new [now], unless their part was never imported.
+  Future<void> _dateNewTitles(int now) => _database.customStatement(
+    '''
+      UPDATE staging.items AS staged SET added_at = CASE
+        WHEN EXISTS (
+          SELECT 1 FROM catalog_items old WHERE old.source = ?1
+            AND old.kind = staged.kind AND old.item_id = staged.item_id
+        ) THEN (
+          SELECT added_at FROM catalog_items old WHERE old.source = ?1
+            AND old.kind = staged.kind AND old.item_id = staged.item_id
+        )
+        WHEN EXISTS (
+          SELECT 1 FROM catalog_imports i
+          WHERE i.source = ?1 AND i.kind = staged.kind AND i.item_count > 0
+        ) THEN ?2
+      END''',
+    [_source, now],
+  );
+
+  Future<void> _replaceVideos() async {
+    await _database.customStatement(
+      'DELETE FROM playlist_videos WHERE source = ?',
+      [_source],
+    );
+    await _database.customStatement(
+      'INSERT OR IGNORE INTO playlist_videos (source, $_videoColumns) '
+      'SELECT ?, $_videoColumns FROM staging.videos',
+      [_source],
+    );
   }
 
   Future<void> _replaceEntries(
@@ -223,17 +330,13 @@ final class CatalogImport {
     }
     _counts[kind] = 0;
     var count = 0;
-    var chunk = <List<Object?>>[];
+    var chunk = <T>[];
     Future<void> flush() async {
       final rows = chunk;
       chunk = [];
       await _database.batch((batch) {
-        for (final row in rows) {
-          batch.customStatement(
-            'INSERT INTO staging.items ($_stagingColumns) '
-            'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            row,
-          );
+        for (final entry in rows) {
+          _stageItem(batch, entry);
         }
       });
       count += rows.length;
@@ -242,7 +345,7 @@ final class CatalogImport {
     }
 
     await for (final entry in entries) {
-      chunk.add(stagedRow(entry));
+      chunk.add(entry);
       if (chunk.length >= _chunkSize) await flush();
     }
     if (chunk.isNotEmpty) await flush();

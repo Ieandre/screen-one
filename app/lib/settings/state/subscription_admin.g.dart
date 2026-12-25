@@ -50,7 +50,7 @@ final class SubscriptionAdminProvider
   }
 }
 
-String _$subscriptionAdminHash() => r'cbf21ef7c10c31b52a87795180ed4f62bd72d904';
+String _$subscriptionAdminHash() => r'cafc0c0e4fd9100e91607f046dcc2b93c7dd20e0';
 
 /// What the settings change in the subscriptions kept (Paramètres ›
 /// Abonnements). A change that cannot be kept throws

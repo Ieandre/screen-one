@@ -9,14 +9,14 @@ part of 'sorting_overview.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// What the sorting did with the list of the subscription kept, once its
-/// channels are sorted: null until then, or without an Xtream
+/// channels are sorted: null until then, or without a
 /// subscription.
 
 @ProviderFor(sortingOverview)
 final sortingOverviewProvider = SortingOverviewProvider._();
 
 /// What the sorting did with the list of the subscription kept, once its
-/// channels are sorted: null until then, or without an Xtream
+/// channels are sorted: null until then, or without a
 /// subscription.
 
 final class SortingOverviewProvider
@@ -28,7 +28,7 @@ final class SortingOverviewProvider
         >
     with $FutureModifier<SortingOverview?>, $FutureProvider<SortingOverview?> {
   /// What the sorting did with the list of the subscription kept, once its
-  /// channels are sorted: null until then, or without an Xtream
+  /// channels are sorted: null until then, or without a
   /// subscription.
   SortingOverviewProvider._()
     : super(
@@ -56,4 +56,4 @@ final class SortingOverviewProvider
   }
 }
 
-String _$sortingOverviewHash() => r'4136f36eb318c16e48bf8ea46417eb72169785f5';
+String _$sortingOverviewHash() => r'8f0277f1419b05e70d3a8974f545aa6d884368bc';

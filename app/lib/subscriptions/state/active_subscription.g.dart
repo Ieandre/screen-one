@@ -67,14 +67,16 @@ abstract class _$KeptSubscriptions extends $AsyncNotifier<List<Subscription>> {
   }
 }
 
-/// The subscription in use: the one chosen in the settings, else the first
-/// Xtream subscription kept, else the first one; null without any.
+/// The subscription in use, whose channels, movies and series the screens
+/// show: the one chosen in the settings, else the first one kept; null
+/// without any.
 
 @ProviderFor(activeSubscription)
 final activeSubscriptionProvider = ActiveSubscriptionProvider._();
 
-/// The subscription in use: the one chosen in the settings, else the first
-/// Xtream subscription kept, else the first one; null without any.
+/// The subscription in use, whose channels, movies and series the screens
+/// show: the one chosen in the settings, else the first one kept; null
+/// without any.
 
 final class ActiveSubscriptionProvider
     extends
@@ -84,8 +86,9 @@ final class ActiveSubscriptionProvider
           FutureOr<Subscription?>
         >
     with $FutureModifier<Subscription?>, $FutureProvider<Subscription?> {
-  /// The subscription in use: the one chosen in the settings, else the first
-  /// Xtream subscription kept, else the first one; null without any.
+  /// The subscription in use, whose channels, movies and series the screens
+  /// show: the one chosen in the settings, else the first one kept; null
+  /// without any.
   ActiveSubscriptionProvider._()
     : super(
         from: null,
@@ -114,51 +117,3 @@ final class ActiveSubscriptionProvider
 
 String _$activeSubscriptionHash() =>
     r'e851547541f4456b66bcb471d7a40bc46479f84b';
-
-/// The Xtream source in use, whose channels, movies and series the screens
-/// show; null without one.
-
-@ProviderFor(activeXtreamSource)
-final activeXtreamSourceProvider = ActiveXtreamSourceProvider._();
-
-/// The Xtream source in use, whose channels, movies and series the screens
-/// show; null without one.
-
-final class ActiveXtreamSourceProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<XtreamSource?>,
-          XtreamSource?,
-          FutureOr<XtreamSource?>
-        >
-    with $FutureModifier<XtreamSource?>, $FutureProvider<XtreamSource?> {
-  /// The Xtream source in use, whose channels, movies and series the screens
-  /// show; null without one.
-  ActiveXtreamSourceProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'activeXtreamSourceProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$activeXtreamSourceHash();
-
-  @$internal
-  @override
-  $FutureProviderElement<XtreamSource?> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<XtreamSource?> create(Ref ref) {
-    return activeXtreamSource(ref);
-  }
-}
-
-String _$activeXtreamSourceHash() =>
-    r'6078292c4d808150efc37337ccedb6bc5a580e0f';

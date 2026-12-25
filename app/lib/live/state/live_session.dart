@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
-import 'package:screen_one/live/data/live_streams.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_list.dart';
 import 'package:screen_one/live/state/live_trouble.dart';
@@ -11,6 +10,7 @@ import 'package:screen_one/live/state/read_once.dart';
 import 'package:screen_one/player/state/player_rules.dart';
 import 'package:screen_one/settings/state/app_settings.dart';
 import 'package:screen_one/settings/state/playback_settings.dart';
+import 'package:screen_one/subscriptions/state/subscription_client.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_player/screen_one_player.dart';
@@ -180,8 +180,17 @@ final class LiveTuning {
 /// Watching live channels: one at a time, zapped through a list.
 @riverpod
 class LiveSession extends _$LiveSession {
-  LiveStreams? _streams;
-  XtreamSource? _source;
+  SubscriptionClient? _client;
+  Subscription? _source;
+
+  /// Counts the streams asked: the address of one asked before the last is
+  /// of no use any more.
+  var _asked = 0;
+
+  /// The last stream opened, among those [_asked]. Until it is the last one
+  /// asked, the player tells of the channel before.
+  var _opened = 0;
+
   StreamSubscription<PlaybackState>? _states;
 
   /// A stream failed, and where from is being found out.
@@ -217,11 +226,12 @@ class LiveSession extends _$LiveSession {
     );
     if (channels.isEmpty) return null;
     _source = source;
-    final streams = _streams = LiveStreams(
-      source,
-      redactor: ref.read(redactorProvider),
-      clock: ref.read(clockProvider),
-    );
+    final client = await openClient(ref, source);
+    if (!ref.mounted) {
+      client.close();
+      return null;
+    }
+    _client = client;
     final player = _player;
     // The settings hold for each stream opened while watching.
     await setUpPlayer(player, _settings);
@@ -246,7 +256,7 @@ class LiveSession extends _$LiveSession {
       // Leaving the channel closes its stream: many subscriptions allow a
       // single connection.
       unawaited(player.stop());
-      streams.close();
+      client.close();
     });
     final wanted =
         start.channel ??
@@ -412,10 +422,19 @@ class LiveSession extends _$LiveSession {
   }
 
   Future<void> _play(LiveTuning tuning, {required bool watched}) async {
-    final streams = _streams;
-    if (streams == null) return;
+    final client = _client;
+    if (client == null) return;
     _tracksChosen = false;
-    await _player.open(streams.request(tuning.playing));
+    final asked = ++_asked;
+    final request = await client.live(tuning.playing);
+    if (!ref.mounted || asked != _asked || _suspended) return;
+    if (request == null) {
+      // The last import took it out of the list.
+      await _onFailure(tuning, const PlaybackFailure.notFound());
+      return;
+    }
+    _opened = asked;
+    await _player.open(request);
     final source = _source;
     if (!watched || source == null || !ref.mounted) return;
     final at = ref.read(clockProvider).now();
@@ -432,7 +451,7 @@ class LiveSession extends _$LiveSession {
 
   void _onPlayback(PlaybackState playback) {
     final tuning = state.value;
-    if (tuning == null) return;
+    if (tuning == null || _opened != _asked) return;
     if (playback.phase == PlaybackPhase.ready && !_tracksChosen) {
       _tracksChosen = true;
       unawaited(_chooseTracks(playback));

@@ -9,7 +9,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 /// An importer that tells what the test tells it, when it does.
 final class FakeImporter implements CatalogImporter {
   /// The imports asked, in order: the subscription and its parts.
-  final List<(XtreamSubscription, Set<ImportPart>)> runs = [];
+  final List<(Subscription, Set<ImportPart>)> runs = [];
 
   StreamController<ImportNews>? _news;
 
@@ -27,7 +27,7 @@ final class FakeImporter implements CatalogImporter {
 
   @override
   Stream<ImportNews> run(
-    XtreamSubscription subscription, {
+    Subscription subscription, {
     Set<ImportPart> parts = const {...ImportPart.values},
   }) {
     runs.add((subscription, parts));

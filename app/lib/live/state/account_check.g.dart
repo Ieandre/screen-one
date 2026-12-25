@@ -53,7 +53,7 @@ final class AccountCheckProvider
   }
 }
 
-String _$accountCheckHash() => r'668d15bdd68f0ff415cf37b447c1b55ef526ddde';
+String _$accountCheckHash() => r'3d791ce475866b5fd473e8277fdb0b93f3b1514b';
 
 /// Checks the subscription played (`DECISIONS.md`, point 6): at each
 /// opening, then each hour while it is stopped, and when asked. When the

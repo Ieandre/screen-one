@@ -8,16 +8,16 @@ part of 'live_trouble.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// What the provider of [source] says of the subscription, asked anew each
-/// time it is read: see `XtreamClient.account`. It is asked once: the
-/// trouble screen tries again itself.
+/// What the provider says of [subscription], asked anew each time it is
+/// read: see `SubscriptionClient.account`. It is asked once: the trouble
+/// screen tries again itself.
 
 @ProviderFor(liveAccount)
 final liveAccountProvider = LiveAccountFamily._();
 
-/// What the provider of [source] says of the subscription, asked anew each
-/// time it is read: see `XtreamClient.account`. It is asked once: the
-/// trouble screen tries again itself.
+/// What the provider says of [subscription], asked anew each time it is
+/// read: see `SubscriptionClient.account`. It is asked once: the trouble
+/// screen tries again itself.
 
 final class LiveAccountProvider
     extends
@@ -27,12 +27,12 @@ final class LiveAccountProvider
           FutureOr<AccountInfo>
         >
     with $FutureModifier<AccountInfo>, $FutureProvider<AccountInfo> {
-  /// What the provider of [source] says of the subscription, asked anew each
-  /// time it is read: see `XtreamClient.account`. It is asked once: the
-  /// trouble screen tries again itself.
+  /// What the provider says of [subscription], asked anew each time it is
+  /// read: see `SubscriptionClient.account`. It is asked once: the trouble
+  /// screen tries again itself.
   LiveAccountProvider._({
     required LiveAccountFamily super.from,
-    required XtreamSource super.argument,
+    required Subscription super.argument,
   }) : super(
          retry: _askOnce,
          name: r'liveAccountProvider',
@@ -59,7 +59,7 @@ final class LiveAccountProvider
 
   @override
   FutureOr<AccountInfo> create(Ref ref) {
-    final argument = this.argument as XtreamSource;
+    final argument = this.argument as Subscription;
     return liveAccount(ref, argument);
   }
 
@@ -74,14 +74,14 @@ final class LiveAccountProvider
   }
 }
 
-String _$liveAccountHash() => r'188d1060d2c02f2cac48b24f8bbcaa66074cfb23';
+String _$liveAccountHash() => r'63228475ffe1bb16b054ddacbc0fef18ab41a4b0';
 
-/// What the provider of [source] says of the subscription, asked anew each
-/// time it is read: see `XtreamClient.account`. It is asked once: the
-/// trouble screen tries again itself.
+/// What the provider says of [subscription], asked anew each time it is
+/// read: see `SubscriptionClient.account`. It is asked once: the trouble
+/// screen tries again itself.
 
 final class LiveAccountFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<AccountInfo>, XtreamSource> {
+    with $FunctionalFamilyOverride<FutureOr<AccountInfo>, Subscription> {
   LiveAccountFamily._()
     : super(
         retry: _askOnce,
@@ -91,12 +91,12 @@ final class LiveAccountFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// What the provider of [source] says of the subscription, asked anew each
-  /// time it is read: see `XtreamClient.account`. It is asked once: the
-  /// trouble screen tries again itself.
+  /// What the provider says of [subscription], asked anew each time it is
+  /// read: see `SubscriptionClient.account`. It is asked once: the trouble
+  /// screen tries again itself.
 
-  LiveAccountProvider call(XtreamSource source) =>
-      LiveAccountProvider._(argument: source, from: this);
+  LiveAccountProvider call(Subscription subscription) =>
+      LiveAccountProvider._(argument: subscription, from: this);
 
   @override
   String toString() => r'liveAccountProvider';

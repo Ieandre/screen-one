@@ -18,7 +18,7 @@ Future<String?> openingChannel(Ref ref) async {
   final settings = await ref.watch(appSettingsProvider.future);
   if (settings.openOn != OpeningScreen.lastChannel) return null;
   try {
-    final source = await ref.watch(activeXtreamSourceProvider.future);
+    final source = await ref.watch(activeSubscriptionProvider.future);
     if (source == null) return null;
     final recent = await ref.watch(recentChannelsRepositoryProvider.future);
     final last = (await recent.recent(source.id)).firstOrNull;

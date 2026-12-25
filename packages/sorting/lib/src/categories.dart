@@ -291,6 +291,20 @@ final List<(RegExp, String, String)> _countryPatterns = [
     ),
 ];
 
+/// The words of the countries, without accents, each with its country.
+final List<(String, String)> countryWords = [
+  for (final (word, code, _) in _countryWords) (stripAccents(word), code),
+];
+
+/// The genre that the words of [text] tell, among [words] or those of the
+/// categories of providers. Null when they tell none.
+ChannelGenre? genreIn(String text, [List<(RegExp, ChannelGenre)>? words]) {
+  for (final (find, genre) in words ?? _genreWords) {
+    if (find.hasMatch(text)) return genre;
+  }
+  return null;
+}
+
 /// Reads a category name such as « FRANCE| SPORTS » or « VIP| UEFA PPV ».
 CategoryInfo readCategory(String categoryName) {
   final name = categoryName.trim();
@@ -335,13 +349,7 @@ CategoryInfo readCategory(String categoryName) {
     _ => Regions.international,
   };
   left = left.replaceAll('SPORTS/EVENTS', 'SPORTS EVENTS');
-  ChannelGenre? genre;
-  for (final (words, wordGenre) in _genreWords) {
-    if (words.hasMatch(left)) {
-      genre = wordGenre;
-      break;
-    }
-  }
+  var genre = genreIn(left);
   if (country == Regions.international &&
       (genre == null || genre == ChannelGenre.general)) {
     genre = ChannelGenre.sports;

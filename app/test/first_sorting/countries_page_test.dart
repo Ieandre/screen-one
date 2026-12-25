@@ -186,21 +186,10 @@ void main() {
     expect(choices.kept[aSubscription.id], {'FR', 'INT', 'BE'});
   });
 
-  testWidgets('goes Home without an Xtream subscription', (tester) async {
-    await openCountries(
-      tester,
-      kept: [
-        Subscription.playlist(
-          PlaylistSource(
-            id: const SourceId('playlist'),
-            playlists: [Uri.parse('http://tv.example.net/list.m3u')],
-          ),
-          modifiedAt: DateTime.utc(2026, 12, 9),
-        ),
-      ],
-    );
+  testWidgets('chooses those of a playlist too', (tester) async {
+    await openCountries(tester, kept: [aPlaylist]);
 
-    expect(find.byType(CountriesPage), findsNothing);
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(CountriesPage), findsOneWidget);
+    expect(cards(tester).first, ('France', true));
   });
 }
