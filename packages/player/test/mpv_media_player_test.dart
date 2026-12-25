@@ -349,6 +349,11 @@ void main() {
   test('plays faster or slower, from one stream to the next', () async {
     await play();
 
+    await player.setVolume(0.6);
+    expect(mpv.properties['volume'], '60');
+    await player.setVolume(2);
+    expect(mpv.properties['volume'], '100');
+
     await player.setSpeed(1.25);
     expect(mpv.properties['speed'], '1.25');
     await mpv.tell('speed', '1.250000');

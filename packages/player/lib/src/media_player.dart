@@ -129,6 +129,10 @@ abstract interface class MediaPlayer {
   /// the speed applied.
   Future<void> setSpeed(double speed);
 
+  /// How loud it plays, from 0 to 1: 1 until told otherwise. It holds from
+  /// one stream to the next. A TV has its own volume: its engine ignores it.
+  Future<void> setVolume(double volume);
+
   /// How much later than the stream says the subtitles are shown; earlier
   /// when negative. Zero until told otherwise; it holds from one stream to
   /// the next.

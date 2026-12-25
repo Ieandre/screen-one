@@ -136,6 +136,10 @@ final class ExoMediaPlayer implements MediaPlayer {
   @override
   Future<void> setSpeed(double speed) => _call('speed', {'speed': speed});
 
+  /// The remote changes the volume of the TV.
+  @override
+  Future<void> setVolume(double volume) async => _checkAlive();
+
   /// The subtitles reach this side already delayed: the Kotlin side reads
   /// them ahead to show them earlier.
   @override
