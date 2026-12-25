@@ -258,6 +258,11 @@ jobs:
           [[ " $archs " == *" arm64 "* && " $archs " == *" x86_64 "* ]]
           grep -aq 'mpv v0\.42' "$mpv"
           ls "app/build/macos/Build/Products/Release/Screen One.app/Contents/Frameworks/Mpv.framework/Resources/Licenses/libmpv.md"
+      # The keychain of a Mac without an Apple certificate refuses what the
+      # storage of the other systems accepts.
+      - name: Subscriptions in the keychain
+        working-directory: app
+        run: flutter test integration_test/secure_storage_test.dart -d macos --reporter expanded
       # The player on public test videos, never a subscription: it is the
       # only place where the macOS player plays for real.
       - name: Player on public test videos
