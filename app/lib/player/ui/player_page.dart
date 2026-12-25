@@ -181,7 +181,8 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     // allow a single connection. On a computer, a window covered or put
     // away goes on playing.
     _lifecycle = AppLifecycleListener(
-      onHide: onComputer ? null : () => unawaited(_session.suspend()),
+      onHide: () =>
+          unawaited(onComputer ? _session.keepProgress() : _session.suspend()),
       onShow: onComputer ? null : () => unawaited(_session.resume()),
     );
     _waitToHide();

@@ -1021,7 +1021,9 @@ void main() {
       expect(inPlayer(router), isFalse);
     }, variant: computers);
 
-    testWidgets('it plays on when the window is hidden', (tester) async {
+    testWidgets('it plays on when the window is hidden, its place kept', (
+      tester,
+    ) async {
       await playing(tester);
 
       tester.binding
@@ -1029,6 +1031,7 @@ void main() {
         ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       await answer(tester);
       expect(player.state.phase, PlaybackPhase.ready);
+      expect(await watched.latest(aSubscription.id), hasLength(1));
       tester.binding
         ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
         ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
