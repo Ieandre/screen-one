@@ -497,6 +497,9 @@ class PlayerSession extends _$PlayerSession {
     if (kept != null) await kept();
   }
 
+  /// Keeps where the video is, that plays on: the app may be closing.
+  Future<void> keepProgress() => _save();
+
   /// Plays again the video stopped by [suspend], where it was.
   Future<void> resume() async {
     final view = state.value;

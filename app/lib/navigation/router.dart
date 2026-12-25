@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/device/computer.dart';
 import 'package:screen_one/first_launch/data/subscription_entry.dart';
 import 'package:screen_one/first_launch/state/start_screen.dart';
 import 'package:screen_one/first_launch/ui/add_subscription_page.dart';
@@ -65,12 +66,16 @@ GoRouter createRouter() => GoRouter(
     ),
     GoRoute(
       path: addSubscriptionPath,
-      builder: (context, state) => const GoesBack(child: AddSubscriptionPage()),
+      builder: (context, state) => GoesBack(
+        to: onComputer ? remoteEntryPath : null,
+        child: const AddSubscriptionPage(),
+      ),
     ),
     GoRoute(
       path: remoteEntryPath,
       builder: (context, state) => GoesBack(
-        to: addSubscriptionPath,
+        // A computer starts with it: back to what opened it.
+        to: onComputer ? null : addSubscriptionPath,
         child: RemoteEntryPage(start: state.extra as SubscriptionEntry?),
       ),
     ),
@@ -78,7 +83,7 @@ GoRouter createRouter() => GoRouter(
       path: checkPath,
       // Nothing to check: back to the entry.
       redirect: (context, state) =>
-          state.extra is SubscriptionEntry ? null : addSubscriptionPath,
+          state.extra is SubscriptionEntry ? null : newSubscriptionPath,
       builder: (context, state) {
         final entry = state.extra! as SubscriptionEntry;
         final typed = state.uri.queryParameters[checkFrom] == checkFromRemote;

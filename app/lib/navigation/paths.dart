@@ -1,6 +1,7 @@
 /// The addresses of the screens outside the menu.
 library;
 
+import 'package:screen_one/device/computer.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 /// While the app reads what it keeps, before its first screen.
@@ -15,6 +16,11 @@ const addSubscriptionPath = '/add-subscription';
 /// « Saisir à la télécommande ». It may be given an entry to edit, as the
 /// `extra` of the route.
 const remoteEntryPath = '/type-subscription';
+
+/// Where a subscription is added from: the QR code for a phone on a TV, the
+/// entry on a computer, that has a keyboard.
+String get newSubscriptionPath =>
+    onComputer ? remoteEntryPath : addSubscriptionPath;
 
 /// « Vérification », where what was received is checked with the provider.
 /// It is given the entry to check, as the `extra` of the route.

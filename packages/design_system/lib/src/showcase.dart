@@ -10,6 +10,7 @@ import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/launch_curtain.dart';
 import 'package:screen_one_design_system/src/missing_pictures.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
+import 'package:screen_one_design_system/src/pointer.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/skeleton.dart';
@@ -926,6 +927,13 @@ final class ShowcaseRow {
   /// The card selected, or last selected, in it.
   final int column;
 
+  /// How many cards show whole on a canvas [width] wide.
+  static int inView(double width) => max(
+    1,
+    (width - 2 * ScreenOneSpace.screenMargin + ShowcaseMetrics.cardGap) ~/
+        ShowcaseMetrics.cardStep,
+  );
+
   /// Builds the card at an index, how it is shown.
   final Widget Function(
     BuildContext context,
@@ -968,44 +976,79 @@ class ShowcaseRows extends StatelessWidget {
   /// The row selected.
   final int selected;
 
+  /// How many rows show whole under the banner, on a canvas [height] tall.
+  static int inView(double height) =>
+      max(1, (height - ShowcaseMetrics.rowsTop) ~/ ShowcaseMetrics.rowStep);
+
   /// The menu is in use: no card is selected, and the row dims.
   final bool underMenu;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: -selected * ShowcaseMetrics.rowStep),
-    duration: ScreenOneMotion.showcaseRows,
-    curve: ScreenOneMotion.curve,
-    // The rows are built once; each frame of the move only shifts them
-    // (CLAUDE.md, « Performance »).
-    builder: (context, shift, child) =>
-        Transform.translate(offset: Offset(0, shift), child: child),
-    child: Stack(
+  Widget build(BuildContext context) {
+    final inView = ShowcaseRows.inView(MediaQuery.sizeOf(context).height);
+    final most = max(0, rows.length - inView);
+    return ItemScroll(
+      wanted: min(selected, most),
+      most: most,
+      builder: (context, top) => _rowsFrom(top, inView),
+    );
+  }
+
+  Widget _rowsFrom(int top, int inView) {
+    return Stack(
       clipBehavior: Clip.none,
       children: [
-        for (
-          var index = max(0, selected - 1);
-          index <= min(rows.length - 1, selected + 2);
-          index++
-        )
-          Positioned(
-            key: ValueKey(index),
-            left: 0,
-            right: 0,
-            top: ShowcaseMetrics.rowsTop + index * ShowcaseMetrics.rowStep,
-            child: _RowFade(
-              // Rows above are gone; the others show as their cards say,
-              // without a layer of their own (CLAUDE.md, « Performance »).
-              shown: index >= selected && index <= selected + 1,
-              row: rows[index],
-              state: index == selected
-                  ? (underMenu ? _RowState.underMenu : _RowState.selected)
-                  : _RowState.next,
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          // As tall as its rows: a click reaches those scrolled into view.
+          height:
+              ShowcaseMetrics.rowsTop +
+              (top + inView + 1) * ShowcaseMetrics.rowStep,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: -top * ShowcaseMetrics.rowStep),
+            duration: ScreenOneMotion.showcaseRows,
+            curve: ScreenOneMotion.curve,
+            // The rows are built once; each frame of the move only shifts
+            // them (CLAUDE.md, « Performance »).
+            builder: (context, shift, child) =>
+                Transform.translate(offset: Offset(0, shift), child: child),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                for (
+                  var index = max(0, top - 1);
+                  index <= min(rows.length - 1, top + inView + 1);
+                  index++
+                )
+                  Positioned(
+                    key: ValueKey(index),
+                    left: 0,
+                    right: 0,
+                    top:
+                        ShowcaseMetrics.rowsTop +
+                        index * ShowcaseMetrics.rowStep,
+                    child: _RowFade(
+                      // Rows above are gone; the others show as their cards
+                      // say, without a layer of their own (CLAUDE.md,
+                      // « Performance »).
+                      shown: index >= top && index <= top + inView,
+                      row: rows[index],
+                      state: index == selected
+                          ? (underMenu
+                                ? _RowState.underMenu
+                                : _RowState.selected)
+                          : _RowState.next,
+                    ),
+                  ),
+              ],
             ),
           ),
+        ),
       ],
-    ),
-  );
+    );
+  }
 }
 
 enum _RowState { selected, underMenu, next }
@@ -1083,10 +1126,28 @@ class _Row extends StatelessWidget {
   static const _before = 2;
   static const _after = 5;
 
+  /// The top of the cards, under the title of the row.
+  static final double _cardsTop =
+      ScreenOneText.rowTitle.fontSize! * ScreenOneText.rowTitle.height! +
+      ScreenOneSpace.rowTitleGap;
+
   @override
   Widget build(BuildContext context) {
+    final inView = ShowcaseRow.inView(MediaQuery.sizeOf(context).width);
+    return ItemScroll.row(
+      wanted: max(0, row.column - 1),
+      most: max(0, row.count - inView),
+      page: max(1, inView - 1),
+      arrowsTop: _cardsTop,
+      arrowsHeight: ShowcaseMetrics.card.height,
+      builder: (context, first) => _cardsFrom(context, first, inView),
+    );
+  }
+
+  Widget _cardsFrom(BuildContext context, int first, int inView) {
     final column = row.column;
-    final first = max(0, column - 1);
+    // The cards in view, the one cut at the edge, and one ahead.
+    final after = max(_after, inView + 2);
     final shown = switch (state) {
       _RowState.selected => 1.0,
       _RowState.underMenu => ShowcaseMetrics.rowUnderMenuShown,
@@ -1095,11 +1156,12 @@ class _Row extends StatelessWidget {
     final cards = [
       for (
         var index = max(0, first - _before);
-        index < min(row.count, first + _after);
+        index < min(row.count, first + after);
         index++
       )
         if (index != column) index,
-      if (column < row.count) column,
+      if (column >= first - _before && column < min(row.count, first + after))
+        column,
     ];
     return Padding(
       padding: const EdgeInsets.only(left: ScreenOneSpace.screenMargin),
@@ -1118,34 +1180,50 @@ class _Row extends StatelessWidget {
           const SizedBox(height: ScreenOneSpace.rowTitleGap),
           SizedBox(
             height: ShowcaseMetrics.card.height,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(end: -first * ShowcaseMetrics.cardStep),
-              duration: ScreenOneMotion.showcaseRow,
-              curve: ScreenOneMotion.curve,
-              // The cards are built once; each frame of the slide only
-              // shifts them (CLAUDE.md, « Performance »).
-              builder: (context, slide, child) =>
-                  Transform.translate(offset: Offset(slide, 0), child: child),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  for (final index in cards)
-                    Positioned(
-                      key: ValueKey(index),
-                      left: index * ShowcaseMetrics.cardStep,
-                      top: 0,
-                      width: ShowcaseMetrics.card.width,
-                      height: ShowcaseMetrics.card.height,
-                      child: row.card(context, index, switch (state) {
-                        _RowState.selected when index == column =>
-                          ShowcaseCardState.selected,
-                        _RowState.selected => ShowcaseCardState.inRow,
-                        _RowState.underMenu => ShowcaseCardState.underMenu,
-                        _RowState.next => ShowcaseCardState.next,
-                      }),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  // As wide as its cards: a click reaches those scrolled
+                  // into view.
+                  width: row.count * ShowcaseMetrics.cardStep,
+                  height: ShowcaseMetrics.card.height,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: -first * ShowcaseMetrics.cardStep),
+                    duration: ScreenOneMotion.showcaseRow,
+                    curve: ScreenOneMotion.curve,
+                    // The cards are built once; each frame of the slide only
+                    // shifts them (CLAUDE.md, « Performance »).
+                    builder: (context, slide, child) => Transform.translate(
+                      offset: Offset(slide, 0),
+                      child: child,
                     ),
-                ],
-              ),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        for (final index in cards)
+                          Positioned(
+                            key: ValueKey(index),
+                            left: index * ShowcaseMetrics.cardStep,
+                            top: 0,
+                            width: ShowcaseMetrics.card.width,
+                            height: ShowcaseMetrics.card.height,
+                            child: row.card(context, index, switch (state) {
+                              _RowState.selected when index == column =>
+                                ShowcaseCardState.selected,
+                              _RowState.selected => ShowcaseCardState.inRow,
+                              _RowState.underMenu =>
+                                ShowcaseCardState.underMenu,
+                              _RowState.next => ShowcaseCardState.next,
+                            }),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

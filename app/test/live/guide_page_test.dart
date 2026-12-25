@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +21,7 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import '../support/kept.dart';
 import '../support/live.dart';
+import '../support/mouse.dart';
 import '../support/search.dart';
 import '../support/sorting.dart';
 
@@ -681,5 +683,68 @@ void main() {
         const ProviderList('10', 'EU | FRANCE').id,
       );
     });
+  });
+
+  group('with a mouse, on a computer', () {
+    testWidgets('it points at the channels and the programmes, and a click '
+        'watches', (tester) async {
+      useWindow(tester);
+      final router = await open(tester, settles: false);
+      final mouse = await Mouse.plug(tester);
+
+      await mouse.over(find.text('Rugby'));
+      await answer(tester);
+      expect(layout(tester).counter, text.livePosition(2, 3));
+
+      await mouse.clickAt(tester.getCenter(find.text('Rugby').last));
+      await answer(tester);
+      final uri = router.routerDelegate.currentConfiguration.uri;
+      expect(uri.path, watchPath);
+      expect(uri.queryParameters[watchChannel], _france2.key);
+    }, variant: computers);
+
+    testWidgets('a click on a genre shows its channels', (tester) async {
+      useWindow(tester);
+      await open(tester, settles: false);
+      final mouse = await Mouse.plug(tester);
+      expect(layout(tester).counter, text.livePosition(1, 3));
+
+      await mouse.click(find.widgetWithText(GuidePill, 'News'));
+      await answer(tester);
+      expect(layout(tester).counter, text.livePosition(1, 1));
+    }, variant: computers);
+
+    testWidgets('a right click on a channel offers to watch it, and to take '
+        'it out of « My channels »', (tester) async {
+      useWindow(tester);
+      await open(tester, settles: false);
+      final mouse = await Mouse.plug(tester);
+
+      await mouse.click(
+        find.byType(GuideChannelCard).at(1),
+        buttons: kSecondaryButton,
+      );
+      await answer(tester);
+      expect(find.text(text.guideWatch), findsOneWidget);
+      await mouse.click(find.text(text.guideRemoveMine));
+      await answer(tester);
+      expect(mine.kept[aSubscription.id], isNot(contains(_france2.key)));
+    }, variant: computers);
+
+    testWidgets('the wheel over the hours goes along the day', (tester) async {
+      useWindow(tester);
+      await open(tester, settles: false);
+      final mouse = await Mouse.plug(tester);
+      double night() => tester
+          .getTopLeft(find.textContaining('Le journal de la nuit').last)
+          .dx;
+      final before = night();
+
+      await mouse.wheel(const Offset(1000, 700), const Offset(200, 0));
+      await answer(tester);
+      await tester.pump(ScreenOneMotion.menuSlide);
+      await answer(tester);
+      expect(night(), lessThan(before));
+    }, variant: computers);
   });
 }

@@ -4,11 +4,14 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/badges.dart';
+import 'package:screen_one_design_system/src/buttons.dart';
 import 'package:screen_one_design_system/src/colors.dart';
+import 'package:screen_one_design_system/src/design_canvas.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/live.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
+import 'package:screen_one_design_system/src/pointer.dart';
 import 'package:screen_one_design_system/src/progress.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
@@ -39,6 +42,20 @@ abstract final class GuideMetrics {
 
   /// The width of the programmes in sight.
   static const double programsWidth = windowMinutes * perMinute;
+
+  /// The width of the programmes in sight around [context]: more on a
+  /// screen wider than 16:9.
+  static double programsWidthOf(BuildContext context) =>
+      programsWidth +
+      max(0, MediaQuery.sizeOf(context).width - DesignCanvas.width);
+
+  /// The width of a minute around [context].
+  static double perMinuteOf(BuildContext context) =>
+      programsWidthOf(context) / windowMinutes;
+
+  /// The rows in sight, on a canvas [height] tall.
+  static int rowsIn(double height) =>
+      rowsShown + max(0, (height - DesignCanvas.height) ~/ rowExtent);
 }
 
 /// What the guide says of the programme selected, at the top (`h` of
@@ -847,6 +864,8 @@ class _GuidePillRowState extends State<GuidePillRow> {
 
   void _reveal({bool jump = false}) {
     if (!mounted || widget.selected >= _keys.length) return;
+    // A mouse scrolls it itself: the pills do not slide under it.
+    if (!jump && PointerWatch.inUse(context)) return;
     final pill = _keys[widget.selected].currentContext;
     if (pill == null) return;
     // Only when it does not all fit: the pills then lie from the left.
@@ -856,10 +875,7 @@ class _GuidePillRowState extends State<GuidePillRow> {
     final row = context.findRenderObject()! as RenderBox;
     final left = box.localToGlobal(Offset.zero, ancestor: row).dx;
     final target =
-        (position.pixels +
-                left +
-                box.size.width / 2 -
-                GuidePillRow.size.width * _settle)
+        (position.pixels + left + box.size.width / 2 - row.size.width * _settle)
             .clamp(0.0, position.maxScrollExtent);
     if (jump) {
       _scroll.jumpTo(target);
@@ -877,24 +893,30 @@ class _GuidePillRowState extends State<GuidePillRow> {
     while (_keys.length < widget.pills.length) {
       _keys.add(GlobalKey());
     }
-    return SizedBox.fromSize(
-      size: GuidePillRow.size,
+    return SizedBox(
+      width:
+          GuidePillRow.size.width +
+          max(0, MediaQuery.sizeOf(context).width - DesignCanvas.width),
+      height: GuidePillRow.size.height,
       child: Stack(
         children: [
           Positioned.fill(
             top: _top,
-            child: SingleChildScrollView(
+            child: StripScroll(
               controller: _scroll,
-              scrollDirection: Axis.horizontal,
-              physics: const NeverScrollableScrollPhysics(),
-              clipBehavior: Clip.none,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: _gap,
-                children: [
-                  for (final (index, pill) in widget.pills.indexed)
-                    KeyedSubtree(key: _keys[index], child: pill),
-                ],
+              child: SingleChildScrollView(
+                controller: _scroll,
+                scrollDirection: Axis.horizontal,
+                physics: const NeverScrollableScrollPhysics(),
+                clipBehavior: Clip.none,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: _gap,
+                  children: [
+                    for (final (index, pill) in widget.pills.indexed)
+                      KeyedSubtree(key: _keys[index], child: pill),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1015,7 +1037,7 @@ class GuideRuler extends StatelessWidget {
   Widget build(BuildContext context) {
     final full = Effects.of(context) == EffectsLevel.full;
     return SizedBox(
-      width: GuideMetrics.programsWidth,
+      width: GuideMetrics.programsWidthOf(context),
       height: height,
       child: ClipRect(
         child: GuideStrip(
@@ -1025,7 +1047,10 @@ class GuideRuler extends StatelessWidget {
             children: [
               for (final (index, label) in ticks.indexed)
                 Positioned(
-                  left: index * GuideMetrics.step * GuideMetrics.perMinute,
+                  left:
+                      index *
+                      GuideMetrics.step *
+                      GuideMetrics.perMinuteOf(context),
                   top: _top,
                   height: _tickHeight,
                   child: Container(
@@ -1038,7 +1063,7 @@ class GuideRuler extends StatelessWidget {
                   ),
                 ),
               Positioned(
-                left: now * GuideMetrics.perMinute,
+                left: now * GuideMetrics.perMinuteOf(context),
                 top: _top,
                 height: _tickHeight,
                 child: FractionalTranslation(
@@ -1079,21 +1104,33 @@ class GuideStrip extends StatelessWidget {
   /// What lies along the grid.
   final Widget child;
 
+  /// The length of the strip, longer than any grid: a click reaches what is
+  /// scrolled into view.
+  static const _minutes = 2880.0;
+
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: window * GuideMetrics.perMinute),
-    duration: ScreenOneMotion.pillRow,
-    curve: ScreenOneMotion.curve,
-    builder: (context, shift, strip) =>
-        Transform.translate(offset: Offset(-shift, 0), child: strip),
-    child: RepaintBoundary(
-      child: SizedBox(
-        width: GuideMetrics.programsWidth,
-        height: double.infinity,
-        child: child,
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final perMinute = GuideMetrics.perMinuteOf(context);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: _minutes * perMinute,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: window * perMinute),
+            duration: ScreenOneMotion.pillRow,
+            curve: ScreenOneMotion.curve,
+            builder: (context, shift, strip) =>
+                Transform.translate(offset: Offset(-shift, 0), child: strip),
+            child: RepaintBoundary(child: child),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// The card of a channel at the start of its row: its logo, or its name,
@@ -1228,6 +1265,7 @@ class GuideRow extends StatelessWidget {
     required this.window,
     this.rowSelected = false,
     this.selected,
+    this.around,
     super.key,
   });
 
@@ -1249,6 +1287,9 @@ class GuideRow extends StatelessWidget {
 
   /// The programme the remote is on, if any, in [slots].
   final int? selected;
+
+  /// Wraps the programme at an index of [slots], for the mouse.
+  final Widget Function(int index, Widget cell)? around;
 
   static const _channelLeft = 120.0;
   static const _numberWidth = 44.0;
@@ -1287,7 +1328,7 @@ class GuideRow extends StatelessWidget {
         Positioned(
           left: GuideMetrics.programsLeft,
           top: 0,
-          width: GuideMetrics.programsWidth,
+          width: GuideMetrics.programsWidthOf(context),
           height: GuideMetrics.rowHeight,
           child: ClipRect(
             child: GuideStrip(
@@ -1303,6 +1344,10 @@ class GuideRow extends StatelessWidget {
                         slot: slot,
                         window: window,
                         selected: index == selected,
+                        around: switch (around) {
+                          null => null,
+                          final around => (cell) => around(index, cell),
+                        },
                       ),
                 ],
               ),
@@ -1319,9 +1364,11 @@ class _GuideCell extends StatelessWidget {
     required this.slot,
     required this.window,
     required this.selected,
+    this.around,
     super.key,
   });
 
+  final Widget Function(Widget cell)? around;
   final GuideSlot slot;
   final double window;
   final bool selected;
@@ -1354,8 +1401,9 @@ class _GuideCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final full = Effects.of(context) == EffectsLevel.full;
-    final left = slot.start * GuideMetrics.perMinute + _gap;
-    final width = (slot.end - slot.start) * GuideMetrics.perMinute - 2 * _gap;
+    final left = slot.start * GuideMetrics.perMinuteOf(context) + _gap;
+    final width =
+        (slot.end - slot.start) * GuideMetrics.perMinuteOf(context) - 2 * _gap;
     final (background, color, time) = selected
         ? (
             ScreenOneColors.selection,
@@ -1371,71 +1419,70 @@ class _GuideCell extends StatelessWidget {
         : (_future, ScreenOneColors.text, _time);
     final padding =
         _left +
-        ((window - slot.start) * GuideMetrics.perMinute).clamp(
+        ((window - slot.start) * GuideMetrics.perMinuteOf(context)).clamp(
           0.0,
           max(0.0, width - _titleRoom),
         );
+    final cell = AnimatedContainer(
+      duration: ScreenOneMotion.color,
+      curve: ScreenOneMotion.ease,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(_radius),
+        boxShadow: selected && full ? _shadow : null,
+      ),
+      child: Stack(
+        children: [
+          AnimatedPadding(
+            duration: ScreenOneMotion.pillRow,
+            curve: ScreenOneMotion.curve,
+            padding: EdgeInsets.only(left: padding, right: _right),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: _textGap,
+              children: [
+                if (width >= _titleMin)
+                  Text(
+                    slot.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        (slot.missing
+                                ? ScreenOneGuideText.cellMissing
+                                : ScreenOneGuideText.cell)
+                            .copyWith(color: color),
+                  ),
+                if (!slot.missing && slot.time.isNotEmpty && width >= _timeMin)
+                  Text(
+                    slot.time,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ScreenOneGuideText.cellTime.copyWith(color: time),
+                  ),
+              ],
+            ),
+          ),
+          if (slot.live && !slot.missing)
+            Positioned(
+              left: 0,
+              bottom: 0,
+              height: _barHeight,
+              width: max(0, width) * slot.progress.clamp(0, 1),
+              child: ColoredBox(
+                color: selected ? _barSelected : ScreenOneColors.champagne,
+              ),
+            ),
+        ],
+      ),
+    );
     return Positioned(
       left: left,
       top: 0,
       width: max(0, width),
       height: GuideMetrics.rowHeight,
-      child: AnimatedContainer(
-        duration: ScreenOneMotion.color,
-        curve: ScreenOneMotion.ease,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(_radius),
-          boxShadow: selected && full ? _shadow : null,
-        ),
-        child: Stack(
-          children: [
-            AnimatedPadding(
-              duration: ScreenOneMotion.pillRow,
-              curve: ScreenOneMotion.curve,
-              padding: EdgeInsets.only(left: padding, right: _right),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: _textGap,
-                children: [
-                  if (width >= _titleMin)
-                    Text(
-                      slot.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style:
-                          (slot.missing
-                                  ? ScreenOneGuideText.cellMissing
-                                  : ScreenOneGuideText.cell)
-                              .copyWith(color: color),
-                    ),
-                  if (!slot.missing &&
-                      slot.time.isNotEmpty &&
-                      width >= _timeMin)
-                    Text(
-                      slot.time,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ScreenOneGuideText.cellTime.copyWith(color: time),
-                    ),
-                ],
-              ),
-            ),
-            if (slot.live && !slot.missing)
-              Positioned(
-                left: 0,
-                bottom: 0,
-                height: _barHeight,
-                width: max(0, width) * slot.progress.clamp(0, 1),
-                child: ColoredBox(
-                  color: selected ? _barSelected : ScreenOneColors.champagne,
-                ),
-              ),
-          ],
-        ),
-      ),
+      child: around?.call(cell) ?? cell,
     );
   }
 }
@@ -1481,7 +1528,7 @@ class GuideGrid extends StatelessWidget {
   static const _spare = 2;
   static const _nowWidth = 2.0;
   static const _nowLine = Color(0xE6E3C07E);
-  static const _barLeft = 1876.0;
+  static const _barRight = 40.0;
   static const _barTop = 6.0;
   static const _barWidth = 4.0;
   static const _barHeight = 430.0;
@@ -1495,46 +1542,59 @@ class GuideGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const shown = GuideMetrics.rowsShown;
+    final screen = MediaQuery.sizeOf(context);
+    final shown = GuideMetrics.rowsIn(screen.height);
+    // Taller and wider than 16:9, the grid fills the screen.
+    final taller = max(0, screen.height - DesignCanvas.height);
+    final barHeight = _barHeight + taller;
     final first = max(0, topRow - _spare);
     final last = min(rowCount, topRow + shown + _spare);
     final scrolls = rowCount > shown;
     final thumb = scrolls
-        ? max(_barMin, (_barHeight * shown / rowCount).roundToDouble())
-        : _barHeight;
+        ? max(_barMin, (barHeight * shown / rowCount).roundToDouble())
+        : barHeight;
     final thumbTop = scrolls
-        ? ((_barHeight - thumb) * topRow / max(1, rowCount - shown))
+        ? ((barHeight - thumb) * topRow / max(1, rowCount - shown))
               .roundToDouble()
         : 0.0;
-    return SizedBox.fromSize(
-      size: size,
+    return SizedBox(
+      width: max(size.width, screen.width),
+      height: size.height + taller,
       child: ClipRect(
         child: Stack(
           children: [
-            TweenAnimationBuilder<double>(
-              tween: Tween(end: topRow * GuideMetrics.rowExtent),
-              duration: ScreenOneMotion.menuSlide,
-              curve: ScreenOneMotion.curve,
-              builder: (context, shift, rows) =>
-                  Transform.translate(offset: Offset(0, -shift), child: rows),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  for (var index = first; index < last; index++)
-                    Positioned(
-                      key: ValueKey(index),
-                      left: 0,
-                      right: 0,
-                      top: index * GuideMetrics.rowExtent,
-                      child: row(context, index),
-                    ),
-                ],
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              // As tall as its rows: a click reaches those scrolled into
+              // view.
+              height: max(1, rowCount) * GuideMetrics.rowExtent,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: topRow * GuideMetrics.rowExtent),
+                duration: ScreenOneMotion.menuSlide,
+                curve: ScreenOneMotion.curve,
+                builder: (context, shift, rows) =>
+                    Transform.translate(offset: Offset(0, -shift), child: rows),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    for (var index = first; index < last; index++)
+                      Positioned(
+                        key: ValueKey(index),
+                        left: 0,
+                        right: 0,
+                        top: index * GuideMetrics.rowExtent,
+                        child: row(context, index),
+                      ),
+                  ],
+                ),
               ),
             ),
             Positioned(
               left: GuideMetrics.programsLeft,
               top: 0,
-              width: GuideMetrics.programsWidth,
+              width: GuideMetrics.programsWidthOf(context),
               bottom: 0,
               child: IgnorePointer(
                 child: ClipRect(
@@ -1544,7 +1604,9 @@ class GuideGrid extends StatelessWidget {
                       clipBehavior: Clip.none,
                       children: [
                         Positioned(
-                          left: now * GuideMetrics.perMinute - _nowWidth / 2,
+                          left:
+                              now * GuideMetrics.perMinuteOf(context) -
+                              _nowWidth / 2,
                           top: 0,
                           bottom: 0,
                           width: _nowWidth,
@@ -1557,10 +1619,10 @@ class GuideGrid extends StatelessWidget {
               ),
             ),
             Positioned(
-              left: _barLeft,
+              right: _barRight,
               top: _barTop,
               width: _barWidth,
-              height: _barHeight,
+              height: barHeight,
               child: AnimatedOpacity(
                 opacity: scrolls ? 1 : 0,
                 duration: ScreenOneMotion.fade,
@@ -1643,6 +1705,7 @@ class GuideLayout extends StatelessWidget {
     this.numberEntry,
     this.panel,
     this.notification,
+    this.onTime,
     super.key,
   });
 
@@ -1685,8 +1748,12 @@ class GuideLayout extends StatelessWidget {
   /// A `NotificationToast`.
   final Widget? notification;
 
+  /// Goes through time by half hours, with a mouse: an arrow at each end of
+  /// the ruler.
+  final ValueChanged<int>? onTime;
+
   static const _margin = 120.0;
-  static const _backdrop = Offset(1080, 120);
+  static const _backdrop = Offset(200, 120);
   static const _clockTop = 46.0;
   static const _clockGap = 2.0;
   static const _heroTop = 140.0;
@@ -1695,6 +1762,7 @@ class GuideLayout extends StatelessWidget {
   static const _counterSize = Size(290, 32);
   static const _rulerTop = 556.0;
   static const _gridTop = 606.0;
+  static const _timeGap = 8.0;
   static const _numberTop = 124.0;
   static const _numberRise = 12.0;
   static const _notificationTop = 60.0;
@@ -1707,11 +1775,11 @@ class GuideLayout extends StatelessWidget {
     final notification = this.notification;
     return Stack(
       children: [
-        Positioned(left: _backdrop.dx, top: _backdrop.dy, child: backdrop),
+        Positioned(right: _backdrop.dx, top: _backdrop.dy, child: backdrop),
         const Positioned.fill(child: IgnorePointer(child: GuideVeils())),
         if (picture != null)
           Positioned(
-            left: 0,
+            right: 0,
             top: 0,
             child: IgnorePointer(child: RepaintBoundary(child: picture)),
           ),
@@ -1750,6 +1818,32 @@ class GuideLayout extends StatelessWidget {
           child: ruler,
         ),
         Positioned(left: 0, top: _gridTop, child: grid),
+        if (onTime case final onTime? when PointerWatch.inUse(context))
+          for (final step in const [-1, 1])
+            Positioned(
+              left: step < 0
+                  ? GuideMetrics.programsLeft -
+                        RoundButtonSize.small.diameter -
+                        _timeGap
+                  : GuideMetrics.programsLeft +
+                        GuideMetrics.programsWidthOf(context) +
+                        _timeGap,
+              top: _rulerTop,
+              child: ExcludeSemantics(
+                child: Hovered(
+                  builder: (context, hovered) => RoundButton(
+                    icon: step < 0
+                        ? ScreenOneIcons.chevronBack
+                        : ScreenOneIcons.chevron,
+                    label: '',
+                    size: RoundButtonSize.small,
+                    labelShown: false,
+                    selected: hovered,
+                    onPressed: () => onTime(step),
+                  ),
+                ),
+              ),
+            ),
         Positioned(
           right: _margin,
           top: _numberTop,

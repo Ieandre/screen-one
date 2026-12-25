@@ -15,6 +15,7 @@ import 'package:screen_one/titles/state/title_logic.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one/titles/ui/title_backdrop.dart';
+import 'package:screen_one/titles/ui/title_menu.dart';
 import 'package:screen_one/titles/ui/title_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -332,17 +333,13 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
     }
   }
 
-  void _tap(TitleShelf shelf, int column) {
+  /// The mouse is on the card [column] of [shelf]: it is selected.
+  void _point(TitleShelf shelf, int column) {
     final shelves = _shelves;
-    final selected =
-        shelves.isNotEmpty &&
-        shelves[_rowOf(shelves)].id == shelf.id &&
-        _columnOf(shelf) == column;
-    if (selected) {
-      _press(shelf, column);
-    } else {
-      _select(shelf, column);
-    }
+    if (shelves.isEmpty) return;
+    final selected = shelves[_rowOf(shelves)];
+    if (selected.id == shelf.id && _columnOf(shelf) == column) return;
+    _select(shelf, column);
   }
 
   void _focusChanged(bool inPage) {
@@ -514,8 +511,29 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
           title: shelf.title,
           count: shelf.count,
           column: _columnOf(shelf),
-          card: (context, index, state) => GestureDetector(
-            onTap: () => _tap(shelf, index),
+          card: (context, index, state) => Pointed(
+            onPoint: () => _point(shelf, index),
+            onPressed: () {
+              _point(shelf, index);
+              _press(shelf, index);
+            },
+            onMenu: switch (shelf.titleAt(index)) {
+              null => null,
+              final title => (at) {
+                _point(shelf, index);
+                unawaited(
+                  showTitleMenu(
+                    this.context,
+                    ref,
+                    at: at,
+                    kind: title.work.kind,
+                    work: title.work.key,
+                    open: () => _press(shelf, index),
+                    onChanged: widget.onReturn,
+                  ),
+                );
+              },
+            },
             child: switch ((shelf.channelAt(index), shelf.titleAt(index))) {
               (final channel?, _) => LiveShowcaseCard(
                 live: channel,

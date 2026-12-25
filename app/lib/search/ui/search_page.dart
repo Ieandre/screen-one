@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/device/computer.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_programs.dart';
@@ -19,6 +20,7 @@ import 'package:screen_one/search/state/search_session.dart';
 import 'package:screen_one/search/state/voice_search.dart';
 import 'package:screen_one/search/ui/search_wording.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
+import 'package:screen_one/titles/ui/title_menu.dart';
 import 'package:screen_one/titles/ui/title_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -85,6 +87,7 @@ final class _Line {
     required this.item,
     required this.press,
     this.posterOf,
+    this.menu,
   });
 
   final _RowId id;
@@ -100,6 +103,9 @@ final class _Line {
 
   /// The poster of its card at an index, which colors the background.
   final Uri? Function(int index)? posterOf;
+
+  /// A right click on the item at an index, at a place on the screen.
+  final void Function(int index, Offset at)? menu;
 }
 
 /// The search (`Recherche.dc.html`): a field, an on-screen keyboard on the
@@ -129,6 +135,12 @@ class SearchPage extends ConsumerStatefulWidget {
 }
 
 class _SearchPageState extends ConsumerState<SearchPage> {
+  final _page = FocusNode(debugLabel: 'Search');
+
+  /// The field that a computer types in, with its focus.
+  final _field = FocusNode(debugLabel: 'Search field');
+  final _typed = TextEditingController();
+
   _Area _area = _Area.keyboard;
 
   /// The key of the keyboard selected.
@@ -191,6 +203,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
   @override
   void dispose() {
+    _page.dispose();
+    _field.dispose();
+    _typed.dispose();
     _ambientWait?.cancel();
     _hideMessage?.cancel();
     unawaited(_listening?.cancel());
@@ -216,8 +231,14 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       (_columns[line.id] ?? 0).clamp(0, line.count - 1);
 
   /// Opened again from the TV guide: on the first key of the keyboard.
+  /// On a computer, the focus goes between the field and the cards.
+  void _toField() {
+    if (onComputer && _inPage) _field.requestFocus();
+  }
+
   void _startOver() {
     _stopListening();
+    _toField();
     setState(() {
       _area = _Area.keyboard;
       _key = 0;
@@ -232,6 +253,12 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   // ---------- Typing
 
   void _search(String typed) {
+    if (_typed.text != typed) {
+      _typed.value = TextEditingValue(
+        text: typed,
+        selection: TextSelection.collapsed(offset: typed.length),
+      );
+    }
     setState(() {
       _said = false;
       _rowId = null;
@@ -239,6 +266,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       if (_where == _Area.person) {
         _person = null;
         _leftAt = null;
+        _area = _Area.keyboard;
+      } else if (_field.hasFocus) {
         _area = _Area.keyboard;
       }
     });
@@ -352,8 +381,40 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
   // ---------- The remote
 
-  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+  /// A key in the field of a computer, before its text answers it.
+  KeyEventResult _onFieldKey(KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowDown:
+        _toCards();
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.arrowUp:
+        // The menu answers.
+        Actions.maybeInvoke(
+          context,
+          const DirectionalFocusIntent(
+            TraversalDirection.up,
+            ignoreTextFields: false,
+          ),
+        );
+        return KeyEventResult.handled;
+      default:
+        return KeyEventResult.ignored;
+    }
+  }
+
+  /// From the field to the first card, or the one selected.
+  void _toCards() {
+    if (_lines.isEmpty) return;
+    _page.requestFocus();
+    setState(() {
+      if (!_area.onCards) _area = _Area.results;
+    });
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    // The field of a computer answers its own keys.
+    if (event is KeyUpEvent || _field.hasFocus) return KeyEventResult.ignored;
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.backspace) {
       if (_listening != null) {
@@ -365,6 +426,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         return KeyEventResult.ignored;
       }
       _erase();
+      _toField();
       return KeyEventResult.handled;
     }
     if (_okKeys.contains(key)) {
@@ -374,7 +436,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final character = event.character;
     if (character != null && _typable.hasMatch(character)) {
       _stopListening();
-      _type(character.toLowerCase());
+      _type(onComputer ? character : character.toLowerCase());
+      _toField();
       return KeyEventResult.handled;
     }
     final direction = _directions[key];
@@ -427,8 +490,16 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final column = _columnOf(line);
     switch (direction) {
       case TraversalDirection.up:
-        // Up from the first row: the menu answers.
-        if (row == 0) return KeyEventResult.ignored;
+        if (row == 0) {
+          // Up from the first row: the menu answers, or the field of a
+          // computer.
+          if (!onComputer || _where == _Area.person) {
+            return KeyEventResult.ignored;
+          }
+          setState(() => _area = _Area.keyboard);
+          _toField();
+          return KeyEventResult.handled;
+        }
         _select(_lines[row - 1]);
       case TraversalDirection.down:
         if (row + 1 < _lines.length) _select(_lines[row + 1]);
@@ -437,6 +508,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           _select(line, column - 1);
         } else if (_where == _Area.results) {
           setState(() => _area = _Area.keyboard);
+          _toField();
         }
       case TraversalDirection.right:
         if (column + 1 < line.count) _select(line, column + 1);
@@ -468,11 +540,25 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         _where.onCards &&
         _lines[_row].id == line.id &&
         _columnOf(line) == index;
-    if (selected) {
-      line.press(index);
-    } else {
-      _select(line, index);
-    }
+    if (!selected) _select(line, index);
+    // Under a mouse, a card is selected before the click: one opens it.
+    if (selected || PointerWatch.inUse(context)) line.press(index);
+  }
+
+  /// The mouse is on a card: it is selected, and nothing moves under it.
+  void _point(_Line line, int index) {
+    if (_listening != null) return;
+    setState(() {
+      if (_person == null) _area = _Area.results;
+      _rowId = line.id;
+      _columns[line.id] = index;
+    });
+  }
+
+  /// Escape in the field: it is cleared, then Back.
+  void _cancel() {
+    if (_typed.text.isEmpty || _person != null) return _back();
+    _search('');
   }
 
   /// Back: stops listening; else, from the titles of a person to the results,
@@ -497,6 +583,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         });
       case _Area.results:
         setState(() => _area = _Area.keyboard);
+        _toField();
       case _Area.keyboard || _Area.voice
           when ref.read(searchOpeningProvider).fromGuide:
         context.go(MenuPage.live.path);
@@ -692,6 +779,19 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       },
       press: (index) => _openTitle(titles[index]),
       posterOf: (index) => rows[index].poster,
+      menu: (index, at) {
+        final title = titles[index];
+        unawaited(
+          showTitleMenu(
+            context,
+            ref,
+            at: at,
+            kind: title.work.kind,
+            work: title.work.key,
+            open: () => _openTitle(title),
+          ),
+        );
+      },
     );
   }
 
@@ -835,64 +935,99 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         ),
       },
       child: Focus(
-        autofocus: true,
+        focusNode: _page,
+        autofocus: !onComputer,
         onKeyEvent: _onKey,
-        onFocusChange: (inPage) => setState(() => _inPage = inPage),
-        child: SearchLayout(
-          background: AmbientBackground(
-            image: picture(_ambient),
-            clearRight: true,
-          ),
-          logo: ScreenOneLogo.small(text.appTitle),
-          field: SearchQueryBar(
-            query: listening ? _heard : results.typed,
-            placeholder: listening
-                ? text.searchVoicePrompt
-                : text.searchPlaceholder,
-            voice: _voiceOffered
-                ? SearchVoiceButton(
-                    label: text.searchVoice,
-                    selected: _inPage && where == _Area.voice,
-                    onPressed: _pressVoice,
-                    level: listening ? _level : null,
+        onFocusChange: (inPage) {
+          setState(() => _inPage = inPage);
+          if (_page.hasPrimaryFocus && !_where.onCards) _toField();
+        },
+        child: WithBackButton(
+          onBack: person == null && !ref.watch(searchOpeningProvider).fromGuide
+              ? null
+              : _back,
+          child: SearchLayout(
+            background: AmbientBackground(
+              image: picture(_ambient),
+              clearRight: true,
+            ),
+            logo: ScreenOneLogo.small(text.appTitle),
+            field: SearchQueryBar(
+              query: listening ? _heard : results.typed,
+              placeholder: listening
+                  ? text.searchVoicePrompt
+                  : text.searchPlaceholder,
+              input: !onComputer || listening
+                  ? null
+                  : (style, caret) => ScreenOneTextInput(
+                      controller: _typed,
+                      focusNode: _field,
+                      style: style,
+                      caretHeight: caret,
+                      longest: searchQueryLength,
+                      autofocus: true,
+                      onChanged: _search,
+                      onSubmitted: _toCards,
+                      onCancel: _cancel,
+                      onKey: _onFieldKey,
+                    ),
+              voice: _voiceOffered
+                  ? SearchVoiceButton(
+                      label: text.searchVoice,
+                      selected: _inPage && where == _Area.voice,
+                      onPressed: _pressVoice,
+                      level: listening ? _level : null,
+                    )
+                  : null,
+            ),
+            keyboard: onComputer
+                ? null
+                : SearchKeyboard(
+                    selected: _inPage && where == _Area.keyboard ? _key : null,
+                    onPressed: _pressKey,
+                    spaceLabel: text.searchSpace,
+                    eraseLabel: text.searchErase,
+                  ),
+            person: person == null
+                ? null
+                : SearchPersonHeader(
+                    name: person.person.name,
+                    role: text.rolesOf(person.person.gender, person.roles),
+                    photo: picture(person.person.photo),
+                  ),
+            results: SearchRows(
+              selected: _row,
+              active: active,
+              rows: [
+                for (final line in lines)
+                  SearchRow(
+                    title: line.title,
+                    kind: line.kind,
+                    count: line.count,
+                    column: _columnOf(line),
+                    item: (context, index, selected) => Pointed(
+                      onPoint: () => _point(line, index),
+                      onMenu: switch (line.menu) {
+                        null => null,
+                        final menu => (at) => menu(index, at),
+                      },
+                      child: line.item(
+                        index,
+                        selected,
+                        () => _tap(line, index),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            empty: nothing
+                ? Text(
+                    text.searchNoResult(results.typed.trim()),
+                    style: ScreenOneSearchText.noResult,
                   )
                 : null,
+            notification: NotificationToast(_message, visible: _messageShown),
           ),
-          keyboard: SearchKeyboard(
-            selected: _inPage && where == _Area.keyboard ? _key : null,
-            onPressed: _pressKey,
-            spaceLabel: text.searchSpace,
-            eraseLabel: text.searchErase,
-          ),
-          person: person == null
-              ? null
-              : SearchPersonHeader(
-                  name: person.person.name,
-                  role: text.rolesOf(person.person.gender, person.roles),
-                  photo: picture(person.person.photo),
-                ),
-          results: SearchRows(
-            selected: _row,
-            active: active,
-            rows: [
-              for (final line in lines)
-                SearchRow(
-                  title: line.title,
-                  kind: line.kind,
-                  count: line.count,
-                  column: _columnOf(line),
-                  item: (context, index, selected) =>
-                      line.item(index, selected, () => _tap(line, index)),
-                ),
-            ],
-          ),
-          empty: nothing
-              ? Text(
-                  text.searchNoResult(results.typed.trim()),
-                  style: ScreenOneSearchText.noResult,
-                )
-              : null,
-          notification: NotificationToast(_message, visible: _messageShown),
         ),
       ),
     );

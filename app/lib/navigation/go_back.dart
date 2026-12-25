@@ -3,6 +3,53 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/device/computer.dart';
+import 'package:screen_one/l10n/app_localizations.dart';
+import 'package:screen_one_design_system/screen_one_design_system.dart';
+
+/// Back with nothing to go back to: leaves the app on a TV. On a computer,
+/// a window closes with its own button, never with Escape.
+void leaveApp() {
+  if (!onComputer) unawaited(SystemNavigator.pop());
+}
+
+/// Goes back from the screen [child] with a mouse: a button at the top left
+/// does as [onBack].
+class WithBackButton extends StatelessWidget {
+  /// Puts the button over [child].
+  const new({
+    required this.child,
+    required this.onBack,
+    this.overVideo = false,
+    super.key,
+  });
+
+  /// The screen.
+  final Widget child;
+
+  /// Goes back; without it, there is no button.
+  final VoidCallback? onBack;
+
+  /// It shows a video.
+  final bool overVideo;
+
+  @override
+  Widget build(BuildContext context) {
+    final onBack = this.onBack;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        if (onBack != null)
+          MouseBackButton(
+            label: AppLocalizations.of(context).goBack,
+            overVideo: overVideo,
+            onPressed: onBack,
+          ),
+      ],
+    );
+  }
+}
 
 /// Going back: the remote's Back key, or Escape or Backspace on a keyboard.
 ///
@@ -50,7 +97,12 @@ class GoesBack extends StatelessWidget {
             onInvoke: (_) => _back(context),
           ),
         },
-        child: child,
+        child: WithBackButton(
+          onBack: to != null || GoRouter.of(context).canPop()
+              ? () => _back(context)
+              : null,
+          child: child,
+        ),
       ),
     );
     if (to == null) return screen;
@@ -71,7 +123,7 @@ class GoesBack extends StatelessWidget {
     } else if (router.canPop()) {
       router.pop();
     } else {
-      unawaited(SystemNavigator.pop());
+      leaveApp();
     }
   }
 }

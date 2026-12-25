@@ -273,6 +273,10 @@ abstract final class ScreenOneMotion {
   /// What lies behind the guide, from one channel to the next.
   static const backdrop = Duration(milliseconds: 700);
 
+  /// How long the mouse stays on a poster before it is selected, where
+  /// passing over it must not.
+  static const pointed = Duration(milliseconds: 140);
+
   /// How long the guide waits, while the remote moves fast, before what
   /// lies behind it follows (CLAUDE.md, « Fond préparé »).
   static const backdropWait = Duration(milliseconds: 300);

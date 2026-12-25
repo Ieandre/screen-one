@@ -442,8 +442,8 @@ class ProfileEditorLayout extends StatelessWidget {
     required this.colorLabel,
     required this.colors,
     required this.kid,
-    required this.keyboard,
     required this.actions,
+    this.keyboard,
     this.kidText,
     this.notification,
     super.key,
@@ -471,7 +471,7 @@ class ProfileEditorLayout extends StatelessWidget {
   final String? kidText;
 
   /// The `TypingKeyboard`.
-  final Widget keyboard;
+  final Widget? keyboard;
 
   /// The buttons: a `ButtonRow`.
   final Widget actions;
@@ -542,7 +542,8 @@ class ProfileEditorLayout extends StatelessWidget {
             width: _kidTextWidth,
             child: Text(kidText, style: ScreenOneProfileText.kidText),
           ),
-        Positioned(left: _keyboardLeft, top: _keyboardTop, child: keyboard),
+        if (keyboard case final keyboard?)
+          Positioned(left: _keyboardLeft, top: _keyboardTop, child: keyboard),
         Positioned(left: left, top: _actionsTop, child: actions),
         if (notification != null)
           Positioned(

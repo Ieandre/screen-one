@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/device/computer.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/paths.dart';
@@ -67,6 +68,9 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor>
   final _cancelDelete = FocusNode(debugLabel: 'Cancel delete');
 
   /// The profile as it was; null for a new one, or before it is read.
+  /// The name, as a computer types it.
+  final _typedName = TextEditingController();
+
   Profile? _profile;
   var _read = false;
   var _name = '';
@@ -82,7 +86,7 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor>
   @override
   void initState() {
     super.initState();
-    _firstKey.requestFocus();
+    (onComputer ? _nameField : _firstKey).requestFocus();
   }
 
   @override
@@ -98,6 +102,7 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor>
     ]) {
       node.dispose();
     }
+    _typedName.dispose();
     super.dispose();
   }
 
@@ -110,6 +115,7 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor>
       _color = newProfileColor(profiles);
     } else {
       _name = profile.name;
+      _typedName.text = profile.name;
       _color = profile.color;
       _kid = profile.kid;
     }
@@ -125,6 +131,18 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor>
     setState(
       () => _name = profileNameOf(
         '$_name${_capitals ? typed.toUpperCase() : typed}',
+      ),
+    );
+  }
+
+  /// The keyboard of a computer typed [typed].
+  void _write(String typed) {
+    setState(() => _name = profileNameOf(typed));
+    if (_name == typed) return;
+    _typedName.value = TextEditingValue(
+      text: _name,
+      selection: TextSelection.collapsed(
+        offset: _typedName.selection.baseOffset.clamp(0, _name.length),
       ),
     );
   }
@@ -254,119 +272,140 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor>
               onInvoke: (_) => _back(),
             ),
           },
-          child: Focus(
-            onKeyEvent: _onKey,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: ExcludeFocus(
-                    excluding: _panelOpen,
-                    child: ProfileEditorLayout(
-                      title: switch ((profile, profiles.isEmpty)) {
-                        (_?, _) => text.profileEditTitle,
-                        (null, true) => text.profileFirstTitle,
-                        (null, false) => text.profileNewTitle,
-                      },
-                      face: AvatarFace(
-                        name: _name,
-                        color: color,
-                        diameter: ProfileEditorLayout.faceDiameter,
-                      ),
-                      name: TypedField.name(
-                        label: text.profileName,
-                        value: _name,
-                        active: _typing,
-                        focusNode: _nameField,
-                        // To the keyboard, typing the name.
-                        onPressed: _firstKey.requestFocus,
-                      ),
-                      colorLabel: text.profileColor,
-                      colors: [
-                        for (final (index, swatch)
-                            in AvatarColor.values.indexed)
-                          AvatarSwatch(
-                            color: swatch,
-                            label: text.profileColorName(swatch.name),
-                            chosen: index == _color,
-                            onPressed: () => setState(() => _color = index),
-                          ),
-                      ],
-                      kid: SettingRow(
-                        label: text.profileKid,
-                        value: switch (_kid) {
-                          KidLimit.none => text.profileKidNo,
-                          KidLimit.upTo10 => text.profileKidUpTo10,
-                          KidLimit.upTo12 => text.profileKidUpTo12,
+          child: WithBackButton(
+            onBack: _back,
+            child: Focus(
+              canRequestFocus: !onComputer,
+              onKeyEvent: onComputer ? null : _onKey,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: ExcludeFocus(
+                      excluding: _panelOpen,
+                      child: ProfileEditorLayout(
+                        title: switch ((profile, profiles.isEmpty)) {
+                          (_?, _) => text.profileEditTitle,
+                          (null, true) => text.profileFirstTitle,
+                          (null, false) => text.profileNewTitle,
                         },
-                        focusNode: _kidRow,
-                        onPressed: _nextKid,
-                      ),
-                      kidText: switch (_kid) {
-                        KidLimit.none => null,
-                        KidLimit.upTo10 => text.profileKidUpTo10Text,
-                        KidLimit.upTo12 => text.profileKidUpTo12Text,
-                      },
-                      keyboard: Focus(
-                        focusNode: _keyboardArea,
-                        onFocusChange: (typing) =>
-                            setState(() => _typing = typing),
-                        child: _keyboard(text),
-                      ),
-                      actions: ButtonRow(
-                        children: [
-                          PrimaryButton(
-                            label: text.profileSave,
-                            icon: null,
-                            focusNode: _saveButton,
-                            onPressed: () => unawaited(_save()),
-                          ),
-                          GlassButton(
-                            label: text.profileCancel,
-                            onPressed: () => widget.onDone(null),
-                          ),
-                          // A profile is always left.
-                          if (profile != null && profiles.length > 1)
-                            GlassButton(
-                              label: text.profileDelete,
-                              focusNode: _deleteButton,
-                              onPressed: _askDelete,
+                        face: AvatarFace(
+                          name: _name,
+                          color: color,
+                          diameter: ProfileEditorLayout.faceDiameter,
+                        ),
+                        name: onComputer
+                            ? TypedField.typedName(
+                                label: text.profileName,
+                                focusNode: _nameField,
+                                input: (style, caret) => ScreenOneTextInput(
+                                  controller: _typedName,
+                                  focusNode: _nameField,
+                                  style: style,
+                                  caretHeight: caret,
+                                  longest: profileNameMaxLength,
+                                  onChanged: _write,
+                                  onSubmitted: () => unawaited(_save()),
+                                  onCancel: _back,
+                                ),
+                              )
+                            : TypedField.name(
+                                label: text.profileName,
+                                value: _name,
+                                active: _typing,
+                                focusNode: _nameField,
+                                // To the keyboard, typing the name.
+                                onPressed: _firstKey.requestFocus,
+                              ),
+                        colorLabel: text.profileColor,
+                        colors: [
+                          for (final (index, swatch)
+                              in AvatarColor.values.indexed)
+                            AvatarSwatch(
+                              color: swatch,
+                              label: text.profileColorName(swatch.name),
+                              chosen: index == _color,
+                              onPressed: () => setState(() => _color = index),
                             ),
                         ],
+                        kid: SettingRow(
+                          label: text.profileKid,
+                          value: switch (_kid) {
+                            KidLimit.none => text.profileKidNo,
+                            KidLimit.upTo10 => text.profileKidUpTo10,
+                            KidLimit.upTo12 => text.profileKidUpTo12,
+                          },
+                          focusNode: _kidRow,
+                          onPressed: _nextKid,
+                        ),
+                        kidText: switch (_kid) {
+                          KidLimit.none => null,
+                          KidLimit.upTo10 => text.profileKidUpTo10Text,
+                          KidLimit.upTo12 => text.profileKidUpTo12Text,
+                        },
+                        keyboard: onComputer
+                            ? null
+                            : Focus(
+                                focusNode: _keyboardArea,
+                                onFocusChange: (typing) =>
+                                    setState(() => _typing = typing),
+                                child: _keyboard(text),
+                              ),
+                        actions: ButtonRow(
+                          children: [
+                            PrimaryButton(
+                              label: text.profileSave,
+                              icon: null,
+                              focusNode: _saveButton,
+                              onPressed: () => unawaited(_save()),
+                            ),
+                            GlassButton(
+                              label: text.profileCancel,
+                              onPressed: () => widget.onDone(null),
+                            ),
+                            // A profile is always left.
+                            if (profile != null && profiles.length > 1)
+                              GlassButton(
+                                label: text.profileDelete,
+                                focusNode: _deleteButton,
+                                onPressed: _askDelete,
+                              ),
+                          ],
+                        ),
+                        notification: messageToast,
                       ),
-                      notification: messageToast,
                     ),
                   ),
-                ),
-                Positioned.fill(
-                  child: SidePanel(
-                    open: _deleting,
-                    title: text.profileDeleteTitle(profile?.name ?? ''),
-                    text: text.profileDeleteText,
-                    choices: [
-                      PanelChoice(
-                        label: text.profileDelete,
-                        danger: true,
-                        onPressed: () => unawaited(_delete()),
-                      ),
-                      PanelChoice(
-                        label: text.profileCancel,
-                        focusNode: _cancelDelete,
-                        onPressed: _closeDelete,
-                      ),
-                    ],
+                  Positioned.fill(
+                    child: SidePanel(
+                      open: _deleting,
+                      title: text.profileDeleteTitle(profile?.name ?? ''),
+                      text: text.profileDeleteText,
+                      choices: [
+                        PanelChoice(
+                          label: text.profileDelete,
+                          danger: true,
+                          onPressed: () => unawaited(_delete()),
+                        ),
+                        PanelChoice(
+                          label: text.profileCancel,
+                          focusNode: _cancelDelete,
+                          onPressed: _closeDelete,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Positioned.fill(
-                  child: ParentalCodePanel(
-                    task: _codeTask,
-                    onDone: () {
-                      setState(() => _codeTask = null);
-                      unawaited(_keep());
-                    },
-                    onClose: _closeCode,
+                  Positioned.fill(
+                    child: ParentalCodePanel(
+                      task: _codeTask,
+                      onDone: () {
+                        setState(() => _codeTask = null);
+                        unawaited(_keep());
+                      },
+                      onClose: _closeCode,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

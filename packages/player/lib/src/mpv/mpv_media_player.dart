@@ -225,6 +225,10 @@ final class MpvMediaPlayer implements MediaPlayer {
   @override
   Future<void> setSpeed(double speed) => _set('speed', '$speed');
 
+  @override
+  Future<void> setVolume(double volume) =>
+      _set('volume', '${(volume.clamp(0.0, 1.0) * 100).round()}');
+
   /// mpv reads the subtitles ahead itself, both ways.
   @override
   Future<void> setSubtitleDelay(Duration delay) =>

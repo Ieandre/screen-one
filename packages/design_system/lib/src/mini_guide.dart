@@ -6,6 +6,7 @@ import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/guide.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
+import 'package:screen_one_design_system/src/pointer.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
@@ -149,6 +150,7 @@ class MiniGuideLayout extends StatelessWidget {
     this.item = 0,
     this.empty = '',
     this.detail,
+    this.onHint,
     super.key,
   });
 
@@ -185,6 +187,9 @@ class MiniGuideLayout extends StatelessWidget {
   /// A [MiniGuideDetail] of the channel selected.
   final Widget? detail;
 
+  /// A click on [hint].
+  final VoidCallback? onHint;
+
   static const _left = 96.0;
   static const _titleTop = 64.0;
   static const _titleWidth = 900.0;
@@ -213,13 +218,8 @@ class MiniGuideLayout extends StatelessWidget {
   static const _emptyWidth = 760.0;
   static const _detailLeft = 1040.0;
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _bar(int top) {
     const shown = MiniGuideMetrics.rowsShown;
-    final top = MiniGuideMetrics.topRow(row, rowCount);
-    final first = max(0, top - _spare);
-    final last = min(rowCount, top + shown + _spare);
-    final itemTop = MiniGuideMetrics.topItem(item, items.length);
     final scrolls = rowCount > shown;
     final thumb = scrolls
         ? max(_barMin, (_barHeight * shown / rowCount).roundToDouble())
@@ -228,6 +228,58 @@ class MiniGuideLayout extends StatelessWidget {
         ? ((_barHeight - thumb) * top / max(1, rowCount - shown))
               .roundToDouble()
         : 0.0;
+    return AnimatedOpacity(
+      opacity: scrolls ? 1 : 0,
+      duration: ScreenOneMotion.fade,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: _barTrack,
+          borderRadius: BorderRadius.circular(_barWidth / 2),
+        ),
+        child: Stack(
+          children: [
+            AnimatedPositioned(
+              duration: ScreenOneMotion.menuSlide,
+              curve: ScreenOneMotion.curve,
+              left: 0,
+              right: 0,
+              top: thumbTop,
+              height: thumb,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: _barThumb,
+                  borderRadius: BorderRadius.circular(_barWidth / 2),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _rows(BuildContext context, int top) {
+    const shown = MiniGuideMetrics.rowsShown;
+    final first = max(0, top - _spare);
+    final last = min(rowCount, top + shown + _spare);
+    return _Scrolled(
+      by: top * MiniGuideMetrics.rowExtent,
+      height: rowCount * MiniGuideMetrics.rowExtent,
+      children: [
+        for (var index = first; index < last; index++)
+          Positioned(
+            key: ValueKey(index),
+            left: 0,
+            top: index * MiniGuideMetrics.rowExtent,
+            child: rowBuilder(context, index),
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const shown = MiniGuideMetrics.rowsShown;
     final shift = listsOpen ? _shift : 0.0;
     final detail = this.detail;
     Widget pushed(Widget child) => TweenAnimationBuilder<double>(
@@ -236,14 +288,6 @@ class MiniGuideLayout extends StatelessWidget {
       curve: ScreenOneMotion.curve,
       builder: (context, shift, child) =>
           Transform.translate(offset: Offset(shift, 0), child: child),
-      child: child,
-    );
-    Widget scrolled(double by, Widget child) => TweenAnimationBuilder<double>(
-      tween: Tween(end: by),
-      duration: ScreenOneMotion.menuSlide,
-      curve: ScreenOneMotion.curve,
-      builder: (context, by, child) =>
-          Transform.translate(offset: Offset(0, -by), child: child),
       child: child,
     );
     return Stack(
@@ -279,16 +323,19 @@ class MiniGuideLayout extends StatelessWidget {
             opacity: listsOpen ? 0 : 1,
             duration: ScreenOneMotion.fade,
             curve: ScreenOneMotion.ease,
-            child: Row(
-              spacing: _hintGap,
-              children: [
-                const ScreenOneIcon(
-                  ScreenOneIcons.chevronBack,
-                  size: _hintIcon,
-                  color: _hint,
-                ),
-                Text(hint, style: ScreenOneMiniGuideText.hint),
-              ],
+            child: Pointed(
+              onPressed: listsOpen ? null : onHint,
+              child: Row(
+                spacing: _hintGap,
+                children: [
+                  const ScreenOneIcon(
+                    ScreenOneIcons.chevronBack,
+                    size: _hintIcon,
+                    color: _hint,
+                  ),
+                  Text(hint, style: ScreenOneMiniGuideText.hint),
+                ],
+              ),
             ),
           ),
         ),
@@ -309,20 +356,21 @@ class MiniGuideLayout extends StatelessWidget {
                 curve: ScreenOneMotion.curve,
                 builder: (context, from, child) =>
                     Transform.translate(offset: Offset(from, 0), child: child),
-                child: ClipRect(
-                  child: scrolled(
-                    itemTop * MiniGuideMetrics.itemExtent,
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        for (final (index, item) in items.indexed)
-                          Positioned(
-                            left: 0,
-                            top: index * MiniGuideMetrics.itemExtent,
-                            child: item,
-                          ),
-                      ],
-                    ),
+                child: ItemScroll(
+                  key: ValueKey(items.length),
+                  wanted: MiniGuideMetrics.topItem(item, items.length),
+                  most: max(0, items.length - MiniGuideMetrics.itemsShown),
+                  builder: (context, top) => _Scrolled(
+                    by: top * MiniGuideMetrics.itemExtent,
+                    height: items.length * MiniGuideMetrics.itemExtent,
+                    children: [
+                      for (final (index, item) in items.indexed)
+                        Positioned(
+                          left: 0,
+                          top: index * MiniGuideMetrics.itemExtent,
+                          child: item,
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -332,60 +380,31 @@ class MiniGuideLayout extends StatelessWidget {
         Positioned(
           left: _left,
           top: _top,
-          width: _rowsWidth,
+          // Wide enough for the rows once pushed: a click reaches them.
+          width: _barLeft - _left + _barWidth + _shift,
           height: _height,
           child: pushed(
-            ClipRect(
-              child: scrolled(
-                top * MiniGuideMetrics.rowExtent,
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    for (var index = first; index < last; index++)
-                      Positioned(
-                        key: ValueKey(index),
-                        left: 0,
-                        top: index * MiniGuideMetrics.rowExtent,
-                        child: rowBuilder(context, index),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          left: _barLeft,
-          top: _barTop,
-          width: _barWidth,
-          height: _barHeight,
-          child: pushed(
-            AnimatedOpacity(
-              opacity: scrolls ? 1 : 0,
-              duration: ScreenOneMotion.fade,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: _barTrack,
-                  borderRadius: BorderRadius.circular(_barWidth / 2),
-                ),
-                child: Stack(
-                  children: [
-                    AnimatedPositioned(
-                      duration: ScreenOneMotion.menuSlide,
-                      curve: ScreenOneMotion.curve,
-                      left: 0,
-                      right: 0,
-                      top: thumbTop,
-                      height: thumb,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: _barThumb,
-                          borderRadius: BorderRadius.circular(_barWidth / 2),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+            ItemScroll(
+              key: ValueKey(title),
+              wanted: MiniGuideMetrics.topRow(row, rowCount),
+              most: max(0, rowCount - shown),
+              builder: (context, top) => Stack(
+                children: [
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    width: _rowsWidth,
+                    height: _height,
+                    child: _rows(context, top),
+                  ),
+                  Positioned(
+                    left: _barLeft - _left,
+                    top: _barTop - _top,
+                    width: _barWidth,
+                    height: _barHeight,
+                    child: _bar(top),
+                  ),
+                ],
               ),
             ),
           ),
@@ -412,6 +431,39 @@ class MiniGuideLayout extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A list slid by [by], in what it is given. As tall as its items: a click
+/// reaches those scrolled into view.
+class _Scrolled extends StatelessWidget {
+  const new({required this.by, required this.height, required this.children});
+
+  final double by;
+  final double height;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: height,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: by),
+            duration: ScreenOneMotion.menuSlide,
+            curve: ScreenOneMotion.curve,
+            builder: (context, by, child) =>
+                Transform.translate(offset: Offset(0, -by), child: child),
+            child: Stack(clipBehavior: Clip.none, children: children),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// A list of the left column of the mini-guide: « Mes chaînes »,
@@ -555,6 +607,10 @@ class MiniGuideRow extends StatelessWidget {
     this.mine = false,
     this.selected = false,
     this.onStar = false,
+    this.onPoint,
+    this.onPressed,
+    this.onPointStar,
+    this.onPressStar,
     super.key,
   });
 
@@ -593,6 +649,18 @@ class MiniGuideRow extends StatelessWidget {
 
   /// Whether the remote is on its star.
   final bool onStar;
+
+  /// The mouse is on the channel.
+  final VoidCallback? onPoint;
+
+  /// A click on the channel.
+  final VoidCallback? onPressed;
+
+  /// The mouse is on the star.
+  final VoidCallback? onPointStar;
+
+  /// A click on the star.
+  final VoidCallback? onPressStar;
 
   /// Its size on the board.
   static const size = Size(880, 104);
@@ -645,196 +713,205 @@ class MiniGuideRow extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: AnimatedContainer(
-              duration: ScreenOneMotion.color,
-              curve: ScreenOneMotion.ease,
-              padding: _padding,
-              decoration: BoxDecoration(
-                color: lit
-                    ? ScreenOneColors.selection
-                    : selected
-                    ? _onStarRow
-                    : ScreenOneColors.clear,
-                borderRadius: BorderRadius.circular(_radius),
-              ),
-              child: Row(
-                spacing: _gap,
-                children: [
-                  SizedBox(
-                    width: _numberWidth,
-                    child: Text(
-                      number,
-                      textAlign: TextAlign.right,
-                      style: ScreenOneMiniGuideText.number.copyWith(
-                        color: current.isNotEmpty
-                            ? gold
-                            : lit
-                            ? ScreenOneColors.settingValueOnSelection
-                            : ScreenOneColors.textHint,
+            child: Pointed(
+              onPoint: onPoint,
+              onPressed: onPressed,
+              child: AnimatedContainer(
+                duration: ScreenOneMotion.color,
+                curve: ScreenOneMotion.ease,
+                padding: _padding,
+                decoration: BoxDecoration(
+                  color: lit
+                      ? ScreenOneColors.selection
+                      : selected
+                      ? _onStarRow
+                      : ScreenOneColors.clear,
+                  borderRadius: BorderRadius.circular(_radius),
+                ),
+                child: Row(
+                  spacing: _gap,
+                  children: [
+                    SizedBox(
+                      width: _numberWidth,
+                      child: Text(
+                        number,
+                        textAlign: TextAlign.right,
+                        style: ScreenOneMiniGuideText.number.copyWith(
+                          color: current.isNotEmpty
+                              ? gold
+                              : lit
+                              ? ScreenOneColors.settingValueOnSelection
+                              : ScreenOneColors.textHint,
+                        ),
                       ),
                     ),
-                  ),
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        width: _logoBox.width,
-                        height: _logoBox.height,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: ScreenOneColors.missingImage,
-                          borderRadius: BorderRadius.circular(_logoRadius),
-                        ),
-                        child: EvenLogo(
-                          logo: logo,
-                          bounds: _logoBounds,
-                          area: _logoArea,
-                          fallback: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: _namePadding,
-                            ),
-                            child: Text(
-                              name,
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: name.length > _longName
-                                  ? ScreenOneMiniGuideText.longName
-                                  : ScreenOneMiniGuideText.name,
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (country != null)
-                        Positioned(
-                          left: _codeCorner,
-                          top: _codeCorner,
-                          child: Container(
-                            padding: _codePadding,
-                            decoration: BoxDecoration(
-                              color: _codeCard,
-                              borderRadius: BorderRadius.circular(_codeRadius),
-                              border: Border.all(color: _codeEdge),
-                            ),
-                            child: Text(
-                              country,
-                              style: ScreenOneGuideText.countryCode,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: _lines,
+                    Stack(
+                      clipBehavior: Clip.none,
                       children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: ScreenOneMiniGuideText.rowTitle.copyWith(
-                            fontStyle: titleMuted
-                                ? FontStyle.italic
-                                : FontStyle.normal,
-                            color: titleMuted
-                                ? (lit
-                                      ? ScreenOneColors.settingValueOnSelection
-                                      : _muted)
-                                : lit
-                                ? ScreenOneColors.onSelection
-                                : ScreenOneColors.text,
+                        Container(
+                          width: _logoBox.width,
+                          height: _logoBox.height,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: ScreenOneColors.missingImage,
+                            borderRadius: BorderRadius.circular(_logoRadius),
                           ),
-                        ),
-                        Row(
-                          spacing: _lineGap,
-                          children: [
-                            Flexible(
+                          child: EvenLogo(
+                            logo: logo,
+                            bounds: _logoBounds,
+                            area: _logoArea,
+                            fallback: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: _namePadding,
+                              ),
                               child: Text(
-                                time,
-                                maxLines: 1,
+                                name,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: ScreenOneMiniGuideText.rowTime.copyWith(
-                                  color: secondary,
-                                ),
+                                style: name.length > _longName
+                                    ? ScreenOneMiniGuideText.longName
+                                    : ScreenOneMiniGuideText.name,
                               ),
                             ),
-                            Opacity(
-                              opacity: progress == null ? 0 : 1,
-                              child: Container(
-                                width: _barWidth,
-                                height: _barHeight,
-                                alignment: AlignmentDirectional.centerStart,
-                                decoration: BoxDecoration(
-                                  color: lit ? _trackOnSelection : _track,
-                                  borderRadius: BorderRadius.circular(
-                                    _barHeight / 2,
-                                  ),
+                          ),
+                        ),
+                        if (country != null)
+                          Positioned(
+                            left: _codeCorner,
+                            top: _codeCorner,
+                            child: Container(
+                              padding: _codePadding,
+                              decoration: BoxDecoration(
+                                color: _codeCard,
+                                borderRadius: BorderRadius.circular(
+                                  _codeRadius,
                                 ),
-                                child: FractionallySizedBox(
-                                  widthFactor: (progress ?? 0).clamp(0, 1),
-                                  heightFactor: 1,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: lit
-                                          ? _starOnSelection
-                                          : ScreenOneColors.champagne,
-                                      borderRadius: BorderRadius.circular(
-                                        _barHeight / 2,
+                                border: Border.all(color: _codeEdge),
+                              ),
+                              child: Text(
+                                country,
+                                style: ScreenOneGuideText.countryCode,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: _lines,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ScreenOneMiniGuideText.rowTitle.copyWith(
+                              fontStyle: titleMuted
+                                  ? FontStyle.italic
+                                  : FontStyle.normal,
+                              color: titleMuted
+                                  ? (lit
+                                        ? ScreenOneColors
+                                              .settingValueOnSelection
+                                        : _muted)
+                                  : lit
+                                  ? ScreenOneColors.onSelection
+                                  : ScreenOneColors.text,
+                            ),
+                          ),
+                          Row(
+                            spacing: _lineGap,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  time,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: ScreenOneMiniGuideText.rowTime
+                                      .copyWith(color: secondary),
+                                ),
+                              ),
+                              Opacity(
+                                opacity: progress == null ? 0 : 1,
+                                child: Container(
+                                  width: _barWidth,
+                                  height: _barHeight,
+                                  alignment: AlignmentDirectional.centerStart,
+                                  decoration: BoxDecoration(
+                                    color: lit ? _trackOnSelection : _track,
+                                    borderRadius: BorderRadius.circular(
+                                      _barHeight / 2,
+                                    ),
+                                  ),
+                                  child: FractionallySizedBox(
+                                    widthFactor: (progress ?? 0).clamp(0, 1),
+                                    heightFactor: 1,
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: lit
+                                            ? _starOnSelection
+                                            : ScreenOneColors.champagne,
+                                        borderRadius: BorderRadius.circular(
+                                          _barHeight / 2,
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                            if (current.isNotEmpty)
-                              Text(
-                                current,
-                                style: ScreenOneMiniGuideText.current.copyWith(
-                                  color: gold,
+                              if (current.isNotEmpty)
+                                Text(
+                                  current,
+                                  style: ScreenOneMiniGuideText.current
+                                      .copyWith(color: gold),
                                 ),
-                              ),
-                          ],
-                        ),
-                      ],
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
           Positioned(
             right: _starRight,
             top: _starTop,
-            child: AnimatedOpacity(
-              opacity: mine || selected ? 1 : 0,
-              duration: ScreenOneMotion.color,
-              curve: ScreenOneMotion.ease,
-              child: SmoothScale(
-                scale: onStar ? _starScale : 1,
-                duration: ScreenOneMotion.bar,
-                curve: ScreenOneMotion.curve,
-                child: AnimatedContainer(
-                  duration: ScreenOneMotion.color,
-                  curve: ScreenOneMotion.ease,
-                  width: _starSize,
-                  height: _starSize,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: onStar
-                        ? ScreenOneColors.selection
-                        : ScreenOneColors.clear,
-                    shape: BoxShape.circle,
-                  ),
-                  child: ScreenOneIcon(
-                    mine ? ScreenOneIcons.mine : ScreenOneIcons.notMine,
-                    size: _starIcon,
-                    color: onStar
-                        ? _goldOnSelection
-                        : mine
-                        ? (lit ? _starOnSelection : ScreenOneColors.champagne)
-                        : (lit ? _greyOnSelection : _starRest),
+            child: Pointed(
+              onPoint: onPointStar,
+              onPressed: onPressStar,
+              child: AnimatedOpacity(
+                opacity: mine || selected ? 1 : 0,
+                duration: ScreenOneMotion.color,
+                curve: ScreenOneMotion.ease,
+                child: SmoothScale(
+                  scale: onStar ? _starScale : 1,
+                  duration: ScreenOneMotion.bar,
+                  curve: ScreenOneMotion.curve,
+                  child: AnimatedContainer(
+                    duration: ScreenOneMotion.color,
+                    curve: ScreenOneMotion.ease,
+                    width: _starSize,
+                    height: _starSize,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: onStar
+                          ? ScreenOneColors.selection
+                          : ScreenOneColors.clear,
+                      shape: BoxShape.circle,
+                    ),
+                    child: ScreenOneIcon(
+                      mine ? ScreenOneIcons.mine : ScreenOneIcons.notMine,
+                      size: _starIcon,
+                      color: onStar
+                          ? _goldOnSelection
+                          : mine
+                          ? (lit ? _starOnSelection : ScreenOneColors.champagne)
+                          : (lit ? _greyOnSelection : _starRest),
+                    ),
                   ),
                 ),
               ),

@@ -11,6 +11,7 @@ import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
+import 'package:screen_one/titles/ui/title_menu.dart';
 import 'package:screen_one/titles/ui/title_text.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -22,8 +23,8 @@ final Set<LogicalKeyboardKey> _okKeys = {
   LogicalKeyboardKey.gameButtonA,
 };
 
-/// A page of the menu showing titles in a grid, eight to a line, under its
-/// tabs (`Catalogue.dc.html`): the grid of a genre.
+/// A page of the menu showing titles in a grid, eight to a line at 16:9,
+/// under its tabs (`Catalogue.dc.html`): the grid of a genre.
 ///
 /// With the remote:
 /// - in the grid, the arrows move from poster to poster, and up from the
@@ -94,6 +95,10 @@ class _TitleGridState extends ConsumerState<TitleGrid> {
 
   bool get _tabsSelected => _inTabs || widget.titles.isEmpty;
 
+  /// The posters on a line: more on a screen wider than 16:9.
+  int get _perLine =>
+      PosterGridMetrics.columnsIn(MediaQuery.sizeOf(context).width);
+
   int get _selected => min(_index, max(0, widget.titles.length - 1));
 
   void _select(int index) {
@@ -101,9 +106,12 @@ class _TitleGridState extends ConsumerState<TitleGrid> {
       _inTabs = false;
       _index = index;
     });
-    const columns = PosterGridMetrics.columns;
-    widget.onReach?.call((index ~/ columns + TitleGrid.linesAhead) * columns);
+    _reach(index ~/ _perLine);
   }
+
+  /// The grid shows its lines from around [line]: those ahead are wanted.
+  void _reach(int line) =>
+      widget.onReach?.call((line + TitleGrid.linesAhead) * _perLine);
 
   void _toTabs() => setState(() {
     _inTabs = true;
@@ -150,7 +158,7 @@ class _TitleGridState extends ConsumerState<TitleGrid> {
       if (event is KeyDownEvent) _open(widget.titles[index]);
       return KeyEventResult.handled;
     }
-    const columns = PosterGridMetrics.columns;
+    final columns = _perLine;
     switch (key) {
       case LogicalKeyboardKey.arrowRight:
         if (index % columns < columns - 1 && index + 1 < count) {
@@ -177,12 +185,9 @@ class _TitleGridState extends ConsumerState<TitleGrid> {
     return KeyEventResult.handled;
   }
 
-  void _tapPoster(int index) {
-    if (!_tabsSelected && index == _selected) {
-      _open(widget.titles[index]);
-    } else {
-      _select(index);
-    }
+  /// The mouse is on the poster at [index]: it is selected.
+  void _point(int index) {
+    if (_tabsSelected || index != _selected) _select(index);
   }
 
   /// After the rating, under a poster: its year.
@@ -204,26 +209,50 @@ class _TitleGridState extends ConsumerState<TitleGrid> {
       title: widget.title,
       tabs: [
         for (final (index, label) in widget.tabs.indexed)
-          ChoiceTab(
-            label: label,
-            current: index == widget.currentTab,
-            selected: _inPage && inTabs && index == _tab,
-            onPressed: () => _choose(index),
+          Pointed(
+            onPoint: () => setState(() {
+              _inTabs = true;
+              _tab = index;
+            }),
+            child: ChoiceTab(
+              label: label,
+              current: index == widget.currentTab,
+              selected: _inPage && inTabs && index == _tab,
+              onPressed: () => _choose(index),
+            ),
           ),
       ],
       count: titles.length,
+      columns: _perLine,
+      onScroll: (line) => _reach(line + 1),
       selected: _inPage && !inTabs ? selected : null,
       keyOf: (index) => (titles[index].work.kind, titles[index].work.key),
       poster: (context, index, selected) {
         final title = titles[index];
-        return Poster(
-          title: title.name,
-          image: picture(title.poster),
-          rating: text.ratingOf(title.title.metadata),
-          detail: _detailOf(title),
-          selected: selected,
-          inGrid: true,
-          onPressed: () => _tapPoster(index),
+        return Pointed(
+          onPoint: () => _point(index),
+          onMenu: (at) => unawaited(
+            showTitleMenu(
+              this.context,
+              ref,
+              at: at,
+              kind: title.work.kind,
+              work: title.work.key,
+              open: () => _open(title),
+            ),
+          ),
+          child: Poster(
+            title: title.name,
+            image: picture(title.poster),
+            rating: text.ratingOf(title.title.metadata),
+            detail: _detailOf(title),
+            selected: selected,
+            inGrid: true,
+            onPressed: () {
+              _point(index);
+              _open(title);
+            },
+          ),
         );
       },
       // The color of the poster selected, or of the first one.
@@ -247,7 +276,7 @@ class _TitleGridState extends ConsumerState<TitleGrid> {
         autofocus: true,
         onKeyEvent: _onKey,
         onFocusChange: (inPage) => setState(() => _inPage = inPage),
-        child: grid,
+        child: WithBackButton(onBack: onBack, child: grid),
       ),
     );
   }

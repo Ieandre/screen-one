@@ -44,7 +44,7 @@ final class MiniGuideProvider
   }
 }
 
-String _$miniGuideHash() => r'7f88b7aa9aee650e81caea888a47f9c3574f1466';
+String _$miniGuideHash() => r'7aff76f7227691f2163081bdd3706249ffb898a6';
 
 /// The mini-guide over the live channel: null while it is closed.
 

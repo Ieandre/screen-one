@@ -147,7 +147,24 @@ class MiniGuide extends _$MiniGuide {
     );
   }
 
+  /// The mouse is on the channel at [row], or on its star.
+  void point(int row, {bool onStar = false}) {
+    final focus = state;
+    if (focus == null || focus.listsOpen) return;
+    if (row != focus.row || onStar != focus.onStar) {
+      state = focus._with(row: row, onStar: onStar);
+    }
+  }
+
   // ---------- The left column
+
+  /// The mouse is on the item at [index].
+  void pointItem(int index) {
+    final focus = state;
+    if (focus != null && index != focus.item) {
+      state = focus._with(item: index);
+    }
+  }
 
   /// ↑ ↓: [step] lists further, among those of [shelf].
   void itemStep(int step, GuideShelf shelf) {

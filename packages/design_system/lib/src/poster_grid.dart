@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/menu_layout.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
+import 'package:screen_one_design_system/src/pointer.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/skeleton.dart';
 import 'package:screen_one_design_system/src/text.dart';
@@ -12,7 +13,7 @@ import 'package:screen_one_design_system/src/text.dart';
 /// The places of a grid of posters (`Catalogue.dc.html`), on the canvas of
 /// 1920 × 1080.
 abstract final class PosterGridMetrics {
-  /// The posters on a line.
+  /// The posters on a line, at 16:9.
   static const columns = 8;
 
   /// From the left of a poster to the left of the next.
@@ -37,11 +38,21 @@ abstract final class PosterGridMetrics {
   /// The line at the top of the screen once the poster at [selected] is:
   /// the line above the selected one, so that one shows whole with its
   /// title.
-  static int firstLine(int? selected) =>
+  static int firstLine(int? selected, {int columns = columns}) =>
       selected == null ? 0 : max(0, selected ~/ columns - 1);
+
+  /// The posters on a line of a canvas [width] wide.
+  static int columnsIn(double width) => max(
+    columns,
+    (width - 2 * ScreenOneSpace.screenMargin + columnStep - Poster.width) ~/
+        columnStep,
+  );
+
+  /// The lines that show whole on a canvas [height] tall.
+  static int linesIn(double height) => max(2, (height - top) ~/ rowStep);
 }
 
-/// A grid of posters, eight to a line, under its [title] and its [tabs]
+/// A grid of posters, eight to a line at 16:9, under its [title] and its [tabs]
 /// (`Catalogue.dc.html`): « Action » sorted « Populaires ».
 ///
 /// The grid scrolls to keep the poster [selected] in view, with the line
@@ -60,6 +71,8 @@ class PosterGrid extends StatelessWidget {
     required this.selected,
     required this.poster,
     required this.keyOf,
+    this.columns = PosterGridMetrics.columns,
+    this.onScroll,
     this.ambient,
     this.waiting = false,
     super.key,
@@ -85,6 +98,12 @@ class PosterGrid extends StatelessWidget {
   /// place.
   final Object Function(int index) keyOf;
 
+  /// The posters on a line.
+  final int columns;
+
+  /// Called with the first line in view, as a mouse scrolls.
+  final ValueChanged<int>? onScroll;
+
   /// The picture of the poster whose color fills the screen behind the
   /// grid.
   final ImageProvider? ambient;
@@ -97,16 +116,22 @@ class PosterGrid extends StatelessWidget {
   /// scrolls out of view, and into view.
   static const _linesAround = 2;
 
-  /// The lines in view, at most.
-  static const _linesInView = 3;
-
   @override
   Widget build(BuildContext context) {
-    const columns = PosterGridMetrics.columns;
+    final whole = PosterGridMetrics.linesIn(MediaQuery.sizeOf(context).height);
+    return ItemScroll(
+      wanted: PosterGridMetrics.firstLine(selected, columns: columns),
+      most: max(0, (count / columns).ceil() - whole),
+      onScroll: onScroll,
+      // Those that show whole, and the one cut at the edge.
+      builder: (context, first) => _linesFrom(context, first, whole + 1),
+    );
+  }
+
+  Widget _linesFrom(BuildContext context, int first, int inView) {
     final selected = this.selected;
-    final first = PosterGridMetrics.firstLine(selected);
     final from = max(0, (first - _linesAround) * columns);
-    final to = min(count, (first + _linesInView + _linesAround) * columns);
+    final to = min(count, (first + inView + _linesAround) * columns);
     final lines = (count / columns).ceil();
     Widget placed(int index) => AnimatedPositioned(
       key: ValueKey(keyOf(index)),
@@ -127,7 +152,7 @@ class PosterGrid extends StatelessWidget {
           left: ScreenOneSpace.screenMargin,
           top: PosterGridMetrics.top,
           child: SkeletonSwitch(
-            skeleton: const _GridSkeleton(),
+            skeleton: _GridSkeleton(columns),
             child: count == 0 && waiting ? null : const SizedBox.shrink(),
           ),
         ),
@@ -138,7 +163,7 @@ class PosterGrid extends StatelessWidget {
           // As tall as its posters: a tap reaches those scrolled into view.
           height:
               PosterGridMetrics.top +
-              max(lines, _linesInView) * PosterGridMetrics.rowStep,
+              max(lines, inView) * PosterGridMetrics.rowStep,
           child: TweenAnimationBuilder<double>(
             tween: Tween(end: -first * PosterGridMetrics.rowStep),
             duration: ScreenOneMotion.gridMove,
@@ -192,7 +217,9 @@ class PosterGrid extends StatelessWidget {
 
 /// The first lines of a grid, while its posters are on their way.
 class _GridSkeleton extends StatelessWidget {
-  const new();
+  const new(this.columns);
+
+  final int columns;
 
   /// The lines that fill the height of the screen.
   static const _lines = 3;
@@ -205,11 +232,11 @@ class _GridSkeleton extends StatelessWidget {
       spacing: PosterGridMetrics.rowStep - Poster.height,
       children: [
         for (var line = 0; line < _lines; line++)
-          const SkeletonRow(
-            count: PosterGridMetrics.columns,
+          SkeletonRow(
+            count: columns,
             step: PosterGridMetrics.columnStep,
-            itemSize: Size(Poster.width, Poster.height),
-            item: SkeletonBox(
+            itemSize: const Size(Poster.width, Poster.height),
+            item: const SkeletonBox(
               width: Poster.width,
               height: Poster.height,
               radius: ScreenOneRadius.poster,

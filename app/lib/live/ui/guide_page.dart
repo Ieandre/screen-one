@@ -106,6 +106,9 @@ class _GuidePageState extends ConsumerState<GuidePage> {
   List<CountryRow> _countryRows = const [];
   List<ProviderCategory> _categories = const [];
 
+  /// The rows in sight.
+  int get _inSight => GuideMetrics.rowsIn(MediaQuery.sizeOf(context).height);
+
   GuideNavigator get _navigator => ref.read(guideNavigatorProvider.notifier);
 
   @override
@@ -269,11 +272,12 @@ class _GuidePageState extends ConsumerState<GuidePage> {
   }
 
   /// OK on the pill selected: the search or a panel opens, the visit ends,
-  /// or the navigator answers.
-  void _pressPill() {
+  /// or the navigator answers. A click says which one, [index]: the view was
+  /// built before it.
+  void _pressPill([int? index]) {
     final (:focus, :shelf, now: _, rows: _, row: _, slots: _) = _view;
     final pills = guidePillsOf(shelf, opened: focus.opened);
-    switch (pills.elementAtOrNull(focus.pill)) {
+    switch (pills.elementAtOrNull(index ?? focus.pill)) {
       case OpenSearchPill():
         _openSearch();
       case VisitPill():
@@ -377,6 +381,8 @@ class _GuidePageState extends ConsumerState<GuidePage> {
   static bool _isLetter(String? character) =>
       character != null && _letter.hasMatch(character);
 
+  /// A click on a row of the panel, or a tap: a finger selects it first,
+  /// where a mouse is already on it.
   void _tapPanelRow(int index) {
     if (index == _panelRow) {
       _runPanel();
@@ -391,6 +397,14 @@ class _GuidePageState extends ConsumerState<GuidePage> {
     } else {
       setState(() => _panelAction = action);
     }
+  }
+
+  void _pointPanelRow(int index) {
+    if (index != _panelRow) _panelTo(index);
+  }
+
+  void _pointPanelAction(int action) {
+    if (action != _panelAction) setState(() => _panelAction = action);
   }
 
   /// OK in the panel: the action lit on a country, or the list shown.
@@ -456,7 +470,9 @@ class _GuidePageState extends ConsumerState<GuidePage> {
           action: _panelAction,
           footer: text.guideCountriesCount(_countryRows.length),
           onRowTap: _tapPanelRow,
+          onRowPoint: _pointPanelRow,
           onActionTap: _tapPanelAction,
+          onActionPoint: _pointPanelAction,
         );
       case GuidePanel.categories:
         final countries = visit == null
@@ -478,6 +494,7 @@ class _GuidePageState extends ConsumerState<GuidePage> {
             text.countryNamesOf(countries),
           ),
           onRowTap: _tapPanelRow,
+          onRowPoint: _pointPanelRow,
         );
     }
   }
@@ -491,6 +508,40 @@ class _GuidePageState extends ConsumerState<GuidePage> {
     _ => null,
   };
 
+  void _watch(SortedChannel channel) => context.go(
+    watchLocation(list: _view.focus.list.id, channel: channel.key),
+  );
+
+  /// A right click on the channel at [row], at [place] on the screen.
+  void _openMenu(int row, Offset place) {
+    final text = AppLocalizations.of(context);
+    final channel = _view.rows[row].channel;
+    final mine =
+        ref.read(liveChannelsProvider(const MineList())).value ?? const [];
+    showContextMenu(
+      context,
+      at: place,
+      items: [
+        (label: text.guideWatch, onPressed: () => _watch(channel)),
+        (
+          label: mine.any((live) => live.channel.key == channel.key)
+              ? text.guideRemoveMine
+              : text.guideAddMine,
+          onPressed: () => unawaited(_toggleMine(channel)),
+        ),
+      ],
+    );
+  }
+
+  /// The wheel, unless a panel covers the guide.
+  void _scrollRows(int step) {
+    if (_panel == null) _navigator.scrollRows(step, rows: _view.rows.length);
+  }
+
+  void _scrollTime(int step) {
+    if (_panel == null) _navigator.scrollTime(step, _view.now);
+  }
+
   VoidCallback? _onGrid(LogicalKeyboardKey key) {
     final (:focus, :now, :rows, :row, :shelf, :slots) = _view;
     void rows_(int step) =>
@@ -501,15 +552,15 @@ class _GuidePageState extends ConsumerState<GuidePage> {
       LogicalKeyboardKey.arrowUp => () => rows_(-1),
       LogicalKeyboardKey.arrowDown => () => rows_(1),
       LogicalKeyboardKey.pageUp ||
-      LogicalKeyboardKey.channelUp => () => rows_(-min(row, GuideFocus.shown)),
+      LogicalKeyboardKey.channelUp => () => rows_(-min(row, _inSight)),
       LogicalKeyboardKey.pageDown ||
-      LogicalKeyboardKey.channelDown => () => rows_(GuideFocus.shown),
+      LogicalKeyboardKey.channelDown => () => rows_(_inSight),
       _ when _okKeys.contains(key) => () {
         final channel = rows[row].channel;
         if (focus.onChannel) {
           unawaited(_toggleMine(channel));
         } else {
-          context.go(watchLocation(list: focus.list.id, channel: channel.key));
+          _watch(channel);
         }
       },
       _ => null,
@@ -519,6 +570,7 @@ class _GuidePageState extends ConsumerState<GuidePage> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
+    _navigator.showsRows(_inSight);
     final focus = ref.watch(guideNavigatorProvider);
     final now =
         ref.watch(minuteProvider).value ?? ref.read(clockProvider).now();
@@ -601,63 +653,72 @@ class _GuidePageState extends ConsumerState<GuidePage> {
       child: Focus(
         autofocus: true,
         onKeyEvent: _onKey,
-        child: GuideLayout(
-          backdrop: GuideBackdrop(
-            name: backdrop?.channel.name ?? '',
-            logo: _picture(backdrop?.channel.logo),
-          ),
-          picture: GuidePicture(image: _picture(backdrop?.picture)),
-          logo: ScreenOneLogo.small(text.appTitle),
-          clock: text.clockOf(now),
-          day: text.dayOf(now),
-          hero: selected == null
-              ? const SizedBox(width: GuideHero.width)
-              : _hero(text, selected, slots, programs == null, home),
-          pills: _pills(text, focus, shelf),
-          counter: inGrid
-              ? text.livePosition(row + 1, rows.length)
-              : listed == null
-              ? ''
-              : text.guideChannels(rows.length),
-          ruler: GuideRuler(
-            ticks: [
-              for (
-                var time = focus.gridStart;
-                time.isBefore(focus.gridEnd);
-                time = time.add(GuideTimes.step)
-              )
-                text.clockOf(time),
-            ],
-            now: minutes(now),
-            clock: text.clockOf(now),
-            window: minutes(focus.window),
-          ),
-          grid: GuideGrid(
-            rowCount: rows.length,
-            topRow: min(focus.topRow, max(0, rows.length - GuideFocus.shown)),
-            now: minutes(now),
-            window: minutes(focus.window),
-            empty: listed == null
-                ? ''
-                : text.emptyDuring(
-                    ref.watch(catalogImportProvider),
-                    focus.list,
-                  ),
-            row: (context, index) => _GuideLine(
-              live: rows[index],
-              focus: focus,
-              now: now,
-              home: home,
-              rowSelected: inGrid && index == row,
+        child: WheelSteps(
+          onVertical: _scrollRows,
+          onHorizontal: _scrollTime,
+          child: GuideLayout(
+            backdrop: GuideBackdrop(
+              name: backdrop?.channel.name ?? '',
+              logo: _picture(backdrop?.channel.logo),
             ),
+            picture: GuidePicture(image: _picture(backdrop?.picture)),
+            logo: ScreenOneLogo.small(text.appTitle),
+            clock: text.clockOf(now),
+            day: text.dayOf(now),
+            hero: selected == null
+                ? const SizedBox(width: GuideHero.width)
+                : _hero(text, selected, slots, programs == null, home),
+            pills: _pills(text, focus, shelf),
+            counter: inGrid
+                ? text.livePosition(row + 1, rows.length)
+                : listed == null
+                ? ''
+                : text.guideChannels(rows.length),
+            ruler: GuideRuler(
+              ticks: [
+                for (
+                  var time = focus.gridStart;
+                  time.isBefore(focus.gridEnd);
+                  time = time.add(GuideTimes.step)
+                )
+                  text.clockOf(time),
+              ],
+              now: minutes(now),
+              clock: text.clockOf(now),
+              window: minutes(focus.window),
+            ),
+            grid: GuideGrid(
+              rowCount: rows.length,
+              topRow: min(focus.topRow, max(0, rows.length - _inSight)),
+              now: minutes(now),
+              window: minutes(focus.window),
+              empty: listed == null
+                  ? ''
+                  : text.emptyDuring(
+                      ref.watch(catalogImportProvider),
+                      focus.list,
+                    ),
+              row: (context, index) => _GuideLine(
+                live: rows[index],
+                focus: focus,
+                now: now,
+                home: home,
+                rowSelected: inGrid && index == row,
+                onPoint: (at) => _navigator.point(index, at: at),
+                onPointChannel: () => _navigator.point(index, onChannel: true),
+                onPressed: () => _watch(rows[index].channel),
+                onMenu: (place) => _openMenu(index, place),
+              ),
+            ),
+            numberEntry: _number.isEmpty ? null : _number.card(text, mine),
+            panel: SlidingPanel(
+              panelWidth: PickPanel.width,
+              onDismiss: _closePanel,
+              child: _pickPanel(text, focus.list, visit),
+            ),
+            notification: NotificationToast(_message, visible: _messageShown),
+            onTime: _scrollTime,
           ),
-          numberEntry: _number.isEmpty ? null : _number.card(text, mine),
-          panel: SlidingPanel(
-            panelWidth: PickPanel.width,
-            onDismiss: _closePanel,
-            child: _pickPanel(text, focus.list, visit),
-          ),
-          notification: NotificationToast(_message, visible: _messageShown),
         ),
       ),
     );
@@ -726,53 +787,60 @@ class _GuidePageState extends ConsumerState<GuidePage> {
       selected: min(selected, pills.length - 1),
       pills: [
         for (final (index, pill) in pills.indexed)
-          switch (pill) {
-            OpenSearchPill() => GuidePill.icon(
-              ScreenOneIcons.search,
-              label: text.menuSearch,
-              selected: inPills && index == focus.pill,
-            ),
-            BackPill(:final genre) => GuidePill(
-              text.genreName(genre),
-              look: GuidePillLook.back,
-              selected: inPills && index == focus.pill,
-            ),
-            ListPill() => GuidePill(
-              text.pillName(pill, focus.list),
-              count: '${_countOf(pill, focus.list)}',
-              look: pill.holds(focus.list)
-                  ? GuidePillLook.chosen
-                  : GuidePillLook.rest,
-              selected: inPills && index == focus.pill,
-              drill: pill.opens && focus.opened == null,
-            ),
-            VisitPill(:final country) => GuidePill(
-              text.countryName(country),
-              value: text.guideVisit,
-              look: GuidePillLook.chosen,
-              selected: inPills && index == focus.pill,
-              close: true,
-              semanticsLabel: text.guideEndVisitOf(text.countryName(country)),
-            ),
-            CountriesPill(:final countries) => GuidePill(
-              text.guideCountries,
-              value: text.countriesValueOf(countries),
-              selected: inPills && index == focus.pill,
-            ),
-            CategoriesPill(:final count) => switch (focus.list) {
-              ProviderList(:final name) => GuidePill(
-                text.guideCategory,
-                value: name,
+          Pointed(
+            onPoint: () => _navigator.pointPill(index),
+            onPressed: () {
+              _navigator.pointPill(index);
+              _pressPill(index);
+            },
+            child: switch (pill) {
+              OpenSearchPill() => GuidePill.icon(
+                ScreenOneIcons.search,
+                label: text.menuSearch,
+                selected: inPills && index == focus.pill,
+              ),
+              BackPill(:final genre) => GuidePill(
+                text.genreName(genre),
+                look: GuidePillLook.back,
+                selected: inPills && index == focus.pill,
+              ),
+              ListPill() => GuidePill(
+                text.pillName(pill, focus.list),
+                count: '${_countOf(pill, focus.list)}',
+                look: pill.holds(focus.list)
+                    ? GuidePillLook.chosen
+                    : GuidePillLook.rest,
+                selected: inPills && index == focus.pill,
+                drill: pill.opens && focus.opened == null,
+              ),
+              VisitPill(:final country) => GuidePill(
+                text.countryName(country),
+                value: text.guideVisit,
                 look: GuidePillLook.chosen,
                 selected: inPills && index == focus.pill,
+                close: true,
+                semanticsLabel: text.guideEndVisitOf(text.countryName(country)),
               ),
-              _ => GuidePill(
-                text.guideCategories,
-                count: '$count',
+              CountriesPill(:final countries) => GuidePill(
+                text.guideCountries,
+                value: text.countriesValueOf(countries),
                 selected: inPills && index == focus.pill,
               ),
+              CategoriesPill(:final count) => switch (focus.list) {
+                ProviderList(:final name) => GuidePill(
+                  text.guideCategory,
+                  value: name,
+                  look: GuidePillLook.chosen,
+                  selected: inPills && index == focus.pill,
+                ),
+                _ => GuidePill(
+                  text.guideCategories,
+                  count: '$count',
+                  selected: inPills && index == focus.pill,
+                ),
+              },
             },
-          },
+          ),
       ],
     );
   }
@@ -798,6 +866,10 @@ class _GuideLine extends ConsumerWidget {
     required this.now,
     required this.home,
     required this.rowSelected,
+    required this.onPoint,
+    required this.onPointChannel,
+    required this.onPressed,
+    required this.onMenu,
   });
 
   final LiveChannel live;
@@ -805,6 +877,18 @@ class _GuideLine extends ConsumerWidget {
   final DateTime now;
   final String home;
   final bool rowSelected;
+
+  /// The mouse is on the programme that starts then; null for the one now.
+  final ValueChanged<DateTime?> onPoint;
+
+  /// The mouse is on the channel.
+  final VoidCallback onPointChannel;
+
+  /// A click on the line: the channel is watched.
+  final VoidCallback onPressed;
+
+  /// A right click, at this place on the screen.
+  final ValueChanged<Offset> onMenu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -823,18 +907,30 @@ class _GuideLine extends ConsumerWidget {
           );
     return GuideRow(
       number: number == null ? '' : '$number',
-      card: GuideChannelCard(
-        name: channel.name,
-        logo: switch (channel.logo) {
-          null => null,
-          final logo => NetworkPicture(
-            logo,
-            cache: ref.watch(pictureCacheProvider.future),
-          ),
-        },
-        country: channel.country == home ? null : channel.country,
-        selected: rowSelected && focus.onChannel,
-        rowSelected: rowSelected,
+      card: Pointed(
+        onPoint: onPointChannel,
+        onPressed: onPressed,
+        onMenu: onMenu,
+        child: GuideChannelCard(
+          name: channel.name,
+          logo: switch (channel.logo) {
+            null => null,
+            final logo => NetworkPicture(
+              logo,
+              cache: ref.watch(pictureCacheProvider.future),
+            ),
+          },
+          country: channel.country == home ? null : channel.country,
+          selected: rowSelected && focus.onChannel,
+          rowSelected: rowSelected,
+        ),
+      ),
+      around: (index, cell) => Pointed(
+        onPoint: () =>
+            onPoint(index == slotAt(slots, now) ? null : slots[index].start),
+        onPressed: onPressed,
+        onMenu: onMenu,
+        child: cell,
       ),
       slots: [
         for (final slot in slots)

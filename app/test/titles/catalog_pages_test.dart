@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ import 'package:screen_one/titles/ui/title_showcase.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
+import '../support/mouse.dart';
 import '../support/profiles.dart';
 import '../support/titles.dart';
 
@@ -129,7 +131,9 @@ void main() {
           textStyle: ScreenOneText.body,
           builder: (context, screens) => Effects(
             level: EffectsLevel.light,
-            child: DesignCanvas(child: screens ?? const SizedBox.shrink()),
+            child: DesignCanvas(
+              child: PointerWatch(child: screens ?? const SizedBox.shrink()),
+            ),
           ),
         ),
       ),
@@ -458,5 +462,77 @@ void main() {
     await tester.pumpAndSettle();
     expect(skeleton, findsNothing);
     expect(find.byType(Poster), findsOneWidget);
+  });
+
+  group('with a mouse', () {
+    final text = lookupAppLocalizations(const Locale('fr'));
+
+    testWidgets('it points at a card without moving the row; one click opens '
+        'it', (tester) async {
+      final router = await showPages(tester, aWorld(actions: 12));
+      final mouse = await Mouse.plug(tester);
+      final names = cardsOf(tester, 'Action');
+      Finder card(int column) => find.byWidgetPredicate(
+        (w) => w is ShowcaseCard && w.title == names[column],
+      );
+      final place = tester.getCenter(card(2).first);
+      final next = tester.getCenter(card(3).first).dx;
+
+      await mouse.moveTo(place);
+      await tester.pumpAndSettle();
+      final shown = rows(tester);
+      expect(shown.rows[shown.selected].column, 2);
+      // It grows in its place: its neighbour makes a little room.
+      expect(tester.getCenter(card(3).first).dx, closeTo(next, 40));
+
+      await mouse.clickAt(place);
+      await tester.pumpAndSettle();
+      expect(
+        router.routerDelegate.currentConfiguration.last.matchedLocation,
+        startsWith('/title'),
+      );
+    });
+
+    testWidgets('a right click offers to put it in « Ma liste »', (
+      tester,
+    ) async {
+      await showPages(tester, aWorld(actions: 12));
+      final mouse = await Mouse.plug(tester);
+
+      await mouse.click(
+        find.byType(ShowcaseCard).at(1),
+        buttons: kSecondaryButton,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(text.titleOpen), findsOneWidget);
+      expect(find.text(text.titleAddToList), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text(text.titleOpen), findsNothing);
+    });
+
+    testWidgets('the wheel goes down the wall of a genre', (tester) async {
+      await showPages(
+        tester,
+        aWorld(actions: 60),
+        at: '/films/$genreSegment/action',
+      );
+      final mouse = await Mouse.plug(tester);
+      final seen = posters(tester)[8];
+      double place() => tester
+          .getTopLeft(
+            find.byWidgetPredicate((w) => w is Poster && w.title == seen),
+          )
+          .dy;
+      final before = place();
+
+      await mouse.wheel(
+        tester.getCenter(find.byType(Poster).at(1)),
+        const Offset(0, 400),
+      );
+      await tester.pumpAndSettle();
+      expect(place(), lessThan(before));
+    });
   });
 }

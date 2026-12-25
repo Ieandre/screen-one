@@ -40,6 +40,10 @@
   "@menuHint": {
     "description": "Hint at the top of a page, next to an arrow up: the menu lies above."
   },
+  "goBack": "Back",
+  "@goBack": {
+    "description": "Button at the top left of a screen, shown to a mouse: goes back to the screen before."
+  },
   "phoneTitle": "Add a subscription",
   "@phoneTitle": {
     "description": "Phone page sent by the TV: its title, above the form."
@@ -51,6 +55,15 @@
       "name": {
         "type": "String",
         "example": "Living room"
+      }
+    }
+  },
+  "phoneForComputer": "For the computer “{name}”.",
+  "@phoneForComputer": {
+    "description": "On the phone: the computer that waits for the subscription.",
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   },
@@ -102,6 +115,10 @@
   "@phoneSend": {
     "description": "Phone page: the button that sends the subscription to the TV."
   },
+  "phoneSendComputer": "Send to the computer",
+  "@phoneSendComputer": {
+    "description": "On the phone: sends the subscription to the computer."
+  },
   "phoneSending": "Sending…",
   "@phoneSending": {
     "description": "Phone page: the send button, while the TV receives the subscription."
@@ -109,6 +126,10 @@
   "phoneLocalOnly": "Sent to the TV over your Wi-Fi, without going through the Internet.",
   "@phoneLocalOnly": {
     "description": "Phone page: under the send button, next to a padlock."
+  },
+  "phoneLocalOnlyComputer": "Sent to the computer over your Wi-Fi, never through the Internet.",
+  "@phoneLocalOnlyComputer": {
+    "description": "On the phone, under the button that sends to the computer."
   },
   "phoneSent": "Sent",
   "@phoneSent": {
@@ -124,9 +145,22 @@
       }
     }
   },
+  "phoneNextOnComputer": "Carry on with the computer “{name}”.",
+  "@phoneNextOnComputer": {
+    "description": "On the phone, once the subscription is sent to a computer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "phoneNextOnTheTv": "Carry on with the TV.",
   "@phoneNextOnTheTv": {
     "description": "Phone page, once sent: what to do next, when the TV has no name."
+  },
+  "phoneNextOnTheComputer": "Carry on with the computer.",
+  "@phoneNextOnTheComputer": {
+    "description": "On the phone, once the subscription is sent to a computer without a name."
   },
   "phoneCanClose": "You can close this page.",
   "@phoneCanClose": {
@@ -140,9 +174,17 @@
   "@phoneCodeTitle": {
     "description": "Phone page opened without the QR code: title of the step that asks for the 4-digit code shown on the TV."
   },
+  "phoneCodeTitleComputer": "Code of the computer",
+  "@phoneCodeTitleComputer": {
+    "description": "On the phone: title of the code that a computer shows."
+  },
   "phoneCodeLead": "Type the code shown on the TV.",
   "@phoneCodeLead": {
     "description": "Phone page: under the title of the code step."
+  },
+  "phoneCodeLeadComputer": "Type the code shown on the computer.",
+  "@phoneCodeLeadComputer": {
+    "description": "On the phone: where the code is, for a computer."
   },
   "phoneCode": "Code",
   "@phoneCode": {
@@ -152,6 +194,10 @@
   "@phoneCodeWrong": {
     "description": "Phone page: under the code field, when the code typed is not the one on the TV."
   },
+  "phoneCodeWrongComputer": "This code does not match. Check the one on the computer.",
+  "@phoneCodeWrongComputer": {
+    "description": "On the phone: a wrong code, for a computer."
+  },
   "phoneContinue": "Continue",
   "@phoneContinue": {
     "description": "Phone page: button of the code step."
@@ -159,6 +205,10 @@
   "phoneTvLost": "The TV no longer answers. Check that it still shows the code.",
   "@phoneTvLost": {
     "description": "Phone page: message when the TV did not receive what was sent."
+  },
+  "phoneComputerLost": "The computer no longer answers. Check that it still shows the code.",
+  "@phoneComputerLost": {
+    "description": "On the phone: the computer answers no more."
   },
   "addTitle": "Add your subscription",
   "@addTitle": {
@@ -196,6 +246,10 @@
   "@addReceivedTitle": {
     "description": "QR code screen: title of the column of what the phone sent."
   },
+  "addReceivedTitleComputer": "Received by the computer",
+  "@addReceivedTitleComputer": {
+    "description": "Beside the QR code on a computer: title of what the phone sent."
+  },
   "addPrivacy": "Your credentials go through your Wi-Fi, never through a server.",
   "@addPrivacy": {
     "description": "QR code screen, by a padlock."
@@ -203,6 +257,10 @@
   "addNoNetwork": "Connect the TV to your Wi-Fi to add the subscription with your phone.",
   "@addNoNetwork": {
     "description": "QR code screen, when the TV is on no home network."
+  },
+  "addNoNetworkComputer": "Connect the computer to your home network to add the subscription with your phone.",
+  "@addNoNetworkComputer": {
+    "description": "Adding the subscription on a computer without a home network."
   },
   "welcomeStart": "Get started",
   "@welcomeStart": {
@@ -477,9 +535,17 @@
   "@addRemote": {
     "description": "QR code screen: the button towards typing the subscription with the remote."
   },
+  "addKeyboard": "Type it on the keyboard",
+  "@addKeyboard": {
+    "description": "Adding the subscription on a computer, from the QR code: types it with the keyboard."
+  },
   "entryTitle": "Type with the remote",
   "@entryTitle": {
     "description": "Typing screen: the title."
+  },
+  "entryTitleComputer": "Add your subscription",
+  "@entryTitleComputer": {
+    "description": "Title of the entry of the subscription on a computer."
   },
   "entryVerify": "Check",
   "@entryVerify": {
@@ -488,6 +554,10 @@
   "entryBackToQr": "Back to the QR code",
   "@entryBackToQr": {
     "description": "Typing screen: back to the QR code screen."
+  },
+  "entryWithPhone": "With my phone",
+  "@entryWithPhone": {
+    "description": "Entry of the subscription on a computer: shows the QR code, to type it on a phone."
   },
   "entryClearAll": "Clear all",
   "@entryClearAll": {
@@ -1555,6 +1625,22 @@
   "@guideEmptyMine": {
     "description": "TV guide, in place of the channels: My channels has none."
   },
+  "guideEmptyMineMouse": "My channels is empty. To add a channel: right-click it, in a genre.",
+  "@guideEmptyMineMouse": {
+    "description": "TV guide on a computer, My channels while it holds no channel."
+  },
+  "guideWatch": "Watch",
+  "@guideWatch": {
+    "description": "Right click on a channel of the TV guide: watches it."
+  },
+  "guideAddMine": "Add to My channels",
+  "@guideAddMine": {
+    "description": "Right click on a channel of the TV guide: adds it to My channels."
+  },
+  "guideRemoveMine": "Remove from My channels",
+  "@guideRemoveMine": {
+    "description": "Right click on a channel of the TV guide: takes it out of My channels."
+  },
   "guideEmptyRecent": "No channel watched lately.",
   "@guideEmptyRecent": {
     "description": "TV guide, in place of the channels: none watched lately."
@@ -1669,9 +1755,25 @@
   "@miniGuideEmptyMine": {
     "description": "Mini-guide, when « Mes chaînes » has no channel."
   },
+  "miniGuideEmptyMineMouse": "My channels is empty. To add a channel: click its star.",
+  "@miniGuideEmptyMineMouse": {
+    "description": "Mini-guide on a computer, My channels while it holds no channel."
+  },
   "liveOptionsTitle": "Channel options",
   "@liveOptionsTitle": {
     "description": "Live channel, options panel: its title."
+  },
+  "liveChannelList": "Channels",
+  "@liveChannelList": {
+    "description": "Live on a computer: the button that opens the mini-guide."
+  },
+  "liveChannelBefore": "Previous channel",
+  "@liveChannelBefore": {
+    "description": "Live on a computer: the channel before in the list."
+  },
+  "liveChannelAfter": "Next channel",
+  "@liveChannelAfter": {
+    "description": "Live on a computer: the channel after in the list."
   },
   "liveOptionMineYes": "Yes · No. {number}",
   "@liveOptionMineYes": {
@@ -2017,6 +2119,10 @@
   "troubleDetailsHint": "Back to close",
   "@troubleDetailsHint": {
     "description": "Trouble screen, details panel: how to close it."
+  },
+  "troubleDetailsHintComputer": "Escape to close",
+  "@troubleDetailsHintComputer": {
+    "description": "Details of a trouble on a computer: how to close them."
   },
   "troubleRetry": "Try again",
   "@troubleRetry": {
@@ -2556,6 +2662,31 @@
   "@playerPause": {
     "description": "Player button: pauses the video."
   },
+  "playerMute": "Mute",
+  "@playerMute": {
+    "description": "Player on a computer: mutes the video."
+  },
+  "playerUnmute": "Unmute",
+  "@playerUnmute": {
+    "description": "Player on a computer: gives the sound back."
+  },
+  "playerVolume": "Volume: {percent}%",
+  "@playerVolume": {
+    "description": "Player on a computer: the volume, once changed with the wheel or the keyboard.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "playerFullScreen": "Full screen",
+  "@playerFullScreen": {
+    "description": "Player on a computer: takes the full screen."
+  },
+  "playerWindowed": "Exit full screen",
+  "@playerWindowed": {
+    "description": "Player on a computer: back to the window."
+  },
   "playerBack": "Back 10 s",
   "@playerBack": {
     "description": "Player button: goes back 10 seconds."
@@ -2795,6 +2926,14 @@
   "@playerSyncHint": {
     "description": "Player, bar of the subtitles: the keys."
   },
+  "playerSyncHintComputer": "Enter to keep · Escape to cancel",
+  "@playerSyncHintComputer": {
+    "description": "Sync of the subtitles on a computer: its keys."
+  },
+  "playerSyncKeep": "Keep",
+  "@playerSyncKeep": {
+    "description": "Sync of the subtitles on a computer: keeps the delay chosen."
+  },
   "playerSyncEarlierSide": "The text comes\nafter the voice",
   "@playerSyncEarlierSide": {
     "description": "Player, bar of the subtitles, left side: what the viewer notices when the subtitles must come earlier."
@@ -3001,6 +3140,10 @@
   "titleAddToList": "Add to My list",
   "@titleAddToList": {
     "description": "Page of a title: the label of the round button that adds it to My list."
+  },
+  "titleOpen": "Open",
+  "@titleOpen": {
+    "description": "Right click on a movie or a series: opens its page."
   },
   "titleInList": "In My list",
   "@titleInList": {

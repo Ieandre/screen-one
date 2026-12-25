@@ -4,6 +4,7 @@ import 'package:screen_one_design_system/src/controls.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/glass.dart';
 import 'package:screen_one_design_system/src/icons/icons.dart';
+import 'package:screen_one_design_system/src/pointer.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
@@ -227,7 +228,8 @@ class _PanelChoiceState extends State<PanelChoice> {
     _built = true;
     if (!now) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      // A mouse scrolls the panel itself.
+      if (!mounted || PointerWatch.inUse(context)) return;
       Scrollable.ensureVisible(
         context,
         alignment: 0.5,

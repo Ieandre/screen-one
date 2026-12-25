@@ -164,44 +164,50 @@ class _AccountPageState extends ConsumerState<AccountPage> {
               onInvoke: (_) => _back(),
             ),
           },
-          child: Focus(
-            autofocus: true,
-            onKeyEvent: _onKey,
-            child: TroublePage(
-              trouble: TroubleScreen(
-                key: ObjectKey(trouble),
-                watched: TroubleWatched(title: text.accountWatched),
-                title: says.title,
-                text: says.text,
-                buttons: [
-                  for (final (index, action) in actions.indexed)
-                    if (index == actions.length - 1)
-                      GlassButton.discreet(
-                        label: action.label,
-                        selected: index == selected,
-                        onPressed: () => _tap(index, action),
-                      )
-                    else
-                      GlassButton(
-                        label: action.label,
-                        selected: index == selected,
-                        onPressed: () => _tap(index, action),
-                      ),
-                ],
-                footer: note == null ? null : TroubleNote(note),
+          child: WithBackButton(
+            onBack: _back,
+            child: Focus(
+              autofocus: true,
+              onKeyEvent: _onKey,
+              child: TroublePage(
+                trouble: TroubleScreen(
+                  key: ObjectKey(trouble),
+                  watched: TroubleWatched(title: text.accountWatched),
+                  title: says.title,
+                  text: says.text,
+                  buttons: [
+                    for (final (index, action) in actions.indexed)
+                      if (index == actions.length - 1)
+                        GlassButton.discreet(
+                          label: action.label,
+                          selected: index == selected,
+                          onPressed: () => _tap(index, action),
+                        )
+                      else
+                        GlassButton(
+                          label: action.label,
+                          selected: index == selected,
+                          onPressed: () => _tap(index, action),
+                        ),
+                  ],
+                  footer: note == null ? null : TroubleNote(note),
+                ),
+                details: SlidingPanel(
+                  onDismiss: _closeDetails,
+                  child: _details
+                      ? TroubleDetails(
+                          title: text.troubleDetails,
+                          text: text.troubleDetailsText,
+                          lines: says.details,
+                          hint: text.troubleDetailsHint,
+                        )
+                      : null,
+                ),
+                notification: NotificationToast(
+                  _message,
+                  visible: _messageShown,
+                ),
               ),
-              details: SlidingPanel(
-                onDismiss: _closeDetails,
-                child: _details
-                    ? TroubleDetails(
-                        title: text.troubleDetails,
-                        text: text.troubleDetailsText,
-                        lines: says.details,
-                        hint: text.troubleDetailsHint,
-                      )
-                    : null,
-              ),
-              notification: NotificationToast(_message, visible: _messageShown),
             ),
           ),
         ),

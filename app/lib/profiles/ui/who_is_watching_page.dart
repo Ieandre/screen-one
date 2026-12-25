@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -117,7 +116,7 @@ class _WhoIsWatchingPageState extends ConsumerState<WhoIsWatchingPage> {
       router.pop();
     } else {
       // The first screen of the app: Back leaves it.
-      unawaited(SystemNavigator.pop());
+      leaveApp();
     }
   }
 
@@ -158,50 +157,55 @@ class _WhoIsWatchingPageState extends ConsumerState<WhoIsWatchingPage> {
               onInvoke: (_) => _back(),
             ),
           },
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: ExcludeFocus(
-                  excluding: _leaving != null,
-                  child: WhoIsWatchingLayout(
-                    title: text.profileWhoIsWatching,
-                    background: BlurredPicture(
-                      image: backdrop == null
-                          ? null
-                          : NetworkPicture(
-                              backdrop,
-                              cache: ref.watch(pictureCacheProvider.future),
-                            ),
-                    ),
-                    avatars: [
-                      for (final (index, profile) in profiles.indexed)
-                        Avatar(
-                          name: profile.name,
-                          color: avatarColorOf(profile),
-                          detail: kidDetailOf(text, profile.kid),
-                          diameter: WhoIsWatchingLayout.avatarDiameter,
-                          focusNode: _avatars[index],
-                          onPressed: () => unawaited(_choose(profile.id)),
-                        ),
-                    ],
-                    manage: GlassButton(
-                      label: text.profileManage,
-                      focusNode: _manage,
-                      // That screen asks for the code itself.
-                      onPressed: () =>
-                          unawaited(context.push(manageProfilesPath)),
+          child: WithBackButton(
+            onBack: _leaving != null || GoRouter.of(context).canPop()
+                ? _back
+                : null,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ExcludeFocus(
+                    excluding: _leaving != null,
+                    child: WhoIsWatchingLayout(
+                      title: text.profileWhoIsWatching,
+                      background: BlurredPicture(
+                        image: backdrop == null
+                            ? null
+                            : NetworkPicture(
+                                backdrop,
+                                cache: ref.watch(pictureCacheProvider.future),
+                              ),
+                      ),
+                      avatars: [
+                        for (final (index, profile) in profiles.indexed)
+                          Avatar(
+                            name: profile.name,
+                            color: avatarColorOf(profile),
+                            detail: kidDetailOf(text, profile.kid),
+                            diameter: WhoIsWatchingLayout.avatarDiameter,
+                            focusNode: _avatars[index],
+                            onPressed: () => unawaited(_choose(profile.id)),
+                          ),
+                      ],
+                      manage: GlassButton(
+                        label: text.profileManage,
+                        focusNode: _manage,
+                        // That screen asks for the code itself.
+                        onPressed: () =>
+                            unawaited(context.push(manageProfilesPath)),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Positioned.fill(
-                child: ParentalCodePanel(
-                  task: _leaving == null ? null : CodeTask.check,
-                  onDone: _codeDone,
-                  onClose: _closeCode,
+                Positioned.fill(
+                  child: ParentalCodePanel(
+                    task: _leaving == null ? null : CodeTask.check,
+                    onDone: _codeDone,
+                    onClose: _closeCode,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:screen_one_design_system/src/pointer.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 
 /// Tells the main screens whether the page shows its top: the hint
@@ -74,6 +75,7 @@ class MenuLayout extends StatelessWidget {
     required this.hintShown,
     this.corner,
     this.notification,
+    this.onTopEdge,
     super.key,
   });
 
@@ -99,6 +101,12 @@ class MenuLayout extends StatelessWidget {
   /// At the bottom, over the page: a `NotificationToast` that concerns all
   /// the pages, « Screen One 0.1.2 est disponible ».
   final Widget? notification;
+
+  /// The mouse reaches the top edge of the screen while the menu is away.
+  final VoidCallback? onTopEdge;
+
+  /// The height of the top edge.
+  static const _edge = 32.0;
 
   /// How far the corner lies below the top of the menu: centered on it.
   static const _cornerDrop = 8.0;
@@ -160,6 +168,14 @@ class MenuLayout extends StatelessWidget {
           ),
         ),
       ),
+      if (onTopEdge case final onTopEdge? when !menuShown)
+        Positioned(
+          left: 0,
+          top: 0,
+          right: 0,
+          height: _edge,
+          child: Pointed(onPoint: onTopEdge, child: const SizedBox.expand()),
+        ),
       if (notification case final notification?)
         Positioned(
           left: 0,

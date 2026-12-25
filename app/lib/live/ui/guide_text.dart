@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:screen_one/device/computer.dart';
 import 'package:screen_one/first_sorting/ui/channel_text.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/guide_grid.dart';
@@ -114,7 +115,7 @@ extension GuideWording on AppLocalizations {
 
   /// What the guide says when [list] has no channel.
   String emptyOf(LiveList list) => switch (list) {
-    MineList() => guideEmptyMine,
+    MineList() => onComputer ? guideEmptyMineMouse : guideEmptyMine,
     RecentList() => guideEmptyRecent,
     GenreList(whole: true, genre: ChannelGenre.events) => guideEmptyEvents,
     GenreList() || ProviderList() => guideEmptyGenre,

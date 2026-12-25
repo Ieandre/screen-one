@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import 'support/kept.dart';
+import 'support/mouse.dart';
 
 void main() {
   /// How many times the app asked to be closed.
@@ -301,4 +303,42 @@ void main() {
     );
     expect(Focus.of(inFilms).canRequestFocus, isFalse);
   });
+
+  testWidgets('the mouse opens the menu, and a click changes the page', (
+    tester,
+  ) async {
+    await start(tester);
+    final mouse = await Mouse.plug(tester);
+
+    await mouse.over(find.text('Menu'));
+    await tester.pumpAndSettle();
+    expect(menuShown(tester), isTrue);
+    await mouse.click(find.text('Movies'));
+    await tester.pumpAndSettle();
+    expect(current(tester), MenuPage.films);
+
+    // Its Back button does as the remote's.
+    await mouse.clickAt(const Offset(400, 400), buttons: kBackMouseButton);
+    await tester.pumpAndSettle();
+    await mouse.clickAt(const Offset(400, 400), buttons: kBackMouseButton);
+    await tester.pumpAndSettle();
+    expect(current(tester), MenuPage.home);
+  });
+
+  testWidgets('Escape never closes the app of a computer', (tester) async {
+    await start(tester);
+    for (var i = 0; i < 4; i++) {
+      await press(tester, LogicalKeyboardKey.escape);
+    }
+    expect(exits, 0);
+  }, variant: computers);
+
+  testWidgets('F11 takes the full screen', (tester) async {
+    final window = FakeWindow(tester);
+    await start(tester);
+    await press(tester, LogicalKeyboardKey.f11);
+    expect(window.fullScreen, isTrue);
+    await press(tester, LogicalKeyboardKey.f11);
+    expect(window.fullScreen, isFalse);
+  }, variant: computers);
 }

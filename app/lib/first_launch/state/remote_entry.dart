@@ -161,6 +161,12 @@ class RemoteEntry extends _$RemoteEntry {
   /// Types capitals, or no more.
   void toggleCapitals() => state = state.copyWith(capitals: !state.capitals);
 
+  /// The keyboard of a computer typed [value] in the field at [index].
+  void write(int index, String value) {
+    select(index);
+    _set(value);
+  }
+
   void _set(String value) {
     final values = [...state.values]..[state.field] = value;
     state = switch (state.tab) {

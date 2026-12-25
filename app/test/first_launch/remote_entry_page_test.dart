@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,7 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import '../support/checking.dart';
 import '../support/kept.dart';
+import '../support/mouse.dart';
 
 void main() {
   // The language of the tests: English.
@@ -211,5 +213,63 @@ void main() {
 
     await press(tester, LogicalKeyboardKey.escape);
     expect(find.byType(AddSubscriptionPage), findsOneWidget);
+  });
+
+  group('on a computer', () {
+    bool typedIn(WidgetTester tester, String label) =>
+        field(tester, label).focusNode!.hasFocus;
+
+    testWidgets('its fields take what is typed and pasted, without the '
+        'keyboard of the screen', (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async => switch (call.method) {
+          'Clipboard.getData' => {'text': 'http://tv.example.net:8080'},
+          'Clipboard.hasStrings' => {'value': true},
+          _ => null,
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await openEntry(tester);
+      expect(find.text(text.entryTitleComputer), findsOneWidget);
+      expect(find.text('http://'), findsNothing);
+
+      final paste = defaultTargetPlatform == TargetPlatform.macOS
+          ? LogicalKeyboardKey.metaLeft
+          : LogicalKeyboardKey.controlLeft;
+      await tester.sendKeyDownEvent(paste);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
+      await tester.sendKeyUpEvent(paste);
+      await settle(tester);
+      expect(find.text('http://tv.example.net:8080'), findsOneWidget);
+
+      await press(tester, LogicalKeyboardKey.tab);
+      tester.testTextInput.enterText('camille');
+      await settle(tester);
+      expect(typedIn(tester, text.phoneUsername), isTrue);
+      expect(find.text('camille'), findsOneWidget);
+
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(typedIn(tester, text.phoneServer), isTrue);
+    }, variant: computers);
+
+    testWidgets('it comes before the QR code', (tester) async {
+      await openApp(
+        tester,
+        MemoryVault(),
+        overrides: [
+          ...checking(FakeChecker()),
+          phoneFormOpenerProvider.overrideWithValue((_) async => null),
+        ],
+      );
+      await tester.pumpAndSettle();
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(find.byType(RemoteEntryPage), findsOneWidget);
+    }, variant: computers);
   });
 }

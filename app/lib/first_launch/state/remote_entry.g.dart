@@ -66,7 +66,7 @@ final class RemoteEntryProvider extends $NotifierProvider<RemoteEntry, Typing> {
   }
 }
 
-String _$remoteEntryHash() => r'b2c0cec5405f9251e5ea67fd6a81c3f59456abda';
+String _$remoteEntryHash() => r'dc94246b24e1275707b275b078851fb92278a6d2';
 
 /// « Saisir à la télécommande »: what is typed with the keyboard on screen,
 /// or a keyboard plugged in. It starts from [start], when the entry is

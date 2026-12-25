@@ -17,6 +17,7 @@ import 'package:screen_one/titles/state/resume_plan.dart';
 import 'package:screen_one/titles/state/title_logic.dart';
 import 'package:screen_one/titles/state/title_page_state.dart' hide titleWork;
 import 'package:screen_one/titles/state/title_rows.dart';
+import 'package:screen_one/titles/ui/title_menu.dart';
 import 'package:screen_one/titles/ui/title_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -86,6 +87,10 @@ class _MyListPageState extends ConsumerState<MyListPage> {
   Object? _said;
   Timer? _settle;
 
+  /// The poster under the mouse, selected if it stays there.
+  Timer? _pointed;
+  int? _pointedAt;
+
   /// The title taken off the list, still shown until the selection leaves
   /// it.
   MyListTitle? _removed;
@@ -115,6 +120,7 @@ class _MyListPageState extends ConsumerState<MyListPage> {
   @override
   void dispose() {
     _settle?.cancel();
+    _pointed?.cancel();
     _hideMessage?.cancel();
     super.dispose();
   }
@@ -125,7 +131,12 @@ class _MyListPageState extends ConsumerState<MyListPage> {
     return index < 0 ? min(_index, max(0, _titles.length - 1)) : index;
   }
 
-  int get _columns => _layout?.columns ?? 0;
+  int get _columns {
+    final columns = _layout?.columns ?? 0;
+    return columns == 0
+        ? 0
+        : MyListMetrics.columnsIn(MediaQuery.sizeOf(context).width, columns);
+  }
 
   static List<MyListTitle> _ofKind(List<MyListTitle> titles, int tab) {
     final kind = MyListPage.kinds[tab];
@@ -330,12 +341,41 @@ class _MyListPageState extends ConsumerState<MyListPage> {
 
   void _toMovies() => context.go(MenuPage.films.path);
 
+  /// The wheel over the single file: to the next poster.
+  void _wheel(int step) {
+    final to = (_selected + step).clamp(0, _titles.length - 1);
+    if (to != _selected) _select(to);
+  }
+
+  /// A poster of the wall is pressed: its title opens. In the single file,
+  /// the poster opens in its place first, and moves the others.
   void _tapPoster(int index) {
-    if (_zone == _Zone.posters && index == _selected) {
+    if (_columns > 0 || _zone == _Zone.posters && index == _selected) {
+      _pointed?.cancel();
+      _select(index);
       _open(_titles[index]);
     } else {
       _select(index);
     }
+  }
+
+  /// The mouse is on the poster at [index] of the wall: it is selected if
+  /// it stays there. On its way to the buttons, it only passes over it.
+  void _point(int index) {
+    if (_columns == 0) return;
+    if (index == _pointedAt && (_pointed?.isActive ?? false)) return;
+    _pointedAt = index;
+    _pointed?.cancel();
+    if (_zone == _Zone.posters && index == _selected) return;
+    _pointed = Timer(ScreenOneMotion.pointed, () {
+      if (mounted && index < _titles.length) _select(index);
+    });
+  }
+
+  /// The mouse is on a button: what it passed over is not selected.
+  void _pointButton(_Button button) {
+    _pointed?.cancel();
+    if (_zone != _Zone.buttons || _button != button) _toButton(button);
   }
 
   void _pressButton(_Button button) {
@@ -512,6 +552,17 @@ class _MyListPageState extends ConsumerState<MyListPage> {
           watched: one.part == MyListPart.watched,
           removed: one.id == _removed?.id,
           onPressed: () => _tapPoster(index),
+          onPoint: () => _point(index),
+          onMenu: (at) => unawaited(
+            showTitleMenu(
+              context,
+              ref,
+              at: at,
+              kind: one.work.kind,
+              work: one.work.key,
+              open: () => _open(one),
+            ),
+          ),
         ),
     ];
     final said = titles.firstWhere(
@@ -526,29 +577,39 @@ class _MyListPageState extends ConsumerState<MyListPage> {
           text.myListMovies,
           text.myListSeries,
         ].indexed)
-          ChoiceTab(
-            label: label,
-            current: index == _kind,
-            selected: _inPage && _zone == _Zone.tabs && index == _tab,
-            onPressed: () => _choose(index),
+          Pointed(
+            onPoint: () => setState(() {
+              _zone = _Zone.tabs;
+              _tab = index;
+            }),
+            child: ChoiceTab(
+              label: label,
+              current: index == _kind,
+              selected: _inPage && _zone == _Zone.tabs && index == _tab,
+              onPressed: () => _choose(index),
+            ),
           ),
       ],
       ambient: picture(title.row.poster),
       notification: NotificationToast(_message, visible: _messageShown),
       body: columns == 0
-          ? MyListFile(
-              posters: posters,
-              partNames: {
-                MyListPart.started.index: text.myListStarted,
-                MyListPart.toWatch.index: text.myListToWatch,
-                MyListPart.watched.index: text.myListWatchedPart,
-              },
-              selected: selected,
-              ringed: ringed,
-              sheet: said.id == title.id
-                  ? _Sheet(title: title, wall: false)
-                  : null,
-              buttons: _buttons(text, title),
+          ? WheelSteps(
+              onVertical: _wheel,
+              onHorizontal: _wheel,
+              child: MyListFile(
+                posters: posters,
+                partNames: {
+                  MyListPart.started.index: text.myListStarted,
+                  MyListPart.toWatch.index: text.myListToWatch,
+                  MyListPart.watched.index: text.myListWatchedPart,
+                },
+                selected: selected,
+                ringed: ringed,
+                sheet: said.id == title.id
+                    ? _Sheet(title: title, wall: false)
+                    : null,
+                buttons: _buttons(text, title),
+              ),
             )
           : MyListWall(
               posters: posters,
@@ -569,13 +630,21 @@ class _MyListPageState extends ConsumerState<MyListPage> {
     return Row(
       spacing: MyListMetrics.buttonGap,
       children: [
-        _playButton(text, title, selected: isOn(_Button.play)),
-        RoundButton(
-          icon: removed ? ScreenOneIcons.add : ScreenOneIcons.check,
-          label: removed ? text.myListPutBack : text.myListRemove,
-          spoken: removed ? text.myListPutBackSpoken : text.myListRemoveSpoken,
-          selected: isOn(_Button.list),
-          onPressed: () => _pressButton(_Button.list),
+        Pointed(
+          onPoint: () => _pointButton(_Button.play),
+          child: _playButton(text, title, selected: isOn(_Button.play)),
+        ),
+        Pointed(
+          onPoint: () => _pointButton(_Button.list),
+          child: RoundButton(
+            icon: removed ? ScreenOneIcons.add : ScreenOneIcons.check,
+            label: removed ? text.myListPutBack : text.myListRemove,
+            spoken: removed
+                ? text.myListPutBackSpoken
+                : text.myListRemoveSpoken,
+            selected: isOn(_Button.list),
+            onPressed: () => _pressButton(_Button.list),
+          ),
         ),
       ],
     );

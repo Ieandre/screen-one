@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/device/computer.dart';
 import 'package:screen_one/first_sorting/ui/channel_text.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/guide_lists.dart';
@@ -22,13 +24,25 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 class MiniGuideView extends ConsumerWidget {
   /// The mini-guide where the remote is at [focus], while the channel
   /// whose key is [watching] plays.
-  const new({required this.focus, required this.watching, super.key});
+  const new({
+    required this.focus,
+    required this.watching,
+    required this.onWatch,
+    required this.onStar,
+    super.key,
+  });
 
   /// Where the remote is.
   final MiniGuideFocus focus;
 
   /// The key of the channel being watched.
   final String watching;
+
+  /// A click on the channel at a row.
+  final ValueChanged<int> onWatch;
+
+  /// A click on the star of the channel at a row.
+  final ValueChanged<int> onStar;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,7 +55,17 @@ class MiniGuideView extends ConsumerWidget {
     final lists = focus.listsOpen;
     final items = focus.itemsOf(shelf);
     final channels = text.guideChannels(count);
+    final guide = ref.read(miniGuideProvider.notifier);
+    Widget pointed(int index, Widget item) => Pointed(
+      onPoint: () => guide.pointItem(index),
+      onPressed: () {
+        guide.pointItem(index);
+        unawaited(guide.itemPress(shelf, watching: watching));
+      },
+      child: item,
+    );
     return MiniGuideLayout(
+      onHint: () => guide.left(shelf),
       title: text.listName(focus.list),
       count: switch (rows) {
         null => '',
@@ -54,7 +78,7 @@ class MiniGuideView extends ConsumerWidget {
       listsOpen: lists,
       items: [
         for (final (index, item) in items.indexed)
-          switch (item) {
+          pointed(index, switch (item) {
             BackPill(:final genre) => MiniGuideItem(
               text.genreName(genre),
               back: true,
@@ -69,7 +93,7 @@ class MiniGuideView extends ConsumerWidget {
               selected: lists && index == focus.item,
               drill: item.opens && focus.opened == null,
             ),
-          },
+          }),
       ],
       item: focus.item,
       rowCount: count,
@@ -82,11 +106,15 @@ class MiniGuideView extends ConsumerWidget {
           watching: live.channel.key == watching,
           selected: !lists && index == row,
           onStar: !lists && focus.onStar && index == row,
+          onPoint: ({required star}) => guide.point(index, onStar: star),
+          onPressed: () => onWatch(index),
+          onPressStar: () => onStar(index),
         );
       },
       empty: switch (focus.list) {
         _ when rows == null => '',
-        MineList() => text.miniGuideEmptyMine,
+        MineList() =>
+          onComputer ? text.miniGuideEmptyMineMouse : text.miniGuideEmptyMine,
         final list => text.emptyOf(list),
       },
       detail: count == 0 ? null : _MiniGuideChannel(rows![row].channel),
@@ -103,6 +131,9 @@ class _MiniGuideLine extends ConsumerWidget {
     required this.watching,
     required this.selected,
     required this.onStar,
+    required this.onPoint,
+    required this.onPressed,
+    required this.onPressStar,
   });
 
   final LiveChannel live;
@@ -110,6 +141,9 @@ class _MiniGuideLine extends ConsumerWidget {
   final bool watching;
   final bool selected;
   final bool onStar;
+  final void Function({required bool star}) onPoint;
+  final VoidCallback onPressed;
+  final VoidCallback onPressStar;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -139,6 +173,10 @@ class _MiniGuideLine extends ConsumerWidget {
       mine: number != null,
       selected: selected,
       onStar: onStar,
+      onPoint: () => onPoint(star: false),
+      onPressed: onPressed,
+      onPointStar: () => onPoint(star: true),
+      onPressStar: onPressStar,
     );
   }
 }

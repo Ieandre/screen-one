@@ -20,6 +20,7 @@ import 'package:screen_one/titles/state/title_playback.dart';
 import 'package:screen_one/titles/state/title_services.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one/titles/ui/title_backdrop.dart';
+import 'package:screen_one/titles/ui/title_menu.dart';
 import 'package:screen_one/titles/ui/title_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -247,12 +248,30 @@ class _TitlePageState extends ConsumerState<TitlePage> {
       setState(() => _zone = TitlePageZone.buttons);
       return;
     }
+    _leave();
+  }
+
+  void _leave() {
     final router = GoRouter.of(context);
     if (router.canPop()) {
       router.pop();
     } else {
       router.go(MenuPage.home.path);
     }
+  }
+
+  /// The mouse is on something of [zone]: it is selected, and [select] says
+  /// which one. The page does not move under the mouse.
+  void _point(TitlePageZone zone, [VoidCallback? select]) {
+    if (_panel != null) return;
+    setState(() {
+      _zone = zone;
+      select?.call();
+    });
+  }
+
+  void _pointPanel(int row) {
+    if (row != _panelRow) setState(() => _panelRow = row);
   }
 
   // The panels.
@@ -511,66 +530,74 @@ class _TitlePageState extends ConsumerState<TitlePage> {
       child: Focus(
         autofocus: true,
         onKeyEvent: _onKey,
-        child: TitlePageLayout(
-          zone: _zone,
-          series: _series,
-          backdrop: TitleBackdrop(
-            image: backdropOf(
-              view.backdrop,
-              poster: view.backdropWaiting ? null : view.screenPoster,
-              picture: picture,
+        child: WithBackButton(
+          onBack: panel == null ? _leave : _closePanel,
+          child: TitlePageLayout(
+            zone: _zone,
+            series: _series,
+            backdrop: TitleBackdrop(
+              image: backdropOf(
+                view.backdrop,
+                poster: view.backdropWaiting ? null : view.screenPoster,
+                picture: picture,
+              ),
+              ground: view.backdropWaiting ? null : TitleGround.of(view.name),
             ),
-            ground: view.backdropWaiting ? null : TitleGround.of(view.name),
-          ),
-          compactLogo: TitleLogo.compact(
-            title: view.name,
-            logo: picture(view.details?.logo),
-          ),
-          header: _header(text, view, picture),
-          seasons: _series && (view.seasons.isNotEmpty || view.episodesWaiting)
-              ? SkeletonSwitch(
-                  skeleton: const SeasonTabsSkeleton(),
-                  child: view.seasons.isEmpty ? null : _seasonTabs(text, view),
-                )
-              : null,
-          episodes:
-              _series &&
-                  (view.seasonEpisodes.isNotEmpty || view.episodesWaiting)
-              ? SkeletonSwitch(
-                  skeleton: const EpisodeRowSkeleton(),
-                  child: view.seasonEpisodes.isEmpty
-                      ? null
-                      : _episodes(text, view, picture),
-                )
-              : null,
-          cast: view.cast.isNotEmpty || view.castWaiting
-              ? TitleSection(
-                  title: text.titleCast,
-                  child: SkeletonSwitch(
-                    skeleton: const CastRowSkeleton(),
-                    child: view.cast.isEmpty ? null : _castRow(view, picture),
-                  ),
-                )
-              : null,
-          similar: view.similar.isNotEmpty || view.similarWaiting
-              ? TitleSection(
-                  title: text.titleSimilar,
-                  child: SkeletonSwitch(
-                    skeleton: const SimilarRowSkeleton(),
-                    child: view.similar.isEmpty
+            compactLogo: TitleLogo.compact(
+              title: view.name,
+              logo: picture(view.details?.logo),
+            ),
+            header: _header(text, view, picture),
+            seasons:
+                _series && (view.seasons.isNotEmpty || view.episodesWaiting)
+                ? SkeletonSwitch(
+                    skeleton: const SeasonTabsSkeleton(),
+                    child: view.seasons.isEmpty
                         ? null
-                        : _similarRow(view, picture),
-                  ),
-                )
-              : null,
-          info: TitleSection(
-            title: text.titleInformation,
-            child: TitleInfoGrid(_information(text, view)),
-          ),
-          notification: NotificationToast(_message, visible: _messageShown),
-          panel: SlidingPanel(
-            onDismiss: _closePanel,
-            child: panel == null ? null : _panelOf(text, panel, view, picture),
+                        : _seasonTabs(text, view),
+                  )
+                : null,
+            episodes:
+                _series &&
+                    (view.seasonEpisodes.isNotEmpty || view.episodesWaiting)
+                ? SkeletonSwitch(
+                    skeleton: const EpisodeRowSkeleton(),
+                    child: view.seasonEpisodes.isEmpty
+                        ? null
+                        : _episodes(text, view, picture),
+                  )
+                : null,
+            cast: view.cast.isNotEmpty || view.castWaiting
+                ? TitleSection(
+                    title: text.titleCast,
+                    child: SkeletonSwitch(
+                      skeleton: const CastRowSkeleton(),
+                      child: view.cast.isEmpty ? null : _castRow(view, picture),
+                    ),
+                  )
+                : null,
+            similar: view.similar.isNotEmpty || view.similarWaiting
+                ? TitleSection(
+                    title: text.titleSimilar,
+                    child: SkeletonSwitch(
+                      skeleton: const SimilarRowSkeleton(),
+                      child: view.similar.isEmpty
+                          ? null
+                          : _similarRow(view, picture),
+                    ),
+                  )
+                : null,
+            info: TitleSection(
+              title: text.titleInformation,
+              child: TitleInfoGrid(_information(text, view)),
+            ),
+            notification: NotificationToast(_message, visible: _messageShown),
+            panel: SlidingPanel(
+              onDismiss: _closePanel,
+              child: panel == null
+                  ? null
+                  : _panelOf(text, panel, view, picture),
+            ),
           ),
         ),
       ),
@@ -589,6 +616,10 @@ class _TitlePageState extends ConsumerState<TitlePage> {
     final versionName = version == null
         ? ''
         : text.versionName(version.tags, number: view.versionIndex + 1);
+    Widget pointed(_Button button, Widget child) => Pointed(
+      onPoint: () => _point(TitlePageZone.buttons, () => _button = button),
+      child: child,
+    );
     return TitleHeader(
       title: view.name,
       logo: picture(view.details?.logo),
@@ -607,24 +638,33 @@ class _TitlePageState extends ConsumerState<TitlePage> {
       overview: view.overview ?? '',
       overviewWaiting: view.overviewWaiting,
       buttons: [
-        _playButton(text, view),
-        RoundButton(
-          icon: ScreenOneIcons.layers,
-          label: text.titleVersionButton(versionName),
-          selected: _buttonSelected(_Button.version),
-          onPressed: () => _pressButton(_Button.version),
+        pointed(_Button.play, _playButton(text, view)),
+        pointed(
+          _Button.version,
+          RoundButton(
+            icon: ScreenOneIcons.layers,
+            label: text.titleVersionButton(versionName),
+            selected: _buttonSelected(_Button.version),
+            onPressed: () => _pressButton(_Button.version),
+          ),
         ),
-        RoundButton(
-          icon: view.inList ? ScreenOneIcons.check : ScreenOneIcons.add,
-          label: view.inList ? text.titleInList : text.titleAddToList,
-          selected: _buttonSelected(_Button.list),
-          onPressed: () => _pressButton(_Button.list),
+        pointed(
+          _Button.list,
+          RoundButton(
+            icon: view.inList ? ScreenOneIcons.check : ScreenOneIcons.add,
+            label: view.inList ? text.titleInList : text.titleAddToList,
+            selected: _buttonSelected(_Button.list),
+            onPressed: () => _pressButton(_Button.list),
+          ),
         ),
-        RoundButton(
-          icon: ScreenOneIcons.more,
-          label: text.titleMoreOptions,
-          selected: _buttonSelected(_Button.more),
-          onPressed: () => _pressButton(_Button.more),
+        pointed(
+          _Button.more,
+          RoundButton(
+            icon: ScreenOneIcons.more,
+            label: text.titleMoreOptions,
+            selected: _buttonSelected(_Button.more),
+            onPressed: () => _pressButton(_Button.more),
+          ),
         ),
       ],
     );
@@ -721,24 +761,30 @@ class _TitlePageState extends ConsumerState<TitlePage> {
         final described = view.described[episode.number];
         final progress = view.progressOf(episode);
         final finished = progress?.finished ?? false;
-        return EpisodeCard(
-          label: text.episodeLabel(
-            episode.number,
-            episode.duration ?? described?.runtime,
-            progress,
+        return Pointed(
+          onPoint: () => _point(
+            TitlePageZone.episodes,
+            () => _episodeIn[view.season!] = index,
           ),
-          title:
-              view.episodeTitle(episode) ?? text.titleEpisode(episode.number),
-          overview: described?.overview ?? episode.plot ?? '',
-          image: picture(described?.still ?? episode.picture),
-          progress: progress == null || !watchedAtAll(progress)
-              ? null
-              : shareWatched(progress),
-          watched: finished ? text.titleWatched : null,
-          selected: inZone && index == selected,
-          near: near,
-          onPressed: () =>
-              unawaited(_playSeries(view.episodes.indexOf(episode))),
+          child: EpisodeCard(
+            label: text.episodeLabel(
+              episode.number,
+              episode.duration ?? described?.runtime,
+              progress,
+            ),
+            title:
+                view.episodeTitle(episode) ?? text.titleEpisode(episode.number),
+            overview: described?.overview ?? episode.plot ?? '',
+            image: picture(described?.still ?? episode.picture),
+            progress: progress == null || !watchedAtAll(progress)
+                ? null
+                : shareWatched(progress),
+            watched: finished ? text.titleWatched : null,
+            selected: inZone && index == selected,
+            near: near,
+            onPressed: () =>
+                unawaited(_playSeries(view.episodes.indexOf(episode))),
+          ),
         );
       },
     );
@@ -755,16 +801,19 @@ class _TitlePageState extends ConsumerState<TitlePage> {
       after: TitlePageMetrics.castInView + 2,
       item: (context, index) {
         final member = cast[index];
-        return CastCard(
-          name: member.name,
-          role: member.character,
-          photo: picture(member.photo),
-          selected: inZone && index == _cast,
-          near: _zone == TitlePageZone.cast,
-          onPressed: () => setState(() {
-            _zone = TitlePageZone.cast;
-            _cast = index;
-          }),
+        return Pointed(
+          onPoint: () => _point(TitlePageZone.cast, () => _cast = index),
+          child: CastCard(
+            name: member.name,
+            role: member.character,
+            photo: picture(member.photo),
+            selected: inZone && index == _cast,
+            near: _zone == TitlePageZone.cast,
+            onPressed: () => setState(() {
+              _zone = TitlePageZone.cast;
+              _cast = index;
+            }),
+          ),
         );
       },
     );
@@ -781,8 +830,19 @@ class _TitlePageState extends ConsumerState<TitlePage> {
       after: 5,
       item: (context, index) {
         final title = similar[index];
-        return GestureDetector(
-          onTap: () => _open(title),
+        return Pointed(
+          onPoint: () => _point(TitlePageZone.similar, () => _similar = index),
+          onPressed: () => _open(title),
+          onMenu: (at) => unawaited(
+            showTitleMenu(
+              context,
+              ref,
+              at: at,
+              kind: title.work.kind,
+              work: title.work.key,
+              open: () => _open(title),
+            ),
+          ),
           child: ShowcaseCard(
             title: title.metadata?.title ?? title.work.title,
             image: picture(title.metadata?.backdrop ?? title.work.backdrop),
@@ -843,13 +903,16 @@ class _TitlePageState extends ConsumerState<TitlePage> {
       selected: _panelRow,
       rows: [
         for (final (index, version) in view.versions.indexed)
-          TitlePanelRow(
-            label: text.versionName(version.tags, number: index + 1),
-            sub: text.versionDetail(version.tags),
-            chip: index == view.recommended ? text.titleRecommended : null,
-            checked: index == view.versionIndex,
-            selected: index == _panelRow,
-            onPressed: () => unawaited(_chooseVersion(index)),
+          Pointed(
+            onPoint: () => _pointPanel(index),
+            child: TitlePanelRow(
+              label: text.versionName(version.tags, number: index + 1),
+              sub: text.versionDetail(version.tags),
+              chip: index == view.recommended ? text.titleRecommended : null,
+              checked: index == view.versionIndex,
+              selected: index == _panelRow,
+              onPressed: () => unawaited(_chooseVersion(index)),
+            ),
           ),
       ],
     ),
@@ -858,11 +921,14 @@ class _TitlePageState extends ConsumerState<TitlePage> {
       selected: _panelRow,
       rows: [
         for (final (index, option) in _options(text).indexed)
-          TitlePanelRow(
-            label: option.label,
-            sub: option.sub,
-            selected: index == _panelRow,
-            onPressed: option.onPressed,
+          Pointed(
+            onPoint: () => _pointPanel(index),
+            child: TitlePanelRow(
+              label: option.label,
+              sub: option.sub,
+              selected: index == _panelRow,
+              onPressed: option.onPressed,
+            ),
           ),
       ],
     ),
@@ -901,24 +967,30 @@ class _TitlePageState extends ConsumerState<TitlePage> {
       rows: [
         if (found.isLoading) TitlePanelLine(value: text.titleSearching),
         for (final (index, candidate) in candidates.indexed)
-          TitlePanelRow(
-            label: candidate.title,
-            sub: [
-              if (candidate.releaseDate?.year case final year?) '$year',
-              if (candidate.originalTitle case final original?
-                  when original != candidate.title)
-                original,
-            ].join(' · '),
-            leading: PanelPoster(picture(candidate.poster)),
-            checked: candidate.id == shown,
-            selected: index == _panelRow,
-            onPressed: () => unawaited(_correct(candidate)),
+          Pointed(
+            onPoint: () => _pointPanel(index),
+            child: TitlePanelRow(
+              label: candidate.title,
+              sub: [
+                if (candidate.releaseDate?.year case final year?) '$year',
+                if (candidate.originalTitle case final original?
+                    when original != candidate.title)
+                  original,
+              ].join(' · '),
+              leading: PanelPoster(picture(candidate.poster)),
+              checked: candidate.id == shown,
+              selected: index == _panelRow,
+              onPressed: () => unawaited(_correct(candidate)),
+            ),
           ),
-        TitlePanelRow(
-          label: text.titleKeepProvider,
-          checked: shown == null,
-          selected: _panelRow == candidates.length,
-          onPressed: () => unawaited(_correct(null)),
+        Pointed(
+          onPoint: () => _pointPanel(candidates.length),
+          child: TitlePanelRow(
+            label: text.titleKeepProvider,
+            checked: shown == null,
+            selected: _panelRow == candidates.length,
+            onPressed: () => unawaited(_correct(null)),
+          ),
         ),
       ],
     );

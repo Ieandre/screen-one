@@ -2,8 +2,10 @@ import 'package:flutter/widgets.dart';
 import 'package:screen_one_design_system/src/colors.dart';
 import 'package:screen_one_design_system/src/effects.dart';
 import 'package:screen_one_design_system/src/pairing.dart';
+import 'package:screen_one_design_system/src/pointer.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
+import 'package:screen_one_design_system/src/text_input.dart';
 
 /// A field of « Saisir à la télécommande » (`PremierLancement.dc.html`):
 /// its [label], and what was typed in it with the keyboard on screen.
@@ -21,7 +23,8 @@ class TypedField extends StatelessWidget {
     this.autofocus = false,
     this.focusNode,
     super.key,
-  }) : _large = false;
+  }) : _large = false,
+       input = null;
 
   /// The field of the name of a profile (`PremierLancement.dc.html`): what
   /// is typed in it shows larger, in the font of the titles.
@@ -34,6 +37,34 @@ class TypedField extends StatelessWidget {
     this.focusNode,
     super.key,
   }) : placeholder = null,
+       _large = true,
+       input = null;
+
+  /// The field [label] that the keyboard of a computer types in: what
+  /// [input] makes of the look of its text.
+  const new typed({
+    required this.label,
+    required this.input,
+    required this.focusNode,
+    this.placeholder,
+    super.key,
+  }) : value = '',
+       active = false,
+       autofocus = false,
+       onPressed = null,
+       _large = false;
+
+  /// The same, for the name of a profile.
+  const new typedName({
+    required this.label,
+    required this.input,
+    required this.focusNode,
+    super.key,
+  }) : value = '',
+       placeholder = null,
+       active = false,
+       autofocus = false,
+       onPressed = null,
        _large = true;
 
   /// What to type: « Adresse du serveur ».
@@ -57,6 +88,10 @@ class TypedField extends StatelessWidget {
   /// Its focus.
   final FocusNode? focusNode;
 
+  /// Where a computer types, from the look of the text and the height of
+  /// its caret.
+  final ScreenOneTextInput Function(TextStyle style, double caret)? input;
+
   final bool _large;
 
   static const _height = 112.0;
@@ -79,69 +114,129 @@ class TypedField extends StatelessWidget {
   static const _largeCaret = 46.0;
 
   @override
-  Widget build(BuildContext context) => Selectable(
-    onPressed: onPressed,
-    focusNode: focusNode,
-    autofocus: autofocus,
-    label: label,
-    builder: (context, selected) => Grows(
-      selected: selected,
-      scale: _scale,
-      child: AnimatedContainer(
-        height: _height,
-        padding: _padding,
-        duration: ScreenOneMotion.color,
-        curve: ScreenOneMotion.ease,
-        decoration: BoxDecoration(
-          color: selected
-              ? _selectedBackground
-              : _selectedBackground.withAlpha(0),
-          borderRadius: BorderRadius.circular(ScreenOneRadius.choice),
+  Widget build(BuildContext context) {
+    if (input case final input?) return _typed(input);
+    return Selectable(
+      onPressed: onPressed,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      label: label,
+      builder: (context, selected) => Grows(
+        selected: selected,
+        scale: _scale,
+        child: _frame(
+          _value(),
+          lit: selected,
+          bright: selected || active,
+          line: selected
+              ? ScreenOneColors.text
+              : active
+              ? ScreenOneColors.champagne
+              : _restLine,
         ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: _large ? _largeGap : _gap,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ScreenOneFirstLaunchText.fieldLabel.copyWith(
-                    color: selected || active
-                        ? ScreenOneColors.text
-                        : _restLabel,
+      ),
+    );
+  }
+
+  Widget _typed(ScreenOneTextInput Function(TextStyle, double) input) {
+    final field = input(
+      _large
+          ? ScreenOneFirstLaunchText.nameValue
+          : ScreenOneFirstLaunchText.fieldValue,
+      _large ? _largeCaret : _caret,
+    );
+    return Hovered(
+      builder: (context, hovered) => ListenableBuilder(
+        listenable: Listenable.merge([field.focusNode, field.controller]),
+        builder: (context, _) {
+          final typing = field.focusNode.hasFocus;
+          final placeholder = this.placeholder;
+          return MouseRegion(
+            cursor: SystemMouseCursors.text,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: field.focusNode.requestFocus,
+              child: Semantics(
+                container: true,
+                label: label,
+                child: _frame(
+                  Stack(
+                    alignment: AlignmentDirectional.centerStart,
+                    children: [
+                      if (field.controller.text.isEmpty && placeholder != null)
+                        IgnorePointer(
+                          child: Text(
+                            placeholder,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ScreenOneFirstLaunchText.fieldPlaceholder,
+                          ),
+                        ),
+                      field,
+                    ],
                   ),
-                ),
-                SizedBox(
-                  height: _large ? _largeValueHeight : _valueHeight,
-                  child: _value(),
-                ),
-              ],
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: _lineBottom - _padding.bottom,
-              height: _line,
-              child: AnimatedContainer(
-                duration: ScreenOneMotion.color,
-                curve: ScreenOneMotion.ease,
-                decoration: BoxDecoration(
-                  color: selected
-                      ? ScreenOneColors.text
-                      : active
-                      ? ScreenOneColors.champagne
-                      : _restLine,
-                  borderRadius: BorderRadius.circular(_line / 2),
+                  lit: hovered || typing,
+                  bright: hovered || typing,
+                  line: typing ? ScreenOneColors.champagne : _restLine,
                 ),
               ),
             ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _frame(
+    Widget value, {
+    required bool lit,
+    required bool bright,
+    required Color line,
+  }) => AnimatedContainer(
+    height: _height,
+    padding: _padding,
+    duration: ScreenOneMotion.color,
+    curve: ScreenOneMotion.ease,
+    decoration: BoxDecoration(
+      color: lit ? _selectedBackground : _selectedBackground.withAlpha(0),
+      borderRadius: BorderRadius.circular(ScreenOneRadius.choice),
+    ),
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: _large ? _largeGap : _gap,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ScreenOneFirstLaunchText.fieldLabel.copyWith(
+                color: bright ? ScreenOneColors.text : _restLabel,
+              ),
+            ),
+            SizedBox(
+              height: _large ? _largeValueHeight : _valueHeight,
+              child: value,
+            ),
           ],
         ),
-      ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: _lineBottom - _padding.bottom,
+          height: _line,
+          child: AnimatedContainer(
+            duration: ScreenOneMotion.color,
+            curve: ScreenOneMotion.ease,
+            decoration: BoxDecoration(
+              color: line,
+              borderRadius: BorderRadius.circular(_line / 2),
+            ),
+          ),
+        ),
+      ],
     ),
   );
 
@@ -251,8 +346,8 @@ class EntryLayout extends StatelessWidget {
     required this.title,
     required this.tabs,
     required this.fields,
-    required this.keyboard,
     required this.actions,
+    this.keyboard,
     this.notification,
     super.key,
   });
@@ -267,7 +362,7 @@ class EntryLayout extends StatelessWidget {
   final List<Widget> fields;
 
   /// The `TypingKeyboard`.
-  final Widget keyboard;
+  final Widget? keyboard;
 
   /// The buttons: a `ButtonRow`.
   final Widget actions;
@@ -286,41 +381,68 @@ class EntryLayout extends StatelessWidget {
   static const _keyboardLeft = 1000.0;
   static const _keyboardTop = 300.0;
   static const _actionsTop = 930.0;
+  static const _typedTitleGap = 30.0;
+  static const _typedActionsGap = 44.0;
   static const _notificationTop = 56.0;
 
   @override
   Widget build(BuildContext context) {
     const left = ScreenOneSpace.screenMargin;
     final notification = this.notification;
+    final keyboard = this.keyboard;
+    final heading = Semantics(
+      container: true,
+      header: true,
+      child: Text(title, style: ScreenOneFirstLaunchText.entryTitle),
+    );
+    final typed = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: _fieldsGap,
+      children: fields,
+    );
     return Stack(
       children: [
-        Positioned(
-          left: left,
-          top: _titleTop,
-          right: left,
-          child: Semantics(
-            container: true,
-            header: true,
-            child: Text(title, style: ScreenOneFirstLaunchText.entryTitle),
+        // On a computer, typed with its own keyboard: the entry alone, in
+        // the middle.
+        if (keyboard == null)
+          Positioned.fill(
+            child: Center(
+              child: SizedBox(
+                width: _fieldsWidth,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    heading,
+                    const SizedBox(height: _typedTitleGap),
+                    if (tabs.isNotEmpty) ...[
+                      Row(spacing: _tabsGap, children: tabs),
+                      const SizedBox(height: _typedTitleGap),
+                    ],
+                    typed,
+                    const SizedBox(height: _typedActionsGap),
+                    actions,
+                  ],
+                ),
+              ),
+            ),
+          )
+        else ...[
+          Positioned(left: left, top: _titleTop, right: left, child: heading),
+          Positioned(
+            left: _tabsLeft,
+            top: _tabsTop,
+            child: Row(spacing: _tabsGap, children: tabs),
           ),
-        ),
-        Positioned(
-          left: _tabsLeft,
-          top: _tabsTop,
-          child: Row(spacing: _tabsGap, children: tabs),
-        ),
-        Positioned(
-          left: _fieldsLeft,
-          top: _fieldsTop,
-          width: _fieldsWidth,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: _fieldsGap,
-            children: fields,
+          Positioned(
+            left: _fieldsLeft,
+            top: _fieldsTop,
+            width: _fieldsWidth,
+            child: typed,
           ),
-        ),
-        Positioned(left: _keyboardLeft, top: _keyboardTop, child: keyboard),
-        Positioned(left: left, top: _actionsTop, child: actions),
+          Positioned(left: _keyboardLeft, top: _keyboardTop, child: keyboard),
+          Positioned(left: left, top: _actionsTop, child: actions),
+        ],
         if (notification != null)
           Positioned(
             left: 0,

@@ -378,6 +378,8 @@ void main() {
       await player.selectSubtitles('3:0');
       await player.setFrameRateMatching(enabled: false);
       await player.setPictureFit(PictureFit.fill);
+      // The TV has its own volume: nothing is asked.
+      await player.setVolume(0.5);
       await player.setSpeed(1.25);
       await player.setSubtitleDelay(const Duration(milliseconds: -400));
 

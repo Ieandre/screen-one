@@ -18,6 +18,7 @@ import 'package:screen_one_player/screen_one_player.dart';
 
 import '../support/kept.dart';
 import '../support/live.dart';
+import '../support/mouse.dart';
 import '../support/settings.dart';
 import '../support/sorting.dart';
 
@@ -807,5 +808,94 @@ void main() {
     await tester.tap(find.widgetWithText(GlassButton, text.troubleGuide));
     await tester.pumpAndSettle();
     expect(path(router), MenuPage.live.path);
+  });
+
+  group('with a mouse, on a computer', () {
+    const picture = Offset(960, 300);
+
+    Future<Mouse> watching(WidgetTester tester) async {
+      useWindow(tester);
+      await watch(tester, channel: _france2.key);
+      final mouse = await Mouse.plug(tester);
+      await mouse.moveTo(picture);
+      await answer(tester);
+      return mouse;
+    }
+
+    Finder named(String label) =>
+        find.byWidgetPredicate((w) => w is RoundButton && w.label == label);
+
+    testWidgets('its buttons do what the keys of the remote do', (
+      tester,
+    ) async {
+      final mouse = await watching(tester);
+      expect(layout(tester).bannerShown, isTrue);
+
+      await mouse.click(named(text.liveChannelAfter));
+      await answer(tester);
+      expect(find.text(text.liveNumber(6)), findsOneWidget);
+      await mouse.click(named(text.liveChannelBefore));
+      await answer(tester);
+      expect(find.text(text.liveNumber(2)), findsOneWidget);
+
+      await mouse.click(named(text.liveOptionsTitle));
+      await answer(tester);
+      expect(optionsOpen(), isTrue);
+    }, variant: computers);
+
+    testWidgets('a click in the mini-guide watches the channel, one on its '
+        'star keeps it, one beside closes it', (tester) async {
+      final mouse = await watching(tester);
+      await mouse.click(named(text.liveChannelList));
+      await answer(tester);
+      await tester.pump(ScreenOneMotion.livePanelSlide);
+      expect(miniGuide(tester), isNotNull);
+
+      Finder rowOf(String name) =>
+          find.byWidgetPredicate((w) => w is MiniGuideRow && w.name == name);
+      await mouse.over(rowOf('TF1'));
+      await answer(tester);
+      expect(row(tester, 'TF1').selected, isTrue);
+
+      final m6 = tester.getRect(rowOf('M6'));
+      await mouse.clickAt(Offset(m6.right - 50, m6.center.dy));
+      await answer(tester);
+      expect(mine.kept[aSubscription.id], isNot(contains(_m6.key)));
+
+      await mouse.click(rowOf('TF1'));
+      await answer(tester);
+      await closed(tester);
+      expect(miniGuide(tester), isNull);
+      expect(find.text(text.liveNumber(1)), findsOneWidget);
+
+      await mouse.moveTo(picture);
+      await answer(tester);
+      await mouse.click(named(text.liveChannelList));
+      await answer(tester);
+      await tester.pump(ScreenOneMotion.livePanelSlide);
+      await mouse.clickAt(const Offset(1700, 1000));
+      await answer(tester);
+      await closed(tester);
+      expect(miniGuide(tester), isNull);
+    }, variant: computers);
+
+    testWidgets('one click changes an option', (tester) async {
+      final mouse = await watching(tester);
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      await tester.pump(ScreenOneMotion.livePanelSlide);
+
+      await mouse.click(
+        find.byWidgetPredicate(
+          (w) => w is LiveOptionRow && w.label == text.liveOptionPicture,
+        ),
+      );
+      await answer(tester);
+      expect(player.fit, PictureFit.fill);
+    }, variant: computers);
+
+    testWidgets('a TV has no buttons under the banner', (tester) async {
+      await watching(tester);
+      expect(layout(tester).buttons, isNull);
+    });
   });
 }
