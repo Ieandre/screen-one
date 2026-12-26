@@ -355,8 +355,15 @@ jobs:
       # storage of the other systems accepts. The player runs on public test
       # videos, never a subscription: it is the only place where the macOS
       # player plays for real.
+      #
+      # The item is one of another program, as those of an older version of
+      # the app are: the app must empty it without a question of macOS.
+      - name: An item of another program in the keychain
+        run: security add-generic-password -s org.screenone.app.test -a subscription.old -w invented
+      # A question of macOS, which nobody answers, would hold the Mac an hour.
       - name: Subscriptions in the keychain, player on public test videos
         working-directory: app
+        timeout-minutes: 10
         run: flutter test integration_test/macos_suite.dart -d macos --reporter expanded
       # What macOS saw of the app: its crash reports, and what its sandbox
       # refused.
