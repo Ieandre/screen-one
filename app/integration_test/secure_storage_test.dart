@@ -2,6 +2,9 @@
 // the subscriptions, with invented ones: no test in memory shows what the
 // keychain of macOS refuses.
 //
+// On macOS, the CI first makes an item with another program: the app must
+// empty it without macOS asking for a password, which nobody would type.
+//
 // From app/ (the CI runs it on macOS):
 //   flutter test integration_test/secure_storage_test.dart -d macos
 
@@ -15,7 +18,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 
 /// As the app's, under another name: it must not erase the subscriptions of
 /// who runs it.
-const _storage = ListedSecureStorage(
+const _storage = GatheredSecureStorage(
   mOptions: MacOsOptions(
     accountName: 'org.screenone.app.test',
     usesDataProtectionKeychain: false,
@@ -55,6 +58,10 @@ void main() {
 
     await vault.forget(const SourceId('two'));
     expect(await vault.read(), [_subscription('one', 3)]);
+
+    GatheredSecureStorage.reopen();
+    expect(await vault.read(), [_subscription('one', 3)]);
+    expect(await apiKey.read(), '0123456789abcdef');
 
     await vault.clear();
     expect(await vault.read(), isEmpty);
