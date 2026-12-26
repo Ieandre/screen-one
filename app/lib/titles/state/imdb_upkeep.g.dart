@@ -49,7 +49,7 @@ final class ImdbUpkeepProvider extends $NotifierProvider<ImdbUpkeep, bool> {
   }
 }
 
-String _$imdbUpkeepHash() => r'0fd05ba8a517b90ced443e4dd876df624d353547';
+String _$imdbUpkeepHash() => r'aa149ec42026d10d57ab30902645be8f25fd38ca';
 
 /// Keeps the ratings of IMDb while the app runs: downloads them every few
 /// days, then finds on IMDb the titles matched with the metadata source,
