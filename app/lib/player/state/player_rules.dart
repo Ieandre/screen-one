@@ -15,8 +15,8 @@ abstract final class PlayerRules {
   /// on a change of episode, on leaving.
   static const progressEvery = Duration(seconds: 15);
 
-  /// The end of an episode shows this long before its end: the sources do
-  /// not tell where the credits start (`DECISIONS.md`, point 6).
+  /// The end of an episode shows this long before its end, when nothing
+  /// tells where the credits start (`DECISIONS.md`, point 6).
   static const endingLead = Duration(seconds: 100);
 
   /// The next episode starts by itself after this countdown.
@@ -91,6 +91,45 @@ abstract final class PlayerRules {
     }
     return progress.position;
   }
+
+  /// The segments of an episode hold for a video at most this much longer or
+  /// shorter than the one they were timed on: past it, it is another cut.
+  static const segmentsTolerance = Duration(seconds: 15);
+
+  /// Credits said to start before this share of the video are a mistake.
+  static const creditsFromShare = 0.75;
+
+  /// A segment is no longer offered when less than this is left of it.
+  static const skipLeast = Duration(seconds: 1);
+
+  /// Whether [segments] hold for a video [duration] long.
+  static bool segmentsHold(EpisodeSegments segments, Duration duration) {
+    final timed = segments.duration;
+    return timed != null && (timed - duration).abs() <= segmentsTolerance;
+  }
+
+  /// Where the end of an episode [duration] long shows: at its [credits],
+  /// when they are known, else [lead] before its end. Null when it never
+  /// does: the settings say so, or the episode is too short.
+  static Duration? endingAt({
+    required Duration duration,
+    required Duration? lead,
+    Duration? credits,
+  }) {
+    if (lead == null) return null;
+    if (credits != null &&
+        credits < duration &&
+        credits >= duration * creditsFromShare) {
+      return credits;
+    }
+    return duration < lead * 3 ? null : duration - lead;
+  }
+
+  /// The segment of [skips] to skip at [position].
+  static SkipSegment? skipAt(List<SkipSegment> skips, Duration position) =>
+      skips
+          .where((it) => position >= it.start && position < it.end - skipLeast)
+          .firstOrNull;
 
   /// The next speed after [speed], round [speeds].
   static double nextSpeed(double speed) {

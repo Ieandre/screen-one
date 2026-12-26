@@ -16,6 +16,61 @@ void main() {
         modifiedAt: at,
       );
 
+  group('the segments of an episode', () {
+    const intro = SkipSegment(
+      kind: SkipKind.intro,
+      start: minute,
+      end: Duration(minutes: 2),
+    );
+
+    test('hold for a video of the same length, give or take 15 s', () {
+      const segments = EpisodeSegments(duration: Duration(minutes: 40));
+      bool hold(Duration duration) =>
+          PlayerRules.segmentsHold(segments, duration);
+      expect(hold(const Duration(minutes: 40, seconds: 15)), isTrue);
+      expect(hold(const Duration(minutes: 39, seconds: 45)), isTrue);
+      expect(hold(const Duration(minutes: 40, seconds: 16)), isFalse);
+      expect(hold(const Duration(minutes: 39, seconds: 44)), isFalse);
+      expect(
+        PlayerRules.segmentsHold(const EpisodeSegments(), minute * 40),
+        isFalse,
+      );
+    });
+
+    test('are skipped from their start to just before their end', () {
+      SkipSegment? at(Duration position) =>
+          PlayerRules.skipAt(const [intro], position);
+      expect(at(const Duration(seconds: 59)), isNull);
+      expect(at(minute), intro);
+      expect(at(const Duration(seconds: 118)), intro);
+      expect(at(const Duration(seconds: 119)), isNull);
+    });
+  });
+
+  group('the end of an episode shows', () {
+    Duration? endingAt(Duration? credits, {Duration? lead = minute}) =>
+        PlayerRules.endingAt(
+          duration: minute * 40,
+          lead: lead,
+          credits: credits,
+        );
+
+    test('at its credits, or before its end when they are not known', () {
+      expect(endingAt(minute * 38), minute * 38);
+      expect(endingAt(null), minute * 39);
+    });
+
+    test('before its end when its credits make no sense', () {
+      expect(endingAt(minute * 12), minute * 39);
+      expect(endingAt(minute * 40), minute * 39);
+    });
+
+    test('never when the settings say so, or for a short video', () {
+      expect(endingAt(minute * 38, lead: null), isNull);
+      expect(PlayerRules.endingAt(duration: minute * 2, lead: minute), isNull);
+    });
+  });
+
   group('a video counts as watched', () {
     test('once its end was reached', () {
       expect(

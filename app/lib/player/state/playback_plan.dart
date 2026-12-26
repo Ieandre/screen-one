@@ -88,7 +88,8 @@ final class PlaybackPlan {
   final WorkKey work;
 
   /// The identifier of the work in the metadata source, when it is matched:
-  /// the subtitles found online are asked with it.
+  /// the subtitles found online, and the segments of its episodes, are
+  /// asked with it.
   final int? metadataId;
 
   /// The logo of the title, at the top left; its name without it.

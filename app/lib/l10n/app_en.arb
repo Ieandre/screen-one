@@ -3122,6 +3122,22 @@
   "@playerWatchCredits": {
     "description": "End of an episode: stays on it."
   },
+  "playerSkipIntro": "Skip intro",
+  "@playerSkipIntro": {
+    "description": "Button over the video, while the opening titles of an episode play."
+  },
+  "playerSkipRecap": "Skip recap",
+  "@playerSkipRecap": {
+    "description": "Button over the video, while the recap of the episodes before plays."
+  },
+  "playerIntroSkipped": "Intro skipped",
+  "@playerIntroSkipped": {
+    "description": "Player notification: the app skipped the opening titles by itself."
+  },
+  "playerRecapSkipped": "Recap skipped",
+  "@playerRecapSkipped": {
+    "description": "Player notification: the app skipped the recap by itself."
+  },
   "playerEndCredits": "End credits",
   "@playerEndCredits": {
     "description": "End of an episode, bottom left."
@@ -4080,6 +4096,26 @@
   "@settingsEndingOff": {
     "description": "Settings, choice: the end of an episode never shows."
   },
+  "settingsSkip": "Intro and recap",
+  "@settingsSkip": {
+    "description": "Settings, row and title of its panel: what happens to the intro and the recap of an episode."
+  },
+  "settingsSkipText": "Their timings come from TheIntroDB, which the app tells the episode you watch. They also place the end-of-episode screen.",
+  "@settingsSkipText": {
+    "description": "Settings, text of the panel of the intro and the recap: where the timings come from, and what is sent."
+  },
+  "settingsSkipButton": "Button to skip",
+  "@settingsSkipButton": {
+    "description": "Settings, choice: a button skips the intro and the recap."
+  },
+  "settingsSkipAutomatic": "Skipped automatically",
+  "@settingsSkipAutomatic": {
+    "description": "Settings, choice: the intro and the recap are skipped on their own."
+  },
+  "settingsSkipOff": "Off",
+  "@settingsSkipOff": {
+    "description": "Settings, choice: the intro and the recap are never skipped, and nothing is asked."
+  },
   "settingsFrameRate": "Match the screen’s refresh rate",
   "@settingsFrameRate": {
     "description": "Settings, switch: the screen takes the frame rate of the film."
@@ -4351,7 +4387,7 @@
   "@settingsPrivacyValue": {
     "description": "About, value of the privacy row."
   },
-  "settingsPrivacyText": "Your credentials stay encrypted on this device. Screen One has no account and no server: the app only talks to your provider, to TMDB for the pages of movies and series, to The Subtitle Database for the subtitles found online, to XML TV Fr when the guide of the French channels has gaps, and to GitHub, where its new versions are published. The full policy is on our website: scan this code with your phone.",
+  "settingsPrivacyText": "Your credentials stay encrypted on this device. Screen One has no account and no server: the app only talks to your provider, to TMDB for the pages of movies and series, to The Subtitle Database for the subtitles found online, to TheIntroDB for the timings of intros and credits, to XML TV Fr when the guide of the French channels has gaps, and to GitHub, where its new versions are published. The full policy is on our website: scan this code with your phone.",
   "@settingsPrivacyText": {
     "description": "About, text of the privacy panel, over the QR code of the full policy."
   },
@@ -4366,6 +4402,10 @@
   "settingsSubtitlesNotice": "Online subtitles: provided by The Subtitle Database (thesubtitledb.org).",
   "@settingsSubtitlesNotice": {
     "description": "About: credits the service of the subtitles found online."
+  },
+  "settingsSegmentsNotice": "Intros, recaps and end credits: timings provided by TheIntroDB (theintrodb.org).",
+  "@settingsSegmentsNotice": {
+    "description": "About: the credit to TheIntroDB."
   },
   "updateCheck": "Check for updates",
   "@updateCheck": {

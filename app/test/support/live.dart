@@ -105,6 +105,10 @@ final class FakePlayer implements MediaPlayer {
   /// The places asked for, in order.
   final List<Duration> seeks = [];
 
+  /// Whether it goes to a place as soon as it is asked: else [reaches] says
+  /// when it gets there.
+  bool seeksAtOnce = true;
+
   /// The speeds asked for, in order.
   final List<double> speeds = [];
 
@@ -221,7 +225,7 @@ final class FakePlayer implements MediaPlayer {
   @override
   Future<void> seekTo(Duration position) async {
     seeks.add(position);
-    emit(_state.copyWith(position: position));
+    if (seeksAtOnce) emit(_state.copyWith(position: position));
   }
 
   @override

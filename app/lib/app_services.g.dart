@@ -1300,3 +1300,52 @@ final class OnlineSubtitleServiceProvider
 
 String _$onlineSubtitleServiceHash() =>
     r'94827b18174c1e098c224ebf975321b13f30defc';
+
+/// Where the recap, the intro and the credits of an episode are:
+/// TheIntroDB, behind its interface.
+
+@ProviderFor(segmentService)
+final segmentServiceProvider = SegmentServiceProvider._();
+
+/// Where the recap, the intro and the credits of an episode are:
+/// TheIntroDB, behind its interface.
+
+final class SegmentServiceProvider
+    extends $FunctionalProvider<SegmentService, SegmentService, SegmentService>
+    with $Provider<SegmentService> {
+  /// Where the recap, the intro and the credits of an episode are:
+  /// TheIntroDB, behind its interface.
+  SegmentServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'segmentServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$segmentServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<SegmentService> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SegmentService create(Ref ref) {
+    return segmentService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SegmentService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SegmentService>(value),
+    );
+  }
+}
+
+String _$segmentServiceHash() => r'9cbcda8897e9ec2e6455fb8d95cf0b111bae4fb9';

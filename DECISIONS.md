@@ -179,14 +179,14 @@ Principe : une V1 plus restreinte mais parfaitement finie plutôt qu'une V1 larg
 **V1**
 - *Accueil* : écran « Qui regarde ? », menu en haut masqué qui apparaît en remontant (Recherche, Accueil, Films, Séries, Direct, Ma liste, puis l'engrenage des Paramètres ; voir « Maquette des paramètres »), voir point 6, grande bannière (image de fond, logo du titre, synopsis, Lecture / Infos), rangées Reprendre, Nouveautés, Ma liste, genres, **Tendances de la semaine disponibles dans le catalogue**.
 - *Films et séries* : fiche complète (casting avec photos, note, durée, genres, titres similaires présents dans le catalogue), séries par saison avec vignette et résumé par épisode, progression par épisode, **regroupement des versions** (FR / VOSTFR / MULTI / 4K → une seule fiche avec choix de version), filtrage des catégories par langue, masquage et réorganisation des catégories.
-- *Lecteur* : commandes, avance / recul, reprise automatique, pistes audio et sous-titres avec choix automatique selon la langue préférée, sous-titres en ligne (prévus en V2, avancés le 2026-12-26), style des sous-titres, épisode suivant automatique avec compte à rebours, format d'image, vitesse, infos techniques.
+- *Lecteur* : commandes, avance / recul, reprise automatique, pistes audio et sous-titres avec choix automatique selon la langue préférée, sous-titres en ligne (prévus en V2, avancés le 2026-12-26), style des sous-titres, épisode suivant automatique avec compte à rebours, « Passer l'intro » (prévu en V2, avancé le 2026-12-26), format d'image, vitesse, infos techniques.
 - *Direct* : chaînes par catégorie avec programme en cours, guide TV en grille, zapping haut / bas, retour à la chaîne précédente, mini-guide en surimpression, Mes chaînes (liste numérotée qui tient lieu de favoris, voir section 6), rangement automatique des chaînes à l'import.
 - *Recherche* : recherche unique (films, séries, chaînes) tolérante aux fautes et aux accents, clavier à l'écran adapté à la télécommande, recherche par la voix là où l'appareil le permet (prévue en V2, avancée le 2026-12-22).
 - *Profils* : plusieurs profils avec avatar (liste et progression propres), profil enfant filtré par classification d'âge, catégories adultes masquées par défaut et déverrouillées par code PIN.
 - *Application* : mises à jour intégrées (APK direct), rapports de plantage avec consentement.
 
 **V2**
-Replay, rappels de programmes, bandes-annonces (bannière et fiche), « Reprendre » sur l'écran d'accueil Google TV, « Passer l'intro », son Dolby / DTS transmis à l'ampli, mini-lecteur flottant sur PC, recherche par acteur / réalisateur, import / export des réglages, portails MAG / Stalker, synchronisation entre appareils (voir point 7).
+Replay, rappels de programmes, bandes-annonces (bannière et fiche), « Reprendre » sur l'écran d'accueil Google TV, son Dolby / DTS transmis à l'ampli, mini-lecteur flottant sur PC, recherche par acteur / réalisateur, import / export des réglages, portails MAG / Stalker, synchronisation entre appareils (voir point 7).
 
 **Plus tard ou jamais**
 Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hors connexion (non).
@@ -206,6 +206,11 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
   - Écartés : OpenSubtitles (5 téléchargements par jour sans compte, forfait à 20 $ par mois) ; SubDL (50 par jour pour toute l'appli avec la clé gratuite, forfait à 5 $ par mois, clé dans l'appli) ; Wyzie (interdit de livrer sa clé dans une appli). SubDL payant est le remplaçant prévu si le service ferme.
   - Risques connus : service ouvert vers août 2026, tenu par on ne sait qui ; origine des fichiers non précisée ; ⏳ conditions d'utilisation à lire avant de publier (leur site refuse la lecture automatique).
   - Isolé derrière une interface de `core`, comme TMDB. Crédité dans « À propos ».
+- ✅ (2026-12-26, validé par le porteur du projet) **Repères des épisodes : TheIntroDB** (theintrodb.org), une base faite par des spectateurs. Elle dit où sont le résumé, l'intro et le générique de fin d'un épisode, à partir du numéro TMDB de la série.
+  - Écartée : IntroDB (introdb.app). Ses conditions sont plus larges, mais elle demande l'identifiant IMDb et ne dit pas sur quelle durée de vidéo un épisode a été minuté.
+  - Conditions (lues le 2026-12-26) : usage gratuit et non commercial, demandes faites depuis l'appareil de l'utilisateur, sans clé. Les réponses ne se gardent que le temps de la lecture : **jamais en base ni sur le disque**. Une édition payante demanderait leur accord écrit.
+  - Couverture : sur 24 séries essayées, la plupart très connues, le générique de fin était connu pour 21 et l'intro pour 15.
+  - Isolée derrière une interface de `core`, comme TMDB. Créditée dans « À propos ».
 - **Classification d'âge** selon le pays de l'utilisateur (alimente le profil enfant).
 - **Images** : toujours à la taille d'affichage (jamais l'original sur box), cache disque plafonné.
 - **Logos des chaînes** : V1 = logo du fournisseur sur une carte uniforme + repli typographique ; base de logos ouverte à évaluer en V2.
@@ -308,7 +313,7 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
 - Rubriques :
   - Abonnements : adresse, expiration, écrans simultanés et dernière mise à jour ; Mettre à jour maintenant ; mise à jour automatique (chaque nuit par défaut) ; guide TV ; modifier, supprimer (confirmation placée sur Annuler) ; ajouter un abonnement (même parcours qu'au premier lancement) ;
   - Profils : les avatars, Entrée pour modifier, « + » pour ajouter ; contenus pour adultes et changement du code parental, derrière le code (cadenas sur la ligne) ;
-  - Lecture : langue de l'audio, sous-titres (quand, langue, taille), qualité, épisode suivant automatique, écran de fin d'épisode (1 min 40 avant la fin par défaut, ou désactivé) ;
+  - Lecture : langue de l'audio, sous-titres (quand, langue, taille), qualité, épisode suivant automatique, écran de fin d'épisode (1 min 40 avant la fin par défaut, ou désactivé), intro et résumé ;
   - Direct et guide TV : Mes chaînes, pays et régions, sens du zapping, ouverture sur l'accueil ou sur la dernière chaîne regardée, refaire le premier rangement ;
   - Langue · Language : le nom de la rubrique est écrit dans les deux langues, pour la retrouver quelle que soit la langue affichée ;
   - Avancé : décodage matériel, réserve avant lecture (courte, normale, longue), rapports de plantage (désactivés par défaut), « Ma propre clé TMDB », vider le cache des images, informations techniques ;
@@ -398,6 +403,12 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
   - à droite, une carte « Épisode suivant » (image, numéro, durée, titre, résumé) avec « Lire maintenant », dont le fond se remplit pendant le compte à rebours de 10 s, et « Regarder le générique » pour rester sur l'épisode ;
   - à la fin du compte à rebours, l'épisode suivant démarre seul.
 - Limite propre à l'IPTV : les sources ne disent pas où commence le générique. L'écran de fin apparaît donc à une durée fixe avant la fin (100 s dans la maquette ; valeur par défaut à régler, désactivable dans Paramètres › Lecture).
+- ✅ (2026-12-26, validé par le porteur du projet ; sans maquette, à sa demande) **Passer l'intro et le résumé** :
+  - Un bouton « Passer l'intro » ou « Passer le résumé », à droite au-dessus de la barre, tant que le passage dure. Commandes masquées, OK le presse au lieu de mettre en pause ; commandes affichées, on l'atteint par ↑ depuis la barre.
+  - Paramètres › Lecture, « Intro et résumé » : bouton pour passer (par défaut), passés automatiquement, ou désactivé. Désactivé, rien n'est demandé à TheIntroDB. Passée automatiquement, une intro sur laquelle on revient n'est plus que proposée.
+  - L'écran de fin d'épisode apparaît au début du générique quand il est connu. L'heure fixe des paramètres ne sert plus que de repli.
+  - Seulement pour les séries, et quand la série est rapprochée de TMDB.
+  - ⏳ Détails à valider : les repères ne servent que si la durée de la vidéo est à 15 s près celle sur laquelle ils ont été pris (au-delà, c'est un autre montage) ; un passage envoyé par une seule personne est ignoré ; un générique annoncé avant les trois quarts de l'épisode aussi. La marge de 15 s reste à vérifier sur la liste de test.
 - Risques à vérifier sur la box : réduction animée de la vidéo et fond flouté (repli : fondu simple sans flou), verre dépoli des boutons (même repli que les fiches).
 - Sur Android, la vidéo a son propre plan, sous l'interface (choix du lecteur, 2026-12-08) : rien de ce qui est posé sur la vidéo ne peut la flouter. Les boutons et panneaux du lecteur posés sur la vidéo sont donc en verre translucide sans flou (le repli ci-dessus). La réduction de la vidéo dans un cadre arrondi reste à essayer.
 - ✅ (2026-12-26, validé par le porteur du projet ; sans maquette, à sa demande) **Sous-titres en ligne**, pour les films et les séries :
@@ -971,7 +982,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - « Informations techniques » : version, système, lecteur, niveau d'effets, taille de la base et du cache ;
     - pas de réglage des rapports de plantage : ils n'existent pas encore (étape 5), et un interrupteur qui ne fait rien n'est pas montré.
   - **À propos** : logo, version, « ne fournit aucune chaîne ni aucun contenu », licence MPL-2.0, « Logiciels utilisés » (la licence de chaque dépendance, lue dans l'appli), « Confidentialité » et la mention TMDB complète.
-    - « Confidentialité » montre un court texte vrai : identifiants chiffrés sur l'appareil, ni compte ni serveur, l'appli ne parle qu'au fournisseur, à TMDB, à The Subtitle Database, à XML TV Fr et à GitHub. Sous ce texte, un QR code et l'adresse du site mènent à la politique complète, dans la langue de l'appli (2026-12-14) ;
+    - « Confidentialité » montre un court texte vrai : identifiants chiffrés sur l'appareil, ni compte ni serveur, l'appli ne parle qu'au fournisseur, à TMDB, à The Subtitle Database, à TheIntroDB, à XML TV Fr et à GitHub. Sous ce texte, un QR code et l'adresse du site mènent à la politique complète, dans la langue de l'appli (2026-12-14) ;
     - « Rechercher une mise à jour » est la première ligne d'« À propos » ; elle vient avec la mise à jour intégrée (point 2, 2026-12-15).
   - **À mesurer sur la box** : fluidité de la page (budget de 1 % d'images en retard), ouverture sur la dernière chaîne, effet réel de la qualité, du décodage matériel, de la réserve et de la fréquence de l'écran, vidage du cache, 32 bits.
 - ✅ (2026-12-14, validé par le porteur du projet) **Recherche**, construite d'après sa maquette (point 6) :

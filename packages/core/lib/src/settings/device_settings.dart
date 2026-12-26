@@ -42,8 +42,8 @@ enum QualityCap {
   sd,
 }
 
-/// When the end of an episode shows, with the next one: the sources do not
-/// tell where the credits start (DECISIONS.md, point 6).
+/// When the end of an episode shows, with the next one, unless the segments
+/// of the episode tell where its credits start (DECISIONS.md, point 6).
 enum EndingScreen {
   /// One minute before the end.
   oneMinute(Duration(minutes: 1)),
@@ -61,6 +61,18 @@ enum EndingScreen {
 
   /// How long before the end it shows; null when it never does.
   final Duration? lead;
+}
+
+/// What the player does of the recap and the intro of an episode.
+enum SkipMode {
+  /// A button skips them.
+  button,
+
+  /// They are skipped on their own.
+  automatic,
+
+  /// Nothing: where they are is not even asked.
+  off,
 }
 
 /// Which way ↑ zaps, on a live channel.
@@ -166,6 +178,9 @@ abstract class DeviceSettings with _$DeviceSettings {
     /// When the end of an episode shows.
     @Default(EndingScreen.oneMinuteForty) EndingScreen ending,
 
+    /// What happens to the recap and the intro of an episode.
+    @Default(SkipMode.button) SkipMode skipping,
+
     /// Whether the screen switches to the frame rate of the film
     /// (DECISIONS.md, point 8).
     @Default(true) bool frameRateMatching,
@@ -224,6 +239,8 @@ abstract class DeviceSettings with _$DeviceSettings {
       autoNextEpisode:
           flag(SettingKeys.autoNextEpisode) ?? defaults.autoNextEpisode,
       ending: named(EndingScreen.values, SettingKeys.ending) ?? defaults.ending,
+      skipping:
+          named(SkipMode.values, SettingKeys.skipping) ?? defaults.skipping,
       frameRateMatching:
           flag(SettingKeys.frameRateMatching) ?? defaults.frameRateMatching,
       zapping:
@@ -277,6 +294,9 @@ abstract final class SettingKeys {
 
   /// [DeviceSettings.ending].
   static const ending = 'playback.ending';
+
+  /// [DeviceSettings.skipping].
+  static const skipping = 'playback.skipping';
 
   /// [DeviceSettings.frameRateMatching].
   static const frameRateMatching = 'playback.frame-rate-matching';
@@ -341,6 +361,7 @@ extension DeviceSettingsEntries on DeviceSettings {
     SettingKeys.quality: quality.name,
     SettingKeys.autoNextEpisode: '$autoNextEpisode',
     SettingKeys.ending: ending.name,
+    SettingKeys.skipping: skipping.name,
     SettingKeys.frameRateMatching: '$frameRateMatching',
     SettingKeys.zapping: zapping.name,
     SettingKeys.openOn: openOn.name,

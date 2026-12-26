@@ -474,6 +474,7 @@ void main() {
 
       final plan = plannedIn(tester)!;
       expect(plan.start, 0);
+      expect(plan.metadataId, 3003);
       expect(plan.items, hasLength(5));
       expect(plan.items.first.season, 1);
       expect(plan.items.first.episode, 1);

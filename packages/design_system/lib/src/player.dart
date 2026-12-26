@@ -33,6 +33,10 @@ abstract final class PlayerLayout {
   /// The top of the playback bar (`PlaybackBar`), its line at 900.
   static const barTop = 825.0;
 
+  /// The top of the button that skips the intro, at the right: above the
+  /// bar, so that it does not move when the controls show.
+  static const skipTop = 717.0;
+
   /// The top of the round buttons under the bar.
   static const buttonsTop = 974.0;
 

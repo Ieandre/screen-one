@@ -45,8 +45,8 @@ final Set<LogicalKeyboardKey> _backKeys = {
   LogicalKeyboardKey.backspace,
 };
 
-/// Where the remote is, under the video, while the controls show.
-enum _Zone { bar, buttons }
+/// Where the remote is, over the video, while the controls show.
+enum _Zone { skip, bar, buttons }
 
 /// The panel open over the video.
 enum _Panel { none, tracks, options, episodes, sync }
@@ -83,8 +83,9 @@ typedef _TroubleAction = ({String label, VoidCallback onPressed});
 ///
 /// The controls hide after a while: any arrow shows them again, OK pauses.
 /// On the bar, ← and → move through the video, further at each press; ↓
-/// goes to the buttons. Back closes a panel, then hides the controls, then
-/// leaves the player.
+/// goes to the buttons. While an intro plays, OK skips it, or ↑ from the
+/// bar once the controls show. Back closes a panel, then hides the
+/// controls, then leaves the player.
 class PlayerPage extends ConsumerStatefulWidget {
   /// The player.
   const new({super.key});
@@ -422,6 +423,24 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
         });
     }
   }
+
+  /// Skips the intro, or the recap; a move aimed at before is dropped.
+  void _skip() {
+    _seek?.cancel();
+    _bubble?.cancel();
+    setState(() {
+      _aim = null;
+      _jump = null;
+      if (_zone == _Zone.skip) _zone = _Zone.bar;
+    });
+    _seekSteps.reset();
+    unawaited(_session.skip());
+  }
+
+  /// Where the remote is, for [view]: on the bar once there is nothing left
+  /// to skip.
+  _Zone _zoneOf(PlayerView view) =>
+      _zone == _Zone.skip && view.skip == null ? _Zone.bar : _zone;
 
   /// The sounds the panel shows: those the device plays.
   List<MediaTrack> get _audio => [
@@ -802,11 +821,24 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       return () => _togglePlay(showControls: true);
     }
     final ok = _okKeys.contains(key);
+    final skips = view.skip != null;
     if (!_controls) {
-      return ok ? _togglePlay : () => _showControls(zone: _Zone.bar);
+      if (ok) return skips ? _skip : _togglePlay;
+      return () => _showControls(zone: _Zone.bar);
     }
-    if (_zone == _Zone.bar) {
+    final zone = _zoneOf(view);
+    if (zone == _Zone.skip) {
       return switch (key) {
+        LogicalKeyboardKey.arrowDown => () => _showControls(zone: _Zone.bar),
+        _ when ok => _skip,
+        _ => _showControls,
+      };
+    }
+    if (zone == _Zone.bar) {
+      return switch (key) {
+        LogicalKeyboardKey.arrowUp when skips => () => _showControls(
+          zone: _Zone.skip,
+        ),
         LogicalKeyboardKey.arrowLeft => () => _seekStep(-1),
         LogicalKeyboardKey.arrowRight => () => _seekStep(1),
         LogicalKeyboardKey.arrowDown => () => _showControls(
@@ -992,7 +1024,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                   right: PlayerLayout.margin,
                   top: PlayerLayout.barTop,
                   child: _BarView(
-                    selected: controls && _zone == _Zone.bar,
+                    selected: controls && _zoneOf(view) == _Zone.bar,
                     aim: _aim,
                     jump: _jump,
                     onSeek: _seekToShare,
@@ -1002,6 +1034,11 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
               ],
             ),
           ),
+        ),
+        Positioned(
+          right: PlayerLayout.margin,
+          top: PlayerLayout.skipTop,
+          child: _skipOf(view, controls: controls),
         ),
         if (view.ending && next != null) ...[
           Positioned(
@@ -1045,6 +1082,32 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
           ),
         ),
       ],
+    );
+  }
+
+  /// « Passer l'intro », while it plays: OK presses it while the controls
+  /// are hidden.
+  Widget _skipOf(PlayerView view, {required bool controls}) {
+    final skip = view.ending || _panel != _Panel.none ? null : view.skip;
+    return AnimatedSwitcher(
+      duration: ScreenOneMotion.fade,
+      switchInCurve: ScreenOneMotion.ease,
+      switchOutCurve: ScreenOneMotion.ease,
+      child: skip == null
+          ? const SizedBox.shrink()
+          : Pointed(
+              key: ValueKey(skip.kind),
+              onPoint: () {
+                if (_zone != _Zone.skip) setState(() => _zone = _Zone.skip);
+              },
+              child: GlassButton(
+                label: AppLocalizations.of(context).skipOf(skip.kind),
+                icon: ScreenOneIcons.next,
+                overVideo: true,
+                selected: !controls || _zoneOf(view) == _Zone.skip,
+                onPressed: _skip,
+              ),
+            ),
     );
   }
 

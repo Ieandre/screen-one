@@ -111,6 +111,12 @@ extension PlayerWording on AppLocalizations {
     OnlineSearch.done => playerOnlineNone,
   };
 
+  /// What the button that skips a segment of [kind] says.
+  String skipOf(SkipKind kind) => switch (kind) {
+    SkipKind.recap => playerSkipRecap,
+    SkipKind.intro => playerSkipIntro,
+  };
+
   /// What [notice] tells; null when it tells nothing.
   String? playerNoticeOf(PlayerNotice notice) => switch (notice) {
     Resumed(:final at) => playerResumed(timeOf(at)),
@@ -126,6 +132,10 @@ extension PlayerWording on AppLocalizations {
     ),
     OnlineSubtitlesFailed(:final none) =>
       none ? playerOnlineNoneInLanguage : playerOnlineFailed,
+    SegmentSkipped(:final kind) => switch (kind) {
+      SkipKind.recap => playerRecapSkipped,
+      SkipKind.intro => playerIntroSkipped,
+    },
     LastEpisode() => playerLastEpisode,
     SourceNotice(:final notice) => troubleNoticeOf(notice),
   };

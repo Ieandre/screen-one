@@ -1114,6 +1114,21 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ),
         ),
       ),
+      _Row(
+        text.settingsSkip,
+        value: text.skipName(settings.skipping),
+        onPressed: () => _open(
+          _Sheet(
+            title: text.settingsSkip,
+            text: text.settingsSkipText,
+            choices: [for (final mode in SkipMode.values) text.skipName(mode)],
+            current: settings.skipping.index,
+            onChoose: (index) => _change(
+              (settings) => settings.copyWith(skipping: SkipMode.values[index]),
+            ),
+          ),
+        ),
+      ),
       // Only Android changes the frame rate of the screen.
       if (defaultTargetPlatform == TargetPlatform.android)
         _Row(
@@ -1460,6 +1475,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     ),
     _Shown(SettingsItems.note(SettingsNote(text.settingsTmdbNotice))),
     _Shown(SettingsItems.note(SettingsNote(text.settingsSubtitlesNotice))),
+    _Shown(SettingsItems.note(SettingsNote(text.settingsSegmentsNotice))),
   ];
 
   /// « Rechercher une mise à jour », or « Installer la mise à jour » once a

@@ -193,7 +193,7 @@ final class PlayerSessionProvider
   PlayerSession create() => PlayerSession();
 }
 
-String _$playerSessionHash() => r'7371de876ac24f4904712f138be6d4d47a7635d5';
+String _$playerSessionHash() => r'948989a651c96bb505b85b77b9d79525ab3355e1';
 
 /// Playing the [PlaybackPlan] of [playerQueueProvider]: a movie, or
 /// episodes one after the other. It resumes where each was left, keeps how

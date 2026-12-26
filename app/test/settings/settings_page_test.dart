@@ -291,6 +291,23 @@ void main() {
     expect(settings.values[SettingKeys.autoNextEpisode], 'true');
   });
 
+  testWidgets('the intro can be left alone, and who is asked is said', (
+    tester,
+  ) async {
+    await showSettings(tester);
+    await openSection(tester, 2);
+    await pressTimes(tester, LogicalKeyboardKey.arrowDown, 7);
+    expect(selectedRow(tester), text.settingsSkip);
+    expect(row(tester, text.settingsSkip).value, text.settingsSkipButton);
+
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(find.text(text.settingsSkipText), findsOneWidget);
+    await pressTimes(tester, LogicalKeyboardKey.arrowDown, 2);
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(settings.values[SettingKeys.skipping], 'off');
+    expect(row(tester, text.settingsSkip).value, text.settingsSkipOff);
+  });
+
   testWidgets('Back closes the panel, leaves the settings of the section, '
       'then goes to the menu', (tester) async {
     await showSettings(tester);
@@ -650,6 +667,7 @@ void main() {
     await openSection(tester, 6);
     expect(find.byType(AboutHeader), findsOneWidget);
     expect(find.text(text.settingsTmdbNotice), findsOneWidget);
+    expect(find.text(text.settingsSegmentsNotice), findsOneWidget);
     expect(find.text(text.settingsLegal), findsOneWidget);
 
     // The update first: this version is the latest.
