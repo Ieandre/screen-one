@@ -17,6 +17,7 @@ void main() {
       expect(settings.quality, QualityCap.best);
       expect(settings.autoNextEpisode, isTrue);
       expect(settings.ending, EndingScreen.oneMinuteForty);
+      expect(settings.skipping, SkipMode.button);
       expect(settings.frameRateMatching, isTrue);
       expect(settings.zapping, ZapDirection.upIsHigher);
       expect(settings.openOn, OpeningScreen.home);
@@ -43,6 +44,7 @@ void main() {
         quality: QualityCap.hd,
         autoNextEpisode: false,
         ending: EndingScreen.off,
+        skipping: SkipMode.automatic,
         frameRateMatching: false,
         zapping: ZapDirection.upIsLower,
         openOn: OpeningScreen.lastChannel,
@@ -73,6 +75,7 @@ void main() {
         'playback.quality': 'best',
         'playback.auto-next-episode': 'true',
         'playback.ending': 'oneMinuteForty',
+        'playback.skipping': 'button',
         'playback.frame-rate-matching': 'true',
         'live.zapping': 'upIsHigher',
         'interface.open-on': 'home',

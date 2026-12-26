@@ -73,6 +73,13 @@ extension SettingsText on AppLocalizations {
     EndingScreen.off => settingsEndingOff,
   };
 
+  /// What « Intro et résumé » says of [mode].
+  String skipName(SkipMode mode) => switch (mode) {
+    SkipMode.button => settingsSkipButton,
+    SkipMode.automatic => settingsSkipAutomatic,
+    SkipMode.off => settingsSkipOff,
+  };
+
   /// What « Sens du zapping » says of [direction].
   String zapName(ZapDirection direction) => switch (direction) {
     ZapDirection.upIsHigher => settingsZapHigher,

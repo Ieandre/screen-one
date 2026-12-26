@@ -60,6 +60,36 @@ final class MemoryWatched implements WatchRepository {
       kept.values.take(limit).toList();
 }
 
+/// The segments of the episodes, as invented for the tests.
+final class FakeSegments implements SegmentService {
+  /// What it says of every episode.
+  EpisodeSegments segments = const EpisodeSegments();
+
+  /// Whether it answers.
+  bool answers = true;
+
+  /// The episodes asked for, in order.
+  final List<({int series, int season, int episode, Duration duration})> asked =
+      [];
+
+  @override
+  Future<EpisodeSegments> episode(
+    int seriesId, {
+    required int season,
+    required int episode,
+    required Duration duration,
+  }) async {
+    asked.add((
+      series: seriesId,
+      season: season,
+      episode: episode,
+      duration: duration,
+    ));
+    if (!answers) throw const MetadataFailure.unreachable();
+    return segments;
+  }
+}
+
 /// The choices made for each work, kept in memory.
 final class MemoryChoices implements TitleChoiceRepository {
   /// The delay of the subtitles kept, by work.
@@ -147,6 +177,7 @@ PlaybackPlan _seriesPlan({int episodes = 3, int start = 0}) => PlaybackPlan(
   items: [for (var i = 1; i <= episodes; i++) _episode(i)],
   start: start,
   language: 'en',
+  metadataId: 802,
 );
 
 MediaTrack _track(
@@ -170,6 +201,7 @@ void main() {
   late FakeAccount account;
   late MemoryWatched watched;
   late MemoryChoices choices;
+  late FakeSegments segments;
   late ManualClock clock;
 
   setUp(() {
@@ -178,6 +210,7 @@ void main() {
     account = FakeAccount();
     watched = MemoryWatched();
     choices = MemoryChoices();
+    segments = FakeSegments();
     clock = ManualClock(at);
   });
 
@@ -218,6 +251,7 @@ void main() {
         networkStatusProvider.overrideWithValue(network),
         watchRepositoryProvider.overrideWith((ref) => watched),
         titleChoiceRepositoryProvider.overrideWith((ref) => choices),
+        segmentServiceProvider.overrideWithValue(segments),
       ],
       account: account,
     );
@@ -829,6 +863,21 @@ void main() {
       expect(player.streamId, 102);
     });
 
+    testWidgets('the end screen shows at the credits, when they are known', (
+      tester,
+    ) async {
+      segments.segments = const EpisodeSegments(
+        duration: Duration(minutes: 50),
+        credits: Duration(minutes: 49, seconds: 10),
+      );
+      await toCredits(tester);
+      expect(find.byType(NextEpisodeCard), findsNothing);
+
+      player.reaches(const Duration(minutes: 49, seconds: 10));
+      await answer(tester);
+      expect(find.byType(NextEpisodeCard), findsOneWidget);
+    });
+
     testWidgets('the end screen shows when the settings say, or never', (
       tester,
     ) async {
@@ -855,6 +904,173 @@ void main() {
 
       expect(inPlayer(router), isFalse);
       expect(watched.kept[_episodeKey(1)]?.finished, isTrue);
+    });
+  });
+
+  group('the intro', () {
+    const recap = SkipSegment(
+      kind: SkipKind.recap,
+      start: Duration.zero,
+      end: Duration(seconds: 40),
+    );
+    const intro = SkipSegment(
+      kind: SkipKind.intro,
+      start: Duration(minutes: 2),
+      end: Duration(minutes: 3),
+    );
+    const inIntro = Duration(minutes: 2, seconds: 5);
+
+    setUp(
+      () => segments.segments = const EpisodeSegments(
+        duration: Duration(minutes: 50),
+        skips: [recap, intro],
+      ),
+    );
+
+    Finder skipButton(String label) => find.widgetWithText(GlassButton, label);
+
+    bool selected(WidgetTester tester, String label) =>
+        tester.widget<GlassButton>(skipButton(label)).selected ?? false;
+
+    /// Plays the first episode, its controls hidden, at [position].
+    Future<void> playAt(
+      WidgetTester tester,
+      Duration position, {
+      SkipMode mode = SkipMode.button,
+      Duration duration = const Duration(minutes: 50),
+    }) async {
+      await play(
+        tester,
+        _seriesPlan(),
+        settings: MemorySettings({SettingKeys.skipping: mode.name}),
+      );
+      player.playsVideo(
+        position: const Duration(minutes: 1),
+        duration: duration,
+      );
+      await answer(tester);
+      await tester.pump(PlayerRules.controlsShown);
+      await answer(tester);
+      player.reaches(position);
+      await answer(tester);
+    }
+
+    testWidgets('is asked once for each episode played', (tester) async {
+      await playAt(tester, inIntro);
+      player.reaches(const Duration(minutes: 10));
+      await answer(tester);
+      expect(segments.asked, [
+        (
+          series: 802,
+          season: 3,
+          episode: 1,
+          duration: const Duration(minutes: 50),
+        ),
+      ]);
+
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      await toButton(tester, text.playerNext);
+      await press(tester, LogicalKeyboardKey.enter);
+      player.playsVideo();
+      await answer(tester);
+      expect(segments.asked.map((it) => it.episode), [1, 2]);
+    });
+
+    testWidgets('OK skips it, instead of pausing', (tester) async {
+      await playAt(tester, inIntro);
+      expect(selected(tester, text.playerSkipIntro), isTrue);
+
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(player.seeks, [intro.end]);
+      expect(player.pauseCount, 0);
+      await tester.pump(const Duration(seconds: 1));
+      expect(skipButton(text.playerSkipIntro), findsNothing);
+
+      // Once it is over, OK pauses again.
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(player.pauseCount, 1);
+    });
+
+    testWidgets('the button does not come back while the player seeks', (
+      tester,
+    ) async {
+      await playAt(tester, inIntro);
+      player.seeksAtOnce = false;
+      await press(tester, LogicalKeyboardKey.enter);
+      player.reaches(inIntro + const Duration(seconds: 1));
+      await answer(tester);
+      await tester.pump(const Duration(seconds: 1));
+      expect(skipButton(text.playerSkipIntro), findsNothing);
+
+      // Going back to it later does.
+      player.reaches(const Duration(minutes: 5));
+      await answer(tester);
+      player.reaches(inIntro);
+      await answer(tester);
+      expect(skipButton(text.playerSkipIntro), findsOneWidget);
+    });
+
+    testWidgets('with the controls, ↑ from the bar goes to the button', (
+      tester,
+    ) async {
+      await playAt(tester, const Duration(seconds: 10));
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(controlsShown(tester), isTrue);
+      expect(bar(tester).selected, isTrue);
+      expect(selected(tester, text.playerSkipRecap), isFalse);
+
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(selected(tester, text.playerSkipRecap), isTrue);
+      expect(bar(tester).selected, isFalse);
+
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(bar(tester).selected, isTrue);
+
+      await pressAll(tester, [
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.enter,
+      ]);
+      expect(player.seeks, [recap.end]);
+      expect(bar(tester).selected, isTrue);
+    });
+
+    testWidgets('is skipped by itself when the settings say so, once', (
+      tester,
+    ) async {
+      await playAt(tester, inIntro, mode: SkipMode.automatic);
+      expect(player.seeks, [intro.end]);
+      expect(message(tester), text.playerIntroSkipped);
+
+      // Gone back to, it plays: the button is there.
+      player.reaches(const Duration(minutes: 5));
+      await answer(tester);
+      player.reaches(inIntro);
+      await answer(tester);
+      expect(player.seeks, [intro.end]);
+      expect(skipButton(text.playerSkipIntro), findsOneWidget);
+    });
+
+    testWidgets('of another cut of the episode is not offered', (tester) async {
+      await playAt(tester, inIntro, duration: const Duration(minutes: 48));
+      expect(skipButton(text.playerSkipIntro), findsNothing);
+    });
+
+    testWidgets('nothing is asked when the settings turn it off', (
+      tester,
+    ) async {
+      await playAt(tester, inIntro, mode: SkipMode.off);
+      expect(segments.asked, isEmpty);
+      expect(skipButton(text.playerSkipIntro), findsNothing);
+    });
+
+    testWidgets('without an answer, the episode plays as usual', (
+      tester,
+    ) async {
+      segments.answers = false;
+      await playAt(tester, inIntro);
+      expect(skipButton(text.playerSkipIntro), findsNothing);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(player.pauseCount, 1);
     });
   });
 

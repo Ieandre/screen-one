@@ -486,6 +486,7 @@ class _TitlePageState extends ConsumerState<TitlePage> {
             in view.described.entries)
           if (view.season case final season?) (season, number): episode,
       },
+      metadataId: ref.read(titleMetadataIdProvider(_kind, _work)).value,
       logo: view.details?.logo,
       fromStart: fromStart,
     );

@@ -218,3 +218,12 @@ MetadataService metadataService(Ref ref) {
   ref.onDispose(service.close);
   return service;
 }
+
+/// Where the recap, the intro and the credits of an episode are:
+/// TheIntroDB, behind its interface.
+@Riverpod(keepAlive: true)
+SegmentService segmentService(Ref ref) {
+  final service = TheIntroDbSegmentService();
+  ref.onDispose(service.close);
+  return service;
+}
