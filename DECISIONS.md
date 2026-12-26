@@ -1181,12 +1181,16 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
   - parcours complets : `integration_test` sur un émulateur Android TV dans GitHub (64 bits seulement) ; la version 32 bits se vérifie sur la box avant chaque sortie ;
   - doublures de test : `mocktail`.
 - Compilation automatique (GitHub Actions) à chaque pull request : mise en forme, analyse, tests et couverture, images de référence, licences de toutes les dépendances (indirectes comprises) comparées à une liste autorisée (MIT, ISC, BSD, Apache-2.0, MPL-2.0, Zlib, OFL pour les polices…), APK `armeabi-v7a` et `arm64-v8a`, versions Windows et macOS (chacune lit les vidéos d'essai publiques), site de téléchargement (analyse, compilation, licences). Si un point échoue, la modification n'entre pas.
+  - ✅ (2026-12-26) Les vérifications et les compilations tournent en même temps ; un seul résultat les résume, `CI passed`.
+  - ✅ (2026-12-26) Une pull request qui ne touche que la documentation, les maquettes, les applis d'essai ou le site ne compile pas l'appli.
+  - ✅ (2026-12-26) `main` ne revérifie pas des fichiers strictement identiques à ceux d'une pull request déjà au vert, sauf si les caches ou la compilation automatique changent.
+  - ✅ (2026-12-26) Un seul Mac par exécution : GitHub en manque souvent, et en attendre un deuxième coûte plus de temps qu'il n'en fait gagner.
 - Contrôle des fuites (`outils/check_secrets.py`) lancé automatiquement avant chaque commit, sur le poste : le `.env` n'existe que là.
 - Fluidité : chaque écran est mesuré en mode profil sur la box (voir « Performance » ci-dessus).
 - Pour Claude : mise en forme et analyse lancées automatiquement après chaque fichier modifié.
 
 **Façon de travailler (git)**
-- Branche `main` protégée : chaque changement passe par une branche et une pull request, avec la compilation automatique au vert.
+- Branche `main` protégée : chaque changement passe par une branche et une pull request, avec la compilation automatique au vert (`CI passed`). Le porteur du projet peut passer outre, par exemple quand GitHub n'a pas de Mac libre.
 - Messages de commit en anglais au format Conventional Commits (`feat:`, `fix:`…) ; versions numérotées selon SemVer ; journal des changements tiré des commits.
 - Chaque pull request est relue (revue de code par Claude) ; la fusion reste décidée par le porteur du projet.
 
