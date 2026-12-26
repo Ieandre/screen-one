@@ -728,7 +728,7 @@ class _Sheet extends ConsumerWidget {
     final sheet = wall ? MyListSheet.wall : MyListSheet.file;
     return sheet(
       title: title.row.name,
-      rating: text.ratingOf(summary),
+      rating: text.ratingOf(summary, title.row.title.imdb),
       info: [
         if (info.isNotEmpty) info,
         // The file says it above its posters.

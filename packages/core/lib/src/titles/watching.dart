@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:screen_one_core/src/catalog/catalog_entries.dart';
 import 'package:screen_one_core/src/metadata/title_metadata.dart';
+import 'package:screen_one_core/src/metadata/title_ratings.dart';
 import 'package:screen_one_core/src/titles/work.dart';
 
 part 'watching.freezed.dart';
@@ -16,6 +17,9 @@ abstract class CatalogTitle with _$CatalogTitle {
 
     /// What the metadata source says of it, if it has been matched.
     TitleSummary? metadata,
+
+    /// Its rating on IMDb, if it is known.
+    ImdbRating? imdb,
   }) = _CatalogTitle;
 }
 

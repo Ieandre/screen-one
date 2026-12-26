@@ -3302,27 +3302,21 @@
   "@titleInfoSubtitles": {
     "description": "Page of a title, information: the subtitles of the version chosen."
   },
-  "titleInfoRating": "TMDB rating",
-  "@titleInfoRating": {
-    "description": "Page of a title, information: its rating on TMDB."
+  "titleRatingImdb": "IMDb",
+  "@titleRatingImdb": {
+    "description": "Page of a title, name of a source of ratings, read out in place of its logo."
   },
-  "titleRatingDetail": "{score} out of 10 · {votes} votes",
-  "@titleRatingDetail": {
-    "description": "Page of a title, information: its rating, and how many votes it has.",
-    "placeholders": {
-      "score": {
-        "type": "String",
-        "example": "8.0"
-      },
-      "votes": {
-        "type": "String",
-        "example": "5,903"
-      }
-    }
+  "titleRatingRottenTomatoes": "Rotten Tomatoes",
+  "@titleRatingRottenTomatoes": {
+    "description": "Page of a title, name of a source of ratings, read out in place of its logo."
   },
-  "titleNotEnoughVotes": "Not enough votes yet",
-  "@titleNotEnoughVotes": {
-    "description": "Page of a title, information: its rating has under 50 votes."
+  "titleRatingMetacritic": "Metacritic",
+  "@titleRatingMetacritic": {
+    "description": "Page of a title, name of a source of ratings, read out in place of its logo."
+  },
+  "titleRatingTmdb": "TMDB",
+  "@titleRatingTmdb": {
+    "description": "Page of a title, name of a source of ratings, read out in place of its logo."
   },
   "titleCertificationMinimum": "Not suitable under {age}",
   "@titleCertificationMinimum": {
@@ -4387,7 +4381,7 @@
   "@settingsPrivacyValue": {
     "description": "About, value of the privacy row."
   },
-  "settingsPrivacyText": "Your credentials stay encrypted on this device. Screen One has no account and no server: the app only talks to your provider, to TMDB for the pages of movies and series, to The Subtitle Database for the subtitles found online, to TheIntroDB for the timings of intros and credits, to XML TV Fr when the guide of the French channels has gaps, and to GitHub, where its new versions are published. The full policy is on our website: scan this code with your phone.",
+  "settingsPrivacyText": "Your credentials stay encrypted on this device. Screen One has no account and no server: the app only talks to your provider, to TMDB for the pages of movies and series, to IMDb and Wikidata for their ratings, to The Subtitle Database for the subtitles found online, to TheIntroDB for the timings of intros and credits, to XML TV Fr when the guide of the French channels has gaps, and to GitHub, where its new versions are published. The full policy is on our website: scan this code with your phone.",
   "@settingsPrivacyText": {
     "description": "About, text of the privacy panel, over the QR code of the full policy."
   },
@@ -4398,6 +4392,10 @@
   "settingsTmdbNotice": "Movies and series: information and images provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
   "@settingsTmdbNotice": {
     "description": "About: the mention TMDB asks for."
+  },
+  "settingsRatingsNotice": "Ratings: Information courtesy of IMDb (https://www.imdb.com). Used with permission. Those of Rotten Tomatoes and Metacritic are read from Wikidata. The logos belong to their owners.",
+  "@settingsRatingsNotice": {
+    "description": "About: the credit of the ratings. The sentence of IMDb is the one its terms ask for, never translated."
   },
   "settingsSubtitlesNotice": "Online subtitles: provided by The Subtitle Database (thesubtitledb.org).",
   "@settingsSubtitlesNotice": {

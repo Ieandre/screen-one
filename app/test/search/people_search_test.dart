@@ -109,6 +109,10 @@ void main() {
 /// A metadata source that cannot be reached.
 final class _Failing implements MetadataService {
   @override
+  Future<int?> imdbId(CatalogKind kind, int id) =>
+      Future.error(const MetadataFailure.unreachable());
+
+  @override
   bool get isAvailable => true;
 
   @override

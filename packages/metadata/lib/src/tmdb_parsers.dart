@@ -136,6 +136,14 @@ String? parseCertification(
     ? _movieCertification({'release_dates': json}, country)
     : _seriesCertification({'content_ratings': json}, country);
 
+final _imdbId = RegExp(r'^tt(\d{1,9})$');
+
+/// Reads the number of a title on IMDb from its external identifiers.
+int? parseImdbId(Map<String, Object?> json) {
+  final match = _imdbId.firstMatch(readText(json['imdb_id']) ?? '');
+  return match == null ? null : int.parse(match[1]!);
+}
+
 /// Reads the episodes of season [season] of a series.
 ///
 /// Throws [MetadataUnreadable] when the answer has no list of episodes.

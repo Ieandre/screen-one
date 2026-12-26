@@ -12,7 +12,7 @@ export const policy: Policy = {
       'Screen One collects nothing about you: no account, no server, no ads, no analytics. What the app keeps stays on your device.',
   },
   title: 'Privacy',
-  updated: 'Updated on December 26, 2026',
+  updated: 'Updated on December 27, 2026',
   lead: 'Screen One collects nothing about you.',
   leadMore:
     'The app has no account and no server, no ads and no analytics: we receive no data, ever.',
@@ -42,6 +42,8 @@ export const policy: Policy = {
             'your provider, to sign in with your credentials, load the channels, movies, series and TV guide, and play the videos. As with any app of this kind, it sees what you watch: its own policy applies;',
             'the addresses your provider gives in its list, for channel logos and posters, and the TV guides or backup servers you add yourself;',
             'TMDB, a database of movies and series, for their pages and pictures. The app sends it the title and year as your list gives them, and the language of the app; never your credentials nor the address of your provider;',
+            'IMDb, a database of movies and series, for its ratings. About every three days, the app downloads its file of the ratings of every title. It sends nothing: neither your list nor what you watch;',
+            'Wikidata, the free database of Wikimedia, for the ratings of the press. When you open the page of a movie or a series, the app sends it its TMDB number; never your credentials nor the address of your provider;',
             'The Subtitle Database (thesubtitledb.org), for the subtitles found online. When you open the list of the subtitles of a movie or an episode, the app sends it the TMDB number of the title, the season and the episode, and the language of the subtitles. When you choose some, it downloads them; it then does so again each time you play this movie, or an episode of this series. It never sends your credentials nor the address of your provider;',
             'TheIntroDB, a database made by viewers, for the timings of intros, recaps and end credits. When you play an episode, the app sends it the TMDB number of the series, the season, the episode and the length of the video; never your credentials nor the address of your provider. Its answer is not kept after playback. You can turn this off in the settings, under Playback;',
             'XML TV Fr (xmltvfr.fr), a TV guide open to all. If you show the French channels and the guide of your provider has gaps, the app downloads the guide for France from it, when it updates your channels. It sends nothing to it: neither your channels nor what you watch;',
@@ -52,6 +54,8 @@ export const policy: Policy = {
       ],
       links: [
         { label: 'TMDB’s privacy policy', href: policyLinks.tmdb },
+        { label: 'IMDb’s privacy policy', href: policyLinks.imdb },
+        { label: 'Wikimedia’s privacy policy', href: policyLinks.wikimedia },
         { label: 'The website of The Subtitle Database', href: policyLinks.subtitleDb },
         { label: 'TheIntroDB’s privacy policy', href: policyLinks.theIntroDb },
         { label: 'GitHub’s privacy statement', href: policyLinks.github },

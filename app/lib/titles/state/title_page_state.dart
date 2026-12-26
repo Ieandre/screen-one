@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
@@ -246,6 +248,48 @@ Future<TitleDetails?> titleDetails(
     await cache.saveSummaries([details.summary], language, at: clock.now());
   }
   return details;
+}
+
+/// The rating of IMDb of the work [work]; null when it is not matched, or
+/// when it has none.
+@riverpod
+Future<ImdbRating?> titleImdbRating(
+  Ref ref,
+  CatalogKind kind,
+  WorkKey work,
+) async {
+  final id = await ref.watch(titleMetadataIdProvider(kind, work).future);
+  if (id == null) return null;
+  final ratings = await ref.watch(titleRatingsProvider.future);
+  return await ratings.imdb(kind, id, work);
+}
+
+/// How long a page stays open before the ratings of the press are asked:
+/// leafing through the titles asks nothing.
+const Duration pressRatingsDelay = Duration(milliseconds: 600);
+
+/// The ratings of the press of the work [work]; none when it is not
+/// matched, or when they cannot be had.
+@riverpod
+Future<PressRatings> titlePressRatings(
+  Ref ref,
+  CatalogKind kind,
+  WorkKey work,
+) async {
+  final id = await ref.watch(titleMetadataIdProvider(kind, work).future);
+  if (id == null) return const PressRatings();
+  final ratings = await ref.watch(titleRatingsProvider.future);
+  final kept = await ratings.keptPress(kind, id);
+  if (kept != null) return kept;
+  final stayed = Completer<bool>();
+  final timer = Timer(pressRatingsDelay, () => stayed.complete(true));
+  ref.onDispose(() {
+    if (!timer.isActive) return;
+    timer.cancel();
+    stayed.complete(false);
+  });
+  if (!await stayed.future) return const PressRatings();
+  return await ratings.askPress(kind, id);
 }
 
 /// The episodes of the season [season] of the series [work] on the

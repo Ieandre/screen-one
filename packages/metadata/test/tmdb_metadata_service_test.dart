@@ -239,6 +239,26 @@ void main() {
     });
   });
 
+  group('the number on IMDb', () {
+    Future<int?> ask(CatalogKind kind, Object? id) {
+      network.answer = (request) => jsonAnswer({'id': 501, 'imdb_id': id});
+      return service().imdbId(kind, 501);
+    }
+
+    test('is read for a movie and a series', () async {
+      expect(await ask(CatalogKind.movie, 'tt0110912'), 110912);
+      expect(network.requests.last.uri.path, '/3/movie/501/external_ids');
+      expect(await ask(CatalogKind.series, 'tt33764258'), 33764258);
+      expect(network.requests.last.uri.path, '/3/tv/501/external_ids');
+    });
+
+    test('is null when TMDB has none', () async {
+      for (final id in [null, '', 'nm0000151', 'tt', 42]) {
+        expect(await ask(CatalogKind.movie, id), isNull, reason: '$id');
+      }
+    });
+  });
+
   group('lists', () {
     test('read the movies found', () async {
       network.answer = (request) => jsonAnswer(listJson([movieJson()]));

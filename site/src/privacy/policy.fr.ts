@@ -13,7 +13,7 @@ export const policy: Policy = {
       'Screen One ne collecte rien sur vous : ni compte, ni serveur, ni publicité, ni statistiques. Ce que l’appli garde reste sur votre appareil.',
   },
   title: 'Confidentialité',
-  updated: 'Mise à jour le 26 décembre 2026',
+  updated: 'Mise à jour le 27 décembre 2026',
   lead: 'Screen One ne collecte rien sur vous.',
   leadMore:
     'L’appli n’a ni compte ni serveur, ni publicité ni statistiques : nous ne recevons aucune donnée, jamais.',
@@ -43,6 +43,8 @@ export const policy: Policy = {
             'votre fournisseur, pour se connecter avec vos identifiants, charger les chaînes, les films, les séries et le guide TV, et lire les vidéos. Comme avec toute appli de ce type, il voit ce que vous regardez : sa propre politique s’applique ;',
             'les adresses que votre fournisseur indique dans sa liste, pour les logos des chaînes et les affiches, et les guides TV ou les serveurs de secours que vous ajoutez vous-même ;',
             'TMDB, une base de données de films et de séries, pour leurs fiches et leurs images. L’appli lui envoie le titre et l’année tels que votre liste les donne, et la langue de l’appli ; jamais vos identifiants ni l’adresse de votre fournisseur ;',
+            'IMDb, une base de données de films et de séries, pour ses notes. Tous les trois jours environ, l’appli y télécharge le fichier des notes de tous les titres. Elle ne lui envoie rien : ni votre liste, ni ce que vous regardez ;',
+            'Wikidata, la base de données libre de Wikimedia, pour les notes de la presse. Quand vous ouvrez la fiche d’un film ou d’une série, l’appli lui envoie son numéro TMDB ; jamais vos identifiants ni l’adresse de votre fournisseur ;',
             'The Subtitle Database (thesubtitledb.org), pour les sous-titres en ligne. Quand vous ouvrez la liste des sous-titres d’un film ou d’un épisode, l’appli lui envoie le numéro TMDB du titre, la saison et l’épisode, et la langue des sous-titres. Quand vous en choisissez, elle les télécharge ; elle le refait ensuite à chaque lecture de ce film, ou d’un épisode de cette série. Elle ne lui envoie jamais vos identifiants ni l’adresse de votre fournisseur ;',
             'TheIntroDB, une base de données faite par des spectateurs, pour les repères des intros, des résumés et des génériques de fin. Quand vous lisez un épisode, l’appli lui envoie le numéro TMDB de la série, la saison, l’épisode et la durée de la vidéo ; jamais vos identifiants ni l’adresse de votre fournisseur. Sa réponse n’est pas gardée après la lecture. Vous pouvez désactiver cela dans les paramètres, à la rubrique Lecture ;',
             'XML TV Fr (xmltvfr.fr), un guide TV ouvert à tous. Si vous affichez les chaînes françaises et que le guide de votre fournisseur a des trous, l’appli y télécharge le guide de la France, au moment où elle met vos chaînes à jour. Elle ne lui envoie rien : ni vos chaînes, ni ce que vous regardez ;',
@@ -53,6 +55,8 @@ export const policy: Policy = {
       ],
       links: [
         { label: 'La politique de confidentialité de TMDB', href: policyLinks.tmdb },
+        { label: 'La politique de confidentialité d’IMDb', href: policyLinks.imdb },
+        { label: 'La politique de confidentialité de Wikimedia', href: policyLinks.wikimedia },
         { label: 'Le site de The Subtitle Database', href: policyLinks.subtitleDb },
         { label: 'La politique de confidentialité de TheIntroDB', href: policyLinks.theIntroDb },
         { label: 'La déclaration de confidentialité de GitHub', href: policyLinks.github },

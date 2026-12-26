@@ -17,7 +17,8 @@ mixin _$CatalogTitle {
 
 /// The work, with its versions.
  Work get work;/// What the metadata source says of it, if it has been matched.
- TitleSummary? get metadata;
+ TitleSummary? get metadata;/// Its rating on IMDb, if it is known.
+ ImdbRating? get imdb;
 /// Create a copy of CatalogTitle
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +30,20 @@ $CatalogTitleCopyWith<CatalogTitle> get copyWith => _$CatalogTitleCopyWithImpl<C
 @override
 bool operator ==(Object other) {
   final _this = this as CatalogTitle;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CatalogTitle&&(identical(other.work, _this.work) || other.work == _this.work)&&(identical(other.metadata, _this.metadata) || other.metadata == _this.metadata));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CatalogTitle&&(identical(other.work, _this.work) || other.work == _this.work)&&(identical(other.metadata, _this.metadata) || other.metadata == _this.metadata)&&(identical(other.imdb, _this.imdb) || other.imdb == _this.imdb));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CatalogTitle;
-  return Object.hash(runtimeType,_this.work,_this.metadata);
+  return Object.hash(runtimeType,_this.work,_this.metadata,_this.imdb);
 }
 
 @override
 String toString() {
   final _this = this as CatalogTitle;
-  return 'CatalogTitle(work: ${_this.work}, metadata: ${_this.metadata})';
+  return 'CatalogTitle(work: ${_this.work}, metadata: ${_this.metadata}, imdb: ${_this.imdb})';
 }
 
 
@@ -53,11 +54,11 @@ abstract mixin class $CatalogTitleCopyWith<$Res>  {
   factory $CatalogTitleCopyWith(CatalogTitle value, $Res Function(CatalogTitle) _then) = _$CatalogTitleCopyWithImpl;
 @useResult
 $Res call({
- Work work, TitleSummary? metadata
+ Work work, TitleSummary? metadata, ImdbRating? imdb
 });
 
 
-$WorkCopyWith<$Res> get work;$TitleSummaryCopyWith<$Res>? get metadata;
+$WorkCopyWith<$Res> get work;$TitleSummaryCopyWith<$Res>? get metadata;$ImdbRatingCopyWith<$Res>? get imdb;
 
 }
 /// @nodoc
@@ -70,11 +71,12 @@ class _$CatalogTitleCopyWithImpl<$Res>
 
 /// Create a copy of CatalogTitle
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? work = null,Object? metadata = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? work = null,Object? metadata = freezed,Object? imdb = freezed,}) {
   return _then(CatalogTitle(
 work: null == work ? _self.work : work // ignore: cast_nullable_to_non_nullable
 as Work,metadata: freezed == metadata ? _self.metadata : metadata // ignore: cast_nullable_to_non_nullable
-as TitleSummary?,
+as TitleSummary?,imdb: freezed == imdb ? _self.imdb : imdb // ignore: cast_nullable_to_non_nullable
+as ImdbRating?,
   ));
 }
 /// Create a copy of CatalogTitle
@@ -98,6 +100,18 @@ $TitleSummaryCopyWith<$Res>? get metadata {
   return $TitleSummaryCopyWith<$Res>(_self.metadata!, (value) {
     return _then(_self.copyWith(metadata: value));
   });
+}/// Create a copy of CatalogTitle
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ImdbRatingCopyWith<$Res>? get imdb {
+    if (_self.imdb == null) {
+    return null;
+  }
+
+  return $ImdbRatingCopyWith<$Res>(_self.imdb!, (value) {
+    return _then(_self.copyWith(imdb: value));
+  });
 }
 }
 
@@ -107,13 +121,15 @@ $TitleSummaryCopyWith<$Res>? get metadata {
 
 
 class _CatalogTitle implements CatalogTitle {
-  const _CatalogTitle({required this.work, this.metadata});
+  const _CatalogTitle({required this.work, this.metadata, this.imdb});
   
 
 /// The work, with its versions.
 @override final  Work work;
 /// What the metadata source says of it, if it has been matched.
 @override final  TitleSummary? metadata;
+/// Its rating on IMDb, if it is known.
+@override final  ImdbRating? imdb;
 
 /// Create a copy of CatalogTitle
 /// with the given fields replaced by the non-null parameter values.
@@ -125,18 +141,18 @@ _$CatalogTitleCopyWith<_CatalogTitle> get copyWith => __$CatalogTitleCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CatalogTitle&&(identical(other.work, work) || other.work == work)&&(identical(other.metadata, metadata) || other.metadata == metadata));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CatalogTitle&&(identical(other.work, work) || other.work == work)&&(identical(other.metadata, metadata) || other.metadata == metadata)&&(identical(other.imdb, imdb) || other.imdb == imdb));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,work,metadata);
+    return Object.hash(runtimeType,work,metadata,imdb);
 }
 
 @override
 String toString() {
-    return 'CatalogTitle(work: $work, metadata: $metadata)';
+    return 'CatalogTitle(work: $work, metadata: $metadata, imdb: $imdb)';
 }
 
 
@@ -147,11 +163,11 @@ abstract mixin class _$CatalogTitleCopyWith<$Res> implements $CatalogTitleCopyWi
   factory _$CatalogTitleCopyWith(_CatalogTitle value, $Res Function(_CatalogTitle) _then) = __$CatalogTitleCopyWithImpl;
 @override @useResult
 $Res call({
- Work work, TitleSummary? metadata
+ Work work, TitleSummary? metadata, ImdbRating? imdb
 });
 
 
-@override $WorkCopyWith<$Res> get work;@override $TitleSummaryCopyWith<$Res>? get metadata;
+@override $WorkCopyWith<$Res> get work;@override $TitleSummaryCopyWith<$Res>? get metadata;@override $ImdbRatingCopyWith<$Res>? get imdb;
 
 }
 /// @nodoc
@@ -164,11 +180,12 @@ class __$CatalogTitleCopyWithImpl<$Res>
 
 /// Create a copy of CatalogTitle
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? work = null,Object? metadata = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? work = null,Object? metadata = freezed,Object? imdb = freezed,}) {
   return _then(_CatalogTitle(
 work: null == work ? _self.work : work // ignore: cast_nullable_to_non_nullable
 as Work,metadata: freezed == metadata ? _self.metadata : metadata // ignore: cast_nullable_to_non_nullable
-as TitleSummary?,
+as TitleSummary?,imdb: freezed == imdb ? _self.imdb : imdb // ignore: cast_nullable_to_non_nullable
+as ImdbRating?,
   ));
 }
 
@@ -192,6 +209,18 @@ $TitleSummaryCopyWith<$Res>? get metadata {
 
   return $TitleSummaryCopyWith<$Res>(_self.metadata!, (value) {
     return _then(_self.copyWith(metadata: value));
+  });
+}/// Create a copy of CatalogTitle
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ImdbRatingCopyWith<$Res>? get imdb {
+    if (_self.imdb == null) {
+    return null;
+  }
+
+  return $ImdbRatingCopyWith<$Res>(_self.imdb!, (value) {
+    return _then(_self.copyWith(imdb: value));
   });
 }
 }

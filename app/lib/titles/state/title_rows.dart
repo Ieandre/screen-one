@@ -129,6 +129,6 @@ Future<List<CatalogTitle>> titlesNamed(
     for (final title in named)
       for (final candidate in found)
         if (sameWork(candidate.work, title) && shown.add(candidate.work.key))
-          CatalogTitle(work: candidate.work, metadata: title),
+          candidate.copyWith(metadata: title),
   ];
 }

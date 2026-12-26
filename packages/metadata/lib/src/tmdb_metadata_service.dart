@@ -117,6 +117,13 @@ final class TmdbMetadataService implements MetadataService {
   }
 
   @override
+  Future<int?> imdbId(CatalogKind kind, int id) async {
+    _checkAvailable();
+    final json = await _get('/${tmdbType(kind)}/$id/external_ids', const {});
+    return parseImdbId(json);
+  }
+
+  @override
   Future<SeasonDetails> season(
     int seriesId,
     int season, {

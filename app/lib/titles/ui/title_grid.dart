@@ -244,7 +244,7 @@ class _TitleGridState extends ConsumerState<TitleGrid> {
           child: Poster(
             title: title.name,
             image: picture(title.poster),
-            rating: text.ratingOf(title.title.metadata),
+            rating: text.ratingOf(title.title.metadata, title.title.imdb),
             detail: _detailOf(title),
             selected: selected,
             inGrid: true,

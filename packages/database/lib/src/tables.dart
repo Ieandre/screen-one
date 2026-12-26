@@ -867,6 +867,36 @@ class AgeRatings extends Table {
   Set<Column<Object>> get primaryKey => {kind, id, country};
 }
 
+/// What IMDb knows of the titles of the metadata source
+/// (`ImdbRatingRepository`): shared by every source and profile.
+@DataClassName('ImdbRatingRow')
+class ImdbRatings extends Table {
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  IntColumn get kind => intEnum<CatalogKind>()();
+
+  /// The identifier in the metadata source.
+  IntColumn get id => integer()();
+
+  /// The number on IMDb; null when IMDb does not have the title.
+  IntColumn get imdb => integer().nullable()();
+
+  /// The average rating, out of 10; null when it has none.
+  RealColumn get average => real().nullable()();
+
+  /// How many votes make it.
+  IntColumn get votes => integer().nullable()();
+
+  /// When the number was looked up, in seconds since 1970, UTC.
+  IntColumn get checkedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kind, id};
+
+  // As many rows as titles matched: a second index would double their size.
+  @override
+  bool get withoutRowId => true;
+}
+
 /// The settings of the device (`SettingsRepository`), each under a stable
 /// key, with when it was last changed (DECISIONS.md, point 7).
 @DataClassName('SettingValueRow')

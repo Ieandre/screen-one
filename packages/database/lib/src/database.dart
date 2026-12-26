@@ -54,6 +54,7 @@ CREATE VIRTUAL TABLE catalog_search USING fts5(
     WorkMatches,
     TitleSummaries,
     CachedTexts,
+    ImdbRatings,
     WatchProgresses,
     MyListEntries,
     TitleChoices,
@@ -125,9 +126,9 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
   /// age ratings of the titles. 14: the settings of the device. 15: the
   /// search index of the works, and « Recherches récentes ». 16: those of
   /// each profile. 17: the videos of the playlists. 18: the subtitles found
-  /// online chosen for a work.
+  /// online chosen for a work. 19: the ratings of IMDb.
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   /// The key of [source] in the catalog tables, or null when it has none
   /// yet.
@@ -223,6 +224,7 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
         await migrator.addColumn(titleChoices, titleChoices.onlineLanguage);
         await migrator.addColumn(titleChoices, titleChoices.onlineSubtitle);
       }
+      if (from < 19) await migrator.createTable(imdbRatings);
     },
   );
 

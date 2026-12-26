@@ -10,6 +10,7 @@ import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/missing_pictures.dart';
 import 'package:screen_one_design_system/src/pictures.dart';
 import 'package:screen_one_design_system/src/pointer.dart';
+import 'package:screen_one_design_system/src/ratings.dart';
 import 'package:screen_one_design_system/src/selectable.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/skeleton.dart';
@@ -27,7 +28,7 @@ abstract final class TitlePageMetrics {
   static const headerTop = 130.0;
 
   /// The room of the logo of the title, in the header.
-  static const logo = Size(1040, 170);
+  static const logo = Size(1040, 160);
 
   /// The area of the logo in the header, so that a wide logo and a square
   /// one weigh the same.
@@ -48,11 +49,11 @@ abstract final class TitlePageMetrics {
   /// Between the parts of the line of details.
   static const infoSpacing = 14.0;
 
-  /// After the rating, in the line of details.
-  static const ratingAfter = 8.0;
+  /// Between the line of details and the ratings.
+  static const ratingsGap = 16.0;
 
-  /// Between the line of details and the summary.
-  static const overviewGap = 28.0;
+  /// Between the ratings, or the line of details, and the summary.
+  static const overviewGap = 24.0;
 
   /// The width of the summary.
   static const overviewWidth = 880.0;
@@ -62,7 +63,7 @@ abstract final class TitlePageMetrics {
   static const overviewHeight = 108.0;
 
   /// Between the summary and the buttons.
-  static const buttonsGap = 56.0;
+  static const buttonsGap = 44.0;
 
   /// Between two buttons.
   static const buttonGap = 20.0;
@@ -709,6 +710,8 @@ class TitleHeader extends StatelessWidget {
     this.logo,
     this.tagline,
     this.info = const TitleInfoLine(),
+    this.ratings = const [],
+    this.ratingsWaiting = false,
     this.overview = '',
     this.overviewWaiting = false,
     super.key,
@@ -725,6 +728,13 @@ class TitleHeader extends StatelessWidget {
 
   /// Its line of details.
   final TitleInfoLine info;
+
+  /// Its ratings, under the line of details.
+  final List<TitleRating> ratings;
+
+  /// Its ratings are still on their way: while [ratings] is empty, their
+  /// place is kept.
+  final bool ratingsWaiting;
 
   /// Its summary, on three lines at most.
   final String overview;
@@ -762,6 +772,10 @@ class TitleHeader extends StatelessWidget {
                 : TitlePageMetrics.infoGap,
           ),
           SizedBox(height: TitlePageMetrics.infoHeight, child: info),
+          if (ratings.isNotEmpty || ratingsWaiting) ...[
+            const SizedBox(height: TitlePageMetrics.ratingsGap),
+            RatingsLine(ratings),
+          ],
           const SizedBox(height: TitlePageMetrics.overviewGap),
           SizedBox(
             width: TitlePageMetrics.overviewWidth,
@@ -799,20 +813,16 @@ class TitleHeader extends StatelessWidget {
   }
 }
 
-/// The line of details of a title: its rating, « 2026 · Aventure · 2 h 52 »,
-/// its certification, and the badges of its version.
+/// The line of details of a title: « 2026 · Aventure · 2 h 52 », its
+/// certification, and the badges of its version.
 class TitleInfoLine extends StatelessWidget {
   /// The line of details.
   const new({
-    this.rating,
     this.info = '',
     this.certification,
     this.badges = const [],
     super.key,
   });
-
-  /// The rating, if shown: « 8,0 ».
-  final String? rating;
 
   /// The year, the genres, the length.
   final String info;
@@ -828,17 +838,11 @@ class TitleInfoLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rating = this.rating;
     final certification = this.certification;
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: TitlePageMetrics.infoSpacing,
       children: [
-        if (rating != null)
-          Padding(
-            padding: const EdgeInsets.only(right: TitlePageMetrics.ratingAfter),
-            child: RatingLine(score: rating),
-          ),
         if (info.isNotEmpty)
           Flexible(
             child: Text(

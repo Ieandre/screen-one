@@ -211,6 +211,13 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
   - Conditions (lues le 2026-12-26) : usage gratuit et non commercial, demandes faites depuis l'appareil de l'utilisateur, sans clé. Les réponses ne se gardent que le temps de la lecture : **jamais en base ni sur le disque**. Une édition payante demanderait leur accord écrit.
   - Couverture : sur 24 séries essayées, la plupart très connues, le générique de fin était connu pour 21 et l'intro pour 15.
   - Isolée derrière une interface de `core`, comme TMDB. Créditée dans « À propos ».
+- ✅ (2026-12-27, validé par le porteur du projet) **Notes d'IMDb : le fichier public** `title.ratings.tsv.gz` (8,8 Mo, 1,7 million de titres), téléchargé par chaque appareil tous les 3 jours. L'appli en garde 5 Mo : les 630 000 titres qui ont au moins 50 votes.
+  - Conditions : usage « personnel et non commercial », avec leur phrase de crédit dans « À propos ». Zone grise assumée par le porteur du projet : chaque appareil télécharge sa propre copie, l'appli ne redistribue rien. Une édition payante l'interdirait.
+  - Le numéro IMDb d'un titre vient de TMDB, une demande par titre, en arrière-plan, les plus populaires d'abord. En attendant, la note TMDB s'affiche.
+- ✅ (2026-12-27, validé par le porteur du projet) **Notes de la presse : Wikidata**, domaine public, à l'ouverture d'une fiche ; gardées 7 jours.
+  - Couverture mesurée (2026-12-26, 45 films par tranche de votes IMDb) : Rotten Tomatoes 100 % des films à plus de 100 000 votes, 86 % de 25 000 à 100 000, 80 % de 5 000 à 25 000, 33 % en dessous ; Metacritic 100, 77, 33 et 4 %.
+  - Séries : presque rien dans Wikidata (4 % au plus). Wikipédia a leurs notes, mais saison par saison ; en tirer une note de la série serait une moyenne maison. ⏳ Une note par saison reste à décider.
+  - Écartés : MDBList (un compte par utilisateur, ou 20 € par mois et un serveur), OMDb (1 000 demandes par jour pour toute l'appli), Letterboxd (accès sur demande), AlloCiné (aucun accès officiel).
 - **Classification d'âge** selon le pays de l'utilisateur (alimente le profil enfant).
 - **Images** : toujours à la taille d'affichage (jamais l'original sur box), cache disque plafonné.
 - **Logos des chaînes** : V1 = logo du fournisseur sur une carte uniforme + repli typographique ; base de logos ouverte à évaluer en V2.
@@ -360,10 +367,13 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
   - Film : Distribution (photos rondes, nom et personnage), Titres similaires (vignettes de l'accueil), Informations.
   - Série : onglets de saison (changer d'onglet change les épisodes affichés), épisodes en vignettes 16:9 avec numéro, durée, titre, résumé sur 3 lignes, mention « Vu » et barre de progression ; la sélection part sur l'épisode en cours. Puis Distribution et Informations.
 - Bloc Informations : genres, réalisation ou création, classification, source, version, audio, sous-titres et « Note TMDB : 8,0 sur 10 · 5 903 votes ». Ce libellé crédite TMDB sur la fiche ; la mention complète exigée par ses conditions d'utilisation ira dans Paramètres › À propos.
-- **Note** ✅ (2026-12-08, demande du porteur du projet) : la note TMDB, moyenne sur 10 avec le nombre de votes, mise à jour avec le rapprochement TMDB. Elle est cachée sous 50 votes : dans la liste de test, 803 films ont 10/10, presque toujours sur une poignée de votes. Elle sert aussi au tri « Mieux notés ».
-  - Bien visible, car c'est un critère de choix majeur (retour du porteur du projet) : en tête de la ligne d'infos, une étoile champagne et la note en Inter Tight, plus grande et plus blanche que le reste de la ligne (« ★ 8,0 »). Sur la bannière de l'accueil B comme sur les fiches ; pas sur les vignettes, pour qu'elles restent nettes.
-  - La note fournie par la liste (89 % des films et séries) n'est pas affichée : pas de nombre de votes, et quelques valeurs aberrantes (81, 2025).
-  - Note IMDb écartée : la plus connue, mais son accès officiel est payant.
+- **Notes** ✅ (2026-12-27, validé par le porteur du projet ; remplace la note TMDB seule du 2026-12-08) : la fiche montre toutes les notes connues, chacune avec sa source et son échelle, sur une ligne sous « 2026 · Aventure… » : IMDb, Rotten Tomatoes, Metacritic, TMDB. Aucune moyenne maison.
+  - Une note absente ne laisse pas de trou. Une note sous 50 votes est cachée : dans la liste de test, 803 films ont 10/10 sur TMDB, presque toujours sur une poignée de votes.
+  - **Logos** : chaque source se reconnaît à son vrai logo, sans son nom. Rotten Tomatoes a deux symboles : la tomate à partir de 60 %, la tache verte en dessous. Les logos gardent leurs couleurs et leurs formes : c'est la seule exception à la palette de la planche.
+  - **Risque accepté** : ce sont des marques déposées. TMDB autorise le sien ; IMDb et Rotten Tomatoes demandent qu'on ait leur accord ; Metacritic ne publie pas de règle. Si un propriétaire se plaint, `RatingsLine.showLogos` remplace partout les logos par les noms.
+  - **Ailleurs** (affiches, accueil, recherche, « Ma liste ») : l'étoile champagne et une seule note, celle d'IMDb, sinon celle de TMDB.
+  - **« Mieux notés »** suit cette note. Un titre n'arrive en tête qu'avec 50 votes sur TMDB ou 5 000 sur IMDb : avec 50 votes IMDb, le classement commencerait par des films inconnus notés 9,8.
+  - Maquettes : page « Notes » du canevas. Écartés : les notes en bas à droite, en deux étages sous le titre, sous le résumé, à la suite des boutons.
 - La version choisie est mémorisée pour le titre ; les préférences générales de langue et de qualité seront dans Paramètres › Lecture.
 - Contenus réels TMDB : *L'Odyssée* (Christopher Nolan, 2026) et *Les Anneaux de pouvoir* (3 saisons, 24 épisodes). Versions, badges, progression et nom de la source inventés pour la démonstration.
 - Les noms de personnages viennent de TMDB tels quels, souvent en anglais (« Odysseus »), ainsi que les éventuelles coquilles des résumés d'épisodes.
@@ -982,7 +992,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - « Informations techniques » : version, système, lecteur, niveau d'effets, taille de la base et du cache ;
     - pas de réglage des rapports de plantage : ils n'existent pas encore (étape 5), et un interrupteur qui ne fait rien n'est pas montré.
   - **À propos** : logo, version, « ne fournit aucune chaîne ni aucun contenu », licence MPL-2.0, « Logiciels utilisés » (la licence de chaque dépendance, lue dans l'appli), « Confidentialité » et la mention TMDB complète.
-    - « Confidentialité » montre un court texte vrai : identifiants chiffrés sur l'appareil, ni compte ni serveur, l'appli ne parle qu'au fournisseur, à TMDB, à The Subtitle Database, à TheIntroDB, à XML TV Fr et à GitHub. Sous ce texte, un QR code et l'adresse du site mènent à la politique complète, dans la langue de l'appli (2026-12-14) ;
+    - « Confidentialité » montre un court texte vrai : identifiants chiffrés sur l'appareil, ni compte ni serveur, l'appli ne parle qu'au fournisseur, à TMDB, à IMDb, à Wikidata, à The Subtitle Database, à TheIntroDB, à XML TV Fr et à GitHub. Sous ce texte, un QR code et l'adresse du site mènent à la politique complète, dans la langue de l'appli (2026-12-14) ;
     - « Rechercher une mise à jour » est la première ligne d'« À propos » ; elle vient avec la mise à jour intégrée (point 2, 2026-12-15).
   - **À mesurer sur la box** : fluidité de la page (budget de 1 % d'images en retard), ouverture sur la dernière chaîne, effet réel de la qualité, du décodage matériel, de la réserve et de la fréquence de l'écran, vidage du cache, 32 bits.
 - ✅ (2026-12-14, validé par le porteur du projet) **Recherche**, construite d'après sa maquette (point 6) :

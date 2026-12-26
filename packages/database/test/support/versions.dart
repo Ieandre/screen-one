@@ -18,8 +18,10 @@ const tablesOfVersion15 = [
   'recent_searches',
 ];
 
-/// The statements that drop the columns added by version 18.
+/// The statements that drop the columns added by version 18, and the table
+/// added after them.
 const dropColumnsOfVersion18 = [
+  'DROP TABLE imdb_ratings',
   'ALTER TABLE title_choices DROP COLUMN online_language',
   'ALTER TABLE title_choices DROP COLUMN online_subtitle',
 ];

@@ -10066,6 +10066,417 @@ class CachedTextsCompanion extends UpdateCompanion<CachedTextRow> {
   }
 }
 
+class $ImdbRatingsTable extends ImdbRatings
+    with TableInfo<$ImdbRatingsTable, ImdbRatingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ImdbRatingsTable(this.attachedDatabase, [this._alias]);
+  @override
+  late final GeneratedColumnWithTypeConverter<CatalogKind, int> kind =
+      GeneratedColumn<int>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<CatalogKind>($ImdbRatingsTable.$converterkind);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _imdbMeta = const VerificationMeta('imdb');
+  @override
+  late final GeneratedColumn<int> imdb = GeneratedColumn<int>(
+    'imdb',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _averageMeta = const VerificationMeta(
+    'average',
+  );
+  @override
+  late final GeneratedColumn<double> average = GeneratedColumn<double>(
+    'average',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _votesMeta = const VerificationMeta('votes');
+  @override
+  late final GeneratedColumn<int> votes = GeneratedColumn<int>(
+    'votes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _checkedAtMeta = const VerificationMeta(
+    'checkedAt',
+  );
+  @override
+  late final GeneratedColumn<int> checkedAt = GeneratedColumn<int>(
+    'checked_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    kind,
+    id,
+    imdb,
+    average,
+    votes,
+    checkedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'imdb_ratings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ImdbRatingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('imdb')) {
+      context.handle(
+        _imdbMeta,
+        imdb.isAcceptableOrUnknown(data['imdb']!, _imdbMeta),
+      );
+    }
+    if (data.containsKey('average')) {
+      context.handle(
+        _averageMeta,
+        average.isAcceptableOrUnknown(data['average']!, _averageMeta),
+      );
+    }
+    if (data.containsKey('votes')) {
+      context.handle(
+        _votesMeta,
+        votes.isAcceptableOrUnknown(data['votes']!, _votesMeta),
+      );
+    }
+    if (data.containsKey('checked_at')) {
+      context.handle(
+        _checkedAtMeta,
+        checkedAt.isAcceptableOrUnknown(data['checked_at']!, _checkedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_checkedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kind, id};
+  @override
+  ImdbRatingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ImdbRatingRow(
+      kind: $ImdbRatingsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      imdb: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}imdb'],
+      ),
+      average: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}average'],
+      ),
+      votes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}votes'],
+      ),
+      checkedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}checked_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ImdbRatingsTable createAlias(String alias) {
+    return $ImdbRatingsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<CatalogKind, int, int> $converterkind =
+      const EnumIndexConverter<CatalogKind>(CatalogKind.values);
+  @override
+  bool get withoutRowId => true;
+}
+
+class ImdbRatingRow extends DataClass implements Insertable<ImdbRatingRow> {
+  /// [CatalogKind.movie] or [CatalogKind.series].
+  final CatalogKind kind;
+
+  /// The identifier in the metadata source.
+  final int id;
+
+  /// The number on IMDb; null when IMDb does not have the title.
+  final int? imdb;
+
+  /// The average rating, out of 10; null when it has none.
+  final double? average;
+
+  /// How many votes make it.
+  final int? votes;
+
+  /// When the number was looked up, in seconds since 1970, UTC.
+  final int checkedAt;
+  const ImdbRatingRow({
+    required this.kind,
+    required this.id,
+    this.imdb,
+    this.average,
+    this.votes,
+    required this.checkedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    {
+      map['kind'] = Variable<int>($ImdbRatingsTable.$converterkind.toSql(kind));
+    }
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || imdb != null) {
+      map['imdb'] = Variable<int>(imdb);
+    }
+    if (!nullToAbsent || average != null) {
+      map['average'] = Variable<double>(average);
+    }
+    if (!nullToAbsent || votes != null) {
+      map['votes'] = Variable<int>(votes);
+    }
+    map['checked_at'] = Variable<int>(checkedAt);
+    return map;
+  }
+
+  ImdbRatingsCompanion toCompanion(bool nullToAbsent) {
+    return ImdbRatingsCompanion(
+      kind: Value(kind),
+      id: Value(id),
+      imdb: imdb == null && nullToAbsent ? const Value.absent() : Value(imdb),
+      average: average == null && nullToAbsent
+          ? const Value.absent()
+          : Value(average),
+      votes: votes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(votes),
+      checkedAt: Value(checkedAt),
+    );
+  }
+
+  factory ImdbRatingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ImdbRatingRow(
+      kind: $ImdbRatingsTable.$converterkind.fromJson(
+        serializer.fromJson<int>(json['kind']),
+      ),
+      id: serializer.fromJson<int>(json['id']),
+      imdb: serializer.fromJson<int?>(json['imdb']),
+      average: serializer.fromJson<double?>(json['average']),
+      votes: serializer.fromJson<int?>(json['votes']),
+      checkedAt: serializer.fromJson<int>(json['checkedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kind': serializer.toJson<int>(
+        $ImdbRatingsTable.$converterkind.toJson(kind),
+      ),
+      'id': serializer.toJson<int>(id),
+      'imdb': serializer.toJson<int?>(imdb),
+      'average': serializer.toJson<double?>(average),
+      'votes': serializer.toJson<int?>(votes),
+      'checkedAt': serializer.toJson<int>(checkedAt),
+    };
+  }
+
+  ImdbRatingRow copyWith({
+    CatalogKind? kind,
+    int? id,
+    Value<int?> imdb = const Value.absent(),
+    Value<double?> average = const Value.absent(),
+    Value<int?> votes = const Value.absent(),
+    int? checkedAt,
+  }) => ImdbRatingRow(
+    kind: kind ?? this.kind,
+    id: id ?? this.id,
+    imdb: imdb.present ? imdb.value : this.imdb,
+    average: average.present ? average.value : this.average,
+    votes: votes.present ? votes.value : this.votes,
+    checkedAt: checkedAt ?? this.checkedAt,
+  );
+  ImdbRatingRow copyWithCompanion(ImdbRatingsCompanion data) {
+    return ImdbRatingRow(
+      kind: data.kind.present ? data.kind.value : this.kind,
+      id: data.id.present ? data.id.value : this.id,
+      imdb: data.imdb.present ? data.imdb.value : this.imdb,
+      average: data.average.present ? data.average.value : this.average,
+      votes: data.votes.present ? data.votes.value : this.votes,
+      checkedAt: data.checkedAt.present ? data.checkedAt.value : this.checkedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImdbRatingRow(')
+          ..write('kind: $kind, ')
+          ..write('id: $id, ')
+          ..write('imdb: $imdb, ')
+          ..write('average: $average, ')
+          ..write('votes: $votes, ')
+          ..write('checkedAt: $checkedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(kind, id, imdb, average, votes, checkedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ImdbRatingRow &&
+          other.kind == this.kind &&
+          other.id == this.id &&
+          other.imdb == this.imdb &&
+          other.average == this.average &&
+          other.votes == this.votes &&
+          other.checkedAt == this.checkedAt);
+}
+
+class ImdbRatingsCompanion extends UpdateCompanion<ImdbRatingRow> {
+  final Value<CatalogKind> kind;
+  final Value<int> id;
+  final Value<int?> imdb;
+  final Value<double?> average;
+  final Value<int?> votes;
+  final Value<int> checkedAt;
+  const ImdbRatingsCompanion({
+    this.kind = const Value.absent(),
+    this.id = const Value.absent(),
+    this.imdb = const Value.absent(),
+    this.average = const Value.absent(),
+    this.votes = const Value.absent(),
+    this.checkedAt = const Value.absent(),
+  });
+  ImdbRatingsCompanion.insert({
+    required CatalogKind kind,
+    required int id,
+    this.imdb = const Value.absent(),
+    this.average = const Value.absent(),
+    this.votes = const Value.absent(),
+    required int checkedAt,
+  }) : kind = Value(kind),
+       id = Value(id),
+       checkedAt = Value(checkedAt);
+  static Insertable<ImdbRatingRow> custom({
+    Expression<int>? kind,
+    Expression<int>? id,
+    Expression<int>? imdb,
+    Expression<double>? average,
+    Expression<int>? votes,
+    Expression<int>? checkedAt,
+  }) {
+    return RawValuesInsertable({
+      if (kind != null) 'kind': kind,
+      if (id != null) 'id': id,
+      if (imdb != null) 'imdb': imdb,
+      if (average != null) 'average': average,
+      if (votes != null) 'votes': votes,
+      if (checkedAt != null) 'checked_at': checkedAt,
+    });
+  }
+
+  ImdbRatingsCompanion copyWith({
+    Value<CatalogKind>? kind,
+    Value<int>? id,
+    Value<int?>? imdb,
+    Value<double?>? average,
+    Value<int?>? votes,
+    Value<int>? checkedAt,
+  }) {
+    return ImdbRatingsCompanion(
+      kind: kind ?? this.kind,
+      id: id ?? this.id,
+      imdb: imdb ?? this.imdb,
+      average: average ?? this.average,
+      votes: votes ?? this.votes,
+      checkedAt: checkedAt ?? this.checkedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kind.present) {
+      map['kind'] = Variable<int>(
+        $ImdbRatingsTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (imdb.present) {
+      map['imdb'] = Variable<int>(imdb.value);
+    }
+    if (average.present) {
+      map['average'] = Variable<double>(average.value);
+    }
+    if (votes.present) {
+      map['votes'] = Variable<int>(votes.value);
+    }
+    if (checkedAt.present) {
+      map['checked_at'] = Variable<int>(checkedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImdbRatingsCompanion(')
+          ..write('kind: $kind, ')
+          ..write('id: $id, ')
+          ..write('imdb: $imdb, ')
+          ..write('average: $average, ')
+          ..write('votes: $votes, ')
+          ..write('checkedAt: $checkedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $WatchProgressesTable extends WatchProgresses
     with TableInfo<$WatchProgressesTable, WatchProgressRow> {
   @override
@@ -13219,6 +13630,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
   late final $WorkMatchesTable workMatches = $WorkMatchesTable(this);
   late final $TitleSummariesTable titleSummaries = $TitleSummariesTable(this);
   late final $CachedTextsTable cachedTexts = $CachedTextsTable(this);
+  late final $ImdbRatingsTable imdbRatings = $ImdbRatingsTable(this);
   late final $WatchProgressesTable watchProgresses = $WatchProgressesTable(
     this,
   );
@@ -13308,6 +13720,7 @@ abstract class _$ScreenOneDatabase extends GeneratedDatabase {
     workMatches,
     titleSummaries,
     cachedTexts,
+    imdbRatings,
     watchProgresses,
     myListEntries,
     titleChoices,
@@ -18549,6 +18962,235 @@ typedef $$CachedTextsTableProcessedTableManager =
       CachedTextRow,
       PrefetchHooks Function()
     >;
+typedef $$ImdbRatingsTableCreateCompanionBuilder =
+    ImdbRatingsCompanion Function({
+      required CatalogKind kind,
+      required int id,
+      Value<int?> imdb,
+      Value<double?> average,
+      Value<int?> votes,
+      required int checkedAt,
+    });
+typedef $$ImdbRatingsTableUpdateCompanionBuilder =
+    ImdbRatingsCompanion Function({
+      Value<CatalogKind> kind,
+      Value<int> id,
+      Value<int?> imdb,
+      Value<double?> average,
+      Value<int?> votes,
+      Value<int> checkedAt,
+    });
+
+class $$ImdbRatingsTableFilterComposer
+    extends Composer<_$ScreenOneDatabase, $ImdbRatingsTable> {
+  $$ImdbRatingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<CatalogKind, CatalogKind, int> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get imdb => $composableBuilder(
+    column: $table.imdb,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get average => $composableBuilder(
+    column: $table.average,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get votes => $composableBuilder(
+    column: $table.votes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get checkedAt => $composableBuilder(
+    column: $table.checkedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ImdbRatingsTableOrderingComposer
+    extends Composer<_$ScreenOneDatabase, $ImdbRatingsTable> {
+  $$ImdbRatingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get imdb => $composableBuilder(
+    column: $table.imdb,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get average => $composableBuilder(
+    column: $table.average,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get votes => $composableBuilder(
+    column: $table.votes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get checkedAt => $composableBuilder(
+    column: $table.checkedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ImdbRatingsTableAnnotationComposer
+    extends Composer<_$ScreenOneDatabase, $ImdbRatingsTable> {
+  $$ImdbRatingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<CatalogKind, int> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get imdb =>
+      $composableBuilder(column: $table.imdb, builder: (column) => column);
+
+  GeneratedColumn<double> get average =>
+      $composableBuilder(column: $table.average, builder: (column) => column);
+
+  GeneratedColumn<int> get votes =>
+      $composableBuilder(column: $table.votes, builder: (column) => column);
+
+  GeneratedColumn<int> get checkedAt =>
+      $composableBuilder(column: $table.checkedAt, builder: (column) => column);
+}
+
+class $$ImdbRatingsTableTableManager
+    extends
+        RootTableManager<
+          _$ScreenOneDatabase,
+          $ImdbRatingsTable,
+          ImdbRatingRow,
+          $$ImdbRatingsTableFilterComposer,
+          $$ImdbRatingsTableOrderingComposer,
+          $$ImdbRatingsTableAnnotationComposer,
+          $$ImdbRatingsTableCreateCompanionBuilder,
+          $$ImdbRatingsTableUpdateCompanionBuilder,
+          (
+            ImdbRatingRow,
+            BaseReferences<
+              _$ScreenOneDatabase,
+              $ImdbRatingsTable,
+              ImdbRatingRow
+            >,
+          ),
+          ImdbRatingRow,
+          PrefetchHooks Function()
+        > {
+  $$ImdbRatingsTableTableManager(
+    _$ScreenOneDatabase db,
+    $ImdbRatingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ImdbRatingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ImdbRatingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ImdbRatingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<CatalogKind> kind = const Value.absent(),
+                Value<int> id = const Value.absent(),
+                Value<int?> imdb = const Value.absent(),
+                Value<double?> average = const Value.absent(),
+                Value<int?> votes = const Value.absent(),
+                Value<int> checkedAt = const Value.absent(),
+              }) => ImdbRatingsCompanion(
+                kind: kind,
+                id: id,
+                imdb: imdb,
+                average: average,
+                votes: votes,
+                checkedAt: checkedAt,
+              ),
+          createCompanionCallback:
+              ({
+                required CatalogKind kind,
+                required int id,
+                Value<int?> imdb = const Value.absent(),
+                Value<double?> average = const Value.absent(),
+                Value<int?> votes = const Value.absent(),
+                required int checkedAt,
+              }) => ImdbRatingsCompanion.insert(
+                kind: kind,
+                id: id,
+                imdb: imdb,
+                average: average,
+                votes: votes,
+                checkedAt: checkedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ImdbRatingsTable, ImdbRatingRow>(table),
+                  BaseReferences<
+                    _$ScreenOneDatabase,
+                    $ImdbRatingsTable,
+                    ImdbRatingRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ImdbRatingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ScreenOneDatabase,
+      $ImdbRatingsTable,
+      ImdbRatingRow,
+      $$ImdbRatingsTableFilterComposer,
+      $$ImdbRatingsTableOrderingComposer,
+      $$ImdbRatingsTableAnnotationComposer,
+      $$ImdbRatingsTableCreateCompanionBuilder,
+      $$ImdbRatingsTableUpdateCompanionBuilder,
+      (
+        ImdbRatingRow,
+        BaseReferences<_$ScreenOneDatabase, $ImdbRatingsTable, ImdbRatingRow>,
+      ),
+      ImdbRatingRow,
+      PrefetchHooks Function()
+    >;
 typedef $$WatchProgressesTableCreateCompanionBuilder =
     WatchProgressesCompanion Function({
       required String profileId,
@@ -20282,6 +20924,8 @@ class $ScreenOneDatabaseManager {
       $$TitleSummariesTableTableManager(_db, _db.titleSummaries);
   $$CachedTextsTableTableManager get cachedTexts =>
       $$CachedTextsTableTableManager(_db, _db.cachedTexts);
+  $$ImdbRatingsTableTableManager get imdbRatings =>
+      $$ImdbRatingsTableTableManager(_db, _db.imdbRatings);
   $$WatchProgressesTableTableManager get watchProgresses =>
       $$WatchProgressesTableTableManager(_db, _db.watchProgresses);
   $$MyListEntriesTableTableManager get myListEntries =>

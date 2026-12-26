@@ -20,6 +20,7 @@ export 'src/search/recent_searches_store.dart';
 export 'src/settings/settings_store.dart';
 export 'src/sources/source_data_eraser.dart';
 export 'src/works/age_rating_store.dart';
+export 'src/works/imdb_rating_store.dart';
 export 'src/works/metadata_store.dart';
 export 'src/works/title_search_store.dart';
 export 'src/works/work_store.dart' show WorkStore;

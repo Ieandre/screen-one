@@ -443,6 +443,14 @@ Future<void> main() async {
           name: 'a rating',
           child: const RatingLine(score: '8,0', detail: 'sur 10 · 5 903 votes'),
         ),
+        GoldenTestScenario(
+          name: 'the ratings',
+          child: const RatingsLine(_ratings),
+        ),
+        GoldenTestScenario(
+          name: 'the ratings, without the logos',
+          child: const RatingsLine(_ratings, logos: false),
+        ),
       ],
     ),
   );
@@ -2037,3 +2045,11 @@ const _picture = BoxDecoration(
     stops: [0, 0.35, 0.55, 1],
   ),
 );
+
+const List<TitleRating> _ratings = [
+  (brand: RatingBrand.imdb, name: 'IMDb', score: '6,6'),
+  (brand: RatingBrand.freshTomato, name: 'Rotten Tomatoes', score: '94 %'),
+  (brand: RatingBrand.rottenTomato, name: 'Rotten Tomatoes', score: '30 %'),
+  (brand: RatingBrand.metacritic, name: 'Metacritic', score: '35'),
+  (brand: RatingBrand.tmdb, name: 'TMDB', score: '6,8'),
+];

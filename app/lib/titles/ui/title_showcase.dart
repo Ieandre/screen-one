@@ -584,7 +584,7 @@ class _ShowcaseBanner extends ConsumerWidget {
     return ShowcaseHero(
       title: title.name,
       logo: picture(details?.logo),
-      rating: text.ratingOf(summary),
+      rating: text.ratingOf(summary, title.title.imdb),
       info: text.infoLine(
         year: work.year ?? summary?.releaseDate?.year,
         genres: [
