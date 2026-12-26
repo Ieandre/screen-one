@@ -6,6 +6,7 @@ import 'package:screen_one_player/screen_one_player.dart';
 /// What plays the movie [work] of [source], named [title]: one item, that
 /// [request] plays.
 ///
+/// [metadataId] is the movie in the metadata source, if it is matched.
 /// [info] is the provider's page of the version, if read; [fromStart] plays
 /// it from its start, whatever was watched.
 PlaybackPlan moviePlan({
@@ -17,6 +18,7 @@ PlaybackPlan moviePlan({
   MovieInfo? info,
   String? overview,
   Uri? picture,
+  int? metadataId,
   Uri? logo,
   Duration? duration,
   bool fromStart = false,
@@ -25,6 +27,7 @@ PlaybackPlan moviePlan({
   kind: CatalogKind.movie,
   work: work.key,
   language: language,
+  metadataId: metadataId,
   logo: logo,
   fromStart: fromStart,
   items: [
@@ -44,7 +47,8 @@ PlaybackPlan moviePlan({
 /// Null when nothing plays that one.
 ///
 /// [details] are the episodes the metadata source describes, by season and
-/// number: their titles, summaries and stills come first.
+/// number: their titles, summaries and stills come first. [metadataId] is
+/// the series there.
 PlaybackPlan? seriesPlan({
   required Map<int, MediaRequest> requests,
   required SourceId source,
@@ -54,6 +58,7 @@ PlaybackPlan? seriesPlan({
   required String title,
   required String language,
   Map<(int, int), EpisodeDetails> details = const {},
+  int? metadataId,
   Uri? logo,
   bool fromStart = false,
 }) {
@@ -63,6 +68,7 @@ PlaybackPlan? seriesPlan({
     kind: CatalogKind.series,
     work: work.key,
     language: language,
+    metadataId: metadataId,
     logo: logo,
     start: episodes
         .take(start)

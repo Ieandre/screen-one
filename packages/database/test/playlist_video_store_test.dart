@@ -6,6 +6,7 @@ import 'package:screen_one_database/screen_one_database.dart';
 import 'package:test/test.dart';
 
 import 'support/catalog.dart';
+import 'support/versions.dart';
 
 const _channel = ListedVideo.channel(LiveEntry(streamId: 1, name: 'TF1'), (
   place: 0,
@@ -158,7 +159,9 @@ void main() {
     final file = File('${folder.path}/test.db');
     final before = ScreenOneDatabase.openHere(file);
     await importAll(before);
-    await before.customStatement('DROP TABLE playlist_videos');
+    for (final statement in dropTableOfVersion17) {
+      await before.customStatement(statement);
+    }
     await before.customStatement('PRAGMA user_version = 16');
     await before.close();
 

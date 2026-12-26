@@ -530,7 +530,9 @@ mixin _$TitleChoice {
  DateTime get modifiedAt;/// The provider's identifier of the version chosen, if one was.
  int? get version;/// How much later than the provider's timing the subtitles are shown
 /// (negative: earlier), for the movie or the whole series.
- Duration get subtitleDelay;
+ Duration get subtitleDelay;/// The subtitles found online last chosen, if any still are: for a
+/// series, those of an episode, whose language the others follow.
+ OnlineSubtitleChoice? get onlineSubtitles;
 /// Create a copy of TitleChoice
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -542,20 +544,20 @@ $TitleChoiceCopyWith<TitleChoice> get copyWith => _$TitleChoiceCopyWithImpl<Titl
 @override
 bool operator ==(Object other) {
   final _this = this as TitleChoice;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TitleChoice&&(identical(other.modifiedAt, _this.modifiedAt) || other.modifiedAt == _this.modifiedAt)&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.subtitleDelay, _this.subtitleDelay) || other.subtitleDelay == _this.subtitleDelay));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TitleChoice&&(identical(other.modifiedAt, _this.modifiedAt) || other.modifiedAt == _this.modifiedAt)&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.subtitleDelay, _this.subtitleDelay) || other.subtitleDelay == _this.subtitleDelay)&&(identical(other.onlineSubtitles, _this.onlineSubtitles) || other.onlineSubtitles == _this.onlineSubtitles));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TitleChoice;
-  return Object.hash(runtimeType,_this.modifiedAt,_this.version,_this.subtitleDelay);
+  return Object.hash(runtimeType,_this.modifiedAt,_this.version,_this.subtitleDelay,_this.onlineSubtitles);
 }
 
 @override
 String toString() {
   final _this = this as TitleChoice;
-  return 'TitleChoice(modifiedAt: ${_this.modifiedAt}, version: ${_this.version}, subtitleDelay: ${_this.subtitleDelay})';
+  return 'TitleChoice(modifiedAt: ${_this.modifiedAt}, version: ${_this.version}, subtitleDelay: ${_this.subtitleDelay}, onlineSubtitles: ${_this.onlineSubtitles})';
 }
 
 
@@ -566,7 +568,7 @@ abstract mixin class $TitleChoiceCopyWith<$Res>  {
   factory $TitleChoiceCopyWith(TitleChoice value, $Res Function(TitleChoice) _then) = _$TitleChoiceCopyWithImpl;
 @useResult
 $Res call({
- DateTime modifiedAt, int? version, Duration subtitleDelay
+ DateTime modifiedAt, int? version, Duration subtitleDelay, OnlineSubtitleChoice? onlineSubtitles
 });
 
 
@@ -583,12 +585,13 @@ class _$TitleChoiceCopyWithImpl<$Res>
 
 /// Create a copy of TitleChoice
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? modifiedAt = null,Object? version = freezed,Object? subtitleDelay = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? modifiedAt = null,Object? version = freezed,Object? subtitleDelay = null,Object? onlineSubtitles = freezed,}) {
   return _then(TitleChoice(
 modifiedAt: null == modifiedAt ? _self.modifiedAt : modifiedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,version: freezed == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as int?,subtitleDelay: null == subtitleDelay ? _self.subtitleDelay : subtitleDelay // ignore: cast_nullable_to_non_nullable
-as Duration,
+as Duration,onlineSubtitles: freezed == onlineSubtitles ? _self.onlineSubtitles : onlineSubtitles // ignore: cast_nullable_to_non_nullable
+as OnlineSubtitleChoice?,
   ));
 }
 
@@ -600,7 +603,7 @@ as Duration,
 
 
 class _TitleChoice implements TitleChoice {
-  const _TitleChoice({required this.modifiedAt, this.version, this.subtitleDelay = Duration.zero});
+  const _TitleChoice({required this.modifiedAt, this.version, this.subtitleDelay = Duration.zero, this.onlineSubtitles});
   
 
 /// When a choice was last made.
@@ -610,6 +613,9 @@ class _TitleChoice implements TitleChoice {
 /// How much later than the provider's timing the subtitles are shown
 /// (negative: earlier), for the movie or the whole series.
 @override@JsonKey() final  Duration subtitleDelay;
+/// The subtitles found online last chosen, if any still are: for a
+/// series, those of an episode, whose language the others follow.
+@override final  OnlineSubtitleChoice? onlineSubtitles;
 
 /// Create a copy of TitleChoice
 /// with the given fields replaced by the non-null parameter values.
@@ -621,18 +627,18 @@ _$TitleChoiceCopyWith<_TitleChoice> get copyWith => __$TitleChoiceCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TitleChoice&&(identical(other.modifiedAt, modifiedAt) || other.modifiedAt == modifiedAt)&&(identical(other.version, version) || other.version == version)&&(identical(other.subtitleDelay, subtitleDelay) || other.subtitleDelay == subtitleDelay));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TitleChoice&&(identical(other.modifiedAt, modifiedAt) || other.modifiedAt == modifiedAt)&&(identical(other.version, version) || other.version == version)&&(identical(other.subtitleDelay, subtitleDelay) || other.subtitleDelay == subtitleDelay)&&(identical(other.onlineSubtitles, onlineSubtitles) || other.onlineSubtitles == onlineSubtitles));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,modifiedAt,version,subtitleDelay);
+    return Object.hash(runtimeType,modifiedAt,version,subtitleDelay,onlineSubtitles);
 }
 
 @override
 String toString() {
-    return 'TitleChoice(modifiedAt: $modifiedAt, version: $version, subtitleDelay: $subtitleDelay)';
+    return 'TitleChoice(modifiedAt: $modifiedAt, version: $version, subtitleDelay: $subtitleDelay, onlineSubtitles: $onlineSubtitles)';
 }
 
 
@@ -643,7 +649,7 @@ abstract mixin class _$TitleChoiceCopyWith<$Res> implements $TitleChoiceCopyWith
   factory _$TitleChoiceCopyWith(_TitleChoice value, $Res Function(_TitleChoice) _then) = __$TitleChoiceCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime modifiedAt, int? version, Duration subtitleDelay
+ DateTime modifiedAt, int? version, Duration subtitleDelay, OnlineSubtitleChoice? onlineSubtitles
 });
 
 
@@ -660,12 +666,13 @@ class __$TitleChoiceCopyWithImpl<$Res>
 
 /// Create a copy of TitleChoice
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? modifiedAt = null,Object? version = freezed,Object? subtitleDelay = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? modifiedAt = null,Object? version = freezed,Object? subtitleDelay = null,Object? onlineSubtitles = freezed,}) {
   return _then(_TitleChoice(
 modifiedAt: null == modifiedAt ? _self.modifiedAt : modifiedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,version: freezed == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as int?,subtitleDelay: null == subtitleDelay ? _self.subtitleDelay : subtitleDelay // ignore: cast_nullable_to_non_nullable
-as Duration,
+as Duration,onlineSubtitles: freezed == onlineSubtitles ? _self.onlineSubtitles : onlineSubtitles // ignore: cast_nullable_to_non_nullable
+as OnlineSubtitleChoice?,
   ));
 }
 

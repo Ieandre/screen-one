@@ -186,7 +186,7 @@ flowchart TD
 | `packages/core` | Models, interfaces, expected errors, redaction, clock. Pure Dart, depends on nothing. |
 | `packages/sources` | Xtream Codes, M3U and XMLTV. Pure Dart. |
 | `packages/sorting` | Channel sorting, clean titles, badges. Pure Dart. |
-| `packages/metadata` | TMDB metadata. Pure Dart. |
+| `packages/metadata` | TMDB metadata and online subtitles. Pure Dart. |
 | `packages/database` | Local database and search, on SQLite. |
 | `packages/player` | The player interface: ExoPlayer (Media3) on Android, media_kit on Windows and macOS. |
 | `packages/design_system` | Components and visual values of the design board. |
@@ -211,6 +211,7 @@ Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) lists t
 ## Acknowledgments
 
 - Films and series details and artwork come from [TMDB](https://www.themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB.
+- Online subtitles come from [The Subtitle Database](https://thesubtitledb.org).
 - The screenshots show the app in French, with a real subscription. Artwork and titles belong to their owners.
 - Playback relies on [ExoPlayer](https://github.com/androidx/media) (Jetpack Media3), [media_kit](https://github.com/media-kit/media-kit) and [mpv](https://mpv.io), with [FFmpeg](https://ffmpeg.org). On Windows, mpv comes from [mpv-winbuild](https://github.com/zhongfly/mpv-winbuild); on macOS, from [MPVKit](https://github.com/mpvkit/MPVKit). Their licenses are in [`third_party/`](third_party/).
 - Type is set in [Inter and Inter Tight](https://rsms.me/inter/), under the SIL Open Font License.

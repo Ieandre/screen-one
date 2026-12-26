@@ -1459,6 +1459,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     ),
     _Shown(SettingsItems.note(SettingsNote(text.settingsTmdbNotice))),
+    _Shown(SettingsItems.note(SettingsNote(text.settingsSubtitlesNotice))),
   ];
 
   /// « Rechercher une mise à jour », or « Installer la mise à jour » once a

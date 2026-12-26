@@ -65,18 +65,32 @@ final class MemoryChoices implements TitleChoiceRepository {
   /// The delay of the subtitles kept, by work.
   final Map<WorkKey, Duration> delays = {};
 
+  /// The subtitles found online kept, by work.
+  final Map<WorkKey, OnlineSubtitleChoice> online = {};
+
   @override
   Future<TitleChoice?> choice(
     SourceId source,
     CatalogKind kind,
     WorkKey work,
-  ) async => switch (delays[work]) {
-    null => null,
-    final delay => TitleChoice(
+  ) async => switch ((delays[work], online[work])) {
+    (null, null) => null,
+    (final delay, final online) => TitleChoice(
       modifiedAt: DateTime(2026, 12, 2),
-      subtitleDelay: delay,
+      subtitleDelay: delay ?? Duration.zero,
+      onlineSubtitles: online,
     ),
   };
+
+  @override
+  Future<void> chooseOnlineSubtitles(
+    SourceId source,
+    CatalogKind kind,
+    WorkKey work,
+    OnlineSubtitleChoice? subtitles, {
+    required DateTime at,
+  }) async =>
+      subtitles == null ? online.remove(work) : online[work] = subtitles;
 
   @override
   Future<void> chooseVersion(
@@ -96,6 +110,65 @@ final class MemoryChoices implements TitleChoiceRepository {
     required DateTime at,
   }) async => delays[work] = delay;
 }
+
+/// Subtitles found online, for tests: those of [files], whose lines are in
+/// [cues].
+final class FakeOnlineSubtitles implements OnlineSubtitleService {
+  /// The files it has, by language.
+  Map<String, List<OnlineSubtitle>> files = {};
+
+  /// What each file says, by identifier; those without cannot be read.
+  Map<int, List<SubtitleCue>> cues = {};
+
+  /// What it throws instead of answering, if anything.
+  MetadataFailure? failure;
+
+  /// What it waits for before it gives a file, if anything.
+  Completer<void>? wait;
+
+  /// What was searched, in order: the title, the season, the episode and
+  /// the language.
+  final List<(int, int?, int?, String)> searched = [];
+
+  /// The files asked, in order.
+  final List<int> opened = [];
+
+  @override
+  Future<FoundSubtitles> find(
+    CatalogKind kind,
+    int id, {
+    required String language,
+    int? season,
+    int? episode,
+  }) async {
+    searched.add((id, season, episode, language));
+    if (failure case final failure?) throw failure;
+    return (files: files[language] ?? const [], languages: files.keys.toSet());
+  }
+
+  @override
+  Future<List<SubtitleCue>> read(OnlineSubtitle subtitle) async {
+    opened.add(subtitle.id);
+    await wait?.future;
+    if (failure case final failure?) throw failure;
+    return cues[subtitle.id] ??
+        (throw const MetadataFailure.unreadable('No line'));
+  }
+}
+
+/// The subtitles [id] in [language], [minutes] long.
+OnlineSubtitle _online(int id, String language, {int minutes = 45}) =>
+    OnlineSubtitle(
+      id: id,
+      language: language,
+      length: Duration(minutes: minutes),
+      lines: 900,
+    );
+
+/// Says [text] from the 10th second to the 12th.
+List<SubtitleCue> _says(String text) => [
+  SubtitleCue(const Duration(seconds: 10), const Duration(seconds: 12), text),
+];
 
 const _journey = WorkKey('journey');
 const _dark = WorkKey('dark');
@@ -131,23 +204,27 @@ PlayItem _episode(int episode) => PlayItem(
   duration: const Duration(minutes: 50),
 );
 
-PlaybackPlan _moviePlan({bool fromStart = false}) => PlaybackPlan(
-  source: aSubscription.id,
-  kind: CatalogKind.movie,
-  work: _journey,
-  items: [_movie],
-  language: 'en',
-  fromStart: fromStart,
-);
+PlaybackPlan _moviePlan({bool fromStart = false, int? metadataId}) =>
+    PlaybackPlan(
+      source: aSubscription.id,
+      kind: CatalogKind.movie,
+      work: _journey,
+      items: [_movie],
+      language: 'en',
+      fromStart: fromStart,
+      metadataId: metadataId,
+    );
 
-PlaybackPlan _seriesPlan({int episodes = 3, int start = 0}) => PlaybackPlan(
-  source: aSubscription.id,
-  kind: CatalogKind.series,
-  work: _dark,
-  items: [for (var i = 1; i <= episodes; i++) _episode(i)],
-  start: start,
-  language: 'en',
-);
+PlaybackPlan _seriesPlan({int episodes = 3, int start = 0, int? metadataId}) =>
+    PlaybackPlan(
+      source: aSubscription.id,
+      kind: CatalogKind.series,
+      work: _dark,
+      items: [for (var i = 1; i <= episodes; i++) _episode(i)],
+      start: start,
+      language: 'en',
+      metadataId: metadataId,
+    );
 
 MediaTrack _track(
   String id,
@@ -171,6 +248,7 @@ void main() {
   late MemoryWatched watched;
   late MemoryChoices choices;
   late ManualClock clock;
+  late FakeOnlineSubtitles online;
 
   setUp(() {
     player = FakePlayer();
@@ -178,6 +256,7 @@ void main() {
     account = FakeAccount();
     watched = MemoryWatched();
     choices = MemoryChoices();
+    online = FakeOnlineSubtitles();
     clock = ManualClock(at);
   });
 
@@ -218,6 +297,7 @@ void main() {
         networkStatusProvider.overrideWithValue(network),
         watchRepositoryProvider.overrideWith((ref) => watched),
         titleChoiceRepositoryProvider.overrideWith((ref) => choices),
+        onlineSubtitleServiceProvider.overrideWithValue(online),
       ],
       account: account,
     );
@@ -831,6 +911,278 @@ void main() {
 
       expect(inPlayer(router), isFalse);
       expect(watched.kept[_episodeKey(1)]?.finished, isTrue);
+    });
+  });
+
+  group('the subtitles found online', () {
+    const up = LogicalKeyboardKey.arrowUp;
+    const down = LogicalKeyboardKey.arrowDown;
+    const enter = LogicalKeyboardKey.enter;
+
+    setUp(() {
+      online
+        ..files = {
+          'en': [_online(1, 'en'), _online(2, 'en', minutes: 40)],
+          'fr': [_online(3, 'fr')],
+        }
+        ..cues = {1: _says('Hello'), 2: _says('Hi'), 3: _says('Bonjour')};
+    });
+
+    /// Opens the column « Sous-titres » of the panel.
+    Future<void> openSubtitles(WidgetTester tester) async {
+      await toButton(tester, text.playerTracks);
+      await pressAll(tester, [enter, LogicalKeyboardKey.arrowRight]);
+    }
+
+    /// The labels of the column « Sous-titres », a star on the one shown,
+    /// brackets around the one selected.
+    List<String> rows(WidgetTester tester) => [
+      for (final row in tester.widgetList<TrackRow>(find.byType(TrackRow)))
+        switch ('${row.label}${row.chosen ? '*' : ''}') {
+          final label when row.selected => '[$label]',
+          final label => label,
+        },
+    ];
+
+    List<String> shown(WidgetTester tester) => [
+      for (final lines in tester.widgetList<SubtitleLines>(
+        find.byType(SubtitleLines),
+      ))
+        ...lines.lines,
+    ];
+
+    /// The video is at [seconds].
+    Future<void> at(WidgetTester tester, double seconds) async {
+      player.emit(
+        player.state.copyWith(
+          position: Duration(milliseconds: (seconds * 1000).round()),
+        ),
+      );
+      await answer(tester);
+    }
+
+    /// The time goes on for [seconds].
+    Future<void> wait(WidgetTester tester, double seconds) async {
+      final time = Duration(milliseconds: (seconds * 1000).round());
+      clock.advance(time);
+      await tester.pump(time);
+      await answer(tester);
+    }
+
+    testWidgets('one press shows them, in time with the video', (tester) async {
+      await play(tester, _moviePlan(metadataId: 501));
+      player.playsVideo(
+        audio: [_track('a-fr', 'fr', selected: true)],
+        subtitles: [_track('s-en', 'en', selected: true)],
+      );
+      await answer(tester);
+      expect(online.searched, isEmpty);
+
+      await openSubtitles(tester);
+      expect(online.searched, [(501, null, null, 'en')]);
+      expect(find.text(text.playerOnline), findsOneWidget);
+      expect(rows(tester), [
+        'French*',
+        text.playerSubtitlesNone,
+        '[English*]',
+        'English',
+        'English',
+        text.playerOnlineOthers,
+        text.playerSync,
+      ]);
+      expect(find.text(text.playerOnlineVersion(2)), findsOneWidget);
+
+      await pressAll(tester, [down, enter]);
+      expect(online.opened, [1]);
+      expect(player.subtitlesChosen.last, isNull);
+      expect(
+        message(tester),
+        text.playerSubtitlesChosen(
+          text.playerSubtitlesNamed('English', text.playerOnlineShort),
+        ),
+      );
+      expect(rows(tester), contains('[English*]'));
+      expect(choices.online[_journey], (language: 'en', id: 1));
+
+      await at(tester, 9);
+      expect(shown(tester), isEmpty);
+      await wait(tester, 1.05);
+      expect(shown(tester), ['Hello']);
+      await wait(tester, 2);
+      expect(shown(tester), isEmpty);
+
+      // « Désactivés » hides them, and forgets them.
+      await at(tester, 11);
+      expect(shown(tester), ['Hello']);
+      await pressAll(tester, [up, up, enter]);
+      expect(shown(tester), isEmpty);
+      expect(choices.online, isEmpty);
+    });
+
+    testWidgets('the delay moves them', (tester) async {
+      await play(tester, _moviePlan(metadataId: 501));
+      player.playsVideo();
+      await answer(tester);
+      await openSubtitles(tester);
+      await pressAll(tester, [down, enter]);
+      await at(tester, 10.1);
+      expect(shown(tester), ['Hello']);
+
+      // « Synchroniser », after them.
+      await pressAll(tester, [down, down, down, enter]);
+      expect(find.byType(SubtitleSync), findsOneWidget);
+      await pressAll(tester, [
+        for (var i = 0; i < 4; i++) LogicalKeyboardKey.arrowRight,
+      ]);
+      expect(shown(tester), isEmpty);
+      await wait(tester, 0.35);
+      expect(shown(tester), ['Hello']);
+    });
+
+    testWidgets('another language is searched once chosen', (tester) async {
+      await play(tester, _moviePlan(metadataId: 501));
+      player.playsVideo();
+      await answer(tester);
+      await openSubtitles(tester);
+      await pressAll(tester, [down, down, down, enter, down]);
+      expect(rows(tester).last, '[French]');
+
+      await press(tester, enter);
+      expect(online.searched.last, (501, null, null, 'fr'));
+      expect(online.opened, [3]);
+      // The remote follows the subtitles found.
+      expect(rows(tester), [
+        text.playerSubtitlesNone,
+        'English',
+        'English',
+        '[French*]',
+        text.playerSync,
+      ]);
+    });
+
+    testWidgets('one that cannot be read gives way to the next', (
+      tester,
+    ) async {
+      online.files = {
+        'en': [_online(8, 'en'), _online(1, 'en')],
+      };
+      await play(tester, _moviePlan(metadataId: 501));
+      player.playsVideo();
+      await answer(tester);
+      await openSubtitles(tester);
+      await pressAll(tester, [down, enter]);
+      expect(online.opened, [8, 1]);
+      expect(rows(tester), contains('[English*]'));
+
+      // None can: what was shown stays, and the app says so.
+      online.failure = const MetadataFailure.unreachable();
+      await press(tester, enter);
+      expect(message(tester), text.playerOnlineFailed);
+      expect(rows(tester), contains('[English*]'));
+    });
+
+    testWidgets('says when there are none, or when it cannot search', (
+      tester,
+    ) async {
+      online.failure = const MetadataFailure.unreachable();
+      await play(tester, _moviePlan(metadataId: 501));
+      player.playsVideo();
+      await answer(tester);
+      await openSubtitles(tester);
+      expect(find.text(text.playerOnlineUnreachable), findsOneWidget);
+
+      // Opened again, it tries again.
+      online
+        ..failure = null
+        ..files = {};
+      await press(tester, LogicalKeyboardKey.escape);
+      await press(tester, enter);
+      expect(online.searched, hasLength(2));
+      expect(find.text(text.playerOnlineNone), findsOneWidget);
+    });
+
+    testWidgets('a title that is not matched has none to offer', (
+      tester,
+    ) async {
+      await play(tester, _moviePlan());
+      player.playsVideo();
+      await answer(tester);
+      await openSubtitles(tester);
+      expect(online.searched, isEmpty);
+      expect(find.text(text.playerOnline), findsNothing);
+    });
+
+    testWidgets('they come back with the movie, the same ones', (tester) async {
+      choices.online[_journey] = (language: 'en', id: 2);
+      await play(tester, _moviePlan(metadataId: 501));
+      player.playsVideo(
+        audio: [_track('a-fr', 'fr', selected: true)],
+        subtitles: [_track('s-en', 'en')],
+      );
+      await answer(tester);
+      expect(online.opened, [2]);
+      expect(player.subtitlesChosen, isEmpty);
+      expect(message(tester), isNull);
+      await at(tester, 11);
+      expect(shown(tester), ['Hi']);
+    });
+
+    testWidgets('gone, they give way to those of the video', (tester) async {
+      choices.online[_journey] = (language: 'en', id: 2);
+      online.failure = const MetadataFailure.unreachable();
+      await play(tester, _moviePlan(metadataId: 501));
+      player.playsVideo(
+        audio: [_track('a-fr', 'fr', selected: true)],
+        subtitles: [_track('s-en', 'en')],
+      );
+      await answer(tester);
+      expect(player.subtitlesChosen, ['s-en']);
+      expect(choices.online[_journey], (language: 'en', id: 2));
+    });
+
+    testWidgets('the next episode looks for its own', (tester) async {
+      await play(tester, _seriesPlan(metadataId: 802));
+      player.playsVideo();
+      await answer(tester);
+      await openSubtitles(tester);
+      await pressAll(tester, [down, enter]);
+      expect(online.searched, [(802, 3, 1, 'en')]);
+
+      online.files = {
+        'en': [_online(4, 'en')],
+      };
+      online.cues[4] = _says('Next');
+      await press(tester, LogicalKeyboardKey.escape);
+      await toButton(tester, text.playerNext);
+      await press(tester, enter);
+      player.playsVideo();
+      await answer(tester);
+      expect(online.searched.last, (802, 3, 2, 'en'));
+      expect(online.opened, [1, 4]);
+      expect(choices.online[_dark], (language: 'en', id: 4));
+      await at(tester, 11);
+      expect(shown(tester), ['Next']);
+    });
+
+    testWidgets('an answer that comes after another choice is dropped', (
+      tester,
+    ) async {
+      await play(tester, _moviePlan(metadataId: 501));
+      player.playsVideo(subtitles: [_track('s-fr', 'fr')]);
+      await answer(tester);
+      await openSubtitles(tester);
+      final wait = online.wait = Completer<void>();
+      await pressAll(tester, [down, down, enter]);
+      expect(find.text(text.playerOnlineLoading), findsOneWidget);
+
+      await pressAll(tester, [up, enter]);
+      wait.complete();
+      await answer(tester);
+      expect(player.subtitlesChosen.last, 's-fr');
+      expect(find.text(text.playerOnlineLoading), findsNothing);
+      expect(choices.online, isEmpty);
+      await at(tester, 11);
+      expect(shown(tester), isEmpty);
     });
   });
 

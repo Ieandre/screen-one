@@ -58,7 +58,7 @@ Le dépôt est un espace de travail Dart (pub workspace) : un seul `pubspec.lock
 - **`packages/core`** (Dart pur) : modèles, interfaces des dépôts et des services, erreurs prévues, journal avec masquage, horloge.
 - **`packages/sources`** (Dart pur) : Xtream Codes, M3U, XMLTV.
 - **`packages/sorting`** (Dart pur) : rangement des chaînes, titres propres, badges. C'est le portage de `outils/rangement/`, vérifié contre le prototype Python.
-- **`packages/metadata`** (Dart pur) : TMDB, derrière une interface de `core`.
+- **`packages/metadata`** (Dart pur) : TMDB et les sous-titres en ligne (The Subtitle Database), derrière des interfaces de `core`.
 - **`packages/database`** : base locale et recherche.
 - **`packages/player`** : interface du lecteur ; ExoPlayer (Media3) sur Android, par un module natif en Kotlin, et media_kit sur Windows et macOS.
 - **`packages/design_system`** : les composants de la planche, avec toutes les valeurs visuelles.

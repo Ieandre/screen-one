@@ -179,14 +179,14 @@ Principe : une V1 plus restreinte mais parfaitement finie plutôt qu'une V1 larg
 **V1**
 - *Accueil* : écran « Qui regarde ? », menu en haut masqué qui apparaît en remontant (Recherche, Accueil, Films, Séries, Direct, Ma liste, puis l'engrenage des Paramètres ; voir « Maquette des paramètres »), voir point 6, grande bannière (image de fond, logo du titre, synopsis, Lecture / Infos), rangées Reprendre, Nouveautés, Ma liste, genres, **Tendances de la semaine disponibles dans le catalogue**.
 - *Films et séries* : fiche complète (casting avec photos, note, durée, genres, titres similaires présents dans le catalogue), séries par saison avec vignette et résumé par épisode, progression par épisode, **regroupement des versions** (FR / VOSTFR / MULTI / 4K → une seule fiche avec choix de version), filtrage des catégories par langue, masquage et réorganisation des catégories.
-- *Lecteur* : commandes, avance / recul, reprise automatique, pistes audio et sous-titres avec choix automatique selon la langue préférée, style des sous-titres, épisode suivant automatique avec compte à rebours, format d'image, vitesse, infos techniques.
+- *Lecteur* : commandes, avance / recul, reprise automatique, pistes audio et sous-titres avec choix automatique selon la langue préférée, sous-titres en ligne (prévus en V2, avancés le 2026-12-26), style des sous-titres, épisode suivant automatique avec compte à rebours, format d'image, vitesse, infos techniques.
 - *Direct* : chaînes par catégorie avec programme en cours, guide TV en grille, zapping haut / bas, retour à la chaîne précédente, mini-guide en surimpression, Mes chaînes (liste numérotée qui tient lieu de favoris, voir section 6), rangement automatique des chaînes à l'import.
 - *Recherche* : recherche unique (films, séries, chaînes) tolérante aux fautes et aux accents, clavier à l'écran adapté à la télécommande, recherche par la voix là où l'appareil le permet (prévue en V2, avancée le 2026-12-22).
 - *Profils* : plusieurs profils avec avatar (liste et progression propres), profil enfant filtré par classification d'âge, catégories adultes masquées par défaut et déverrouillées par code PIN.
 - *Application* : mises à jour intégrées (APK direct), rapports de plantage avec consentement.
 
 **V2**
-Replay, rappels de programmes, bandes-annonces (bannière et fiche), « Reprendre » sur l'écran d'accueil Google TV, « Passer l'intro », sous-titres externes (OpenSubtitles), son Dolby / DTS transmis à l'ampli, mini-lecteur flottant sur PC, recherche par acteur / réalisateur, import / export des réglages, portails MAG / Stalker, synchronisation entre appareils (voir point 7).
+Replay, rappels de programmes, bandes-annonces (bannière et fiche), « Reprendre » sur l'écran d'accueil Google TV, « Passer l'intro », son Dolby / DTS transmis à l'ampli, mini-lecteur flottant sur PC, recherche par acteur / réalisateur, import / export des réglages, portails MAG / Stalker, synchronisation entre appareils (voir point 7).
 
 **Plus tard ou jamais**
 Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hors connexion (non).
@@ -200,6 +200,12 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
 - **Correction manuelle** en V1 : « Ce n'est pas le bon film ? », correction mémorisée.
 - **Sans serveur** : tout se fait sur l'appareil. Enrichissement prioritaire de ce qui est à l'écran, le reste en arrière-plan à un rythme modéré (limites de débit TMDB). Résultats gardés définitivement en base locale.
 - **Langue** : celle de l'interface, repli sur l'anglais. Affiches dans la langue de l'utilisateur, sinon sans texte.
+- ✅ (2026-12-26, validé par le porteur du projet) **Sous-titres en ligne : The Subtitle Database** (thesubtitledb.org), seul. Gratuit, sans clé ni compte : l'utilisateur n'a rien à créer.
+  - Limites (doc lue le 2026-12-26) : recherches libres, 1 000 téléchargements par heure sans clé.
+  - Essais (2026-12-26) : avec le numéro TMDB, des sous-titres français lisibles pour 29 titres sur 29 ; et pour deux films dans 13 autres langues, 26 sur 26. Environ 0,3 s pour chercher, 0,7 s pour télécharger.
+  - Écartés : OpenSubtitles (5 téléchargements par jour sans compte, forfait à 20 $ par mois) ; SubDL (50 par jour pour toute l'appli avec la clé gratuite, forfait à 5 $ par mois, clé dans l'appli) ; Wyzie (interdit de livrer sa clé dans une appli). SubDL payant est le remplaçant prévu si le service ferme.
+  - Risques connus : service ouvert vers août 2026, tenu par on ne sait qui ; origine des fichiers non précisée ; ⏳ conditions d'utilisation à lire avant de publier (leur site refuse la lecture automatique).
+  - Isolé derrière une interface de `core`, comme TMDB. Crédité dans « À propos ».
 - **Classification d'âge** selon le pays de l'utilisateur (alimente le profil enfant).
 - **Images** : toujours à la taille d'affichage (jamais l'original sur box), cache disque plafonné.
 - **Logos des chaînes** : V1 = logo du fournisseur sur une carte uniforme + repli typographique ; base de logos ouverte à évaluer en V2.
@@ -394,6 +400,13 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
 - Limite propre à l'IPTV : les sources ne disent pas où commence le générique. L'écran de fin apparaît donc à une durée fixe avant la fin (100 s dans la maquette ; valeur par défaut à régler, désactivable dans Paramètres › Lecture).
 - Risques à vérifier sur la box : réduction animée de la vidéo et fond flouté (repli : fondu simple sans flou), verre dépoli des boutons (même repli que les fiches).
 - Sur Android, la vidéo a son propre plan, sous l'interface (choix du lecteur, 2026-12-08) : rien de ce qui est posé sur la vidéo ne peut la flouter. Les boutons et panneaux du lecteur posés sur la vidéo sont donc en verre translucide sans flou (le repli ci-dessus). La réduction de la vidéo dans un cadre arrondi reste à essayer.
+- ✅ (2026-12-26, validé par le porteur du projet ; sans maquette, à sa demande) **Sous-titres en ligne**, pour les films et les séries :
+  - Une partie « En ligne » dans la colonne des sous-titres, sous ceux de la vidéo. Entrée sur l'un d'eux l'affiche : rien à télécharger ni à importer.
+  - La recherche part à l'ouverture du panneau, dans la langue des sous-titres ; « Autres langues » cherche dans les autres.
+  - L'appli dessine ces sous-titres elle-même, à l'heure de la vidéo : le flux n'est pas rouvert (une seule connexion par abonnement). « Synchroniser » s'y applique.
+  - Seulement quand le titre est rapproché de TMDB : une recherche par le nom peut donner ceux d'un autre film.
+  - ⏳ Détails à valider : trois choix par langue au plus, chacun avec un calage différent, celui que partagent le plus de fichiers en premier ; un fichier illisible ou dans une autre langue que celle annoncée est remplacé par le suivant ; le choix est gardé par film ou par série, et l'épisode suivant cherche les siens dans la même langue ; rien n'est gardé sur le disque.
+  - ⏳ À vérifier sur la box : le calage sur de vraies vidéos, et la fluidité.
 - Images plein écran des épisodes dans `design/maquette-lecteur/images/` (exclues de git). Pistes, sous-titres, débits et phrase de sous-titre inventés pour la démonstration.
 
 **Chaînes en grand nombre : ce qu'on trouve dans une vraie liste** (recherche du 2026-12-07)
@@ -958,7 +971,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - « Informations techniques » : version, système, lecteur, niveau d'effets, taille de la base et du cache ;
     - pas de réglage des rapports de plantage : ils n'existent pas encore (étape 5), et un interrupteur qui ne fait rien n'est pas montré.
   - **À propos** : logo, version, « ne fournit aucune chaîne ni aucun contenu », licence MPL-2.0, « Logiciels utilisés » (la licence de chaque dépendance, lue dans l'appli), « Confidentialité » et la mention TMDB complète.
-    - « Confidentialité » montre un court texte vrai : identifiants chiffrés sur l'appareil, ni compte ni serveur, l'appli ne parle qu'au fournisseur et à TMDB. Sous ce texte, un QR code et l'adresse du site mènent à la politique complète, dans la langue de l'appli (2026-12-14) ;
+    - « Confidentialité » montre un court texte vrai : identifiants chiffrés sur l'appareil, ni compte ni serveur, l'appli ne parle qu'au fournisseur, à TMDB, à The Subtitle Database, à XML TV Fr et à GitHub. Sous ce texte, un QR code et l'adresse du site mènent à la politique complète, dans la langue de l'appli (2026-12-14) ;
     - « Rechercher une mise à jour » est la première ligne d'« À propos » ; elle vient avec la mise à jour intégrée (point 2, 2026-12-15).
   - **À mesurer sur la box** : fluidité de la page (budget de 1 % d'images en retard), ouverture sur la dernière chaîne, effet réel de la qualité, du décodage matériel, de la réserve et de la fréquence de l'écran, vidage du cache, 32 bits.
 - ✅ (2026-12-14, validé par le porteur du projet) **Recherche**, construite d'après sa maquette (point 6) :

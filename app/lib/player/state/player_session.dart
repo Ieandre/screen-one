@@ -1,13 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/live/state/live_session.dart';
 import 'package:screen_one/live/state/live_trouble.dart';
 import 'package:screen_one/live/state/read_once.dart';
+import 'package:screen_one/player/state/online_subtitles.dart';
 import 'package:screen_one/player/state/playback_plan.dart';
 import 'package:screen_one/player/state/player_rules.dart';
+import 'package:screen_one/player/state/subtitle_playhead.dart';
 import 'package:screen_one/settings/state/app_settings.dart';
 import 'package:screen_one/settings/state/playback_settings.dart';
 import 'package:screen_one/titles/state/title_source.dart';
@@ -42,6 +45,24 @@ final class EpisodeStarted extends PlayerNotice {
 
   /// It follows the last one by itself.
   final bool automatic;
+}
+
+/// Subtitles found online show, once asked.
+final class OnlineSubtitlesShown extends PlayerNotice {
+  /// Those in [language] (ISO 639-1) show.
+  const new(this.language);
+
+  /// Their language.
+  final String language;
+}
+
+/// The subtitles asked cannot show.
+final class OnlineSubtitlesFailed extends PlayerNotice {
+  /// The service has [none] in the language asked, or could not give them.
+  const new({required this.none});
+
+  /// The service answered that it has none.
+  final bool none;
 }
 
 /// There is no episode after this one.
@@ -97,6 +118,7 @@ final class PlayerView {
     required this.plan,
     required this.index,
     this.delay = Duration.zero,
+    this.online = const OnlineSubtitles(),
     this.fit = PictureFit.original,
     this.speed = 1,
     this.ending = false,
@@ -117,6 +139,9 @@ final class PlayerView {
 
   /// How much later the subtitles are shown; earlier when negative.
   final Duration delay;
+
+  /// The subtitles found online for the item.
+  final OnlineSubtitles online;
 
   /// How the picture fills the screen.
   final PictureFit fit;
@@ -159,9 +184,16 @@ final class PlayerView {
   /// An episode of a series.
   bool get isSeries => plan.kind == CatalogKind.series;
 
+  /// Whether subtitles can be searched online: the title is matched, which
+  /// makes sure they are for it.
+  bool get canFindOnline =>
+      plan.metadataId != null &&
+      (!isSeries || (item.season != null && item.episode != null));
+
   PlayerView _with({
     int? index,
     Duration? delay,
+    OnlineSubtitles? online,
     PictureFit? fit,
     double? speed,
     bool? ending,
@@ -176,6 +208,7 @@ final class PlayerView {
     plan: plan,
     index: index ?? this.index,
     delay: delay ?? this.delay,
+    online: online ?? this.online,
     fit: fit ?? this.fit,
     speed: speed ?? this.speed,
     ending: ending ?? this.ending,
@@ -197,12 +230,42 @@ Stream<PlaybackState> playerPlayback(Ref ref) async* {
   yield* player.states;
 }
 
-/// The subtitles of the video played, each time they change.
+/// Where the video is at any moment, for the subtitles found online.
 @riverpod
-Stream<List<String>> playerSubtitles(Ref ref) => ref
-    .watch(mediaPlayerProvider)
-    .subtitles
-    .map((subtitles) => subtitles.lines);
+SubtitlePlayhead subtitlePlayhead(Ref ref) {
+  final playhead = SubtitlePlayhead(
+    ref.watch(mediaPlayerProvider),
+    ref.watch(clockProvider),
+  );
+  ref.onDispose(playhead.dispose);
+  return playhead;
+}
+
+/// The subtitles to draw, each time they change: those found online when
+/// they are chosen, else those of the video.
+@riverpod
+Stream<List<String>> playerSubtitles(Ref ref) async* {
+  final timeline = ref.watch(
+    playerSessionProvider.select((it) => it.value?.online.timeline),
+  );
+  if (timeline != null) {
+    final delay = ref.watch(
+      playerSessionProvider.select((it) => it.value?.delay ?? Duration.zero),
+    );
+    yield* subtitlesInTime(
+      timeline,
+      ref.watch(subtitlePlayheadProvider),
+      delay: delay,
+    );
+    return;
+  }
+  // Those found online no longer show.
+  yield const [];
+  yield* ref
+      .watch(mediaPlayerProvider)
+      .subtitles
+      .map((subtitles) => subtitles.lines);
+}
 
 /// Playing the [PlaybackPlan] of [playerQueueProvider]: a movie, or
 /// episodes one after the other. It resumes where each was left, keeps how
@@ -236,6 +299,18 @@ class PlayerSession extends _$PlayerSession {
   String? _audioLanguage;
   String? _subtitlesLanguage;
 
+  /// The subtitles found online last chosen: the next episodes look for
+  /// some in the same language.
+  OnlineSubtitleChoice? _onlineKept;
+
+  /// The searches of subtitles for the item played, by language.
+  final _searches = <String, Future<List<SubtitleGroup>?>>{};
+
+  /// Counts the choices of subtitles: an answer that comes after another
+  /// choice is dropped.
+  var _subtitlesAsked = 0;
+  late OnlineSubtitleService _onlineSubtitles;
+
   var _playWhenReady = false;
   var _diagnosing = false;
   var _suspended = false;
@@ -259,6 +334,7 @@ class PlayerSession extends _$PlayerSession {
     if (plan == null || plan.items.isEmpty) return null;
     _clock = ref.read(clockProvider);
     _player = ref.read(mediaPlayerProvider);
+    _onlineSubtitles = ref.read(onlineSubtitleServiceProvider);
     listenSelf((_, next) => _last = next.value ?? _last);
     final watched = await ref.read(watchRepositoryProvider.future);
     final choices = await ref.read(titleChoiceRepositoryProvider.future);
@@ -278,6 +354,7 @@ class PlayerSession extends _$PlayerSession {
     };
     final choice = await choices.choice(plan.source, plan.kind, plan.work);
     if (!ref.mounted) return null;
+    _onlineKept = choice?.onlineSubtitles;
     final player = _player;
     final delay = choice?.subtitleDelay ?? Duration.zero;
     _states = player.states.listen(_onPlayback);
@@ -379,7 +456,11 @@ class PlayerSession extends _$PlayerSession {
     _audioLanguage = languageOfTrack(track);
     await _player.selectAudio(track.id);
     final view = state.value;
-    if (view == null || _subtitlesLanguage != null) return;
+    if (view == null ||
+        _subtitlesLanguage != null ||
+        view.online.shown != null) {
+      return;
+    }
     final subtitles = _player.state.subtitleTracks;
     await _showSubtitles(
       subtitlesFor(
@@ -396,7 +477,63 @@ class PlayerSession extends _$PlayerSession {
   /// Shows [track]; none when null.
   Future<void> chooseSubtitles(MediaTrack? track) async {
     _subtitlesLanguage = track == null ? '' : languageOfTrack(track) ?? '';
+    _subtitlesAsked++;
+    _setOnline((online) => online.showing(null, null));
+    if (_onlineKept != null) unawaited(_keepOnline(null));
     await _player.selectSubtitles(track?.id);
+  }
+
+  /// Searches subtitles online for the item played, in the language of the
+  /// viewer: once, unless the service could not be asked.
+  Future<void> findOnline() async {
+    final view = state.value;
+    if (view == null || !view.canFindOnline) return;
+    if (view.online.search case OnlineSearch.searching || OnlineSearch.done) {
+      return;
+    }
+    final language = _settings.subtitlesLanguage ?? view.plan.language;
+    _setOnline(
+      (online) => online.copyWith(
+        search: OnlineSearch.searching,
+        asking: online.asking,
+        fetching: online.fetching,
+      ),
+    );
+    final found = await _findIn(language, view);
+    if (!_plays(view)) return;
+    _setOnline(
+      (online) => online.copyWith(
+        search: found == null ? OnlineSearch.failed : OnlineSearch.done,
+        asking: online.asking,
+        fetching: online.fetching,
+      ),
+    );
+  }
+
+  /// Shows the subtitles [files] found online, the first that can be read.
+  Future<void> chooseOnline(List<OnlineSubtitle> files) async {
+    final view = state.value;
+    if (view == null) return;
+    final asked = ++_subtitlesAsked;
+    await _showOnline(view, files, asked, tell: true);
+  }
+
+  /// Shows the best subtitles found online in [language].
+  Future<void> chooseOnlineLanguage(String language) async {
+    final view = state.value;
+    if (view == null || !view.canFindOnline) return;
+    final asked = ++_subtitlesAsked;
+    _setOnline((online) => online.copyWith(asking: language));
+    final groups = await _findIn(language, view);
+    if (asked != _subtitlesAsked || !_plays(view)) return;
+    if (groups == null || groups.isEmpty) {
+      _setOnline(
+        (online) => online.copyWith(),
+        notice: OnlineSubtitlesFailed(none: groups != null),
+      );
+      return;
+    }
+    await _showOnline(view, _inTurn(groups), asked, tell: true);
   }
 
   /// Shows the subtitles [delay] later, for now: [keepDelay] keeps it.
@@ -452,6 +589,8 @@ class PlayerSession extends _$PlayerSession {
     if (!ref.mounted) return;
     final current = state.value ?? view;
     final progress = {...current.progress, ...?kept};
+    _searches.clear();
+    _subtitlesAsked++;
     final item = view.plan.items[index];
     final resume = PlayerRules.resumeAt(progress[item.key]);
     final next = PlayerView(
@@ -693,7 +832,145 @@ class PlayerSession extends _$PlayerSession {
       subtitlesMode: _settings.subtitles,
     );
     if (choice.audio case final audio?) await _player.selectAudio(audio);
-    await _showSubtitles(choice.subtitles, among: playback.subtitleTracks);
+    final kept = view.canFindOnline ? _onlineKept : null;
+    if (kept != null) {
+      final asked = ++_subtitlesAsked;
+      await _showSubtitles(null, among: playback.subtitleTracks);
+      if (await _showKept(view, kept, asked)) return;
+      // Those of the video, unless others were chosen meanwhile.
+      if (asked != _subtitlesAsked || !_plays(view)) return;
+    }
+    await _showSubtitles(choice.subtitles, among: _player.state.subtitleTracks);
+  }
+
+  /// Shows the subtitles [kept] from the last time, else the best in their
+  /// language: those of another episode are not for this one.
+  Future<bool> _showKept(
+    PlayerView view,
+    OnlineSubtitleChoice kept,
+    int asked,
+  ) async {
+    // The stream was opened again: they are still there.
+    if (state.value?.online.shown?.id == kept.id) return true;
+    final groups = await _findIn(kept.language, view);
+    if (groups == null || asked != _subtitlesAsked || !_plays(view)) {
+      return false;
+    }
+    final files = _inTurn(groups);
+    if (files.isEmpty) return false;
+    final same = files.where((file) => file.id == kept.id).firstOrNull;
+    return await _showOnline(view, [?same, ...files], asked, tell: false);
+  }
+
+  /// The files of [groups], in the order to try them.
+  static List<OnlineSubtitle> _inTurn(List<SubtitleGroup> groups) => [
+    for (final group in groups) ...group,
+  ];
+
+  /// Whether the item of [view] is still the one played.
+  bool _plays(PlayerView view) =>
+      ref.mounted && state.value?.index == view.index;
+
+  void _setOnline(
+    OnlineSubtitles Function(OnlineSubtitles online) change, {
+    PlayerNotice? notice,
+  }) {
+    final view = state.value;
+    if (view == null) return;
+    state = AsyncData(view._with(online: change(view.online), notice: notice));
+  }
+
+  /// What is found online in [language] for the item of [view], the best
+  /// first; null when the service cannot answer, which it logs.
+  Future<List<SubtitleGroup>?> _findIn(String language, PlayerView view) =>
+      _searches[language] ??= _search(language, view);
+
+  Future<List<SubtitleGroup>?> _search(String language, PlayerView view) async {
+    final id = view.plan.metadataId;
+    if (id == null) return const [];
+    final FoundSubtitles found;
+    try {
+      found = await _onlineSubtitles.find(
+        view.plan.kind,
+        id,
+        language: language,
+        season: view.item.season,
+        episode: view.item.episode,
+      );
+    } on MetadataFailure {
+      if (_plays(view)) unawaited(_searches.remove(language));
+      return null;
+    }
+    if (!_plays(view)) return null;
+    final playback = _player.state;
+    final groups = rankSubtitles(
+      found.files,
+      duration: playback.duration ?? _duration,
+      frameRate: playback.video?.frameRate,
+    );
+    _setOnline(
+      (online) => online.copyWith(
+        found: {...online.found, language: groups},
+        languages: {...online.languages, ...found.languages},
+        asking: online.asking == language ? null : online.asking,
+        fetching: online.fetching,
+      ),
+    );
+    return groups;
+  }
+
+  /// Fetches [files] in turn, and shows the first that can be read; false
+  /// when none can, or when another choice was [asked] meanwhile. What was
+  /// shown until then stays when it fails.
+  Future<bool> _showOnline(
+    PlayerView view,
+    List<OnlineSubtitle> files,
+    int asked, {
+    required bool tell,
+  }) async {
+    _setOnline((online) => online.copyWith(fetching: files.first));
+    for (final file in files.take(PlayerRules.onlineTries)) {
+      final List<SubtitleCue> cues;
+      try {
+        cues = await _onlineSubtitles.read(file);
+      } on MetadataFailure catch (failure) {
+        if (asked != _subtitlesAsked || !_plays(view)) return false;
+        // Another file may do; another request would not.
+        if (failure is MetadataUnreadable || failure is MetadataNotFound) {
+          continue;
+        }
+        break;
+      }
+      if (asked != _subtitlesAsked || !_plays(view)) return false;
+      final timeline = SubtitleTimeline.of(cues);
+      _setOnline(
+        (online) => online.showing(file, timeline),
+        notice: tell ? OnlineSubtitlesShown(file.language) : null,
+      );
+      unawaited(_keepOnline((language: file.language, id: file.id)));
+      await _showSubtitles(null, among: _player.state.subtitleTracks);
+      return true;
+    }
+    _setOnline(
+      (online) => online.copyWith(),
+      notice: tell ? const OnlineSubtitlesFailed(none: false) : null,
+    );
+    return false;
+  }
+
+  /// Keeps [subtitles] for the movie, or the series; null for none.
+  Future<void> _keepOnline(OnlineSubtitleChoice? subtitles) async {
+    if (subtitles == _onlineKept) return;
+    _onlineKept = subtitles;
+    final plan = state.value?.plan;
+    if (plan == null) return;
+    await _choices?.chooseOnlineSubtitles(
+      plan.source,
+      plan.kind,
+      plan.work,
+      subtitles,
+      at: _clock.now(),
+    );
   }
 
   /// Shows the subtitles [id] of [among], none when null, unless they

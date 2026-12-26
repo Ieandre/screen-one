@@ -177,6 +177,15 @@ void main() {
       expect(find.byType(BackdropFilter), findsNothing);
     });
 
+    testWidgets('a heading starts a part of the column', (tester) async {
+      await onScreen(tester, const TrackHeading('En ligne'));
+      expect(find.byType(Text), findsOneWidget);
+
+      await onScreen(tester, const TrackHeading('En ligne', note: 'Aucun'));
+      expect(find.text('En ligne'), findsOneWidget);
+      expect(find.text('Aucun'), findsOneWidget);
+    });
+
     testWidgets('« Synchroniser » opens something, and tells the delay', (
       tester,
     ) async {

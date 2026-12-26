@@ -18,13 +18,23 @@ const tablesOfVersion15 = [
   'recent_searches',
 ];
 
-/// The statement that drops the table added by version 17.
-const dropTableOfVersion17 = 'DROP TABLE playlist_videos';
+/// The statements that drop the columns added by version 18.
+const dropColumnsOfVersion18 = [
+  'ALTER TABLE title_choices DROP COLUMN online_language',
+  'ALTER TABLE title_choices DROP COLUMN online_subtitle',
+];
+
+/// The statements that drop the table added by version 17, and what was
+/// added after it.
+const List<String> dropTableOfVersion17 = [
+  ...dropColumnsOfVersion18,
+  'DROP TABLE playlist_videos',
+];
 
 /// The statements that drop [tablesOfVersion15], and those added after
 /// them.
 final List<String> dropTablesOfVersion15 = [
-  dropTableOfVersion17,
+  ...dropTableOfVersion17,
   for (final table in tablesOfVersion15) 'DROP TABLE $table',
 ];
 

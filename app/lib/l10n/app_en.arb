@@ -2884,6 +2884,59 @@
   "@playerSubtitlesForcedShort": {
     "description": "Player notification: the variant of the subtitles, in lower case."
   },
+  "playerOnline": "Online",
+  "@playerOnline": {
+    "description": "Player, subtitles: heading over those found online."
+  },
+  "playerOnlineShort": "online",
+  "@playerOnlineShort": {
+    "description": "Player notification: what tells subtitles found online from those of the video, in brackets."
+  },
+  "playerOnlineSearching": "Searching…",
+  "@playerOnlineSearching": {
+    "description": "Player, subtitles found online: the search goes on."
+  },
+  "playerOnlineNone": "None in your language",
+  "@playerOnlineNone": {
+    "description": "Player, subtitles found online: there is none in the language of the viewer."
+  },
+  "playerOnlineUnreachable": "Can’t search right now",
+  "@playerOnlineUnreachable": {
+    "description": "Player, subtitles found online: the service does not answer."
+  },
+  "playerOnlineOthers": "Other languages",
+  "@playerOnlineOthers": {
+    "description": "Player, subtitles found online: row that shows the other languages."
+  },
+  "playerOnlineLoading": "Loading…",
+  "@playerOnlineLoading": {
+    "description": "Player, subtitles found online: those asked are on their way."
+  },
+  "playerOnlineHearingImpaired": "For the hard of hearing",
+  "@playerOnlineHearingImpaired": {
+    "description": "Player, subtitles found online: they also tell the sounds."
+  },
+  "playerOnlineMachineMade": "Automatic translation",
+  "@playerOnlineMachineMade": {
+    "description": "Player, subtitles found online: made by a machine."
+  },
+  "playerOnlineNoneInLanguage": "No subtitles online in this language",
+  "@playerOnlineNoneInLanguage": {
+    "description": "Player notification: the search in the language asked found nothing."
+  },
+  "playerOnlineFailed": "These subtitles can’t be shown",
+  "@playerOnlineFailed": {
+    "description": "Player notification: the subtitles found online that were asked cannot be fetched or read."
+  },
+  "playerOnlineVersion": "Version {number}",
+  "@playerOnlineVersion": {
+    "description": "Player, subtitles found online: several in a language, whose timings differ.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "playerSync": "Sync",
   "@playerSync": {
     "description": "Panel « Audio et sous-titres »: opens the bar that moves the subtitles in time."
@@ -4298,7 +4351,7 @@
   "@settingsPrivacyValue": {
     "description": "About, value of the privacy row."
   },
-  "settingsPrivacyText": "Your credentials stay encrypted on this device. Screen One has no account and no server: the app only talks to your provider, to TMDB for the pages of movies and series, to XML TV Fr when the guide of the French channels has gaps, and to GitHub, where its new versions are published. The full policy is on our website: scan this code with your phone.",
+  "settingsPrivacyText": "Your credentials stay encrypted on this device. Screen One has no account and no server: the app only talks to your provider, to TMDB for the pages of movies and series, to The Subtitle Database for the subtitles found online, to XML TV Fr when the guide of the French channels has gaps, and to GitHub, where its new versions are published. The full policy is on our website: scan this code with your phone.",
   "@settingsPrivacyText": {
     "description": "About, text of the privacy panel, over the QR code of the full policy."
   },
@@ -4309,6 +4362,10 @@
   "settingsTmdbNotice": "Movies and series: information and images provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
   "@settingsTmdbNotice": {
     "description": "About: the mention TMDB asks for."
+  },
+  "settingsSubtitlesNotice": "Online subtitles: provided by The Subtitle Database (thesubtitledb.org).",
+  "@settingsSubtitlesNotice": {
+    "description": "About: credits the service of the subtitles found online."
   },
   "updateCheck": "Check for updates",
   "@updateCheck": {

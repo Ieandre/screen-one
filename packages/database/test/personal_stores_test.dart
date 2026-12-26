@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 import 'package:test/test.dart';
+
+import 'support/versions.dart';
 
 const _source = SourceId('source-1');
 const _other = SourceId('source-2');
@@ -199,6 +203,64 @@ void main() {
       expect(
         (await store.choice(_source, CatalogKind.series, _series))?.version,
         isNull,
+      );
+    });
+
+    test('keeps the subtitles found online, and forgets them', () async {
+      Future<void> keep(OnlineSubtitleChoice? subtitles) =>
+          store.chooseOnlineSubtitles(
+            _source,
+            CatalogKind.movie,
+            _movie,
+            subtitles,
+            at: _monday,
+          );
+      await keep((language: 'fr', id: 7));
+      await store.chooseVersion(
+        _source,
+        CatalogKind.movie,
+        _movie,
+        12,
+        at: _tuesday,
+      );
+      expect(
+        await store.choice(_source, CatalogKind.movie, _movie),
+        TitleChoice(
+          version: 12,
+          onlineSubtitles: (language: 'fr', id: 7),
+          modifiedAt: _tuesday,
+        ),
+      );
+
+      await keep(null);
+      final left = await store.choice(_source, CatalogKind.movie, _movie);
+      expect(left?.onlineSubtitles, isNull);
+      expect(left?.version, 12);
+    });
+
+    test('keeps the choices made before the subtitles found online', () async {
+      final folder = await Directory.systemTemp.createTemp('screen_one');
+      addTearDown(() => folder.delete(recursive: true));
+      final file = File('${folder.path}/test.db');
+      final before = ScreenOneDatabase.openHere(file);
+      await TitleChoiceStore(
+        before,
+        profile: _profile,
+      ).chooseVersion(_source, CatalogKind.movie, _movie, 12, at: _monday);
+      for (final statement in dropColumnsOfVersion18) {
+        await before.customStatement(statement);
+      }
+      await before.customStatement('PRAGMA user_version = 17');
+      await before.close();
+
+      final after = ScreenOneDatabase.openHere(file);
+      addTearDown(after.close);
+      expect(
+        await TitleChoiceStore(
+          after,
+          profile: _profile,
+        ).choice(_source, CatalogKind.movie, _movie),
+        TitleChoice(version: 12, modifiedAt: _monday),
       );
     });
   });

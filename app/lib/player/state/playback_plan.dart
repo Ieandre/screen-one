@@ -75,6 +75,7 @@ final class PlaybackPlan {
     this.start = 0,
     this.fromStart = false,
     this.logo,
+    this.metadataId,
   });
 
   /// The source of the videos.
@@ -85,6 +86,10 @@ final class PlaybackPlan {
 
   /// The work: its delay of the subtitles is one per movie or per series.
   final WorkKey work;
+
+  /// The identifier of the work in the metadata source, when it is matched:
+  /// the subtitles found online are asked with it.
+  final int? metadataId;
 
   /// The logo of the title, at the top left; its name without it.
   final Uri? logo;

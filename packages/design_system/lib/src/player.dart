@@ -466,6 +466,46 @@ class _TrackColumnState extends State<_TrackColumn> {
   }
 }
 
+/// Starts a part of a column of the panel « Audio et sous-titres », between
+/// two rows: its [title], and a [note] when it has no row to show.
+class TrackHeading extends StatelessWidget {
+  /// The heading [title].
+  const new(this.title, {this.note, super.key});
+
+  /// « En ligne ».
+  final String title;
+
+  /// « Recherche… ».
+  final String? note;
+
+  static const _padding = EdgeInsets.only(top: 14, bottom: 8);
+  static const _gap = 8.0;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: _padding,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: _gap,
+      children: [
+        Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: ScreenOnePlayerText.columnTitle,
+        ),
+        if (note case final note?)
+          Text(
+            note,
+            style: ScreenOnePlayerText.trackSub.copyWith(
+              color: TrackRow._subRest,
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
 /// A choice of the panel « Audio et sous-titres »: its [label], what it is
 /// ([sub]), and a check when it is the [chosen] one. Selected, it turns
 /// white and grows a little. [opens] another panel, it has a chevron.
