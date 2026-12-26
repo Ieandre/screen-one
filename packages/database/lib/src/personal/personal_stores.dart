@@ -243,6 +243,10 @@ final class TitleChoiceStore implements TitleChoiceRepository {
     return TitleChoice(
       version: row.version,
       subtitleDelay: Duration(milliseconds: row.subtitleDelay),
+      onlineSubtitles: switch ((row.onlineLanguage, row.onlineSubtitle)) {
+        (final language?, final id?) => (language: language, id: id),
+        _ => null,
+      },
       modifiedAt: fromSeconds(row.modifiedAt)!,
     );
   }
@@ -254,17 +258,13 @@ final class TitleChoiceStore implements TitleChoiceRepository {
     WorkKey work,
     int version, {
     required DateTime at,
-  }) => _database.transaction(() async {
-    final kept = await _row(source, kind, work);
-    await _keep(
-      source,
-      kind,
-      work,
-      version: version,
-      delay: kept?.subtitleDelay ?? 0,
-      at: at,
-    );
-  });
+  }) => _keep(
+    source,
+    kind,
+    work,
+    TitleChoicesCompanion(version: Value(version)),
+    at: at,
+  );
 
   @override
   Future<void> delaySubtitles(
@@ -273,17 +273,31 @@ final class TitleChoiceStore implements TitleChoiceRepository {
     WorkKey work,
     Duration delay, {
     required DateTime at,
-  }) => _database.transaction(() async {
-    final kept = await _row(source, kind, work);
-    await _keep(
-      source,
-      kind,
-      work,
-      version: kept?.version,
-      delay: delay.inMilliseconds,
-      at: at,
-    );
-  });
+  }) => _keep(
+    source,
+    kind,
+    work,
+    TitleChoicesCompanion(subtitleDelay: Value(delay.inMilliseconds)),
+    at: at,
+  );
+
+  @override
+  Future<void> chooseOnlineSubtitles(
+    SourceId source,
+    CatalogKind kind,
+    WorkKey work,
+    OnlineSubtitleChoice? subtitles, {
+    required DateTime at,
+  }) => _keep(
+    source,
+    kind,
+    work,
+    TitleChoicesCompanion(
+      onlineLanguage: Value(subtitles?.language),
+      onlineSubtitle: Value(subtitles?.id),
+    ),
+    at: at,
+  );
 
   Future<TitleChoiceRow?> _row(
     SourceId source,
@@ -299,24 +313,28 @@ final class TitleChoiceStore implements TitleChoiceRepository {
           ))
           .getSingleOrNull();
 
+  /// Keeps what [change] says of the work, and leaves the rest as it was.
   Future<void> _keep(
     SourceId source,
     CatalogKind kind,
-    WorkKey work, {
-    required int? version,
-    required int delay,
+    WorkKey work,
+    TitleChoicesCompanion change, {
     required DateTime at,
-  }) => _database
-      .into(_table)
-      .insertOnConflictUpdate(
-        TitleChoicesCompanion.insert(
-          profileId: profile.value,
-          sourceId: source.value,
-          kind: kind,
-          work: work.value,
-          version: Value(version),
-          subtitleDelay: delay,
-          modifiedAt: toSeconds(at)!,
-        ),
-      );
+  }) {
+    final row = change.copyWith(
+      profileId: Value(profile.value),
+      sourceId: Value(source.value),
+      kind: Value(kind),
+      work: Value(work.value),
+      modifiedAt: Value(toSeconds(at)!),
+    );
+    return _database
+        .into(_table)
+        .insert(
+          change.subtitleDelay.present
+              ? row
+              : row.copyWith(subtitleDelay: const Value(0)),
+          onConflict: DoUpdate((_) => row),
+        );
+  }
 }

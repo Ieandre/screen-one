@@ -124,9 +124,10 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
   /// their versions kept in a few bytes each. 13: the profiles, and the
   /// age ratings of the titles. 14: the settings of the device. 15: the
   /// search index of the works, and « Recherches récentes ». 16: those of
-  /// each profile. 17: the videos of the playlists.
+  /// each profile. 17: the videos of the playlists. 18: the subtitles found
+  /// online chosen for a work.
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   /// The key of [source] in the catalog tables, or null when it has none
   /// yet.
@@ -217,6 +218,11 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
         await migrator.createTable(playlistVideos);
         await migrator.createIndex(playlistVideosSeries);
       }
+      // Made with the columns when made above.
+      if (from >= 13 && from < 18) {
+        await migrator.addColumn(titleChoices, titleChoices.onlineLanguage);
+        await migrator.addColumn(titleChoices, titleChoices.onlineSubtitle);
+      }
     },
   );
 
@@ -249,12 +255,13 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
     final first = newProfileId().value;
     Future<void> keepFor(
       TableInfo<Table, Object?> table,
-      GeneratedColumn<String> profile,
-    ) => migrator.alterTable(
+      GeneratedColumn<String> profile, {
+      List<GeneratedColumn<Object>> added = const [],
+    }) => migrator.alterTable(
       TableMigration(
         table,
         columnTransformer: {profile: Constant(first)},
-        newColumns: [profile],
+        newColumns: [profile, ...added],
       ),
     );
     // The tables made above for an older version have the profiles already.
@@ -262,7 +269,11 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
     if (from >= 10) {
       await keepFor(watchProgresses, watchProgresses.profileId);
       await keepFor(myListEntries, myListEntries.profileId);
-      await keepFor(titleChoices, titleChoices.profileId);
+      await keepFor(
+        titleChoices,
+        titleChoices.profileId,
+        added: [titleChoices.onlineLanguage, titleChoices.onlineSubtitle],
+      );
       // Remade by the copy as it was: remade for the profiles.
       await customStatement('DROP INDEX IF EXISTS watch_progresses_by_time');
       await migrator.createIndex(watchProgressesByTime);

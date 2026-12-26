@@ -219,6 +219,14 @@ MetadataService metadataService(Ref ref) {
   return service;
 }
 
+/// The subtitles found online: The Subtitle Database, behind its interface.
+@Riverpod(keepAlive: true)
+OnlineSubtitleService onlineSubtitleService(Ref ref) {
+  final service = TheSubtitleDbService();
+  ref.onDispose(service.close);
+  return service;
+}
+
 /// Where the recap, the intro and the credits of an episode are:
 /// TheIntroDB, behind its interface.
 @Riverpod(keepAlive: true)

@@ -11216,6 +11216,28 @@ class $TitleChoicesTable extends TitleChoices
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _onlineLanguageMeta = const VerificationMeta(
+    'onlineLanguage',
+  );
+  @override
+  late final GeneratedColumn<String> onlineLanguage = GeneratedColumn<String>(
+    'online_language',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _onlineSubtitleMeta = const VerificationMeta(
+    'onlineSubtitle',
+  );
+  @override
+  late final GeneratedColumn<int> onlineSubtitle = GeneratedColumn<int>(
+    'online_subtitle',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _modifiedAtMeta = const VerificationMeta(
     'modifiedAt',
   );
@@ -11235,6 +11257,8 @@ class $TitleChoicesTable extends TitleChoices
     work,
     version,
     subtitleDelay,
+    onlineLanguage,
+    onlineSubtitle,
     modifiedAt,
   ];
   @override
@@ -11290,6 +11314,24 @@ class $TitleChoicesTable extends TitleChoices
     } else if (isInserting) {
       context.missing(_subtitleDelayMeta);
     }
+    if (data.containsKey('online_language')) {
+      context.handle(
+        _onlineLanguageMeta,
+        onlineLanguage.isAcceptableOrUnknown(
+          data['online_language']!,
+          _onlineLanguageMeta,
+        ),
+      );
+    }
+    if (data.containsKey('online_subtitle')) {
+      context.handle(
+        _onlineSubtitleMeta,
+        onlineSubtitle.isAcceptableOrUnknown(
+          data['online_subtitle']!,
+          _onlineSubtitleMeta,
+        ),
+      );
+    }
     if (data.containsKey('modified_at')) {
       context.handle(
         _modifiedAtMeta,
@@ -11333,6 +11375,14 @@ class $TitleChoicesTable extends TitleChoices
         DriftSqlType.int,
         data['${effectivePrefix}subtitle_delay'],
       )!,
+      onlineLanguage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}online_language'],
+      ),
+      onlineSubtitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}online_subtitle'],
+      ),
       modifiedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}modified_at'],
@@ -11368,6 +11418,12 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
   /// The delay of the subtitles, in milliseconds (negative: earlier).
   final int subtitleDelay;
 
+  /// The language of the subtitles found online that are shown, if any.
+  final String? onlineLanguage;
+
+  /// The identifier of these subtitles at their service.
+  final int? onlineSubtitle;
+
   /// When a choice was last made, in seconds since 1970, UTC: when the row
   /// was last modified.
   final int modifiedAt;
@@ -11378,6 +11434,8 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
     required this.work,
     this.version,
     required this.subtitleDelay,
+    this.onlineLanguage,
+    this.onlineSubtitle,
     required this.modifiedAt,
   });
   @override
@@ -11395,6 +11453,12 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
       map['version'] = Variable<int>(version);
     }
     map['subtitle_delay'] = Variable<int>(subtitleDelay);
+    if (!nullToAbsent || onlineLanguage != null) {
+      map['online_language'] = Variable<String>(onlineLanguage);
+    }
+    if (!nullToAbsent || onlineSubtitle != null) {
+      map['online_subtitle'] = Variable<int>(onlineSubtitle);
+    }
     map['modified_at'] = Variable<int>(modifiedAt);
     return map;
   }
@@ -11409,6 +11473,12 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
           ? const Value.absent()
           : Value(version),
       subtitleDelay: Value(subtitleDelay),
+      onlineLanguage: onlineLanguage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(onlineLanguage),
+      onlineSubtitle: onlineSubtitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(onlineSubtitle),
       modifiedAt: Value(modifiedAt),
     );
   }
@@ -11427,6 +11497,8 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
       work: serializer.fromJson<String>(json['work']),
       version: serializer.fromJson<int?>(json['version']),
       subtitleDelay: serializer.fromJson<int>(json['subtitleDelay']),
+      onlineLanguage: serializer.fromJson<String?>(json['onlineLanguage']),
+      onlineSubtitle: serializer.fromJson<int?>(json['onlineSubtitle']),
       modifiedAt: serializer.fromJson<int>(json['modifiedAt']),
     );
   }
@@ -11442,6 +11514,8 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
       'work': serializer.toJson<String>(work),
       'version': serializer.toJson<int?>(version),
       'subtitleDelay': serializer.toJson<int>(subtitleDelay),
+      'onlineLanguage': serializer.toJson<String?>(onlineLanguage),
+      'onlineSubtitle': serializer.toJson<int?>(onlineSubtitle),
       'modifiedAt': serializer.toJson<int>(modifiedAt),
     };
   }
@@ -11453,6 +11527,8 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
     String? work,
     Value<int?> version = const Value.absent(),
     int? subtitleDelay,
+    Value<String?> onlineLanguage = const Value.absent(),
+    Value<int?> onlineSubtitle = const Value.absent(),
     int? modifiedAt,
   }) => TitleChoiceRow(
     profileId: profileId ?? this.profileId,
@@ -11461,6 +11537,12 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
     work: work ?? this.work,
     version: version.present ? version.value : this.version,
     subtitleDelay: subtitleDelay ?? this.subtitleDelay,
+    onlineLanguage: onlineLanguage.present
+        ? onlineLanguage.value
+        : this.onlineLanguage,
+    onlineSubtitle: onlineSubtitle.present
+        ? onlineSubtitle.value
+        : this.onlineSubtitle,
     modifiedAt: modifiedAt ?? this.modifiedAt,
   );
   TitleChoiceRow copyWithCompanion(TitleChoicesCompanion data) {
@@ -11473,6 +11555,12 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
       subtitleDelay: data.subtitleDelay.present
           ? data.subtitleDelay.value
           : this.subtitleDelay,
+      onlineLanguage: data.onlineLanguage.present
+          ? data.onlineLanguage.value
+          : this.onlineLanguage,
+      onlineSubtitle: data.onlineSubtitle.present
+          ? data.onlineSubtitle.value
+          : this.onlineSubtitle,
       modifiedAt: data.modifiedAt.present
           ? data.modifiedAt.value
           : this.modifiedAt,
@@ -11488,6 +11576,8 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
           ..write('work: $work, ')
           ..write('version: $version, ')
           ..write('subtitleDelay: $subtitleDelay, ')
+          ..write('onlineLanguage: $onlineLanguage, ')
+          ..write('onlineSubtitle: $onlineSubtitle, ')
           ..write('modifiedAt: $modifiedAt')
           ..write(')'))
         .toString();
@@ -11501,6 +11591,8 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
     work,
     version,
     subtitleDelay,
+    onlineLanguage,
+    onlineSubtitle,
     modifiedAt,
   );
   @override
@@ -11513,6 +11605,8 @@ class TitleChoiceRow extends DataClass implements Insertable<TitleChoiceRow> {
           other.work == this.work &&
           other.version == this.version &&
           other.subtitleDelay == this.subtitleDelay &&
+          other.onlineLanguage == this.onlineLanguage &&
+          other.onlineSubtitle == this.onlineSubtitle &&
           other.modifiedAt == this.modifiedAt);
 }
 
@@ -11523,6 +11617,8 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
   final Value<String> work;
   final Value<int?> version;
   final Value<int> subtitleDelay;
+  final Value<String?> onlineLanguage;
+  final Value<int?> onlineSubtitle;
   final Value<int> modifiedAt;
   final Value<int> rowid;
   const TitleChoicesCompanion({
@@ -11532,6 +11628,8 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
     this.work = const Value.absent(),
     this.version = const Value.absent(),
     this.subtitleDelay = const Value.absent(),
+    this.onlineLanguage = const Value.absent(),
+    this.onlineSubtitle = const Value.absent(),
     this.modifiedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -11542,6 +11640,8 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
     required String work,
     this.version = const Value.absent(),
     required int subtitleDelay,
+    this.onlineLanguage = const Value.absent(),
+    this.onlineSubtitle = const Value.absent(),
     required int modifiedAt,
     this.rowid = const Value.absent(),
   }) : profileId = Value(profileId),
@@ -11557,6 +11657,8 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
     Expression<String>? work,
     Expression<int>? version,
     Expression<int>? subtitleDelay,
+    Expression<String>? onlineLanguage,
+    Expression<int>? onlineSubtitle,
     Expression<int>? modifiedAt,
     Expression<int>? rowid,
   }) {
@@ -11567,6 +11669,8 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
       if (work != null) 'work': work,
       if (version != null) 'version': version,
       if (subtitleDelay != null) 'subtitle_delay': subtitleDelay,
+      if (onlineLanguage != null) 'online_language': onlineLanguage,
+      if (onlineSubtitle != null) 'online_subtitle': onlineSubtitle,
       if (modifiedAt != null) 'modified_at': modifiedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -11579,6 +11683,8 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
     Value<String>? work,
     Value<int?>? version,
     Value<int>? subtitleDelay,
+    Value<String?>? onlineLanguage,
+    Value<int?>? onlineSubtitle,
     Value<int>? modifiedAt,
     Value<int>? rowid,
   }) {
@@ -11589,6 +11695,8 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
       work: work ?? this.work,
       version: version ?? this.version,
       subtitleDelay: subtitleDelay ?? this.subtitleDelay,
+      onlineLanguage: onlineLanguage ?? this.onlineLanguage,
+      onlineSubtitle: onlineSubtitle ?? this.onlineSubtitle,
       modifiedAt: modifiedAt ?? this.modifiedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -11617,6 +11725,12 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
     if (subtitleDelay.present) {
       map['subtitle_delay'] = Variable<int>(subtitleDelay.value);
     }
+    if (onlineLanguage.present) {
+      map['online_language'] = Variable<String>(onlineLanguage.value);
+    }
+    if (onlineSubtitle.present) {
+      map['online_subtitle'] = Variable<int>(onlineSubtitle.value);
+    }
     if (modifiedAt.present) {
       map['modified_at'] = Variable<int>(modifiedAt.value);
     }
@@ -11635,6 +11749,8 @@ class TitleChoicesCompanion extends UpdateCompanion<TitleChoiceRow> {
           ..write('work: $work, ')
           ..write('version: $version, ')
           ..write('subtitleDelay: $subtitleDelay, ')
+          ..write('onlineLanguage: $onlineLanguage, ')
+          ..write('onlineSubtitle: $onlineSubtitle, ')
           ..write('modifiedAt: $modifiedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -18991,6 +19107,8 @@ typedef $$TitleChoicesTableCreateCompanionBuilder =
       required String work,
       Value<int?> version,
       required int subtitleDelay,
+      Value<String?> onlineLanguage,
+      Value<int?> onlineSubtitle,
       required int modifiedAt,
       Value<int> rowid,
     });
@@ -19002,6 +19120,8 @@ typedef $$TitleChoicesTableUpdateCompanionBuilder =
       Value<String> work,
       Value<int?> version,
       Value<int> subtitleDelay,
+      Value<String?> onlineLanguage,
+      Value<int?> onlineSubtitle,
       Value<int> modifiedAt,
       Value<int> rowid,
     });
@@ -19043,6 +19163,16 @@ class $$TitleChoicesTableFilterComposer
 
   ColumnFilters<int> get subtitleDelay => $composableBuilder(
     column: $table.subtitleDelay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get onlineLanguage => $composableBuilder(
+    column: $table.onlineLanguage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get onlineSubtitle => $composableBuilder(
+    column: $table.onlineSubtitle,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19091,6 +19221,16 @@ class $$TitleChoicesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get onlineLanguage => $composableBuilder(
+    column: $table.onlineLanguage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get onlineSubtitle => $composableBuilder(
+    column: $table.onlineSubtitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get modifiedAt => $composableBuilder(
     column: $table.modifiedAt,
     builder: (column) => ColumnOrderings(column),
@@ -19123,6 +19263,16 @@ class $$TitleChoicesTableAnnotationComposer
 
   GeneratedColumn<int> get subtitleDelay => $composableBuilder(
     column: $table.subtitleDelay,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get onlineLanguage => $composableBuilder(
+    column: $table.onlineLanguage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get onlineSubtitle => $composableBuilder(
+    column: $table.onlineSubtitle,
     builder: (column) => column,
   );
 
@@ -19175,6 +19325,8 @@ class $$TitleChoicesTableTableManager
                 Value<String> work = const Value.absent(),
                 Value<int?> version = const Value.absent(),
                 Value<int> subtitleDelay = const Value.absent(),
+                Value<String?> onlineLanguage = const Value.absent(),
+                Value<int?> onlineSubtitle = const Value.absent(),
                 Value<int> modifiedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TitleChoicesCompanion(
@@ -19184,6 +19336,8 @@ class $$TitleChoicesTableTableManager
                 work: work,
                 version: version,
                 subtitleDelay: subtitleDelay,
+                onlineLanguage: onlineLanguage,
+                onlineSubtitle: onlineSubtitle,
                 modifiedAt: modifiedAt,
                 rowid: rowid,
               ),
@@ -19195,6 +19349,8 @@ class $$TitleChoicesTableTableManager
                 required String work,
                 Value<int?> version = const Value.absent(),
                 required int subtitleDelay,
+                Value<String?> onlineLanguage = const Value.absent(),
+                Value<int?> onlineSubtitle = const Value.absent(),
                 required int modifiedAt,
                 Value<int> rowid = const Value.absent(),
               }) => TitleChoicesCompanion.insert(
@@ -19204,6 +19360,8 @@ class $$TitleChoicesTableTableManager
                 work: work,
                 version: version,
                 subtitleDelay: subtitleDelay,
+                onlineLanguage: onlineLanguage,
+                onlineSubtitle: onlineSubtitle,
                 modifiedAt: modifiedAt,
                 rowid: rowid,
               ),

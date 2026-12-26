@@ -49,6 +49,10 @@ abstract final class PlayerRules {
   /// The buttons « Reculer » and « Avancer » move this far.
   static const buttonStep = Duration(seconds: 10);
 
+  /// How many files of subtitles found online are tried before giving up:
+  /// some cannot be read, or are in another language than they say.
+  static const onlineTries = 4;
+
   /// The speeds of the player, in the order a press goes through them.
   static const speeds = [1.0, 1.25, 1.5, 0.75];
 

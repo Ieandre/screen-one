@@ -83,7 +83,7 @@ final class ResumePlanProvider
   }
 }
 
-String _$resumePlanHash() => r'b6c6f0a96634559ad3cad448c663ca7b901e7d3c';
+String _$resumePlanHash() => r'431883288029c3a0c59141443ac98ba2c878505d';
 
 /// What plays the work [work] of [kind] from where it was left, as the main
 /// button of its page does, from another screen: a movie, or a series from

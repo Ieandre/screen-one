@@ -52,12 +52,65 @@ final class PlayerPlaybackProvider
 
 String _$playerPlaybackHash() => r'33a9ab2a85569dd6cd9ec21cd9444aa23bb27315';
 
-/// The subtitles of the video played, each time they change.
+/// Where the video is at any moment, for the subtitles found online.
+
+@ProviderFor(subtitlePlayhead)
+final subtitlePlayheadProvider = SubtitlePlayheadProvider._();
+
+/// Where the video is at any moment, for the subtitles found online.
+
+final class SubtitlePlayheadProvider
+    extends
+        $FunctionalProvider<
+          SubtitlePlayhead,
+          SubtitlePlayhead,
+          SubtitlePlayhead
+        >
+    with $Provider<SubtitlePlayhead> {
+  /// Where the video is at any moment, for the subtitles found online.
+  SubtitlePlayheadProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'subtitlePlayheadProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$subtitlePlayheadHash();
+
+  @$internal
+  @override
+  $ProviderElement<SubtitlePlayhead> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SubtitlePlayhead create(Ref ref) {
+    return subtitlePlayhead(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SubtitlePlayhead value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SubtitlePlayhead>(value),
+    );
+  }
+}
+
+String _$subtitlePlayheadHash() => r'54e997c85daf05d1b83aa4c5a157a24ef69ce3cd';
+
+/// The subtitles to draw, each time they change: those found online when
+/// they are chosen, else those of the video.
 
 @ProviderFor(playerSubtitles)
 final playerSubtitlesProvider = PlayerSubtitlesProvider._();
 
-/// The subtitles of the video played, each time they change.
+/// The subtitles to draw, each time they change: those found online when
+/// they are chosen, else those of the video.
 
 final class PlayerSubtitlesProvider
     extends
@@ -67,7 +120,8 @@ final class PlayerSubtitlesProvider
           Stream<List<String>>
         >
     with $FutureModifier<List<String>>, $StreamProvider<List<String>> {
-  /// The subtitles of the video played, each time they change.
+  /// The subtitles to draw, each time they change: those found online when
+  /// they are chosen, else those of the video.
   PlayerSubtitlesProvider._()
     : super(
         from: null,
@@ -94,7 +148,7 @@ final class PlayerSubtitlesProvider
   }
 }
 
-String _$playerSubtitlesHash() => r'3be813e5df2dad77dbb89a388464b9af9cea9bd2';
+String _$playerSubtitlesHash() => r'1a0684c94ee25887f27d9e5ac28e56a8d2d43f0c';
 
 /// Playing the [PlaybackPlan] of [playerQueueProvider]: a movie, or
 /// episodes one after the other. It resumes where each was left, keeps how
@@ -139,7 +193,7 @@ final class PlayerSessionProvider
   PlayerSession create() => PlayerSession();
 }
 
-String _$playerSessionHash() => r'7242aa0a937032991ac30f3070984f01e8b6eb86';
+String _$playerSessionHash() => r'948989a651c96bb505b85b77b9d79525ab3355e1';
 
 /// Playing the [PlaybackPlan] of [playerQueueProvider]: a movie, or
 /// episodes one after the other. It resumes where each was left, keeps how

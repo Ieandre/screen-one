@@ -1474,6 +1474,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     ),
     _Shown(SettingsItems.note(SettingsNote(text.settingsTmdbNotice))),
+    _Shown(SettingsItems.note(SettingsNote(text.settingsSubtitlesNotice))),
     _Shown(SettingsItems.note(SettingsNote(text.settingsSegmentsNotice))),
   ];
 

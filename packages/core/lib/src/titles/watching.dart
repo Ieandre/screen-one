@@ -61,6 +61,10 @@ abstract class WatchProgress with _$WatchProgress {
   }) = _WatchProgress;
 }
 
+/// Subtitles found online: their language (ISO 639-1), and their identifier
+/// at the service.
+typedef OnlineSubtitleChoice = ({String language, int id});
+
 /// What the user chose for a work, kept for the next time.
 @freezed
 abstract class TitleChoice with _$TitleChoice {
@@ -75,6 +79,10 @@ abstract class TitleChoice with _$TitleChoice {
     /// How much later than the provider's timing the subtitles are shown
     /// (negative: earlier), for the movie or the whole series.
     @Default(Duration.zero) Duration subtitleDelay,
+
+    /// The subtitles found online last chosen, if any still are: for a
+    /// series, those of an episode, whose language the others follow.
+    OnlineSubtitleChoice? onlineSubtitles,
   }) = _TitleChoice;
 }
 

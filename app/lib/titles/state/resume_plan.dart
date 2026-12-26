@@ -67,6 +67,7 @@ Future<PlaybackPlan?> resumePlan(
       info: info,
       overview: summary?.overview ?? title.work.plot,
       picture: summary?.backdrop ?? title.work.backdrop,
+      metadataId: id,
       logo: details?.logo,
       duration: details?.runtime,
       fromStart: kept.any((progress) => progress.finished),

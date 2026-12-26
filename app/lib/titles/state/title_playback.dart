@@ -6,6 +6,7 @@ import 'package:screen_one_player/screen_one_player.dart';
 /// What plays the movie [work] of [source], named [title]: one item, that
 /// [request] plays.
 ///
+/// [metadataId] is the movie in the metadata source, if it is matched.
 /// [info] is the provider's page of the version, if read; [fromStart] plays
 /// it from its start, whatever was watched.
 PlaybackPlan moviePlan({
@@ -17,6 +18,7 @@ PlaybackPlan moviePlan({
   MovieInfo? info,
   String? overview,
   Uri? picture,
+  int? metadataId,
   Uri? logo,
   Duration? duration,
   bool fromStart = false,
@@ -25,6 +27,7 @@ PlaybackPlan moviePlan({
   kind: CatalogKind.movie,
   work: work.key,
   language: language,
+  metadataId: metadataId,
   logo: logo,
   fromStart: fromStart,
   items: [

@@ -1,8 +1,10 @@
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/ui/live_text.dart';
 import 'package:screen_one/live/ui/trouble_text.dart';
+import 'package:screen_one/player/state/online_subtitles.dart';
 import 'package:screen_one/player/state/playback_plan.dart';
 import 'package:screen_one/player/state/player_session.dart';
+import 'package:screen_one/player/state/subtitle_rows.dart';
 import 'package:screen_one/subscriptions/ui/source_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
@@ -90,6 +92,25 @@ extension PlayerWording on AppLocalizations {
         trackNumbered(number);
   }
 
+  /// The language [code] (ISO 639-1) of subtitles found online.
+  String onlineLanguageOf(String code) => languageOf(code) ?? code;
+
+  /// What tells the subtitles of [row] from the others of their language.
+  String onlineVariantOf(OnlineSubtitlesRow row) => [
+    if (!row.isOnly) playerOnlineVersion(row.number),
+    if (row.files.first.isHearingImpaired) playerOnlineHearingImpaired,
+    if (row.files.first.isMachineMade) playerOnlineMachineMade,
+  ].join(' · ');
+
+  /// What « En ligne » says when it lacks subtitles in the language of the
+  /// viewer.
+  String? onlineNoteOf(OnlineSubtitles online) => switch (online.search) {
+    OnlineSearch.none || OnlineSearch.searching => playerOnlineSearching,
+    OnlineSearch.failed => playerOnlineUnreachable,
+    OnlineSearch.done when online.found.values.first.isNotEmpty => null,
+    OnlineSearch.done => playerOnlineNone,
+  };
+
   /// What the button that skips a segment of [kind] says.
   String skipOf(SkipKind kind) => switch (kind) {
     SkipKind.recap => playerSkipRecap,
@@ -106,6 +127,11 @@ extension PlayerWording on AppLocalizations {
       final line =>
         automatic ? playerNextAutomatic(line) : playerNextChosen(line),
     },
+    OnlineSubtitlesShown(:final language) => playerSubtitlesChosen(
+      playerSubtitlesNamed(onlineLanguageOf(language), playerOnlineShort),
+    ),
+    OnlineSubtitlesFailed(:final none) =>
+      none ? playerOnlineNoneInLanguage : playerOnlineFailed,
     SegmentSkipped(:final kind) => switch (kind) {
       SkipKind.recap => playerRecapSkipped,
       SkipKind.intro => playerIntroSkipped,

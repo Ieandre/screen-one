@@ -16,10 +16,12 @@ import 'package:screen_one/live/ui/live_text.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
+import 'package:screen_one/player/state/online_subtitles.dart';
 import 'package:screen_one/player/state/playback_plan.dart';
 import 'package:screen_one/player/state/player_rules.dart';
 import 'package:screen_one/player/state/player_session.dart';
 import 'package:screen_one/player/state/sound_volume.dart';
+import 'package:screen_one/player/state/subtitle_rows.dart';
 import 'package:screen_one/player/ui/player_text.dart';
 import 'package:screen_one/player/ui/video_mouse.dart';
 import 'package:screen_one/settings/state/playback_settings.dart';
@@ -103,6 +105,9 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
   var _trackColumn = 0;
   (int, int) _trackRows = (0, 0);
 
+  /// The other languages of the subtitles found online show.
+  var _othersOpen = false;
+
   _Option _option = _Option.format;
   var _technical = false;
   var _episode = 0;
@@ -171,6 +176,9 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
         _aim = null;
         _jump = null;
         _seekSteps.reset();
+      }
+      if (before != null && !identical(view.online, before.online)) {
+        _keepSubtitleRow(before, view);
       }
       final notice = view.notice;
       if (notice != null && !identical(notice, before?.notice)) {
@@ -444,25 +452,64 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
   List<MediaTrack> get _subtitles =>
       textSubtitles(_player.state.subtitleTracks);
 
-  /// Subtitles are shown: « Synchroniser » follows them.
-  bool get _subtitlesShown => _subtitles.any((track) => track.isSelected);
+  /// The rows of the column « Sous-titres », for [view].
+  List<SubtitleRow> _subtitleRowsOf(PlayerView? view) => subtitleRows(
+    _subtitles,
+    view?.online ?? const OnlineSubtitles(),
+    othersOpen: _othersOpen,
+  );
+
+  /// The remote stays on its row while others come or go around it; from a
+  /// language, it goes to the subtitles found in it.
+  void _keepSubtitleRow(PlayerView before, PlayerView view) {
+    final rows = _subtitleRowsOf(before);
+    if (_panel != _Panel.tracks || _trackRows.$2 >= rows.length) return;
+    final on = rows[_trackRows.$2];
+    final now = _subtitleRowsOf(view);
+    var row = now.indexOf(on);
+    if (row < 0 && on is OnlineLanguageRow) {
+      row = now.indexWhere(
+        (it) => it is OnlineSubtitlesRow && it.language == on.language,
+      );
+    }
+    setState(() {
+      _trackRows = (
+        _trackRows.$1,
+        row < 0 ? _trackRows.$2.clamp(0, now.length - 1) : row,
+      );
+    });
+  }
 
   void _openTracks() {
     final audio = _audio.indexWhere((track) => track.isSelected);
-    final subtitles = _subtitles.indexWhere((track) => track.isSelected);
+    final online = _view?.online.shown;
     setState(() {
       _trackColumn = 0;
-      _trackRows = (max(0, audio), subtitles + 1);
+      _othersOpen = false;
+      _trackRows = (
+        max(0, audio),
+        max(
+          0,
+          _subtitleRowsOf(_view).indexWhere(
+            (row) => switch (row) {
+              VideoSubtitlesRow(:final track) =>
+                online == null && track.isSelected,
+              OnlineSubtitlesRow(:final files) => files.contains(online),
+              _ => false,
+            },
+          ),
+        ),
+      );
       _panel = _Panel.tracks;
     });
+    unawaited(_session.findOnline());
   }
 
   /// What [key] does in the panel « Audio et sous-titres ».
   VoidCallback? _inTracks(LogicalKeyboardKey key) {
     final audio = _audio;
-    final subtitles = _subtitles;
-    final sync = _subtitlesShown;
-    final rows = (audio.length, subtitles.length + 1 + (sync ? 1 : 0));
+    final subtitles = _subtitleRowsOf(_view);
+    final rows = (audio.length, subtitles.length);
     void move(int step) => setState(() {
       _trackRows = _trackColumn == 0
           ? (
@@ -497,7 +544,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     });
   }
 
-  void _pressTrack(List<MediaTrack> audio, List<MediaTrack> subtitles) {
+  void _pressTrack(List<MediaTrack> audio, List<SubtitleRow> subtitles) {
     final text = AppLocalizations.of(context);
     if (_trackColumn == 0) {
       if (audio.isEmpty) return;
@@ -507,18 +554,26 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       _say(text.playerAudioChosen(text.trackLabelOf(track, number: index + 1)));
       return;
     }
-    final row = _trackRows.$2;
-    if (row == subtitles.length + 1) {
-      _openSync();
-      return;
+    switch (subtitles[min(_trackRows.$2, subtitles.length - 1)]) {
+      case NoSubtitlesRow():
+        unawaited(_session.chooseSubtitles(null));
+        _say(text.playerSubtitlesOff);
+      case VideoSubtitlesRow(:final track, :final number):
+        unawaited(_session.chooseSubtitles(track));
+        _say(
+          text.playerSubtitlesChosen(
+            text.subtitlesNamed(track, number: number),
+          ),
+        );
+      case OnlineSubtitlesRow(:final files):
+        unawaited(_session.chooseOnline(files));
+      case OtherLanguagesRow():
+        setState(() => _othersOpen = !_othersOpen);
+      case OnlineLanguageRow(:final language):
+        unawaited(_session.chooseOnlineLanguage(language));
+      case SyncSubtitlesRow():
+        _openSync();
     }
-    final track = row == 0 ? null : subtitles[row - 1];
-    unawaited(_session.chooseSubtitles(track));
-    _say(
-      track == null
-          ? text.playerSubtitlesOff
-          : text.playerSubtitlesChosen(text.subtitlesNamed(track, number: row)),
-    );
   }
 
   void _openSync() {
@@ -568,7 +623,10 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       _syncTenths = _syncBefore.inMilliseconds ~/ 100;
       _panel = _Panel.tracks;
       _trackColumn = 1;
-      _trackRows = (_trackRows.$1, _subtitles.length + 1);
+      _trackRows = (
+        _trackRows.$1,
+        max(0, _subtitleRowsOf(_view).indexOf(const SyncSubtitlesRow())),
+      );
     });
   }
 
@@ -1000,7 +1058,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
         SlidingPanel(
           panelWidth: PlayerLayout.trackPanelWidth,
           onDismiss: _closePanel,
-          child: _panel == _Panel.tracks ? _tracksPanel() : null,
+          child: _panel == _Panel.tracks ? _tracksPanel(view) : null,
         ),
         SlidingPanel(
           onDismiss: _closePanel,
@@ -1136,7 +1194,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     ];
   }
 
-  Widget _tracksPanel() {
+  Widget _tracksPanel(PlayerView view) {
     final text = AppLocalizations.of(context);
     final audio = [
       for (final track in ref.watch(
@@ -1153,11 +1211,11 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
         ),
       ),
     );
-    final shown = subtitles.where((track) => track.isSelected).firstOrNull;
-    final delay = _view?.delay ?? Duration.zero;
+    final rows = subtitleRows(subtitles, view.online, othersOpen: _othersOpen);
     bool on(int column, int row) =>
         _trackColumn == column &&
         (column == 0 ? _trackRows.$1 : _trackRows.$2) == row;
+    final syncs = rows.last is SyncSubtitlesRow;
     return TrackPanel(
       title: text.playerTracks,
       audioTitle: text.playerAudioColumn,
@@ -1178,58 +1236,133 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                   _trackColumn = 0;
                   _trackRows = (index, _trackRows.$2);
                 });
-                _pressTrack(audio, subtitles);
+                _pressTrack(audio, rows);
               },
             ),
           ),
       ],
       subtitles: [
-        Pointed(
-          onPoint: () => _pointTrack(1, 0),
-          child: TrackRow(
-            label: text.playerSubtitlesNone,
-            chosen: shown == null,
-            selected: on(1, 0),
-            onPressed: () {
-              setState(() {
-                _trackColumn = 1;
-                _trackRows = (_trackRows.$1, 0);
-              });
-              _pressTrack(audio, subtitles);
-            },
-          ),
-        ),
-        for (final (index, track) in subtitles.indexed)
-          Pointed(
-            onPoint: () => _pointTrack(1, index + 1),
-            child: TrackRow(
-              label: text.trackLabelOf(track, number: index + 1),
-              sub: text.subtitleVariantOf(track),
-              chosen: track.isSelected,
-              selected: on(1, index + 1),
-              onPressed: () {
-                setState(() {
-                  _trackColumn = 1;
-                  _trackRows = (_trackRows.$1, index + 1);
-                });
-                _pressTrack(audio, subtitles);
-              },
+        for (final (index, row) in rows.indexed)
+          if (row is! SyncSubtitlesRow)
+            _withHeading(
+              view,
+              rows,
+              index,
+              _subtitleRowOf(view, rows, index, selected: on(1, index)),
             ),
-          ),
       ],
-      sync: shown == null
-          ? null
-          : Pointed(
-              onPoint: () => _pointTrack(1, subtitles.length + 1),
-              child: TrackRow(
-                label: text.playerSync,
-                sub: text.syncOf(delay),
-                subOn: delay != Duration.zero,
-                opens: true,
-                selected: on(1, subtitles.length + 1),
-                onPressed: _openSync,
-              ),
-            ),
+      sync: syncs
+          ? _subtitleRowOf(
+              view,
+              rows,
+              rows.length - 1,
+              selected: on(1, rows.length - 1),
+            )
+          : null,
+    );
+  }
+
+  /// [child], the row [index] of [rows], with « En ligne » where it starts:
+  /// above its first row, or under the last row before it while it has none.
+  Widget _withHeading(
+    PlayerView view,
+    List<SubtitleRow> rows,
+    int index,
+    Widget child,
+  ) {
+    if (!view.canFindOnline) return child;
+    bool isOnline(SubtitleRow row) => switch (row) {
+      OnlineSubtitlesRow() ||
+      OtherLanguagesRow() ||
+      OnlineLanguageRow() => true,
+      NoSubtitlesRow() || VideoSubtitlesRow() || SyncSubtitlesRow() => false,
+    };
+    final first = rows.indexWhere(isOnline);
+    final heading = TrackHeading(
+      AppLocalizations.of(context).playerOnline,
+      note: AppLocalizations.of(context).onlineNoteOf(view.online),
+    );
+    if (first == index) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [heading, child],
+      );
+    }
+    final last = rows.lastIndexWhere((row) => row is! SyncSubtitlesRow);
+    if (first < 0 && index == last) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [child, heading],
+      );
+    }
+    return child;
+  }
+
+  /// The row [index] of [rows], in the column « Sous-titres ».
+  Widget _subtitleRowOf(
+    PlayerView view,
+    List<SubtitleRow> rows,
+    int index, {
+    required bool selected,
+  }) {
+    final text = AppLocalizations.of(context);
+    final online = view.online;
+    void press() {
+      setState(() {
+        _trackColumn = 1;
+        _trackRows = (_trackRows.$1, index);
+      });
+      _pressTrack(_audio, rows);
+    }
+
+    return Pointed(
+      onPoint: () => _pointTrack(1, index),
+      child: switch (rows[index]) {
+        NoSubtitlesRow() => TrackRow(
+          label: text.playerSubtitlesNone,
+          chosen:
+              online.shown == null &&
+              !rows.any((it) => it is VideoSubtitlesRow && it.track.isSelected),
+          selected: selected,
+          onPressed: press,
+        ),
+        VideoSubtitlesRow(:final track, :final number) => TrackRow(
+          label: text.trackLabelOf(track, number: number),
+          sub: text.subtitleVariantOf(track),
+          chosen: track.isSelected && online.shown == null,
+          selected: selected,
+          onPressed: press,
+        ),
+        final OnlineSubtitlesRow row => TrackRow(
+          label: text.onlineLanguageOf(row.language),
+          sub: row.files.contains(online.fetching)
+              ? text.playerOnlineLoading
+              : text.onlineVariantOf(row),
+          chosen: row.files.contains(online.shown),
+          selected: selected,
+          onPressed: press,
+        ),
+        OtherLanguagesRow() => TrackRow(
+          label: text.playerOnlineOthers,
+          opens: true,
+          selected: selected,
+          onPressed: press,
+        ),
+        OnlineLanguageRow(:final language) => TrackRow(
+          label: text.onlineLanguageOf(language),
+          sub: online.asking == language ? text.playerOnlineLoading : null,
+          selected: selected,
+          onPressed: press,
+        ),
+        SyncSubtitlesRow() => TrackRow(
+          label: text.playerSync,
+          sub: text.syncOf(view.delay),
+          subOn: view.delay != Duration.zero,
+          opens: true,
+          selected: selected,
+          onPressed: _openSync,
+        ),
+      },
     );
   }
 

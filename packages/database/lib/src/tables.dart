@@ -799,6 +799,12 @@ class TitleChoices extends Table {
   /// The delay of the subtitles, in milliseconds (negative: earlier).
   IntColumn get subtitleDelay => integer()();
 
+  /// The language of the subtitles found online that are shown, if any.
+  TextColumn get onlineLanguage => text().nullable()();
+
+  /// The identifier of these subtitles at their service.
+  IntColumn get onlineSubtitle => integer().nullable()();
+
   /// When a choice was last made, in seconds since 1970, UTC: when the row
   /// was last modified.
   IntColumn get modifiedAt => integer()();

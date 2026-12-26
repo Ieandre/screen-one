@@ -456,6 +456,7 @@ class _TitlePageState extends ConsumerState<TitlePage> {
       info: view.movie,
       overview: view.overview,
       picture: view.backdrop,
+      metadataId: ref.read(titleMetadataIdProvider(_kind, _work)).value,
       logo: view.details?.logo,
       duration: view.runtime,
       fromStart: view.movieProgress?.finished ?? false,

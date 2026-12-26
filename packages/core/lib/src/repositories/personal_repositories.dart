@@ -54,7 +54,7 @@ abstract interface class MyListRepository {
 }
 
 /// What the user chose for each work: its version, the delay of its
-/// subtitles.
+/// subtitles, those found online.
 abstract interface class TitleChoiceRepository {
   /// The choices made for the work [work] of [kind], if any.
   Future<TitleChoice?> choice(SourceId source, CatalogKind kind, WorkKey work);
@@ -74,6 +74,16 @@ abstract interface class TitleChoiceRepository {
     CatalogKind kind,
     WorkKey work,
     Duration delay, {
+    required DateTime at,
+  });
+
+  /// Keeps [subtitles] as those shown for the work [work]; null for those of
+  /// the video, or none.
+  Future<void> chooseOnlineSubtitles(
+    SourceId source,
+    CatalogKind kind,
+    WorkKey work,
+    OnlineSubtitleChoice? subtitles, {
     required DateTime at,
   });
 }

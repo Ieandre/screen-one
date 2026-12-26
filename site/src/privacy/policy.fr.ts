@@ -43,6 +43,7 @@ export const policy: Policy = {
             'votre fournisseur, pour se connecter avec vos identifiants, charger les chaînes, les films, les séries et le guide TV, et lire les vidéos. Comme avec toute appli de ce type, il voit ce que vous regardez : sa propre politique s’applique ;',
             'les adresses que votre fournisseur indique dans sa liste, pour les logos des chaînes et les affiches, et les guides TV ou les serveurs de secours que vous ajoutez vous-même ;',
             'TMDB, une base de données de films et de séries, pour leurs fiches et leurs images. L’appli lui envoie le titre et l’année tels que votre liste les donne, et la langue de l’appli ; jamais vos identifiants ni l’adresse de votre fournisseur ;',
+            'The Subtitle Database (thesubtitledb.org), pour les sous-titres en ligne. Quand vous ouvrez la liste des sous-titres d’un film ou d’un épisode, l’appli lui envoie le numéro TMDB du titre, la saison et l’épisode, et la langue des sous-titres. Quand vous en choisissez, elle les télécharge ; elle le refait ensuite à chaque lecture de ce film, ou d’un épisode de cette série. Elle ne lui envoie jamais vos identifiants ni l’adresse de votre fournisseur ;',
             'TheIntroDB, une base de données faite par des spectateurs, pour les repères des intros, des résumés et des génériques de fin. Quand vous lisez un épisode, l’appli lui envoie le numéro TMDB de la série, la saison, l’épisode et la durée de la vidéo ; jamais vos identifiants ni l’adresse de votre fournisseur. Sa réponse n’est pas gardée après la lecture. Vous pouvez désactiver cela dans les paramètres, à la rubrique Lecture ;',
             'XML TV Fr (xmltvfr.fr), un guide TV ouvert à tous. Si vous affichez les chaînes françaises et que le guide de votre fournisseur a des trous, l’appli y télécharge le guide de la France, au moment où elle met vos chaînes à jour. Elle ne lui envoie rien : ni vos chaînes, ni ce que vous regardez ;',
             'GitHub, où sont publiées les versions de Screen One. Une fois par jour, et quand vous le demandez dans les paramètres, l’appli lui demande le numéro de la dernière version, sans rien envoyer d’autre. Si vous installez une nouvelle version, elle la télécharge depuis GitHub.',
@@ -52,6 +53,7 @@ export const policy: Policy = {
       ],
       links: [
         { label: 'La politique de confidentialité de TMDB', href: policyLinks.tmdb },
+        { label: 'Le site de The Subtitle Database', href: policyLinks.subtitleDb },
         { label: 'La politique de confidentialité de TheIntroDB', href: policyLinks.theIntroDb },
         { label: 'La déclaration de confidentialité de GitHub', href: policyLinks.github },
       ],

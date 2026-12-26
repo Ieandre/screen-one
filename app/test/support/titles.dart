@@ -598,6 +598,15 @@ final class MemoryChoices implements TitleChoiceRepository {
     Duration delay, {
     required DateTime at,
   }) => throw UnimplementedError();
+
+  @override
+  Future<void> chooseOnlineSubtitles(
+    SourceId source,
+    CatalogKind kind,
+    WorkKey work,
+    OnlineSubtitleChoice? subtitles, {
+    required DateTime at,
+  }) => throw UnimplementedError();
 }
 
 /// The metadata source, invented: it knows [details], [seasons], and

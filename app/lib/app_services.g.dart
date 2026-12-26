@@ -1248,6 +1248,59 @@ final class MetadataServiceProvider
 
 String _$metadataServiceHash() => r'c9de09d47bd0b2752d94bee489363aa0b183a3fe';
 
+/// The subtitles found online: The Subtitle Database, behind its interface.
+
+@ProviderFor(onlineSubtitleService)
+final onlineSubtitleServiceProvider = OnlineSubtitleServiceProvider._();
+
+/// The subtitles found online: The Subtitle Database, behind its interface.
+
+final class OnlineSubtitleServiceProvider
+    extends
+        $FunctionalProvider<
+          OnlineSubtitleService,
+          OnlineSubtitleService,
+          OnlineSubtitleService
+        >
+    with $Provider<OnlineSubtitleService> {
+  /// The subtitles found online: The Subtitle Database, behind its interface.
+  OnlineSubtitleServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'onlineSubtitleServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$onlineSubtitleServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<OnlineSubtitleService> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  OnlineSubtitleService create(Ref ref) {
+    return onlineSubtitleService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(OnlineSubtitleService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<OnlineSubtitleService>(value),
+    );
+  }
+}
+
+String _$onlineSubtitleServiceHash() =>
+    r'94827b18174c1e098c224ebf975321b13f30defc';
+
 /// Where the recap, the intro and the credits of an episode are:
 /// TheIntroDB, behind its interface.
 
