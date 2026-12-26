@@ -805,6 +805,30 @@ void main() {
       expect(player.streamId, 102);
     });
 
+    testWidgets('the next episode still waits for OK after another one', (
+      tester,
+    ) async {
+      await play(
+        tester,
+        _seriesPlan(),
+        settings: MemorySettings({SettingKeys.autoNextEpisode: 'false'}),
+      );
+      player.playsVideo();
+      await answer(tester);
+      await toButton(tester, text.playerNext);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(player.streamId, 102);
+      player.playsVideo();
+      await answer(tester);
+      player.reaches(const Duration(minutes: 50) - PlayerRules.endingLead);
+      await answer(tester);
+
+      await tester.pump(const Duration(seconds: 12));
+      await answer(tester);
+      expect(find.byType(NextEpisodeCard), findsOneWidget);
+      expect(player.streamId, 102);
+    });
+
     testWidgets('the end screen shows when the settings say, or never', (
       tester,
     ) async {

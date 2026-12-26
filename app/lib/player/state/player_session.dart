@@ -460,6 +460,7 @@ class PlayerSession extends _$PlayerSession {
       delay: current.delay,
       fit: current.fit,
       speed: current.speed,
+      automatic: current.automatic,
       progress: progress,
       notice: EpisodeStarted(item, automatic: automatic),
     );
