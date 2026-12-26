@@ -44,6 +44,15 @@ final class EpisodeStarted extends PlayerNotice {
   final bool automatic;
 }
 
+/// The app skipped a part of the episode by itself, as the settings say.
+final class SegmentSkipped extends PlayerNotice {
+  /// A segment of [kind] was skipped.
+  const new(this.kind);
+
+  /// What was skipped.
+  final SkipKind kind;
+}
+
 /// There is no episode after this one.
 final class LastEpisode extends PlayerNotice {
   /// The last episode plays.
@@ -99,6 +108,7 @@ final class PlayerView {
     this.delay = Duration.zero,
     this.fit = PictureFit.original,
     this.speed = 1,
+    this.skip,
     this.ending = false,
     this.countdown = PlayerRules.countdown,
     this.automatic = true,
@@ -123,6 +133,9 @@ final class PlayerView {
 
   /// How fast the video plays.
   final double speed;
+
+  /// What the viewer may skip now, if anything.
+  final SkipSegment? skip;
 
   /// The end of the episode shows, with the next one.
   final bool ending;
@@ -164,6 +177,8 @@ final class PlayerView {
     Duration? delay,
     PictureFit? fit,
     double? speed,
+    SkipSegment? skip,
+    bool clearSkip = false,
     bool? ending,
     int? countdown,
     bool? creditsWatched,
@@ -178,6 +193,7 @@ final class PlayerView {
     delay: delay ?? this.delay,
     fit: fit ?? this.fit,
     speed: speed ?? this.speed,
+    skip: clearSkip ? null : skip ?? this.skip,
     ending: ending ?? this.ending,
     countdown: countdown ?? this.countdown,
     automatic: automatic,
@@ -231,6 +247,17 @@ class PlayerSession extends _$PlayerSession {
   /// The tracks of the item played were chosen.
   var _tracksChosen = false;
 
+  /// The segments of the item [_segmentsOf], once asked: kept only while it
+  /// plays, as their source requires.
+  EpisodeSegments? _segments;
+  WatchKey? _segmentsOf;
+
+  /// What was skipped by itself: gone back to, it is only offered.
+  final Set<SkipSegment> _skipped = {};
+
+  /// The segment being left: the player may still tell places within it.
+  SkipSegment? _leaving;
+
   /// The language of the sound, and of the subtitles (`''` for none),
   /// chosen by the viewer: the next episodes keep them.
   String? _audioLanguage;
@@ -243,6 +270,8 @@ class PlayerSession extends _$PlayerSession {
   /// The trouble the last try started after, until the video plays.
   LiveTrouble? _retried;
   var _retriedByViewer = false;
+
+  late SegmentService _segmentService;
 
   /// The player, read once: it is shared, and kept alive.
   late MediaPlayer _player;
@@ -259,6 +288,7 @@ class PlayerSession extends _$PlayerSession {
     if (plan == null || plan.items.isEmpty) return null;
     _clock = ref.read(clockProvider);
     _player = ref.read(mediaPlayerProvider);
+    _segmentService = ref.read(segmentServiceProvider);
     listenSelf((_, next) => _last = next.value ?? _last);
     final watched = await ref.read(watchRepositoryProvider.future);
     final choices = await ref.read(titleChoiceRepositoryProvider.future);
@@ -460,6 +490,7 @@ class PlayerSession extends _$PlayerSession {
       delay: current.delay,
       fit: current.fit,
       speed: current.speed,
+      automatic: current.automatic,
       progress: progress,
       notice: EpisodeStarted(item, automatic: automatic),
     );
@@ -477,6 +508,16 @@ class PlayerSession extends _$PlayerSession {
       return;
     }
     await playItem(view.index + 1, automatic: automatic);
+  }
+
+  /// Skips what the viewer may skip now.
+  Future<void> skip() async {
+    final view = state.value;
+    final skip = view?.skip;
+    if (view == null || skip == null) return;
+    _leaving = skip;
+    state = AsyncData(view._with(clearSkip: true));
+    await seekTo(skip.end);
   }
 
   /// Stays on the episode, for its credits: its end shows no more.
@@ -622,24 +663,100 @@ class PlayerSession extends _$PlayerSession {
       unawaited(_onEnded(view));
       return;
     }
+    if (phase == PlaybackPhase.ready && _started) {
+      unawaited(_readSegments(view, playback));
+    }
+    _watchSkip(state.value ?? view, playback);
     _watchEnding(state.value ?? view, playback);
+  }
+
+  /// Asks where the parts of the episode played are, once for each. Without
+  /// an answer, which the service logs, the episode plays as well.
+  Future<void> _readSegments(PlayerView view, PlaybackState playback) async {
+    final item = view.item;
+    final duration = playback.duration;
+    if (_segmentsOf == item.key || duration == null) return;
+    _segmentsOf = item.key;
+    _segments = null;
+    _skipped.clear();
+    _leaving = null;
+    final series = view.plan.metadataId;
+    final season = item.season;
+    final episode = item.episode;
+    if (_settings.skipping == SkipMode.off ||
+        !view.isSeries ||
+        series == null ||
+        season == null ||
+        episode == null) {
+      return;
+    }
+    EpisodeSegments? found;
+    try {
+      found = await _segmentService.episode(
+        series,
+        season: season,
+        episode: episode,
+        duration: duration,
+      );
+    } on MetadataFailure {
+      found = null;
+    }
+    if (_segmentsOf == item.key) _segments = found;
+  }
+
+  /// The segments of the item played, when they hold for its video.
+  EpisodeSegments? _segmentsFor(PlayerView view, Duration? duration) {
+    final segments = _segments;
+    return segments != null &&
+            duration != null &&
+            _segmentsOf == view.item.key &&
+            PlayerRules.segmentsHold(segments, duration)
+        ? segments
+        : null;
+  }
+
+  /// Offers to skip the recap and the intro while they play, or skips them,
+  /// as the settings say.
+  void _watchSkip(PlayerView view, PlaybackState playback) {
+    final skips = _segmentsFor(view, playback.duration)?.skips ?? const [];
+    final position = playback.position;
+    final at = PlayerRules.skipAt(skips, position);
+    if (at != _leaving) _leaving = null;
+    final skip = _leaving == null ? at : null;
+    if (skip != null &&
+        _settings.skipping == SkipMode.automatic &&
+        playback.isPlaying &&
+        _skipped.add(skip)) {
+      _leaving = skip;
+      state = AsyncData(
+        view._with(clearSkip: true, notice: SegmentSkipped(skip.kind)),
+      );
+      unawaited(seekTo(skip.end));
+      return;
+    }
+    if (skip != view.skip) {
+      state = AsyncData(view._with(skip: skip, clearSkip: skip == null));
+    }
   }
 
   /// Shows the end of the episode in its credits, while there is a next
   /// one; hides it when the viewer goes back.
   void _watchEnding(PlayerView view, PlaybackState playback) {
     final duration = playback.duration;
-    final lead = _settings.ending.lead;
-    if (lead == null ||
-        !view.isSeries ||
+    if (!view.isSeries ||
         view.next == null ||
         view.creditsWatched ||
         view.trouble != null ||
-        duration == null ||
-        duration < lead * 3) {
+        duration == null) {
       return;
     }
-    final inCredits = playback.position >= duration - lead;
+    final from = PlayerRules.endingAt(
+      duration: duration,
+      lead: _settings.ending.lead,
+      credits: _segmentsFor(view, duration)?.credits,
+    );
+    if (from == null) return;
+    final inCredits = playback.position >= from;
     if (inCredits && !view.ending) {
       state = AsyncData(
         view._with(ending: true, countdown: PlayerRules.countdown),

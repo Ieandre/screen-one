@@ -218,6 +218,7 @@ void main() {
         for (final size in SubtitlesSize.values) text.sizeName(size),
         for (final cap in QualityCap.values) text.qualityName(cap),
         for (final ending in EndingScreen.values) text.endingName(ending),
+        for (final mode in SkipMode.values) text.skipName(mode),
         for (final zap in ZapDirection.values) text.zapName(zap),
         for (final screen in OpeningScreen.values) text.openName(screen),
         for (final reserve in PlaybackReserve.values) ...[

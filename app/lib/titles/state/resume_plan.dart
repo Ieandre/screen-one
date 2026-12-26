@@ -96,6 +96,7 @@ Future<PlaybackPlan?> resumePlan(
       for (final one in described?.episodes ?? const <EpisodeDetails>[])
         (season, one.number): one,
     },
+    metadataId: id,
     logo: details?.logo,
     fromStart: progressOf(progressByEpisode(kept), episode)?.finished ?? false,
   );

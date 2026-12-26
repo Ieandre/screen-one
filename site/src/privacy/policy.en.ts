@@ -12,7 +12,7 @@ export const policy: Policy = {
       'Screen One collects nothing about you: no account, no server, no ads, no analytics. What the app keeps stays on your device.',
   },
   title: 'Privacy',
-  updated: 'Updated on December 22, 2026',
+  updated: 'Updated on December 26, 2026',
   lead: 'Screen One collects nothing about you.',
   leadMore:
     'The app has no account and no server, no ads and no analytics: we receive no data, ever.',
@@ -42,6 +42,7 @@ export const policy: Policy = {
             'your provider, to sign in with your credentials, load the channels, movies, series and TV guide, and play the videos. As with any app of this kind, it sees what you watch: its own policy applies;',
             'the addresses your provider gives in its list, for channel logos and posters, and the TV guides or backup servers you add yourself;',
             'TMDB, a database of movies and series, for their pages and pictures. The app sends it the title and year as your list gives them, and the language of the app; never your credentials nor the address of your provider;',
+            'TheIntroDB, a database made by viewers, for the timings of intros, recaps and end credits. When you play an episode, the app sends it the TMDB number of the series, the season, the episode and the length of the video; never your credentials nor the address of your provider. Its answer is not kept after playback. You can turn this off in the settings, under Playback;',
             'XML TV Fr (xmltvfr.fr), a TV guide open to all. If you show the French channels and the guide of your provider has gaps, the app downloads the guide for France from it, when it updates your channels. It sends nothing to it: neither your channels nor what you watch;',
             'GitHub, where the versions of Screen One are published. Once a day, and when you ask in the settings, the app asks it for the number of the latest version, and sends nothing else. If you install a new version, the app downloads it from GitHub.',
           ],
@@ -50,6 +51,7 @@ export const policy: Policy = {
       ],
       links: [
         { label: 'TMDB’s privacy policy', href: policyLinks.tmdb },
+        { label: 'TheIntroDB’s privacy policy', href: policyLinks.theIntroDb },
         { label: 'GitHub’s privacy statement', href: policyLinks.github },
       ],
     },

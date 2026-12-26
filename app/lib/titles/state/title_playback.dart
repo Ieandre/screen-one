@@ -44,7 +44,8 @@ PlaybackPlan moviePlan({
 /// Null when nothing plays that one.
 ///
 /// [details] are the episodes the metadata source describes, by season and
-/// number: their titles, summaries and stills come first.
+/// number: their titles, summaries and stills come first. [metadataId] is
+/// the series there.
 PlaybackPlan? seriesPlan({
   required Map<int, MediaRequest> requests,
   required SourceId source,
@@ -54,6 +55,7 @@ PlaybackPlan? seriesPlan({
   required String title,
   required String language,
   Map<(int, int), EpisodeDetails> details = const {},
+  int? metadataId,
   Uri? logo,
   bool fromStart = false,
 }) {
@@ -63,6 +65,7 @@ PlaybackPlan? seriesPlan({
     kind: CatalogKind.series,
     work: work.key,
     language: language,
+    metadataId: metadataId,
     logo: logo,
     start: episodes
         .take(start)
