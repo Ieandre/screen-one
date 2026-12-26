@@ -73,10 +73,9 @@ String viewerLanguage(Ref ref) {
       : ref.watch(titleLanguageProvider);
 }
 
-/// The language whose movies and series are shown, and whose versions are
-/// recommended (ISO 639-1): the language of the sound chosen in the
-/// settings, else the one of the viewer (DECISIONS.md, point 8, « Au-delà
-/// de la France »).
+/// The language whose versions are recommended (ISO 639-1): the language of
+/// the sound chosen in the settings, else the one of the viewer
+/// (DECISIONS.md, point 8, « Paramètres »).
 @Riverpod(keepAlive: true)
 String preferredLanguage(Ref ref) {
   final sound = ref.watch(

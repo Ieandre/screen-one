@@ -4,7 +4,7 @@ import 'package:screen_one_design_system/src/icons/icons.dart';
 import 'package:screen_one_design_system/src/shapes.dart';
 import 'package:screen_one_design_system/src/text.dart';
 
-/// The badges of a version, outlined: « 4K », « HDR », « VF ».
+/// The badges of a version, outlined: « 4K », « HDR », « FR ».
 class VersionBadges extends StatelessWidget {
   /// A badge for each of [labels], in their order.
   const new(this.labels, {super.key});

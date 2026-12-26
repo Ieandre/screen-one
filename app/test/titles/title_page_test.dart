@@ -27,7 +27,7 @@ void main() {
       expect(find.text('12+'), findsOneWidget);
       expect(find.text('4K'), findsOneWidget);
       expect(find.text('HDR'), findsOneWidget);
-      expect(find.text('VF'), findsOneWidget);
+      expect(find.text('FR'), findsOneWidget);
       expect(
         find.text('Deux amis, une voiture, et tout le pays à traverser.'),
         findsOneWidget,
@@ -115,13 +115,13 @@ void main() {
       await showVoyage(tester, world);
 
       await press(tester, LogicalKeyboardKey.arrowRight);
-      expect(find.text('Version · 4K HDR · VF'), findsOneWidget);
+      expect(find.text('Version · 4K HDR · FR'), findsOneWidget);
       await press(tester, LogicalKeyboardKey.enter);
 
       expect(find.text('Versions'), findsOneWidget);
       expect(find.text('Recommandée'), findsOneWidget);
       expect(find.text('VOSTFR'), findsOneWidget);
-      expect(find.text('VF · CAM'), findsOneWidget);
+      expect(find.text('FR · CAM'), findsOneWidget);
       await press(tester, LogicalKeyboardKey.arrowDown);
       await press(tester, LogicalKeyboardKey.enter);
 

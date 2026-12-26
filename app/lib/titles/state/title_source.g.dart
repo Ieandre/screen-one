@@ -208,26 +208,23 @@ final class ViewerLanguageProvider
 
 String _$viewerLanguageHash() => r'bce97eac4ce2c5d7ae7b8590a098bc0624c1ecaa';
 
-/// The language whose movies and series are shown, and whose versions are
-/// recommended (ISO 639-1): the language of the sound chosen in the
-/// settings, else the one of the viewer (DECISIONS.md, point 8, « Au-delà
-/// de la France »).
+/// The language whose versions are recommended (ISO 639-1): the language of
+/// the sound chosen in the settings, else the one of the viewer
+/// (DECISIONS.md, point 8, « Paramètres »).
 
 @ProviderFor(preferredLanguage)
 final preferredLanguageProvider = PreferredLanguageProvider._();
 
-/// The language whose movies and series are shown, and whose versions are
-/// recommended (ISO 639-1): the language of the sound chosen in the
-/// settings, else the one of the viewer (DECISIONS.md, point 8, « Au-delà
-/// de la France »).
+/// The language whose versions are recommended (ISO 639-1): the language of
+/// the sound chosen in the settings, else the one of the viewer
+/// (DECISIONS.md, point 8, « Paramètres »).
 
 final class PreferredLanguageProvider
     extends $FunctionalProvider<String, String, String>
     with $Provider<String> {
-  /// The language whose movies and series are shown, and whose versions are
-  /// recommended (ISO 639-1): the language of the sound chosen in the
-  /// settings, else the one of the viewer (DECISIONS.md, point 8, « Au-delà
-  /// de la France »).
+  /// The language whose versions are recommended (ISO 639-1): the language of
+  /// the sound chosen in the settings, else the one of the viewer
+  /// (DECISIONS.md, point 8, « Paramètres »).
   PreferredLanguageProvider._()
     : super(
         from: null,

@@ -882,10 +882,8 @@ class _TitlePageState extends ConsumerState<TitlePage> {
         ),
         if (text.soundWithChannels(version.tags, view.media) case final sound?)
           (label: text.titleInfoAudio, value: sound),
-        (
-          label: text.titleInfoSubtitles,
-          value: text.subtitlesOf(version.tags) ?? text.titleSubtitlesNone,
-        ),
+        if (text.subtitlesOf(version.tags) case final subtitles?)
+          (label: text.titleInfoSubtitles, value: subtitles),
       ],
       if (view.summary != null)
         (label: text.titleInfoRating, value: text.ratingDetailOf(view.summary)),

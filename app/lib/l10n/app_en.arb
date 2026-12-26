@@ -3133,7 +3133,7 @@
     "placeholders": {
       "version": {
         "type": "String",
-        "example": "4K HDR · VF"
+        "example": "4K HDR · FR"
       }
     }
   },
@@ -3167,7 +3167,7 @@
     "placeholders": {
       "version": {
         "type": "String",
-        "example": "4K HDR · VF"
+        "example": "4K HDR · FR"
       }
     }
   },
@@ -3268,10 +3268,6 @@
   "@titleCertificationEveryAge": {
     "description": "Page of a title: the certification, for every age."
   },
-  "titleSubtitlesNone": "None",
-  "@titleSubtitlesNone": {
-    "description": "Page of a title, information: the version chosen has no subtitles."
-  },
   "titleSubtitlesBurnedIn": "{language} (burned in)",
   "@titleSubtitlesBurnedIn": {
     "description": "Page of a title: subtitles that are part of the picture.",
@@ -3337,16 +3333,6 @@
   "titleBadgeOriginal": "VO",
   "@titleBadgeOriginal": {
     "description": "Badge of a version: in its original language."
-  },
-  "titleBadgeDubbed": "{language, select, FR{VF} other{{language}}}",
-  "@titleBadgeDubbed": {
-    "description": "Badge of a version: dubbed in a language, from its ISO 639-1 code in capitals.",
-    "placeholders": {
-      "language": {
-        "type": "String",
-        "example": "FR"
-      }
-    }
   },
   "titleBadgeSubtitled": "VOST{language}",
   "@titleBadgeSubtitled": {

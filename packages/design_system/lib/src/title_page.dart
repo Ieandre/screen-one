@@ -309,7 +309,7 @@ abstract final class ScreenOneTitlePageText {
     leadingDistribution: TextLeadingDistribution.even,
   );
 
-  /// The label of a row of a panel: « 4K HDR · VF ».
+  /// The label of a row of a panel: « 4K HDR · FR ».
   static const panelLabel = TextStyle(
     package: _package,
     fontFamily: ScreenOneFonts.text,
@@ -820,7 +820,7 @@ class TitleInfoLine extends StatelessWidget {
   /// The certification: « 12+ ».
   final String? certification;
 
-  /// The badges of the version: « 4K », « VF ».
+  /// The badges of the version: « 4K », « FR ».
   final List<String> badges;
 
   static const _chip = Color(0x2EF5F5F7);
@@ -1804,7 +1804,7 @@ class TitlePanelRow extends StatelessWidget {
     super.key,
   });
 
-  /// « 4K HDR · VF ».
+  /// « 4K HDR · FR ».
   final String label;
 
   /// Under the label: « Audio : français 5.1 · Sous-titres : français ».

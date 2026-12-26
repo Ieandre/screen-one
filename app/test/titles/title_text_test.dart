@@ -77,7 +77,7 @@ void main() {
     );
 
     test('have badges', () {
-      expect(fr.badgesOf(uhd), ['4K', 'HDR', 'VF']);
+      expect(fr.badgesOf(uhd), ['4K', 'HDR', 'FR']);
       expect(fr.badgesOf(subtitled), ['VOSTFR']);
       expect(fr.badgesOf(const VersionTags(audio: AudioVersion.multi)), [
         'MULTI',
@@ -95,7 +95,7 @@ void main() {
     });
 
     test('have names', () {
-      expect(fr.versionName(uhd, number: 1), '4K HDR · VF');
+      expect(fr.versionName(uhd, number: 1), '4K HDR · FR');
       expect(
         fr.versionName(
           const VersionTags(

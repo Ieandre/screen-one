@@ -373,10 +373,24 @@ class PlayerSession extends _$PlayerSession {
     await _player.seekTo(to);
   }
 
-  /// Plays [track].
+  /// Plays [track]. The subtitles follow it, as the settings say, unless
+  /// the viewer chose them.
   Future<void> chooseAudio(MediaTrack track) async {
     _audioLanguage = languageOfTrack(track);
     await _player.selectAudio(track.id);
+    final view = state.value;
+    if (view == null || _subtitlesLanguage != null) return;
+    final subtitles = _player.state.subtitleTracks;
+    await _showSubtitles(
+      subtitlesFor(
+        playing: track,
+        subtitles: subtitles,
+        language: view.plan.language,
+        textLanguage: _settings.subtitlesLanguage,
+        subtitlesMode: _settings.subtitles,
+      ),
+      among: subtitles,
+    );
   }
 
   /// Shows [track]; none when null.
@@ -678,14 +692,18 @@ class PlayerSession extends _$PlayerSession {
       textLanguage: _settings.subtitlesLanguage,
       subtitlesMode: _settings.subtitles,
     );
-    final player = _player;
-    if (choice.audio case final audio?) await player.selectAudio(audio);
-    final shown = playback.subtitleTracks
-        .where((track) => track.isSelected)
-        .firstOrNull;
-    if (choice.subtitles != shown?.id) {
-      await player.selectSubtitles(choice.subtitles);
-    }
+    if (choice.audio case final audio?) await _player.selectAudio(audio);
+    await _showSubtitles(choice.subtitles, among: playback.subtitleTracks);
+  }
+
+  /// Shows the subtitles [id] of [among], none when null, unless they
+  /// already show.
+  Future<void> _showSubtitles(
+    String? id, {
+    required List<MediaTrack> among,
+  }) async {
+    final shown = among.where((track) => track.isSelected).firstOrNull;
+    if (id != shown?.id) await _player.selectSubtitles(id);
   }
 
   /// Finds out where [failure] comes from: the connection, the server, the
