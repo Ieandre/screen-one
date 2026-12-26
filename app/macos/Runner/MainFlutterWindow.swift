@@ -1,6 +1,7 @@
 import Cocoa
 import FlutterMacOS
 import Network
+import Security
 
 class MainFlutterWindow: NSWindow {
   /// The side of `org.screenone.app/device` that only the system knows.
@@ -8,6 +9,9 @@ class MainFlutterWindow: NSWindow {
 
   /// Its full screen, for the buttons of the player.
   private let fullScreen = FullScreenChannel()
+
+  /// What the plugin of the secure storage does not do on a Mac.
+  private let keychain = KeychainChannel()
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -21,6 +25,7 @@ class MainFlutterWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     device.register(with: flutterViewController.engine.binaryMessenger)
+    keychain.register(with: flutterViewController.engine.binaryMessenger)
     fullScreen.register(
       with: flutterViewController.engine.binaryMessenger,
       window: self
@@ -121,5 +126,106 @@ final class FullScreenChannel {
 
   deinit {
     observers.forEach(NotificationCenter.default.removeObserver)
+  }
+}
+
+/// The Mac's side of `org.screenone.app/keychain`: finds the items of every
+/// build of the app and empties them, without reading any. Reading one of
+/// another build makes macOS ask for the password of the Mac.
+final class KeychainChannel {
+  func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(
+      name: "org.screenone.app/keychain",
+      binaryMessenger: messenger
+    )
+    channel.setMethodCallHandler { [weak self] call, result in
+      guard let self,
+        let arguments = call.arguments as? [String: Any],
+        let account = arguments["account"] as? String
+      else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      do {
+        switch call.method {
+        case "find":
+          result([
+            "build": try self.build(),
+            "current": UserDefaults.standard.string(forKey: self.inUse(account)),
+            "names": try self.names(of: account),
+          ])
+        case "use":
+          UserDefaults.standard.set(
+            arguments["name"] as? String,
+            forKey: self.inUse(account)
+          )
+          result(nil)
+        case "empty":
+          for name in arguments["names"] as? [String] ?? [] {
+            try self.empty(name, of: account)
+          }
+          result(nil)
+        default:
+          result(FlutterMethodNotImplemented)
+        }
+      } catch {
+        result(
+          FlutterError(
+            code: "keychain \((error as NSError).code)",
+            message: nil,
+            details: nil
+          )
+        )
+      }
+    }
+  }
+
+  private func inUse(_ account: String) -> String {
+    "keychain.\(account)"
+  }
+
+  private func items(of account: String) -> [CFString: Any] {
+    [kSecClass: kSecClassGenericPassword, kSecAttrService: account]
+  }
+
+  private func names(of account: String) throws -> [String] {
+    var query = items(of: account)
+    query[kSecMatchLimit] = kSecMatchLimitAll
+    query[kSecReturnAttributes] = true
+    var found: CFTypeRef?
+    let status = SecItemCopyMatching(query as CFDictionary, &found)
+    if status == errSecItemNotFound { return [] }
+    try check(status)
+    let attributes = found as? [[String: Any]] ?? []
+    return attributes.compactMap { $0[kSecAttrAccount as String] as? String }
+  }
+
+  private func empty(_ name: String, of account: String) throws {
+    var query = items(of: account)
+    query[kSecAttrAccount] = name
+    let nothing: [CFString: Any] = [kSecValueData: Data()]
+    try check(SecItemUpdate(query as CFDictionary, nothing as CFDictionary))
+  }
+
+  /// The hash of the signature: what the keychain knows a build by, without
+  /// an Apple certificate.
+  private func build() throws -> String {
+    var code: SecCode?
+    try check(SecCodeCopySelf([], &code))
+    var file: SecStaticCode?
+    try check(SecCodeCopyStaticCode(code!, [], &file))
+    var signature: CFDictionary?
+    try check(SecCodeCopySigningInformation(file!, [], &signature))
+    let hash = (signature as? [String: Any])?[kSecCodeInfoUnique as String]
+    guard let hash = hash as? Data else {
+      throw NSError(domain: NSOSStatusErrorDomain, code: Int(errSecCSUnsigned))
+    }
+    return hash.map { String(format: "%02x", $0) }.joined()
+  }
+
+  private func check(_ status: OSStatus) throws {
+    guard status == errSecSuccess else {
+      throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
+    }
   }
 }
