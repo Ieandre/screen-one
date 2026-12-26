@@ -63,11 +63,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          flutter-version-file: pubspec.yaml
-          cache: true
+          cache: gradle
+      - uses: ./.github/actions/flutter
 
       - name: Release key
         env:
@@ -135,11 +132,7 @@ jobs:
     environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          flutter-version-file: pubspec.yaml
-          cache: true
+      - uses: ./.github/actions/flutter
 
       # The engine of the player, as the CI gets it (app/windows/libmpv.cmake).
       - name: Download libmpv
@@ -201,11 +194,7 @@ jobs:
     environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          flutter-version-file: pubspec.yaml
-          cache: true
+      - uses: ./.github/actions/flutter
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/Library/Caches/org.screenone.build/libmpv

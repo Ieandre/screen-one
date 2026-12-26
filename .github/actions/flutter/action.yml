@@ -1,0 +1,24 @@
+# Flutter, at the version of pubspec.yaml, with its caches. Shared by ci.yml
+# and release.yml: a cache is only found again under the same paths.
+name: Flutter
+description: Installs the Flutter version of the repository, from the cache.
+
+runs:
+  using: composite
+  steps:
+    # Read here: on Windows, flutter-action installs yq to read the file.
+    - id: version
+      shell: bash
+      run: |
+        set -euo pipefail
+        version=$(sed -n 's/^  flutter: *\([0-9.]*\) *$/\1/p' pubspec.yaml)
+        [ -n "$version" ] || { echo "::error::No Flutter version in pubspec.yaml."; exit 1; }
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+    # On Windows, D: unpacks the caches much faster than C:.
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      with:
+        channel: stable
+        flutter-version: ${{ steps.version.outputs.version }}
+        cache: true
+        cache-path: ${{ runner.os == 'Windows' && 'D:/flutter' || '' }}
+        pub-cache-path: ${{ runner.os == 'Windows' && 'D:/pub-cache' || 'default' }}

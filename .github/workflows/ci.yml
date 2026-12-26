@@ -1,11 +1,19 @@
 # Checks every pull request and every change to main (DECISIONS.md, point 9).
 # A failing job keeps the change out.
+#
+# Two shortcuts, both decided by the job "plan":
+# - a pull request that changes only documents, mockups or the website does
+#   not build the app;
+# - main does not check again the exact files a pull request has just passed
+#   with, unless the caches, which pull requests only read from main, change.
 name: CI
 
 on:
   pull_request:
   push:
     branches: [main]
+  # By hand, everything runs: it also fills the caches of main again.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,17 +23,68 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
-    name: Format, analysis, tests, licenses
+  plan:
+    name: What to check
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      app: ${{ steps.plan.outputs.app }}
+      verified: ${{ steps.plan.outputs.verified }}
+      tree: ${{ steps.plan.outputs.tree }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          channel: stable
-          flutter-version-file: pubspec.yaml
-          cache: true
+          fetch-depth: 2
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          app=true
+          verified=false
+          tree=$(git rev-parse 'HEAD^{tree}')
+          case "$GITHUB_EVENT_NAME" in
+            pull_request)
+              # HEAD merges the pull request into main: its first parent is main.
+              changed=$(git diff --name-only --no-renames HEAD^1 HEAD)
+              if ! grep -qvE '^(docs|design|essais|site)/|^[^/]+\.md$' <<< "$changed"; then
+                app=false
+              fi
+              ;;
+            push)
+              # A fork could upload anything under this name: only the runs of
+              # this repository count.
+              passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=verified-$tree" \
+                --jq '[.artifacts[] | select((.expired | not) and .workflow_run.head_repository_id == .workflow_run.repository_id)] | length')
+              if [ "$passed" -gt 0 ] && git fetch --quiet --depth=1 origin "$BEFORE"; then
+                changed=$(git diff --name-only --no-renames "$BEFORE" HEAD)
+                if ! grep -qE '(^|/)(pubspec\.lock|package-lock\.json|libmpv\.lock|gradle-wrapper\.properties)$|^pubspec\.yaml$|\.gradle|^\.github/' <<< "$changed"; then
+                  verified=true
+                  app=false
+                fi
+              fi
+              ;;
+          esac
+          echo "app=$app, verified=$verified, tree=$tree"
+          {
+            echo "app=$app"
+            echo "verified=$verified"
+            echo "tree=$tree"
+          } >> "$GITHUB_OUTPUT"
+
+  quality:
+    name: Format, analysis, licenses
+    needs: plan
+    if: needs.plan.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/flutter
 
       - name: Get dependencies and generate translations
         run: flutter pub get
@@ -37,14 +96,6 @@ jobs:
             cat "$untranslated"
             exit 1
           fi
-
-      - name: Generated code is up to date
-        run: |
-          set -euo pipefail
-          for pubspec in $(grep -l 'build_runner:' packages/*/pubspec.yaml app/pubspec.yaml); do
-            (cd "$(dirname "$pubspec")" && dart run build_runner build --delete-conflicting-outputs)
-          done
-          git diff --exit-code -- '*.freezed.dart' '*.g.dart'
 
       # The sorting is checked against its Python prototype (DECISIONS.md,
       # point 8). Python 3.12 is pinned: its Unicode version (15.0) makes
@@ -66,6 +117,51 @@ jobs:
       - name: Analysis
         run: flutter analyze --fatal-infos
 
+      - name: Licenses of every dependency
+        run: dart run tool/check_licenses.dart
+
+  generated:
+    name: Generated code
+    needs: plan
+    if: needs.plan.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/flutter
+      - run: flutter pub get
+      # The whole workspace at once: package by package, the generators are
+      # compiled again each time.
+      - name: Generated code is up to date
+        run: |
+          set -euo pipefail
+          dart run build_runner build --workspace
+          git diff --exit-code -- '*.freezed.dart' '*.g.dart'
+
+  test-app:
+    name: Tests of the app
+    needs: plan
+    if: needs.plan.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/flutter
+      - run: flutter pub get
+      - name: Tests
+        working-directory: app
+        run: flutter test --concurrency="$(nproc)"
+
+  test-packages:
+    name: Tests of the packages, coverage
+    needs: plan
+    if: needs.plan.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/flutter
+      - run: flutter pub get
       - name: Tests and coverage
         id: tests
         run: |
@@ -83,7 +179,10 @@ jobs:
             fi
             echo "::group::packages/$name"
             if grep -q 'sdk: flutter' "$dir/pubspec.yaml"; then
-              (cd "$dir" && flutter test --coverage)
+              # Coverage slows the tests down: only where it is checked.
+              coverage=()
+              if $logic; then coverage=(--coverage); fi
+              (cd "$dir" && flutter test --concurrency="$(nproc)" "${coverage[@]}")
             else
               (cd "$dir" && dart test --coverage-path=coverage/lcov.info)
             fi
@@ -92,7 +191,6 @@ jobs:
             fi
             echo "::endgroup::"
           done
-          (cd app && flutter test)
 
       # A reference image that is new, or that differs, fails the tests. This
       # run makes them again, to be looked at and, if right, added to the
@@ -116,13 +214,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Licenses of every dependency
-        run: dart run tool/check_licenses.dart
-
   # The download page (site/): it reads the screenshots and the logo from
   # the rest of the repository, so it is built from the whole checkout.
   website:
     name: Website
+    needs: plan
+    if: needs.plan.outputs.verified != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -146,7 +243,8 @@ jobs:
 
   android:
     name: Android APKs (armeabi-v7a, arm64-v8a)
-    needs: checks
+    needs: plan
+    if: needs.plan.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -155,13 +253,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          flutter-version-file: pubspec.yaml
-          cache: true
+          cache: gradle
+      - uses: ./.github/actions/flutter
       - name: Build
         working-directory: app
+        env:
+          GRADLE_OPTS: -Dorg.gradle.parallel=true -Dorg.gradle.caching=true
         run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
       # The Kotlin side of the player, on the JVM: the gate that keeps a single
       # connection open, the redaction of the log, the choice of refresh rate.
@@ -176,16 +273,13 @@ jobs:
 
   windows:
     name: Windows
-    needs: checks
+    needs: plan
+    if: needs.plan.outputs.app == 'true'
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          flutter-version-file: pubspec.yaml
-          cache: true
+      - uses: ./.github/actions/flutter
       # The engine of the player, a recent libmpv, kept in a release of this
       # repository: app/windows/libmpv.cmake names it and checks it.
       - name: Download libmpv
@@ -219,16 +313,13 @@ jobs:
 
   macos:
     name: macOS
-    needs: checks
+    needs: plan
+    if: needs.plan.outputs.app == 'true'
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          flutter-version-file: pubspec.yaml
-          cache: true
+      - uses: ./.github/actions/flutter
       # The parts of the engine of the player, downloaded once:
       # third_party/media_kit_libs_macos_video/macos/libmpv/libmpv.lock
       # names them and their SHA-256.
@@ -258,16 +349,40 @@ jobs:
           [[ " $archs " == *" arm64 "* && " $archs " == *" x86_64 "* ]]
           grep -aq 'mpv v0\.42' "$mpv"
           ls "app/build/macos/Build/Products/Release/Screen One.app/Contents/Frameworks/Mpv.framework/Resources/Licenses/libmpv.md"
+      - name: Pack the app
+        run: |
+          cd app/build/macos/Build/Products/Release
+          ditto -c -k --keepParent "Screen One.app" "$RUNNER_TEMP/screen-one-macos.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos
+          path: ${{ runner.temp }}/screen-one-macos.zip
+          retention-days: 7
+
+  # On a Mac of its own: the release build and this one take as long.
+  macos-tests:
+    name: macOS, keychain and player
+    needs: plan
+    if: needs.plan.outputs.app == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/flutter
+      # The parts of the engine of the player, downloaded once:
+      # third_party/media_kit_libs_macos_video/macos/libmpv/libmpv.lock
+      # names them and their SHA-256.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/org.screenone.build/libmpv
+          key: libmpv-macos-${{ hashFiles('third_party/media_kit_libs_macos_video/macos/libmpv/libmpv.lock') }}
       # The keychain of a Mac without an Apple certificate refuses what the
-      # storage of the other systems accepts.
-      - name: Subscriptions in the keychain
+      # storage of the other systems accepts. The player runs on public test
+      # videos, never a subscription: it is the only place where the macOS
+      # player plays for real.
+      - name: Subscriptions in the keychain, player on public test videos
         working-directory: app
-        run: flutter test integration_test/secure_storage_test.dart -d macos --reporter expanded
-      # The player on public test videos, never a subscription: it is the
-      # only place where the macOS player plays for real.
-      - name: Player on public test videos
-        working-directory: app
-        run: flutter test integration_test/player_test.dart -d macos --reporter expanded
+        run: flutter test integration_test/macos_suite.dart -d macos --reporter expanded
       # What macOS saw of the app: its crash reports, and what its sandbox
       # refused.
       - name: Crash reports and sandbox refusals
@@ -281,12 +396,34 @@ jobs:
           log show --last 15m --style compact \
             --predicate 'process == "Screen One" OR (sender == "Sandbox" AND eventMessage CONTAINS "Screen One")' |
             grep -v -i 'Default\b' | tail -n 200 || true
-      - name: Pack the app
+
+  # The one result to look at. It also leaves the mark that spares main the
+  # same checks on the same files.
+  passed:
+    name: CI passed
+    needs: [plan, quality, generated, test-app, test-packages, website, android, windows, macos, macos-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # A job may only be skipped by the plan.
+      - name: Every job passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          APP: ${{ needs.plan.outputs.app }}
         run: |
-          cd app/build/macos/Build/Products/Release
-          ditto -c -k --keepParent "Screen One.app" "$RUNNER_TEMP/screen-one-macos.zip"
+          set -euo pipefail
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$RESULTS"
+          jq -e --arg app "$APP" '
+            .plan.result == "success" and
+            all(.[]; .result == "success" or (.result == "skipped" and $app == "false"))
+          ' <<< "$RESULTS" > /dev/null
+      - name: Mark these files as verified
+        if: github.event_name == 'pull_request' && needs.plan.outputs.app == 'true'
+        run: echo "${{ github.sha }}" > verified.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'pull_request' && needs.plan.outputs.app == 'true'
         with:
-          name: macos
-          path: ${{ runner.temp }}/screen-one-macos.zip
-          retention-days: 7
+          name: verified-${{ needs.plan.outputs.tree }}
+          path: verified.txt
+          retention-days: 14
