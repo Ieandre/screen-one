@@ -231,6 +231,31 @@ TrackChoice chooseTracks({
       sound ??
       playable.where((it) => it.isSelected).firstOrNull ??
       playable.firstOrNull;
+  return (
+    audio: sound != null && !sound.isSelected ? sound.id : null,
+    subtitles: subtitlesFor(
+      playing: playing,
+      subtitles: subtitles,
+      language: language,
+      subtitlesLanguage: subtitlesLanguage,
+      textLanguage: textLanguage,
+      subtitlesMode: subtitlesMode,
+    ),
+  );
+}
+
+/// The id of the subtitles to show while the sound [playing] plays, null
+/// for none: see [chooseTracks].
+String? subtitlesFor({
+  required MediaTrack? playing,
+  required List<MediaTrack> subtitles,
+  required String language,
+  String? subtitlesLanguage,
+  String? textLanguage,
+  SubtitlesMode subtitlesMode = SubtitlesMode.foreignAudio,
+}) {
+  bool inLanguage(MediaTrack track, String language) =>
+      languageOfTrack(track) == language;
   final shown = textSubtitles(subtitles);
   MediaTrack? full(String language) =>
       shown.where((it) => inLanguage(it, language) && !it.isForced).firstOrNull;
@@ -251,8 +276,5 @@ TrackChoice chooseTracks({
       SubtitlesMode.never => heard ? forced(read) : null,
     };
   }
-  return (
-    audio: sound != null && !sound.isSelected ? sound.id : null,
-    subtitles: text?.id,
-  );
+  return text?.id;
 }

@@ -107,10 +107,11 @@ void main() {
   group('the movies shown', () {
     Future<Set<String>> shown({
       required List<Work> works,
+      String device = 'fr',
       String? sound,
     }) async {
       final app = await appIn(
-        device: 'fr',
+        device: device,
         sound: sound,
         // The interface in French.
         more: TitleWorld(works: works).overrides,
@@ -118,17 +119,21 @@ void main() {
       return await app.read(shownLanguagesProvider(CatalogKind.movie).future);
     }
 
-    test('are in the preferred language', () async {
+    test('are in the language of the viewer', () async {
       expect(await shown(works: [voyage, _spanish]), {'fr'});
-      expect(await shown(works: [voyage, _spanish], sound: 'es'), {'es'});
+      expect(await shown(works: [voyage, _spanish], device: 'es'), {'es'});
+    });
+
+    test('stay the same whatever the sound chosen', () async {
+      expect(await shown(works: [voyage, _spanish], sound: 'es'), {'fr'});
     });
 
     test('are in the language of the interface, without lists in it', () async {
-      expect(await shown(works: [voyage, _spanish], sound: 'de'), {'fr'});
+      expect(await shown(works: [voyage, _spanish], device: 'de'), {'fr'});
     });
 
     test('are in every language, without lists in either', () async {
-      expect(await shown(works: [_spanish], sound: 'de'), isEmpty);
+      expect(await shown(works: [_spanish], device: 'de'), isEmpty);
     });
   });
 }

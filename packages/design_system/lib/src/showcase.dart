@@ -637,7 +637,7 @@ class ShowcaseHero extends StatelessWidget {
   /// After the rating: « 2026 · Drame, Aventure · 2 h 30 ».
   final String info;
 
-  /// The badges of its version: « 4K », « VF ».
+  /// The badges of its version: « 4K », « FR ».
   final List<String> badges;
 
   /// Its summary, on three lines at most.

@@ -41,21 +41,24 @@ class WorksGrouping extends _$WorksGrouping {
   void over() => state = 1;
 }
 
-/// The languages whose movies and series are shown: the preferred one
-/// (`preferredLanguage`), else the language of the interface, if a list of
+/// The languages whose movies and series are shown: the viewer's
+/// (`viewerLanguage`), else the language of the interface, if a list of
 /// the catalog is in it (DECISIONS.md, findings « Films et séries », and
-/// point 8, « Au-delà de la France »). All of them when no list is: a
-/// provider may not say the language of its lists.
+/// point 8, « Paramètres »). All of them when no list is: a provider may
+/// not say the language of its lists.
+///
+/// The sound chosen in the settings hides nothing: a title of a French
+/// list often holds the original sound too, which its name does not tell.
 @Riverpod(keepAlive: true)
 Future<Set<String>> shownLanguages(Ref ref, CatalogKind kind) async {
   ref.watch(catalogRevisionProvider);
   final source = await ref.watch(titleSourceProvider.future);
-  final preferred = ref.watch(preferredLanguageProvider);
+  final viewer = ref.watch(viewerLanguageProvider);
   final interface = ref.watch(titleLanguageProvider);
   final metadata = ref.watch(metadataLanguageProvider);
-  if (source == null) return {preferred};
+  if (source == null) return {viewer};
   final works = await ref.watch(workRepositoryProvider.future);
-  for (final language in {preferred, interface}) {
+  for (final language in {viewer, interface}) {
     final some = await works.titles(
       source.id,
       kind,

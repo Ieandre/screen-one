@@ -15,7 +15,7 @@ Toute décision est jugée à cette aune : **l'utilisateur ne doit jamais avoir 
 
 **Principes**
 1. **Aucun jargon IPTV à l'écran** : pas de « Xtream », « M3U », « EPG », « stream ». On dit « Ajouter mon abonnement », « Guide TV ». Les réglages techniques sont rangés dans « Avancé ».
-2. **Titres propres** : les préfixes et étiquettes des fournisseurs (`FR|`, `[4K]`, `VOSTFR`, émojis…) sont retirés du titre et affichés sous forme de badges discrets (4K, HDR, VF, VOSTFR, MULTI).
+2. **Titres propres** : les préfixes et étiquettes des fournisseurs (`FR|`, `[4K]`, `VOSTFR`, émojis…) sont retirés du titre et affichés sous forme de badges discrets (4K, HDR, FR, VOSTFR, MULTI ; « FR » remplace « VF » depuis le 2026-12-26, point 8, « Pistes d'un titre »).
 3. **Jamais d'image cassée ni d'écran vide** : image TMDB en priorité ; à défaut, une carte typographique soignée générée par l'application.
 4. **Instantané** : l'application s'ouvre directement sur l'accueil grâce au cache local ; les mises à jour se font en arrière-plan. Squelettes de chargement plutôt que roues qui tournent.
 5. **Fluidité mesurable** : 60 images/s pour la navigation sur la box de référence, critère d'acceptation de chaque écran.
@@ -934,7 +934,12 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - La langue de l'audio oriente aussi la version recommandée d'un film : en version originale, la VO et la VOST passent d'abord.
     - ✅ (2026-12-16, validé par le porteur du projet) **Plus de langues** : l'audio et les sous-titres proposent 14 langues (français, anglais, allemand, espagnol, italien, portugais, néerlandais, arabe, turc, polonais, grec, suédois, danois, norvégien), en plus de la version originale. Le panneau de choix défile quand ses choix ne tiennent pas, et garde le choix sélectionné en vue.
       - Sans choix, l'audio et les sous-titres suivent la langue de l'appareil quand l'interface ne la parle pas (un appareil en espagnol : audio et sous-titres en espagnol), sinon celle de l'interface.
-      - Les films et séries montrés sont ceux de la langue de l'audio choisie (« Espagnol » : les listes espagnoles du fournisseur), sinon de cette langue de l'appareil, sinon de l'interface ; si la liste n'en a pas, ceux de l'interface, puis tous. Les textes et images de TMDB restent dans la langue de l'interface.
+      - Les films et séries montrés sont ceux de la langue de l'appareil quand l'interface ne la parle pas, sinon de l'interface ; si la liste n'en a pas, ceux de l'interface, puis tous. Les textes et images de TMDB restent dans la langue de l'interface.
+      - ✅ (2026-12-26, validé par le porteur du projet) **La langue de l'audio ne cache plus de titres.** Elle décidait jusqu'ici des films et séries montrés : choisir l'anglais faisait disparaître « Les Soprano », rangée en VF, qui contient pourtant la version originale. Elle ne choisit plus que le son et la version recommandée.
+    - ✅ (2026-12-26, validé par le porteur du projet) **Pistes d'un titre** : le fournisseur ne dit pas tout ce que contient un fichier. L'appli n'affirme donc que ce qu'elle sait.
+      - Le badge d'une liste française est « FR », et non plus « VF » ; la ligne « Sous-titres » de la fiche disparaît quand rien n'est annoncé, au lieu de dire « Aucun ».
+      - Changer le son pendant la lecture remet les sous-titres selon le réglage (les complets, et non plus les forcés, quand on passe du français à l'anglais), sauf s'ils ont été choisis à la main.
+      - À faire ensuite : retenir les vraies pistes d'une vidéo dès sa première lecture, et les montrer sur la fiche.
     - Qualité : « HD » vise 720 lignes au plus, « SD » 576. ExoPlayer plafonne la définition. Sur une chaîne, les versions dans la qualité passent d'abord et les autres restent en secours ; pour un film, les copies 4K passent après. mpv ne plafonne pas la définition d'un flux.
     - Sans épisode suivant automatique, l'écran de fin reste, sans compte à rebours : OK lance l'épisode suivant.
   - **Direct et guide TV** :

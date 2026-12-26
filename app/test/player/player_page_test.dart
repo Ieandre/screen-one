@@ -544,6 +544,45 @@ void main() {
       expect(message(tester), text.playerSubtitlesOff);
     });
 
+    testWidgets('another sound brings its subtitles, unless they were chosen', (
+      tester,
+    ) async {
+      await play(tester, _moviePlan());
+      player.playsVideo(
+        audio: [_track('a-en', 'en', selected: true), _track('a-fr', 'fr')],
+        subtitles: [_track('s-en-f', 'en', forced: true), _track('s-en', 'en')],
+      );
+      await answer(tester);
+      expect(player.subtitlesChosen, ['s-en-f']);
+
+      // The sound in French: the full subtitles, no longer the forced ones.
+      await toButton(tester, text.playerTracks);
+      await pressAll(tester, [
+        LogicalKeyboardKey.enter,
+        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.enter,
+      ]);
+      expect(player.audioChosen, ['a-fr']);
+      expect(player.subtitlesChosen, ['s-en-f', 's-en']);
+
+      // « Désactivés », then the sound in English: still none.
+      await pressAll(tester, [
+        LogicalKeyboardKey.arrowRight,
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.enter,
+      ]);
+      expect(player.subtitlesChosen.last, isNull);
+      final chosen = player.subtitlesChosen.length;
+      await pressAll(tester, [
+        LogicalKeyboardKey.arrowLeft,
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.enter,
+      ]);
+      expect(player.audioChosen.last, 'a-en');
+      expect(player.subtitlesChosen, hasLength(chosen));
+    });
+
     testWidgets('the subtitles sync: Enter keeps the delay, Back cancels', (
       tester,
     ) async {

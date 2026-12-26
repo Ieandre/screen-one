@@ -9,7 +9,7 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// What the pages of the movies and the series say.
 extension TitleWording on AppLocalizations {
-  /// The badges of a version: « 4K », « HDR », « VF ».
+  /// The badges of a version: « 4K », « HDR », « FR ».
   List<String> badgesOf(VersionTags tags) => [
     if (tags.uhd) titleBadgeUhd,
     if (tags.hdr) titleBadgeHdr,
@@ -17,7 +17,7 @@ extension TitleWording on AppLocalizations {
     ?_recordingBadge(tags.recording),
   ];
 
-  /// The name of a version: « 4K HDR · VF »; « Version 2 », the [number]th
+  /// The name of a version: « 4K HDR · FR »; « Version 2 », the [number]th
   /// version, when its tags say nothing.
   String versionName(VersionTags tags, {required int number}) {
     final quality = [
@@ -53,8 +53,8 @@ extension TitleWording on AppLocalizations {
     AudioVersion.original || AudioVersion.subtitled => titleAudioOriginal,
   };
 
-  /// The subtitles of a version: « Français (incrustés) »; null when it has
-  /// none.
+  /// The subtitles of a version: « Français (incrustés) »; null when the
+  /// provider tells of none, though the file may hold some.
   String? subtitlesOf(VersionTags tags) {
     final language = languageOf(
       tags.subtitles ??
@@ -72,10 +72,9 @@ extension TitleWording on AppLocalizations {
     AudioVersion.subtitled => titleBadgeSubtitled(
       (tags.subtitles ?? tags.language ?? '').toUpperCase(),
     ),
-    AudioVersion.dubbed => switch (tags.language) {
-      final language? => titleBadgeDubbed(language.toUpperCase()),
-      null => null,
-    },
+    // The language of the list, never « VF »: such a file often holds the
+    // original sound too, and the provider does not tell.
+    AudioVersion.dubbed => tags.language?.toUpperCase(),
   };
 
   String? _recordingBadge(RecordingQuality recording) => switch (recording) {

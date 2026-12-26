@@ -140,20 +140,26 @@ abstract class _$WorksGrouping extends $Notifier<double?> {
   }
 }
 
-/// The languages whose movies and series are shown: the preferred one
-/// (`preferredLanguage`), else the language of the interface, if a list of
+/// The languages whose movies and series are shown: the viewer's
+/// (`viewerLanguage`), else the language of the interface, if a list of
 /// the catalog is in it (DECISIONS.md, findings « Films et séries », and
-/// point 8, « Au-delà de la France »). All of them when no list is: a
-/// provider may not say the language of its lists.
+/// point 8, « Paramètres »). All of them when no list is: a provider may
+/// not say the language of its lists.
+///
+/// The sound chosen in the settings hides nothing: a title of a French
+/// list often holds the original sound too, which its name does not tell.
 
 @ProviderFor(shownLanguages)
 final shownLanguagesProvider = ShownLanguagesFamily._();
 
-/// The languages whose movies and series are shown: the preferred one
-/// (`preferredLanguage`), else the language of the interface, if a list of
+/// The languages whose movies and series are shown: the viewer's
+/// (`viewerLanguage`), else the language of the interface, if a list of
 /// the catalog is in it (DECISIONS.md, findings « Films et séries », and
-/// point 8, « Au-delà de la France »). All of them when no list is: a
-/// provider may not say the language of its lists.
+/// point 8, « Paramètres »). All of them when no list is: a provider may
+/// not say the language of its lists.
+///
+/// The sound chosen in the settings hides nothing: a title of a French
+/// list often holds the original sound too, which its name does not tell.
 
 final class ShownLanguagesProvider
     extends
@@ -163,11 +169,14 @@ final class ShownLanguagesProvider
           FutureOr<Set<String>>
         >
     with $FutureModifier<Set<String>>, $FutureProvider<Set<String>> {
-  /// The languages whose movies and series are shown: the preferred one
-  /// (`preferredLanguage`), else the language of the interface, if a list of
+  /// The languages whose movies and series are shown: the viewer's
+  /// (`viewerLanguage`), else the language of the interface, if a list of
   /// the catalog is in it (DECISIONS.md, findings « Films et séries », and
-  /// point 8, « Au-delà de la France »). All of them when no list is: a
-  /// provider may not say the language of its lists.
+  /// point 8, « Paramètres »). All of them when no list is: a provider may
+  /// not say the language of its lists.
+  ///
+  /// The sound chosen in the settings hides nothing: a title of a French
+  /// list often holds the original sound too, which its name does not tell.
   ShownLanguagesProvider._({
     required ShownLanguagesFamily super.from,
     required CatalogKind super.argument,
@@ -212,13 +221,16 @@ final class ShownLanguagesProvider
   }
 }
 
-String _$shownLanguagesHash() => r'c5d3907db03380168aac3b397ba239e0e0cf45a1';
+String _$shownLanguagesHash() => r'ce88dc936b55218385f8411f5c024d08e6953dfe';
 
-/// The languages whose movies and series are shown: the preferred one
-/// (`preferredLanguage`), else the language of the interface, if a list of
+/// The languages whose movies and series are shown: the viewer's
+/// (`viewerLanguage`), else the language of the interface, if a list of
 /// the catalog is in it (DECISIONS.md, findings « Films et séries », and
-/// point 8, « Au-delà de la France »). All of them when no list is: a
-/// provider may not say the language of its lists.
+/// point 8, « Paramètres »). All of them when no list is: a provider may
+/// not say the language of its lists.
+///
+/// The sound chosen in the settings hides nothing: a title of a French
+/// list often holds the original sound too, which its name does not tell.
 
 final class ShownLanguagesFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<Set<String>>, CatalogKind> {
@@ -231,11 +243,14 @@ final class ShownLanguagesFamily extends $Family
         isAutoDispose: false,
       );
 
-  /// The languages whose movies and series are shown: the preferred one
-  /// (`preferredLanguage`), else the language of the interface, if a list of
+  /// The languages whose movies and series are shown: the viewer's
+  /// (`viewerLanguage`), else the language of the interface, if a list of
   /// the catalog is in it (DECISIONS.md, findings « Films et séries », and
-  /// point 8, « Au-delà de la France »). All of them when no list is: a
-  /// provider may not say the language of its lists.
+  /// point 8, « Paramètres »). All of them when no list is: a provider may
+  /// not say the language of its lists.
+  ///
+  /// The sound chosen in the settings hides nothing: a title of a French
+  /// list often holds the original sound too, which its name does not tell.
 
   ShownLanguagesProvider call(CatalogKind kind) =>
       ShownLanguagesProvider._(argument: kind, from: this);

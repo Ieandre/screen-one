@@ -118,7 +118,7 @@ abstract final class ScreenOneColors {
   /// What is left to watch, on a progress bar: white, 28 %.
   static const progressTrack = Color(0x47FFFFFF);
 
-  /// The edge of a version badge: « 4K », « VF ».
+  /// The edge of a version badge: « 4K », « FR ».
   static const badgeEdge = Color(0x73F5F5F7);
 
   /// The light on top of an avatar: white, 28 %.
