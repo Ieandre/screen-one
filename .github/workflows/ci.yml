@@ -311,6 +311,8 @@ jobs:
           path: app/build/windows/x64/runner/Release/
           retention-days: 7
 
+  # One Mac for the build and the tests: GitHub is often short of them, and a
+  # second one is waited for longer than it saves.
   macos:
     name: macOS
     needs: plan
@@ -349,33 +351,6 @@ jobs:
           [[ " $archs " == *" arm64 "* && " $archs " == *" x86_64 "* ]]
           grep -aq 'mpv v0\.42' "$mpv"
           ls "app/build/macos/Build/Products/Release/Screen One.app/Contents/Frameworks/Mpv.framework/Resources/Licenses/libmpv.md"
-      - name: Pack the app
-        run: |
-          cd app/build/macos/Build/Products/Release
-          ditto -c -k --keepParent "Screen One.app" "$RUNNER_TEMP/screen-one-macos.zip"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: macos
-          path: ${{ runner.temp }}/screen-one-macos.zip
-          retention-days: 7
-
-  # On a Mac of its own: the release build and this one take as long.
-  macos-tests:
-    name: macOS, keychain and player
-    needs: plan
-    if: needs.plan.outputs.app == 'true'
-    runs-on: macos-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/flutter
-      # The parts of the engine of the player, downloaded once:
-      # third_party/media_kit_libs_macos_video/macos/libmpv/libmpv.lock
-      # names them and their SHA-256.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/Library/Caches/org.screenone.build/libmpv
-          key: libmpv-macos-${{ hashFiles('third_party/media_kit_libs_macos_video/macos/libmpv/libmpv.lock') }}
       # The keychain of a Mac without an Apple certificate refuses what the
       # storage of the other systems accepts. The player runs on public test
       # videos, never a subscription: it is the only place where the macOS
@@ -396,12 +371,21 @@ jobs:
           log show --last 15m --style compact \
             --predicate 'process == "Screen One" OR (sender == "Sandbox" AND eventMessage CONTAINS "Screen One")' |
             grep -v -i 'Default\b' | tail -n 200 || true
+      - name: Pack the app
+        run: |
+          cd app/build/macos/Build/Products/Release
+          ditto -c -k --keepParent "Screen One.app" "$RUNNER_TEMP/screen-one-macos.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos
+          path: ${{ runner.temp }}/screen-one-macos.zip
+          retention-days: 7
 
   # The one result to look at. It also leaves the mark that spares main the
   # same checks on the same files.
   passed:
     name: CI passed
-    needs: [plan, quality, generated, test-app, test-packages, website, android, windows, macos, macos-tests]
+    needs: [plan, quality, generated, test-app, test-packages, website, android, windows, macos]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
