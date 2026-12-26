@@ -62,7 +62,7 @@ void main() {
         current = arguments['name']! as String;
       case 'empty':
         for (final name in arguments['names']! as List<Object?>) {
-          put(name! as String, '');
+          put(name! as String, '{}');
         }
     }
     return null;
@@ -158,7 +158,7 @@ void main() {
     ]);
     expect(read, everyElement({'a': '1', 'b': '2'}));
     expect(questions, ['secrets.one']);
-    expect(items['secrets.one']!.value, isEmpty);
+    expect(items['secrets.one']!.value, '{}');
 
     open(as: 'two');
     expect(await systemSecureStorage.readAll(), {'a': '1', 'b': '2'});
@@ -175,8 +175,8 @@ void main() {
     open(as: 'new');
     expect(await systemSecureStorage.readAll(), {'a': '1', 'b': '2'});
     expect(questions, ['a', 'b']);
-    expect(items['a']!.value, isEmpty);
-    expect(items['names']!.value, isEmpty);
+    expect(items['a']!.value, '{}');
+    expect(items['names']!.value, '{}');
 
     open(as: 'new');
     expect(await systemSecureStorage.readAll(), {'a': '1', 'b': '2'});
@@ -203,8 +203,8 @@ void main() {
       expect(questions, ['a']);
 
       await systemSecureStorage.deleteAll();
-      expect(items['a']!.value, isEmpty);
-      expect(items['b']!.value, isEmpty);
+      expect(items['a']!.value, '{}');
+      expect(items['b']!.value, '{}');
       await systemSecureStorage.write(key: 'c', value: '3');
 
       open(as: 'new');
@@ -235,7 +235,7 @@ void main() {
 
       open(as: 'two');
       expect(await systemSecureStorage.readAll(), {'a': '1'});
-      expect(items['secrets.one']!.value, isNotEmpty);
+      expect(jsonDecode(items['secrets.one']!.value), {'a': '1'});
     },
   );
 

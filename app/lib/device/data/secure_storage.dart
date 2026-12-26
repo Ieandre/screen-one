@@ -127,8 +127,8 @@ class GatheredSecureStorage extends FlutterSecureStorage {
 /// The secrets of one account of the user's keychain.
 ///
 /// Each build of the app has its own item, named after its signature. macOS
-/// lets a build list the items of another and empty them, without asking,
-/// but never erase them: they stay, empty.
+/// lets a build list the items of another and write over them, without
+/// asking, but not always erase them: they stay, with no secret.
 final class _Keychain {
   new(AppleOptions options)
     : _account = options.accountName!,

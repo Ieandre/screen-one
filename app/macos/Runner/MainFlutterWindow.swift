@@ -203,7 +203,8 @@ final class KeychainChannel {
   private func empty(_ name: String, of account: String) throws {
     var query = items(of: account)
     query[kSecAttrAccount] = name
-    let nothing: [CFString: Any] = [kSecValueData: Data()]
+    // Never empty data: macOS then asks for the password of the Mac.
+    let nothing: [CFString: Any] = [kSecValueData: Data("{}".utf8)]
     try check(SecItemUpdate(query as CFDictionary, nothing as CFDictionary))
   }
 
