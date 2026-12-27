@@ -1108,7 +1108,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
 
 ## 9. Architecture et qualité du code — ✅ Décidé (2026-12-08)
 
-Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industriel, prêt pour la production, que n'importe quel développeur peut reprendre. La qualité repose sur des vérifications automatiques plutôt que sur des règles écrites ; `CLAUDE.md` n'en garde que le résumé. Les applis d'essai de l'étape 0 (`essais/`) sont jetables et ne sont pas concernées.
+Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industriel, prêt pour la production, que n'importe quel développeur peut reprendre. La qualité repose sur des vérifications automatiques plutôt que sur des règles écrites ; `CLAUDE.md` n'en garde que le résumé. Les applis d'essai de l'étape 0 (`essais/`), jetables, sont retirées du dépôt ✅ (2026-12-27, validé par le porteur du projet) : leurs résultats sont au point 8, et leur code reste dans l'historique git (commit `160b0f4`).
 
 **Langue du code**
 - Anglais pour le code, les commentaires, les noms de fichiers, les messages de commit et la documentation technique du dépôt (README, CONTRIBUTING) : projet open source international.
@@ -1225,7 +1225,7 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
   - doublures de test : `mocktail`.
 - Compilation automatique (GitHub Actions) à chaque pull request : mise en forme, analyse, tests et couverture, images de référence, licences de toutes les dépendances (indirectes comprises) comparées à une liste autorisée (MIT, ISC, BSD, Apache-2.0, MPL-2.0, Zlib, OFL pour les polices…), APK `armeabi-v7a` et `arm64-v8a`, versions Windows et macOS (chacune lit les vidéos d'essai publiques), site de téléchargement (analyse, compilation, licences). Si un point échoue, la modification n'entre pas.
   - ✅ (2026-12-26) Les vérifications et les compilations tournent en même temps ; un seul résultat les résume, `CI passed`.
-  - ✅ (2026-12-26) Une pull request qui ne touche que la documentation, les maquettes, les applis d'essai ou le site ne compile pas l'appli.
+  - ✅ (2026-12-26) Une pull request qui ne touche que la documentation, les maquettes ou le site ne compile pas l'appli.
   - ✅ (2026-12-26) `main` ne revérifie pas des fichiers strictement identiques à ceux d'une pull request déjà au vert, sauf si les caches ou la compilation automatique changent.
   - ✅ (2026-12-26) Un seul Mac par exécution : GitHub en manque souvent, et en attendre un deuxième coûte plus de temps qu'il n'en fait gagner.
 - Contrôle des fuites (`outils/check_secrets.py`) lancé automatiquement avant chaque commit, sur le poste : le `.env` n'existe que là.
