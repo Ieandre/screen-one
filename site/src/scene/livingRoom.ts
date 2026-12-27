@@ -511,9 +511,10 @@ export class LivingRoom {
     this.tintGoal.set(screenTints[name]).lerp(this.pale, 0.35)
     this.tint.lerp(this.tintGoal, 1 - Math.exp(-elapsed * 5))
 
-    const atDesk = stops[stop]?.place === 'pc' ? stops[stop]?.screen : 'search'
+    // The film left on the TV comes up as the visitor gets to the computer.
+    const atDesk = stops[stop]?.place === 'pc' ? stops[stop]?.screen : 'home'
     this.pc.show(
-      u > at.back ? this.drawings.pc.map : this.pictureOf(atDesk ?? 'search'),
+      u > at.back ? this.drawings.pc.map : this.pictureOf(atDesk ?? 'home'),
       elapsed,
       u > at.back,
     )
@@ -533,10 +534,10 @@ export class LivingRoom {
     if (u < at.leave - 0.1) return turnOf(promiseReel, (this.now - this.promiseSince) / 4.5)
     if (u > at.back + 0.45) return 'code'
     if (u > at.film) return 'player'
-    // The TV gets ready for the cut: the computer dives with the same picture.
-    if (u > at.desk - 0.3) return 'grid'
     const stop = stops[this.stop]
-    return stop?.place === 'tv' ? stop.screen : 'series'
+    if (stop?.place === 'tv' || stop?.item === 'follows') return stop.screen
+    // The TV gets ready for the cut: the computer dives with the same picture.
+    return 'grid'
   }
 
   private pictureOf(name: ScreenName): Texture {

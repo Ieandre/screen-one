@@ -210,6 +210,9 @@ export function Screens() {
             <div key={active} className={styles.captionInner}>
               <p className={styles.captionTitle}>{current.title}</p>
               <p className={styles.captionText}>{current.text}</p>
+              {active === count - 1 && (
+                <p className={styles.captionText}>{t.screens.follows.text}</p>
+              )}
             </div>
           )}
         </div>

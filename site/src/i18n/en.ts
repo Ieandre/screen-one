@@ -17,6 +17,7 @@ export const en: Dictionary = {
     homePage: 'Screen One, home',
     download: 'Download',
     account: 'Sign in',
+    myAccount: 'My account',
   },
   hero: {
     tagline: 'The free and open-source IPTV player, for your TV and your computer.',
@@ -35,6 +36,11 @@ export const en: Dictionary = {
     places: {
       tv: ['On your TV,', 'with the remote.'],
       pc: ['On your computer,', 'with keyboard and mouse.'],
+    },
+    follows: {
+      place: ['Started on the TV.', 'Picked up here.'],
+      title: 'The same film, at the same minute',
+      text: 'With a free account, your subscription, your profiles and your unfinished films follow you.',
     },
     previous: 'Previous screen',
     next: 'Next screen',

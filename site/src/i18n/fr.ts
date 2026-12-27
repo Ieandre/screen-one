@@ -17,6 +17,7 @@ export const fr: Dictionary = {
     homePage: 'Screen One, accueil',
     download: 'Télécharger',
     account: 'Se connecter',
+    myAccount: 'Mon compte',
   },
   hero: {
     tagline: 'Le lecteur IPTV gratuit et open source, pour la TV et l’ordinateur.',
@@ -36,6 +37,11 @@ export const fr: Dictionary = {
     places: {
       tv: ['Sur votre TV,', 'à la télécommande.'],
       pc: ['Sur votre ordinateur,', 'au clavier et à la souris.'],
+    },
+    follows: {
+      place: ['Commencé sur la TV.', 'Repris ici.'],
+      title: 'Le même film, à la même minute',
+      text: 'Avec un compte gratuit, votre abonnement, vos profils et vos films en cours vous suivent.',
     },
     previous: 'Écran précédent',
     next: 'Écran suivant',

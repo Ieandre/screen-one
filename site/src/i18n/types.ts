@@ -68,7 +68,9 @@ export interface Dictionary {
     /** The logo, on another page: to the home page. */
     readonly homePage: string
     readonly download: string
+    /** To the page of the account, signed out, then signed in. */
     readonly account: string
+    readonly myAccount: string
   }
   readonly hero: {
     readonly tagline: string
@@ -90,6 +92,12 @@ export interface Dictionary {
     readonly items: readonly ScreenCopy[]
     /** In the living room: where the screens are, on two lines. */
     readonly places: { readonly tv: readonly string[]; readonly pc: readonly string[] }
+    /** The film left on the TV goes on on the computer, thanks to the account. */
+    readonly follows: {
+      readonly place: readonly string[]
+      readonly title: string
+      readonly text: string
+    }
   }
   readonly install: {
     /** Goes on with the name of the device: « TV », « PC » or « Mac ». */
