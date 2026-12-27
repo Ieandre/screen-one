@@ -1,3 +1,4 @@
+import { account } from '../account/texts.fr'
 import { policy } from '../privacy/policy.fr'
 import type { Dictionary } from './types'
 
@@ -15,6 +16,7 @@ export const fr: Dictionary = {
     home: 'Screen One, retour en haut',
     homePage: 'Screen One, accueil',
     download: 'Télécharger',
+    account: 'Se connecter',
   },
   hero: {
     tagline: 'Le lecteur IPTV gratuit et open source, pour la TV et l’ordinateur.',
@@ -131,4 +133,5 @@ export const fr: Dictionary = {
     privacy: 'Confidentialité',
   },
   privacy: policy,
+  account,
 }

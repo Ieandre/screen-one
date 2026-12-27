@@ -164,6 +164,8 @@ void main() {
     testWidgets('changes the language at once', (tester) async {
       await open(tester, MemoryVault());
 
+      // « J'ai déjà un compte » is in between.
+      await press(tester, LogicalKeyboardKey.arrowRight);
       await press(tester, LogicalKeyboardKey.arrowRight);
       expect(
         Focus.of(tester.element(find.text(english.languageName))).hasFocus,
@@ -184,7 +186,9 @@ void main() {
     ) async {
       await open(tester, MemoryVault());
       await press(tester, LogicalKeyboardKey.arrowRight);
+      await press(tester, LogicalKeyboardKey.arrowRight);
       await press(tester, LogicalKeyboardKey.enter);
+      await press(tester, LogicalKeyboardKey.arrowLeft);
       await press(tester, LogicalKeyboardKey.arrowLeft);
 
       await press(tester, LogicalKeyboardKey.enter);

@@ -9,9 +9,9 @@ import { LanguageSwitch } from './LanguageSwitch'
 
 /**
  * What Screen One is not, the credit to TMDB, and the name, as large as the
- * page. On the home page, or on the privacy policy ([home] false).
+ * page, under [page].
  */
-export function Footer({ home = false }: { readonly home?: boolean }) {
+export function Footer({ page }: { readonly page: 'home' | 'privacy' | 'account' }) {
   const { t } = useI18n()
   const ref = useRef<HTMLElement>(null)
   const seen = useSeenOnce(ref, 0.2)
@@ -36,7 +36,10 @@ export function Footer({ home = false }: { readonly home?: boolean }) {
           <a href={LICENSE_URL} target="_blank" rel="noreferrer">
             {t.footer.license}
           </a>
-          <a href={home ? 'privacy/' : './'} aria-current={home ? undefined : 'page'}>
+          <a
+            href={{ home: 'privacy/', privacy: './', account: '../privacy/' }[page]}
+            aria-current={page === 'privacy' ? 'page' : undefined}
+          >
             {t.footer.privacy}
           </a>
           <LanguageSwitch />

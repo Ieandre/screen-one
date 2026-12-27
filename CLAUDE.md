@@ -155,7 +155,7 @@ La box de référence est une Xiaomi TV Box S 3e génération. Ses limites s'app
 ## Tests et vérifications
 
 **Couverture**
-- La logique (`core`, `sources`, `sorting`, `metadata`, `database`) est couverte à au moins 90 %.
+- La logique (`core`, `sources`, `sorting`, `metadata`, `database`, `account`) est couverte à au moins 90 %.
 - Les parcours à la télécommande sont simulés avec `sendKeyEvent`.
 
 **Images de référence des composants**

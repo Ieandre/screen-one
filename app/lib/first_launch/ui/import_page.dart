@@ -60,7 +60,7 @@ class _ImportPageState extends ConsumerState<ImportPage> {
   /// app opens: the account brought the profiles, the countries and « Mes
   /// chaînes » too.
   Future<void> _goOn(SetupStep? step) async {
-    if (step != null) {
+    if (step != null || ref.read(deviceAccountProvider).value == null) {
       context.go(lastStepPath);
       return;
     }

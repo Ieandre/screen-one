@@ -32,6 +32,36 @@ export function ButtonLink({
   )
 }
 
+interface ButtonProps {
+  children: ReactNode
+  /** `danger`: what cannot be undone. */
+  variant?: 'champagne' | 'glass' | 'danger'
+  type?: 'button' | 'submit'
+  /** It is being done: nothing more to press. */
+  busy?: boolean
+  onClick?: () => void
+}
+
+/** The same button, for what is done in the page. */
+export function Button({
+  children,
+  variant = 'champagne',
+  type = 'button',
+  busy = false,
+  onClick,
+}: ButtonProps) {
+  return (
+    <button
+      type={type}
+      className={`${styles.button} ${styles[variant]} ${styles.large}`}
+      aria-disabled={busy}
+      onClick={busy ? undefined : onClick}
+    >
+      <span>{children}</span>
+    </button>
+  )
+}
+
 function Icon({ name }: { name: 'download' | 'code' }) {
   return (
     <svg

@@ -169,7 +169,7 @@ jobs:
           for dir in packages/*/; do
             name=$(basename "$dir")
             logic=false
-            case "$name" in core|sources|sorting|metadata|database) logic=true ;; esac
+            case "$name" in core|sources|sorting|metadata|database|account) logic=true ;; esac
             if [ ! -d "$dir/test" ]; then
               if $logic && [ -d "$dir/lib/src" ]; then
                 echo "::error::packages/$name has code but no tests"
@@ -236,6 +236,8 @@ jobs:
         run: npm ci
       - name: Analysis
         run: npm run lint -- --deny-warnings
+      - name: The account encrypts as the app does
+        run: npm test
       - name: Type check and build
         run: npm run build
       - name: Licenses of every dependency

@@ -1,0 +1,86 @@
+import type { AccountTexts } from './texts'
+
+/** Les pages du compte, en français. Les mêmes mots que l'appli. */
+export const account: AccountTexts = {
+  meta: {
+    title: 'Votre compte — Screen One',
+    description:
+      'Un compte gratuit, et votre abonnement, vos profils et vos films en cours se retrouvent sur tous vos appareils.',
+  },
+  signIn: {
+    title: 'Votre compte Screen One',
+    lead: 'Votre abonnement, vos profils et vos films en cours, sur tous vos appareils.',
+    tvTitle: 'Connectez votre TV',
+    tvLead: 'Connectez-vous ici, votre TV fera le reste. Rien à taper avec la télécommande.',
+    signInTab: 'Se connecter',
+    createTab: 'Créer un compte',
+    email: 'E-mail',
+    password: 'Mot de passe',
+    passwordHint: '10 caractères au moins',
+    show: 'Afficher',
+    hide: 'Masquer',
+    create: 'Créer mon compte',
+    forgotten: 'Mot de passe oublié\u00a0?',
+    linkSent: (email) =>
+      `Si un compte existe pour ${email}, un lien vient d’y être envoyé. Ouvrez-le pour choisir un nouveau mot de passe.`,
+    privacy: 'Votre abonnement est chiffré. Ni Google, qui héberge les comptes, ni nous ne pouvons le lire.',
+    policy: 'Confidentialité',
+  },
+  reset: {
+    title: 'Un nouveau mot de passe',
+    lead: (email) => `Pour le compte ${email}.`,
+    after:
+      'Vos profils et vos films en cours sont gardés. Votre abonnement sera à ressaisir une fois, et vos appareils à reconnecter.',
+    password: 'Nouveau mot de passe',
+    save: 'Enregistrer',
+    expired: 'Ce lien n’est plus valable. Demandez-en un nouveau.',
+    again: 'Demander un nouveau lien',
+  },
+  tv: {
+    title: 'Connecter cette TV à votre compte\u00a0?',
+    check: 'Votre TV affiche le même code',
+    as: (email) => `Avec le compte ${email}`,
+    connect: 'Connecter la TV',
+    other: 'Utiliser un autre compte',
+    done: 'C’est bon, regardez votre TV',
+    doneLead: 'Votre abonnement, vos profils et vos films en cours y arrivent.',
+    toAccount: 'Mon compte',
+  },
+  mine: {
+    title: 'Mon compte',
+    profiles: 'Profils',
+    kid: (age) => `Enfant, jusqu’à ${age}\u00a0ans`,
+    empty:
+      'Installez Screen One sur votre TV ou votre ordinateur, puis choisissez «\u00a0J’ai déjà un compte\u00a0».',
+    install: 'Installer Screen One',
+    password: 'Mot de passe',
+    change: 'Changer le mot de passe',
+    changeLead: 'Vos appareils devront se reconnecter.',
+    current: 'Mot de passe actuel',
+    next: 'Nouveau mot de passe',
+    changed: 'Mot de passe changé',
+    signOut: 'Se déconnecter',
+    remove: 'Supprimer mon compte',
+    removeTitle: 'Supprimer le compte',
+    removeLead:
+      'Le compte et tout ce qu’il contient seront effacés. Vos appareils gardent leur abonnement et leurs profils.',
+    removed: 'Compte supprimé',
+    cancel: 'Annuler',
+  },
+  wait: 'Un instant…',
+  retry: 'Réessayer',
+  missing: { email: 'Il manque l’e-mail', password: 'Il manque le mot de passe' },
+  tooShort: 'Choisissez un mot de passe de 10 caractères au moins',
+  wrongPassword: 'Ce n’est pas le mot de passe actuel',
+  failures: {
+    unreachable: 'Le compte ne répond pas. Vérifiez la connexion à Internet, puis réessayez',
+    wrongCredentials: 'L’e-mail ou le mot de passe n’est pas le bon',
+    emailTaken: 'Un compte existe déjà avec cet e-mail\u00a0: connectez-vous',
+    invalidEmail: 'Cet e-mail ne semble pas complet\u00a0: vérifiez-le',
+    tooManyRequests: 'Trop d’essais pour l’instant. Réessayez dans une heure',
+    signedOut: 'Reconnectez-vous à votre compte',
+    linkExpired: 'Ce lien n’est plus valable. Demandez-en un nouveau',
+    codeUsed: 'Ce code a déjà servi. Affichez-en un nouveau sur la TV',
+    unreadable: 'Cette page n’a pas compris la réponse du compte. Rechargez-la, puis réessayez',
+  },
+}

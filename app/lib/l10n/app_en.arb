@@ -4385,7 +4385,7 @@
   "@settingsPrivacyValue": {
     "description": "About, value of the privacy row."
   },
-  "settingsPrivacyText": "Your credentials are encrypted on this device. Without a Screen One account, nothing about you is kept elsewhere. With one, your subscription, your profiles and what you watch are kept at Google (Firebase), and the subscription is encrypted: neither Google nor we can read it. The app also talks to your provider, to TMDB for the pages of movies and series, to IMDb and Wikidata for their ratings, to The Subtitle Database for the subtitles found online, to TheIntroDB for the timings of intros and credits, to XML TV Fr when the guide of the French channels has gaps, and to GitHub, where its new versions are published. The full policy is on our website: scan this code with your phone.",
+  "settingsPrivacyText": "Without a Screen One account, everything stays on this device, your credentials encrypted. With one, your subscription, your profiles and what you watch are also kept at Google (Firebase); the subscription is encrypted there: neither Google nor we can read it. The app talks to your provider, to TMDB, IMDb and Wikidata for the pages and the ratings, to The Subtitle Database for the subtitles, to TheIntroDB for the intros and the credits, to XML TV Fr for the guide of the French channels, and to GitHub for its new versions. The full policy is on our website: scan this code with your phone.",
   "@settingsPrivacyText": {
     "description": "About, text of the privacy panel, over the QR code of the full policy."
   },

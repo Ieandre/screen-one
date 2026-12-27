@@ -277,6 +277,25 @@ void main() {
     expect(top('puis tapez le code'), lessThan(top('4821')));
   });
 
+  testWidgets('a code the phone shows too has no address, and may end', (
+    tester,
+  ) async {
+    PhoneDetails details(String? code) => PhoneDetails.same(
+      status: const PhoneStatus('En attente', connected: false, done: false),
+      codeHint: 'Le même code',
+      code: code,
+    );
+    await show(tester, details('4821'));
+    expect(
+      tester.getTopLeft(find.text('Le même code')).dy,
+      lessThan(tester.getTopLeft(find.text('4821')).dy),
+    );
+
+    await show(tester, details(null));
+    expect(find.text('En attente'), findsOneWidget);
+    expect(find.text('Le même code'), findsNothing);
+  });
+
   testWidgets('what the TV received spans its column, the note under it', (
     tester,
   ) async {

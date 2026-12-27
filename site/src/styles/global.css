@@ -46,6 +46,8 @@
 
   /* The app keeps 120 px on each side of a 1920 px screen. */
   --gutter: clamp(20px, 6.25vw, 160px);
+  /* What cannot be undone, or went wrong. */
+  --danger: #ff6b63;
   --radius-button: 14px;
   --radius-badge: 6px;
   --radius-key: 10px;

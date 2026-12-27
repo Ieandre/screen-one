@@ -17,7 +17,7 @@ export function PrivacyApp() {
       <main>
         <PrivacyPolicy />
       </main>
-      <Footer />
+      <Footer page="privacy" />
     </LanguageProvider>
   )
 }
