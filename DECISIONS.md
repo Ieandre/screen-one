@@ -31,7 +31,7 @@ Toute décision est jugée à cette aune : **l'utilisateur ne doit jamais avoir 
 | 4 | Fonctionnalités V1 / versions suivantes | ✅ Décidé (2026-12-07) |
 | 5 | Métadonnées (TMDB, langue) | ✅ Décidé (2026-12-07) — recommandations validées par défaut |
 | 6 | Design (nom, identité, écrans clés) | ✅ Décidé (2026-12-08) |
-| 7 | Synchronisation entre appareils | ✅ Décidé (2026-12-07) — aucune en V1 |
+| 7 | Synchronisation entre appareils | ✅ Décidé (2026-12-07) — aucune en V1 ; compte Screen One ensuite (2026-12-27) |
 | 8 | Plan de développement | ✅ Décidé (2026-12-07) — étape 0 terminée (2026-12-09) |
 | 9 | Architecture et qualité du code | ✅ Décidé (2026-12-08) |
 
@@ -142,7 +142,8 @@ Les appareils sous **Vega OS** (Linux, non Android : Fire TV Stick 4K Select, Fi
 - TMDB : logo + mention « non approuvé ni certifié par TMDB ».
 - Politique de confidentialité (RGPD, exigée par les stores). Rapports de plantage et statistiques uniquement avec consentement.
   - ✅ (2026-12-14, validé par le porteur du projet) La politique complète, en français et en anglais, est une page du site : https://ieandre.github.io/screen-one/privacy/ (textes dans `site/src/privacy/`). Elle dit ce que l'appli fait vraiment : elle change avec le code, et sa date avec elle. Contact par une demande (issue) sur GitHub, sans adresse personnelle.
-- Les identifiants et URL des sources ne quittent jamais l'appareil (sauf vers le fournisseur lui-même).
+- Les identifiants et URL des sources ne quittent jamais l'appareil **en clair** (sauf vers le fournisseur lui-même).
+  - ✅ (2026-12-27, validé par le porteur du projet) « En clair » est ajouté pour le compte Screen One (point 7) : l'abonnement est chiffré sur l'appareil avant l'envoi, et notre serveur ne peut pas le lire. Sans compte, rien ne change : il ne quitte pas l'appareil.
 
 ---
 
@@ -191,7 +192,7 @@ Principe : une V1 plus restreinte mais parfaitement finie plutôt qu'une V1 larg
 - *Application* : mises à jour intégrées (APK direct), rapports de plantage avec consentement.
 
 **V2**
-Replay, rappels de programmes, bandes-annonces (bannière et fiche), « Reprendre » sur l'écran d'accueil Google TV, son Dolby / DTS transmis à l'ampli, mini-lecteur flottant sur PC, recherche par acteur / réalisateur, import / export des réglages, portails MAG / Stalker, synchronisation entre appareils (voir point 7).
+Replay, rappels de programmes, bandes-annonces (bannière et fiche), « Reprendre » sur l'écran d'accueil Google TV, son Dolby / DTS transmis à l'ampli, mini-lecteur flottant sur PC, recherche par acteur / réalisateur, import / export des réglages, portails MAG / Stalker, compte Screen One et synchronisation entre appareils (voir point 7).
 
 **Plus tard ou jamais**
 Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hors connexion (non).
@@ -670,18 +671,30 @@ Critères fixés par le porteur du projet :
 
 **V1 : aucune synchronisation.** Chaque appareil (box, Fire TV, PC) se configure seul : abonnements, profils, Mes chaînes, progression et Ma liste lui sont propres. L'ajout d'un abonnement par QR code (point 3) rend cette configuration rapide.
 
-**V2 : à choisir entre deux pistes**, qui fonctionnent toutes deux sans serveur à nous :
-- **Transfert local** : « Copier depuis un autre appareil », sur le même Wi-Fi, confirmé par un code affiché à l'écran.
-  - Pour : aucun compte, aucun cloud ; réutilise le mini serveur local du QR code.
-  - Contre : c'est une copie ponctuelle, et les appareils divergent ensuite.
-- **Synchro continue par le cloud de l'utilisateur** : un petit fichier chiffré dans l'espace privé de l'appli sur son Google Drive, ou sur un Nextcloud (WebDAV).
-  - Le chiffrement utilise une clé échangée par QR code entre les appareils : le service de stockage ne peut pas lire les identifiants IPTV.
-  - Sur TV, la connexion se fait avec un code tapé sur le téléphone. Google accepte ce mode de connexion pour l'espace privé d'une appli (`drive.appdata`).
-  - Une appli publique qui accède à Drive passe par une vérification de Google.
-  - Les conflits entre appareils sont à gérer.
+**Ensuite : le compte Screen One** ✅ (2026-12-27, validé par le porteur du projet ; remplace les deux pistes prévues pour la V2)
+- **But** : retrouver son abonnement et son suivi sur tous ses appareils (Android TV, Fire TV, Windows, macOS), comme sur n'importe quelle plateforme.
+- **Facultatif** : l'appli marche entièrement sans compte.
+- **E-mail et mot de passe**, sur un serveur à nous. Sur une TV, on scanne un QR code et on se connecte sur le téléphone ; sur un ordinateur, on tape au clavier.
+- **Ce que le serveur peut lire** : le suivi (profils, reprises, Ma liste, Mes chaînes), comme un service ordinaire.
+- **Ce qu'il ne peut pas lire** : l'abonnement (adresse, identifiant, mot de passe). Il est chiffré sur l'appareil, et seul le mot de passe du compte l'ouvre.
+- **Une seule règle** : le mot de passe ouvre tout. Si on l'oublie, un lien reçu par e-mail permet d'en choisir un nouveau ; on retrouve son suivi, et on ressaisit son abonnement une fois. Les autres appareils demandent de se reconnecter.
+- **Jamais de doublon** : l'abonnement ressaisi remplit celui que le compte connaît déjà, et le suivi y reste attaché. Le même abonnement ajouté sur deux appareils avant la création du compte est réuni en un seul ; la comparaison se fait sur l'appareil.
+- **Pourquoi revenir sur le refus d'un serveur à nous** (2026-12-07) : la raison principale était le stockage des identifiants IPTV de tous les utilisateurs. Chiffrés avec une clé que nous n'avons pas, un piratage du serveur ne les livre pas en clair, et nous ne pouvons les fournir à personne. Cela suppose un mot de passe solide : un mot de passe faible peut se deviner. Le coût et le RGPD restent à notre charge.
+
+⏳ **À décider avant le code**
+- L'hébergement du serveur et l'envoi des e-mails, avec leur coût ; code du serveur ouvert, ou non.
+- Les maquettes du parcours : création, connexion par QR code, mot de passe oublié, suppression du compte.
+- La liste exacte de ce qui se partage. Proposition : aussi le code parental, les pays affichés et les langues ; jamais le catalogue, les images, le niveau d'effets ni le volume, propres à chaque appareil.
+- Le chiffrement : une méthode éprouvée, rien de fait maison, et une longueur minimale du mot de passe.
+- Les abonnements qui n'autorisent qu'une lecture à la fois : prévenir, ou non, qu'un autre appareil est en train de lire.
+- Le RGPD : suppression du compte et export des données, politique de confidentialité à revoir avec le code. Avis d'un juriste avant l'ouverture au public.
+- Dans la base : un profil supprimé doit laisser une trace, comme un titre retiré de Ma liste, sinon un autre appareil le ferait revenir.
 
 **Écarté** :
-- un serveur à nous avec des comptes : coût, RGPD, et surtout le stockage des identifiants IPTV de tous les utilisateurs (responsabilité juridique, cible d'attaque) ;
+- un serveur qui peut lire les abonnements (2026-12-27) : il éviterait de ressaisir l'abonnement après un mot de passe oublié, mais nous détiendrions ceux de tous les utilisateurs (responsabilité juridique, cible d'attaque) ;
+- un code de secours à noter, ou l'envoi de l'abonnement par un autre appareil après un mot de passe oublié (2026-12-27) : trop compliqué pour un cas rare ;
+- le transfert local sur le même Wi-Fi : une copie ponctuelle, les appareils divergent ensuite ;
+- la synchro par le cloud de l'utilisateur (Google Drive, Nextcloud) : un compte ailleurs à relier, une vérification de Google à passer ;
 - Trakt comme synchronisation principale : il ne couvre ni les chaînes ni la configuration, et depuis 2025 un compte gratuit ne peut connecter qu'une appli tierce à la fois. Il reste possible en option pour la progression des films et séries.
 
 **Précaution dès la V1** (sans effet visible) : chaque donnée personnelle porte un identifiant stable et sa date de modification. Films et épisodes sont repérés par leur identifiant TMDB, les chaînes par l'identifiant de la source (indépendant de l'URL, point 3). La synchro de la V2 pourra alors se brancher sans migration.
