@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/src/database.dart';
 import 'package:screen_one_database/src/works/search_index.dart';
+import 'package:screen_one_database/src/works/work_pages.dart';
 import 'package:screen_one_database/src/works/work_store.dart';
 
 /// Matches the index sorts by popularity at most. Beyond, the works are
@@ -216,7 +217,8 @@ final class TitleSearchStore implements TitleSearchRepository {
     return row.read<int>('found');
   }
 
-  /// What the works found must be, besides found: in one of [languages]
+  /// What the works found must be, besides found: with a page of their own,
+  /// in one of [languages]
   /// (any when empty), and for a child's profile, matched with a title
   /// rated [ages] allows; a title whose rating is not known does not show.
   static (String, List<Variable<Object>>) _shownFilter(
@@ -224,7 +226,7 @@ final class TitleSearchStore implements TitleSearchRepository {
     Set<String> languages,
     AgeLimit? ages,
   ) {
-    final where = StringBuffer();
+    final where = StringBuffer(hasOwnPage);
     final values = <Variable<Object>>[];
     if (languages.isNotEmpty) {
       final tests = List.filled(languages.length, 'w.languages LIKE ?');

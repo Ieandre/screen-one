@@ -965,6 +965,14 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - la bascule automatique vers le niveau d'effets allégé (point 9, « Performance ») n'est pas encore construite : l'appli reste au niveau complet sur tous les appareils ;
     - taille de la base : environ 120 Mo hors guide TV pour la liste de test, pour un budget de 80 Mo. Les films et les séries sont gardés deux fois (catalogue reçu et œuvres regroupées), et l'index de recherche pèse environ 17 Mo. À trancher ;
     - après la mise à jour, le fichier de la base garde sa taille (263 Mo sur la box) tant qu'il n'est pas compacté.
+- ✅ (2026-12-27, validé par le porteur du projet) **Une fiche par titre, partout ; les langues sont des versions de cette fiche.** Un fournisseur nomme une même série « Les Soprano » dans une liste et « The Sopranos » dans une autre : cela faisait deux fiches, deux cartes dans « Reprendre la lecture » et deux progressions, dont une introuvable par la recherche.
+  - Les fiches rapprochées du même titre TMDB n'en font plus qu'une, pour les films comme pour les séries, avec les versions et les langues de toutes. Elle s'affiche dès qu'une de ses listes est dans une langue affichée. Sur la liste de test, environ 580 fiches en double disparaissent.
+  - La progression, Ma liste et les choix faits sur la fiche (version, sous-titres) sont communs : le plus récent l'emporte. Rien n'est réécrit ni perdu.
+  - **Deux fiches de même nom restent séparées** (« What If », « The Bodyguard ») : leurs années ou leurs affiches les distinguent, et une recherche par le nom ne suffit pas à les réunir. Il faut l'identifiant donné par le fournisseur, ou « Corriger la fiche ».
+  - **« Corriger la fiche »** porte sur la version affichée : si elle était d'un autre titre, elle quitte la fiche et la sienne s'ouvre. Les données gardées restent sur la fiche d'origine.
+  - **Rapprochement en priorité** : une œuvre est rapprochée dès l'ouverture de sa fiche (4 s d'attente au plus) ; celles déjà regardées ou dans Ma liste passent avant les autres.
+  - Limite : deux noms ne se réunissent qu'une fois tous deux rapprochés de TMDB.
+  - Base : version 20. La mise à jour réunit une fois les fiches déjà rapprochées (1,4 s sur le Mac, avec la vraie liste). À mesurer sur la box.
 
 **Étape 4 — Profils et recherche** : profils, profil enfant et code parental, « Qui regarde ? », recherche unique.
 - ✅ (2026-12-14, validé par le porteur du projet) **Profils**, construits d'après les maquettes « Profils » et « Qui regarde ? » (point 6) :

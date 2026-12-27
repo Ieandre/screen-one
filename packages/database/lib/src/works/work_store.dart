@@ -1,11 +1,11 @@
-import 'dart:convert';
-
 import 'package:drift/drift.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/src/catalog/rows.dart';
 import 'package:screen_one_database/src/database.dart';
 import 'package:screen_one_database/src/works/ranks.dart';
 import 'package:screen_one_database/src/works/search_index.dart';
+import 'package:screen_one_database/src/works/work_columns.dart';
+import 'package:screen_one_database/src/works/work_pages.dart';
 
 /// Rows written at once: enough to be quick, few enough to keep the memory
 /// low.
@@ -72,6 +72,7 @@ final class WorkStore implements WorkRepository {
         key,
         kind.index,
       ]);
+      await WorkPages(_database).gatherAll(source: source, kind: kind);
     });
     await _database.customStatement(optimizeWorkSearch);
   }
@@ -142,7 +143,7 @@ final class WorkStore implements WorkRepository {
     final all = ids.toList();
     for (var start = 0; start < all.length; start += 500) {
       final chunk = all.skip(start).take(500).toList();
-      final where = StringBuffer();
+      final where = StringBuffer(hasOwnPage);
       final variables = <Variable<Object>>[];
       _languagesFilter(where, variables, languages);
       _agesFilter(where, variables, ages);
@@ -202,7 +203,7 @@ final class WorkStore implements WorkRepository {
     int limit = 40,
     AgeLimit? ages,
   }) {
-    final where = StringBuffer();
+    final where = StringBuffer(hasOwnPage);
     final variables = <Variable<Object>>[];
     final orderBy = _orders[order]!;
     var from = 'works w';
@@ -211,7 +212,7 @@ final class WorkStore implements WorkRepository {
       // The first works of the order, along its index, without reading
       // their metadata; only those are joined, filtered and sorted again,
       // however few the filter keeps.
-      final scope = StringBuffer();
+      final scope = StringBuffer(hasOwnPage);
       _languagesFilter(scope, fromVariables, languages);
       from =
           '(SELECT * FROM works w WHERE $_ofSource AND w.kind = ?$scope '
@@ -294,10 +295,12 @@ final class WorkStore implements WorkRepository {
     AgeLimit? ages,
   }) async {
     if (keys.isEmpty) return const [];
+    final pages = await _pagesOf(source, kind, keys);
+    final shown = pages.values.toSet().toList();
     final found = <WorkKey, CatalogTitle>{};
     // SQLite takes up to 999 values in a query: a few hundred keys at once.
-    for (var start = 0; start < keys.length; start += 500) {
-      final chunk = keys.skip(start).take(500).toList();
+    for (var start = 0; start < shown.length; start += 500) {
+      final chunk = shown.skip(start).take(500).toList();
       final where = StringBuffer(
         ' AND w."key" IN (${List.filled(chunk.length, '?').join(', ')})',
       );
@@ -317,8 +320,51 @@ final class WorkStore implements WorkRepository {
         found[title.work.key] = title;
       }
     }
-    return [for (final key in keys) ?found[key]];
+    return [
+      for (final page in {for (final key in keys) ?pages[key]}) ?found[page],
+    ];
   }
+
+  /// The work whose page shows each of [keys]; those that left the catalog
+  /// are left out.
+  Future<Map<WorkKey, WorkKey>> _pagesOf(
+    SourceId source,
+    CatalogKind kind,
+    List<WorkKey> keys,
+  ) async {
+    final pages = <WorkKey, WorkKey>{};
+    for (var start = 0; start < keys.length; start += 500) {
+      final chunk = keys.skip(start).take(500).toList();
+      final rows = await _database
+          .customSelect(
+            'SELECT w."key" AS asked, IFNULL((SELECT l."key" FROM works l '
+            'WHERE l.id = w.page), w."key") AS page FROM works w '
+            'WHERE $_ofSource AND w.kind = ? '
+            'AND w."key" IN (${List.filled(chunk.length, '?').join(', ')})',
+            variables: [
+              Variable(source.value),
+              Variable(kind.index),
+              for (final key in chunk) Variable(key.value),
+            ],
+            readsFrom: {_database.works},
+          )
+          .get();
+      for (final row in rows) {
+        pages[WorkKey(row.read<String>('asked'))] = WorkKey(
+          row.read<String>('page'),
+        );
+      }
+    }
+    return pages;
+  }
+
+  @override
+  Future<WorkKey> holding(
+    SourceId source,
+    CatalogKind kind,
+    WorkKey work,
+    int version,
+  ) => WorkPages(_database).holding(source, kind, work, version);
 
   @override
   Future<List<CatalogTitle>> titled(
@@ -334,10 +380,16 @@ final class WorkStore implements WorkRepository {
     final keys = titleKeys.toList();
     for (var start = 0; start < keys.length; start += 500) {
       final chunk = keys.skip(start).take(500).toList();
+      // A work that joined a page is found by its own name too.
       final where = StringBuffer(
-        ' AND w.title_key IN (${List.filled(chunk.length, '?').join(', ')})',
+        ' AND w.id IN (SELECT IFNULL(k.page, k.id) FROM works k '
+        'WHERE k.source = (SELECT "key" FROM sources WHERE source_id = ?) '
+        'AND k.kind = ? '
+        'AND k.title_key IN (${List.filled(chunk.length, '?').join(', ')}))',
       );
       final variables = <Variable<Object>>[
+        Variable(source.value),
+        Variable(kind.index),
         for (final key in chunk) Variable(key),
       ];
       _languagesFilter(where, variables, languages);
@@ -362,16 +414,50 @@ final class WorkStore implements WorkRepository {
     CatalogKind kind, {
     required Set<String> languages,
     int limit = 50,
-  }) async {
-    final where = StringBuffer(' AND m.work IS NULL');
+  }) {
+    final where = StringBuffer();
     final variables = <Variable<Object>>[];
     _languagesFilter(where, variables, languages);
+    return _unmatched(source, kind, '$where', variables, limit);
+  }
+
+  @override
+  Future<List<Work>> unmatchedAmong(
+    SourceId source,
+    CatalogKind kind,
+    List<WorkKey> keys,
+  ) async {
+    final works = <Work>[];
+    for (var start = 0; start < keys.length; start += 500) {
+      final chunk = keys.skip(start).take(500).toList();
+      works.addAll(
+        await _unmatched(
+          source,
+          kind,
+          ' AND w."key" IN (${List.filled(chunk.length, '?').join(', ')})',
+          [for (final key in chunk) Variable(key.value)],
+          chunk.length,
+        ),
+      );
+    }
+    return works;
+  }
+
+  /// The works never matched, among those of [where] with its [variables],
+  /// the last added first.
+  Future<List<Work>> _unmatched(
+    SourceId source,
+    CatalogKind kind,
+    String where,
+    List<Variable<Object>> variables,
+    int limit,
+  ) async {
     final rows = await _database
         .customSelect(
           'SELECT $_workColumns FROM works w '
           'LEFT JOIN work_matches m ON m.source_id = ? '
           'AND m.kind = w.kind AND m.work = w."key" '
-          'WHERE $_ofSource AND w.kind = ?$where '
+          'WHERE $_ofSource AND w.kind = ? AND m.work IS NULL$where '
           'ORDER BY ${_orders[WorkOrder.added]} LIMIT ?',
           variables: [
             Variable(source.value),
@@ -572,84 +658,6 @@ const Map<WorkOrder, String> _orders = {
   WorkOrder.title: 'w.title_key, w.id',
 };
 
-/// [versions] as `Works.versions` keeps them: what the page of a title
-/// reads of each, its number, extension and tags, in a JSON list each,
-/// without names nor default values. The catalog keeps the rest.
-///
-/// A work holds up to dozens of versions, and the catalog over a hundred
-/// thousand works: written as objects, they took 55 MB on a device.
-String encodeVersions(List<WorkVersion> versions) => jsonEncode([
-  for (final version in versions)
-    [
-      version.id,
-      version.extension,
-      version.tags.language,
-      if (version.tags.audio == AudioVersion.dubbed)
-        null
-      else
-        version.tags.audio.name,
-      version.tags.subtitles,
-      if (version.tags.uhd) 1 else 0,
-      if (version.tags.hdr) 1 else 0,
-      if (version.tags.recording == RecordingQuality.normal)
-        null
-      else
-        version.tags.recording.name,
-    ],
-]);
-
-/// The versions written by [encodeVersions].
-List<WorkVersion> decodeVersions(String text) => [
-  for (final version in jsonDecode(text) as List<Object?>)
-    _decodeVersion(version),
-];
-
-WorkVersion _decodeVersion(Object? version) => switch (version) {
-  [
-    final int id,
-    final String? extension,
-    final String? language,
-    final String? audio,
-    final String? subtitles,
-    final int uhd,
-    final int hdr,
-    final String? recording,
-  ] =>
-    WorkVersion(
-      id: id,
-      extension: extension,
-      tags: VersionTags(
-        language: language,
-        audio: audio == null
-            ? AudioVersion.dubbed
-            : AudioVersion.values.byName(audio),
-        subtitles: subtitles,
-        uhd: uhd == 1,
-        hdr: hdr == 1,
-        recording: recording == null
-            ? RecordingQuality.normal
-            : RecordingQuality.values.byName(recording),
-      ),
-    ),
-  _ => throw const FormatException('A version of a work cannot be read'),
-};
-
 /// The tag of [language] in the tables: `fr-FR`.
 String languageTag(MetadataLanguage language) =>
     '${language.language}-${language.country}';
-
-/// [names], each between commas (`,fr,en,`): one is found with
-/// `LIKE '%,fr,%'`.
-String joinNames(Iterable<String> names) =>
-    names.isEmpty ? ',' : ',${names.join(',')},';
-
-/// The names joined by [joinNames].
-Set<String> splitNames(String text) => {
-  for (final name in text.split(','))
-    if (name.isNotEmpty) name,
-};
-
-/// The genres joined by [joinNames]; unknown names are skipped.
-Set<Genre> genresOf(String text) => {
-  for (final name in splitNames(text)) ?Genre.values.asNameMap()[name],
-};

@@ -82,3 +82,25 @@ abstract class CleanTitle with _$CleanTitle {
     @Default(VersionTags()) VersionTags tags,
   }) = _CleanTitle;
 }
+
+/// Orders the versions of a title, the best first: a normal copy before a
+/// telesync, then a camera recording; 4K first; then dubbed or with several
+/// tracks, then subtitled, then original.
+int compareVersionTags(VersionTags a, VersionTags b) {
+  final recording = _recordingRank(a).compareTo(_recordingRank(b));
+  if (recording != 0) return recording;
+  if (a.uhd != b.uhd) return a.uhd ? -1 : 1;
+  return _audioRank(a).compareTo(_audioRank(b));
+}
+
+int _recordingRank(VersionTags tags) => switch (tags.recording) {
+  RecordingQuality.normal => 0,
+  RecordingQuality.telesync => 1,
+  RecordingQuality.camera => 2,
+};
+
+int _audioRank(VersionTags tags) => switch (tags.audio) {
+  AudioVersion.dubbed || AudioVersion.multi => 0,
+  AudioVersion.subtitled => 1,
+  AudioVersion.original => 2,
+};

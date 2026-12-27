@@ -363,14 +363,7 @@ Work _work(CatalogKind kind, List<_Item> entries) {
 
 /// Orders two versions of a work, the best first.
 int _better(_Item a, _Item b) {
-  final tagsA = a.title.tags;
-  final tagsB = b.title.tags;
-  var order = _recordingRank[tagsA.recording]!.compareTo(
-    _recordingRank[tagsB.recording]!,
-  );
-  if (order != 0) return order;
-  if (tagsA.uhd != tagsB.uhd) return tagsA.uhd ? -1 : 1;
-  order = _audioRank[tagsA.audio]!.compareTo(_audioRank[tagsB.audio]!);
+  var order = compareVersionTags(a.title.tags, b.title.tags);
   if (order != 0) return order;
   final addedA = a.addedAt;
   final addedB = b.addedAt;
@@ -382,19 +375,6 @@ int _better(_Item a, _Item b) {
   }
   return a.id.compareTo(b.id);
 }
-
-const Map<RecordingQuality, int> _recordingRank = {
-  RecordingQuality.normal: 0,
-  RecordingQuality.telesync: 1,
-  RecordingQuality.camera: 2,
-};
-
-const Map<AudioVersion, int> _audioRank = {
-  AudioVersion.dubbed: 0,
-  AudioVersion.multi: 0,
-  AudioVersion.subtitled: 1,
-  AudioVersion.original: 2,
-};
 
 /// [works], which share a title key, with a key of their own each: only
 /// works of the same title can share one.

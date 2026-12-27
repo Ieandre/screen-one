@@ -413,10 +413,16 @@ class _TitlePageState extends ConsumerState<TitlePage> {
   Future<void> _correct(TitleSummary? chosen) async {
     final text = AppLocalizations.of(context);
     _closePanel();
-    await ref
+    final corrected = await ref
         .read(titleMetadataIdProvider(_kind, _work).notifier)
         .correct(chosen);
-    if (mounted) _say(text.titleCorrected);
+    if (!mounted) return;
+    if (corrected == _work) {
+      _say(text.titleCorrected);
+    } else {
+      // It left this page for its own.
+      context.pushReplacement(titleLocation(_kind, corrected));
+    }
   }
 
   void _open(CatalogTitle title) =>

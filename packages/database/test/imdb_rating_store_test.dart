@@ -4,6 +4,8 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
 import 'package:test/test.dart';
 
+import 'support/versions.dart';
+
 const _source = SourceId('source-1');
 const _other = SourceId('source-2');
 const _french = MetadataLanguage(language: 'fr', country: 'FR');
@@ -273,6 +275,9 @@ void main() {
     addTearDown(() => folder.delete(recursive: true));
     final file = File('${folder.path}/test.db');
     final before = ScreenOneDatabase.openHere(file);
+    for (final statement in dropColumnsOfVersion20) {
+      await before.customStatement(statement);
+    }
     await before.customStatement('DROP TABLE imdb_ratings');
     await before.customStatement('PRAGMA user_version = 18');
     await before.close();

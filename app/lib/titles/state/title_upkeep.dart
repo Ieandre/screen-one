@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one/titles/data/stored_works.dart';
 import 'package:screen_one/titles/data/title_matching.dart';
@@ -101,6 +102,9 @@ class TitleUpkeep extends _$TitleUpkeep {
   /// the database, and moves what they show under the remote.
   static const shownEvery = 500;
 
+  /// How many of the works watched last are matched before the others.
+  static const keptFirst = 200;
+
   /// How long to wait after the metadata source did not answer.
   static const retryAfter = Duration(minutes: 10);
 
@@ -186,6 +190,11 @@ class TitleUpkeep extends _$TitleUpkeep {
       }
     }
 
+    final reached = await _matchKept(source.id, matcher, matched);
+    if (!ref.mounted) return null;
+    showLeft();
+    if (!reached) return retryAfter;
+
     // Movies and series in turn, a round of each (50 works): the rows of
     // both fill from the start, the last added first.
     final left = [CatalogKind.movie, CatalogKind.series];
@@ -215,6 +224,42 @@ class TitleUpkeep extends _$TitleUpkeep {
     }
     showLeft();
     return checkEvery;
+  }
+
+  /// Matches first what the profile watched or keeps in « Ma liste »: it is
+  /// on the home, and a title started under two names has one page once both
+  /// are matched. Whether the metadata source answered.
+  Future<bool> _matchKept(
+    SourceId source,
+    TitleMatcher matcher,
+    void Function() matched,
+  ) async {
+    // Before the first profile, nothing is kept.
+    if (watchingOf(await ref.read(profileListProvider.future)) == null) {
+      return true;
+    }
+    final watched = await ref.read(watchRepositoryProvider.future);
+    final list = await ref.read(myListRepositoryProvider.future);
+    final keys = {
+      for (final progress in await watched.latest(source, limit: keptFirst))
+        (progress.key.kind, progress.key.work),
+      for (final entry in await list.entries(source)) (entry.kind, entry.work),
+    };
+    for (final kind in [CatalogKind.movie, CatalogKind.series]) {
+      if (!ref.mounted) return true;
+      final end = await matcher.matchFirst(
+        source,
+        kind,
+        [
+          for (final (keyKind, key) in keys)
+            if (keyKind == kind) key,
+        ],
+        language: ref.read(metadataLanguageProvider),
+        matched: matched,
+      );
+      if (end == MatchingEnd.unreachable) return false;
+    }
+    return true;
   }
 
   /// After how many works, the last time after [shown], the rows are read
