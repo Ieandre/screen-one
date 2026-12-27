@@ -14,6 +14,8 @@ import styles from './Visit.module.css'
 
 /** The longest the visitor waits for the living room, in milliseconds. */
 const longestWait = 15_000
+/** How far the line of light goes with the download: the rest is the room being set up. */
+const downloadShare = 0.85
 /** The curtain that hides a jump: see `.curtain`. */
 const curtainDuration = 280
 
@@ -65,7 +67,8 @@ export function Visit({ onLeave }: { readonly onLeave: (toDownload: boolean) => 
 
     if (window.location.hash === '#download') scrollToMoment(at.install + 0.3)
     const assets = loadAssets(signal, (done) => {
-      ray.current?.style.setProperty('--loaded', String(done))
+      ray.current?.style.setProperty('--loaded', String(done < 1 ? done * downloadShare : 1))
+      if (done === 1) ray.current?.style.setProperty('--pace', '1100ms var(--curve)')
     })
     import('../scene/livingRoom')
       .then(({ LivingRoom }) => {
