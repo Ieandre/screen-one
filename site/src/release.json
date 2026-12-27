@@ -4,5 +4,5 @@
   "windows": "screen-one-windows.zip",
   "macos": "screen-one-macos.dmg",
   "downloaderCode": "4682690",
-  "accounts": false
+  "accounts": true
 }
