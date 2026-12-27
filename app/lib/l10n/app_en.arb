@@ -4401,7 +4401,7 @@
   "@settingsRatingsNotice": {
     "description": "About: the credit of the ratings. The sentence of IMDb is the one its terms ask for, never translated."
   },
-  "settingsSubtitlesNotice": "Online subtitles: provided by The Subtitle Database (thesubtitledb.org).",
+  "settingsSubtitlesNotice": "Online subtitles: provided by The Subtitle Database, TSDB (thesubtitledb.org). This product uses the TSDB API but is not endorsed by or affiliated with TSDB.",
   "@settingsSubtitlesNotice": {
     "description": "About: credits the service of the subtitles found online."
   },

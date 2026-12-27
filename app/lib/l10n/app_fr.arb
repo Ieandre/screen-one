@@ -807,7 +807,7 @@
   "settingsPrivacyQr": "QR code de la politique de confidentialité",
   "settingsTmdbNotice": "Films et séries : informations et images fournies par TMDB. Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.",
   "settingsRatingsNotice": "Notes : « Information courtesy of IMDb (https://www.imdb.com). Used with permission. » Celles de Rotten Tomatoes et de Metacritic sont lues sur Wikidata. Les logos appartiennent à leurs propriétaires.",
-  "settingsSubtitlesNotice": "Sous-titres en ligne : fournis par The Subtitle Database (thesubtitledb.org).",
+  "settingsSubtitlesNotice": "Sous-titres en ligne : fournis par The Subtitle Database, TSDB (thesubtitledb.org). Ce produit utilise l’API TSDB mais n’est ni approuvé par TSDB ni affilié à TSDB.",
   "settingsSegmentsNotice": "Intros, résumés et génériques de fin : repères fournis par TheIntroDB (theintrodb.org).",
   "updateCheck": "Rechercher une mise à jour",
   "updateInstall": "Installer la mise à jour",

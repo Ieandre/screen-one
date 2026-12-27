@@ -209,7 +209,8 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
   - Limites (doc lue le 2026-12-26) : recherches libres, 1 000 téléchargements par heure sans clé.
   - Essais (2026-12-26) : avec le numéro TMDB, des sous-titres français lisibles pour 29 titres sur 29 ; et pour deux films dans 13 autres langues, 26 sur 26. Environ 0,3 s pour chercher, 0,7 s pour télécharger.
   - Écartés : OpenSubtitles (5 téléchargements par jour sans compte, forfait à 20 $ par mois) ; SubDL (50 par jour pour toute l'appli avec la clé gratuite, forfait à 5 $ par mois, clé dans l'appli) ; Wyzie (interdit de livrer sa clé dans une appli). SubDL payant est le remplaçant prévu si le service ferme.
-  - Risques connus : service ouvert vers août 2026, tenu par on ne sait qui ; origine des fichiers non précisée ; ⏳ conditions d'utilisation à lire avant de publier (leur site refuse la lecture automatique).
+  - Risques connus : service ouvert vers août 2026, tenu par on ne sait qui ; des fichiers viennent de ses utilisateurs, d'autres sont repris de sites comme OpenSubtitles.org.
+  - Conditions (lues le 2026-12-27 : `api.thesubtitledb.org/llms.txt` et la page « The mission » du site) : API libre et gratuite, sans clé ; aucune page de conditions trouvée. Une seule obligation : afficher « This product uses the TSDB API but is not endorsed by or affiliated with TSDB », avec leur adresse. C'est dans « À propos ».
   - Isolé derrière une interface de `core`, comme TMDB. Crédité dans « À propos ».
 - ✅ (2026-12-26, validé par le porteur du projet) **Repères des épisodes : TheIntroDB** (theintrodb.org), une base faite par des spectateurs. Elle dit où sont le résumé, l'intro et le générique de fin d'un épisode, à partir du numéro TMDB de la série.
   - Écartée : IntroDB (introdb.app). Ses conditions sont plus larges, mais elle demande l'identifiant IMDb et ne dit pas sur quelle durée de vidéo un épisode a été minuté.
