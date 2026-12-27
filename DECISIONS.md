@@ -674,20 +674,38 @@ Critères fixés par le porteur du projet :
 **Ensuite : le compte Screen One** ✅ (2026-12-27, validé par le porteur du projet ; remplace les deux pistes prévues pour la V2)
 - **But** : retrouver son abonnement et son suivi sur tous ses appareils (Android TV, Fire TV, Windows, macOS), comme sur n'importe quelle plateforme.
 - **Facultatif** : l'appli marche entièrement sans compte.
-- **E-mail et mot de passe**, sur un serveur à nous. Sur une TV, on scanne un QR code et on se connecte sur le téléphone ; sur un ordinateur, on tape au clavier.
+- **E-mail et mot de passe**. Sur une TV, on scanne un QR code et on se connecte sur le téléphone ; sur un ordinateur, on tape au clavier.
 - **Ce que le serveur peut lire** : le suivi (profils, reprises, Ma liste, Mes chaînes), comme un service ordinaire.
 - **Ce qu'il ne peut pas lire** : l'abonnement (adresse, identifiant, mot de passe). Il est chiffré sur l'appareil, et seul le mot de passe du compte l'ouvre.
 - **Une seule règle** : le mot de passe ouvre tout. Si on l'oublie, un lien reçu par e-mail permet d'en choisir un nouveau ; on retrouve son suivi, et on ressaisit son abonnement une fois. Les autres appareils demandent de se reconnecter.
 - **Jamais de doublon** : l'abonnement ressaisi remplit celui que le compte connaît déjà, et le suivi y reste attaché. Le même abonnement ajouté sur deux appareils avant la création du compte est réuni en un seul ; la comparaison se fait sur l'appareil.
 - **Pourquoi revenir sur le refus d'un serveur à nous** (2026-12-07) : la raison principale était le stockage des identifiants IPTV de tous les utilisateurs. Chiffrés avec une clé que nous n'avons pas, un piratage du serveur ne les livre pas en clair, et nous ne pouvons les fournir à personne. Cela suppose un mot de passe solide : un mot de passe faible peut se deviner. Le coût et le RGPD restent à notre charge.
 
-⏳ **À décider avant le code**
-- L'hébergement du serveur et l'envoi des e-mails, avec leur coût ; code du serveur ouvert, ou non.
-- Les maquettes du parcours : création, connexion par QR code, mot de passe oublié, suppression du compte.
-- La liste exacte de ce qui se partage. Proposition : aussi le code parental, les pays affichés et les langues ; jamais le catalogue, les images, le niveau d'effets ni le volume, propres à chaque appareil.
+**Hébergement : Firebase, offre gratuite** ✅ (2026-12-27, validé par le porteur du projet, qui veut 0 €)
+- Sans carte bancaire ni nom de domaine. Limites lues ce jour-là : 50 000 comptes actifs par mois ; 1 Go, 20 000 écritures et 50 000 lectures par jour ; 150 e-mails de mot de passe oublié par jour.
+- Capacité estimée, à mesurer : environ 1 000 personnes actives par jour, si une reprise s'envoie à la pause et à la sortie, et non toutes les 15 s.
+- Le suivi peut rester en Europe ; les e-mails et la connexion sont traités aux États-Unis. La politique de confidentialité le dira.
+- L'appli n'envoie jamais le vrai mot de passe, ni à Google ni à nous : il protège l'abonnement. La page « Nouveau mot de passe » est donc sur notre site.
+- Isolé derrière une interface de `core`, comme TMDB, pour pouvoir en changer. Si le service ne répond pas, l'appli continue avec ce que garde l'appareil.
+- Écartés : Cloudflare (pas d'e-mails aux utilisateurs dans l'offre gratuite), Supabase (projet mis en pause après une semaine sans activité, pas de sauvegarde automatique).
+- ⏳ À vérifier par un essai : la connexion par QR code sans serveur payant, et l'accès depuis une Fire TV.
+
+**Parcours** ✅ (2026-12-27, validé par le porteur du projet ; sans maquette, à sa demande)
+- **Bienvenue** : « J'ai déjà un compte », à côté de « Commencer ». Une fois connecté, on passe à l'import, puis à « Qui regarde ? » : l'abonnement, les profils, les pays et Mes chaînes sont déjà là.
+- **Fin du premier lancement** : le compte est proposé après Mes chaînes, avant « Bonne séance », avec « Plus tard ». L'appli ne le repropose jamais.
+- **Paramètres › Compte** : sans compte, « Créer un compte » et « Se connecter » ; avec un compte, l'e-mail, changer le mot de passe, se déconnecter, supprimer le compte.
+  - Créer un compte y envoie tout ce que l'appareil garde.
+  - Se connecter à un compte existant réunit les deux : deux profils du même nom n'en font qu'un, les autres s'ajoutent, rien n'est perdu.
+  - Se déconnecter ramène l'appareil à « Bienvenue » ; tout reste dans le compte.
+  - Supprimer le compte l'efface du serveur ; l'appareil garde tout et continue sans compte.
+- **Site** : un bouton discret « Se connecter », visible à la sortie de la version qui gère les comptes. Trois pages : se connecter ou créer un compte, nouveau mot de passe, « Mon compte » (e-mail, profils, mot de passe, déconnexion, suppression). L'abonnement ne s'y voit et ne s'y saisit jamais. Aucun script venu d'ailleurs sur ces pages.
+- **QR code de la TV** : le téléphone demande « Connecter cette TV à votre compte ? », avec un code court affiché aussi sur la TV, puis dit de regarder la TV.
+
+⏳ **Reste à décider ou à faire**
+- La liste exacte de ce qui se partage. Proposition : aussi le code parental et les langues ; jamais le catalogue, les images, le niveau d'effets ni le volume, propres à chaque appareil.
 - Le chiffrement : une méthode éprouvée, rien de fait maison, et une longueur minimale du mot de passe.
 - Les abonnements qui n'autorisent qu'une lecture à la fois : prévenir, ou non, qu'un autre appareil est en train de lire.
-- Le RGPD : suppression du compte et export des données, politique de confidentialité à revoir avec le code. Avis d'un juriste avant l'ouverture au public.
+- Le RGPD : export des données, politique de confidentialité à revoir avec le code. Avis d'un juriste avant l'ouverture au public.
 - Dans la base : un profil supprimé doit laisser une trace, comme un titre retiré de Ma liste, sinon un autre appareil le ferait revenir.
 
 **Écarté** :
