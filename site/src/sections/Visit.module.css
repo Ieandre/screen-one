@@ -48,18 +48,26 @@
   background: radial-gradient(75% 80% at 50% 50%, transparent 50%, rgb(5 5 7 / 0.5));
 }
 
-/* The line of light of the opening, as long as what is loaded. */
+/* The line of light of the opening: it fills as the room loads, over a faint
+   one that shows how far it goes, then becomes the TV that lights up. */
 .ray {
   top: 50%;
   left: 50%;
   width: 22vw;
   height: 2px;
   margin-left: -11vw;
+  background: rgb(255 255 255 / 0.16);
+  /* Quick: the TV draws the same line at once, and two would show. */
+  transition: opacity 100ms;
+}
+
+.ray::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: #fff;
   transform: scaleX(var(--loaded, 0));
-  transition:
-    transform var(--duration-menu) var(--curve),
-    opacity var(--duration-menu) var(--curve);
+  transition: transform var(--pace, var(--duration-menu) linear);
 }
 
 .gone {

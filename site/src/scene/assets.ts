@@ -1,6 +1,8 @@
 import home from '../../../docs/readme/source/banner-shot.webp'
+import homeSize from '../../../docs/readme/source/banner-shot.webp?size'
 import films from '../../../docs/readme/screenshots/films.webp'
 import grid from '../../../docs/readme/screenshots/grid.webp'
+import gridSize from '../../../docs/readme/screenshots/grid.webp?size'
 import player from '../../../docs/readme/screenshots/player.webp'
 import search from '../../../docs/readme/screenshots/search.webp'
 import series from '../../../docs/readme/screenshots/series.webp'
@@ -26,6 +28,14 @@ const textureUrls = import.meta.glob<string>('./assets/*.webp', {
   import: 'default',
 })
 
+const roomSizes = import.meta.glob<number>('./assets/*', {
+  eager: true,
+  query: '?size',
+  import: 'default',
+})
+/** What the opening waits for, in bytes. */
+const openingSize = Object.values(roomSizes).reduce((sum, size) => sum + size, homeSize + gridSize)
+
 /** The opening shows these; the others arrive while it plays. */
 const firstScreens: readonly ScreenName[] = ['home', 'grid']
 export const laterScreens: readonly ScreenName[] = ['title', 'series', 'player', 'films', 'search']
@@ -42,50 +52,66 @@ export interface Assets {
  * [onProgress] follows what the opening waits for, from 0 to 1.
  */
 export function loadAssets(signal: AbortSignal, onProgress: (done: number) => void): Assets {
-  const names = Object.entries(textureUrls)
-  const total = names.length + firstScreens.length + 1
-  let done = 0
-  const counted = <T>(promise: Promise<T>): Promise<T> => {
-    promise.then(
-      () => onProgress(++done / total),
-      () => undefined, // Whoever awaits the asset handles its failure.
-    )
-    return promise
+  let received = 0
+  // By weight: the room alone is more than half of it.
+  const count: OnBytes = (bytes) => {
+    received += bytes
+    onProgress(Math.min(1, received / openingSize))
   }
 
   const screens = new Map<ScreenName, Promise<ImageBitmap>>()
-  const screen = (name: ScreenName) => {
+  const screen = (name: ScreenName, onBytes?: OnBytes) => {
     const known = screens.get(name)
     if (known) return known
-    const loading = loadBitmap(screenUrls[name], signal)
+    const loading = loadBitmap(screenUrls[name], signal, onBytes)
     screens.set(name, loading)
     return loading
   }
 
+  firstScreens.forEach((name) => ignoreFailure(screen(name, count)))
+
   return {
-    room: counted(loadRoom(signal)),
+    room: ignoreFailure(loadRoom(signal, count)),
     textures: new Map(
-      names.map(([path, url]) => [
+      Object.entries(textureUrls).map(([path, url]) => [
         path.slice(path.lastIndexOf('/') + 1, -'.webp'.length),
-        counted(loadBitmap(url, signal)),
+        ignoreFailure(loadBitmap(url, signal, count)),
       ]),
     ),
-    screen: (() => {
-      firstScreens.forEach((name) => counted(screen(name)))
-      return screen
-    })(),
+    screen: (name) => screen(name),
   }
 }
 
-async function load(url: string, signal: AbortSignal): Promise<Response> {
+type OnBytes = (bytes: number) => void
+
+/** Whoever awaits the asset handles its failure: here, it is only not left unhandled. */
+function ignoreFailure<T>(promise: Promise<T>): Promise<T> {
+  promise.catch(() => undefined)
+  return promise
+}
+
+async function load(url: string, signal: AbortSignal, onBytes?: OnBytes): Promise<Response> {
   const response = await fetch(url, { signal })
-  if (!response.ok) throw new Error(`A part of the living room is missing (${response.status})`)
-  return response
+  if (!response.ok || !response.body) {
+    throw new Error(`A part of the living room is missing (${response.status})`)
+  }
+  if (!onBytes) return response
+  const counter = new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
+    transform(chunk, controller) {
+      onBytes(chunk.byteLength)
+      controller.enqueue(chunk)
+    },
+  })
+  return new Response(response.body.pipeThrough(counter), { headers: response.headers })
 }
 
 /** Decoded away from the page's own thread, colors left as they are. */
-async function loadBitmap(url: string, signal: AbortSignal): Promise<ImageBitmap> {
-  const response = await load(url, signal)
+async function loadBitmap(
+  url: string,
+  signal: AbortSignal,
+  onBytes?: OnBytes,
+): Promise<ImageBitmap> {
+  const response = await load(url, signal, onBytes)
   return createImageBitmap(await response.blob(), {
     imageOrientation: 'flipY',
     premultiplyAlpha: 'none',
@@ -94,8 +120,8 @@ async function loadBitmap(url: string, signal: AbortSignal): Promise<ImageBitmap
 }
 
 /** Unpacked in a worker: a quarter of a million triangles would freeze the page. */
-async function loadRoom(signal: AbortSignal): Promise<RoomFile> {
-  const response = await load(roomUrl, signal)
+async function loadRoom(signal: AbortSignal, onBytes: OnBytes): Promise<RoomFile> {
+  const response = await load(roomUrl, signal, onBytes)
   const packed = await response.arrayBuffer()
   const worker = new Worker(new URL('./roomFile.worker.ts', import.meta.url), { type: 'module' })
   try {
