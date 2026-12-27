@@ -7,8 +7,6 @@ plugins:
 
 analyzer:
   exclude:
-    # Throwaway trial apps of step 0: separate projects, outside the workspace.
-    - essais/**
     - "**/build/**"
     # Written by json_serializable and riverpod_generator: generated code,
     # checked by its tools, not by the rules of the project.

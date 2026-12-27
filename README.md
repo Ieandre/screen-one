@@ -197,7 +197,6 @@ flowchart TD
 | `design/` | Sources of the design board, of the logo and of the 3D living room of the website. |
 | `docs/readme/` | The pictures of this page, and how to make them again. |
 | `outils/` | Python prototypes and the secret leak check. |
-| `essais/` | Throwaway trial apps of step 0, outside the workspace. |
 | `DECISIONS.md` | Every decision, in French. It is the source of truth. |
 
 </details>

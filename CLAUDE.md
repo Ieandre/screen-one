@@ -19,13 +19,12 @@ Screen One : appli IPTV gratuite et open source (MPL-2.0). C'est un lecteur vide
 - La suite se fait sans la box. Sa fiche détaillée (écran, son, décodeurs, télécommande, mémoire) est dans `donnees-locales/box/`, sur le poste.
 - Les étapes 1 (socle) et 2 (le direct) sont dans `main` : espace de travail, modules, compilation automatique (`.github/workflows/ci.yml`), premier lancement, import, rangement, guide TV et lecture du direct. Les choix de l'étape 2 sont validés (`DECISIONS.md`, point 8).
 - Les étapes 3 (films et séries) et 4 (profils, recherche, paramètres) sont construites, et leurs choix sont validés (2026-12-14, `DECISIONS.md`, point 8).
-- La version 0.1.0 est publiée (2026-12-14). Le site de téléchargement est https://ieandre.github.io/screen-one/ (GitHub Pages, dossier `site/`) ; sur une TV, on tape le code `4682690` dans Downloader.
+- L'appli est publiée depuis le 2026-12-14 (0.1.0) ; la dernière version est sur la page des versions de GitHub. Le site de téléchargement est https://ieandre.github.io/screen-one/ (GitHub Pages, dossier `site/`) ; sur une TV, on tape le code `4682690` dans Downloader.
 - Une version se publie en poussant une étiquette `vX.Y.Z` sur `main`, égale à la version de `app/pubspec.yaml` (`DECISIONS.md`, point 2). Sa note, en anglais, est dans `docs/releases/`.
 - Chaque version publie trois fichiers : l'APK, le zip Windows et l'image disque macOS (ces deux-là non signés pour l'instant). La marche à suivre et les secrets de l'environnement `release` sont dans `docs/releases/README.md` (validé le 2026-12-22, `DECISIONS.md`, point 2).
-- L'étape 5 (finition et sortie) a commencé : la mise à jour intégrée est validée (2026-12-15, `DECISIONS.md`, point 2) et publiée avec la version 0.1.2. Elle reste à essayer pour de vrai au passage à la 0.1.3, sur un appareil qui a la version du site. La taille de la base reste à trancher.
+- L'étape 5 (finition et sortie) a commencé : la mise à jour intégrée est validée (2026-12-15, `DECISIONS.md`, point 2) et publiée avec la version 0.1.2. Elle reste à essayer pour de vrai, d'une version publiée à la suivante, sur un appareil qui a la version du site. La taille de la base reste à trancher.
 - Le dossier est un dépôt git relié au dépôt GitHub `screen-one`, **public** depuis le 2026-12-11 (créé privé le 2026-12-09). Tout ce qui est envoyé est visible de tous : le contrôle des fuites passe avant chaque commit.
 - Nom technique de l'appli : `org.screenone.app` (définitif).
-- Les applis d'essai de `essais/` sont jetables : les règles de code ci-dessous ne s'y appliquent pas.
 
 ## Règles strictes (le dépôt est public)
 
@@ -37,8 +36,6 @@ Screen One : appli IPTV gratuite et open source (MPL-2.0). C'est un lecteur vide
   - Les noms réels de chaînes, de catégories et de matchs sont permis.
 - **Contrôle avant toute publication** (maquette, commit) : `python -I outils/check_secrets.py .env <fichiers…>` doit répondre « aucune fuite ». Le script ne montre jamais les valeurs et sort en code 1 s'il trouve une fuite.
 - **Source de test : métadonnées seulement.** N'ouvre jamais de flux : l'abonnement n'autorise qu'une connexion à la fois. C'est le porteur du projet qui lance la lecture sur sa box.
-  - Seule exception, accordée pour les essais de l'étape 0 : l'appli d'essai, que tu lances sur sa box, ouvre elle-même les vidéos de la liste d'essai, une à la fois.
-  - Ces essais ne se lancent que lorsqu'il a confirmé que l'abonnement est libre.
 - **Jamais versionnés** (déjà exclus par `.gitignore`) :
   - les images TMDB (`design/**/images/`) ;
   - le catalogue téléchargé et tout ce qui en sort (`donnees-locales/`).
@@ -211,9 +208,11 @@ dart run tool/check_licenses.dart                            # licences de toute
   2. lance le contrôle des fuites ;
   3. publie avec `publish_files` en mode patch (`as` = `project/<fichier>`).
 
-## Commandes (poste Windows, Git Bash)
+## Commandes
 
-**Les outils** sont dans `C:/Project-gitlab/tools/` : Flutter, le SDK Android en ligne de commande et un JDK 21 portable.
+**Sur le Mac** : Flutter est dans `~/tools/flutter`, hors du `PATH` (`export PATH="$HOME/tools/flutter/bin:$PATH"`), et Python s'appelle `python3`.
+
+**Sur le poste Windows** (Git Bash), les outils sont dans `C:/Project-gitlab/tools/` : Flutter, le SDK Android en ligne de commande et un JDK 21 portable.
 - Flutter reçoit son JDK par `flutter config --jdk-dir`. Ne modifie pas le `JAVA_HOME` du poste : d'autres projets l'utilisent.
 - Le poste n'a pas les droits d'administrateur, donc la version Windows ne peut pas y être compilée. Elle l'est par GitHub Actions, comme la version macOS. Le développement courant se fait sur la box.
 
@@ -224,10 +223,7 @@ ADB=/c/Project-gitlab/tools/android-sdk/platform-tools/adb.exe
 # Appli : APK 32 et 64 bits (Android TV), comme la compilation automatique
 cd app && flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
 
-# Essais de lecture de l'étape 0 : essais/lecture (media_kit), essais/lecture_fvp (fvp), essais/lecture_exo (ExoPlayer, retenu)
-# Essais de fluidité, d'import, d'ouverture et du serveur du QR code : essais/etape0
-cd essais/lecture && flutter analyze
-flutter build apk --profile --target-platform android-arm   # APK 32 bits pour la box
+flutter build apk --profile --target-platform android-arm   # dans app/ : APK 32 bits pour mesurer sur la box
 "$ADB" connect <ip:port>                                     # box en débogage sans fil
 
 # Prototype du rangement (Python 3.10+, sans dépendance) : voir outils/rangement/LISEZMOI.md
@@ -235,8 +231,3 @@ python -I outils/rangement/telecharger_catalogue.py .env donnees-locales/xc get_
 python -I outils/rangement/rangement.py donnees-locales/xc donnees-locales/iptv-org/channels.json \
     outils/rangement/dictionnaire.txt donnees-locales/catalog_reel.json donnees-locales/rapport_rangement.txt
 ```
-
-**Les applis d'essai ne contiennent aucun identifiant.**
-- Elles lisent la source de test dans un `essai.json` déposé par adb dans leur dossier privé sur la box : `/sdcard/Android/data/<paquet>/files/`.
-- La copie locale d'`essai.json` est effacée juste après le dépôt.
-- Les mesures sont écrites dans `resultats.jsonl`, au même endroit.

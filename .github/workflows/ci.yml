@@ -51,7 +51,7 @@ jobs:
             pull_request)
               # HEAD merges the pull request into main: its first parent is main.
               changed=$(git diff --name-only --no-renames HEAD^1 HEAD)
-              if ! grep -qvE '^(docs|design|essais|site)/|^[^/]+\.md$' <<< "$changed"; then
+              if ! grep -qvE '^(docs|design|site)/|^[^/]+\.md$' <<< "$changed"; then
                 app=false
               fi
               ;;
