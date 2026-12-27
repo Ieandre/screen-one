@@ -713,7 +713,7 @@ Critères fixés par le porteur du projet :
 ⏳ **Reste à décider ou à faire**
 - Partager aussi le code parental et les langues, ou non.
 - Les abonnements qui n'autorisent qu'une lecture à la fois : prévenir, ou non, qu'un autre appareil est en train de lire.
-- Avant la sortie, dans Firebase : l'e-mail de mot de passe oublié doit mener à notre page `account/`. Avec la page de Google, le nouveau mot de passe n'ouvrirait pas le compte. Le 2026-12-27, Firebase refuse ce réglage à notre projet, sans donner de raison ; d'autres projets ont le même refus, et l'un d'eux a pu le faire après avoir écrit au support. La version avec les comptes ne sort pas avant.
+- Dès que Firebase le permet : l'e-mail de mot de passe oublié doit mener à notre page `account/`. Avec la page de Google, le nouveau mot de passe n'ouvrirait pas le compte. Le 2026-12-27, Firebase refuse ce réglage à notre projet, sans donner de raison ; d'autres projets ont le même refus, et l'un d'eux a pu le faire après avoir écrit au support. ✅ (2026-12-27, décidé par le porteur du projet) La version avec les comptes sort sans attendre ; le suivi est dans le ticket GitHub #105.
 - À la sortie de la version : `accounts` à `true` dans `site/src/release.json` affiche « Se connecter » sur le site.
 - Le RGPD : la politique de confidentialité est réécrite ; l'export des données se fait sur demande. Avis d'un juriste avant l'ouverture au public.
 
