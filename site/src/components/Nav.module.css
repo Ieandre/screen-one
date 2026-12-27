@@ -57,6 +57,28 @@
   gap: 18px;
 }
 
+.account {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: color var(--duration-color) var(--curve);
+}
+
+.account svg {
+  display: none;
+  width: 22px;
+  height: 22px;
+}
+
+@media (hover: hover) {
+  .account:hover {
+    color: var(--text);
+  }
+}
+
 /* On a phone, the logo keeps its size: the rest makes room for it. */
 @media (max-width: 480px) {
   .nav {
@@ -78,6 +100,19 @@
   .end > a {
     padding: 0 14px;
     font-size: 15px;
+  }
+
+  .end > .account {
+    width: 40px;
+    padding: 0;
+  }
+
+  .account span {
+    display: none;
+  }
+
+  .account svg {
+    display: block;
   }
 }
 

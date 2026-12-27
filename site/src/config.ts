@@ -30,3 +30,9 @@ export const LICENSE_URL = `${REPOSITORY_URL}/blob/main/LICENSE`
  * and stays offline.
  */
 export const DOWNLOADER_CODE: string | null = release.downloaderCode
+
+/**
+ * Whether the latest version has the Screen One account: « Se connecter »
+ * shows from then on. The page `account/` is there before, for its tests.
+ */
+export const HAS_ACCOUNTS: boolean = release.accounts

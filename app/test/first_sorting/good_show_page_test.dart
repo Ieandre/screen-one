@@ -17,6 +17,7 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import '../support/kept.dart';
 import '../support/live.dart';
+import '../support/settings.dart';
 import '../support/sorting.dart';
 
 void main() {
@@ -41,6 +42,8 @@ void main() {
     await openApp(
       tester,
       MemoryVault([aSubscription]),
+      // The account comes in between, once.
+      settings: MemorySettings({SettingKeys.accountOffered: 'true'}),
       overrides: <Override>[
         ...sorted(aList()),
         myChannelsRepositoryProvider.overrideWith((ref) => mine),

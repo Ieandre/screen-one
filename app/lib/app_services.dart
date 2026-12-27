@@ -81,15 +81,35 @@ Future<ChannelRepository> channelRepository(Ref ref) async {
   return ChannelStore(await ref.watch(localDatabaseProvider.future));
 }
 
+/// What the devices of the account share, as the database keeps it.
+@Riverpod(keepAlive: true)
+Future<PersonalRowRepository> personalRowRepository(Ref ref) async =>
+    PersonalRowStore(await ref.watch(localDatabaseProvider.future));
+
+/// How many times what the device keeps came from the account since the app
+/// opened: what reads it reads it again then.
+@Riverpod(keepAlive: true)
+class PersonalRevision extends _$PersonalRevision {
+  @override
+  int build() => 0;
+
+  /// Another device changed it.
+  void changed() => state++;
+}
+
 /// The countries and regions shown for each source.
 @Riverpod(keepAlive: true)
-Future<CountryChoiceRepository> countryChoiceRepository(Ref ref) async =>
-    CountryChoiceStore(await ref.watch(localDatabaseProvider.future));
+Future<CountryChoiceRepository> countryChoiceRepository(Ref ref) async {
+  ref.watch(personalRevisionProvider);
+  return CountryChoiceStore(await ref.watch(localDatabaseProvider.future));
+}
 
 /// « Mes chaînes » of each source.
 @Riverpod(keepAlive: true)
-Future<MyChannelsRepository> myChannelsRepository(Ref ref) async =>
-    MyChannelsStore(await ref.watch(localDatabaseProvider.future));
+Future<MyChannelsRepository> myChannelsRepository(Ref ref) async {
+  ref.watch(personalRevisionProvider);
+  return MyChannelsStore(await ref.watch(localDatabaseProvider.future));
+}
 
 /// « Récentes » of each source, for the profile watching.
 @Riverpod(keepAlive: true)
@@ -154,31 +174,41 @@ Future<MetadataCache> metadataCache(Ref ref) async =>
 /// How far each movie and episode has been watched, by the profile
 /// watching.
 @Riverpod(keepAlive: true)
-Future<WatchRepository> watchRepository(Ref ref) async => WatchStore(
-  await ref.watch(localDatabaseProvider.future),
-  profile: await ref.watch(currentProfileIdProvider.future),
-);
+Future<WatchRepository> watchRepository(Ref ref) async {
+  ref.watch(personalRevisionProvider);
+  return WatchStore(
+    await ref.watch(localDatabaseProvider.future),
+    profile: await ref.watch(currentProfileIdProvider.future),
+  );
+}
 
 /// « Ma liste » of each source, of the profile watching.
 @Riverpod(keepAlive: true)
-Future<MyListRepository> myListRepository(Ref ref) async => MyListStore(
-  await ref.watch(localDatabaseProvider.future),
-  profile: await ref.watch(currentProfileIdProvider.future),
-);
+Future<MyListRepository> myListRepository(Ref ref) async {
+  ref.watch(personalRevisionProvider);
+  return MyListStore(
+    await ref.watch(localDatabaseProvider.future),
+    profile: await ref.watch(currentProfileIdProvider.future),
+  );
+}
 
 /// What the profile watching chose for each work: version, delay of the
 /// subtitles.
 @Riverpod(keepAlive: true)
-Future<TitleChoiceRepository> titleChoiceRepository(Ref ref) async =>
-    TitleChoiceStore(
-      await ref.watch(localDatabaseProvider.future),
-      profile: await ref.watch(currentProfileIdProvider.future),
-    );
+Future<TitleChoiceRepository> titleChoiceRepository(Ref ref) async {
+  ref.watch(personalRevisionProvider);
+  return TitleChoiceStore(
+    await ref.watch(localDatabaseProvider.future),
+    profile: await ref.watch(currentProfileIdProvider.future),
+  );
+}
 
 /// The profiles of the device.
 @Riverpod(keepAlive: true)
-Future<ProfileRepository> profileRepository(Ref ref) async =>
-    ProfileStore(await ref.watch(localDatabaseProvider.future));
+Future<ProfileRepository> profileRepository(Ref ref) async {
+  ref.watch(personalRevisionProvider);
+  return ProfileStore(await ref.watch(localDatabaseProvider.future));
+}
 
 /// The age ratings of the titles, for the children's profiles.
 @Riverpod(keepAlive: true)

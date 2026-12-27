@@ -77,9 +77,24 @@
   backdrop-filter: var(--glass-filter);
 }
 
+.danger {
+  color: var(--danger);
+  background: var(--button-rest);
+}
+
+.button[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 @media (hover: hover) {
   .button:hover {
     transform: scale(1.04);
+  }
+
+  .danger:hover {
+    background: var(--selection);
+    color: var(--on-selection);
   }
 
   .champagne:hover::before,
@@ -103,6 +118,7 @@
   opacity: 1;
 }
 
+.danger:focus-visible,
 .glass:focus-visible {
   background: var(--selection);
   color: var(--on-selection);

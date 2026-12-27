@@ -4,14 +4,18 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:screen_one/account/state/device_account.dart';
 import 'package:screen_one/first_sorting/ui/last_step_page.dart'
     show LastStepPage;
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/go_back.dart';
+import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
+import 'package:screen_one/settings/state/app_settings.dart';
 import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
+import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 /// The import of the catalog of the subscription just kept
@@ -52,8 +56,17 @@ class _ImportPageState extends ConsumerState<ImportPage> {
   /// The profiles come next, then the first sorting.
   void _createProfiles() => context.go(profilesPath);
 
-  /// The first sorting comes next: the profiles are there already.
-  void _goOn() => context.go(lastStepPath);
+  /// The first sorting comes next: the profiles are there already. Or the
+  /// app opens: the account brought the profiles, the countries and « Mes
+  /// chaînes » too.
+  Future<void> _goOn(SetupStep? step) async {
+    if (step != null || ref.read(deviceAccountProvider).value == null) {
+      context.go(lastStepPath);
+      return;
+    }
+    final path = await ref.read(openedPathProvider.future);
+    if (mounted) context.go(path);
+  }
 
   /// The first sorting comes next, with a first profile, « Principal ».
   Future<void> _later() async {
@@ -72,8 +85,16 @@ class _ImportPageState extends ConsumerState<ImportPage> {
     // Without the guide, the catalog is there all the same.
     const catalog = {ImportPart.channels, ImportPart.movies, ImportPart.series};
     final missing = progress.failed.intersection(catalog);
-    // The device has its profiles since its first subscription.
-    final added = (ref.watch(keptSubscriptionsProvider).value?.length ?? 0) > 1;
+    final step = ref
+        .watch(appSettingsProvider)
+        .value
+        ?.setups[ref.watch(activeSubscriptionProvider).value?.id];
+    // The device has its profiles: since its first subscription, or since
+    // its account.
+    final added =
+        (ref.watch(keptSubscriptionsProvider).value?.length ?? 0) > 1 ||
+        (step != SetupStep.profiles &&
+            ref.watch(deviceAccountProvider).value != null);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -133,7 +154,9 @@ class _ImportPageState extends ConsumerState<ImportPage> {
                     label: added ? text.importGoOn : text.importCreateProfiles,
                     icon: null,
                     autofocus: true,
-                    onPressed: added ? _goOn : _createProfiles,
+                    onPressed: added
+                        ? () => unawaited(_goOn(step))
+                        : _createProfiles,
                   ),
                   if (!added)
                     GlassButton(

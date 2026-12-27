@@ -210,6 +210,13 @@ abstract class DeviceSettings with _$DeviceSettings {
     /// Where the setup of each subscription stands; one not listed is set
     /// up.
     @Default(<SourceId, SetupStep>{}) Map<SourceId, SetupStep> setups,
+
+    /// Whether the first launch offered an account: it does so once.
+    @Default(false) bool accountOffered,
+
+    /// Whether the account closed on this device, its password changed
+    /// elsewhere: the next opening says so.
+    @Default(false) bool accountClosed,
   }) = _DeviceSettings;
 
   /// The settings stored as [entries]: a setting missing, or that cannot
@@ -269,6 +276,9 @@ abstract class DeviceSettings with _$DeviceSettings {
         for (final MapEntry(:key, :value) in entries.entries)
           ?SettingKeys.setupSource(key): ?SetupStep.values.asNameMap()[value],
       },
+      accountOffered:
+          flag(SettingKeys.accountOffered) ?? defaults.accountOffered,
+      accountClosed: flag(SettingKeys.accountClosed) ?? defaults.accountClosed,
     );
   }
 }
@@ -323,6 +333,12 @@ abstract final class SettingKeys {
   /// [DeviceSettings.activeSource].
   static const activeSource = 'subscriptions.active';
 
+  /// [DeviceSettings.accountOffered].
+  static const accountOffered = 'account.offered';
+
+  /// [DeviceSettings.accountClosed].
+  static const accountClosed = 'account.closed';
+
   static const _sourcePrefix = 'subscription.';
   static const _updateSuffix = '.update';
   static const _setupSuffix = '.setup';
@@ -376,6 +392,8 @@ extension DeviceSettingsEntries on DeviceSettings {
     SettingKeys.hardwareDecoding: '$hardwareDecoding',
     SettingKeys.reserve: reserve.name,
     SettingKeys.activeSource: ?activeSource?.value,
+    SettingKeys.accountOffered: '$accountOffered',
+    SettingKeys.accountClosed: '$accountClosed',
     for (final MapEntry(:key, :value) in updates.entries)
       SettingKeys.update(key): value.name,
     for (final MapEntry(:key, :value) in setups.entries)

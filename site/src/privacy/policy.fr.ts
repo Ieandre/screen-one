@@ -10,18 +10,18 @@ export const policy: Policy = {
   meta: {
     title: 'Confidentialité — Screen One',
     description:
-      'Screen One ne collecte rien sur vous : ni compte, ni serveur, ni publicité, ni statistiques. Ce que l’appli garde reste sur votre appareil.',
+      'Ni publicité ni statistiques. Sans compte, tout reste sur votre appareil. Avec un compte, facultatif, votre abonnement est chiffré et nous ne pouvons pas le lire.',
   },
   title: 'Confidentialité',
   updated: 'Mise à jour le 27 décembre 2026',
-  lead: 'Screen One ne collecte rien sur vous.',
+  lead: 'Sans compte, Screen One ne reçoit rien de vous.',
   leadMore:
-    'L’appli n’a ni compte ni serveur, ni publicité ni statistiques : nous ne recevons aucune donnée, jamais.',
+    'Le compte est facultatif. Il garde vos profils et votre suivi pour vos autres appareils, et votre abonnement, chiffré : nous ne pouvons pas le lire. Ni publicité, ni statistiques, jamais.',
   sections: [
     {
       title: 'Ce qui reste sur votre appareil',
       blocks: [
-        'Pour fonctionner, l’appli garde sur votre appareil, et seulement là :',
+        'Pour fonctionner, l’appli garde sur votre appareil, et seulement là si vous n’avez pas de compte Screen One :',
         {
           list: [
             'votre abonnement : l’adresse du serveur, le nom d’utilisateur et le mot de passe, chiffrés par le système ;',
@@ -31,8 +31,25 @@ export const policy: Policy = {
             'vos réglages, les fiches des films et des séries, et des images gardées en cache.',
           ],
         },
-        'Ces données ne sont envoyées à personne, ni à nous ni ailleurs. Elles ne sont pas non plus copiées dans la sauvegarde d’Android.',
+        'Sans compte, ces données ne sont envoyées à personne, ni à nous ni ailleurs. Elles ne sont jamais copiées dans la sauvegarde d’Android.',
       ],
+    },
+    {
+      title: 'Le compte Screen One, si vous en créez un',
+      blocks: [
+        'Le compte sert à retrouver votre abonnement et votre suivi sur tous vos appareils. L’appli marche entièrement sans lui. Il est hébergé par Firebase, un service de Google, et contient :',
+        {
+          list: [
+            'votre e-mail, pour vous connecter et vous envoyer un lien si vous oubliez votre mot de passe. Nous ne vous écrivons pour rien d’autre ;',
+            'votre abonnement, chiffré sur votre appareil avant l’envoi : ni Google ni nous ne pouvons le lire. Seul votre mot de passe l’ouvre ;',
+            'vos profils, ce que vous avez regardé et où vous vous êtes arrêté, Ma liste, Mes chaînes, les pays affichés, et la version choisie pour un film ou une série. Cela n’est pas chiffré par nous : Google l’héberge, et nous pourrions techniquement le lire. Nous ne le faisons pas et ne nous en servons pour rien d’autre que vos appareils ;',
+            'pendant dix minutes, quand vous connectez une TV avec votre téléphone, de quoi la connecter, chiffré avec une clé que seuls les deux connaissent.',
+          ],
+        },
+        'Votre mot de passe n’est jamais envoyé, ni à Google ni à nous : seulement une empreinte calculée sur votre appareil. C’est pourquoi, si vous l’oubliez, votre abonnement est à ressaisir une fois.',
+        'Ce que contient le compte est gardé en Europe, en Belgique et aux Pays-Bas. Google voit l’adresse IP de vos appareils et traite l’e-mail et la connexion aux États-Unis. Le compte reste jusqu’à ce que vous le supprimiez.',
+      ],
+      links: [{ label: 'Confidentialité et sécurité dans Firebase', href: policyLinks.firebase }],
     },
     {
       title: 'À qui l’appli parle',
@@ -48,6 +65,7 @@ export const policy: Policy = {
             'The Subtitle Database (thesubtitledb.org), pour les sous-titres en ligne. Quand vous ouvrez la liste des sous-titres d’un film ou d’un épisode, l’appli lui envoie le numéro TMDB du titre, la saison et l’épisode, et la langue des sous-titres. Quand vous en choisissez, elle les télécharge ; elle le refait ensuite à chaque lecture de ce film, ou d’un épisode de cette série. Elle ne lui envoie jamais vos identifiants ni l’adresse de votre fournisseur ;',
             'TheIntroDB, une base de données faite par des spectateurs, pour les repères des intros, des résumés et des génériques de fin. Quand vous lisez un épisode, l’appli lui envoie le numéro TMDB de la série, la saison, l’épisode et la durée de la vidéo ; jamais vos identifiants ni l’adresse de votre fournisseur. Sa réponse n’est pas gardée après la lecture. Vous pouvez désactiver cela dans les paramètres, à la rubrique Lecture ;',
             'XML TV Fr (xmltvfr.fr), un guide TV ouvert à tous. Si vous affichez les chaînes françaises et que le guide de votre fournisseur a des trous, l’appli y télécharge le guide de la France, au moment où elle met vos chaînes à jour. Elle ne lui envoie rien : ni vos chaînes, ni ce que vous regardez ;',
+            'Firebase, de Google, seulement si vous avez un compte Screen One, pour ce qui est dit plus haut ;',
             'GitHub, où sont publiées les versions de Screen One. Une fois par jour, et quand vous le demandez dans les paramètres, l’appli lui demande le numéro de la dernière version, sans rien envoyer d’autre. Si vous installez une nouvelle version, elle la télécharge depuis GitHub.',
           ],
         },
@@ -81,11 +99,11 @@ export const policy: Policy = {
       blocks: [
         {
           list: [
-            'Pas de compte à créer.',
+            'Pas de compte obligatoire.',
             'Pas de publicité.',
             'Pas de statistiques ni de mesure d’audience.',
             'Pas de rapports de plantage. S’ils arrivent un jour, ils ne partiront qu’avec votre accord, et cette page le dira d’abord.',
-            'Pas de vente ni de partage de données : nous n’en recevons aucune.',
+            'Pas de vente ni de partage de données.',
           ],
         },
       ],
@@ -99,15 +117,17 @@ export const policy: Policy = {
     {
       title: 'Effacer vos données',
       blocks: [
-        'Tout est sur votre appareil : c’est vous qui décidez.',
+        'C’est vous qui décidez.',
         {
           list: [
             'Supprimer un profil efface sa progression, Ma liste et ses chaînes récentes.',
             'Supprimer l’abonnement, dans les paramètres, efface ses chaînes, ses films et ses séries, avec Mes chaînes, Ma liste et ce que vous avez regardé.',
-            'Désinstaller l’appli efface tout.',
+            'Désinstaller l’appli efface tout ce qui est sur l’appareil.',
+            'Avec un compte, ce que vous supprimez l’est sur tous vos appareils. « Se déconnecter » efface l’appareil et garde le compte.',
+            '« Supprimer mon compte », dans les paramètres de l’appli ou à la page Mon compte de ce site, efface aussitôt le compte et tout ce qu’il contient. Vos appareils gardent ce qu’ils ont.',
           ],
         },
-        'De notre côté, il n’y a rien à vous transmettre ni à effacer : nous ne gardons aucune donnée sur vous.',
+        'Sans compte, il n’y a rien de notre côté à vous transmettre ni à effacer. Avec un compte, vous pouvez nous demander une copie de ce qu’il contient.',
       ],
     },
     {
@@ -115,6 +135,7 @@ export const policy: Policy = {
       blocks: [
         'Ce site est hébergé par GitHub Pages, et l’appli se télécharge depuis GitHub. GitHub voit l’adresse IP des visiteurs, pour la sécurité de son service ; sa propre déclaration de confidentialité s’applique.',
         'Le site ne dépose aucun cookie et n’a ni statistiques ni publicité. Il ne charge rien d’ailleurs : ses polices et ses images sont les siennes. Il garde seulement la langue que vous choisissez, dans votre navigateur.',
+        'La page du compte parle aux services Firebase de Google, sans charger aucun de leurs scripts. Elle vous garde connecté jusqu’à ce que vous fermiez l’onglet.',
         'Le code Downloader passe par le raccourcisseur d’adresses d’AFTVnews, l’éditeur de Downloader, qui mène au fichier de l’appli sur GitHub.',
       ],
       links: [{ label: 'La déclaration de confidentialité de GitHub', href: policyLinks.github }],
@@ -122,7 +143,7 @@ export const policy: Policy = {
     {
       title: 'Enfants',
       blocks: [
-        'Screen One ne collecte aucune donnée, celles des enfants comprises. Un profil enfant ne fait que limiter ce qui s’affiche.',
+        'Un profil enfant ne fait que limiter ce qui s’affiche. Si vous avez un compte, il y est gardé comme les autres profils : son nom, sa couleur, sa limite d’âge et son suivi. Le compte est celui d’un adulte.',
       ],
     },
     {

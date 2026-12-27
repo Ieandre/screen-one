@@ -2,6 +2,8 @@
 /// module of Screen One.
 library;
 
+export 'src/account/account_service.dart';
+export 'src/account/personal_rows.dart';
 export 'src/catalog/catalog_entries.dart';
 export 'src/catalog/listed_video.dart';
 export 'src/catalog/playlist_entry.dart';
@@ -10,6 +12,7 @@ export 'src/channels/sorted_channel.dart';
 export 'src/channels/sorting_example.dart';
 export 'src/clock.dart';
 export 'src/device/network_status.dart';
+export 'src/errors/account_failure.dart';
 export 'src/errors/metadata_failure.dart';
 export 'src/errors/playback_failure.dart';
 export 'src/errors/source_failure.dart';
@@ -55,6 +58,7 @@ export 'src/settings/device_settings.dart';
 export 'src/sources/account.dart';
 export 'src/sources/playlist_source.dart';
 export 'src/sources/subscription.dart';
+export 'src/sources/subscription_json.dart';
 export 'src/sources/video_place.dart';
 export 'src/sources/xtream_source.dart';
 export 'src/subtitles/online_subtitles.dart';

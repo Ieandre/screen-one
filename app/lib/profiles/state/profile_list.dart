@@ -59,8 +59,9 @@ class ProfileList extends _$ProfileList {
   );
 
   /// Deletes the profile [id], with what it kept.
-  Future<void> delete(ProfileId id) =>
-      _change((profiles) => profiles.delete(id));
+  Future<void> delete(ProfileId id) => _change(
+    (profiles) => profiles.delete(id, at: ref.read(clockProvider).now()),
+  );
 
   /// The profile [id] watches from now on.
   Future<void> choose(ProfileId id) => _change(

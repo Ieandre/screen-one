@@ -1,3 +1,5 @@
+import type { AccountTexts } from '../account/texts'
+
 export type Language = 'fr' | 'en'
 
 /** A screen of the app, in the gallery. */
@@ -66,6 +68,7 @@ export interface Dictionary {
     /** The logo, on another page: to the home page. */
     readonly homePage: string
     readonly download: string
+    readonly account: string
   }
   readonly hero: {
     readonly tagline: string
@@ -126,4 +129,5 @@ export interface Dictionary {
     readonly privacy: string
   }
   readonly privacy: Policy
+  readonly account: AccountTexts
 }

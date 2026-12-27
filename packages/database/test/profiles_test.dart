@@ -135,7 +135,7 @@ void main() {
         ).searched('dune', at: _monday);
       }
 
-      await store.delete(camille);
+      await store.delete(camille, at: _tuesday);
 
       expect((await store.profiles()).single.id, leo);
       for (final table in [

@@ -59,7 +59,7 @@ final class MemoryProfiles implements ProfileRepository {
   }
 
   @override
-  Future<void> delete(ProfileId id) async {
+  Future<void> delete(ProfileId id, {required DateTime at}) async {
     kept.removeWhere((it) => it.id == id);
     deleted.add(id);
   }

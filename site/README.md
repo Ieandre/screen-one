@@ -1,6 +1,7 @@
 # Screen One website
 
-The page people download Screen One from, and its privacy policy. React and
+The page people download Screen One from, its privacy policy, and the Screen One
+account. React and
 TypeScript, built by Vite into static files that any host can serve.
 
 The screenshots, the banner and the logo are read from the rest of the
@@ -17,6 +18,7 @@ npm run dev           # local server that reloads on every change
 npm run build         # type-check, then build into dist/
 npm run preview       # serve dist/ as a host would
 npm run lint          # oxlint, no warning allowed
+npm test              # the encryption of the account, against the values of the app
 npm run licenses      # every dependency against the allowed licenses
 ```
 
@@ -49,6 +51,13 @@ exist.
   (`privacy/`), in French and in English. `?lang=fr` or `?lang=en` picks its
   language for the visit, as the QR code of the app does. It tells what the
   app really does: change it with the code, and its date with it.
+- `account/index.html` and `src/account/`: the account, a third page
+  (`account/`): signing in or creating an account, signing in the TV whose QR
+  code opened it (`#tv=…`), choosing a new password from the email of Firebase
+  (`?mode=resetPassword&oobCode=…`), and « Mon compte ». It talks to Firebase
+  through REST, and encrypts as the app does (`packages/account`): never change
+  a constant of `keys.ts` or `box.ts` alone. « Se connecter » shows on the other
+  pages once `accounts` is `true` in `src/release.json`.
 - `src/release.json`, read through `src/config.ts`: the repository, the name
   of the APK and the Downloader code, the few digits typed on a TV in
   Downloader. The code is made with the AFTVnews URL shortener and leads to
@@ -71,6 +80,6 @@ The living room must stay smooth everywhere:
 ## Licenses
 
 The fonts (Inter, Inter Tight) are under the SIL Open Font License 1.1, through
-Fontsource. Three.js, Lenis, React and React DOM are under the MIT License. The
+Fontsource. Three.js, Lenis, React, React DOM and hash-wasm are under the MIT License. The
 models and textures of the living room come from Poly Haven, under CC0.
 `npm run licenses` checks every package, build tools included.

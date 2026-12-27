@@ -684,11 +684,12 @@ Critères fixés par le porteur du projet :
 **Hébergement : Firebase, offre gratuite** ✅ (2026-12-27, validé par le porteur du projet, qui veut 0 €)
 - Sans carte bancaire ni nom de domaine. Limites lues ce jour-là : 50 000 comptes actifs par mois ; 1 Go, 20 000 écritures et 50 000 lectures par jour ; 150 e-mails de mot de passe oublié par jour.
 - Capacité estimée, à mesurer : environ 1 000 personnes actives par jour, si une reprise s'envoie à la pause et à la sortie, et non toutes les 15 s.
-- Le suivi peut rester en Europe ; les e-mails et la connexion sont traités aux États-Unis. La politique de confidentialité le dira.
+- Le suivi est gardé en Europe (région `eur3`, Belgique et Pays-Bas) ; les e-mails et la connexion sont traités aux États-Unis. La politique de confidentialité le dira.
 - L'appli n'envoie jamais le vrai mot de passe, ni à Google ni à nous : il protège l'abonnement. La page « Nouveau mot de passe » est donc sur notre site.
 - Isolé derrière une interface de `core`, comme TMDB, pour pouvoir en changer. Si le service ne répond pas, l'appli continue avec ce que garde l'appareil.
 - Écartés : Cloudflare (pas d'e-mails aux utilisateurs dans l'offre gratuite), Supabase (projet mis en pause après une semaine sans activité, pas de sauvegarde automatique).
-- ⏳ À vérifier par un essai : la connexion par QR code sans serveur payant, et l'accès depuis une Fire TV.
+- Essai du 2026-12-27, sur le vrai service avec des comptes inventés, effacés ensuite : la connexion d'une TV par QR code marche sans serveur payant, avec le site d'un côté et le code de l'appli de l'autre.
+- ⏳ À vérifier : l'accès depuis une Fire TV, et la fluidité sur la box pendant un échange.
 
 **Parcours** ✅ (2026-12-27, validé par le porteur du projet ; sans maquette, à sa demande)
 - **Bienvenue** : « J'ai déjà un compte », à côté de « Commencer ». Une fois connecté, on passe à l'import, puis à « Qui regarde ? » : l'abonnement, les profils, les pays et Mes chaînes sont déjà là.
@@ -701,12 +702,19 @@ Critères fixés par le porteur du projet :
 - **Site** : un bouton discret « Se connecter », visible à la sortie de la version qui gère les comptes. Trois pages : se connecter ou créer un compte, nouveau mot de passe, « Mon compte » (e-mail, profils, mot de passe, déconnexion, suppression). L'abonnement ne s'y voit et ne s'y saisit jamais. Aucun script venu d'ailleurs sur ces pages.
 - **QR code de la TV** : le téléphone demande « Connecter cette TV à votre compte ? », avec un code court affiché aussi sur la TV, puis dit de regarder la TV.
 
+⏳ **Construit le 2026-12-27, détails à valider par le porteur du projet**
+- **Ce qui se partage** : l'abonnement, les profils, les reprises, Ma liste, la version choisie d'un titre, les pays affichés et Mes chaînes. Jamais le catalogue, les images, le niveau d'effets ni le volume.
+- **Quand** : 5 s après l'ouverture, 20 s après un changement (une vidéo s'envoie à la pause ou à la sortie), en quittant l'appli, puis toutes les 30 minutes. Pendant une vidéo, rien ne change à l'écran.
+- **Un compte sans connexion** : on ne peut pas se déconnecter tant que les derniers changements ne sont pas partis, pour ne rien perdre.
+- **Mot de passe changé ailleurs** : à l'ouverture suivante, l'appareil propose une fois de se reconnecter ; il garde tout.
+- **Plus de six profils** : réunir deux appareils peut dépasser la limite ; tous restent, et on ne peut plus en ajouter.
+- **Site** : une seule page, `account/`, fait les trois écrans. On y reste connecté jusqu'à la fermeture de l'onglet, car l'adresse de GitHub Pages est partagée entre plusieurs sites. Le chiffrement utilise `hash-wasm` 4.13 (MIT) et celui du navigateur ; un test le compare à l'appli à chaque pull request.
+
 ⏳ **Reste à décider ou à faire**
-- La liste exacte de ce qui se partage. Proposition : aussi le code parental et les langues ; jamais le catalogue, les images, le niveau d'effets ni le volume, propres à chaque appareil.
-- Le chiffrement : une méthode éprouvée, rien de fait maison, et une longueur minimale du mot de passe.
+- Partager aussi le code parental et les langues, ou non.
 - Les abonnements qui n'autorisent qu'une lecture à la fois : prévenir, ou non, qu'un autre appareil est en train de lire.
-- Le RGPD : export des données, politique de confidentialité à revoir avec le code. Avis d'un juriste avant l'ouverture au public.
-- Dans la base : un profil supprimé doit laisser une trace, comme un titre retiré de Ma liste, sinon un autre appareil le ferait revenir.
+- Dès que Firebase le permet : l'e-mail de mot de passe oublié doit mener à notre page `account/`. Avec la page de Google, le nouveau mot de passe n'ouvrirait pas le compte. Le 2026-12-27, Firebase refuse ce réglage à notre projet, sans donner de raison ; d'autres projets ont le même refus, et l'un d'eux a pu le faire après avoir écrit au support. ✅ (2026-12-27, décidé par le porteur du projet) La version avec les comptes sort sans attendre ; le suivi est dans le ticket GitHub #105.
+- Le RGPD : la politique de confidentialité est réécrite ; l'export des données se fait sur demande. Avis d'un juriste avant l'ouverture au public.
 
 **Écarté** :
 - un serveur qui peut lire les abonnements (2026-12-27) : il éviterait de ressaisir l'abonnement après un mot de passe oublié, mais nous détiendrions ceux de tous les utilisateurs (responsabilité juridique, cible d'attaque) ;
@@ -1042,7 +1050,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - « Informations techniques » : version, système, lecteur, niveau d'effets, taille de la base et du cache ;
     - pas de réglage des rapports de plantage : ils n'existent pas encore (étape 5), et un interrupteur qui ne fait rien n'est pas montré.
   - **À propos** : logo, version, « ne fournit aucune chaîne ni aucun contenu », licence MPL-2.0, « Logiciels utilisés » (la licence de chaque dépendance, lue dans l'appli), « Confidentialité » et la mention TMDB complète.
-    - « Confidentialité » montre un court texte vrai : identifiants chiffrés sur l'appareil, ni compte ni serveur, l'appli ne parle qu'au fournisseur, à TMDB, à IMDb, à Wikidata, à The Subtitle Database, à TheIntroDB, à XML TV Fr et à GitHub. Sous ce texte, un QR code et l'adresse du site mènent à la politique complète, dans la langue de l'appli (2026-12-14) ;
+    - « Confidentialité » montre un court texte vrai : identifiants chiffrés sur l'appareil, ce que garde le compte Screen One quand il y en a un (2026-12-27), et à qui l'appli parle : au fournisseur, à TMDB, à IMDb, à Wikidata, à The Subtitle Database, à TheIntroDB, à XML TV Fr et à GitHub. Sous ce texte, un QR code et l'adresse du site mènent à la politique complète, dans la langue de l'appli (2026-12-14) ;
     - « Rechercher une mise à jour » est la première ligne d'« À propos » ; elle vient avec la mise à jour intégrée (point 2, 2026-12-15).
   - **À mesurer sur la box** : fluidité de la page (budget de 1 % d'images en retard), ouverture sur la dernière chaîne, effet réel de la qualité, du décodage matériel, de la réserve et de la fréquence de l'écran, vidage du cache, 32 bits.
 - ✅ (2026-12-14, validé par le porteur du projet) **Recherche**, construite d'après sa maquette (point 6) :
@@ -1191,6 +1199,10 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
 - **Identifiants chiffrés : flutter_secure_storage 11** (clé dans le Keystore d'Android, gestionnaire d'identifiants de Windows). Seule option sérieuse, activement entretenue.
   - Le Keystore échoue sur certaines box Android TV : l'appli propose alors de ressaisir l'abonnement au lieu de planter. Sauvegarde Android désactivée (`allowBackup=false`).
   - La version Windows demande les bibliothèques ATL de Visual Studio : à vérifier dans la compilation automatique.
+- ✅ (2026-12-27, validé par le porteur du projet) **Chiffrement du compte : `cryptography`** 2.9 (Apache-2.0, Dart pur, 32 bits, sans services Google ; dernière version en novembre 2025). Le compte est dans son propre module, `packages/account`, derrière une interface de `core` : aucune bibliothèque de Google, l'appli parle à Firebase par ses services REST.
+  - Le mot de passe passe par Argon2id (64 Mo, 3 passes), puis donne deux clés : celle que Firebase reçoit à la place du mot de passe, et celle qui ferme la clé de l'abonnement (AES-256-GCM). Vérifié contre une autre implémentation, celle que le site utiliserait.
+  - La box ne fait jamais ce calcul : sur une TV, le mot de passe se tape sur le téléphone.
+  - Le mot de passe a 10 caractères au moins.
 - **Réseau : dio** (5.11.1 au moins, qui corrige une fuite de mémoire sur les gros téléchargements). User-Agent propre à chaque source, redirections, réception en flux, annulation (zapping rapide), bascule vers les adresses de secours ; HTTP non chiffré permis.
 - **Guide TV : xml 7**, lu au fil de l'eau.
 - **Images : outils de Flutter** (décodage à la taille d'affichage) **et petit cache disque maison**, plafonné, indexé dans la base. ✅ (2026-12-10, validé par le porteur du projet) Plafond du cache disque : **200 Mo** ; les images vues le moins récemment s'effacent d'abord. `cached_network_image` est écarté : deux ans sans version jusqu'en 2026, et il embarque un second moteur SQLite.

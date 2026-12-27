@@ -9,8 +9,9 @@ abstract interface class ProfileRepository {
   Future<void> save(Profile profile);
 
   /// Deletes the profile [id], with what it kept: its progress, « Ma
-  /// liste », its choices and « Récentes ».
-  Future<void> delete(ProfileId id);
+  /// liste », its choices and « Récentes ». That it was, [at] that time, is
+  /// remembered: another device of the account must not bring it back.
+  Future<void> delete(ProfileId id, {required DateTime at});
 
   /// The profile [id] was chosen [at] that time.
   Future<void> chosen(ProfileId id, {required DateTime at});

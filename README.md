@@ -90,7 +90,8 @@ Films, series, actors, channels and tonight's programs in a single search that f
 - **Errors in plain words.** "Your subscription's server is not responding", with something to do about it. Never "HTTP 403".
 - **Made for the remote, at home with a mouse.** Every screen is designed for the D-pad first. On Windows and macOS, the mouse, the keyboard and the window work as you expect: click, right-click, scroll, drag the bar, press Space to pause or F for the full screen.
 - **Huge catalogs.** Hundreds of thousands of titles, paged from a local database, never loaded into memory at once.
-- **Private.** No account to create, no Screen One server. Your subscription details are encrypted on the device and only ever sent to your provider.
+- **Private.** Everything stays on the device, your subscription details encrypted, unless you choose to create an account.
+- **On all your devices, if you want.** A free, optional account brings your subscription, your profiles and your unfinished movies to your other devices. The subscription is encrypted before it leaves: neither we nor the host can read it.
 
 ## Smooth on modest hardware
 
@@ -189,6 +190,7 @@ flowchart TD
 | `packages/sources` | Xtream Codes, M3U and XMLTV. Pure Dart. |
 | `packages/sorting` | Channel sorting, clean titles, badges. Pure Dart. |
 | `packages/metadata` | TMDB metadata, ratings, online subtitles, timings of intros and credits. Pure Dart. |
+| `packages/account` | The optional account on Firebase, its encryption and its synchronization. Pure Dart. |
 | `packages/database` | Local database and search, on SQLite. |
 | `packages/player` | The player interface: ExoPlayer (Media3) on Android, media_kit on Windows and macOS. |
 | `packages/design_system` | Components and visual values of the design board. |
@@ -203,7 +205,7 @@ flowchart TD
 
 ## Privacy
 
-Screen One collects nothing: no account, no server, no ads, no analytics. The [privacy policy](https://ieandre.github.io/screen-one/privacy/), in French and English, tells what stays on your device and who the app talks to.
+No ads, no analytics. Without an account, Screen One receives nothing about you; the optional account keeps your profiles, what you watched and your subscription, encrypted, on Firebase. The [privacy policy](https://ieandre.github.io/screen-one/privacy/), in French and English, tells what stays on your device and who the app talks to.
 
 ## Contributing
 

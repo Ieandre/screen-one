@@ -1,3 +1,4 @@
+import { account } from '../account/texts.en'
 import { policy } from '../privacy/policy.en'
 import type { Dictionary } from './types'
 
@@ -15,6 +16,7 @@ export const en: Dictionary = {
     home: 'Screen One, back to top',
     homePage: 'Screen One, home',
     download: 'Download',
+    account: 'Sign in',
   },
   hero: {
     tagline: 'The free and open-source IPTV player, for your TV and your computer.',
@@ -130,4 +132,5 @@ export const en: Dictionary = {
     privacy: 'Privacy',
   },
   privacy: policy,
+  account,
 }

@@ -48,10 +48,7 @@ enum _Locked {
 }
 
 class _ProfilesPageState extends ConsumerState<ProfilesPage> with ShownMessage {
-  final List<FocusNode> _avatars = [
-    for (var index = 0; index <= maxProfiles; index++)
-      FocusNode(debugLabel: 'Profile $index'),
-  ];
+  final List<FocusNode> _avatars = [];
   final _adultsRow = FocusNode(debugLabel: 'Adults');
   final _codeRow = FocusNode(debugLabel: 'Code');
 
@@ -73,6 +70,15 @@ class _ProfilesPageState extends ConsumerState<ProfilesPage> with ShownMessage {
     }
   }
 
+  /// The focus of the avatar [index]. As many as there are profiles: two
+  /// devices of an account may bring more than one makes.
+  FocusNode _avatar(int index) {
+    while (_avatars.length <= index) {
+      _avatars.add(FocusNode(debugLabel: 'Profile ${_avatars.length}'));
+    }
+    return _avatars[index];
+  }
+
   @override
   void dispose() {
     for (final node in [..._avatars, _adultsRow, _codeRow]) {
@@ -87,7 +93,7 @@ class _ProfilesPageState extends ConsumerState<ProfilesPage> with ShownMessage {
     if (!mounted) return;
     if (!kid.isKid || !await ref.read(parentalCodeProvider.future)) {
       setState(() => _unlocked = true);
-      selectOnceBuilt(_avatars.first);
+      selectOnceBuilt(_avatar(0));
       return;
     }
     if (mounted) _ask(_Locked.screen, CodeTask.check);
@@ -107,7 +113,7 @@ class _ProfilesPageState extends ConsumerState<ProfilesPage> with ShownMessage {
     switch (locked) {
       case _Locked.screen:
         setState(() => _unlocked = true);
-        selectOnceBuilt(_avatars.first);
+        selectOnceBuilt(_avatar(0));
       case _Locked.adults:
         setState(() => _adultsOpen = true);
       case _Locked.code:
@@ -159,7 +165,7 @@ class _ProfilesPageState extends ConsumerState<ProfilesPage> with ShownMessage {
     if (message != null) showMessage(message);
     final count = ref.read(profileListProvider).value?.length ?? 0;
     // Back on the profile, or on « Ajouter » after one is made.
-    _avatars[index.clamp(0, count < maxProfiles ? count : count - 1)]
+    _avatar(index.clamp(0, count < maxProfiles ? count : count - 1))
         .requestFocus();
   }
 
@@ -197,7 +203,7 @@ class _ProfilesPageState extends ConsumerState<ProfilesPage> with ShownMessage {
             context.go(importPath);
           } else {
             showMessage(message);
-            _avatars[profiles.length < maxProfiles ? 1 : 0].requestFocus();
+            _avatar(profiles.length < maxProfiles ? 1 : 0).requestFocus();
           }
         },
       );
@@ -258,7 +264,7 @@ class _ProfilesPageState extends ConsumerState<ProfilesPage> with ShownMessage {
             color: avatarColorOf(profile),
             detail: kidDetailOf(text, profile.kid),
             diameter: ProfilesLayout.avatarDiameter,
-            focusNode: _avatars[index],
+            focusNode: _avatar(index),
             autofocus: index == 0,
             onPressed: () => unawaited(_edit(index, profiles)),
           ),
@@ -266,7 +272,7 @@ class _ProfilesPageState extends ConsumerState<ProfilesPage> with ShownMessage {
           Avatar.add(
             label: text.profileAdd,
             diameter: ProfilesLayout.avatarDiameter,
-            focusNode: _avatars[profiles.length],
+            focusNode: _avatar(profiles.length),
             onPressed: () => unawaited(_edit(profiles.length, profiles)),
           ),
       ],

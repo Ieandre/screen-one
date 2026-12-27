@@ -55,6 +55,8 @@ void main() {
         activeSource: _source,
         updates: {_source: CatalogUpdate.onDemand},
         setups: {_other: SetupStep.countries},
+        accountOffered: true,
+        accountClosed: true,
       );
 
       expect(DeviceSettings.fromEntries(settings.entries), settings);
@@ -85,6 +87,8 @@ void main() {
         'advanced.hardware-decoding': 'true',
         'advanced.reserve': 'normal',
         'subscriptions.active': 'source-1',
+        'account.offered': 'false',
+        'account.closed': 'false',
         'subscription.source-1.update': 'everyLaunch',
         'subscription.source-1.setup': 'sorting',
       });

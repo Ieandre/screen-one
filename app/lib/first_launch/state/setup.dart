@@ -1,7 +1,9 @@
 import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:screen_one/account/state/device_account.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/navigation/paths.dart';
+import 'package:screen_one/profiles/state/profile_list.dart';
 import 'package:screen_one/settings/state/app_settings.dart';
 import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -23,9 +25,26 @@ class Setup extends _$Setup {
   String? build() => null;
 
   /// The setup of [subscription], just added, begins: with the profiles,
-  /// unless the device has them since [another] subscription.
-  Future<void> begin(SourceId subscription, {required bool another}) =>
-      _keep(subscription, another ? SetupStep.sorting : SetupStep.profiles);
+  /// unless the device has them since [another] subscription. What came with
+  /// the account is not asked again.
+  Future<void> begin(SourceId subscription, {required bool another}) async {
+    var hasProfiles = another;
+    if (await ref.read(deviceAccountProvider.future) != null) {
+      if (await _isSorted(subscription)) return;
+      final profiles = await ref.read(profileListProvider.future);
+      hasProfiles = another || profiles.isNotEmpty;
+    }
+    await _keep(
+      subscription,
+      hasProfiles ? SetupStep.sorting : SetupStep.profiles,
+    );
+  }
+
+  /// Whether the countries of [source] were chosen, on another device.
+  Future<bool> _isSorted(SourceId source) async {
+    final choices = await ref.read(countryChoiceRepositoryProvider.future);
+    return await choices.shown(source) != null;
+  }
 
   /// The setup reached [step], if one is going on.
   Future<void> reached(SetupStep step) => _goOn(step);

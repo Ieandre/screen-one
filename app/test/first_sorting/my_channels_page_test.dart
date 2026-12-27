@@ -62,6 +62,8 @@ void main() {
       tester,
       MemoryVault([aSubscription]),
       region: region,
+      // The account comes after, once: account_pages_test.dart.
+      settings: MemorySettings({SettingKeys.accountOffered: 'true'}),
       overrides: <Override>[
         ...sorted(list ?? aList()),
         myChannelsRepositoryProvider.overrideWith((ref) => mine),

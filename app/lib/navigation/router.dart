@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/account/ui/account_entry_page.dart';
+import 'package:screen_one/account/ui/account_pairing_page.dart';
 import 'package:screen_one/device/computer.dart';
 import 'package:screen_one/first_launch/data/subscription_entry.dart';
 import 'package:screen_one/first_launch/state/start_screen.dart';
@@ -96,6 +98,35 @@ GoRouter createRouter() => GoRouter(
         );
       },
     ),
+    GoRoute(
+      path: accountEntryPath,
+      builder: (context, state) {
+        final parameters = state.uri.queryParameters;
+        final from =
+            AccountFrom.values.asNameMap()[parameters[accountFrom]] ??
+            AccountFrom.settings;
+        final create = parameters.containsKey(accountNew);
+        return GoesBack(
+          to: from == AccountFrom.setup ? myChannelsPath : null,
+          child: onComputer
+              ? AccountEntryPage(
+                  from: from,
+                  task: create ? AccountTask.create : AccountTask.signIn,
+                )
+              : AccountPairingPage(from: from, create: create),
+        );
+      },
+    ),
+    for (final (path, task) in const [
+      (accountPasswordPath, AccountTask.changePassword),
+      (accountDeletePath, AccountTask.delete),
+    ])
+      GoRoute(
+        path: path,
+        builder: (context, state) => GoesBack(
+          child: AccountEntryPage(from: AccountFrom.settings, task: task),
+        ),
+      ),
     GoRoute(path: importPath, builder: (context, state) => const ImportPage()),
     GoRoute(
       path: lastStepPath,

@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// The account of Screen One (DECISIONS.md, point 7). Everything not allowed
+// here is refused.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow get, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(
+          ['wrappedKey', 'wrappedNext', 'vault', 'sources', 'revisions'])
+        && request.resource.data.wrappedKey is bytes;
+
+      match /parts/{part} {
+        allow get, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && part in ['profiles', 'progress', 'myList', 'choices',
+                      'countries', 'myChannels']
+          && request.resource.data.keys().hasOnly(['rows'])
+          && request.resource.data.rows is bytes;
+      }
+    }
+
+    // What a phone leaves for the TV that shows the QR code: encrypted, under
+    // a name that cannot be guessed, for ten minutes. Never listed.
+    match /pairings/{pairing} {
+      allow get: if resource == null || request.time < resource.data.expires;
+      allow create: if request.auth != null
+        && pairing.size() == 32
+        && request.resource.data.keys().hasOnly(['owner', 'box', 'expires'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.box is bytes
+        && request.resource.data.box.size() < 8192
+        && request.resource.data.expires is timestamp
+        && request.resource.data.expires < request.time + duration.value(11, 'm');
+      allow delete: if resource != null && isOwner(resource.data.owner);
+    }
+  }
+}

@@ -236,7 +236,7 @@ export function Visit({ onLeave }: { readonly onLeave: (toDownload: boolean) => 
           <div className={`${styles.curtain} ${closed ? styles.closed : ''}`} />
         </div>
       </main>
-      <Footer home />
+      <Footer page="home" />
     </div>
   )
 }

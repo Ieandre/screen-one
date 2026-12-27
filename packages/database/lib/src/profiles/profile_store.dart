@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/src/catalog/rows.dart';
 import 'package:screen_one_database/src/database.dart';
+import 'package:screen_one_database/src/profiles/deleted_profiles.dart';
 
 /// The profiles of the device, kept in the local database.
 final class ProfileStore implements ProfileRepository {
@@ -50,27 +51,8 @@ final class ProfileStore implements ProfileRepository {
       );
 
   @override
-  Future<void> delete(ProfileId id) => _database.transaction(() async {
-    final database = _database;
-    await (database.delete(
-      database.watchProgresses,
-    )..where((row) => row.profileId.equals(id.value))).go();
-    await (database.delete(
-      database.myListEntries,
-    )..where((row) => row.profileId.equals(id.value))).go();
-    await (database.delete(
-      database.titleChoices,
-    )..where((row) => row.profileId.equals(id.value))).go();
-    await (database.delete(
-      database.recentChannels,
-    )..where((row) => row.profileId.equals(id.value))).go();
-    await (database.delete(
-      database.recentSearches,
-    )..where((row) => row.profileId.equals(id.value))).go();
-    await (database.delete(
-      _table,
-    )..where((row) => row.id.equals(id.value))).go();
-  });
+  Future<void> delete(ProfileId id, {required DateTime at}) =>
+      _database.deleteProfile(id.value, at: toSeconds(at)!);
 
   @override
   Future<void> chosen(ProfileId id, {required DateTime at}) =>

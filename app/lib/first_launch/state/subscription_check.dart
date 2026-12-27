@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:screen_one/account/state/account_exchange.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_launch/data/entry_reading.dart';
 import 'package:screen_one/first_launch/data/subscription_checker.dart';
@@ -205,7 +206,14 @@ class SubscriptionCheck extends _$SubscriptionCheck {
               .where((it) => it.id == editing)
               .firstOrNull;
     final subscription = before == null
-        ? subscriptionOf(plan, newSourceId(), now)
+        // In the place of one a forgotten password lost, if any: what was
+        // watched with it is still under its id.
+        ? subscriptionOf(
+            plan,
+            await ref.read(accountExchangeProvider.notifier).lost() ??
+                newSourceId(),
+            now,
+          )
         : editedSubscription(before, plan, now);
     final kept = ref.read(keptSubscriptionsProvider.notifier);
     await kept.keep(subscription);

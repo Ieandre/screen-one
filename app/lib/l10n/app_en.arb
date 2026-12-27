@@ -4381,11 +4381,11 @@
   "@settingsPrivacy": {
     "description": "About, row and title of its panel."
   },
-  "settingsPrivacyValue": "Credentials kept on the device",
+  "settingsPrivacyValue": "Credentials encrypted",
   "@settingsPrivacyValue": {
     "description": "About, value of the privacy row."
   },
-  "settingsPrivacyText": "Your credentials stay encrypted on this device. Screen One has no account and no server: the app only talks to your provider, to TMDB for the pages of movies and series, to IMDb and Wikidata for their ratings, to The Subtitle Database for the subtitles found online, to TheIntroDB for the timings of intros and credits, to XML TV Fr when the guide of the French channels has gaps, and to GitHub, where its new versions are published. The full policy is on our website: scan this code with your phone.",
+  "settingsPrivacyText": "Without a Screen One account, everything stays on this device, your credentials encrypted. With one, your subscription, your profiles and what you watch are also kept at Google (Firebase); the subscription is encrypted there: neither Google nor we can read it. The app talks to your provider, to TMDB, IMDb and Wikidata for the pages and the ratings, to The Subtitle Database for the subtitles, to TheIntroDB for the intros and the credits, to XML TV Fr for the guide of the French channels, and to GitHub for its new versions. The full policy is on our website: scan this code with your phone.",
   "@settingsPrivacyText": {
     "description": "About, text of the privacy panel, over the QR code of the full policy."
   },
@@ -4941,5 +4941,268 @@
         "type": "String"
       }
     }
+  },
+  "welcomeAccount": "I have an account",
+  "@welcomeAccount": {
+    "description": "« Bienvenue »: signs in to a Screen One account, that brings the subscription and the profiles."
+  },
+  "accountSignInTitle": "Sign in with your phone",
+  "@accountSignInTitle": {
+    "description": "On the TV: title over the QR code that opens the sign-in page on the phone."
+  },
+  "accountCreateTitle": "Create your account with your phone",
+  "@accountCreateTitle": {
+    "description": "On the TV: title over the QR code that opens the page that creates an account."
+  },
+  "accountOfferTitle": "Find everything on your other devices",
+  "@accountOfferTitle": {
+    "description": "At the end of the first launch: an account is offered, once."
+  },
+  "accountAgainTitle": "Sign in to your account again",
+  "@accountAgainTitle": {
+    "description": "The password was changed on another device: this one has to sign in again."
+  },
+  "accountSignInLead": "Your subscription, your profiles and what you were watching come with your account.",
+  "@accountSignInLead": {
+    "description": "Under accountSignInTitle."
+  },
+  "accountOfferLead": "A free account, and your subscription, your profiles and your unfinished movies follow you.",
+  "@accountOfferLead": {
+    "description": "Under accountOfferTitle and accountCreateTitle."
+  },
+  "accountAgainLead": "Its password has changed. Nothing is lost on this device.",
+  "@accountAgainLead": {
+    "description": "Under accountAgainTitle."
+  },
+  "accountQrCode": "QR code of the account",
+  "@accountQrCode": {
+    "description": "Read aloud: the QR code that opens the account page on the phone."
+  },
+  "accountWaiting": "Waiting for the phone",
+  "@accountWaiting": {
+    "description": "By the QR code: no phone has signed in yet."
+  },
+  "accountArriving": "Signed in. Your account is on its way",
+  "@accountArriving": {
+    "description": "By the QR code: the phone signed the TV in, what the account holds is being read."
+  },
+  "accountOffline": "No Internet connection",
+  "@accountOffline": {
+    "description": "By the QR code: the account service does not answer."
+  },
+  "accountExpired": "This code is no longer valid",
+  "@accountExpired": {
+    "description": "By the QR code, after ten minutes."
+  },
+  "accountNewCode": "Show a new code",
+  "@accountNewCode": {
+    "description": "Button: replaces a QR code that is no longer valid."
+  },
+  "accountCodeHint": "Your phone shows the same code",
+  "@accountCodeHint": {
+    "description": "Above the four digits both screens show."
+  },
+  "accountPrivacy": "Your subscription is encrypted before it leaves the TV. We cannot read it.",
+  "@accountPrivacy": {
+    "description": "With a padlock, by the QR code."
+  },
+  "accountBack": "Back",
+  "@accountBack": {
+    "description": "Button: back to the screen before."
+  },
+  "accountLater": "Later",
+  "@accountLater": {
+    "description": "Button: goes on without an account."
+  },
+  "accountSignInTab": "Sign in",
+  "@accountSignInTab": {
+    "description": "Tab and button, on a computer, and in the settings."
+  },
+  "accountCreateTab": "Create an account",
+  "@accountCreateTab": {
+    "description": "Tab, on a computer, and row of the settings."
+  },
+  "accountCreate": "Create my account",
+  "@accountCreate": {
+    "description": "Button, on a computer."
+  },
+  "accountEntryTitle": "Your Screen One account",
+  "@accountEntryTitle": {
+    "description": "On a computer: title over the email and the password."
+  },
+  "accountEmail": "Email",
+  "@accountEmail": {
+    "description": "Field: the email of the account."
+  },
+  "accountPassword": "Password",
+  "@accountPassword": {
+    "description": "Field: the password of the account."
+  },
+  "accountPasswordHint": "At least {count} characters",
+  "@accountPasswordHint": {
+    "description": "In the empty field of a password to choose.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountForgotten": "Forgot your password?",
+  "@accountForgotten": {
+    "description": "Button: sends a link to the email typed."
+  },
+  "accountLinkSent": "Open the link sent to {email} to choose a new password",
+  "@accountLinkSent": {
+    "description": "Once the link is sent, whether or not an account has this email.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accountEmailMissing": "The email is missing",
+  "@accountEmailMissing": {
+    "description": "Said when nothing is typed."
+  },
+  "accountPasswordMissing": "The password is missing",
+  "@accountPasswordMissing": {
+    "description": "Said when nothing is typed."
+  },
+  "accountPasswordShort": "Choose a password of at least {count} characters",
+  "@accountPasswordShort": {
+    "description": "Said when the password to choose is too short.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountWrong": "The email or the password is wrong",
+  "@accountWrong": {
+    "description": "The service does not say which."
+  },
+  "accountWrongPassword": "This is not the current password",
+  "@accountWrongPassword": {
+    "description": "When the password is changed, or the account deleted."
+  },
+  "accountEmailTaken": "An account already has this email: sign in",
+  "@accountEmailTaken": {
+    "description": "When an account is created."
+  },
+  "accountEmailInvalid": "This email looks incomplete: check it",
+  "@accountEmailInvalid": {
+    "description": "When an account is created."
+  },
+  "accountTooMany": "Too many tries for now. Try again in an hour",
+  "@accountTooMany": {
+    "description": "The service refuses for a while."
+  },
+  "accountUnreachable": "The account does not answer. Check the Internet connection, then try again",
+  "@accountUnreachable": {
+    "description": "No answer from the service."
+  },
+  "accountFailed": "Your account comes from a newer version: update Screen One",
+  "@accountFailed": {
+    "description": "What the account holds could not be read."
+  },
+  "accountNotKept": "The device could not keep you signed in. Try again",
+  "@accountNotKept": {
+    "description": "The encrypted storage of the device failed."
+  },
+  "accountWait": "One moment: your account is on its way",
+  "@accountWait": {
+    "description": "Pressed again while signing in."
+  },
+  "accountAddAgainTitle": "Enter your subscription again",
+  "@accountAddAgainTitle": {
+    "description": "After a forgotten password: the subscription could not be opened again."
+  },
+  "accountAddAgainLead": "Your profiles and what you watched are here. Scan this code with your phone.",
+  "@accountAddAgainLead": {
+    "description": "Under accountAddAgainTitle, by the QR code."
+  },
+  "accountConnected": "Account signed in",
+  "@accountConnected": {
+    "description": "Notification, back in the settings."
+  },
+  "settingsSectionAccount": "Account",
+  "@settingsSectionAccount": {
+    "description": "Section of the settings."
+  },
+  "settingsAccountYours": "Your account",
+  "@settingsAccountYours": {
+    "description": "Over the email of the account."
+  },
+  "settingsAccountShared": "Your subscription, your profiles and your unfinished movies are on all your devices.",
+  "@settingsAccountShared": {
+    "description": "Under the email of the account."
+  },
+  "settingsAccountWaiting": "No connection: your other devices will get the rest later.",
+  "@settingsAccountWaiting": {
+    "description": "Under the email of the account, when the last exchange failed."
+  },
+  "settingsAccountNone": "With a free account, your subscription, your profiles and your unfinished movies are on all your devices.",
+  "@settingsAccountNone": {
+    "description": "In the section, without an account."
+  },
+  "settingsAccountPassword": "Change the password",
+  "@settingsAccountPassword": {
+    "description": "Row, and title of the screen on a computer."
+  },
+  "settingsAccountPasswordText": "The password is changed on your phone. Your other devices will have to sign in again.",
+  "@settingsAccountPasswordText": {
+    "description": "On the TV, over the QR code of the account page."
+  },
+  "settingsAccountCurrent": "Current password",
+  "@settingsAccountCurrent": {
+    "description": "Field, on a computer."
+  },
+  "settingsAccountNew": "New password",
+  "@settingsAccountNew": {
+    "description": "Field, on a computer."
+  },
+  "settingsAccountChanged": "Password changed",
+  "@settingsAccountChanged": {
+    "description": "Notification."
+  },
+  "settingsAccountSignOut": "Sign out",
+  "@settingsAccountSignOut": {
+    "description": "Row, and button that confirms."
+  },
+  "settingsAccountSignOutTitle": "Sign out of this device?",
+  "@settingsAccountSignOutTitle": {
+    "description": "Side panel."
+  },
+  "settingsAccountSignOutText": "The device goes back to “Welcome”. Your subscription, your profiles and what you watched stay in your account.",
+  "@settingsAccountSignOutText": {
+    "description": "Side panel."
+  },
+  "settingsAccountDelete": "Delete my account",
+  "@settingsAccountDelete": {
+    "description": "Row, title and button."
+  },
+  "settingsAccountDeleteText": "The account and all it holds will be erased. This device keeps its subscription and its profiles.",
+  "@settingsAccountDeleteText": {
+    "description": "On a computer, side panel before the password is typed."
+  },
+  "settingsAccountDeletePhone": "The account is deleted on your phone, with all it holds. This device keeps its subscription and its profiles.",
+  "@settingsAccountDeletePhone": {
+    "description": "On the TV, over the QR code of the account page."
+  },
+  "settingsAccountDeleted": "Account deleted",
+  "@settingsAccountDeleted": {
+    "description": "Notification."
+  },
+  "settingsAccountQr": "QR code of your account",
+  "@settingsAccountQr": {
+    "description": "Read aloud: the QR code of the account page."
+  },
+  "settingsAccountContinue": "Continue",
+  "@settingsAccountContinue": {
+    "description": "Side panel: to the screen where the password is typed."
+  },
+  "settingsDeleteSharedText": "It will leave all the devices of your account, with My channels, My list and what you watched.",
+  "@settingsDeleteSharedText": {
+    "description": "Deletes a subscription of an account."
   }
 }

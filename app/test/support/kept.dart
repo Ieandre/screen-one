@@ -11,6 +11,7 @@ import 'package:screen_one/settings/state/device_region.dart';
 import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
+import 'account.dart';
 import 'importing.dart';
 import 'live.dart';
 import 'opening.dart';
@@ -121,8 +122,9 @@ final class MemoryVault implements SubscriptionVault {
 /// `opening_test.dart`. Its settings are kept in [settings], the own key
 /// of TMDB in [keys], and [eraser] notes what is erased: in memory. The
 /// update of the app is faked by [update] (`updateOverrides`): up to date,
-/// unless told. The device is set to [region]: French, in France, unless
-/// told.
+/// unless told. The account of the device is faked by [signedIn]
+/// (`accountOverrides`): none, unless told. The device is set to [region]:
+/// French, in France, unless told.
 Future<void> openApp(
   WidgetTester tester,
   SubscriptionVault vault, {
@@ -139,6 +141,7 @@ Future<void> openApp(
   MemoryKeyVault? keys,
   RecordingEraser? eraser,
   List<Override>? update,
+  List<Override>? signedIn,
   DeviceRegion region = frenchDevice,
   FakeOpeningSound? sound,
 }) => tester.pumpWidget(
@@ -161,6 +164,7 @@ Future<void> openApp(
       ),
       ...profiled(profiles: profiles, vault: parental),
       ...(update ?? updateOverrides()),
+      ...(signedIn ?? accountOverrides()),
       ...overrides,
     ],
     child: const ScreenOneApp(),

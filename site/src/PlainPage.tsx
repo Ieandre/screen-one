@@ -26,7 +26,7 @@ export default function PlainPage({ toDownload }: { readonly toDownload: boolean
         <Screens />
         <Install />
       </main>
-      <Footer home />
+      <Footer page="home" />
     </>
   )
 }

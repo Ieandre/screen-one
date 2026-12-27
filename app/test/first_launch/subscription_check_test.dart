@@ -8,6 +8,7 @@ import 'package:screen_one/first_launch/state/subscription_check.dart';
 import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
+import '../support/account.dart';
 import '../support/checking.dart';
 import '../support/kept.dart';
 import '../support/settings.dart';
@@ -35,6 +36,7 @@ void main() {
         ...settingsOverrides(),
         ...checking(checker),
         subscriptionVaultProvider.overrideWithValue(vault),
+        ...accountOverrides(),
       ],
     );
     final states = <CheckProgress>[];

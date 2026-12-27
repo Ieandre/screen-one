@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/account/state/account_exchange.dart';
 import 'package:screen_one/device/computer.dart';
 import 'package:screen_one/device/state/full_screen.dart';
 import 'package:screen_one/first_launch/state/setup.dart';
@@ -14,9 +15,12 @@ import 'package:screen_one/live/state/account_check.dart';
 import 'package:screen_one/navigation/opening.dart';
 import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/router.dart';
+import 'package:screen_one/navigation/video_shown.dart';
 import 'package:screen_one/profiles/state/age_rating_upkeep.dart';
 import 'package:screen_one/settings/state/app_language.dart';
+import 'package:screen_one/settings/state/app_settings.dart';
 import 'package:screen_one/settings/state/opening_channel.dart';
+import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
 import 'package:screen_one/titles/state/imdb_upkeep.dart';
 import 'package:screen_one/titles/state/title_upkeep.dart';
@@ -76,8 +80,19 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
         ref.read(imdbUpkeepProvider.notifier).start();
         // The latest version of the app, a moment after the opening.
         ref.read(appUpdateProvider.notifier).start();
+        // What the devices of the account share.
+        unawaited(ref.read(accountExchangeProvider.notifier).start());
       }
     }, fireImmediately: true);
+    // The last subscription left: deleted here or on another device of the
+    // account, or the device signed out.
+    ref.listenManual(keptSubscriptionsProvider, (before, now) {
+      if (_shown == null || now.isLoading) return;
+      if ((before?.value?.isNotEmpty ?? false) &&
+          (now.value?.isEmpty ?? false)) {
+        _router.go(welcomePath);
+      }
+    });
   }
 
   /// Goes to the first screen: the last channel watched, when the settings
@@ -97,7 +112,26 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
     _onChannel = channel != null;
     final page = ref.read(openingPageProvider);
     final setup = ref.read(setupProvider);
-    _router.go(channel ?? startPath(start, page, setup: setup));
+    final again =
+        channel == null &&
+        (start == StartScreen.home || start == StartScreen.whoIsWatching) &&
+        await _asksAccountAgain();
+    if (!mounted) return;
+    _router.go(
+      again
+          ? accountLocation(AccountFrom.closed)
+          : channel ?? startPath(start, page, setup: setup),
+    );
+  }
+
+  /// Once, after the password of the account changed on another device.
+  Future<bool> _asksAccountAgain() async {
+    final settings = await ref.read(appSettingsProvider.future);
+    if (!settings.accountClosed) return false;
+    await ref
+        .read(appSettingsProvider.notifier)
+        .change((settings) => settings.copyWith(accountClosed: false));
+    return true;
   }
 
   /// Checks the subscription at the opening: stopped, its screen shows,
@@ -123,6 +157,8 @@ class _ScreenOneAppState extends ConsumerState<ScreenOneApp> {
     SchedulerBinding.instance
       ..addPostFrameCallback((_) {
         if (mounted) {
+          final shown = ref.read(videoShownProvider.notifier);
+          video ? shown.begin() : shown.end();
           setState(() {
             _video = video;
             _shown ??= start;
