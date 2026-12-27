@@ -14,9 +14,16 @@ const hideAfter = 320
  * back as soon as it goes up, as the menu of the app.
  *
  * On the home page, it appears once the opening has played; on another
- * page, at once, and its links lead back to the home page.
+ * page, at once, and its links lead back to the home page. Over the living
+ * room ([still]), it never leaves.
  */
-export function Nav({ home = false }: { readonly home?: boolean }) {
+export function Nav({
+  home = false,
+  still = false,
+}: {
+  readonly home?: boolean
+  readonly still?: boolean
+}) {
   const { t } = useI18n()
   const [hidden, setHidden] = useState(false)
   const [shaded, setShaded] = useState(false)
@@ -32,9 +39,9 @@ export function Nav({ home = false }: { readonly home?: boolean }) {
     <header
       className={[
         styles.nav,
-        home ? '' : styles.shown,
+        home && !still ? '' : styles.shown,
         hidden ? styles.hidden : '',
-        shaded ? styles.shaded : '',
+        shaded || still ? styles.shaded : '',
       ]
         .join(' ')
         .trim()}

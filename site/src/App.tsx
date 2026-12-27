@@ -1,30 +1,38 @@
-import { ReactLenis } from 'lenis/react'
-import { Footer } from './components/Footer'
-import { Nav } from './components/Nav'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { useI18n } from './i18n/context'
 import { LanguageProvider } from './i18n/LanguageProvider'
-import { Hero } from './sections/Hero'
-import { Install } from './sections/Install'
-import { Manifesto } from './sections/Manifesto'
-import { Pairing } from './sections/Pairing'
-import { Screens } from './sections/Screens'
-import { scrollOptions } from './setup'
+import { useReducedMotion } from './lib/hooks'
+import { canVisit } from './lib/visit'
+import { Visit } from './sections/Visit'
+
+const PlainPage = lazy(() => import('./PlainPage'))
+
+const asksForDownload = () => window.location.hash === '#download'
 
 export function App() {
   return (
     <LanguageProvider>
-      <ReactLenis root options={scrollOptions} />
       <SkipLink />
-      <Nav home />
-      <main>
-        <Hero />
-        <Manifesto />
-        <Pairing />
-        <Screens />
-        <Install />
-      </main>
-      <Footer home />
+      <Home />
     </LanguageProvider>
+  )
+}
+
+/** The living room, or the page without it when it cannot be shown. */
+function Home() {
+  const reduced = useReducedMotion()
+  const [plain, setPlain] = useState(() => !canVisit())
+  const [toDownload, setToDownload] = useState(asksForDownload)
+  const leave = useCallback((download: boolean) => {
+    setToDownload(download)
+    setPlain(true)
+  }, [])
+
+  if (!reduced && !plain) return <Visit onLeave={leave} />
+  return (
+    <Suspense fallback={null}>
+      <PlainPage toDownload={toDownload} />
+    </Suspense>
   )
 }
 

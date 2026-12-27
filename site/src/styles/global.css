@@ -17,6 +17,7 @@
   --edge-selected: rgb(255 255 255 / 0.22);
   --glint: rgb(255 255 255 / 0.24);
   --button-rest: rgb(255 255 255 / 0.12);
+  --glass-filter: blur(24px) saturate(1.4);
   --key-rest: rgb(255 255 255 / 0.07);
   --selection: #f5f5f7;
   --on-selection: #0b0b0e;
@@ -29,7 +30,6 @@
 
   --font-display: 'Inter Tight Variable', 'Inter Tight', system-ui, sans-serif;
   --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
   /* The curve of everything that moves or grows, and the slower glide of
      the launch curtain. */

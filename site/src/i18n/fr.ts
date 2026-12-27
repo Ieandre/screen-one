@@ -17,9 +17,9 @@ export const fr: Dictionary = {
     download: 'Télécharger',
   },
   hero: {
-    tagline: 'Le lecteur IPTV gratuit et open source pour votre TV.',
+    tagline: 'Le lecteur IPTV gratuit et open source, pour la TV et l’ordinateur.',
     scroll: 'Défiler',
-    headline: ['Tout votre abonnement.', 'Un seul écran.'],
+    headline: ['Tout votre abonnement.', 'Une seule appli.'],
     body: 'Le direct, les films et les séries, enfin beaux. Gratuit, open source, sans publicité.',
     download: 'Télécharger',
     source: 'Code source',
@@ -27,43 +27,14 @@ export const fr: Dictionary = {
     screenAlt:
       'L’accueil de Screen One sur une TV : un film en plein écran, puis une rangée de titres.',
   },
-  manifesto: {
-    text: 'Screen One n’apporte aucune chaîne. Il rend les vôtres',
-    accent: 'magnifiques.',
-  },
-  pairing: {
-    title: ['Votre téléphone', 'fait la saisie.'],
-    body: 'Scannez le code de la TV, tapez votre abonnement sur votre téléphone. Il passe par votre Wi-Fi, jamais par un serveur.',
-    tv: {
-      title: 'Ajoutez votre abonnement',
-      lead: 'Scannez ce code avec votre téléphone.',
-      qrLabel: 'QR code du formulaire',
-      waiting: 'En attente du téléphone',
-      connected: 'Téléphone connecté',
-      received: 'Reçu',
-      open: 'Ou ouvrez',
-      typeCode: 'puis tapez le code',
-      receivedTitle: 'Reçu par la TV',
-      privacy: 'Vos identifiants passent par votre Wi-Fi, jamais par un serveur.',
-    },
-    phone: {
-      title: 'Ajouter un abonnement',
-      forTv: 'Pour la TV «\u00a0Salon\u00a0».',
-      credentials: 'Identifiants',
-      link: 'Lien de la liste',
-      server: 'Adresse du serveur',
-      username: 'Nom d’utilisateur',
-      password: 'Mot de passe',
-      send: 'Envoyer à la TV',
-      localOnly: 'Envoyé à la TV par votre Wi-Fi, sans passer par Internet.',
-      sent: 'C’est envoyé',
-      next: 'La suite se passe sur la TV.',
-    },
-  },
   screens: {
     title: ['Pensé pour', 'la télécommande.'],
     hintKeys: '← →',
     hint: 'Essayez avec les flèches du clavier.',
+    places: {
+      tv: ['Sur votre TV,', 'à la télécommande.'],
+      pc: ['Sur votre ordinateur,', 'au clavier et à la souris.'],
+    },
     previous: 'Écran précédent',
     next: 'Écran suivant',
     items: [
@@ -106,7 +77,7 @@ export const fr: Dictionary = {
       typeCode: 'Dans Downloader, tapez',
       steps: [
         { title: 'Installez Downloader', text: 'Il est gratuit, dans le store de votre TV.' },
-        { title: 'Tapez le code', text: 'Le téléchargement commence aussitôt.' },
+        { title: 'Tapez le code', code: true, text: 'Le téléchargement commence aussitôt.' },
         { title: 'Autorisez l’installation', text: 'Une seule fois, quand la TV le demande.' },
       ],
       requirements: 'Pour Android TV, Google TV et Fire TV, dès Android 7.',

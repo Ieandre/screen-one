@@ -13,6 +13,21 @@ export const lerp = (from: number, to: number, t: number): number =>
 export const segment = (progress: number, start: number, end: number): number =>
   clamp((progress - start) / (end - start))
 
+/** Fast, then slower and slower: the higher [power], the sharper the start. */
+export const easeOut = (t: number, power: number): number => 1 - (1 - t) ** power
+
+/** Slow at both ends: how the images of the living room fly. */
+export const smoothstep = (t: number): number => t * t * (3 - 2 * t)
+
+/**
+ * How far [progress] is between [start] and [end], leaving and arriving
+ * without a jolt: the pace of the camera and the lights of the living room.
+ */
+export function phase(progress: number, start: number, end: number): number {
+  const t = segment(progress, start, end)
+  return t * t * t * (t * (6 * t - 15) + 10)
+}
+
 /**
  * A CSS `cubic-bezier()` timing function, to apply the app's curves to the
  * motions the scroll drives. Solved with Newton's method, then by bisection.

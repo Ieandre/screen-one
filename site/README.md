@@ -3,9 +3,9 @@
 The page people download Screen One from, and its privacy policy. React and
 TypeScript, built by Vite into static files that any host can serve.
 
-Its only picture of its own is TMDB's logo (`src/assets/`): the screenshots,
-the banner and the logo are read from the rest of the repository
-(`docs/readme/`, `design/logo/`), so the site always shows the app as it is.
+The screenshots, the banner and the logo are read from the rest of the
+repository (`docs/readme/`, `design/logo/`), so the site always shows the app
+as it is.
 
 ## Commands
 
@@ -31,11 +31,19 @@ exist.
 
 ## How it is made
 
-- `src/sections/`: the parts of the page, top to bottom. Hero, Manifesto,
-  Pairing (the QR code), Screens (the gallery) and Install.
+- `src/sections/Visit.tsx`: the home page, a living room in 3D that the scroll
+  walks through, and the texts over it.
+- `src/scene/`: the living room, drawn by Three.js. `livingRoom.ts` opens it
+  and draws each frame; `timeline.ts` says what happens when, in screen
+  heights scrolled; `route.ts` holds the path of the camera.
+- `src/scene/assets/`: the room, its light and its textures, written by the
+  Blender scripts of `design/living-room/`.
+- `src/PlainPage.tsx`: the same page without 3D (Hero, Screens and Install). It
+  takes over without WebGL, with "reduce motion", with the data saver, or if
+  the room cannot load.
 - `src/i18n/`: every text, in French and in English. The language follows the
   browser and can be switched; the choice is kept in `localStorage`.
-- `src/lib/`: the scroll (Lenis), the curves of the app's design system, and
+- `src/lib/`: the scroll of the pages without 3D (Lenis), the curves of the app's design system, and
   small hooks.
 - `privacy/index.html` and `src/privacy/`: the privacy policy, a second page
   (`privacy/`), in French and in English. `?lang=fr` or `?lang=en` picks its
@@ -47,17 +55,22 @@ exist.
   the APK of the latest release; while it is `null`, the site shows a dash
   and stays offline.
 
-Motion follows the scroll, written by hand: each section reads its progress
-and sets `transform` and `opacity` directly, without a re-render. Colors,
-curves and durations come from the app's design system
-(`packages/design_system`). With "reduce motion", every section shows its
-final state, without pinning.
+Motion follows the scroll, written by hand: it sets `transform` and `opacity`
+directly, without a re-render. Colors, curves and durations come from the app's
+design system (`packages/design_system`).
 
-The demo values of the Pairing section (`tv.example`, `192.168.1.20`) lead
-nowhere: no real address, account or provider ever appears on the site.
+The living room must stay smooth everywhere:
+
+- its light is computed in advance, and only the light of the TV is live;
+- it loads after the page, and is unpacked away from the page's thread;
+- `src/scene/quality.ts` watches the frame rate and lowers the sharpness, then
+  the effects, on a device that struggles;
+- nothing is drawn while the page is hidden or the room is out of view, and a
+  frame allocates nothing.
 
 ## Licenses
 
-The fonts (Inter, Inter Tight, JetBrains Mono) are under the SIL Open Font
-License 1.1, through Fontsource. Lenis, React and React DOM are under the MIT
-License. `npm run licenses` checks every package, build tools included.
+The fonts (Inter, Inter Tight) are under the SIL Open Font License 1.1, through
+Fontsource. Three.js, Lenis, React and React DOM are under the MIT License. The
+models and textures of the living room come from Poly Haven, under CC0.
+`npm run licenses` checks every package, build tools included.
