@@ -99,6 +99,7 @@ Toute décision est jugée à cette aune : **l'utilisateur ne doit jamais avoir 
   - Page de téléchargement (validée le 2026-12-14) : un site React dans `site/`, hébergé par GitHub Pages (https://ieandre.github.io/screen-one/). Il se met en ligne seul, mais seulement quand une version publiée porte `screen-one.apk` et que le code Downloader existe : le site ne propose jamais un téléchargement qui n'existe pas.
     - ✅ (2026-12-27, validé par le porteur du projet ; remplace la page faite de sections) L'accueil du site est **un salon en 3D qu'on traverse en faisant défiler** : le nom de l'appli en lettres lumineuses autour de la TV, les affiches qui tournoient puis entrent dans l'écran, la télécommande, l'ordinateur, puis l'installation sur TV, PC ou Mac. L'appli n'est pas que pour la TV : le salon montre aussi l'ordinateur.
     - Phrase d'accroche : « Tout votre abonnement. Une seule appli. »
+    - ✅ (2026-12-27, validé par le porteur du projet) **Le film qui vous suit** : la TV montre un film en pause, puis l'ordinateur le montre à la même minute. « Commencé sur la TV. Repris ici. », avec une phrase sur le compte gratuit. Ni « synchronisé » ni « en temps réel » : la reprise part à la pause ou à la sortie, et arrive quand on ouvre l'appli ailleurs.
     - Retirées, car inutiles aux visiteurs : « Screen One n'apporte aucune chaîne » et « Votre téléphone fait la saisie ».
     - Pas d'écran de chargement à part (2026-12-27, validé par le porteur du projet) : un trait de lumière se remplit pendant que le salon se charge, puis devient la TV qui s'allume.
     - Une page simple, sans 3D, prend le relais sans WebGL, avec « réduire les animations », avec l'économie de données, ou si le salon ne se charge pas.
@@ -699,7 +700,7 @@ Critères fixés par le porteur du projet :
   - Se connecter à un compte existant réunit les deux : deux profils du même nom n'en font qu'un, les autres s'ajoutent, rien n'est perdu.
   - Se déconnecter ramène l'appareil à « Bienvenue » ; tout reste dans le compte.
   - Supprimer le compte l'efface du serveur ; l'appareil garde tout et continue sans compte.
-- **Site** : un bouton discret « Se connecter », visible à la sortie de la version qui gère les comptes. Trois pages : se connecter ou créer un compte, nouveau mot de passe, « Mon compte » (e-mail, profils, mot de passe, déconnexion, suppression). L'abonnement ne s'y voit et ne s'y saisit jamais. Aucun script venu d'ailleurs sur ces pages.
+- **Site** : un bouton discret « Se connecter », visible à la sortie de la version qui gère les comptes. Une fois connecté, il devient « Mon compte » (2026-12-27). Trois pages : se connecter ou créer un compte, nouveau mot de passe, « Mon compte » (e-mail, profils, mot de passe, déconnexion, suppression). L'abonnement ne s'y voit et ne s'y saisit jamais. Aucun script venu d'ailleurs sur ces pages.
 - **QR code de la TV** : le téléphone demande « Connecter cette TV à votre compte ? », avec un code court affiché aussi sur la TV, puis dit de regarder la TV.
 
 ⏳ **Construit le 2026-12-27, détails à valider par le porteur du projet**

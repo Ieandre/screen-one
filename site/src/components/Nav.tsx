@@ -1,11 +1,19 @@
 import { useLenis } from 'lenis/react'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
+import symbol from '../../../design/logo/01-symbole/s1-petites-tailles-fond-sombre.svg'
 import logo from '../../../design/logo/02-logo/horizontal-fond-sombre.svg'
+import { keptSession } from '../account/sessionKept'
 import { HAS_ACCOUNTS } from '../config'
 import { useI18n } from '../i18n/context'
 import { ButtonLink } from './Button'
 import { LanguageSwitch } from './LanguageSwitch'
 import styles from './Nav.module.css'
+
+/** « Back » may show the page as it was before signing in or out. */
+const onReturn = (changed: () => void) => {
+  window.addEventListener('pageshow', changed)
+  return () => window.removeEventListener('pageshow', changed)
+}
 
 /** How far down the page the bar may hide. */
 const hideAfter = 320
@@ -31,6 +39,8 @@ export function Nav({
   const { t } = useI18n()
   const [hidden, setHidden] = useState(false)
   const [shaded, setShaded] = useState(false)
+  const signedIn = useSyncExternalStore(onReturn, () => keptSession() !== null)
+  const accountLabel = signedIn ? t.nav.myAccount : t.nav.account
 
   useLenis((lenis) => {
     const y = lenis.animatedScroll
@@ -55,7 +65,10 @@ export function Nav({
         href={home ? '#top' : '../'}
         aria-label={home ? t.nav.home : t.nav.homePage}
       >
-        <img src={logo} alt="" width={163} height={30} />
+        <picture>
+          <source media="(max-width: 480px)" srcSet={symbol} />
+          <img src={logo} alt="" width={163} height={30} />
+        </picture>
       </a>
       <div className={styles.end}>
         <LanguageSwitch />
@@ -63,9 +76,9 @@ export function Nav({
           <a
             className={styles.account}
             href={home ? 'account/' : '../account/'}
-            aria-label={t.nav.account}
+            aria-label={accountLabel}
           >
-            <span>{t.nav.account}</span>
+            <span>{accountLabel}</span>
             {/* On a phone, there is no room for the words. */}
             <svg
               viewBox="0 0 24 24"

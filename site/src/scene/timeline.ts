@@ -19,17 +19,17 @@ export const at = {
   wide: 3.7,
   /** The remote, in hand. */
   table: 4.95,
-  couch: 5.75,
+  couch: 6.1,
   /** The computer. */
-  desk: 6.75,
+  desk: 7.1,
   /** The computer fills the view, then we go through it. */
-  dive: 7.9,
-  through: 8.25,
+  dive: 8.75,
+  through: 9.1,
   /** The film, at the end of the tunnel. */
-  film: 9.9,
-  back: 10.2,
-  install: 11.2,
-  end: 11.7,
+  film: 10.75,
+  back: 11.05,
+  install: 12.05,
+  end: 12.55,
 } as const
 
 /** The height of the whole visit, in screen heights: its last view stays. */
@@ -41,8 +41,11 @@ interface Stop {
   readonly screen: ScreenName
   readonly at: number
   readonly place: Place
-  /** Its caption, among `screens.items` of the dictionaries. */
-  readonly item: number
+  /**
+   * Its caption, among `screens.items` of the dictionaries, or the film left
+   * on the TV that the computer goes on with.
+   */
+  readonly item: number | 'follows'
 }
 
 /** The screens the visitor stops at: on the TV, then on the computer. */
@@ -50,8 +53,10 @@ export const stops: readonly Stop[] = [
   { screen: 'home', at: 4.95, place: 'tv', item: 0 },
   { screen: 'title', at: 5.3, place: 'tv', item: 1 },
   { screen: 'series', at: 5.65, place: 'tv', item: 2 },
-  { screen: 'search', at: 6.8, place: 'pc', item: 4 },
-  { screen: 'grid', at: 7.3, place: 'pc', item: 3 },
+  { screen: 'player', at: 6, place: 'tv', item: 5 },
+  { screen: 'player', at: 7.15, place: 'pc', item: 'follows' },
+  { screen: 'search', at: 7.7, place: 'pc', item: 4 },
+  { screen: 'grid', at: 8.15, place: 'pc', item: 3 },
 ]
 
 /** The stop nearest to [u]. */

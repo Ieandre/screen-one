@@ -164,13 +164,23 @@
 
 .place span {
   display: block;
+  animation: arrive 500ms var(--curve);
 }
 
 .caption {
+  isolation: isolate;
   bottom: 7svh;
   max-width: min(30ch, calc(100vw - 2 * var(--gutter)));
   font-size: 17px;
   color: var(--text-body);
+}
+
+.caption::before {
+  content: '';
+  position: absolute;
+  inset: -70px -110px -90px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(5 5 7 / 0.8), transparent);
 }
 
 .captionWords {
@@ -179,6 +189,7 @@
 
 .captionTitle {
   margin-bottom: 8px;
+  text-wrap: balance;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: clamp(26px, 2.6vw, 50px);

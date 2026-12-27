@@ -74,7 +74,7 @@ export function createRoute(aspect: number, portrait: boolean): Route {
         true,
       ),
       pose(
-        at.desk + 0.7,
+        at.dive - 0.45,
         or(
           view([-2.4, 1.42, 3.34], [-3.92, 1.06, 3.2], 44, 0.17),
           view([-2.12, 1.47, 3.24], [-3.92, 1.09, 3.2], 60),

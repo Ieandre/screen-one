@@ -140,7 +140,9 @@ export function Visit({ onLeave }: { readonly onLeave: (toDownload: boolean) => 
   const [promise, answer] = t.hero.headline
   const lastSpace = promise.lastIndexOf(' ')
   const shown = stops[stop]
-  const caption = shown && t.screens.items[shown.item]
+  const { follows } = t.screens
+  const caption = shown && (shown.item === 'follows' ? follows : t.screens.items[shown.item])
+  const place = shown?.item === 'follows' ? follows.place : t.screens.places[shown?.place ?? 'tv']
 
   return (
     <div className={styles.page}>
@@ -185,10 +187,13 @@ export function Visit({ onLeave }: { readonly onLeave: (toDownload: boolean) => 
                   {item.title}. {item.text}
                 </li>
               ))}
+              <li>
+                {follows.title}. {follows.text}
+              </li>
             </ul>
           </section>
           <p ref={part('place')} className={styles.place} aria-hidden="true">
-            {t.screens.places[shown?.place ?? 'tv'].map((line) => (
+            {place.map((line) => (
               <span key={line}>{line}</span>
             ))}
           </p>
