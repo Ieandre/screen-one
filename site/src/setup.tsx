@@ -1,6 +1,5 @@
 import '@fontsource-variable/inter'
 import '@fontsource-variable/inter-tight'
-import '@fontsource-variable/jetbrains-mono'
 import 'lenis/dist/lenis.css'
 import './styles/global.css'
 import { type ReactNode, StrictMode } from 'react'

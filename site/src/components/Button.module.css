@@ -73,8 +73,8 @@
 .glass {
   color: var(--text);
   background: var(--button-rest);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 }
 
 @media (hover: hover) {

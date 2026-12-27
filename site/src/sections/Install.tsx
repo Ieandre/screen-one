@@ -1,13 +1,12 @@
-import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import { ButtonLink } from '../components/Button'
+import { DeviceTabs } from '../components/DeviceTabs'
 import { APK_URL, DOWNLOADER_CODE, MACOS_URL, WINDOWS_URL } from '../config'
 import { useI18n } from '../i18n/context'
 import type { Step } from '../i18n/types'
+import { type Device, deviceTabId } from '../lib/devices'
 import { useReducedMotion, useSeenOnce } from '../lib/hooks'
 import styles from './Install.module.css'
-
-const devices = ['tv', 'pc', 'mac'] as const
-type Device = (typeof devices)[number]
 
 /** The pace of the remote: a pause, then one digit after the other. */
 const pace = { start: 450, digit: 260 }
@@ -19,19 +18,8 @@ const pace = { start: 450, digit: 260 }
 export function Install() {
   const { t } = useI18n()
   const sectionRef = useRef<HTMLElement>(null)
-  const tabs = useRef<Partial<Record<Device, HTMLButtonElement | null>>>({})
   const seen = useSeenOnce(sectionRef, 0.15)
   const [device, setDevice] = useState<Device>('tv')
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
-    const step = event.key === 'ArrowRight' ? 1 : -1
-    event.preventDefault()
-    const next = devices.at((devices.indexOf(device) + step) % devices.length)
-    if (!next) return
-    setDevice(next)
-    tabs.current[next]?.focus()
-  }
 
   return (
     <section
@@ -43,37 +31,20 @@ export function Install() {
       <h2 id="install-title" className={styles.title}>
         <span className={styles.titleInner}>{t.install.title}</span>
       </h2>
-      <div
-        role="tablist"
-        aria-labelledby="install-title"
+      <DeviceTabs
+        device={device}
+        onChange={setDevice}
+        labelledBy="install-title"
+        panelId={() => 'install-panel'}
         className={styles.devices}
-        onKeyDown={onKeyDown}
-      >
-        {devices.map((id) => (
-          <button
-            key={id}
-            ref={(element) => {
-              tabs.current[id] = element
-            }}
-            type="button"
-            role="tab"
-            id={`install-tab-${id}`}
-            aria-selected={device === id}
-            aria-controls="install-panel"
-            tabIndex={device === id ? 0 : -1}
-            className={styles.device}
-            onClick={() => setDevice(id)}
-          >
-            {t.install[id].name}
-          </button>
-        ))}
-      </div>
+        tabClassName={styles.device}
+      />
 
       <div
         key={device}
         role="tabpanel"
         id="install-panel"
-        aria-labelledby={`install-tab-${device}`}
+        aria-labelledby={deviceTabId(device)}
         className={styles.panel}
       >
         {device === 'tv' && <OnTv />}

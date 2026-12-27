@@ -23,5 +23,7 @@ export default defineConfig({
     target: 'es2022',
     // Pictures stay files, cached by the browser, never inlined in the code.
     assetsInlineLimit: 0,
+    // Three.js is one block, loaded on its own while the opening plays.
+    chunkSizeWarningLimit: 700,
   },
 })

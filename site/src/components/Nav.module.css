@@ -57,6 +57,30 @@
   gap: 18px;
 }
 
+/* On a phone, the logo keeps its size: the rest makes room for it. */
+@media (max-width: 480px) {
+  .nav {
+    gap: 12px;
+  }
+
+  .nav::before {
+    bottom: 0;
+  }
+
+  .home img {
+    height: 22px;
+  }
+
+  .end {
+    gap: 8px;
+  }
+
+  .end > a {
+    padding: 0 14px;
+    font-size: 15px;
+  }
+}
+
 @keyframes nav-in {
   from {
     opacity: 0;
