@@ -2,6 +2,7 @@
 /// module of Screen One.
 library;
 
+export 'src/account/personal_rows.dart';
 export 'src/catalog/catalog_entries.dart';
 export 'src/catalog/listed_video.dart';
 export 'src/catalog/playlist_entry.dart';

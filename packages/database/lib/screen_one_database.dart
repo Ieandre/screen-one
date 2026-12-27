@@ -1,6 +1,7 @@
 /// Local database and search of Screen One.
 library;
 
+export 'src/account/personal_row_store.dart';
 export 'src/catalog/catalog_import.dart';
 export 'src/catalog/catalog_store.dart';
 export 'src/catalog/playlist_video_store.dart';
