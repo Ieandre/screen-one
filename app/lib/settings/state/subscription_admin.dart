@@ -6,6 +6,7 @@ import 'package:screen_one/app_services.dart';
 import 'package:screen_one/settings/state/app_settings.dart';
 import 'package:screen_one/subscriptions/state/active_subscription.dart';
 import 'package:screen_one/subscriptions/state/catalog_import.dart';
+import 'package:screen_one_account/screen_one_account.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 part 'subscription_admin.g.dart';
@@ -48,7 +49,7 @@ class SubscriptionAdmin extends _$SubscriptionAdmin {
           ),
         );
     // In the background: its import, if one runs, ends first.
-    unawaited(_erase(id));
+    unawaited(erase(id));
     final left = await ref.read(keptSubscriptionsProvider.future);
     if (left.isNotEmpty) unawaited(_refresh());
     return left.length;
@@ -128,7 +129,53 @@ class SubscriptionAdmin extends _$SubscriptionAdmin {
     if (!await import.resume()) await import.update();
   }
 
-  Future<void> _erase(SourceId id) async {
+  /// Does what another device of the account did: its subscriptions are
+  /// those of this one too.
+  Future<void> follow(SubscriptionChanges changes) async {
+    final before = await ref.read(activeSubscriptionProvider.future);
+    final kept = ref.read(keptSubscriptionsProvider.notifier);
+    for (final subscription in changes.kept) {
+      await kept.keep(subscription);
+    }
+    SourceId? now(SourceId? id) =>
+        changes.joined[id] ?? (changes.forgotten.contains(id) ? null : id);
+    await ref
+        .read(appSettingsProvider.notifier)
+        .change(
+          (settings) => settings.copyWith(
+            activeSource: now(settings.activeSource),
+            updates: {
+              for (final MapEntry(:key, :value) in settings.updates.entries)
+                ?now(key): value,
+            },
+            setups: {
+              for (final MapEntry(:key, :value) in settings.setups.entries)
+                ?now(key): value,
+            },
+          ),
+        );
+    for (final id in changes.joined.keys) {
+      await kept.forget(id);
+      // What was watched with it is already under its other id.
+      unawaited(erase(id));
+    }
+    for (final id in changes.forgotten) {
+      await kept.forget(id);
+      await erase(id);
+    }
+    final after = await ref.read(activeSubscriptionProvider.future);
+    if (after == null) return;
+    if (before != null && before.id == after.id) {
+      if (before.hasSourceOf(after)) return;
+      unawaited(ref.read(catalogImportProvider.notifier).start(after));
+    } else {
+      unawaited(_refresh());
+    }
+  }
+
+  /// Erases what the device stores for the subscription [id], once its
+  /// import, if one runs, is over.
+  Future<void> erase(SourceId id) async {
     try {
       await ref.read(catalogImportProvider.notifier).idle();
       final eraser = await ref.read(sourceEraserProvider.future);

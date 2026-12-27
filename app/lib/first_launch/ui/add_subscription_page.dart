@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/account/state/account_exchange.dart';
 import 'package:screen_one/device/device_text.dart';
 import 'package:screen_one/first_launch/data/phone_form.dart';
 import 'package:screen_one/first_launch/state/phone_pairing.dart';
@@ -52,6 +53,9 @@ class _AddSubscriptionPageState extends ConsumerState<AddSubscriptionPage> {
     });
     final pairing = ref.watch(provider);
     final open = pairing.value;
+    final again = ref.watch(lostSubscriptionProvider).value != null;
+    final title = again ? text.accountAddAgainTitle : text.addTitle;
+    final lead = again ? text.accountAddAgainLead : text.addLead;
     // Without a phone, or without a home network.
     final remote = GlassButton(
       label: text.typeIt,
@@ -61,14 +65,14 @@ class _AddSubscriptionPageState extends ConsumerState<AddSubscriptionPage> {
     return FirstLaunchFrame(
       logo: ScreenOneLogo.small(text.appTitle),
       child: open != null
-          ? _open(text, open, remote)
+          ? _open(text, open, remote, title: title, lead: lead)
           : PairingLayout(
-              title: text.addTitle,
+              title: title,
               // No home network, or it could not be read (it is read again a
               // few times, a little later each time): the phone cannot reach
               // the TV.
               lead: pairing.isLoading && !pairing.hasError
-                  ? text.addLead
+                  ? lead
                   : text.noNetworkHere,
               actions: remote,
             ),
@@ -78,11 +82,13 @@ class _AddSubscriptionPageState extends ConsumerState<AddSubscriptionPage> {
   Widget _open(
     AppLocalizations text,
     Pairing pairing,
-    Widget remote,
-  ) => PairingLayout(
+    Widget remote, {
+    required String title,
+    required String lead,
+  }) => PairingLayout(
     actions: remote,
-    title: text.addTitle,
-    lead: text.addLead,
+    title: title,
+    lead: lead,
     qrCode: QrPlate(pairing.link.toString(), semanticLabel: text.addQrCode),
     phone: PhoneDetails(
       status: PhoneStatus(

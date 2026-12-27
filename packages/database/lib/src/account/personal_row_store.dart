@@ -113,6 +113,18 @@ final class PersonalRowStore implements PersonalRowRepository {
   final ScreenOneDatabase _database;
 
   @override
+  Stream<void> get changes => _database.tableUpdates(
+    TableUpdateQuery.onAllTables([
+      _database.profiles,
+      _database.watchProgresses,
+      _database.myListEntries,
+      _database.titleChoices,
+      _database.shownCountries,
+      _database.myChannels,
+    ]),
+  );
+
+  @override
   Future<List<PersonalRow>> rows(PersonalPart part) async {
     final (:table, :keys, :values) = _shapeOf(part);
     final columns = [for (final (name, _) in keys.followedBy(values)) name];
@@ -241,11 +253,23 @@ final class PersonalRowStore implements PersonalRowRepository {
     });
   }
 
-  static Iterable<_Shape> _shapesWith(String column) => [
+  @override
+  Future<void> erase() => _database.transaction(() async {
+    for (final shape in _shapes) {
+      await _database.customUpdate('DELETE FROM ${shape.table}');
+    }
+    await _database.forgetDeletedProfiles();
+    _tellChanged();
+  });
+
+  static List<_Shape> get _shapes => [
     for (final part in PersonalPart.values) _shapeOf(part),
     _recentChannels,
     _recentSearches,
-  ].where((shape) => shape.keys.any((key) => key.$1 == column));
+  ];
+
+  static Iterable<_Shape> _shapesWith(String column) =>
+      _shapes.where((shape) => shape.keys.any((key) => key.$1 == column));
 
   Future<void> _move(
     _Shape shape,

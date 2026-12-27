@@ -54,6 +54,9 @@ final class PersonalRow {
 /// The personal data of the device, read and merged as a whole for the
 /// account. The screens use the other repositories.
 abstract interface class PersonalRowRepository {
+  /// Tells that something of it may have changed.
+  Stream<void> get changes;
+
   /// Everything the device keeps of [part].
   Future<List<PersonalRow>> rows(PersonalPart part);
 
@@ -73,4 +76,8 @@ abstract interface class PersonalRowRepository {
     ProfileId to, {
     required DateTime at,
   });
+
+  /// Erases everything, for the device to be as new: what it kept stays in
+  /// the account it leaves.
+  Future<void> erase();
 }

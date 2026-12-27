@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:screen_one/account/state/device_account.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_launch/state/setup.dart';
 import 'package:screen_one/first_sorting/state/my_channels_picker.dart';
@@ -13,6 +14,7 @@ import 'package:screen_one/navigation/opening_page.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
 import 'package:screen_one/pictures/data/picture_cache.dart';
+import 'package:screen_one/settings/state/app_settings.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -92,8 +94,17 @@ class _MyChannelsPageState extends ConsumerState<MyChannelsPage> {
     if (widget.fromSettings) {
       context.pop();
     } else {
-      context.go(path);
+      context.go(path == goodShowPath ? await _afterChannels() : path);
     }
+  }
+
+  /// « Bonne séance », after the account, offered once.
+  Future<String> _afterChannels() async {
+    final settings = await ref.read(appSettingsProvider.future);
+    final account = await ref.read(deviceAccountProvider.future);
+    return settings.accountOffered || account != null
+        ? goodShowPath
+        : accountLocation(AccountFrom.setup, create: true);
   }
 
   void _finish() => unawaited(_leave(goodShowPath));

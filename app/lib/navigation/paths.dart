@@ -33,6 +33,44 @@ const typedCheckPath = '$checkPath?$checkFrom=$checkFromRemote';
 /// The import of the catalog of the subscription just kept.
 const importPath = '/import';
 
+/// The Screen One account: signing in, or creating one. See
+/// [accountLocation].
+const accountEntryPath = '/account';
+
+/// Changing the password of the account, on a computer.
+const accountPasswordPath = '/account/password';
+
+/// Deleting the account, on a computer.
+const accountDeletePath = '/account/delete';
+
+/// Where a screen of the account was opened from: where it goes next.
+enum AccountFrom {
+  /// « Bienvenue »: the import of what the account brings.
+  welcome,
+
+  /// The end of the first launch: « Bonne séance ».
+  setup,
+
+  /// Paramètres › Compte: back to them.
+  settings,
+
+  /// The opening of the app, once the account closed on this device: the
+  /// first screen of the app.
+  closed,
+}
+
+/// The parameter of [accountEntryPath] that names the [AccountFrom].
+const accountFrom = 'from';
+
+/// The parameter of [accountEntryPath] there to create an account.
+const accountNew = 'new';
+
+/// Where the account is entered [from] a screen, to [create] one or not.
+String accountLocation(AccountFrom from, {bool create = false}) => Uri(
+  path: accountEntryPath,
+  queryParameters: {accountFrom: from.name, if (create) accountNew: ''},
+).toString();
+
 /// « Dernière étape », before the first sorting.
 const lastStepPath = '/last-step';
 

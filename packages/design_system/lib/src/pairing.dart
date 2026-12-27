@@ -246,27 +246,36 @@ class PhoneDetails extends StatelessWidget {
   /// [status], then « [openHint] [address] [codeHint] [code] ».
   const new({
     required this.status,
-    required this.openHint,
-    required this.address,
+    required String this.openHint,
+    required String this.address,
+    required this.codeHint,
+    required String this.code,
+    super.key,
+  });
+
+  /// [status], then the [code] the phone shows too, while there is one.
+  const new same({
+    required this.status,
     required this.codeHint,
     required this.code,
     super.key,
-  });
+  }) : openHint = null,
+       address = null;
 
   /// Where the phone is: a [PhoneStatus].
   final Widget status;
 
   /// Before the address: « Ou ouvrez ».
-  final String openHint;
+  final String? openHint;
 
   /// The address of the form, without `http://`.
-  final String address;
+  final String? address;
 
   /// Before the code: « puis tapez le code ».
   final String codeHint;
 
   /// The code of the TV.
-  final String code;
+  final String? code;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -274,13 +283,19 @@ class PhoneDetails extends StatelessWidget {
     children: [
       status,
       const SizedBox(height: 64),
-      Text(openHint, style: ScreenOneFirstLaunchText.hint),
-      const SizedBox(height: 6),
-      Text(address, style: ScreenOneFirstLaunchText.address),
-      const SizedBox(height: 20),
-      Text(codeHint, style: ScreenOneFirstLaunchText.hint),
-      const SizedBox(height: 2),
-      Text(code, style: ScreenOneFirstLaunchText.code),
+      if (openHint case final openHint?) ...[
+        Text(openHint, style: ScreenOneFirstLaunchText.hint),
+        const SizedBox(height: 6),
+      ],
+      if (address case final address?) ...[
+        Text(address, style: ScreenOneFirstLaunchText.address),
+        const SizedBox(height: 20),
+      ],
+      if (code case final code?) ...[
+        Text(codeHint, style: ScreenOneFirstLaunchText.hint),
+        const SizedBox(height: 2),
+        Text(code, style: ScreenOneFirstLaunchText.code),
+      ],
     ],
   );
 }
@@ -330,6 +345,7 @@ class PairingLayout extends StatelessWidget {
     this.phone,
     this.received,
     this.actions,
+    this.notification,
     super.key,
   });
 
@@ -351,6 +367,9 @@ class PairingLayout extends StatelessWidget {
   /// The buttons.
   final Widget? actions;
 
+  /// A `NotificationToast`, centered at the top.
+  final Widget? notification;
+
   static const _titleTop = 196.0;
   static const _leadTop = 294.0;
   static const _leadWidth = 860.0;
@@ -361,6 +380,7 @@ class PairingLayout extends StatelessWidget {
   static const _receivedLeft = 1120.0;
   static const _receivedWidth = 680.0;
   static const _actionsTop = 860.0;
+  static const _notificationTop = 56.0;
 
   @override
   Widget build(BuildContext context) {
@@ -369,6 +389,7 @@ class PairingLayout extends StatelessWidget {
     final phone = this.phone;
     final received = this.received;
     final actions = this.actions;
+    final notification = this.notification;
     return Stack(
       children: [
         Positioned(
@@ -405,6 +426,13 @@ class PairingLayout extends StatelessWidget {
           ),
         if (actions != null)
           Positioned(left: left, top: _actionsTop, child: actions),
+        if (notification != null)
+          Positioned(
+            left: 0,
+            top: _notificationTop,
+            right: 0,
+            child: Center(child: notification),
+          ),
       ],
     );
   }

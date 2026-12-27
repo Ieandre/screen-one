@@ -405,6 +405,115 @@ final class ChannelRepositoryProvider
 
 String _$channelRepositoryHash() => r'06ed53e6589c0a181c6ce552f6b6f095b80512a7';
 
+/// What the devices of the account share, as the database keeps it.
+
+@ProviderFor(personalRowRepository)
+final personalRowRepositoryProvider = PersonalRowRepositoryProvider._();
+
+/// What the devices of the account share, as the database keeps it.
+
+final class PersonalRowRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<PersonalRowRepository>,
+          PersonalRowRepository,
+          FutureOr<PersonalRowRepository>
+        >
+    with
+        $FutureModifier<PersonalRowRepository>,
+        $FutureProvider<PersonalRowRepository> {
+  /// What the devices of the account share, as the database keeps it.
+  PersonalRowRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'personalRowRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$personalRowRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<PersonalRowRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<PersonalRowRepository> create(Ref ref) {
+    return personalRowRepository(ref);
+  }
+}
+
+String _$personalRowRepositoryHash() =>
+    r'df77cf7ecd7bfab3e1f3a275826831cb70330a21';
+
+/// How many times what the device keeps came from the account since the app
+/// opened: what reads it reads it again then.
+
+@ProviderFor(PersonalRevision)
+final personalRevisionProvider = PersonalRevisionProvider._();
+
+/// How many times what the device keeps came from the account since the app
+/// opened: what reads it reads it again then.
+final class PersonalRevisionProvider
+    extends $NotifierProvider<PersonalRevision, int> {
+  /// How many times what the device keeps came from the account since the app
+  /// opened: what reads it reads it again then.
+  PersonalRevisionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'personalRevisionProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$personalRevisionHash();
+
+  @$internal
+  @override
+  PersonalRevision create() => PersonalRevision();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$personalRevisionHash() => r'65f18cf232791c0f8654c6e702a87f632e8b8415';
+
+/// How many times what the device keeps came from the account since the app
+/// opened: what reads it reads it again then.
+
+abstract class _$PersonalRevision extends $Notifier<int> {
+  int build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The countries and regions shown for each source.
 
 @ProviderFor(countryChoiceRepository)
@@ -450,7 +559,7 @@ final class CountryChoiceRepositoryProvider
 }
 
 String _$countryChoiceRepositoryHash() =>
-    r'c00f31220ad19473a99c3990d9e10fc1c7327aa3';
+    r'7274261c44ac2b135f500f95685e0dc383eeef40';
 
 /// « Mes chaînes » of each source.
 
@@ -497,7 +606,7 @@ final class MyChannelsRepositoryProvider
 }
 
 String _$myChannelsRepositoryHash() =>
-    r'b49cc397fee8661216aa0526fafe7cdec6a6bbfb';
+    r'5c88752fe0201fe536f089f29a05c3df9cc0bed6';
 
 /// « Récentes » of each source, for the profile watching.
 
@@ -912,7 +1021,7 @@ final class WatchRepositoryProvider
   }
 }
 
-String _$watchRepositoryHash() => r'cc27c955e1864e7eee85bd6085523af2f1bce304';
+String _$watchRepositoryHash() => r'9c89e27dffbe444a2ea250ab80fac0d3005c2e17';
 
 /// « Ma liste » of each source, of the profile watching.
 
@@ -956,7 +1065,7 @@ final class MyListRepositoryProvider
   }
 }
 
-String _$myListRepositoryHash() => r'7851d3f74a373d929acfd16eabccb4c4082b6b4a';
+String _$myListRepositoryHash() => r'9994b9a8c1bdc8b0d97b17bcebc82d288dd7990b';
 
 /// What the profile watching chose for each work: version, delay of the
 /// subtitles.
@@ -1006,7 +1115,7 @@ final class TitleChoiceRepositoryProvider
 }
 
 String _$titleChoiceRepositoryHash() =>
-    r'16a11751e5f762211befc280d9b06f30601358a1';
+    r'6d6a377d5a6cd00c708d81281fa9f2f9bb55907c';
 
 /// The profiles of the device.
 
@@ -1052,7 +1161,7 @@ final class ProfileRepositoryProvider
   }
 }
 
-String _$profileRepositoryHash() => r'5b1232cf1ec391818193ab356bdbf149ed356815';
+String _$profileRepositoryHash() => r'ae12a2f1d64756e9d1d1b3c121f822c94daf3f2d';
 
 /// The age ratings of the titles, for the children's profiles.
 

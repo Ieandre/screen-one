@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/account/state/account_exchange.dart';
 import 'package:screen_one/device/computer.dart';
 import 'package:screen_one/device/device_text.dart';
 import 'package:screen_one/first_launch/data/entry_reading.dart';
@@ -157,7 +158,9 @@ class _RemoteEntryPageState extends ConsumerState<RemoteEntryPage> {
       child: FirstLaunchFrame(
         logo: ScreenOneLogo.small(text.appTitle),
         child: EntryLayout(
-          title: text.typedTitle,
+          title: ref.watch(lostSubscriptionProvider).value != null
+              ? text.accountAddAgainTitle
+              : text.typedTitle,
           tabs: [
             for (final tab in EntryTab.values)
               ChoiceTab(

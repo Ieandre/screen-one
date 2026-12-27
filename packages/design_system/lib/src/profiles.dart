@@ -397,10 +397,16 @@ class ProfilesLayout extends StatelessWidget {
           // The avatars line up with the title; their names may be wider.
           left: left - (column - avatarDiameter) / 2,
           top: _avatarsTop,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: _avatarGap - (column - avatarDiameter),
-            children: avatars,
+          right: left - (column - avatarDiameter) / 2,
+          // Two devices of an account may bring more than one makes.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.topLeft,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: _avatarGap - (column - avatarDiameter),
+              children: avatars,
+            ),
           ),
         ),
         if (rows.isNotEmpty)
@@ -621,11 +627,14 @@ class WhoIsWatchingLayout extends StatelessWidget {
           left: 0,
           right: 0,
           top: _avatarsTop,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: _avatarGap - (column - avatarDiameter),
-            children: avatars,
+          // Two devices of an account may bring more than one makes.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: _avatarGap - (column - avatarDiameter),
+              children: avatars,
+            ),
           ),
         ),
         Positioned(

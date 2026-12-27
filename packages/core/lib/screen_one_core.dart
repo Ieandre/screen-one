@@ -58,6 +58,7 @@ export 'src/settings/device_settings.dart';
 export 'src/sources/account.dart';
 export 'src/sources/playlist_source.dart';
 export 'src/sources/subscription.dart';
+export 'src/sources/subscription_json.dart';
 export 'src/sources/video_place.dart';
 export 'src/sources/xtream_source.dart';
 export 'src/subtitles/online_subtitles.dart';

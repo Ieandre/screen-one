@@ -251,4 +251,37 @@ void main() {
     final told = await tv.rows.rows(PersonalPart.profiles);
     expect(told.where((row) => row.values['deleted'] == 1).single.key, ['sam']);
   });
+
+  test('tells when something of it changed', () async {
+    var told = 0;
+    final listening = tv.rows.changes.listen((_) => told++);
+
+    await tv.watch(const Duration(minutes: 40), _monday);
+    await pumpEventQueue();
+    expect(told, 1);
+
+    // The settings are not shared.
+    await SettingsStore(tv.database)
+        .write({'interface.language': 'fr'}, at: _monday);
+    await pumpEventQueue();
+    expect(told, 1);
+    await listening.cancel();
+  });
+
+  test('once erased, nothing is left, nor what was deleted', () async {
+    await tv.profiles.save(_profile(_camille, 'Camille'));
+    await tv.profiles.save(_profile(_sam, 'Sam'));
+    await tv.profiles.delete(_sam, at: _tuesday);
+    await tv.watch(const Duration(minutes: 40), _monday);
+    await tv.myChannels.keep(_source, const {'tf1': 1}, at: _monday);
+    await SettingsStore(tv.database)
+        .write({'interface.language': 'fr'}, at: _monday);
+
+    await tv.rows.erase();
+
+    expect(await tv.all(), isEmpty);
+    expect(await SettingsStore(tv.database).read(), {
+      'interface.language': 'fr',
+    });
+  });
 }

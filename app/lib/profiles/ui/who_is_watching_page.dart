@@ -34,15 +34,21 @@ class WhoIsWatchingPage extends ConsumerStatefulWidget {
 }
 
 class _WhoIsWatchingPageState extends ConsumerState<WhoIsWatchingPage> {
-  final List<FocusNode> _avatars = [
-    for (var index = 0; index < maxProfiles; index++)
-      FocusNode(debugLabel: 'Profile $index'),
-  ];
+  final List<FocusNode> _avatars = [];
   final _manage = FocusNode(debugLabel: 'Manage');
 
   /// The profile chosen, while the code is typed to leave a child's.
   ProfileId? _leaving;
   var _focused = false;
+
+  /// The focus of the avatar [index]. As many as there are profiles: two
+  /// devices of an account may bring more than one makes.
+  FocusNode _avatar(int index) {
+    while (_avatars.length <= index) {
+      _avatars.add(FocusNode(debugLabel: 'Profile ${_avatars.length}'));
+    }
+    return _avatars[index];
+  }
 
   @override
   void dispose() {
@@ -103,7 +109,7 @@ class _WhoIsWatchingPageState extends ConsumerState<WhoIsWatchingPage> {
     final profiles = ref.read(profileListProvider).value ?? const [];
     final index = profiles.indexWhere((it) => it.id == leaving);
     if (index < 0) return;
-    selectOnceBuilt(_avatars[index]);
+    selectOnceBuilt(_avatar(index));
   }
 
   void _back() {
@@ -125,7 +131,7 @@ class _WhoIsWatchingPageState extends ConsumerState<WhoIsWatchingPage> {
     final profiles = ref.read(profileListProvider).value ?? const [];
     final watching = watchingOf(profiles);
     final index = profiles.indexWhere((it) => it.id == watching?.id);
-    _avatars[index < 0 ? 0 : index].requestFocus();
+    _avatar(index < 0 ? 0 : index).requestFocus();
   }
 
   @override
@@ -183,7 +189,7 @@ class _WhoIsWatchingPageState extends ConsumerState<WhoIsWatchingPage> {
                             color: avatarColorOf(profile),
                             detail: kidDetailOf(text, profile.kid),
                             diameter: WhoIsWatchingLayout.avatarDiameter,
-                            focusNode: _avatars[index],
+                            focusNode: _avatar(index),
                             onPressed: () => unawaited(_choose(profile.id)),
                           ),
                       ],

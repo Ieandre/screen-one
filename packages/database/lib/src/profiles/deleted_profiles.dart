@@ -10,15 +10,20 @@ extension DeletedProfiles on ScreenOneDatabase {
 
   /// When each profile deleted was, in seconds since 1970, by its id.
   Future<Map<String, int>> deletedProfiles() async {
-    final rows = await (select(
-      settingValues,
-    )..where((row) => row.key.like('$_prefix%$_suffix'))).get();
+    final rows = await (select(settingValues)..where(_isDeletion)).get();
     return {
       for (final row in rows)
         row.key.substring(_prefix.length, row.key.length - _suffix.length):
             row.modifiedAt,
     };
   }
+
+  static Expression<bool> _isDeletion($SettingValuesTable row) =>
+      row.key.like('$_prefix%$_suffix');
+
+  /// Forgets which profiles were deleted: the device leaves its account.
+  Future<void> forgetDeletedProfiles() =>
+      (delete(settingValues)..where(_isDeletion)).go();
 
   /// Deletes the profile [id] with what it kept, as of [at], in seconds
   /// since 1970.

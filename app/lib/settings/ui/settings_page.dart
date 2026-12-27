@@ -6,7 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/account/data/account_project.dart';
+import 'package:screen_one/account/state/account_access.dart';
+import 'package:screen_one/account/state/account_exchange.dart';
+import 'package:screen_one/account/state/device_account.dart';
+import 'package:screen_one/account/ui/account_text.dart';
 import 'package:screen_one/app_services.dart';
+import 'package:screen_one/device/computer.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/live/state/live_channels.dart';
 import 'package:screen_one/live/state/live_trouble.dart';
@@ -47,6 +53,9 @@ final Set<LogicalKeyboardKey> _okKeys = {
 enum SettingsSection {
   /// « Abonnements ».
   subscriptions,
+
+  /// « Compte ».
+  account,
 
   /// « Profils ».
   profiles,
@@ -390,6 +399,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final text = AppLocalizations.of(context);
     final lines = switch (_section) {
       SettingsSection.subscriptions => _subscriptions(text),
+      SettingsSection.account => _account(text),
       SettingsSection.profiles => _profiles(text),
       SettingsSection.playback => _playback(text),
       SettingsSection.live => _live(text),
@@ -574,6 +584,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   static String _sectionName(AppLocalizations text, SettingsSection section) =>
       switch (section) {
         SettingsSection.subscriptions => text.settingsSectionSubscriptions,
+        SettingsSection.account => text.settingsSectionAccount,
         SettingsSection.profiles => text.settingsSectionProfiles,
         SettingsSection.playback => text.settingsSectionPlayback,
         SettingsSection.live => text.settingsSectionLive,
@@ -782,7 +793,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         onPressed: () => _open(
           _Sheet(
             title: text.settingsDeleteTitle,
-            text: text.settingsDeleteText,
+            text: ref.read(deviceAccountProvider).value == null
+                ? text.settingsDeleteText
+                : text.settingsDeleteSharedText,
             choices: [text.settingsDeleteConfirm, text.settingsCancel],
             danger: 0,
             // The selection starts on « Annuler ».
@@ -992,6 +1005,118 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       setState(() => _row = 0);
       _say(text.settingsDeleted);
     });
+  }
+
+  // ---------- Compte
+
+  List<_Line> _account(AppLocalizations text) {
+    final session = ref.watch(deviceAccountProvider).value;
+    if (session == null) {
+      return [
+        _Row(
+          text.accountCreateTab,
+          onPressed: () => unawaited(
+            _openAccount(accountLocation(AccountFrom.settings, create: true)),
+          ),
+        ),
+        _Row(
+          text.accountSignInTab,
+          onPressed: () =>
+              unawaited(_openAccount(accountLocation(AccountFrom.settings))),
+        ),
+        _Shown(SettingsItems.note(SettingsNote(text.settingsAccountNone))),
+      ];
+    }
+    return [
+      _Shown(
+        SettingsItems.subscription(
+          SubscriptionHeader(
+            title: text.settingsAccountYours,
+            address: session.email,
+            facts: ref.watch(accountExchangeProvider) == null
+                ? text.settingsAccountShared
+                : text.settingsAccountWaiting,
+          ),
+        ),
+      ),
+      _Row(
+        text.settingsAccountPassword,
+        onPressed: onComputer
+            ? () => unawaited(_openAccount(accountPasswordPath))
+            : () => _openAccountPage(
+                text.settingsAccountPassword,
+                text.settingsAccountPasswordText,
+              ),
+      ),
+      _Row(
+        text.settingsAccountSignOut,
+        end: SettingEnd.none,
+        onPressed: () => _open(
+          _Sheet(
+            title: text.settingsAccountSignOutTitle,
+            text: text.settingsAccountSignOutText,
+            choices: [text.settingsAccountSignOut, text.settingsCancel],
+            start: 1,
+            onChoose: (index) {
+              if (index == 0) unawaited(_signOut());
+            },
+          ),
+        ),
+      ),
+      _Row(
+        text.settingsAccountDelete,
+        end: SettingEnd.none,
+        danger: true,
+        onPressed: onComputer
+            ? () => _open(
+                _Sheet(
+                  title: text.settingsAccountDelete,
+                  text: text.settingsAccountDeleteText,
+                  choices: [text.settingsAccountContinue, text.settingsCancel],
+                  danger: 0,
+                  start: 1,
+                  onChoose: (index) {
+                    if (index == 0) unawaited(_openAccount(accountDeletePath));
+                  },
+                ),
+              )
+            : () => _openAccountPage(
+                text.settingsAccountDelete,
+                text.settingsAccountDeletePhone,
+              ),
+      ),
+    ];
+  }
+
+  /// Goes to a screen of the account, then says what it did.
+  Future<void> _openAccount(String location) async {
+    final done = await context.push<String>(location);
+    if (done != null) _say(done);
+  }
+
+  /// On a TV, what takes a password is done on the phone.
+  void _openAccountPage(String title, String explained) => _open(
+    _Sheet(
+      title: title,
+      text: explained,
+      link: PanelQrLink(
+        link: accountPageLink(_text.localeName).toString(),
+        address: accountPageAddress,
+        semanticLabel: _text.settingsAccountQr,
+      ),
+    ),
+  );
+
+  Future<void> _signOut() async {
+    final text = _text;
+    try {
+      // The app then goes to « Bienvenue » on its own.
+      await ref.read(accountAccessProvider.notifier).signOut();
+    } on AccountFailure catch (failure) {
+      _say(text.accountFailureOf(failure));
+    } on VaultFailure {
+      _say(text.settingsNotKept);
+    }
   }
 
   // ---------- Lecture

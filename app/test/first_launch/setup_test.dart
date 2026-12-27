@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:screen_one/account/ui/account_pairing_page.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/first_launch/state/setup.dart';
 import 'package:screen_one/first_launch/state/start_screen.dart';
@@ -18,6 +19,7 @@ import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
+import '../support/account.dart';
 import '../support/importing.dart';
 import '../support/kept.dart';
 import '../support/profiles.dart';
@@ -102,6 +104,7 @@ void main() {
         subscriptionVaultProvider.overrideWithValue(
           MemoryVault([aSubscription]),
         ),
+        ...accountOverrides(),
       ],
     ).read(setupProvider.notifier);
 
@@ -176,7 +179,13 @@ void main() {
       );
       tester.widget<PrimaryButton>(done).onPressed!();
       await settle(tester);
+      // An account is offered, once: « Plus tard ».
+      expect(find.byType(AccountPairingPage), findsOneWidget);
+      expect(settings.values[SettingKeys.accountOffered], isNot('true'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await settle(tester);
       expect(find.byType(GoodShowPage), findsOneWidget);
+      expect(settings.values[SettingKeys.accountOffered], 'true');
       expect(settings.values, isNot(contains(key)));
     });
 

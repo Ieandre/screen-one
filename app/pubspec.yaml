@@ -21,6 +21,7 @@ dependencies:
   logging: ^1.3.0
   path_provider: ^2.1.6
   riverpod_annotation: ^4.0.8
+  screen_one_account: any
   screen_one_core: any
   screen_one_database: any
   screen_one_design_system: any

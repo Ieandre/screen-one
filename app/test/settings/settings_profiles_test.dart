@@ -59,7 +59,7 @@ void main() {
       await press(tester, LogicalKeyboardKey.select);
     }
     expect(find.byType(SettingsPage), findsOneWidget);
-    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowDown, times: 2);
     await press(tester, LogicalKeyboardKey.arrowRight);
   }
 

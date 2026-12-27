@@ -36,7 +36,7 @@ final class ProfileListProvider
   ProfileList create() => ProfileList();
 }
 
-String _$profileListHash() => r'2355c41ff20f527674a7d739c234c468d67f2980';
+String _$profileListHash() => r'16b22a54bcf8a926696655890ec4c8929dcbe36d';
 
 /// The profiles of the device, the first created first.
 
