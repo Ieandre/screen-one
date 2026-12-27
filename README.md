@@ -40,11 +40,11 @@
 
 ### A home like a cinema
 
-The artwork of the selected title fills the screen, and the room goes dark around it. One row at a time: tonight's picks, continue watching, new arrivals, your list, and this week's trends that your subscription actually has.
+The artwork of the selected title fills the screen, and the room goes dark around it. One row at a time: this week's trends that your subscription actually has, what you were watching, your live channels, suggestions after the last title you watched, new arrivals, and your list.
 
 ### Every film and series on its own page
 
-Rating, cast, seasons and episodes, similar titles. The versions your provider lists apart (4K, dubbed, subtitled) come together on a single page.
+Cast, seasons and episodes, similar titles, and the ratings of IMDb, Rotten Tomatoes, Metacritic and TMDB, each in its own scale. The versions your provider lists apart (4K, dubbed, subtitled) come together on a single page.
 
 <p align="center">
   <img src="docs/readme/screenshots/title.webp" alt="The page of a film" width="49%">
@@ -62,7 +62,7 @@ Films and Series each have their own page, with a row per genre. At the end of a
 
 ### A player that steps aside
 
-Controls that fade away fast. Playback resumes where you stopped, picks the audio and subtitles of your language, and counts down to the next episode.
+Controls that fade away fast. Playback resumes where you stopped, picks the audio and subtitles of your language, offers to skip the intro and the recap of an episode, and counts down to the next one. When the video lacks the subtitles you need, one press shows some found online, with nothing to download or sign in to.
 
 <p align="center">
   <img src="docs/readme/screenshots/player.webp" alt="The controls of the player, over a film" width="100%">
@@ -70,7 +70,7 @@ Controls that fade away fast. Playback resumes where you stopped, picks the audi
 
 ### One search, simple settings
 
-Films, series, actors, channels and tonight's programs in a single search that forgives typos and accents. On Google TV, say it instead of typing it. The settings fit in two columns, each choice one press away.
+Films, series, actors, channels and tonight's programs in a single search that forgives typos and accents. On Android devices with a speech service, say it instead of typing it. The settings fit in two columns, each choice one press away.
 
 <p align="center">
   <img src="docs/readme/screenshots/search.webp" alt="The search, with the on-screen keyboard" width="49%">
@@ -79,14 +79,16 @@ Films, series, actors, channels and tonight's programs in a single search that f
 
 ## Highlights
 
-- **Live TV, sorted for you.** Thousands of channels are sorted by country as soon as they are imported. Keep your own numbered list, zap with the remote, and open the TV guide or the mini guide over the picture.
+- **Live TV, sorted for you.** Thousands of channels are sorted by country as soon as they are imported, and the main ones of more than fifteen countries get their usual numbers. Keep your own numbered list, zap with the remote, and open the TV guide or the mini guide over the picture.
+- **Credentials or a plain link.** Xtream Codes or an M3U playlist: both bring channels, films and series, with the episodes gathered by season.
+- **A list worth opening.** My List shows what you know of each title beside its poster, with what to play next.
 - **A profile for everyone.** Each profile keeps its own list and progress. A kids profile shows only what suits its age, behind a parental code.
 - **No jargon.** The screens never say "stream", "EPG" or "M3U". Provider tags such as `FR|`, `[4K]` or `VOSTFR` leave the titles and become discreet badges.
-- **Set up from your phone.** Scan the QR code on the TV and type your subscription on your phone, over your home network. Or use the remote.
+- **Set up from your phone.** Scan the QR code on the TV and type your subscription on your phone, over your home network. Or use the remote, or the keyboard of your computer.
 - **Never a broken picture.** Artwork comes from TMDB; when there is none, the app draws a typographic card.
 - **Instant.** The app opens on the home screen from its local catalog, and updates it in the background.
 - **Errors in plain words.** "Your subscription's server is not responding", with something to do about it. Never "HTTP 403".
-- **Made for the remote.** Every screen is designed for the D-pad first.
+- **Made for the remote, at home with a mouse.** Every screen is designed for the D-pad first. On Windows and macOS, the mouse, the keyboard and the window work as you expect: click, right-click, scroll, drag the bar, press Space to pause or F for the full screen.
 - **Huge catalogs.** Hundreds of thousands of titles, paged from a local database, never loaded into memory at once.
 - **Private.** No account to create, no Screen One server. Your subscription details are encrypted on the device and only ever sent to your provider.
 
@@ -130,7 +132,7 @@ Each step ends on an exit criterion rather than a date, and the riskiest work co
 | 4 | Profiles, kids profile and parental code, search, settings | Done |
 | 5 | Polish and release: built-in updates, smoothness pass, beta on more devices, then the stores | In progress |
 
-**Later:** replay, program reminders, trailers, skip intro, external subtitles, Dolby and DTS passthrough, MAG and Stalker portals, sync between devices.
+**Later:** replay, program reminders, trailers, Dolby and DTS passthrough, MAG and Stalker portals, sync between devices.
 
 ## Building from source
 
@@ -165,7 +167,7 @@ flowchart TD
   app["app: screens, navigation, translations"]
   sources["sources: Xtream Codes, M3U, XMLTV"]
   sorting["sorting: channels, clean titles, badges"]
-  metadata["metadata: TMDB"]
+  metadata["metadata: TMDB, ratings, subtitles, episode timings"]
   database["database: local catalog, search"]
   player["player: ExoPlayer, media_kit"]
   design["design_system: components, visual values"]
@@ -186,7 +188,7 @@ flowchart TD
 | `packages/core` | Models, interfaces, expected errors, redaction, clock. Pure Dart, depends on nothing. |
 | `packages/sources` | Xtream Codes, M3U and XMLTV. Pure Dart. |
 | `packages/sorting` | Channel sorting, clean titles, badges. Pure Dart. |
-| `packages/metadata` | TMDB metadata and online subtitles. Pure Dart. |
+| `packages/metadata` | TMDB metadata, ratings, online subtitles, timings of intros and credits. Pure Dart. |
 | `packages/database` | Local database and search, on SQLite. |
 | `packages/player` | The player interface: ExoPlayer (Media3) on Android, media_kit on Windows and macOS. |
 | `packages/design_system` | Components and visual values of the design board. |
@@ -214,6 +216,8 @@ Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) lists t
 - Information courtesy of IMDb (https://www.imdb.com). Used with permission.
 - The ratings of Rotten Tomatoes and Metacritic come from [Wikidata](https://www.wikidata.org). The names and logos of the rating sites belong to their owners, who neither endorse nor certify this product.
 - Online subtitles come from [The Subtitle Database](https://thesubtitledb.org).
+- The timings of intros, recaps and end credits come from [TheIntroDB](https://theintrodb.org).
+- The open guide of [XML TV Fr](https://xmltvfr.fr) fills the gaps in the TV guide of the French channels.
 - The screenshots show the app in French, with a real subscription. Artwork and titles belong to their owners.
 - Playback relies on [ExoPlayer](https://github.com/androidx/media) (Jetpack Media3), [media_kit](https://github.com/media-kit/media-kit) and [mpv](https://mpv.io), with [FFmpeg](https://ffmpeg.org). On Windows, mpv comes from [mpv-winbuild](https://github.com/zhongfly/mpv-winbuild); on macOS, from [MPVKit](https://github.com/mpvkit/MPVKit). Their licenses are in [`third_party/`](third_party/).
 - Type is set in [Inter and Inter Tight](https://rsms.me/inter/), under the SIL Open Font License.
