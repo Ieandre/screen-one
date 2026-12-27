@@ -771,7 +771,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         return Poster(
           title: row.name,
           image: picture(row.poster),
-          rating: text.ratingOf(row.title.metadata),
+          rating: text.ratingOf(row.title.metadata, row.title.imdb),
           detail: detail.isEmpty ? null : detail,
           selected: selected,
           onPressed: onTap,

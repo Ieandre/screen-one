@@ -291,6 +291,15 @@
       "x": 4000,
       "y": 0
     },
+    "MaListe.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "ma-liste",
+      "title": "Dix titres — le mur",
+      "w": 1920,
+      "x": 2000,
+      "y": 0
+    },
     "MaListeCourte.dc.html": {
       "h": 1080,
       "is_interactive": true,
@@ -300,13 +309,13 @@
       "x": 0,
       "y": 0
     },
-    "MaListe.dc.html": {
+    "MaListeVide.dc.html": {
       "h": 1080,
       "is_interactive": true,
       "page": "ma-liste",
-      "title": "Dix titres — le mur",
+      "title": "Liste vide",
       "w": 1920,
-      "x": 2000,
+      "x": 6000,
       "y": 0
     },
     "MaListeLongue.dc.html": {
@@ -318,14 +327,112 @@
       "title": "Soixante titres — le mur resserré",
       "x": 4000
     },
-    "MaListeVide.dc.html": {
+    "NotesPublicPresse.dc.html": {
       "h": 1080,
-      "is_interactive": true,
-      "page": "ma-liste",
-      "title": "Liste vide",
+      "page": "notes",
+      "title": "Écartée — Le public et la presse",
       "w": 1920,
-      "x": 6000,
+      "x": 0,
+      "y": 4720,
+      "is_interactive": true
+    },
+    "NotesUneSeule.dc.html": {
+      "h": 1080,
+      "page": "notes",
+      "title": "Écartée — Une seule note",
+      "w": 1920,
+      "x": 2000,
+      "y": 4720,
+      "is_interactive": true
+    },
+    "NotesToutes.dc.html": {
+      "h": 1080,
+      "page": "notes",
+      "title": "Point de départ — Toutes les notes en haut",
+      "w": 1920,
+      "x": 4000,
+      "y": 4720,
+      "is_interactive": true
+    },
+    "NotesSerie.dc.html": {
+      "h": 1080,
+      "page": "notes",
+      "title": "Fiche série — avec les logos",
+      "w": 1920,
+      "x": 2000,
+      "y": 0,
+      "is_interactive": true
+    },
+    "NotesCas.dc.html": {
+      "h": 1080,
+      "page": "notes",
+      "title": "Quand une note manque",
+      "w": 1920,
+      "x": 4000,
       "y": 0
+    },
+    "NotesFilets.dc.html": {
+      "h": 1080,
+      "page": "notes",
+      "title": "Écarté — Filets, sous le titre",
+      "w": 1920,
+      "x": 4000,
+      "y": 3440,
+      "is_interactive": true
+    },
+    "NotesCadrans.dc.html": {
+      "h": 1080,
+      "page": "notes",
+      "title": "Écartée — Cadrans",
+      "w": 1920,
+      "x": 0,
+      "y": 3440,
+      "is_interactive": true
+    },
+    "NotesAffiche.dc.html": {
+      "h": 1080,
+      "page": "notes",
+      "title": "Écartée — Affiche",
+      "w": 1920,
+      "x": 2000,
+      "y": 3440,
+      "is_interactive": true
+    },
+    "NotesLigne.dc.html": {
+      "h": 1080,
+      "w": 1920,
+      "x": 0,
+      "y": 1720,
+      "page": "notes",
+      "title": "Même placement — avec les noms",
+      "is_interactive": true
+    },
+    "NotesResume.dc.html": {
+      "h": 1080,
+      "w": 1920,
+      "x": 2000,
+      "y": 1720,
+      "page": "notes",
+      "title": "Écarté — Sous le résumé",
+      "is_interactive": true
+    },
+    "NotesBoutons.dc.html": {
+      "h": 1080,
+      "w": 1920,
+      "x": 4000,
+      "y": 1720,
+      "page": "notes",
+      "title": "Écarté — À la suite des boutons",
+      "is_interactive": true
+    },
+    "NotesLogos.dc.html": {
+      "h": 1080,
+      "w": 1920,
+      "x": 0,
+      "y": 0,
+      "page": "notes",
+      "title": "Fiche film — avec les logos",
+      "is_interactive": true
     }
   },
   "createdOnFiles": {
@@ -363,7 +470,12 @@
     "images-titre",
     "images-mode-emploi",
     "ma-liste-titre",
-    "ma-liste-mode-emploi"
+    "ma-liste-mode-emploi",
+    "notes-titre",
+    "notes-mode-emploi",
+    "notes-avant",
+    "notes-autres",
+    "notes-sous-titre"
   ],
   "notes": {
     "accueil-mode-emploi": {
@@ -586,6 +698,50 @@
       "x": 8000,
       "y": 0,
       "text": "Mode d’emploi : bouton Play sur un écran, cliquez dedans, puis pilotez comme avec une télécommande (flèches, Entrée, Échap).\n\nL’idée : les affiches de votre liste, exposées comme dans le hall d’un cinéma, avec toujours la fiche de celle qu’on sélectionne. Plus la liste est longue, plus les affiches se resserrent :\n• jusqu’à 6 titres : une seule file, en très grand, la fiche s’ouvre à côté de l’affiche ;\n• de 7 à 10 : un mur de 5 colonnes, la fiche reste à gauche et tout tient sans défiler ;\n• au-delà : le même mur, en 6 colonnes, 18 affiches à la fois.\nLa forme dépend de toute la liste, pas du filtre, et ne change jamais pendant qu’on est sur l’écran.\n\nSur le mur : les flèches vont d’affiche en affiche ; ← depuis la première colonne mène à Lecture et à ✓. Dans la file : ↓. Entrée sur une affiche : la fiche complète.\n✓ retire le titre. Il reste là, estompé, tant qu’on ne le quitte pas : Entrée à nouveau le remet.\n↑ depuis la première ligne : Tout, Films, Séries, puis le menu.\n\nOrdre : les titres commencés (avec leur barre), ceux à voir, puis les déjà vus, assombris.\n\nTitres, affiches, notes et résumés : TMDB. Ce qui est commencé ou déjà vu est inventé."
+    },
+    "notes-titre": {
+      "kind": "title1",
+      "maxW": 5920,
+      "page": "notes",
+      "text": "Notes — une ligne, avec les logos",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "notes-mode-emploi": {
+      "fill": "orange",
+      "page": "notes",
+      "w": 460,
+      "x": 6000,
+      "y": 0,
+      "text": "Mode d'emploi : bouton Play sur un écran, cliquez dedans, puis pilotez comme avec une télécommande. Flèches = se déplacer, Entrée = valider, Échap = revenir.\n\nLes logos remplacent les noms et l'étoile. Ils gardent leurs couleurs et leur forme : les marques interdisent de les modifier.\n\nRotten Tomatoes a deux symboles : la tomate à partir de 60 %, la tache verte en dessous.\n\nNotes réelles. IMDb : fichier public du 26 décembre 2026. Rotten Tomatoes et Metacritic : relevés de juillet et novembre 2026 dans Wikidata. TMDB : valeurs des maquettes existantes."
+    },
+    "notes-avant": {
+      "kind": "title1",
+      "maxW": 5920,
+      "page": "notes",
+      "text": "Première proposition",
+      "w": 240,
+      "x": 0,
+      "y": 4400
+    },
+    "notes-autres": {
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "notes",
+      "text": "Autres habillages",
+      "w": 240,
+      "x": 0,
+      "y": 3120
+    },
+    "notes-sous-titre": {
+      "kind": "title1",
+      "maxW": 5920,
+      "page": "notes",
+      "text": "Avec les noms, et les autres placements",
+      "w": 240,
+      "x": 0,
+      "y": 1400
     }
   },
   "order": [
@@ -622,12 +778,28 @@
     "ImagesAujourdhui.dc.html",
     "ImagesProposition.dc.html",
     "ImagesCas.dc.html",
-    "MaListeCourte.dc.html",
     "MaListe.dc.html",
+    "MaListeCourte.dc.html",
+    "MaListeVide.dc.html",
     "MaListeLongue.dc.html",
-    "MaListeVide.dc.html"
+    "NotesPublicPresse.dc.html",
+    "NotesUneSeule.dc.html",
+    "NotesToutes.dc.html",
+    "NotesSerie.dc.html",
+    "NotesCas.dc.html",
+    "NotesFilets.dc.html",
+    "NotesCadrans.dc.html",
+    "NotesAffiche.dc.html",
+    "NotesLigne.dc.html",
+    "NotesResume.dc.html",
+    "NotesBoutons.dc.html",
+    "NotesLogos.dc.html"
   ],
   "pages": [
+    {
+      "id": "notes",
+      "name": "Notes"
+    },
     {
       "id": "ma-liste",
       "name": "Ma liste"

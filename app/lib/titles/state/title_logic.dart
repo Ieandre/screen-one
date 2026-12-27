@@ -3,6 +3,10 @@ import 'package:screen_one_core/screen_one_core.dart';
 /// The fewest votes for a rating to be shown (DECISIONS.md, point 6).
 const int minimumVotes = 50;
 
+/// From this share of good reviews, Rotten Tomatoes shows its tomato; under
+/// it, its green splat.
+const int freshTomatoes = 60;
+
 /// The index, in [versions] (best first), of the version recommended to
 /// someone who speaks [language] (ISO 639-1):
 /// 1. the best one that speaks it: dubbed in it, or with several tracks in

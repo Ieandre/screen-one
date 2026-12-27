@@ -106,11 +106,14 @@ void main() {
           title: 'L’Odyssée',
           tagline: 'Défiez les dieux.',
           info: const TitleInfoLine(
-            rating: '8,0',
             info: '2026 · Aventure, Action · 2 h 52',
             certification: '12+',
             badges: ['4K', 'VF'],
           ),
+          ratings: const [
+            (brand: RatingBrand.imdb, name: 'IMDb', score: '8,3'),
+            (brand: RatingBrand.tmdb, name: 'TMDB', score: '8,0'),
+          ],
           overview: 'Ulysse entreprend un long voyage.',
           buttons: [PrimaryButton(label: 'Lecture', onPressed: () {})],
         ),
@@ -118,6 +121,7 @@ void main() {
 
       for (final text in [
         'Défiez les dieux.',
+        '8,3',
         '8,0',
         '2026 · Aventure, Action · 2 h 52',
         '12+',
@@ -149,10 +153,37 @@ void main() {
       final known = await buttonsWith(overview: 'Ulysse rentre chez lui.');
       final unknown = await buttonsWith(overview: '');
 
-      expect(find.byType(RatingLine), findsNothing);
+      expect(find.byType(RatingsLine), findsNothing);
       expect(find.byType(VersionBadges), findsNothing);
       // The summary keeps its place: the buttons do not move when it comes.
       expect(unknown, known);
+    });
+
+    testWidgets('keeps the place of its ratings while they come', (
+      tester,
+    ) async {
+      Future<double> buttonsTop({
+        List<TitleRating> ratings = const [],
+        bool waiting = false,
+      }) async {
+        await onScreen(
+          tester,
+          TitleHeader(
+            title: 'L’Odyssée',
+            ratings: ratings,
+            ratingsWaiting: waiting,
+            buttons: [PrimaryButton(label: 'Lecture', onPressed: () {})],
+          ),
+        );
+        return tester.getTopLeft(find.text('Lecture')).dy;
+      }
+
+      final there = await buttonsTop(
+        ratings: const [(brand: RatingBrand.imdb, name: 'IMDb', score: '8,3')],
+      );
+      expect(await buttonsTop(waiting: true), there);
+      // None at all: no hole in the page.
+      expect(await buttonsTop(), lessThan(there));
     });
   });
 

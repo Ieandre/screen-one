@@ -162,7 +162,7 @@ final class TitleMatcher {
         if (title.metadata?.id != trend.id) {
           await _keepTrendMatch(source, work, trend);
         }
-        found.add(CatalogTitle(work: work, metadata: trend));
+        found.add(title.copyWith(metadata: trend));
         break;
       }
     }

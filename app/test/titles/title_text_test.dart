@@ -5,6 +5,7 @@ import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/titles/state/catalog_rows.dart';
 import 'package:screen_one/titles/ui/title_text.dart';
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 const _work = WorkKey('les voisins|2025');
 
@@ -147,21 +148,53 @@ void main() {
   });
 
   group('the rating', () {
+    const imdb = ImdbRating(average: 8.3, votes: 642854);
+
     test('shows with enough votes', () {
-      expect(fr.ratingOf(_summary()), '8,0');
-      expect(en.ratingOf(_summary()), '8.0');
-      expect(fr.ratingDetailOf(_summary()), '8,0 sur 10 · 5 903 votes');
-      expect(en.ratingDetailOf(_summary()), '8.0 out of 10 · 5,903 votes');
+      expect(fr.ratingOf(_summary(), null), '8,0');
+      expect(en.ratingOf(_summary(), null), '8.0');
     });
 
     test('hides with too few votes', () {
-      expect(fr.ratingOf(_summary(votes: 49)), isNull);
-      expect(fr.ratingOf(_summary(score: null)), isNull);
-      expect(fr.ratingOf(null), isNull);
+      expect(fr.ratingOf(_summary(votes: 49), null), isNull);
+      expect(fr.ratingOf(_summary(score: null), null), isNull);
+      expect(fr.ratingOf(null, null), isNull);
+    });
+
+    test('is that of IMDb when it has enough votes', () {
+      expect(fr.ratingOf(_summary(), imdb), '8,3');
+      expect(fr.ratingOf(null, imdb), '8,3');
       expect(
-        fr.ratingDetailOf(_summary(votes: 49)),
-        'Pas encore assez de votes',
+        fr.ratingOf(_summary(), const ImdbRating(average: 9.8, votes: 49)),
+        '8,0',
       );
+    });
+
+    List<(RatingBrand, String)> shown(
+      AppLocalizations text,
+      PressRatings press, {
+      ImdbRating? imdb,
+    }) => [
+      for (final rating in text.ratingsOf(_summary(), imdb: imdb, press: press))
+        (rating.brand, rating.score.replaceAll(RegExp(r'\s'), ' ')),
+    ];
+
+    test('each keeps its own scale', () {
+      const press = PressRatings(rottenTomatoes: 94, metacritic: 88);
+      expect(shown(fr, press, imdb: imdb), [
+        (RatingBrand.imdb, '8,3'),
+        (RatingBrand.freshTomato, '94 %'),
+        (RatingBrand.metacritic, '88'),
+        (RatingBrand.tmdb, '8,0'),
+      ]);
+      expect(shown(en, press).first, (RatingBrand.freshTomato, '94%'));
+    });
+
+    test('under 60 %, the splat stands in for the tomato', () {
+      RatingBrand brand(int score) =>
+          shown(fr, PressRatings(rottenTomatoes: score)).first.$1;
+      expect(brand(60), RatingBrand.freshTomato);
+      expect(brand(59), RatingBrand.rottenTomato);
     });
   });
 

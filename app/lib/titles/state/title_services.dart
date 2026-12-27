@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/subscriptions/state/subscription_client.dart';
 import 'package:screen_one/titles/data/title_pages.dart';
+import 'package:screen_one/titles/data/title_ratings.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 
 part 'title_services.g.dart';
@@ -10,6 +11,17 @@ part 'title_services.g.dart';
 @Riverpod(keepAlive: true)
 Future<TitlePages> titlePages(Ref ref) async => TitlePages(
   metadata: ref.watch(metadataServiceProvider),
+  cache: await ref.watch(metadataCacheProvider.future),
+  clock: ref.watch(clockProvider),
+);
+
+/// The ratings of IMDb and of the press, through what the device keeps.
+@Riverpod(keepAlive: true)
+Future<TitleRatings> titleRatings(Ref ref) async => TitleRatings(
+  metadata: ref.watch(metadataServiceProvider),
+  imdb: await ref.watch(imdbRatingServiceProvider.future),
+  kept: await ref.watch(imdbRatingRepositoryProvider.future),
+  press: ref.watch(pressRatingServiceProvider),
   cache: await ref.watch(metadataCacheProvider.future),
   clock: ref.watch(clockProvider),
 );

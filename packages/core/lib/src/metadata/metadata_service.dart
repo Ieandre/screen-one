@@ -36,6 +36,10 @@ abstract interface class MetadataService {
     required String country,
   });
 
+  /// The number of the movie or series [id] on IMDb (`tt0110912` is
+  /// 110912); null when the source does not know it.
+  Future<int?> imdbId(CatalogKind kind, int id);
+
   /// The episodes of season [season] of the series [seriesId].
   Future<SeasonDetails> season(
     int seriesId,

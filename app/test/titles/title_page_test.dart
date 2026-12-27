@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/navigation/router.dart';
@@ -76,6 +77,56 @@ void main() {
 
       expect(find.text('Partir, enfin.'), findsOneWidget);
       expect(find.text('8,0'), findsNothing);
+    });
+
+    /// The ratings of the page, each after its site.
+    List<String> ratings(WidgetTester tester) => [
+      for (final line in tester.widgetList<RatingsLine>(
+        find.byType(RatingsLine),
+      ))
+        for (final rating in line.ratings)
+          '${rating.brand.name} ${rating.score}'.replaceAll(RegExp(r'\s'), ' '),
+    ];
+
+    testWidgets('shows every rating known', (tester) async {
+      final world = TitleWorld();
+      world.metadata.imdbIds[(CatalogKind.movie, 1001)] = 77;
+      world.imdb.known[77] = const ImdbRating(average: 8.3, votes: 642854);
+      world.press.known[(CatalogKind.movie, 1001)] = const PressRatings(
+        rottenTomatoes: 94,
+        metacritic: 88,
+      );
+      await showVoyage(tester, world);
+      await tester.pump(pressRatingsDelay);
+      await tester.pumpAndSettle();
+
+      expect(ratings(tester), [
+        'imdb 8,3',
+        'freshTomato 94 %',
+        'metacritic 88',
+        'tmdb 8,0',
+      ]);
+      // Kept, for the cards and for the next time.
+      expect(
+        world.imdbRatings.kept[(CatalogKind.movie, 1001)]?.rating?.average,
+        8.3,
+      );
+    });
+
+    testWidgets('asks nothing of the press for a page left at once', (
+      tester,
+    ) async {
+      final world = TitleWorld();
+      final container = ProviderContainer.test(overrides: world.overrides);
+      final asking = container.listen(
+        titlePressRatingsProvider(CatalogKind.movie, voyage.key),
+        (_, _) {},
+      );
+      await tester.pump(pressRatingsDelay ~/ 2);
+      asking.close();
+      await tester.pump(pressRatingsDelay);
+
+      expect(world.press.asked, isEmpty);
     });
 
     testWidgets('does not trust a doubtful match', (tester) async {
@@ -355,9 +406,6 @@ void main() {
       final world = TitleWorld();
       await showVoyage(tester, world);
 
-      expect(find.text('Note TMDB'), findsOneWidget);
-      // The thousands are set apart by a narrow space in French.
-      expect(find.text('8,0 sur 10 · 5 903 votes'), findsOneWidget);
       expect(find.text('Déconseillé aux moins de 12 ans'), findsOneWidget);
       expect(find.text('Jeanne Martin'), findsOneWidget);
     });

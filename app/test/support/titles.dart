@@ -674,6 +674,22 @@ final class FakeMetadata implements MetadataService {
     return certifications[(kind, id, country)];
   }
 
+  /// The numbers on IMDb, by kind and identifier.
+  final imdbIds = <(CatalogKind, int), int>{};
+
+  /// The numbers on IMDb asked.
+  final imdbIdsAsked = <(CatalogKind, int)>[];
+
+  /// What asking for a number on IMDb fails with, if anything.
+  MetadataFailure? imdbFailure;
+
+  @override
+  Future<int?> imdbId(CatalogKind kind, int id) async {
+    imdbIdsAsked.add((kind, id));
+    if (imdbFailure case final failure?) throw failure;
+    return imdbIds[(kind, id)];
+  }
+
   @override
   Future<TitleDetails> details(
     CatalogKind kind,
@@ -711,6 +727,114 @@ final class FakeMetadata implements MetadataService {
     required MetadataLanguage language,
     int page = 1,
   }) async => page == 1 ? trends[kind] ?? const [] : const [];
+}
+
+/// The ratings of IMDb, invented.
+final class FakeImdb implements ImdbRatingService {
+  /// The ratings of the file, by number.
+  final known = <int, ImdbRating>{};
+
+  /// When the file was downloaded; null before the first time.
+  DateTime? downloaded = titleNow;
+
+  /// How many times it was downloaded.
+  int downloads = 0;
+
+  /// What downloading fails with, if anything.
+  MetadataFailure? failure;
+
+  @override
+  Future<DateTime?> downloadedAt() async => downloaded;
+
+  @override
+  Future<void> download() async {
+    downloads++;
+    if (failure case final failure?) throw failure;
+    downloaded = titleNow;
+  }
+
+  @override
+  Future<Map<int, ImdbRating>> ratings(Set<int> ids) async => {
+    for (final id in ids) id: ?known[id],
+  };
+}
+
+/// The ratings of the press, invented.
+final class FakePress implements PressRatingService {
+  /// The ratings, by kind and identifier.
+  final known = <(CatalogKind, int), PressRatings>{};
+
+  /// The titles asked.
+  final asked = <(CatalogKind, int)>[];
+
+  /// What it fails with, if anything.
+  MetadataFailure? failure;
+
+  @override
+  Future<PressRatings> ratings(CatalogKind kind, int id) async {
+    asked.add((kind, id));
+    if (failure case final failure?) throw failure;
+    return known[(kind, id)] ?? const PressRatings();
+  }
+}
+
+/// What the device keeps of IMDb, in memory.
+final class MemoryImdbRatings implements ImdbRatingRepository {
+  /// The titles kept, by kind and identifier.
+  final kept = <(CatalogKind, int), ImdbTitle>{};
+
+  /// The titles of the catalog still to find, the most popular first.
+  final toFind = <ImdbTitle>[];
+
+  /// How many times titles were saved.
+  int saves = 0;
+
+  @override
+  Future<({int? imdb, ImdbRating? rating})?> of(
+    CatalogKind kind,
+    int id,
+  ) async => switch (kept[(kind, id)]) {
+    final title? => (imdb: title.imdb, rating: title.rating),
+    null => null,
+  };
+
+  @override
+  Future<void> save(List<ImdbTitle> titles, {required DateTime at}) async {
+    saves++;
+    for (final title in titles) {
+      kept[(title.kind, title.id)] = title;
+      toFind.removeWhere((it) => it.kind == title.kind && it.id == title.id);
+    }
+  }
+
+  @override
+  Future<({List<ImdbTitle> titles, WorkKey? reached})> unlinked(
+    SourceId source,
+    CatalogKind kind, {
+    required Set<String> languages,
+    required DateTime retryBefore,
+    WorkKey? after,
+    int among = 200,
+  }) async {
+    final titles = [
+      for (final title in toFind)
+        if (title.kind == kind) title,
+    ];
+    return (titles: titles, reached: titles.lastOrNull?.work);
+  }
+
+  @override
+  Future<List<ImdbTitle>> linked(
+    SourceId source, {
+    ImdbTitle? after,
+    int limit = 500,
+  }) async {
+    final all = [
+      for (final title in kept.values)
+        if (title.imdb != null) title,
+    ];
+    return all.skip(after == null ? 0 : all.indexOf(after) + 1).toList();
+  }
 }
 
 /// A server that never answers.
@@ -775,6 +899,15 @@ final class TitleWorld {
   /// The metadata source.
   final metadata = FakeMetadata();
 
+  /// The ratings of IMDb.
+  final imdb = FakeImdb();
+
+  /// What is kept of them.
+  final imdbRatings = MemoryImdbRatings();
+
+  /// The ratings of the press.
+  final press = FakePress();
+
   /// The client of the provider: it never reaches it.
   late final XtreamClient client = XtreamClient(
     source: titleSource,
@@ -815,6 +948,9 @@ final class TitleWorld {
     myListRepositoryProvider.overrideWith((ref) async => myList),
     titleChoiceRepositoryProvider.overrideWith((ref) async => choices),
     metadataServiceProvider.overrideWithValue(metadata),
+    imdbRatingServiceProvider.overrideWith((ref) async => imdb),
+    imdbRatingRepositoryProvider.overrideWith((ref) async => imdbRatings),
+    pressRatingServiceProvider.overrideWithValue(press),
     pictureCacheProvider.overrideWith(
       (ref) => Completer<PictureCache>().future,
     ),
@@ -1008,6 +1144,9 @@ final class ScriptedMetadata implements MetadataService {
     int id, {
     required String country,
   }) async => null;
+
+  @override
+  Future<int?> imdbId(CatalogKind kind, int id) async => null;
 
   @override
   bool get isAvailable => available;

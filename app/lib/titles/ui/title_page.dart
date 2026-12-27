@@ -627,7 +627,6 @@ class _TitlePageState extends ConsumerState<TitlePage> {
       logo: picture(view.details?.logo),
       tagline: _series ? null : view.details?.tagline,
       info: TitleInfoLine(
-        rating: text.ratingOf(view.summary),
         info: text.infoLine(
           year: view.year,
           genres: view.genresIn(text),
@@ -637,6 +636,8 @@ class _TitlePageState extends ConsumerState<TitlePage> {
         certification: text.certificationChip(view.certification),
         badges: version == null ? const [] : text.badgesOf(version.tags),
       ),
+      ratings: text.ratingsOf(view.summary, imdb: view.imdb, press: view.press),
+      ratingsWaiting: view.detailsWaiting,
       overview: view.overview ?? '',
       overviewWaiting: view.overviewWaiting,
       buttons: [
@@ -887,8 +888,6 @@ class _TitlePageState extends ConsumerState<TitlePage> {
         if (text.subtitlesOf(version.tags) case final subtitles?)
           (label: text.titleInfoSubtitles, value: subtitles),
       ],
-      if (view.summary != null)
-        (label: text.titleInfoRating, value: text.ratingDetailOf(view.summary)),
     ];
   }
 
@@ -1008,6 +1007,8 @@ final class _TitleView {
     required this.recommended,
     required this.metadataId,
     required this.details,
+    required this.imdb,
+    required this.press,
     required this.movie,
     required this.series,
     required this.episodes,
@@ -1088,6 +1089,10 @@ final class _TitleView {
           : recommendedAs(versions, ref.watch(versionChoiceProvider)),
       metadataId: metadataId,
       details: details,
+      imdb: ref.watch(titleImdbRatingProvider(kind, work)).value ?? title?.imdb,
+      press:
+          ref.watch(titlePressRatingsProvider(kind, work)).value ??
+          const PressRatings(),
       movie: movie,
       series: seriesInfo,
       episodes: episodes,
@@ -1125,6 +1130,8 @@ final class _TitleView {
   final int recommended;
   final int? metadataId;
   final TitleDetails? details;
+  final ImdbRating? imdb;
+  final PressRatings press;
   final MovieInfo? movie;
   final SeriesInfo? series;
   final List<ProviderEpisode> episodes;

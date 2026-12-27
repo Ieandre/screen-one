@@ -22,6 +22,7 @@ export 'src/metadata/metadata_service.dart';
 export 'src/metadata/people.dart';
 export 'src/metadata/segment_service.dart';
 export 'src/metadata/title_metadata.dart';
+export 'src/metadata/title_ratings.dart';
 export 'src/profiles/age_rating.dart';
 export 'src/profiles/parental_vault.dart';
 export 'src/profiles/profile.dart';

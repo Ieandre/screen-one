@@ -1,8 +1,8 @@
 name: screen_one_metadata
 description: >-
-  TMDB metadata of Screen One, the segments of the episodes from TheIntroDB
-  and the subtitles found online, behind the interfaces defined in
-  screen_one_core. Pure Dart.
+  TMDB metadata of Screen One, the segments of the episodes from TheIntroDB,
+  the subtitles found online, and the ratings of IMDb and of the press, behind
+  the interfaces defined in screen_one_core. Pure Dart.
 publish_to: none
 
 environment:

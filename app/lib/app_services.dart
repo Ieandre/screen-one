@@ -6,6 +6,7 @@ import 'package:screen_one/device/data/device_network.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/pictures/data/picture_cache.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
+import 'package:screen_one/settings/data/app_version.dart';
 import 'package:screen_one/settings/state/own_api_key.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -184,6 +185,11 @@ Future<ProfileRepository> profileRepository(Ref ref) async =>
 Future<AgeRatingRepository> ageRatingRepository(Ref ref) async =>
     AgeRatingStore(await ref.watch(localDatabaseProvider.future));
 
+/// The ratings of IMDb of the titles, for the cards and the pages.
+@Riverpod(keepAlive: true)
+Future<ImdbRatingRepository> imdbRatingRepository(Ref ref) async =>
+    ImdbRatingStore(await ref.watch(localDatabaseProvider.future));
+
 // ---------- The search (step 4).
 
 /// The search of the movies and series of the catalogs, through their
@@ -223,6 +229,28 @@ MetadataService metadataService(Ref ref) {
 @Riverpod(keepAlive: true)
 OnlineSubtitleService onlineSubtitleService(Ref ref) {
   final service = TheSubtitleDbService();
+  ref.onDispose(service.close);
+  return service;
+}
+
+/// The ratings of IMDb: the file it publishes, kept in the private folder
+/// of the app, behind its interface.
+@Riverpod(keepAlive: true)
+Future<ImdbRatingService> imdbRatingService(Ref ref) async {
+  final folder = await getApplicationSupportDirectory();
+  final service = ImdbRatingFile(
+    File('${folder.path}${Platform.pathSeparator}imdb_ratings.bin'),
+  );
+  ref.onDispose(service.close);
+  return service;
+}
+
+/// The ratings of the press: Wikidata, behind its interface.
+@Riverpod(keepAlive: true)
+PressRatingService pressRatingService(Ref ref) {
+  final service = WikidataPressRatingService(
+    userAgent: 'ScreenOne/$appVersion',
+  );
   ref.onDispose(service.close);
   return service;
 }

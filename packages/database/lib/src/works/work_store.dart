@@ -97,6 +97,8 @@ final class WorkStore implements WorkRepository {
             'AND m.kind = w.kind AND m.work = w."key" '
             'LEFT JOIN title_summaries t ON t.kind = w.kind '
             'AND t.id = m.metadata_id AND t.language = ? '
+            'LEFT JOIN imdb_ratings i ON i.kind = w.kind '
+            'AND i.id = m.metadata_id '
             'WHERE w.id IN (${List.filled(chunk.length, '?').join(', ')}) '
             'AND +w.kind = ?',
             variables: [
@@ -109,6 +111,7 @@ final class WorkStore implements WorkRepository {
               _database.works,
               _database.workMatches,
               _database.titleSummaries,
+              _database.imdbRatings,
             },
           )
           .get();
@@ -116,6 +119,7 @@ final class WorkStore implements WorkRepository {
         found[row.read<int>('w_id')] = CatalogTitle(
           work: _work(row, kind),
           metadata: _summary(row, kind),
+          imdb: _imdb(row),
         );
       }
     }
@@ -152,6 +156,8 @@ final class WorkStore implements WorkRepository {
             'AND w.kind = m.kind AND w."key" = m.work '
             'LEFT JOIN title_summaries t ON t.kind = w.kind '
             'AND t.id = m.metadata_id AND t.language = ? '
+            'LEFT JOIN imdb_ratings i ON i.kind = w.kind '
+            'AND i.id = m.metadata_id '
             'WHERE m.source_id = ? AND m.kind = ? '
             'AND m.metadata_id IN ($asked)$where ORDER BY '
             ' ${_orders[WorkOrder.popular]}',
@@ -166,13 +172,18 @@ final class WorkStore implements WorkRepository {
               _database.works,
               _database.workMatches,
               _database.titleSummaries,
+              _database.imdbRatings,
               _database.ageRatings,
             },
           )
           .get();
       titles.addAll([
         for (final row in rows)
-          CatalogTitle(work: _work(row, kind), metadata: _summary(row, kind)),
+          CatalogTitle(
+            work: _work(row, kind),
+            metadata: _summary(row, kind),
+            imdb: _imdb(row),
+          ),
       ]);
     }
     return titles;
@@ -396,6 +407,8 @@ final class WorkStore implements WorkRepository {
           'AND m.kind = w.kind AND m.work = w."key" '
           'LEFT JOIN title_summaries t ON t.kind = w.kind '
           'AND t.id = m.metadata_id AND t.language = ? '
+          'LEFT JOIN imdb_ratings i ON i.kind = w.kind '
+          'AND i.id = m.metadata_id '
           'WHERE $_ofSource AND w.kind = ?$where '
           'ORDER BY $orderBy'
           '${limit == null ? '' : ' LIMIT ? OFFSET ?'}',
@@ -412,13 +425,18 @@ final class WorkStore implements WorkRepository {
             _database.works,
             _database.workMatches,
             _database.titleSummaries,
+            _database.imdbRatings,
             _database.ageRatings,
           },
         )
         .get();
     return [
       for (final row in rows)
-        CatalogTitle(work: _work(row, kind), metadata: _summary(row, kind)),
+        CatalogTitle(
+          work: _work(row, kind),
+          metadata: _summary(row, kind),
+          imdb: _imdb(row),
+        ),
     ];
   }
 
@@ -493,6 +511,15 @@ final class WorkStore implements WorkRepository {
     );
   }
 
+  static ImdbRating? _imdb(QueryRow row) =>
+      switch ((row.read<double?>('i_average'), row.read<int?>('i_votes'))) {
+        (final average?, final votes?) => ImdbRating(
+          average: average,
+          votes: votes,
+        ),
+        _ => null,
+      };
+
   static TitleSummary? _summary(QueryRow row, CatalogKind kind) {
     final id = row.read<int?>('t_id');
     if (id == null) return null;
@@ -526,7 +553,8 @@ const _summaryColumns =
     't.released_at AS t_released_at, t.overview AS t_overview, '
     't.genres AS t_genres, t.vote_average AS t_vote_average, '
     't.vote_count AS t_vote_count, t.popularity AS t_popularity, '
-    't.poster AS t_poster, t.backdrop AS t_backdrop';
+    't.poster AS t_poster, t.backdrop AS t_backdrop, '
+    'i.average AS i_average, i.votes AS i_votes';
 
 /// The works of the source given: its key, looked up once, so that SQLite
 /// reads the works along an index of the source.

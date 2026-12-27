@@ -83,28 +83,46 @@ extension TitleWording on AppLocalizations {
     RecordingQuality.telesync => titleBadgeTelesync,
   };
 
-  /// A rating of the metadata source, when it has enough votes: « 8,0 ».
-  String? ratingOf(TitleSummary? summary) {
-    final score = summary?.voteAverage;
-    if (summary == null || score == null || summary.voteCount < minimumVotes) {
-      return null;
-    }
+  /// The one rating of a card: that of IMDb when it has enough votes, else
+  /// that of the metadata source (DECISIONS.md, point 6): « 8,3 ».
+  String? ratingOf(TitleSummary? summary, ImdbRating? imdb) =>
+      _scoreOf(imdb?.average, imdb?.votes) ??
+      _scoreOf(summary?.voteAverage, summary?.voteCount);
+
+  String? _scoreOf(double? average, int? votes) {
+    if (average == null || (votes ?? 0) < minimumVotes) return null;
     return NumberFormat.decimalPatternDigits(
       locale: localeName,
       decimalDigits: 1,
-    ).format(score);
+    ).format(average);
   }
 
-  /// The rating of [summary] in full: « 8,0 sur 10 · 5 903 votes »; that it
-  /// has not enough votes yet, else.
-  String ratingDetailOf(TitleSummary? summary) {
-    final score = ratingOf(summary);
-    if (summary == null || score == null) return titleNotEnoughVotes;
-    return titleRatingDetail(
-      score,
-      NumberFormat.decimalPattern(localeName).format(summary.voteCount),
-    );
-  }
+  /// Every rating known of a title, each in its own scale: no average is
+  /// made of them (DECISIONS.md, point 6).
+  List<TitleRating> ratingsOf(
+    TitleSummary? summary, {
+    ImdbRating? imdb,
+    PressRatings press = const PressRatings(),
+  }) => [
+    if (_scoreOf(imdb?.average, imdb?.votes) case final score?)
+      (brand: RatingBrand.imdb, name: titleRatingImdb, score: score),
+    if (press.rottenTomatoes case final score?)
+      (
+        brand: score >= freshTomatoes
+            ? RatingBrand.freshTomato
+            : RatingBrand.rottenTomato,
+        name: titleRatingRottenTomatoes,
+        score: NumberFormat.percentPattern(localeName).format(score / 100),
+      ),
+    if (press.metacritic case final score?)
+      (
+        brand: RatingBrand.metacritic,
+        name: titleRatingMetacritic,
+        score: '$score',
+      ),
+    if (_scoreOf(summary?.voteAverage, summary?.voteCount) case final score?)
+      (brand: RatingBrand.tmdb, name: titleRatingTmdb, score: score),
+  ];
 
   /// The certification on its chip: « 12+ ».
   String? certificationChip(String? certification) =>

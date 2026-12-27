@@ -328,6 +328,10 @@ final class _Holding implements HttpClientAdapter {
 /// A metadata source that never answers.
 final class _Silent implements MetadataService {
   @override
+  Future<int?> imdbId(CatalogKind kind, int id) =>
+      Future.error(const MetadataFailure.unreachable());
+
+  @override
   bool get isAvailable => true;
 
   @override

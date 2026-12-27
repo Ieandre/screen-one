@@ -51,6 +51,50 @@ final class TitlePagesProvider
 
 String _$titlePagesHash() => r'5be6e0ef4631fa21cbd9c3f6cd1fcc8e5d0b6f7a';
 
+/// The ratings of IMDb and of the press, through what the device keeps.
+
+@ProviderFor(titleRatings)
+final titleRatingsProvider = TitleRatingsProvider._();
+
+/// The ratings of IMDb and of the press, through what the device keeps.
+
+final class TitleRatingsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<TitleRatings>,
+          TitleRatings,
+          FutureOr<TitleRatings>
+        >
+    with $FutureModifier<TitleRatings>, $FutureProvider<TitleRatings> {
+  /// The ratings of IMDb and of the press, through what the device keeps.
+  TitleRatingsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'titleRatingsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$titleRatingsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<TitleRatings> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<TitleRatings> create(Ref ref) {
+    return titleRatings(ref);
+  }
+}
+
+String _$titleRatingsHash() => r'6892263ab0b7dadc7224c8f4f76543481ecbaaff';
+
 /// The client of the source of the movies and the series: its pages and
 /// what plays its videos. Null before a subscription is added.
 

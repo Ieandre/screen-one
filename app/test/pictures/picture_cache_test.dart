@@ -202,6 +202,10 @@ void main() {
 
     final first = cache.bytes(server.url('one.png'));
     final second = cache.bytes(server.url('two.png'));
+    // The cache looks on the disk first, which takes as long as it takes.
+    while (server.asked.isEmpty) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
     await pumpEventQueue();
     expect(server.asked, ['one.png']);
 
@@ -218,6 +222,11 @@ void main() {
       for (final name in ['one', 'two', 'three', 'four'])
         cache.bytes(server.url('$name.png')),
     ];
+    while (server.asked.isEmpty) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    // The others are looked for on the disk too, then wait their turn.
+    await Future<void>.delayed(const Duration(milliseconds: 100));
     await pumpEventQueue();
     server.hold!.complete();
     await Future.wait(all);

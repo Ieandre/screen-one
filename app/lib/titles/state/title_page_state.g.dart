@@ -838,6 +838,192 @@ final class TitleDetailsFamily extends $Family
   String toString() => r'titleDetailsProvider';
 }
 
+/// The rating of IMDb of the work [work]; null when it is not matched, or
+/// when it has none.
+
+@ProviderFor(titleImdbRating)
+final titleImdbRatingProvider = TitleImdbRatingFamily._();
+
+/// The rating of IMDb of the work [work]; null when it is not matched, or
+/// when it has none.
+
+final class TitleImdbRatingProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ImdbRating?>,
+          ImdbRating?,
+          FutureOr<ImdbRating?>
+        >
+    with $FutureModifier<ImdbRating?>, $FutureProvider<ImdbRating?> {
+  /// The rating of IMDb of the work [work]; null when it is not matched, or
+  /// when it has none.
+  TitleImdbRatingProvider._({
+    required TitleImdbRatingFamily super.from,
+    required (CatalogKind, WorkKey) super.argument,
+  }) : super(
+         retry: null,
+         name: r'titleImdbRatingProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$titleImdbRatingHash();
+
+  @override
+  String toString() {
+    return r'titleImdbRatingProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<ImdbRating?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ImdbRating?> create(Ref ref) {
+    final argument = this.argument as (CatalogKind, WorkKey);
+    return titleImdbRating(ref, argument.$1, argument.$2);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is TitleImdbRatingProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$titleImdbRatingHash() => r'ab6a750f0f0b70be88a044142946a5d366b17a84';
+
+/// The rating of IMDb of the work [work]; null when it is not matched, or
+/// when it has none.
+
+final class TitleImdbRatingFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<ImdbRating?>,
+          (CatalogKind, WorkKey)
+        > {
+  TitleImdbRatingFamily._()
+    : super(
+        retry: null,
+        name: r'titleImdbRatingProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The rating of IMDb of the work [work]; null when it is not matched, or
+  /// when it has none.
+
+  TitleImdbRatingProvider call(CatalogKind kind, WorkKey work) =>
+      TitleImdbRatingProvider._(argument: (kind, work), from: this);
+
+  @override
+  String toString() => r'titleImdbRatingProvider';
+}
+
+/// The ratings of the press of the work [work]; none when it is not
+/// matched, or when they cannot be had.
+
+@ProviderFor(titlePressRatings)
+final titlePressRatingsProvider = TitlePressRatingsFamily._();
+
+/// The ratings of the press of the work [work]; none when it is not
+/// matched, or when they cannot be had.
+
+final class TitlePressRatingsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<PressRatings>,
+          PressRatings,
+          FutureOr<PressRatings>
+        >
+    with $FutureModifier<PressRatings>, $FutureProvider<PressRatings> {
+  /// The ratings of the press of the work [work]; none when it is not
+  /// matched, or when they cannot be had.
+  TitlePressRatingsProvider._({
+    required TitlePressRatingsFamily super.from,
+    required (CatalogKind, WorkKey) super.argument,
+  }) : super(
+         retry: null,
+         name: r'titlePressRatingsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$titlePressRatingsHash();
+
+  @override
+  String toString() {
+    return r'titlePressRatingsProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<PressRatings> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<PressRatings> create(Ref ref) {
+    final argument = this.argument as (CatalogKind, WorkKey);
+    return titlePressRatings(ref, argument.$1, argument.$2);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is TitlePressRatingsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$titlePressRatingsHash() => r'c4e89854949875c633f655a90cf59a437d7d9eba';
+
+/// The ratings of the press of the work [work]; none when it is not
+/// matched, or when they cannot be had.
+
+final class TitlePressRatingsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<PressRatings>,
+          (CatalogKind, WorkKey)
+        > {
+  TitlePressRatingsFamily._()
+    : super(
+        retry: null,
+        name: r'titlePressRatingsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The ratings of the press of the work [work]; none when it is not
+  /// matched, or when they cannot be had.
+
+  TitlePressRatingsProvider call(CatalogKind kind, WorkKey work) =>
+      TitlePressRatingsProvider._(argument: (kind, work), from: this);
+
+  @override
+  String toString() => r'titlePressRatingsProvider';
+}
+
 /// The episodes of the season [season] of the series [work] on the
 /// metadata source: their stills, titles and summaries. Null when the
 /// series is not matched, or when they cannot be had.

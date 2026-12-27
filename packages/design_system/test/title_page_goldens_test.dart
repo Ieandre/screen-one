@@ -28,11 +28,20 @@ Future<void> main() async {
             title: 'L’Odyssée',
             tagline: 'Défiez les dieux.',
             info: const TitleInfoLine(
-              rating: '8,0',
               info: '2026 · Aventure, Action · 2 h 52',
               certification: '12+',
               badges: ['4K', 'HDR', 'VF'],
             ),
+            ratings: const [
+              (brand: RatingBrand.imdb, name: 'IMDb', score: '8,3'),
+              (
+                brand: RatingBrand.freshTomato,
+                name: 'Rotten Tomatoes',
+                score: '94 %',
+              ),
+              (brand: RatingBrand.metacritic, name: 'Metacritic', score: '88'),
+              (brand: RatingBrand.tmdb, name: 'TMDB', score: '8,0'),
+            ],
             overview:
                 'Après la guerre de Troie, Ulysse entreprend un long et '
                 'périlleux voyage pour regagner Ithaque, où l’attendent sa '

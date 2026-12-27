@@ -211,6 +211,8 @@ Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) lists t
 ## Acknowledgments
 
 - Films and series details and artwork come from [TMDB](https://www.themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB.
+- Information courtesy of IMDb (https://www.imdb.com). Used with permission.
+- The ratings of Rotten Tomatoes and Metacritic come from [Wikidata](https://www.wikidata.org). The names and logos of the rating sites belong to their owners, who neither endorse nor certify this product.
 - Online subtitles come from [The Subtitle Database](https://thesubtitledb.org).
 - The screenshots show the app in French, with a real subscription. Artwork and titles belong to their owners.
 - Playback relies on [ExoPlayer](https://github.com/androidx/media) (Jetpack Media3), [media_kit](https://github.com/media-kit/media-kit) and [mpv](https://mpv.io), with [FFmpeg](https://ffmpeg.org). On Windows, mpv comes from [mpv-winbuild](https://github.com/zhongfly/mpv-winbuild); on macOS, from [MPVKit](https://github.com/mpvkit/MPVKit). Their licenses are in [`third_party/`](third_party/).

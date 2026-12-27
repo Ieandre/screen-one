@@ -1101,6 +1101,53 @@ final class AgeRatingRepositoryProvider
 String _$ageRatingRepositoryHash() =>
     r'544cad14011f598ed7e01ec892317fdcd7645e41';
 
+/// The ratings of IMDb of the titles, for the cards and the pages.
+
+@ProviderFor(imdbRatingRepository)
+final imdbRatingRepositoryProvider = ImdbRatingRepositoryProvider._();
+
+/// The ratings of IMDb of the titles, for the cards and the pages.
+
+final class ImdbRatingRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ImdbRatingRepository>,
+          ImdbRatingRepository,
+          FutureOr<ImdbRatingRepository>
+        >
+    with
+        $FutureModifier<ImdbRatingRepository>,
+        $FutureProvider<ImdbRatingRepository> {
+  /// The ratings of IMDb of the titles, for the cards and the pages.
+  ImdbRatingRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'imdbRatingRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$imdbRatingRepositoryHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<ImdbRatingRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ImdbRatingRepository> create(Ref ref) {
+    return imdbRatingRepository(ref);
+  }
+}
+
+String _$imdbRatingRepositoryHash() =>
+    r'7d8b20702478c86427a5a59f33591c46032aabcc';
+
 /// The search of the movies and series of the catalogs, through their
 /// index.
 
@@ -1300,6 +1347,108 @@ final class OnlineSubtitleServiceProvider
 
 String _$onlineSubtitleServiceHash() =>
     r'94827b18174c1e098c224ebf975321b13f30defc';
+
+/// The ratings of IMDb: the file it publishes, kept in the private folder
+/// of the app, behind its interface.
+
+@ProviderFor(imdbRatingService)
+final imdbRatingServiceProvider = ImdbRatingServiceProvider._();
+
+/// The ratings of IMDb: the file it publishes, kept in the private folder
+/// of the app, behind its interface.
+
+final class ImdbRatingServiceProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ImdbRatingService>,
+          ImdbRatingService,
+          FutureOr<ImdbRatingService>
+        >
+    with
+        $FutureModifier<ImdbRatingService>,
+        $FutureProvider<ImdbRatingService> {
+  /// The ratings of IMDb: the file it publishes, kept in the private folder
+  /// of the app, behind its interface.
+  ImdbRatingServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'imdbRatingServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$imdbRatingServiceHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<ImdbRatingService> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ImdbRatingService> create(Ref ref) {
+    return imdbRatingService(ref);
+  }
+}
+
+String _$imdbRatingServiceHash() => r'ebcdc0f0e45c81546b5badb88710c1021d6d67c2';
+
+/// The ratings of the press: Wikidata, behind its interface.
+
+@ProviderFor(pressRatingService)
+final pressRatingServiceProvider = PressRatingServiceProvider._();
+
+/// The ratings of the press: Wikidata, behind its interface.
+
+final class PressRatingServiceProvider
+    extends
+        $FunctionalProvider<
+          PressRatingService,
+          PressRatingService,
+          PressRatingService
+        >
+    with $Provider<PressRatingService> {
+  /// The ratings of the press: Wikidata, behind its interface.
+  PressRatingServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pressRatingServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pressRatingServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<PressRatingService> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  PressRatingService create(Ref ref) {
+    return pressRatingService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PressRatingService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PressRatingService>(value),
+    );
+  }
+}
+
+String _$pressRatingServiceHash() =>
+    r'774190fed2393ee37740d9fe89615d96f3abdc5e';
 
 /// Where the recap, the intro and the credits of an episode are:
 /// TheIntroDB, behind its interface.

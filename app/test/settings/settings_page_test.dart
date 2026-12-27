@@ -667,6 +667,7 @@ void main() {
     await openSection(tester, 6);
     expect(find.byType(AboutHeader), findsOneWidget);
     expect(find.text(text.settingsTmdbNotice), findsOneWidget);
+    expect(find.text(text.settingsRatingsNotice), findsOneWidget);
     expect(find.text(text.settingsSegmentsNotice), findsOneWidget);
     expect(find.text(text.settingsLegal), findsOneWidget);
 
