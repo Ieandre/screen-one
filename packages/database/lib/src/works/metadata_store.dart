@@ -4,6 +4,8 @@ import 'package:screen_one_database/src/catalog/rows.dart';
 import 'package:screen_one_database/src/database.dart';
 import 'package:screen_one_database/src/works/ranks.dart';
 import 'package:screen_one_database/src/works/search_index.dart';
+import 'package:screen_one_database/src/works/work_columns.dart';
+import 'package:screen_one_database/src/works/work_pages.dart';
 import 'package:screen_one_database/src/works/work_store.dart';
 
 /// What the device keeps of the metadata source and of the provider's
@@ -72,6 +74,8 @@ final class MetadataStore implements MetadataCache {
     );
     // Its names, as the metadata source writes them, for the search.
     await _database.customUpdate(indexWorks(where), variables: variables);
+    await WorkPages(_database)
+        .matched(source, kind, work, {?kept?.metadataId, ?match.metadataId});
   });
 
   @override
@@ -106,7 +110,7 @@ final class MetadataStore implements MetadataCache {
       ]);
     });
     // The works matched before their summary was kept: only a match given
-    // by the provider, along its index (`work_matches_offered`).
+    // by the provider, along the index of the titles (`work_matches_title`).
     for (final kind in {for (final title in titles) title.kind}) {
       final all = [
         for (final title in titles)

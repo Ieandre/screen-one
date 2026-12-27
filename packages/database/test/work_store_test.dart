@@ -1,6 +1,6 @@
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_database/screen_one_database.dart';
-import 'package:screen_one_database/src/works/work_store.dart'
+import 'package:screen_one_database/src/works/work_columns.dart'
     show decodeVersions, encodeVersions;
 import 'package:test/test.dart';
 

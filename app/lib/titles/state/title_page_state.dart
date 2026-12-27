@@ -4,10 +4,12 @@ import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:screen_one/app_services.dart';
 import 'package:screen_one/profiles/state/profile_list.dart';
+import 'package:screen_one/titles/data/title_matching.dart';
 import 'package:screen_one/titles/state/title_logic.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
 import 'package:screen_one/titles/state/title_services.dart';
 import 'package:screen_one/titles/state/title_source.dart';
+import 'package:screen_one/titles/state/title_upkeep.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_sorting/screen_one_sorting.dart';
 
@@ -121,13 +123,23 @@ List<ProviderEpisode> titleEpisodes(Ref ref, WorkKey work) {
   return series == null ? const [] : episodesInOrder(series);
 }
 
+/// How long the page waits for a work to be matched before it shows what the
+/// provider says of it.
+const matchPatience = Duration(seconds: 4);
+
 /// The identifier of the work [work] on the metadata source, when the page
 /// can trust one:
 /// - the one the user chose (« Corriger la fiche ») above all;
 /// - else the one the provider's page gives: that of the movie, or that of
 ///   the series its first episode gives, once the metadata source confirms
 ///   it is the same work. It is kept as a match of the provider;
-/// - else the one the matching kept, when it is sure enough.
+/// - else the one the matching kept, when it is sure enough. A work whose
+///   turn has not come is matched at once.
+///
+/// A page may show several works, under the names the provider gives the
+/// title: the identifier of a version, and a correction made while it is
+/// shown, are about the work that holds it, which leaves the page when it
+/// proves to be another title.
 ///
 /// Null otherwise: the page shows the provider's information.
 @riverpod
@@ -151,18 +163,22 @@ class TitleMetadataId extends _$TitleMetadataId {
     final source = await ref.watch(titleSourceProvider.future);
     if (source == null) return null;
     final cache = await ref.watch(metadataCacheProvider.future);
-    final kept = await cache.match(source.id, kind, work);
-    if (kept?.method == MatchMethod.manual) return kept?.metadataId;
-    if (offered != null) {
-      if (kept?.method == MatchMethod.provider && kept?.metadataId == offered) {
-        return offered;
-      }
-      if (kind != CatalogKind.series ||
-          await _sameSeries(ref, work, offered, language)) {
+    final works = await ref.watch(workRepositoryProvider.future);
+    final matcher = await ref.watch(titleMatcherProvider.future);
+    if (version != null && offered != null) {
+      final held = await works.holding(source.id, kind, work, version.id);
+      final kept = await cache.match(source.id, kind, held);
+      final known =
+          kept?.method == MatchMethod.manual ||
+          (kept?.method == MatchMethod.provider && kept?.metadataId == offered);
+      if (!known &&
+          (kind != CatalogKind.series ||
+              kept?.metadataId == offered ||
+              await _sameSeries(ref, work, offered, language))) {
         await cache.saveMatch(
           source.id,
           kind,
-          work,
+          held,
           WorkMatch(
             method: MatchMethod.provider,
             confidence: 1,
@@ -170,19 +186,43 @@ class TitleMetadataId extends _$TitleMetadataId {
             metadataId: offered,
           ),
         );
-        return offered;
+        _pageChanged();
       }
     }
+    var kept = await cache.match(source.id, kind, work);
+    if (kept == null) {
+      final end = await matcher
+          .matchFirst(source.id, kind, [work], language: language)
+          .timeout(matchPatience, onTimeout: () => MatchingEnd.unreachable);
+      if (end == MatchingEnd.done) {
+        kept = await cache.match(source.id, kind, work);
+        _pageChanged();
+      }
+    }
+    if (kept?.method == MatchMethod.manual) return kept?.metadataId;
     if (kept == null || kept.confidence < minimumMatchConfidence) return null;
     return kept.metadataId;
+  }
+
+  /// The page may show other works than before.
+  void _pageChanged() {
+    if (ref.mounted) ref.invalidate(titleWorkProvider(kind, work));
   }
 
   /// Keeps the choice of the user (« Corriger la fiche »): the title
   /// [chosen] of the metadata source, or none, to keep the provider's
   /// information. It is never replaced by another match.
-  Future<void> correct(TitleSummary? chosen) async {
+  ///
+  /// Gives the work corrected, the one that holds the version shown: it has
+  /// a page of its own when the others are another title.
+  Future<WorkKey> correct(TitleSummary? chosen) async {
+    final version = ref.read(titleShownVersionProvider(kind, work));
     final source = await ref.read(titleSourceProvider.future);
-    if (source == null) return;
+    if (source == null) return work;
+    final works = await ref.read(workRepositoryProvider.future);
+    final corrected = version == null
+        ? work
+        : await works.holding(source.id, kind, work, version.id);
     final cache = await ref.read(metadataCacheProvider.future);
     final now = ref.read(clockProvider).now();
     if (chosen != null) {
@@ -195,7 +235,7 @@ class TitleMetadataId extends _$TitleMetadataId {
     await cache.saveMatch(
       source.id,
       kind,
-      work,
+      corrected,
       WorkMatch(
         method: MatchMethod.manual,
         confidence: 1,
@@ -203,8 +243,9 @@ class TitleMetadataId extends _$TitleMetadataId {
         metadataId: chosen?.id,
       ),
     );
-    state = AsyncData(chosen?.id);
+    if (corrected == work) state = AsyncData(chosen?.id);
     ref.invalidate(titleWorkProvider(kind, work));
+    return corrected;
   }
 }
 

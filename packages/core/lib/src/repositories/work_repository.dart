@@ -30,6 +30,11 @@ enum WorkOrder {
 /// The movies and the series of the catalog, grouped into works (one work
 /// for all the versions of a title), as stored on the device.
 ///
+/// Works the provider names differently (« Les Soprano », « The Sopranos »)
+/// share one page once they are matched with the same title of the metadata
+/// source: one of them shows, with the versions and the languages of all.
+/// What is asked by the key of any of them answers for their page.
+///
 /// There can be tens of thousands of works: they are always read a page at
 /// a time.
 abstract interface class WorkRepository {
@@ -54,8 +59,9 @@ abstract interface class WorkRepository {
     AgeLimit? ages,
   });
 
-  /// The works of [kind] with the keys [keys], in that order; the keys that
-  /// left the catalog, or that [ages] does not let show, are skipped.
+  /// The works of [kind] with the keys [keys], in that order, once each
+  /// when they share a page; the keys that left the catalog, or that [ages]
+  /// does not let show, are skipped.
   Future<List<CatalogTitle>> titlesOf(
     SourceId source,
     CatalogKind kind,
@@ -86,4 +92,22 @@ abstract interface class WorkRepository {
     required Set<String> languages,
     int limit = 50,
   });
+
+  /// Those of [keys] that were never matched with the metadata source, the
+  /// last added first.
+  Future<List<Work>> unmatchedAmong(
+    SourceId source,
+    CatalogKind kind,
+    List<WorkKey> keys,
+  );
+
+  /// The work that holds [version] (its provider identifier), among those
+  /// that share the page of [work]: the one a match found by that version is
+  /// about. [work] when none holds it.
+  Future<WorkKey> holding(
+    SourceId source,
+    CatalogKind kind,
+    WorkKey work,
+    int version,
+  );
 }
