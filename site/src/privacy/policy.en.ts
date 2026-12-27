@@ -46,7 +46,7 @@ export const policy: Policy = {
           ],
         },
         'Your password is never sent, neither to Google nor to us: only a fingerprint computed on your device. That is why, if you forget it, you enter your subscription again once.',
-        'Google sees the IP address of your devices, and processes the email and the sign-in in the United States. The account stays until you delete it.',
+        'What the account holds is kept in Europe, in Belgium and the Netherlands. Google sees the IP address of your devices, and processes the email and the sign-in in the United States. The account stays until you delete it.',
       ],
       links: [{ label: 'Privacy and security in Firebase', href: policyLinks.firebase }],
     },

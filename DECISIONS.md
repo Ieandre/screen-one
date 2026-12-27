@@ -684,7 +684,7 @@ Critères fixés par le porteur du projet :
 **Hébergement : Firebase, offre gratuite** ✅ (2026-12-27, validé par le porteur du projet, qui veut 0 €)
 - Sans carte bancaire ni nom de domaine. Limites lues ce jour-là : 50 000 comptes actifs par mois ; 1 Go, 20 000 écritures et 50 000 lectures par jour ; 150 e-mails de mot de passe oublié par jour.
 - Capacité estimée, à mesurer : environ 1 000 personnes actives par jour, si une reprise s'envoie à la pause et à la sortie, et non toutes les 15 s.
-- Le suivi peut rester en Europe ; les e-mails et la connexion sont traités aux États-Unis. La politique de confidentialité le dira.
+- Le suivi est gardé en Europe (région `eur3`, Belgique et Pays-Bas) ; les e-mails et la connexion sont traités aux États-Unis. La politique de confidentialité le dira.
 - L'appli n'envoie jamais le vrai mot de passe, ni à Google ni à nous : il protège l'abonnement. La page « Nouveau mot de passe » est donc sur notre site.
 - Isolé derrière une interface de `core`, comme TMDB, pour pouvoir en changer. Si le service ne répond pas, l'appli continue avec ce que garde l'appareil.
 - Écartés : Cloudflare (pas d'e-mails aux utilisateurs dans l'offre gratuite), Supabase (projet mis en pause après une semaine sans activité, pas de sauvegarde automatique).
@@ -713,7 +713,7 @@ Critères fixés par le porteur du projet :
 ⏳ **Reste à décider ou à faire**
 - Partager aussi le code parental et les langues, ou non.
 - Les abonnements qui n'autorisent qu'une lecture à la fois : prévenir, ou non, qu'un autre appareil est en train de lire.
-- Avant la sortie, dans Firebase : l'e-mail de mot de passe oublié doit mener à notre page `account/`. Avec la page de Google, le nouveau mot de passe n'ouvrirait pas le compte.
+- Avant la sortie, dans Firebase : l'e-mail de mot de passe oublié doit mener à notre page `account/`. Avec la page de Google, le nouveau mot de passe n'ouvrirait pas le compte. Le 2026-12-27, Firebase refuse ce réglage à notre projet, sans donner de raison ; d'autres projets ont le même refus, et l'un d'eux a pu le faire après avoir écrit au support. La version avec les comptes ne sort pas avant.
 - À la sortie de la version : `accounts` à `true` dans `site/src/release.json` affiche « Se connecter » sur le site.
 - Le RGPD : la politique de confidentialité est réécrite ; l'export des données se fait sur demande. Avis d'un juriste avant l'ouverture au public.
 

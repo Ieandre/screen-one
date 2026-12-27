@@ -47,7 +47,7 @@ export const policy: Policy = {
           ],
         },
         'Votre mot de passe n’est jamais envoyé, ni à Google ni à nous : seulement une empreinte calculée sur votre appareil. C’est pourquoi, si vous l’oubliez, votre abonnement est à ressaisir une fois.',
-        'Google voit l’adresse IP de vos appareils et traite l’e-mail et la connexion aux États-Unis. Le compte reste jusqu’à ce que vous le supprimiez.',
+        'Ce que contient le compte est gardé en Europe, en Belgique et aux Pays-Bas. Google voit l’adresse IP de vos appareils et traite l’e-mail et la connexion aux États-Unis. Le compte reste jusqu’à ce que vous le supprimiez.',
       ],
       links: [{ label: 'Confidentialité et sécurité dans Firebase', href: policyLinks.firebase }],
     },
