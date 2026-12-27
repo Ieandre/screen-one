@@ -246,6 +246,9 @@ final class MemoryWorks implements WorkRepository {
   /// The age ratings of the titles, by kind, identifier and country.
   final ratings = <(CatalogKind, int, String), int>{};
 
+  /// The work that holds a version, when it is not the one of the page.
+  final held = <int, WorkKey>{};
+
   /// Whether [work] is rated for [ages], when given.
   bool _rated(Work work, AgeLimit? ages) {
     if (ages == null) return true;
@@ -395,6 +398,27 @@ final class MemoryWorks implements WorkRepository {
     required Set<String> languages,
     int limit = 50,
   }) => throw UnimplementedError();
+
+  @override
+  Future<List<Work>> unmatchedAmong(
+    SourceId source,
+    CatalogKind kind,
+    List<WorkKey> keys,
+  ) async => [
+    for (final work in works)
+      if (work.kind == kind &&
+          keys.contains(work.key) &&
+          !cache.matches.containsKey((kind, work.key)))
+        work,
+  ];
+
+  @override
+  Future<WorkKey> holding(
+    SourceId source,
+    CatalogKind kind,
+    WorkKey work,
+    int version,
+  ) async => held[version] ?? work;
 }
 
 /// What the device keeps of the metadata, in memory.

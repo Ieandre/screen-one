@@ -19,6 +19,11 @@ enum MatchingEnd {
   unreachable,
 }
 
+/// Whether [title] is [named], a title of the metadata source: matched with
+/// it, under whatever name its page has, or of the same name and year.
+bool isTitle(CatalogTitle title, TitleSummary named) =>
+    title.metadata?.id == named.id || sameWork(title.work, named);
+
 /// Matches the works of the catalog with the metadata source, in the
 /// background (DECISIONS.md, point 5): the title cleaned and the year are
 /// searched, and the closest result kept, if it is close enough.
@@ -67,6 +72,33 @@ final class TitleMatcher {
       languages: languages,
       limit: count,
     );
+    return await _matchAll(source, works, language, matched);
+  }
+
+  /// Matches those of the works [keys] of [kind] of [source] not matched
+  /// yet, whatever their language, before their turn: the user opened them,
+  /// or keeps something about them. Otherwise as [matchSome].
+  Future<MatchingEnd> matchFirst(
+    SourceId source,
+    CatalogKind kind,
+    List<WorkKey> keys, {
+    required MetadataLanguage language,
+    void Function()? matched,
+  }) async {
+    if (!_metadata.isAvailable) return MatchingEnd.unavailable;
+    final works = await _works.unmatchedAmong(source, kind, keys);
+    return await _matchAll(source, works, language, matched, more: false);
+  }
+
+  /// Matches [works], with a pause after each: after the last one too when
+  /// [more] are to follow.
+  Future<MatchingEnd> _matchAll(
+    SourceId source,
+    List<Work> works,
+    MetadataLanguage language,
+    void Function()? matched, {
+    bool more = true,
+  }) async {
     if (works.isEmpty) return MatchingEnd.nothingLeft;
     for (final work in works) {
       try {
@@ -81,7 +113,7 @@ final class TitleMatcher {
         return MatchingEnd.unreachable;
       }
       matched?.call();
-      await _wait(_pause);
+      if (more || work != works.last) await _wait(_pause);
     }
     return MatchingEnd.done;
   }
@@ -102,6 +134,8 @@ final class TitleMatcher {
     if (found != null) {
       await _cache.saveSummaries([found.candidate], language, at: at);
     }
+    // Its page, opened meanwhile, may have had a surer one.
+    if (await _cache.match(source, work.kind, work.key) != null) return;
     await _cache.saveMatch(
       source,
       work.kind,
@@ -157,7 +191,7 @@ final class TitleMatcher {
     for (final trend in trends) {
       for (final title in titles) {
         final work = title.work;
-        if (taken.contains(work.key) || !sameWork(work, trend)) continue;
+        if (taken.contains(work.key) || !isTitle(title, trend)) continue;
         taken.add(work.key);
         if (title.metadata?.id != trend.id) {
           await _keepTrendMatch(source, work, trend);

@@ -593,7 +593,13 @@ final class TitleEpisodesFamily extends $Family
 /// - else the one the provider's page gives: that of the movie, or that of
 ///   the series its first episode gives, once the metadata source confirms
 ///   it is the same work. It is kept as a match of the provider;
-/// - else the one the matching kept, when it is sure enough.
+/// - else the one the matching kept, when it is sure enough. A work whose
+///   turn has not come is matched at once.
+///
+/// A page may show several works, under the names the provider gives the
+/// title: the identifier of a version, and a correction made while it is
+/// shown, are about the work that holds it, which leaves the page when it
+/// proves to be another title.
 ///
 /// Null otherwise: the page shows the provider's information.
 
@@ -606,7 +612,13 @@ final titleMetadataIdProvider = TitleMetadataIdFamily._();
 /// - else the one the provider's page gives: that of the movie, or that of
 ///   the series its first episode gives, once the metadata source confirms
 ///   it is the same work. It is kept as a match of the provider;
-/// - else the one the matching kept, when it is sure enough.
+/// - else the one the matching kept, when it is sure enough. A work whose
+///   turn has not come is matched at once.
+///
+/// A page may show several works, under the names the provider gives the
+/// title: the identifier of a version, and a correction made while it is
+/// shown, are about the work that holds it, which leaves the page when it
+/// proves to be another title.
 ///
 /// Null otherwise: the page shows the provider's information.
 final class TitleMetadataIdProvider
@@ -617,7 +629,13 @@ final class TitleMetadataIdProvider
   /// - else the one the provider's page gives: that of the movie, or that of
   ///   the series its first episode gives, once the metadata source confirms
   ///   it is the same work. It is kept as a match of the provider;
-  /// - else the one the matching kept, when it is sure enough.
+  /// - else the one the matching kept, when it is sure enough. A work whose
+  ///   turn has not come is matched at once.
+  ///
+  /// A page may show several works, under the names the provider gives the
+  /// title: the identifier of a version, and a correction made while it is
+  /// shown, are about the work that holds it, which leaves the page when it
+  /// proves to be another title.
   ///
   /// Null otherwise: the page shows the provider's information.
   TitleMetadataIdProvider._({
@@ -656,7 +674,7 @@ final class TitleMetadataIdProvider
   }
 }
 
-String _$titleMetadataIdHash() => r'80485183eb834e80c7287dedbf37aaf7dc1d6cf0';
+String _$titleMetadataIdHash() => r'199d4a495fa1986d0932163661255593419d2a7e';
 
 /// The identifier of the work [work] on the metadata source, when the page
 /// can trust one:
@@ -664,7 +682,13 @@ String _$titleMetadataIdHash() => r'80485183eb834e80c7287dedbf37aaf7dc1d6cf0';
 /// - else the one the provider's page gives: that of the movie, or that of
 ///   the series its first episode gives, once the metadata source confirms
 ///   it is the same work. It is kept as a match of the provider;
-/// - else the one the matching kept, when it is sure enough.
+/// - else the one the matching kept, when it is sure enough. A work whose
+///   turn has not come is matched at once.
+///
+/// A page may show several works, under the names the provider gives the
+/// title: the identifier of a version, and a correction made while it is
+/// shown, are about the work that holds it, which leaves the page when it
+/// proves to be another title.
 ///
 /// Null otherwise: the page shows the provider's information.
 
@@ -692,7 +716,13 @@ final class TitleMetadataIdFamily extends $Family
   /// - else the one the provider's page gives: that of the movie, or that of
   ///   the series its first episode gives, once the metadata source confirms
   ///   it is the same work. It is kept as a match of the provider;
-  /// - else the one the matching kept, when it is sure enough.
+  /// - else the one the matching kept, when it is sure enough. A work whose
+  ///   turn has not come is matched at once.
+  ///
+  /// A page may show several works, under the names the provider gives the
+  /// title: the identifier of a version, and a correction made while it is
+  /// shown, are about the work that holds it, which leaves the page when it
+  /// proves to be another title.
   ///
   /// Null otherwise: the page shows the provider's information.
 
@@ -709,7 +739,13 @@ final class TitleMetadataIdFamily extends $Family
 /// - else the one the provider's page gives: that of the movie, or that of
 ///   the series its first episode gives, once the metadata source confirms
 ///   it is the same work. It is kept as a match of the provider;
-/// - else the one the matching kept, when it is sure enough.
+/// - else the one the matching kept, when it is sure enough. A work whose
+///   turn has not come is matched at once.
+///
+/// A page may show several works, under the names the provider gives the
+/// title: the identifier of a version, and a correction made while it is
+/// shown, are about the work that holds it, which leaves the page when it
+/// proves to be another title.
 ///
 /// Null otherwise: the page shows the provider's information.
 

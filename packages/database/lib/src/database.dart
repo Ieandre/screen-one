@@ -7,6 +7,7 @@ import 'package:screen_one_database/src/catalog/rows.dart';
 import 'package:screen_one_database/src/engine.dart';
 import 'package:screen_one_database/src/tables.dart';
 import 'package:screen_one_database/src/works/search_index.dart';
+import 'package:screen_one_database/src/works/work_pages.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 part 'database.g.dart';
@@ -126,9 +127,10 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
   /// age ratings of the titles. 14: the settings of the device. 15: the
   /// search index of the works, and « Recherches récentes ». 16: those of
   /// each profile. 17: the videos of the playlists. 18: the subtitles found
-  /// online chosen for a work. 19: the ratings of IMDb.
+  /// online chosen for a work. 19: the ratings of IMDb. 20: one page for the
+  /// works of a title.
   @override
-  int get schemaVersion => 19;
+  int get schemaVersion => 20;
 
   /// The key of [source] in the catalog tables, or null when it has none
   /// yet.
@@ -191,7 +193,6 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
         await migrator.createIndex(worksPopular);
         await migrator.createIndex(worksRating);
         await migrator.createIndex(worksReleased);
-        await migrator.createIndex(workMatchesOffered);
       }
       if (from < 12) {
         // The works are grouped again from the catalog kept, at the next
@@ -225,6 +226,17 @@ final class ScreenOneDatabase extends _$ScreenOneDatabase {
         await migrator.addColumn(titleChoices, titleChoices.onlineSubtitle);
       }
       if (from < 19) await migrator.createTable(imdbRatings);
+      if (from < 20) {
+        // Made with the columns when made above.
+        if (from >= 10) {
+          await migrator.addColumn(works, works.page);
+          await migrator.addColumn(works, works.alone);
+        }
+        await migrator.createIndex(worksPage);
+        await customStatement('DROP INDEX IF EXISTS work_matches_offered');
+        await migrator.createIndex(workMatchesTitle);
+        await WorkPages(this).gatherAll();
+      }
     },
   );
 

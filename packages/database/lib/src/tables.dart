@@ -526,6 +526,9 @@ class GivenNotices extends Table {
 )
 @TableIndex(name: 'works_rating', columns: {#source, #kind, #rankRating})
 @TableIndex(name: 'works_released', columns: {#source, #kind, #rankReleased})
+@TableIndex.sql(
+  'CREATE INDEX works_page ON works (page) WHERE page IS NOT NULL',
+)
 class Works extends Table {
   /// Row number. It changes at each import.
   IntColumn get id => integer()();
@@ -588,6 +591,15 @@ class Works extends Table {
   /// else [releasedAt]. Copied from [TitleSummaries].
   IntColumn get rankReleased => integer().nullable()();
 
+  /// The row number of the work whose page shows this one, of the same
+  /// title under another name (`WorkPages`); null when it has its own page.
+  IntColumn get page => integer().nullable()();
+
+  /// Its own [languages], [versions] and [addedAt], as a JSON list, when
+  /// its page shows other works too: those columns then hold what all of
+  /// them have.
+  TextColumn get alone => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -597,12 +609,11 @@ class Works extends Table {
 /// Kept under the identifier of the source and the key of the work, which
 /// outlive the imports: a work is matched once.
 @DataClassName('WorkMatchRow')
-// The matches given by the provider, by title: they may come before the
-// summary of their title, which then brings their ranks. Only those: an
-// index of every match would take megabytes.
+// The works of a title: they share its page (`WorkPages`), and a match given
+// by the provider may come before the summary that brings its ranks.
 @TableIndex.sql(
-  'CREATE INDEX work_matches_offered ON work_matches (kind, metadata_id) '
-  'WHERE method = 0',
+  'CREATE INDEX work_matches_title ON work_matches (kind, metadata_id) '
+  'WHERE metadata_id IS NOT NULL',
 )
 class WorkMatches extends Table {
   /// The identifier of the source.

@@ -18,9 +18,24 @@ const tablesOfVersion15 = [
   'recent_searches',
 ];
 
-/// The statements that drop the columns added by version 18, and the table
+/// The statements that drop the columns added by version 20, with their
+/// index, and give the index it replaced back.
+const List<String> dropColumnsOfVersion20 = [
+  'DROP INDEX works_page',
+  'ALTER TABLE works DROP COLUMN page',
+  'ALTER TABLE works DROP COLUMN alone',
+  'DROP INDEX work_matches_title',
+  _offeredMatchesOfVersion19,
+];
+
+const _offeredMatchesOfVersion19 =
+    'CREATE INDEX work_matches_offered ON work_matches (kind, metadata_id) '
+    'WHERE method = 0';
+
+/// The statements that drop the columns added by version 18, and what was
 /// added after them.
-const dropColumnsOfVersion18 = [
+const List<String> dropColumnsOfVersion18 = [
+  ...dropColumnsOfVersion20,
   'DROP TABLE imdb_ratings',
   'ALTER TABLE title_choices DROP COLUMN online_language',
   'ALTER TABLE title_choices DROP COLUMN online_subtitle',

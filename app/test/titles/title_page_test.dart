@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:screen_one/navigation/router.dart';
 import 'package:screen_one/titles/state/title_page_state.dart';
+import 'package:screen_one/titles/ui/title_page.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
@@ -54,7 +55,10 @@ void main() {
       expect(find.text('2024 · Action, Aventure · 2 h 16'), findsOneWidget);
       expect(find.text('Partir, enfin.'), findsNothing);
       expect(find.text('8,0'), findsNothing);
-      expect(world.cache.matches[(CatalogKind.movie, voyage.key)], isNull);
+      // Searched at once, in vain.
+      final match = world.cache.matches[(CatalogKind.movie, voyage.key)];
+      expect(match?.method, MatchMethod.search);
+      expect(match?.metadataId, isNull);
     });
 
     testWidgets('stays sober when the provider does not answer', (
@@ -227,6 +231,41 @@ void main() {
       expect(find.text('Une route sans fin.'), findsOneWidget);
       await tester.pump(ScreenOneMotion.notification);
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('matches at once a work whose turn has not come', (
+      tester,
+    ) async {
+      final world = TitleWorld(providerPages: false);
+      world.metadata.found = [voyageDetails.summary];
+      await showVoyage(tester, world);
+
+      expect(find.text('Partir, enfin.'), findsOneWidget);
+      final match = world.cache.matches[(CatalogKind.movie, voyage.key)];
+      expect(match?.metadataId, 1001);
+    });
+
+    testWidgets('opens the page of the version corrected, when it held '
+        'another title', (tester) async {
+      final world = TitleWorld();
+      world.works.held[voyage.versions.first.id] = route.key;
+      world.metadata.found = [routeDetails.summary];
+      await showVoyage(tester, world);
+
+      await press(tester, LogicalKeyboardKey.arrowRight, times: 3);
+      await press(tester, LogicalKeyboardKey.enter);
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      await press(tester, LogicalKeyboardKey.enter);
+      await press(tester, LogicalKeyboardKey.enter);
+
+      final match = world.cache.matches[(CatalogKind.movie, route.key)];
+      expect(match?.method, MatchMethod.manual);
+      expect(match?.metadataId, 2002);
+      expect(
+        world.cache.matches[(CatalogKind.movie, voyage.key)]?.method,
+        isNot(MatchMethod.manual),
+      );
+      expect(tester.widget<TitlePage>(find.byType(TitlePage)).work, route.key);
     });
 
     testWidgets('keeps the provider page when asked', (tester) async {
@@ -510,7 +549,8 @@ void main() {
       await showNeighbours(tester, world);
 
       expect(find.text('Une rue, des voisins.'), findsOneWidget);
-      expect(world.cache.matches, isEmpty);
+      final match = world.cache.matches[(CatalogKind.series, neighbours.key)];
+      expect(match?.metadataId, isNull);
     });
 
     testWidgets('plays the first episode at first', (tester) async {

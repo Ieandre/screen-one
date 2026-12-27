@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:screen_one/titles/data/title_matching.dart';
 import 'package:screen_one/titles/state/title_services.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -97,9 +98,9 @@ Future<List<CatalogTitle>> titlesInOrder(
 }
 
 /// The titles of [kind] of [source] among [named], in their order: the
-/// works the metadata source names there (by title or original title,
-/// years one apart at most), held by a list in one of [languages] (all
-/// when empty), but [leftOut]; and those not rated for [ages] when given.
+/// works the metadata source names there ([isTitle]), held by a list in one
+/// of [languages] (all when empty), but [leftOut]; and those not rated for
+/// [ages] when given.
 Future<List<CatalogTitle>> titlesNamed(
   WorkRepository works,
   SourceId source,
@@ -128,7 +129,7 @@ Future<List<CatalogTitle>> titlesNamed(
   return [
     for (final title in named)
       for (final candidate in found)
-        if (sameWork(candidate.work, title) && shown.add(candidate.work.key))
+        if (isTitle(candidate, title) && shown.add(candidate.work.key))
           candidate.copyWith(metadata: title),
   ];
 }
