@@ -43,6 +43,8 @@ bool FlutterWindow::OnCreate() {
   }
   RegisterPlugins(flutter_controller_->engine());
   RegisterWindowChannel();
+  opening_sound_ = std::make_unique<OpeningSound>(
+      flutter_controller_->engine()->messenger());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -59,6 +61,7 @@ bool FlutterWindow::OnCreate() {
 
 void FlutterWindow::OnDestroy() {
   window_channel_ = nullptr;
+  opening_sound_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }

@@ -25,12 +25,13 @@ import io.flutter.plugin.common.MethodChannel
  * definition of the stream (screen_one_player, DECISIONS.md, point 9). The screens paint their own background.
  *
  * It also tells the app what the system knows of the network (`DeviceNetwork`), installs its new versions
- * ([AppUpdater]), has the system listen to the viewer for the search ([VoiceSearch]), and hands the launch screen of
- * the system over to the opening of the app without a fade.
+ * ([AppUpdater]), has the system listen to the viewer for the search ([VoiceSearch]), plays the sound of the opening
+ * ([OpeningSound]), and hands the launch screen of the system over to the opening of the app without a fade.
  */
 class MainActivity : FlutterActivity() {
     private var updater: AppUpdater? = null
     private var voice: VoiceSearch? = null
+    private var sound: OpeningSound? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -86,6 +87,11 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(voice::handle)
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "org.screenone.app/voice/events")
             .setStreamHandler(voice)
+        val sound = OpeningSound()
+        this.sound?.close()
+        this.sound = sound
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.screenone.app/sound")
+            .setMethodCallHandler(sound::handle)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
@@ -103,6 +109,8 @@ class MainActivity : FlutterActivity() {
         updater = null
         voice?.close()
         voice = null
+        sound?.close()
+        sound = null
         super.onDestroy()
     }
 

@@ -1204,6 +1204,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ),
         ),
       ),
+      _Row(
+        text.settingsOpeningSound,
+        end: settings.openingSound ? SettingEnd.switchOn : SettingEnd.switchOff,
+        onPressed: () => _change(
+          (settings) => settings.copyWith(openingSound: !settings.openingSound),
+        ),
+      ),
       if (subscribed)
         _Row(
           text.settingsRedoSorting,

@@ -735,6 +735,7 @@ void main() {
         text.settingsCountries,
         text.settingsZapping,
         text.settingsOpenOn,
+        text.settingsOpeningSound,
         text.settingsRedoSorting,
       ],
     );
@@ -763,6 +764,12 @@ void main() {
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.enter);
     expect(settings.values[SettingKeys.openOn], 'lastChannel');
+
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(settings.values[SettingKeys.openingSound], 'false');
+    await press(tester, LogicalKeyboardKey.enter);
+    expect(settings.values[SettingKeys.openingSound], 'true');
   });
 
   group('« About » updates the app', () {

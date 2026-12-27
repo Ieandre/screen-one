@@ -1,3 +1,4 @@
+import AVFoundation
 import Cocoa
 import FlutterMacOS
 import Network
@@ -13,6 +14,8 @@ class MainFlutterWindow: NSWindow {
   /// What the plugin of the secure storage does not do on a Mac.
   private let keychain = KeychainChannel()
 
+  private let sound = SoundChannel()
+
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     // 16:9, as on Windows; the screens are laid out for a television.
@@ -26,6 +29,7 @@ class MainFlutterWindow: NSWindow {
     RegisterGeneratedPlugins(registry: flutterViewController)
     device.register(with: flutterViewController.engine.binaryMessenger)
     keychain.register(with: flutterViewController.engine.binaryMessenger)
+    sound.register(with: flutterViewController.engine.binaryMessenger)
     fullScreen.register(
       with: flutterViewController.engine.binaryMessenger,
       window: self
@@ -228,5 +232,133 @@ final class KeychainChannel {
     guard status == errSecSuccess else {
       throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
     }
+  }
+}
+
+/// The Mac's side of `org.screenone.app/sound`: plays the sound of the
+/// opening, for `DeviceOpeningSound`.
+final class SoundChannel {
+  private static let sampleRate = 48_000.0
+  private static let channels = 2
+
+  /// Waking the sound output up takes long: never on the main thread.
+  private let work = DispatchQueue(
+    label: "org.screenone.app.sound",
+    qos: .userInteractive
+  )
+
+  /// On `work` only.
+  private var engine: AVAudioEngine?
+  private var cues: [String: (player: AVAudioPlayerNode, sound: AVAudioPCMBuffer)] = [:]
+
+  func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(
+      name: "org.screenone.app/sound",
+      binaryMessenger: messenger
+    )
+    channel.setMethodCallHandler { [weak self] call, result in
+      switch call.method {
+      case "prepare":
+        let samples = call.arguments as? [String: FlutterStandardTypedData] ?? [:]
+        self?.answer(result) { $0.prepare(samples) }
+      case "play":
+        let name = call.arguments as? String ?? ""
+        self?.answer(result) { $0.play(name) }
+      case "release":
+        self?.answer(result) {
+          $0.release()
+          return nil
+        }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private func answer(
+    _ result: @escaping FlutterResult,
+    with task: @escaping (SoundChannel) -> Int?
+  ) {
+    work.async { [self] in
+      let latency = task(self)
+      DispatchQueue.main.async { result(latency) }
+    }
+  }
+
+  /// Loads the cues, by name; nil without a sound output.
+  private func prepare(_ samples: [String: FlutterStandardTypedData]) -> Int? {
+    release()
+    let engine = AVAudioEngine()
+    // Without an output, the mixer would stop the app.
+    let output = engine.outputNode.outputFormat(forBus: 0)
+    guard output.sampleRate > 0, output.channelCount > 0,
+      let format = AVAudioFormat(
+        standardFormatWithSampleRate: Self.sampleRate,
+        channels: AVAudioChannelCount(Self.channels)
+      )
+    else { return nil }
+    var cues: [String: (player: AVAudioPlayerNode, sound: AVAudioPCMBuffer)] = [:]
+    for (name, bytes) in samples {
+      guard let sound = Self.sound(of: bytes.data, in: format) else { return nil }
+      let player = AVAudioPlayerNode()
+      engine.attach(player)
+      engine.connect(player, to: engine.mainMixerNode, format: format)
+      cues[name] = (player, sound)
+    }
+    do {
+      try engine.start()
+    } catch {
+      return nil
+    }
+    // Already playing nothing, a player starts its sound at once.
+    cues.values.forEach { $0.player.play() }
+    self.engine = engine
+    self.cues = cues
+    return latency(of: engine)
+  }
+
+  private func play(_ name: String) -> Int? {
+    guard let engine, engine.isRunning, let cue = cues[name] else { return nil }
+    cue.player.scheduleBuffer(cue.sound)
+    return latency(of: engine)
+  }
+
+  private func release() {
+    engine?.stop()
+    engine = nil
+    cues = [:]
+  }
+
+  /// How long a sound takes to be heard, in milliseconds.
+  private func latency(of engine: AVAudioEngine) -> Int {
+    Int((engine.outputNode.presentationLatency * 1000).rounded())
+  }
+
+  /// The samples, 16 bits and stereo, as the engine wants them.
+  private static func sound(
+    of data: Data,
+    in format: AVAudioFormat
+  ) -> AVAudioPCMBuffer? {
+    let frames = data.count / (channels * MemoryLayout<Int16>.size)
+    guard
+      let buffer = AVAudioPCMBuffer(
+        pcmFormat: format,
+        frameCapacity: AVAudioFrameCount(frames)
+      ),
+      let output = buffer.floatChannelData
+    else { return nil }
+    buffer.frameLength = AVAudioFrameCount(frames)
+    data.withUnsafeBytes { bytes in
+      for frame in 0..<frames {
+        for channel in 0..<channels {
+          let sample = bytes.loadUnaligned(
+            fromByteOffset: (frame * channels + channel) * MemoryLayout<Int16>.size,
+            as: Int16.self
+          )
+          output[channel][frame] = Float(Int16(littleEndian: sample)) / 32_768
+        }
+      }
+    }
+    return buffer
   }
 }

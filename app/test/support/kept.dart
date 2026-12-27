@@ -6,12 +6,14 @@ import 'package:screen_one/app_services.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/opening.dart';
 import 'package:screen_one/navigation/opening_page.dart';
+import 'package:screen_one/navigation/opening_soundtrack.dart';
 import 'package:screen_one/settings/state/device_region.dart';
 import 'package:screen_one/subscriptions/state/subscription_vault.dart';
 import 'package:screen_one_core/screen_one_core.dart';
 
 import 'importing.dart';
 import 'live.dart';
+import 'opening.dart';
 import 'profiles.dart';
 import 'settings.dart';
 import 'update.dart';
@@ -138,10 +140,12 @@ Future<void> openApp(
   RecordingEraser? eraser,
   List<Override>? update,
   DeviceRegion region = frenchDevice,
+  FakeOpeningSound? sound,
 }) => tester.pumpWidget(
   ProviderScope(
     overrides: [
       showsOpeningProvider.overrideWithValue(curtain),
+      openingSoundProvider.overrideWithValue(sound ?? FakeOpeningSound()),
       subscriptionVaultProvider.overrideWithValue(vault),
       openingPageProvider.overrideWithValue(opening),
       accountOverride(account ?? FakeAccount()),

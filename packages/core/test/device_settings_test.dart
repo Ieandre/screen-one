@@ -21,6 +21,7 @@ void main() {
       expect(settings.frameRateMatching, isTrue);
       expect(settings.zapping, ZapDirection.upIsHigher);
       expect(settings.openOn, OpeningScreen.home);
+      expect(settings.openingSound, isTrue);
       expect(settings.hardwareDecoding, isTrue);
       expect(settings.reserve, PlaybackReserve.normal);
       expect(settings.activeSource, isNull);
@@ -48,6 +49,7 @@ void main() {
         frameRateMatching: false,
         zapping: ZapDirection.upIsLower,
         openOn: OpeningScreen.lastChannel,
+        openingSound: false,
         hardwareDecoding: false,
         reserve: PlaybackReserve.long,
         activeSource: _source,
@@ -79,6 +81,7 @@ void main() {
         'playback.frame-rate-matching': 'true',
         'live.zapping': 'upIsHigher',
         'interface.open-on': 'home',
+        'interface.opening-sound': 'true',
         'advanced.hardware-decoding': 'true',
         'advanced.reserve': 'normal',
         'subscriptions.active': 'source-1',
