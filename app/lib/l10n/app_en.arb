@@ -4155,6 +4155,10 @@
   "@settingsOpenLastChannel": {
     "description": "Settings, choice: the app opens on the last channel watched."
   },
+  "settingsOpeningSound": "Opening sound",
+  "@settingsOpeningSound": {
+    "description": "Settings, row with a switch: whether the opening of the app is heard."
+  },
   "settingsRedoSorting": "Sort the channels again",
   "@settingsRedoSorting": {
     "description": "Settings, row: goes through the first sorting again."

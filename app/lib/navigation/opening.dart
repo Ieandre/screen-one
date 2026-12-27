@@ -8,7 +8,10 @@ import 'package:screen_one/first_launch/state/start_screen.dart';
 import 'package:screen_one/l10n/app_localizations.dart';
 import 'package:screen_one/navigation/menu_page.dart';
 import 'package:screen_one/navigation/opening_page.dart';
+import 'package:screen_one/navigation/opening_soundtrack.dart';
+import 'package:screen_one/settings/state/app_settings.dart';
 import 'package:screen_one/titles/state/title_upkeep.dart';
+import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 part 'opening.g.dart';
@@ -57,17 +60,39 @@ class _OpeningState extends ConsumerState<Opening> {
   var _checkWaited = false;
   late final Timer _checkPatience;
 
+  /// Its sound; null without the curtain.
+  OpeningSoundtrack? _soundtrack;
+
   @override
   void initState() {
     super.initState();
     _checkPatience = Timer(groupingCheckPatience, () {
       if (mounted) setState(() => _checkWaited = true);
     });
+    if (!ref.read(showsOpeningProvider)) return;
+    final soundtrack = OpeningSoundtrack(ref.read(openingSoundProvider));
+    _soundtrack = soundtrack;
+    ref.listenManual(appSettingsProvider, (_, settings) {
+      if (settings.value?.openingSound ?? false) {
+        unawaited(soundtrack.prepare());
+      }
+    }, fireImmediately: true);
+  }
+
+  /// Whether the opening is silent: the settings say so, or it leads to a
+  /// channel, whose own sound comes.
+  bool get _silent {
+    final settings = ref.read(appSettingsProvider).value;
+    if (settings == null || !settings.openingSound) return true;
+    return widget.onChannel ||
+        // Not known yet: the opening takes long.
+        (widget.start == null && settings.openOn == OpeningScreen.lastChannel);
   }
 
   @override
   void dispose() {
     _checkPatience.cancel();
+    _soundtrack?.stop();
     super.dispose();
   }
 
@@ -106,6 +131,8 @@ class _OpeningState extends ConsumerState<Opening> {
               progress: grouping,
             )
           : null,
+      onMove: (move) =>
+          _soundtrack?.play(move, silent: _silent) ?? Duration.zero,
       child: screens,
     );
   }

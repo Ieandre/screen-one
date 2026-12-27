@@ -44,3 +44,5 @@ flutter:
     # The iptv-org database of channels (public domain), reduced to what
     # the sorting reads: tool/reduce_references.dart.
     - assets/references/channels.json.gz
+    # The sound of the opening: design/opening-sound makes it.
+    - assets/sounds/

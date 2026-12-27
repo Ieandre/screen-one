@@ -31,7 +31,8 @@ mixin _$DeviceSettings {
 /// (DECISIONS.md, point 8).
  bool get frameRateMatching;/// Which way ↑ zaps.
  ZapDirection get zapping;/// The screen the app opens on.
- OpeningScreen get openOn;/// Whether the chip of the device decodes the picture.
+ OpeningScreen get openOn;/// Whether the opening of the app is heard.
+ bool get openingSound;/// Whether the chip of the device decodes the picture.
  bool get hardwareDecoding;/// How much of a stream is received before it plays.
  PlaybackReserve get reserve;/// The subscription in use; null for the first one kept.
  SourceId? get activeSource;/// When the catalog of each subscription is imported again; nightly for
@@ -50,20 +51,20 @@ $DeviceSettingsCopyWith<DeviceSettings> get copyWith => _$DeviceSettingsCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as DeviceSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeviceSettings&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.audioLanguage, _this.audioLanguage) || other.audioLanguage == _this.audioLanguage)&&(identical(other.subtitles, _this.subtitles) || other.subtitles == _this.subtitles)&&(identical(other.subtitlesLanguage, _this.subtitlesLanguage) || other.subtitlesLanguage == _this.subtitlesLanguage)&&(identical(other.subtitlesSize, _this.subtitlesSize) || other.subtitlesSize == _this.subtitlesSize)&&(identical(other.quality, _this.quality) || other.quality == _this.quality)&&(identical(other.autoNextEpisode, _this.autoNextEpisode) || other.autoNextEpisode == _this.autoNextEpisode)&&(identical(other.ending, _this.ending) || other.ending == _this.ending)&&(identical(other.skipping, _this.skipping) || other.skipping == _this.skipping)&&(identical(other.frameRateMatching, _this.frameRateMatching) || other.frameRateMatching == _this.frameRateMatching)&&(identical(other.zapping, _this.zapping) || other.zapping == _this.zapping)&&(identical(other.openOn, _this.openOn) || other.openOn == _this.openOn)&&(identical(other.hardwareDecoding, _this.hardwareDecoding) || other.hardwareDecoding == _this.hardwareDecoding)&&(identical(other.reserve, _this.reserve) || other.reserve == _this.reserve)&&(identical(other.activeSource, _this.activeSource) || other.activeSource == _this.activeSource)&&const DeepCollectionEquality().equals(other.updates, _this.updates)&&const DeepCollectionEquality().equals(other.setups, _this.setups));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeviceSettings&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.audioLanguage, _this.audioLanguage) || other.audioLanguage == _this.audioLanguage)&&(identical(other.subtitles, _this.subtitles) || other.subtitles == _this.subtitles)&&(identical(other.subtitlesLanguage, _this.subtitlesLanguage) || other.subtitlesLanguage == _this.subtitlesLanguage)&&(identical(other.subtitlesSize, _this.subtitlesSize) || other.subtitlesSize == _this.subtitlesSize)&&(identical(other.quality, _this.quality) || other.quality == _this.quality)&&(identical(other.autoNextEpisode, _this.autoNextEpisode) || other.autoNextEpisode == _this.autoNextEpisode)&&(identical(other.ending, _this.ending) || other.ending == _this.ending)&&(identical(other.skipping, _this.skipping) || other.skipping == _this.skipping)&&(identical(other.frameRateMatching, _this.frameRateMatching) || other.frameRateMatching == _this.frameRateMatching)&&(identical(other.zapping, _this.zapping) || other.zapping == _this.zapping)&&(identical(other.openOn, _this.openOn) || other.openOn == _this.openOn)&&(identical(other.openingSound, _this.openingSound) || other.openingSound == _this.openingSound)&&(identical(other.hardwareDecoding, _this.hardwareDecoding) || other.hardwareDecoding == _this.hardwareDecoding)&&(identical(other.reserve, _this.reserve) || other.reserve == _this.reserve)&&(identical(other.activeSource, _this.activeSource) || other.activeSource == _this.activeSource)&&const DeepCollectionEquality().equals(other.updates, _this.updates)&&const DeepCollectionEquality().equals(other.setups, _this.setups));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DeviceSettings;
-  return Object.hash(runtimeType,_this.language,_this.audioLanguage,_this.subtitles,_this.subtitlesLanguage,_this.subtitlesSize,_this.quality,_this.autoNextEpisode,_this.ending,_this.skipping,_this.frameRateMatching,_this.zapping,_this.openOn,_this.hardwareDecoding,_this.reserve,_this.activeSource,const DeepCollectionEquality().hash(_this.updates),const DeepCollectionEquality().hash(_this.setups));
+  return Object.hash(runtimeType,_this.language,_this.audioLanguage,_this.subtitles,_this.subtitlesLanguage,_this.subtitlesSize,_this.quality,_this.autoNextEpisode,_this.ending,_this.skipping,_this.frameRateMatching,_this.zapping,_this.openOn,_this.openingSound,_this.hardwareDecoding,_this.reserve,_this.activeSource,const DeepCollectionEquality().hash(_this.updates),const DeepCollectionEquality().hash(_this.setups));
 }
 
 @override
 String toString() {
   final _this = this as DeviceSettings;
-  return 'DeviceSettings(language: ${_this.language}, audioLanguage: ${_this.audioLanguage}, subtitles: ${_this.subtitles}, subtitlesLanguage: ${_this.subtitlesLanguage}, subtitlesSize: ${_this.subtitlesSize}, quality: ${_this.quality}, autoNextEpisode: ${_this.autoNextEpisode}, ending: ${_this.ending}, skipping: ${_this.skipping}, frameRateMatching: ${_this.frameRateMatching}, zapping: ${_this.zapping}, openOn: ${_this.openOn}, hardwareDecoding: ${_this.hardwareDecoding}, reserve: ${_this.reserve}, activeSource: ${_this.activeSource}, updates: ${_this.updates}, setups: ${_this.setups})';
+  return 'DeviceSettings(language: ${_this.language}, audioLanguage: ${_this.audioLanguage}, subtitles: ${_this.subtitles}, subtitlesLanguage: ${_this.subtitlesLanguage}, subtitlesSize: ${_this.subtitlesSize}, quality: ${_this.quality}, autoNextEpisode: ${_this.autoNextEpisode}, ending: ${_this.ending}, skipping: ${_this.skipping}, frameRateMatching: ${_this.frameRateMatching}, zapping: ${_this.zapping}, openOn: ${_this.openOn}, openingSound: ${_this.openingSound}, hardwareDecoding: ${_this.hardwareDecoding}, reserve: ${_this.reserve}, activeSource: ${_this.activeSource}, updates: ${_this.updates}, setups: ${_this.setups})';
 }
 
 
@@ -74,7 +75,7 @@ abstract mixin class $DeviceSettingsCopyWith<$Res>  {
   factory $DeviceSettingsCopyWith(DeviceSettings value, $Res Function(DeviceSettings) _then) = _$DeviceSettingsCopyWithImpl;
 @useResult
 $Res call({
- String? language, String? audioLanguage, SubtitlesMode subtitles, String? subtitlesLanguage, SubtitlesSize subtitlesSize, QualityCap quality, bool autoNextEpisode, EndingScreen ending, SkipMode skipping, bool frameRateMatching, ZapDirection zapping, OpeningScreen openOn, bool hardwareDecoding, PlaybackReserve reserve, SourceId? activeSource, Map<SourceId, CatalogUpdate> updates, Map<SourceId, SetupStep> setups
+ String? language, String? audioLanguage, SubtitlesMode subtitles, String? subtitlesLanguage, SubtitlesSize subtitlesSize, QualityCap quality, bool autoNextEpisode, EndingScreen ending, SkipMode skipping, bool frameRateMatching, ZapDirection zapping, OpeningScreen openOn, bool openingSound, bool hardwareDecoding, PlaybackReserve reserve, SourceId? activeSource, Map<SourceId, CatalogUpdate> updates, Map<SourceId, SetupStep> setups
 });
 
 
@@ -91,7 +92,7 @@ class _$DeviceSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DeviceSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? language = freezed,Object? audioLanguage = freezed,Object? subtitles = null,Object? subtitlesLanguage = freezed,Object? subtitlesSize = null,Object? quality = null,Object? autoNextEpisode = null,Object? ending = null,Object? skipping = null,Object? frameRateMatching = null,Object? zapping = null,Object? openOn = null,Object? hardwareDecoding = null,Object? reserve = null,Object? activeSource = freezed,Object? updates = null,Object? setups = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? language = freezed,Object? audioLanguage = freezed,Object? subtitles = null,Object? subtitlesLanguage = freezed,Object? subtitlesSize = null,Object? quality = null,Object? autoNextEpisode = null,Object? ending = null,Object? skipping = null,Object? frameRateMatching = null,Object? zapping = null,Object? openOn = null,Object? openingSound = null,Object? hardwareDecoding = null,Object? reserve = null,Object? activeSource = freezed,Object? updates = null,Object? setups = null,}) {
   return _then(DeviceSettings(
 language: freezed == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String?,audioLanguage: freezed == audioLanguage ? _self.audioLanguage : audioLanguage // ignore: cast_nullable_to_non_nullable
@@ -105,7 +106,8 @@ as EndingScreen,skipping: null == skipping ? _self.skipping : skipping // ignore
 as SkipMode,frameRateMatching: null == frameRateMatching ? _self.frameRateMatching : frameRateMatching // ignore: cast_nullable_to_non_nullable
 as bool,zapping: null == zapping ? _self.zapping : zapping // ignore: cast_nullable_to_non_nullable
 as ZapDirection,openOn: null == openOn ? _self.openOn : openOn // ignore: cast_nullable_to_non_nullable
-as OpeningScreen,hardwareDecoding: null == hardwareDecoding ? _self.hardwareDecoding : hardwareDecoding // ignore: cast_nullable_to_non_nullable
+as OpeningScreen,openingSound: null == openingSound ? _self.openingSound : openingSound // ignore: cast_nullable_to_non_nullable
+as bool,hardwareDecoding: null == hardwareDecoding ? _self.hardwareDecoding : hardwareDecoding // ignore: cast_nullable_to_non_nullable
 as bool,reserve: null == reserve ? _self.reserve : reserve // ignore: cast_nullable_to_non_nullable
 as PlaybackReserve,activeSource: freezed == activeSource ? _self.activeSource : activeSource // ignore: cast_nullable_to_non_nullable
 as SourceId?,updates: null == updates ? _self.updates : updates // ignore: cast_nullable_to_non_nullable
@@ -122,7 +124,7 @@ as Map<SourceId, SetupStep>,
 
 
 class _DeviceSettings implements DeviceSettings {
-  const _DeviceSettings({this.language, this.audioLanguage, this.subtitles = SubtitlesMode.foreignAudio, this.subtitlesLanguage, this.subtitlesSize = SubtitlesSize.medium, this.quality = QualityCap.best, this.autoNextEpisode = true, this.ending = EndingScreen.oneMinuteForty, this.skipping = SkipMode.button, this.frameRateMatching = true, this.zapping = ZapDirection.upIsHigher, this.openOn = OpeningScreen.home, this.hardwareDecoding = true, this.reserve = PlaybackReserve.normal, this.activeSource,  Map<SourceId, CatalogUpdate> updates = const <SourceId, CatalogUpdate>{},  Map<SourceId, SetupStep> setups = const <SourceId, SetupStep>{}}): _updates = updates,_setups = setups;
+  const _DeviceSettings({this.language, this.audioLanguage, this.subtitles = SubtitlesMode.foreignAudio, this.subtitlesLanguage, this.subtitlesSize = SubtitlesSize.medium, this.quality = QualityCap.best, this.autoNextEpisode = true, this.ending = EndingScreen.oneMinuteForty, this.skipping = SkipMode.button, this.frameRateMatching = true, this.zapping = ZapDirection.upIsHigher, this.openOn = OpeningScreen.home, this.openingSound = true, this.hardwareDecoding = true, this.reserve = PlaybackReserve.normal, this.activeSource,  Map<SourceId, CatalogUpdate> updates = const <SourceId, CatalogUpdate>{},  Map<SourceId, SetupStep> setups = const <SourceId, SetupStep>{}}): _updates = updates,_setups = setups;
   
 
 /// The language of the interface, as an ISO 639-1 code; null for the
@@ -153,6 +155,8 @@ class _DeviceSettings implements DeviceSettings {
 @override@JsonKey() final  ZapDirection zapping;
 /// The screen the app opens on.
 @override@JsonKey() final  OpeningScreen openOn;
+/// Whether the opening of the app is heard.
+@override@JsonKey() final  bool openingSound;
 /// Whether the chip of the device decodes the picture.
 @override@JsonKey() final  bool hardwareDecoding;
 /// How much of a stream is received before it plays.
@@ -192,18 +196,18 @@ _$DeviceSettingsCopyWith<_DeviceSettings> get copyWith => __$DeviceSettingsCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeviceSettings&&(identical(other.language, language) || other.language == language)&&(identical(other.audioLanguage, audioLanguage) || other.audioLanguage == audioLanguage)&&(identical(other.subtitles, subtitles) || other.subtitles == subtitles)&&(identical(other.subtitlesLanguage, subtitlesLanguage) || other.subtitlesLanguage == subtitlesLanguage)&&(identical(other.subtitlesSize, subtitlesSize) || other.subtitlesSize == subtitlesSize)&&(identical(other.quality, quality) || other.quality == quality)&&(identical(other.autoNextEpisode, autoNextEpisode) || other.autoNextEpisode == autoNextEpisode)&&(identical(other.ending, ending) || other.ending == ending)&&(identical(other.skipping, skipping) || other.skipping == skipping)&&(identical(other.frameRateMatching, frameRateMatching) || other.frameRateMatching == frameRateMatching)&&(identical(other.zapping, zapping) || other.zapping == zapping)&&(identical(other.openOn, openOn) || other.openOn == openOn)&&(identical(other.hardwareDecoding, hardwareDecoding) || other.hardwareDecoding == hardwareDecoding)&&(identical(other.reserve, reserve) || other.reserve == reserve)&&(identical(other.activeSource, activeSource) || other.activeSource == activeSource)&&const DeepCollectionEquality().equals(other.updates, _updates)&&const DeepCollectionEquality().equals(other.setups, _setups));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeviceSettings&&(identical(other.language, language) || other.language == language)&&(identical(other.audioLanguage, audioLanguage) || other.audioLanguage == audioLanguage)&&(identical(other.subtitles, subtitles) || other.subtitles == subtitles)&&(identical(other.subtitlesLanguage, subtitlesLanguage) || other.subtitlesLanguage == subtitlesLanguage)&&(identical(other.subtitlesSize, subtitlesSize) || other.subtitlesSize == subtitlesSize)&&(identical(other.quality, quality) || other.quality == quality)&&(identical(other.autoNextEpisode, autoNextEpisode) || other.autoNextEpisode == autoNextEpisode)&&(identical(other.ending, ending) || other.ending == ending)&&(identical(other.skipping, skipping) || other.skipping == skipping)&&(identical(other.frameRateMatching, frameRateMatching) || other.frameRateMatching == frameRateMatching)&&(identical(other.zapping, zapping) || other.zapping == zapping)&&(identical(other.openOn, openOn) || other.openOn == openOn)&&(identical(other.openingSound, openingSound) || other.openingSound == openingSound)&&(identical(other.hardwareDecoding, hardwareDecoding) || other.hardwareDecoding == hardwareDecoding)&&(identical(other.reserve, reserve) || other.reserve == reserve)&&(identical(other.activeSource, activeSource) || other.activeSource == activeSource)&&const DeepCollectionEquality().equals(other.updates, _updates)&&const DeepCollectionEquality().equals(other.setups, _setups));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,language,audioLanguage,subtitles,subtitlesLanguage,subtitlesSize,quality,autoNextEpisode,ending,skipping,frameRateMatching,zapping,openOn,hardwareDecoding,reserve,activeSource,const DeepCollectionEquality().hash(_updates),const DeepCollectionEquality().hash(_setups));
+    return Object.hash(runtimeType,language,audioLanguage,subtitles,subtitlesLanguage,subtitlesSize,quality,autoNextEpisode,ending,skipping,frameRateMatching,zapping,openOn,openingSound,hardwareDecoding,reserve,activeSource,const DeepCollectionEquality().hash(_updates),const DeepCollectionEquality().hash(_setups));
 }
 
 @override
 String toString() {
-    return 'DeviceSettings(language: $language, audioLanguage: $audioLanguage, subtitles: $subtitles, subtitlesLanguage: $subtitlesLanguage, subtitlesSize: $subtitlesSize, quality: $quality, autoNextEpisode: $autoNextEpisode, ending: $ending, skipping: $skipping, frameRateMatching: $frameRateMatching, zapping: $zapping, openOn: $openOn, hardwareDecoding: $hardwareDecoding, reserve: $reserve, activeSource: $activeSource, updates: $updates, setups: $setups)';
+    return 'DeviceSettings(language: $language, audioLanguage: $audioLanguage, subtitles: $subtitles, subtitlesLanguage: $subtitlesLanguage, subtitlesSize: $subtitlesSize, quality: $quality, autoNextEpisode: $autoNextEpisode, ending: $ending, skipping: $skipping, frameRateMatching: $frameRateMatching, zapping: $zapping, openOn: $openOn, openingSound: $openingSound, hardwareDecoding: $hardwareDecoding, reserve: $reserve, activeSource: $activeSource, updates: $updates, setups: $setups)';
 }
 
 
@@ -214,7 +218,7 @@ abstract mixin class _$DeviceSettingsCopyWith<$Res> implements $DeviceSettingsCo
   factory _$DeviceSettingsCopyWith(_DeviceSettings value, $Res Function(_DeviceSettings) _then) = __$DeviceSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- String? language, String? audioLanguage, SubtitlesMode subtitles, String? subtitlesLanguage, SubtitlesSize subtitlesSize, QualityCap quality, bool autoNextEpisode, EndingScreen ending, SkipMode skipping, bool frameRateMatching, ZapDirection zapping, OpeningScreen openOn, bool hardwareDecoding, PlaybackReserve reserve, SourceId? activeSource, Map<SourceId, CatalogUpdate> updates, Map<SourceId, SetupStep> setups
+ String? language, String? audioLanguage, SubtitlesMode subtitles, String? subtitlesLanguage, SubtitlesSize subtitlesSize, QualityCap quality, bool autoNextEpisode, EndingScreen ending, SkipMode skipping, bool frameRateMatching, ZapDirection zapping, OpeningScreen openOn, bool openingSound, bool hardwareDecoding, PlaybackReserve reserve, SourceId? activeSource, Map<SourceId, CatalogUpdate> updates, Map<SourceId, SetupStep> setups
 });
 
 
@@ -231,7 +235,7 @@ class __$DeviceSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DeviceSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? language = freezed,Object? audioLanguage = freezed,Object? subtitles = null,Object? subtitlesLanguage = freezed,Object? subtitlesSize = null,Object? quality = null,Object? autoNextEpisode = null,Object? ending = null,Object? skipping = null,Object? frameRateMatching = null,Object? zapping = null,Object? openOn = null,Object? hardwareDecoding = null,Object? reserve = null,Object? activeSource = freezed,Object? updates = null,Object? setups = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? language = freezed,Object? audioLanguage = freezed,Object? subtitles = null,Object? subtitlesLanguage = freezed,Object? subtitlesSize = null,Object? quality = null,Object? autoNextEpisode = null,Object? ending = null,Object? skipping = null,Object? frameRateMatching = null,Object? zapping = null,Object? openOn = null,Object? openingSound = null,Object? hardwareDecoding = null,Object? reserve = null,Object? activeSource = freezed,Object? updates = null,Object? setups = null,}) {
   return _then(_DeviceSettings(
 language: freezed == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String?,audioLanguage: freezed == audioLanguage ? _self.audioLanguage : audioLanguage // ignore: cast_nullable_to_non_nullable
@@ -245,7 +249,8 @@ as EndingScreen,skipping: null == skipping ? _self.skipping : skipping // ignore
 as SkipMode,frameRateMatching: null == frameRateMatching ? _self.frameRateMatching : frameRateMatching // ignore: cast_nullable_to_non_nullable
 as bool,zapping: null == zapping ? _self.zapping : zapping // ignore: cast_nullable_to_non_nullable
 as ZapDirection,openOn: null == openOn ? _self.openOn : openOn // ignore: cast_nullable_to_non_nullable
-as OpeningScreen,hardwareDecoding: null == hardwareDecoding ? _self.hardwareDecoding : hardwareDecoding // ignore: cast_nullable_to_non_nullable
+as OpeningScreen,openingSound: null == openingSound ? _self.openingSound : openingSound // ignore: cast_nullable_to_non_nullable
+as bool,hardwareDecoding: null == hardwareDecoding ? _self.hardwareDecoding : hardwareDecoding // ignore: cast_nullable_to_non_nullable
 as bool,reserve: null == reserve ? _self.reserve : reserve // ignore: cast_nullable_to_non_nullable
 as PlaybackReserve,activeSource: freezed == activeSource ? _self.activeSource : activeSource // ignore: cast_nullable_to_non_nullable
 as SourceId?,updates: null == updates ? _self._updates : updates // ignore: cast_nullable_to_non_nullable

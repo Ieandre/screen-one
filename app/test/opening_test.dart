@@ -16,6 +16,7 @@ import 'package:screen_one_design_system/screen_one_design_system.dart';
 
 import 'support/kept.dart';
 import 'support/live.dart';
+import 'support/opening.dart';
 import 'support/profiles.dart';
 import 'support/settings.dart';
 import 'support/sorting.dart';
@@ -77,6 +78,28 @@ void main() {
     );
   });
 
+  testWidgets('is heard: the breath, then the hit', (tester) async {
+    final sound = FakeOpeningSound();
+    await openApp(tester, MemoryVault(), curtain: true, sound: sound);
+    await tester.pumpAndSettle();
+    expect(sound.asked, ['prepare', 'breath', 'hit']);
+    await tester.pump(const Duration(seconds: 5));
+    expect(sound.asked.last, 'release');
+  });
+
+  testWidgets('is silent when the settings say so', (tester) async {
+    final sound = FakeOpeningSound();
+    await openApp(
+      tester,
+      MemoryVault(),
+      curtain: true,
+      sound: sound,
+      settings: MemorySettings({SettingKeys.openingSound: 'false'}),
+    );
+    await tester.pumpAndSettle();
+    expect(sound.asked, isEmpty);
+  });
+
   testWidgets('opens on « Bienvenue » the first time', (tester) async {
     onTv(tester);
     await openApp(tester, MemoryVault(), curtain: true);
@@ -103,10 +126,12 @@ void main() {
       at: DateTime.utc(2026, 12, 13),
     );
     final player = FakePlayer();
+    final sound = FakeOpeningSound();
     await openApp(
       tester,
       MemoryVault([aSubscription]),
       curtain: true,
+      sound: sound,
       settings: MemorySettings({SettingKeys.openOn: 'lastChannel'}),
       overrides: [
         ...sorted(SortedSource(sortedChannels: const [tf1])),
@@ -125,6 +150,8 @@ void main() {
     expect(find.byType(LivePage), findsOneWidget);
     expect(find.byType(ShowcaseLayout), findsNothing);
     expect(player.streamId, tf1.versions.first.streamId);
+    // The channel has its own sound.
+    expect(sound.asked, ['prepare', 'release']);
   });
 
   testWidgets('opens on « Qui regarde ? », then on the last channel the '

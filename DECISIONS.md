@@ -326,7 +326,7 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
   - Abonnements : adresse, expiration, écrans simultanés et dernière mise à jour ; Mettre à jour maintenant ; mise à jour automatique (chaque nuit par défaut) ; guide TV ; modifier, supprimer (confirmation placée sur Annuler) ; ajouter un abonnement (même parcours qu'au premier lancement) ;
   - Profils : les avatars, Entrée pour modifier, « + » pour ajouter ; contenus pour adultes et changement du code parental, derrière le code (cadenas sur la ligne) ;
   - Lecture : langue de l'audio, sous-titres (quand, langue, taille), qualité, épisode suivant automatique, écran de fin d'épisode (1 min 40 avant la fin par défaut, ou désactivé), intro et résumé ;
-  - Direct et guide TV : Mes chaînes, pays et régions, sens du zapping, ouverture sur l'accueil ou sur la dernière chaîne regardée, refaire le premier rangement ;
+  - Direct et guide TV : Mes chaînes, pays et régions, sens du zapping, ouverture sur l'accueil ou sur la dernière chaîne regardée, son d'ouverture, refaire le premier rangement ;
   - Langue · Language : le nom de la rubrique est écrit dans les deux langues, pour la retrouver quelle que soit la langue affichée ;
   - Avancé : décodage matériel, réserve avant lecture (courte, normale, longue), rapports de plantage (désactivés par défaut), « Ma propre clé TMDB », vider le cache des images, informations techniques ;
   - À propos : version, « ne fournit aucune chaîne ni aucun contenu », recherche de mise à jour, licence MPL-2.0, logiciels utilisés, confidentialité, mention TMDB complète (le logo officiel ira dans l'appli).
@@ -628,8 +628,13 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
 - L'appli prend le relais de l'écran de lancement d'Android sans saut : **S¹ seul au milieu**, à la même taille et à la même place. Le nom sort ensuite de derrière le 1 (0,65 s), et le logo attend là que le premier écran soit prêt.
 - Une fois l'écran prêt, le logo **glisse jusqu'à sa place sur cet écran** (0,95 s) : en petit en haut à gauche de l'accueil, ou en grand en bas à gauche de Bienvenue. Pendant ce temps, l'écran s'allume sous lui et se pose (il passe de 104 % à 100 %).
 - Attente longue : après 2 s, une fine ligne champagne sous le logo se remplit, avec « Mise à jour de Screen One ». Elle ne s'affiche que si l'appli sait pourquoi l'attente est longue et où elle en est.
-- Pas de son.
-- Trois questions restaient ouvertes ; elles sont tranchées comme dans la maquette, sans réponse explicite du porteur du projet : le logo glisse jusqu'à sa place (plutôt qu'un fondu), la mention de la mise à jour s'affiche, et l'ouverture est muette.
+- **Son de l'ouverture** ✅ (2026-12-27, validé par le porteur du projet ; remplace « Pas de son ») : « Lever de rideau », en deux parties. Un souffle (harpe, cymbale, cordes qui montent) part quand le nom sort ; le coup, tout l'orchestre, tombe quand le logo s'élance.
+  - **Les deux parties sont deux fichiers** : si le premier écran tarde, le silence entre les deux s'allonge et le coup tombe quand même avec le logo. Au-delà de 4 s d'attente (une mise à jour du catalogue), il ne joue plus : il surprendrait.
+  - **Le logo part d'un trait sur le coup**, puis se pose en douceur (0,95 s) : il remplace le départ lent de la maquette, qui ne pouvait répondre à aucun instant précis.
+  - **Synchronisation** : l'appli mesure le retard de la sortie audio de l'appareil et fait attendre l'image d'autant (0,25 s au plus). À vérifier sur la box, à l'œil et à l'oreille.
+  - Il joue à chaque ouverture à froid. Il se coupe dans Paramètres › Direct et guide TV › « Son d'ouverture ». Il ne joue jamais quand l'appli s'ouvre sur la dernière chaîne regardée, ni quand les animations sont désactivées sur l'appareil.
+  - Il est fait de vrais instruments, ceux de VSCO 2 Community Edition (domaine public, CC0) : `design/opening-sound/` le refabrique à l'identique. L'appli le joue avec les outils de chaque système (AudioTrack, AVAudioEngine, XAudio2), sans nouvelle dépendance.
+- Trois questions restaient ouvertes ; elles sont tranchées comme dans la maquette, sans réponse explicite du porteur du projet : le logo glisse jusqu'à sa place (plutôt qu'un fondu), la mention de la mise à jour s'affiche, et l'ouverture est muette (ce dernier point a changé le 2026-12-27, voir « Son de l'ouverture »).
 
 **Planche de choix** (`design/planche-nom-couleur/`) : simple banc d'essai du nom et de la couleur, volontairement plat (pas d'images réelles, pas d'animations, pas de profondeur). **Elle ne représente pas le rendu final.**
 

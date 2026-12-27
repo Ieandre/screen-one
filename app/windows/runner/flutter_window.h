@@ -9,6 +9,7 @@
 #include <memory>
 #include <optional>
 
+#include "opening_sound.h"
 #include "win32_window.h"
 
 // A window that does nothing but host a Flutter view.
@@ -48,6 +49,8 @@ class FlutterWindow : public Win32Window {
 
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       window_channel_;
+
+  std::unique_ptr<OpeningSound> opening_sound_;
 
   // Where the window was before the full screen.
   std::optional<WINDOWPLACEMENT> windowed_;

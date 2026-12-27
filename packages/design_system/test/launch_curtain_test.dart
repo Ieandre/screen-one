@@ -24,6 +24,7 @@ void main() {
     CurtainWait? wait,
     EffectsLevel level = EffectsLevel.full,
     bool still = false,
+    Duration Function(CurtainMove move)? onMove,
   }) async {
     tester.view
       ..physicalSize = const Size(1920, 1080)
@@ -41,6 +42,7 @@ void main() {
               landing: landing,
               ready: ready,
               wait: wait,
+              onMove: onMove,
               child: screen,
             ),
           ),
@@ -123,6 +125,55 @@ void main() {
     final lockup = logoRect(tester);
     expect(lockup.center, inMiddle);
     expect(find.bySemanticsLabel(name), findsOneWidget);
+  });
+
+  testWidgets('tells each movement, and starts it after the time its sound '
+      'needs', (tester) async {
+    const lead = Duration(milliseconds: 100);
+    final moves = <CurtainMove>[];
+    await open(
+      tester,
+      ready: true,
+      onMove: (move) {
+        moves.add(move);
+        return lead;
+      },
+    );
+    await drawn(tester);
+    expect(moves, [CurtainMove.name]);
+    await tester.pump(lead - frame);
+    expectMarkAlone(tester);
+    await tester.pump(frame);
+    await tester.pump(ScreenOneMotion.curtainName + frame);
+    expect(logoRect(tester).center, inMiddle);
+
+    await drawn(tester);
+    expect(moves, CurtainMove.values);
+    await tester.pump(lead - frame);
+    expect(logoRect(tester).center, inMiddle);
+    await tester.pump(frame);
+    // The logo leaves at once: it answers the hit.
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(logoRect(tester).center.dy, lessThan(400));
+    await tester.pumpAndSettle();
+    expect(logo, findsNothing);
+    expect(moves, CurtainMove.values);
+  });
+
+  testWidgets('tells no movement without animations', (tester) async {
+    final moves = <CurtainMove>[];
+    await open(
+      tester,
+      ready: true,
+      still: true,
+      onMove: (move) {
+        moves.add(move);
+        return Duration.zero;
+      },
+    );
+    await tester.pumpAndSettle();
+    expect(logo, findsNothing);
+    expect(moves, isEmpty);
   });
 
   testWidgets('keeps S¹ alone until the screen is ready, and drawn', (

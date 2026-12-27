@@ -221,9 +221,10 @@ abstract final class ScreenOneMotion {
   /// with [curtainGlideCurve].
   static const curtainGlide = Duration(milliseconds: 950);
 
-  /// The pace of the logo gliding to its place: slow away, fast across,
-  /// slow into place.
-  static const curtainGlideCurve = Cubic(0.65, 0, 0.25, 1);
+  /// The pace of the logo gliding to its place: away at once, slow into
+  /// place. It answers the hit of the opening sound, which a slow start
+  /// would leave alone (DECISIONS.md, point 6).
+  static const Cubic curtainGlideCurve = curve;
 
   /// The first screen lighting up under the curtain, with [ease].
   static const curtainVeil = Duration(milliseconds: 1000);

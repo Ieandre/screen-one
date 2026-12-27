@@ -191,6 +191,9 @@ abstract class DeviceSettings with _$DeviceSettings {
     /// The screen the app opens on.
     @Default(OpeningScreen.home) OpeningScreen openOn,
 
+    /// Whether the opening of the app is heard.
+    @Default(true) bool openingSound,
+
     /// Whether the chip of the device decodes the picture.
     @Default(true) bool hardwareDecoding,
 
@@ -247,6 +250,7 @@ abstract class DeviceSettings with _$DeviceSettings {
           named(ZapDirection.values, SettingKeys.zapping) ?? defaults.zapping,
       openOn:
           named(OpeningScreen.values, SettingKeys.openOn) ?? defaults.openOn,
+      openingSound: flag(SettingKeys.openingSound) ?? defaults.openingSound,
       hardwareDecoding:
           flag(SettingKeys.hardwareDecoding) ?? defaults.hardwareDecoding,
       reserve:
@@ -307,6 +311,9 @@ abstract final class SettingKeys {
   /// [DeviceSettings.openOn].
   static const openOn = 'interface.open-on';
 
+  /// [DeviceSettings.openingSound].
+  static const openingSound = 'interface.opening-sound';
+
   /// [DeviceSettings.hardwareDecoding].
   static const hardwareDecoding = 'advanced.hardware-decoding';
 
@@ -365,6 +372,7 @@ extension DeviceSettingsEntries on DeviceSettings {
     SettingKeys.frameRateMatching: '$frameRateMatching',
     SettingKeys.zapping: zapping.name,
     SettingKeys.openOn: openOn.name,
+    SettingKeys.openingSound: '$openingSound',
     SettingKeys.hardwareDecoding: '$hardwareDecoding',
     SettingKeys.reserve: reserve.name,
     SettingKeys.activeSource: ?activeSource?.value,

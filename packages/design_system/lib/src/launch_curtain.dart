@@ -90,6 +90,15 @@ abstract final class CurtainMetrics {
   static const labelGap = 22.0;
 }
 
+/// The movements of the opening.
+enum CurtainMove {
+  /// The name comes out from behind the 1.
+  name,
+
+  /// The curtain goes up: the logo leaves for its place.
+  lift,
+}
+
 /// The opening of the app (`Ouverture.dc.html`): the logo, alone on the
 /// background, until the first screen [child] is ready; then the logo
 /// glides to the place of that screen's own, [landing], while the screen
@@ -110,6 +119,8 @@ abstract final class CurtainMetrics {
 /// When the opening takes long and the app knows why, the curtain says so,
 /// with how much is done: [wait].
 ///
+/// The opening may be heard: [onMove] is told each movement about to start.
+///
 /// While the curtain is down, the remote does nothing: the screen is not
 /// seen yet. As it goes up, the screen answers, and a press ends the
 /// movement at once. Without animations (accessibility), the logo and the
@@ -123,6 +134,7 @@ class LaunchCurtain extends StatefulWidget {
     required this.child,
     this.markHeight = ScreenOneLogo.largeHeight,
     this.wait,
+    this.onMove,
     super.key,
   });
 
@@ -144,6 +156,11 @@ class LaunchCurtain extends StatefulWidget {
 
   /// Why the opening takes long, if the app knows.
   final CurtainWait? wait;
+
+  /// Called as a movement is about to start; it starts after the time
+  /// returned, for a sound to be heard with it. Never called without
+  /// animations.
+  final Duration Function(CurtainMove move)? onMove;
 
   /// The logo of the curtain, for the tests.
   @visibleForTesting
@@ -256,6 +273,9 @@ class _LaunchCurtainState extends State<LaunchCurtain>
   var _nameStarted = false;
   var _goingUp = false;
 
+  /// The curtain is about to go up: nothing holds it any longer.
+  var _leaving = false;
+
   /// The frames waited for the screen just built to be drawn, and for the
   /// graphics chip to catch up and speed up: see [_onceDrawn]. What is
   /// just built is often drawn the frame after (it fades in from nothing),
@@ -345,7 +365,7 @@ class _LaunchCurtainState extends State<LaunchCurtain>
   }
 
   CurtainHold? _hold({required bool picture}) {
-    if (_lifting) return null;
+    if (_leaving) return null;
     final hold = _Hold(this, picture: picture);
     _holds.add(hold);
     return hold;
@@ -358,7 +378,7 @@ class _LaunchCurtainState extends State<LaunchCurtain>
   /// Looks again at the end of the frame: what is built in it may hold the
   /// curtain.
   void _scheduleCheck() {
-    if (_checking || _lifting) return;
+    if (_checking || _leaving) return;
     _checking = true;
     SchedulerBinding.instance
       ..addPostFrameCallback((_) {
@@ -369,7 +389,7 @@ class _LaunchCurtainState extends State<LaunchCurtain>
   }
 
   void _check() {
-    if (!mounted || _lifting) return;
+    if (!mounted || _leaving) return;
     final waiting = !widget.ready || _holds.any((hold) => !hold.picture);
     if (!waiting) _nameComesOut();
     if (waiting || !_name.isCompleted) {
@@ -395,7 +415,7 @@ class _LaunchCurtainState extends State<LaunchCurtain>
       return;
     }
     _onceDrawn(() {
-      if (!_name.isAnimating && !_name.isCompleted) _name.forward().ignore();
+      _move(CurtainMove.name, () => _name.forward().ignore());
     });
   }
 
@@ -421,7 +441,7 @@ class _LaunchCurtainState extends State<LaunchCurtain>
   void _onceDrawn(VoidCallback then) {
     var frames = _framesToDraw;
     void next(Duration _) {
-      if (!mounted || _lifting) return;
+      if (!mounted || _leaving) return;
       if (--frames > 0) {
         SchedulerBinding.instance
           ..addPostFrameCallback(next)
@@ -437,15 +457,36 @@ class _LaunchCurtainState extends State<LaunchCurtain>
   }
 
   void _goUp() {
-    if (!mounted || _lifting) return;
+    if (!mounted || _leaving) return;
+    _leaving = true;
     _pictureWait?.cancel();
     _lateTimer?.cancel();
     _holds.clear();
     _lift.duration = _still
         ? ScreenOneMotion.fade
         : ScreenOneMotion.curtainLift;
-    setState(() => _lifting = true);
-    _lift.forward();
+    _move(CurtainMove.lift, () {
+      setState(() => _lifting = true);
+      _lift.forward();
+    });
+  }
+
+  /// Starts [move] with [start], after the time its sound asks for. Frames
+  /// go on meanwhile: the graphics chip, left idle, would be slow again
+  /// (see [_onceDrawn]).
+  void _move(CurtainMove move, VoidCallback start) {
+    final lead = _still
+        ? Duration.zero
+        : widget.onMove?.call(move) ?? Duration.zero;
+    if (lead <= Duration.zero) return start();
+    Duration? since;
+    void next(Duration now) {
+      if (!mounted) return;
+      if (now - (since ??= now) >= lead) return start();
+      SchedulerBinding.instance.scheduleFrameCallback(next);
+    }
+
+    SchedulerBinding.instance.scheduleFrameCallback(next);
   }
 
   void _land() {
