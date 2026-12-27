@@ -189,6 +189,7 @@ flowchart TD
 | `packages/sources` | Xtream Codes, M3U and XMLTV. Pure Dart. |
 | `packages/sorting` | Channel sorting, clean titles, badges. Pure Dart. |
 | `packages/metadata` | TMDB metadata, ratings, online subtitles, timings of intros and credits. Pure Dart. |
+| `packages/account` | The optional account on Firebase, its encryption and its synchronization. Pure Dart. |
 | `packages/database` | Local database and search, on SQLite. |
 | `packages/player` | The player interface: ExoPlayer (Media3) on Android, media_kit on Windows and macOS. |
 | `packages/design_system` | Components and visual values of the design board. |

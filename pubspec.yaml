@@ -10,6 +10,7 @@ environment:
 # Listed one by one: package:test cannot gather coverage with a glob here on Windows.
 workspace:
   - app
+  - packages/account
   - packages/core
   - packages/database
   - packages/design_system

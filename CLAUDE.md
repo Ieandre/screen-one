@@ -56,6 +56,7 @@ Le dépôt est un espace de travail Dart (pub workspace) : un seul `pubspec.lock
 - **`packages/sources`** (Dart pur) : Xtream Codes, M3U, XMLTV.
 - **`packages/sorting`** (Dart pur) : rangement des chaînes, titres propres, badges. C'est le portage de `outils/rangement/`, vérifié contre le prototype Python.
 - **`packages/metadata`** (Dart pur) : TMDB et les sous-titres en ligne (The Subtitle Database), derrière des interfaces de `core`.
+- **`packages/account`** (Dart pur) : le compte Screen One sur Firebase, son chiffrement et la synchro, derrière des interfaces de `core`. Les règles d'accès sont dans `firebase/firestore.rules`.
 - **`packages/database`** : base locale et recherche.
 - **`packages/player`** : interface du lecteur ; ExoPlayer (Media3) sur Android, par un module natif en Kotlin, et media_kit sur Windows et macOS.
 - **`packages/design_system`** : les composants de la planche, avec toutes les valeurs visuelles.
@@ -83,6 +84,7 @@ Les paquets s'appellent `screen_one_<module>` (`screen_one_core`…), pour ne ja
 | Modèles et JSON | freezed, json_serializable |
 | Base locale | drift sur `sqlite3` (FTS5) ; pas `sqlite3_flutter_libs`, en fin de vie |
 | Identifiants chiffrés | flutter_secure_storage 11 |
+| Chiffrement du compte | cryptography (Argon2id, AES-256-GCM) |
 | Réseau | dio, version 5.11.1 au moins |
 | Guide TV | xml 7, lu au fil de l'eau |
 | Serveur du QR code | shelf |

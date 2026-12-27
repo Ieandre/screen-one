@@ -1183,6 +1183,10 @@ Objectif fixé par le porteur du projet (2026-12-08) : un code de niveau industr
 - **Identifiants chiffrés : flutter_secure_storage 11** (clé dans le Keystore d'Android, gestionnaire d'identifiants de Windows). Seule option sérieuse, activement entretenue.
   - Le Keystore échoue sur certaines box Android TV : l'appli propose alors de ressaisir l'abonnement au lieu de planter. Sauvegarde Android désactivée (`allowBackup=false`).
   - La version Windows demande les bibliothèques ATL de Visual Studio : à vérifier dans la compilation automatique.
+- ✅ (2026-12-27, validé par le porteur du projet) **Chiffrement du compte : `cryptography`** 2.9 (Apache-2.0, Dart pur, 32 bits, sans services Google ; dernière version en novembre 2025). Le compte est dans son propre module, `packages/account`, derrière une interface de `core` : aucune bibliothèque de Google, l'appli parle à Firebase par ses services REST.
+  - Le mot de passe passe par Argon2id (64 Mo, 3 passes), puis donne deux clés : celle que Firebase reçoit à la place du mot de passe, et celle qui ferme la clé de l'abonnement (AES-256-GCM). Vérifié contre une autre implémentation, celle que le site utiliserait.
+  - La box ne fait jamais ce calcul : sur une TV, le mot de passe se tape sur le téléphone.
+  - Le mot de passe a 10 caractères au moins.
 - **Réseau : dio** (5.11.1 au moins, qui corrige une fuite de mémoire sur les gros téléchargements). User-Agent propre à chaque source, redirections, réception en flux, annulation (zapping rapide), bascule vers les adresses de secours ; HTTP non chiffré permis.
 - **Guide TV : xml 7**, lu au fil de l'eau.
 - **Images : outils de Flutter** (décodage à la taille d'affichage) **et petit cache disque maison**, plafonné, indexé dans la base. ✅ (2026-12-10, validé par le porteur du projet) Plafond du cache disque : **200 Mo** ; les images vues le moins récemment s'effacent d'abord. `cached_network_image` est écarté : deux ans sans version jusqu'en 2026, et il embarque un second moteur SQLite.
