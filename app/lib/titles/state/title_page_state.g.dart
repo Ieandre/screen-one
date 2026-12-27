@@ -674,7 +674,7 @@ final class TitleMetadataIdProvider
   }
 }
 
-String _$titleMetadataIdHash() => r'24bb624f405f9e6f73adc4b21d266ddacd7cbd0b';
+String _$titleMetadataIdHash() => r'199d4a495fa1986d0932163661255593419d2a7e';
 
 /// The identifier of the work [work] on the metadata source, when the page
 /// can trust one:
