@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import 'package:dio/dio.dart';
 import 'package:logging/logging.dart';
 import 'package:screen_one_core/screen_one_core.dart';
@@ -427,6 +429,34 @@ void main() {
   });
 
   group('details', () {
+    test('long, are decoded on another isolate, whatever the service '
+        'holds', () async {
+      // What cannot go to another isolate, as an open connection.
+      final port = ReceivePort();
+      addTearDown(port.close);
+      network.answer = (request) {
+        port.hashCode;
+        return jsonAnswer({...movieDetailsJson(), 'filler': 'é' * 40000});
+      };
+
+      final details = await service().details(
+        CatalogKind.movie,
+        501,
+        language: _french,
+      );
+
+      expect(details.summary.title, 'Le Port de verre');
+    });
+
+    test('long and broken, fail as the short ones do', () async {
+      network.answer = (request) => textAnswer('{"id": ${'1' * 40000}');
+
+      await expectLater(
+        service().details(CatalogKind.movie, 501, language: _french),
+        throwsA(isA<MetadataUnreadable>()),
+      );
+    });
+
     test('of a movie', () async {
       network.answer = (request) => jsonAnswer(movieDetailsJson());
 

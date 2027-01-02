@@ -9,11 +9,15 @@ part 'title_services.g.dart';
 
 /// What the pages of the movies and the series show, through the cache.
 @Riverpod(keepAlive: true)
-Future<TitlePages> titlePages(Ref ref) async => TitlePages(
-  metadata: ref.watch(metadataServiceProvider),
-  cache: await ref.watch(metadataCacheProvider.future),
-  clock: ref.watch(clockProvider),
-);
+Future<TitlePages> titlePages(Ref ref) async {
+  final pages = TitlePages(
+    metadata: ref.watch(metadataServiceProvider),
+    clock: ref.watch(clockProvider),
+    cache: await ref.watch(metadataCacheProvider.future),
+  );
+  ref.mounted ? ref.onDispose(pages.close) : pages.close();
+  return pages;
+}
 
 /// The ratings of IMDb and of the press, through what the device keeps.
 @Riverpod(keepAlive: true)

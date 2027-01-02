@@ -417,6 +417,7 @@ class EvenLogo extends StatelessWidget {
     required this.bounds,
     required this.area,
     required this.fallback,
+    this.meanwhile,
     this.opacity = 1,
     this.overDark = false,
     super.key,
@@ -438,6 +439,9 @@ class EvenLogo extends StatelessWidget {
 
   /// In place of the logo: the name of the channel.
   final Widget fallback;
+
+  /// In place of the logo while it loads; nothing without it.
+  final Widget? meanwhile;
 
   /// How much the logo shows, from 0 to 1.
   final double opacity;
@@ -472,7 +476,7 @@ class EvenLogo extends StatelessWidget {
       ),
       builder: (context, picture, {required failed}) {
         if (failed) return fallback;
-        if (picture == null) return const SizedBox.shrink();
+        if (picture == null) return meanwhile ?? const SizedBox.shrink();
         final shown = sizeOf(
           picture.image.width / picture.image.height,
           bounds: bounds,

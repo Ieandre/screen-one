@@ -58,13 +58,24 @@ Future<TitleDetails?> showcaseDetails(Ref ref, CatalogKind kind, int id) async {
   return await pages.details(kind, id, language);
 }
 
+/// What the device knows of the logo of a title: `known` once its details
+/// were kept, with its `logo` if it has one.
+typedef KeptLogo = ({bool known, Uri? logo});
+
 /// The logo of the title [id] of [kind], when its details were kept: the
-/// cards of the rows show it without asking the network.
+/// cards of the rows show it without asking the network. It is read again
+/// as soon as they are kept, whoever asked them.
 @riverpod
-Future<Uri?> keptLogo(Ref ref, CatalogKind kind, int id) async {
+Future<KeptLogo> keptLogo(Ref ref, CatalogKind kind, int id) async {
   final language = ref.watch(metadataLanguageProvider);
   final pages = await ref.watch(titlePagesProvider.future);
-  return (await pages.keptDetails(kind, id, language))?.logo;
+  if (!ref.mounted) return (known: false, logo: null);
+  final kept = pages.detailsKept
+      .where((title) => title == (kind, id))
+      .listen((_) => ref.invalidateSelf());
+  ref.onDispose(kept.cancel);
+  final details = await pages.keptDetails(kind, id, language);
+  return (known: details != null, logo: details?.logo);
 }
 
 /// The titles of the works [keys] of [source], in their order: those that

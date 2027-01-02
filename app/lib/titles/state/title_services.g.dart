@@ -49,7 +49,7 @@ final class TitlePagesProvider
   }
 }
 
-String _$titlePagesHash() => r'5be6e0ef4631fa21cbd9c3f6cd1fcc8e5d0b6f7a';
+String _$titlePagesHash() => r'97596e4b3aeb976af64de9dac4f2394cb82d23ec';
 
 /// The ratings of IMDb and of the press, through what the device keeps.
 

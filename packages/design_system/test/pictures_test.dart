@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -356,6 +357,21 @@ void main() {
       expect(find.text('Le Voyage'), findsOneWidget);
     });
 
+    testWidgets('shows what stands in for it while it loads', (tester) async {
+      await show(
+        tester,
+        EvenLogo(
+          logo: _LoadingPicture(),
+          bounds: const Size(600, 200),
+          area: 60000,
+          fallback: const Text('Le Voyage'),
+          meanwhile: const Text('En attendant'),
+        ),
+      );
+      expect(find.text('En attendant'), findsOneWidget);
+      expect(find.text('Le Voyage'), findsNothing);
+    });
+
     testWidgets('takes a red logo for light: it can be read', (tester) async {
       await show(tester, logo(const _PlainPicture(Color(0xFFC81E1E))));
       await looked(tester);
@@ -475,4 +491,17 @@ class _PlainPicture extends ImageProvider<_PlainPicture> {
 
   @override
   int get hashCode => color.hashCode;
+}
+
+/// A picture that never comes.
+final class _LoadingPicture extends ImageProvider<_LoadingPicture> {
+  @override
+  Future<_LoadingPicture> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _LoadingPicture key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(Completer<ImageInfo>().future);
 }

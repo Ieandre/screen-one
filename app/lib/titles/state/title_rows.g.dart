@@ -104,19 +104,23 @@ final class ShowcaseDetailsFamily extends $Family
 }
 
 /// The logo of the title [id] of [kind], when its details were kept: the
-/// cards of the rows show it without asking the network.
+/// cards of the rows show it without asking the network. It is read again
+/// as soon as they are kept, whoever asked them.
 
 @ProviderFor(keptLogo)
 final keptLogoProvider = KeptLogoFamily._();
 
 /// The logo of the title [id] of [kind], when its details were kept: the
-/// cards of the rows show it without asking the network.
+/// cards of the rows show it without asking the network. It is read again
+/// as soon as they are kept, whoever asked them.
 
 final class KeptLogoProvider
-    extends $FunctionalProvider<AsyncValue<Uri?>, Uri?, FutureOr<Uri?>>
-    with $FutureModifier<Uri?>, $FutureProvider<Uri?> {
+    extends
+        $FunctionalProvider<AsyncValue<KeptLogo>, KeptLogo, FutureOr<KeptLogo>>
+    with $FutureModifier<KeptLogo>, $FutureProvider<KeptLogo> {
   /// The logo of the title [id] of [kind], when its details were kept: the
-  /// cards of the rows show it without asking the network.
+  /// cards of the rows show it without asking the network. It is read again
+  /// as soon as they are kept, whoever asked them.
   KeptLogoProvider._({
     required KeptLogoFamily super.from,
     required (CatalogKind, int) super.argument,
@@ -140,11 +144,11 @@ final class KeptLogoProvider
 
   @$internal
   @override
-  $FutureProviderElement<Uri?> $createElement($ProviderPointer pointer) =>
+  $FutureProviderElement<KeptLogo> $createElement($ProviderPointer pointer) =>
       $FutureProviderElement(pointer);
 
   @override
-  FutureOr<Uri?> create(Ref ref) {
+  FutureOr<KeptLogo> create(Ref ref) {
     final argument = this.argument as (CatalogKind, int);
     return keptLogo(ref, argument.$1, argument.$2);
   }
@@ -160,13 +164,14 @@ final class KeptLogoProvider
   }
 }
 
-String _$keptLogoHash() => r'2d6ba91805a0bdd35d4c6e1c2909a57c8921caad';
+String _$keptLogoHash() => r'ccdd21f84244dedc21a401b5fdc3765185a7253e';
 
 /// The logo of the title [id] of [kind], when its details were kept: the
-/// cards of the rows show it without asking the network.
+/// cards of the rows show it without asking the network. It is read again
+/// as soon as they are kept, whoever asked them.
 
 final class KeptLogoFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<Uri?>, (CatalogKind, int)> {
+    with $FunctionalFamilyOverride<FutureOr<KeptLogo>, (CatalogKind, int)> {
   KeptLogoFamily._()
     : super(
         retry: null,
@@ -177,7 +182,8 @@ final class KeptLogoFamily extends $Family
       );
 
   /// The logo of the title [id] of [kind], when its details were kept: the
-  /// cards of the rows show it without asking the network.
+  /// cards of the rows show it without asking the network. It is read again
+  /// as soon as they are kept, whoever asked them.
 
   KeptLogoProvider call(CatalogKind kind, int id) =>
       KeptLogoProvider._(argument: (kind, id), from: this);

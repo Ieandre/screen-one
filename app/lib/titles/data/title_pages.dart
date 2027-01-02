@@ -31,6 +31,9 @@ final class TitlePages {
   /// key, the last read last: at most [rememberedSeries].
   final _episodes = <String, List<(int, int)>>{};
 
+  /// The titles whose details were just kept.
+  final _detailsKept = StreamController<(CatalogKind, int)>.broadcast();
+
   /// How many pages of the provider were written: episodes read from a page
   /// that was renewed meanwhile are not remembered.
   var _written = 0;
@@ -58,6 +61,10 @@ final class TitlePages {
   /// show what the provider gives.
   bool get hasMetadata => _metadata.isAvailable;
 
+  /// The titles whose details were just kept, as they are: the cards of the
+  /// rows then show their logo.
+  Stream<(CatalogKind, int)> get detailsKept => _detailsKept.stream;
+
   /// The details of the title [id] of [kind], in [language]. Null when the
   /// metadata source cannot give them and none were kept.
   Future<TitleDetails?> details(
@@ -71,6 +78,9 @@ final class TitlePages {
       (await _metadata.details(kind, id, language: language)).toJson(),
     ),
     (text) => TitleDetails.fromJson(_object(text)),
+    onKept: () {
+      if (!_detailsKept.isClosed) _detailsKept.add((kind, id));
+    },
   );
 
   /// The details of the title [id] of [kind], in [language], if they were
@@ -193,18 +203,23 @@ final class TitlePages {
     return episodes;
   }
 
+  /// Tells no more what is kept.
+  void close() => unawaited(_detailsKept.close());
+
   /// The texts being renewed in the background are done.
   Future<void> renewed() => Future.wait(_renewing.values);
 
   /// The text [key] read by [read]: the one kept, unless it is older than
   /// [age], else the one [ask] gives. With [renewLater], an old text kept is
   /// given at once, and renewed in the background for the next time.
+  /// [onKept] is called once a new text is kept.
   Future<T?> _metadataText<T>(
     String key,
     Duration age,
     Future<String> Function() ask,
     T Function(String text) read, {
     bool renewLater = false,
+    void Function()? onKept,
   }) async {
     final kept = await _cache.read(key);
     if (kept != null && !_old(kept, age)) return read(kept.text);
@@ -216,6 +231,7 @@ final class TitlePages {
     try {
       final text = await ask();
       await _cache.write(key, text, at: _clock.now());
+      onKept?.call();
       return read(text);
     } on MetadataFailure catch (failure) {
       _log.warning('The metadata source did not answer: $failure');
