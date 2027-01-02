@@ -461,15 +461,6 @@
       "x": 4000,
       "y": 0
     },
-    "TeleMatchs.dc.html": {
-      "h": 1080,
-      "is_interactive": true,
-      "page": "tele",
-      "title": "Les matchs — en cours, puis à venir",
-      "w": 1920,
-      "x": 0,
-      "y": 1400
-    },
     "TeleSansGuide.dc.html": {
       "h": 1080,
       "is_interactive": true,
@@ -496,6 +487,15 @@
       "w": 1920,
       "x": 2000,
       "y": 3120
+    },
+    "TeleSport.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "tele",
+      "title": "Sport — les canaux d’événements après les chaînes",
+      "w": 1920,
+      "x": 0,
+      "y": 1400
     }
   },
   "createdOnFiles": {
@@ -834,7 +834,7 @@
       "w": 480,
       "x": 6000,
       "y": 0,
-      "text": "Mode d'emploi : bouton Play sur un écran, cliquez dedans, puis pilotez comme avec une télécommande. Flèches = se déplacer, Entrée = OK, Échap = Retour.\n\nLe principe : OK rapproche, Retour éloigne. Les familles, la mosaïque, l'image. La mosaïque montre toujours le direct.\n\nÀ essayer dans la mosaïque :\n- Entrée ouvre la chaîne, Échap la remet à sa place ;\n- Échap : les familles, puis Matchs ce soir, Un autre pays.\n\nÀ essayer sur l'image :\n- Haut et Bas changent de chaîne ;\n- Droite montre la suite de la soirée ;\n- Gauche revient à la chaîne d'avant ;\n- Entrée ouvre les réglages de l'image."
+      "text": "Mode d'emploi : bouton Play sur un écran, cliquez dedans, puis pilotez comme avec une télécommande. Flèches = se déplacer, Entrée = OK, Échap = Retour.\n\nLe principe : OK rapproche, Retour éloigne. Les familles, la mosaïque, l'image. La mosaïque montre toujours le direct.\n\nÀ essayer dans la mosaïque :\n- Entrée ouvre la chaîne, Échap la remet à sa place ;\n- Échap : les familles, puis Récentes, Sport, Un autre pays.\n\nÀ essayer sur l'image :\n- Haut et Bas changent de chaîne ;\n- Droite montre la suite de la soirée ;\n- Gauche revient à la chaîne d'avant ;\n- Entrée ouvre les réglages de l'image."
     },
     "tele-mode-emploi-autres": {
       "fill": "orange",
@@ -898,7 +898,7 @@
     "Tele.dc.html",
     "TeleImage.dc.html",
     "TeleFamilles.dc.html",
-    "TeleMatchs.dc.html",
+    "TeleSport.dc.html",
     "TeleSansGuide.dc.html",
     "TeleLignes.dc.html",
     "TeleEnvies.dc.html"

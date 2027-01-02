@@ -557,13 +557,16 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
 - **Performance** : seules les lignes visibles du guide et du mini-guide sont construites. C'est indispensable avec des milliers de chaînes.
 
 **La télé : la mosaïque** (même canevas, page « Télé ») : ✅ **direction choisie par le porteur du projet** (2027-01-02), parmi trois. Elle remplace le guide TV en grille validé le 2026-12-07, qui reste celui de l'appli tant que la mosaïque n'est pas construite.
-- **Trois distances, deux touches** : OK rapproche, Retour éloigne. Les familles (Mes chaînes, Matchs, Récentes, genres, autres pays, listes du fournisseur), la mosaïque (quinze chaînes à l'écran, chacune à une place fixe, avec l'image de son programme), l'image en plein écran.
+- **Trois distances, deux touches** : OK rapproche, Retour éloigne. Les familles (Mes chaînes, Récentes, genres, autres pays, listes du fournisseur), la mosaïque (quinze chaînes à l'écran, chacune à une place fixe, avec l'image de son programme), l'image en plein écran.
 - **La mosaïque montre toujours le direct** : ni grille horaire, ni onglets de moment (« Maintenant », « Ensuite », « Demain soir », « Mercredi soir », essayés puis retirés), ni bouton « Ce soir ». La suite d'une chaîne se lit quand on la sélectionne, et avec → en plein écran. Conséquence acceptée : on ne compare plus la soirée de plusieurs chaînes.
+- **Les familles** ✅ (2027-01-02, validé par le porteur du projet) : Mes chaînes et Récentes occupent seules la première rangée, en grand, avec l'image de ce qui passe sur chaque chaîne. Pas de tuile « Matchs ce soir », essayée puis retirée : les matchs viennent des noms des canaux du fournisseur, et la tuile aurait souvent été vide ou incomplète.
+- **Canaux d'événements** ✅ (2027-01-02, validé par le porteur du projet) : ils rejoignent Sport, après les chaînes habituelles, avec le match en titre quand le fournisseur l'écrit. Ceux qui n'annoncent rien sont cachés. Ni affiche par rencontre, ni regroupement des canaux d'un même match.
 - Écartées : « Une chaîne, une ligne » (peu de chaînes visibles à la fois) et « Selon l'envie » (dépend du guide, que 28 % seulement des entrées ont).
 - ⏳ Détails à valider :
   - en plein écran, → montre la suite de la soirée et OK ouvre les réglages de l'image ; aujourd'hui, → ouvre les options et OK le mini-guide, qui disparaîtrait ;
   - un programme à venir trouvé par la recherche ouvrait le guide à son heure : il ouvrirait un volet avec son horaire et sa chaîne ;
-  - les matchs dans une seule mosaïque, ceux en cours d'abord, puis ceux à venir avec leur heure, qui ouvrent un volet ;
+  - dans Sport, les matchs en cours passent avant ceux à venir, qui montrent leur heure et ouvrent un volet au lieu de lancer la chaîne ;
+  - les noms des canaux d'événements sont relus toutes les 30 minutes quand l'appli est ouverte, pour que les matchs du soir y soient ;
   - sans image, une teinte sombre propre à chaque chaîne, au lieu de la même carte sombre pour toutes.
 - À essayer sur la box avant de construire : la vidéo qui continue dans sa vignette quand on quitte le plein écran (à défaut, l'image du programme), et la fluidité de la mosaïque.
 
