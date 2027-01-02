@@ -94,6 +94,8 @@ const List<_CountryWord> _countryWords = [
   ('VENEZUELA', 'VE', Continent.americas),
   ('HAITI', 'HT', Continent.americas),
   ('DOMINICAN', 'DO', Continent.americas),
+  ('GUATEMALA', 'GT', Continent.americas),
+  ('NICARAGUA', 'NI', Continent.americas),
   ('INDIA', 'IN', Continent.asiaOceania),
   ('PAKISTAN', 'PK', Continent.asiaOceania),
   ('IRAN', 'IR', Continent.asiaOceania),
@@ -113,6 +115,8 @@ const List<_CountryWord> _countryWords = [
   ('THAILLAND', 'TH', Continent.asiaOceania),
   ('CHINA', 'CN', Continent.asiaOceania),
   ('TAIWAN', 'TW', Continent.asiaOceania),
+  ('HONG KONG', 'HK', Continent.asiaOceania),
+  ('NEPAL', 'NP', Continent.asiaOceania),
   ('CAMBODIA', 'KH', Continent.asiaOceania),
   ('NEW ZEALAND', 'NZ', Continent.asiaOceania),
   ('MOROCCO', 'MA', Continent.arabWorld),
@@ -248,6 +252,7 @@ final class CategoryInfo {
     this.genre,
     this.subgroup,
     this.eventLike = false,
+    this.countryOnly = false,
   });
 
   /// The category name, trimmed.
@@ -268,6 +273,10 @@ final class CategoryInfo {
 
   /// Whether its numbered channels are event channels.
   final bool eventLike;
+
+  /// Whether it names a country and nothing else: its channels are general
+  /// when nothing else tells their genre.
+  final bool countryOnly;
 }
 
 final RegExp _accountInformation = pattern(
@@ -276,7 +285,9 @@ final RegExp _accountInformation = pattern(
 );
 final RegExp _greekCapital = pattern('[Α-Ω]');
 final RegExp _arabWorldVip = pattern('SHAHID|AR CINEMA|RAMADAN');
-final RegExp _eventLike = pattern(
+
+/// The words of the categories whose numbered channels show events.
+final RegExp eventLike = pattern(
   r'PPV|EVENT|FIXTURE|DAZN|MAX|PRIME|DISNEY|LIGUE\+|TENNIS|BLUE SPORT|SKY|'
   r'PEACOCK|ESPN|FLO|PARAMOUNT|VIAPLAY|CANAL\+ SPORTS|LIVE',
 );
@@ -361,7 +372,7 @@ CategoryInfo readCategory(String categoryName) {
     subgroup: country == Regions.international && head == 'VIP'
         ? _vipSubgroups[label]
         : null,
-    eventLike: _eventLike.hasMatch(left) || head == 'VIP',
+    eventLike: eventLike.hasMatch(left) || head == 'VIP',
   );
 }
 

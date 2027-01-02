@@ -2,6 +2,7 @@ import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_sorting/src/categories.dart';
 import 'package:screen_one_sorting/src/data/house_channels.dart';
 import 'package:screen_one_sorting/src/genres.dart';
+import 'package:screen_one_sorting/src/list_reading.dart';
 import 'package:screen_one_sorting/src/matches.dart';
 import 'package:screen_one_sorting/src/names.dart';
 import 'package:screen_one_sorting/src/playlist_groups.dart';
@@ -131,16 +132,12 @@ SortingResult sortChannels({
   bool playlist = false,
   String? home,
 }) {
-  final read = playlist ? readGroup : readCategory;
-  final infos = <String, CategoryInfo>{
-    for (final category in categories) category.id: read(category.name),
-  };
-  final unknown = read('');
+  final reading = ListReading.of(categories, entries);
   final found = <(String, String), _Channel>{};
   var separators = 0;
   var junk = 0;
   for (final entry in entries) {
-    final category = infos[entry.categoryId] ?? unknown;
+    final category = reading.category(entry.categoryId);
     final raw = entry.name;
     if (category.junk || accountInformation.hasMatch(raw)) {
       junk++;
@@ -150,7 +147,7 @@ SortingResult sortChannels({
       separators++;
       continue;
     }
-    final name = readEntryName(playlist ? entryNameOfPlaylist(raw) : raw);
+    final name = reading.readName(playlist ? entryNameOfPlaylist(raw) : raw);
     if (name.base.isEmpty) {
       junk++;
       continue;
@@ -175,9 +172,9 @@ SortingResult sortChannels({
         ? ChannelGenre.events
         : null;
     var country = category.country;
-    if (playlist && country == Regions.international) {
+    if (reading.leavesCountry(entry.categoryId)) {
       country =
-          countryOfEntry(name, entry.guideId) ??
+          reading.countryOf(name, entry) ??
           (home != null && _houseChannelOf(home, name.base) != null
               ? home
               : country);
@@ -193,6 +190,7 @@ SortingResult sortChannels({
         country: country,
         genre: categoryGenre,
         subgroup: category.subgroup,
+        countryOnly: category.countryOnly,
       ),
       kind,
       entry.number,
@@ -403,7 +401,7 @@ _Sorted _sort(
           ? referenceGenres[reference.categories.first] ?? ChannelGenre.other
           : null) ??
       (categoryGenre == ChannelGenre.events ? ChannelGenre.sports : null) ??
-      ChannelGenre.other;
+      (channel.first.countryOnly ? ChannelGenre.general : ChannelGenre.other);
   if (channel.caribbean) genre = ChannelGenre.regional;
   final simple = simplify(shown);
   final categorySubgroup = country == Regions.international

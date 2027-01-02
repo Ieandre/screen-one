@@ -1,6 +1,8 @@
 import 'package:screen_one_core/screen_one_core.dart';
+import 'package:screen_one_sorting/src/place_names.dart';
 import 'package:screen_one_sorting/src/similarity.dart';
 import 'package:screen_one_sorting/src/text.dart';
+import 'package:screen_one_sorting/src/title_reading.dart';
 
 /// Reads the name of a movie or a series, as the provider writes it, with
 /// the name of its category: « `FR| Iron Man 3 - 2013 [VOSTFR]` » in
@@ -126,6 +128,7 @@ final class TitleCategory {
     this.uhd = false,
     this.hdr = false,
     this.adult = false,
+    this.guessed = false,
   });
 
   /// The category's prefix, in capitals: « FR » for « `[FR] FILMS` ».
@@ -153,6 +156,22 @@ final class TitleCategory {
 
   /// Whether it holds adult entries.
   final bool adult;
+
+  /// Whether its [language] is only a guess, from the country it names or
+  /// from most of its titles: the prefix of an entry is surer.
+  final bool guessed;
+
+  /// This category with [language], read elsewhere than in its prefix.
+  TitleCategory withGuess(String? language) => TitleCategory(
+    guessed: true,
+    language: language,
+    words: words,
+    audio: audio,
+    subtitles: subtitles,
+    uhd: uhd,
+    hdr: hdr,
+    adult: adult,
+  );
 }
 
 /// Reads the name of a category of movies or series (`null` when the entry
@@ -211,14 +230,25 @@ bool isAdultName(String name) => _adultName.hasMatch(name);
 
 final RegExp _adultName = RegExp(r'^\W*XXX\s*\|', caseSensitive: false);
 
-/// Reads [name] with what its category says.
-CleanTitle readTitle(String name, TitleCategory category) {
+/// Reads [name] with what its category says, and the way its whole list is
+/// written, that [reading] learned.
+CleanTitle readTitle(
+  String name,
+  TitleCategory category, [
+  TitleReading? reading,
+]) {
   var text = _visible(_decodeEntities(name));
   String? code;
   // Second prefixes, such as « TELUGU » in « IN| TELUGU| Kara ».
   final seconds = <String>[];
-  final prefix = _prefix.firstMatch(text);
-  if (prefix != null) {
+  if (reading != null) text = reading.withoutOrigin(plainQualities(text));
+  final lead = reading?.leadOf(text);
+  final prefix = lead == null ? _prefix.firstMatch(text) : null;
+  if (lead != null) {
+    code = lead.code;
+    seconds.addAll(lead.tags);
+    text = lead.rest;
+  } else if (prefix != null) {
     final found = upper(prefix[1]!);
     if (prefix[1] == found || _languageCodes.containsKey(found)) {
       code = found;
@@ -325,7 +355,7 @@ String _readEnd(String text, _TagReading tags) {
 const _endWords = {
   '4K', 'UHD', '2160P', 'FHD', 'HD', 'SD', '1080P', '720P', 'HDR', //
   'HDR10', 'HEVC', 'VOSTFR', 'VOSTENG', 'MULTI', 'HDCAM', 'HDTS', //
-  'TELESYNC',
+  'TELESYNC', 'HQ', 'LQ',
 };
 
 bool _isSpace(int unit) => unit == 0x20 || unit == 0x09;
@@ -409,6 +439,8 @@ enum _Word {
 const Map<String, _Word> _vocabulary = {
   'MULTI': _Word.multi,
   'DUAL': _Word.multi,
+  'MULTISUB': _Word.sub,
+  'MULTISUBS': _Word.sub,
   'SUB': _Word.sub,
   'SUBS': _Word.sub,
   'SUBBED': _Word.sub,
@@ -484,6 +516,8 @@ const Map<String, _Word> _vocabulary = {
   'WEBRIP': _Word.noise,
   'WEBDL': _Word.noise,
   'REMUX': _Word.noise,
+  'HQ': _Word.noise,
+  'LQ': _Word.noise,
   'UNC': _Word.noise,
   'UNCEN': _Word.noise,
   'UNCENSORED': _Word.noise,
@@ -633,6 +667,7 @@ final class _TagReading {
 const Map<String, String> _languageCodes = {
   'FR': 'fr',
   'EN': 'en',
+  'ENG': 'en',
   'UK': 'en',
   'GB': 'en',
   'US': 'en',
@@ -684,6 +719,24 @@ const Map<String, String> _languageCodes = {
   'SOM': 'so',
 };
 
+/// The ISO 639-1 code of the language that lists mean by [code], if any.
+String? languageOfCode(String? code) => _languageCodes[code];
+
+/// Prefixes of the languages of India, in the lists that keep them in one
+/// category: elsewhere they are countries.
+const _indianCodes = {
+  'TM': 'ta',
+  'TG': 'te',
+  'ML': 'ml',
+  'KN': 'kn',
+  'KD': 'kn',
+  'PB': 'pa',
+  'PU': 'pa',
+  'GJ': 'gu',
+  'MR': 'mr',
+  'BN': 'bn',
+};
+
 /// Prefixes of regions of several languages, whose list may name its own:
 /// « `[IN] TAMIL` », « IN| TELUGU| », « `[AF] SOMALI MOVIES` ».
 const _regions = {'IN', 'AF'};
@@ -712,6 +765,10 @@ String? _listLanguage(
   List<String> seconds,
 ) {
   final language = category.language;
+  if (category.guessed && code != null) {
+    final own = language == 'hi' ? _indianCodes[code] : null;
+    return own ?? _languageOf(code, seconds) ?? language;
+  }
   if (language != null) {
     return _regions.contains(category.code)
         ? _regionLanguage(seconds) ?? language
@@ -725,6 +782,9 @@ String? _listLanguage(
 String? _languageOf(String code, List<String> words) =>
     (_regions.contains(code) ? _regionLanguage(words) : null) ??
     _languageCodes[code];
+
+/// The language that the words of a category name, as « PUNJABI ».
+String? languageOfWords(List<String> words) => _regionLanguage(words);
 
 String? _regionLanguage(List<String> words) {
   for (final word in words) {
