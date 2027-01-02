@@ -311,6 +311,7 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
     - Dans l'application : recherche de la personne sur TMDB, puis sa filmographie croisée avec les titres de la liste déjà rapprochés de TMDB. On ne montre que les personnes qui ont au moins un titre disponible.
     - Dans la maquette : les 4 premiers rôles, la réalisation (films) et la création (séries) des 165 titres, soit 758 personnes.
   - Chaînes : logo, numéro de Mes chaînes et programme en cours avec sa progression. Mes chaînes et vos pays d'abord ; pour une chaîne étrangère, le pays avant le programme.
+    - ✅ (2027-01-02, validé par le porteur du projet ; à construire) **Toutes les chaînes trouvées**, sans s'arrêter aux 12 premières : avec « bein », la bonne chaîne pouvait rester introuvable. Celles de Mes chaînes et de vos pays passent toujours devant, même si une chaîne étrangère a un nom plus exact (« beIN SPORTS 6 » avant « beIN SPORTS MAX 6 »). À égalité, l'ordre des numéros : 10 après 9.
   - Ce soir à la TV, dès 3 lettres : image du programme (ou logo de la chaîne), chaîne et heure, ou « En direct ». Les chaînes 24 h/24 n'y figurent pas.
   - Pays et régions : ouvre la visite du pays dans le guide TV.
 - Tolérance :
@@ -561,6 +562,7 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
 - **La mosaïque montre toujours le direct** : ni grille horaire, ni onglets de moment (« Maintenant », « Ensuite », « Demain soir », « Mercredi soir », essayés puis retirés), ni bouton « Ce soir ». La suite d'une chaîne se lit quand on la sélectionne, et avec → en plein écran. Conséquence acceptée : on ne compare plus la soirée de plusieurs chaînes.
 - **Les familles** ✅ (2027-01-02, validé par le porteur du projet) : Mes chaînes et Récentes occupent seules la première rangée, en grand, avec l'image de ce qui passe sur chaque chaîne. Pas de tuile « Matchs ce soir », essayée puis retirée : les matchs viennent des noms des canaux du fournisseur, et la tuile aurait souvent été vide ou incomplète.
 - **Canaux d'événements** ✅ (2027-01-02, validé par le porteur du projet) : ils rejoignent Sport, après les chaînes habituelles, avec le match en titre quand le fournisseur l'écrit. Ceux qui n'annoncent rien sont cachés. Ni affiche par rencontre, ni regroupement des canaux d'un même match.
+- **Recherche** ✅ (2027-01-02, validé par le porteur du projet) : une loupe en haut à gauche, au même endroit dans les familles et dans la mosaïque. ↑ depuis la première rangée y mène, ↑ encore ouvre le menu. Elle ouvre la recherche de l'appli, la seule, avec les chaînes, les programmes et les pays en premier ; Retour ramène à la même chaîne. Le nom de la famille, à côté, est un simple titre.
 - Écartées : « Une chaîne, une ligne » (peu de chaînes visibles à la fois) et « Selon l'envie » (dépend du guide, que 28 % seulement des entrées ont).
 - ⏳ Détails à valider :
   - en plein écran, → montre la suite de la soirée et OK ouvre les réglages de l'image ; aujourd'hui, → ouvre les options et OK le mini-guide, qui disparaîtrait ;
@@ -568,6 +570,7 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
   - dans Sport, les matchs en cours passent avant ceux à venir, qui montrent leur heure et ouvrent un volet au lieu de lancer la chaîne ;
   - les noms des canaux d'événements sont relus toutes les 30 minutes quand l'appli est ouverte, pour que les matchs du soir y soient ;
   - sans image, une teinte sombre propre à chaque chaîne, au lieu de la même carte sombre pour toutes.
+  - les genres « 24/7 » et « Autres » du rangement n'ont pas encore de place dans les familles.
 - À essayer sur la box avant de construire : la vidéo qui continue dans sa vignette quand on quitte le plein écran (à défaut, l'image du programme), et la fluidité de la mosaïque.
 
 **Maquette du direct et du guide TV, version à grande échelle** (même canevas, page « Direct et guide TV » ; 2026-12-07) : ✅ **validée**, avec le premier rangement
