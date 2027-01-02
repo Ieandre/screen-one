@@ -433,6 +433,69 @@
       "page": "notes",
       "title": "Fiche film — avec les logos",
       "is_interactive": true
+    },
+    "Tele.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "tele",
+      "title": "La mosaïque — toutes vos chaînes, en direct",
+      "w": 1920,
+      "x": 0,
+      "y": 0
+    },
+    "TeleImage.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "tele",
+      "title": "L’image — une chaîne en plein écran",
+      "w": 1920,
+      "x": 2000,
+      "y": 0
+    },
+    "TeleFamilles.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "tele",
+      "title": "Les familles — un pas de plus en arrière",
+      "w": 1920,
+      "x": 4000,
+      "y": 0
+    },
+    "TeleSansGuide.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "tele",
+      "title": "Sans logo ni programme — les chaînes du Brésil",
+      "w": 1920,
+      "x": 2000,
+      "y": 1400
+    },
+    "TeleLignes.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "tele",
+      "title": "Une chaîne, une ligne (écartée)",
+      "w": 1920,
+      "x": 0,
+      "y": 3120
+    },
+    "TeleEnvies.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "tele",
+      "title": "Selon l’envie (écartée)",
+      "w": 1920,
+      "x": 2000,
+      "y": 3120
+    },
+    "TeleSport.dc.html": {
+      "h": 1080,
+      "is_interactive": true,
+      "page": "tele",
+      "title": "Sport — les canaux d’événements après les chaînes",
+      "w": 1920,
+      "x": 0,
+      "y": 1400
     }
   },
   "createdOnFiles": {
@@ -475,7 +538,11 @@
     "notes-mode-emploi",
     "notes-avant",
     "notes-autres",
-    "notes-sous-titre"
+    "notes-sous-titre",
+    "tele-titre",
+    "tele-autres",
+    "tele-mode-emploi",
+    "tele-mode-emploi-autres"
   ],
   "notes": {
     "accueil-mode-emploi": {
@@ -742,6 +809,40 @@
       "w": 240,
       "x": 0,
       "y": 1400
+    },
+    "tele-titre": {
+      "kind": "title1",
+      "maxW": 5920,
+      "page": "tele",
+      "text": "La télé — la mosaïque, direction retenue",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "tele-autres": {
+      "kind": "title1",
+      "maxW": 3920,
+      "page": "tele",
+      "text": "Les deux directions écartées",
+      "w": 240,
+      "x": 0,
+      "y": 2800
+    },
+    "tele-mode-emploi": {
+      "fill": "orange",
+      "page": "tele",
+      "w": 480,
+      "x": 6000,
+      "y": 0,
+      "text": "Mode d'emploi : bouton Play sur un écran, cliquez dedans, puis pilotez comme avec une télécommande. Flèches = se déplacer, Entrée = OK, Échap = Retour.\n\nLe principe : OK rapproche, Retour éloigne. Les familles, la mosaïque, l'image. La mosaïque montre toujours le direct.\n\nÀ essayer dans la mosaïque :\n- Entrée ouvre la chaîne, Échap la remet à sa place ;\n- Haut depuis la première rangée : la loupe, puis le menu ;\n- Échap : les familles, puis Récentes, Sport, 24/7, Un autre pays.\n\nÀ essayer sur l'image :\n- Haut et Bas changent de chaîne ;\n- Droite montre la suite de la soirée ;\n- Gauche revient à la chaîne d'avant ;\n- Entrée ouvre les réglages de l'image."
+    },
+    "tele-mode-emploi-autres": {
+      "fill": "orange",
+      "page": "tele",
+      "w": 480,
+      "x": 4000,
+      "y": 3120,
+      "text": "Une chaîne, une ligne : Haut et Bas changent de chaîne, Droite avance dans la soirée. Une seule chaîne est détaillée à la fois.\n\nSelon l’envie : Haut et Bas changent d'envie (un film, un match, une série…), Droite et Gauche choisissent. Une chaîne sans programme n'y apparaît pas."
     }
   },
   "order": [
@@ -793,9 +894,20 @@
     "NotesLigne.dc.html",
     "NotesResume.dc.html",
     "NotesBoutons.dc.html",
-    "NotesLogos.dc.html"
+    "NotesLogos.dc.html",
+    "Tele.dc.html",
+    "TeleImage.dc.html",
+    "TeleFamilles.dc.html",
+    "TeleSport.dc.html",
+    "TeleSansGuide.dc.html",
+    "TeleLignes.dc.html",
+    "TeleEnvies.dc.html"
   ],
   "pages": [
+    {
+      "id": "tele",
+      "name": "Télé"
+    },
     {
       "id": "notes",
       "name": "Notes"
