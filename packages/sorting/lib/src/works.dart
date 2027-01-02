@@ -1,5 +1,6 @@
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_sorting/src/title_genres.dart';
+import 'package:screen_one_sorting/src/title_reading.dart';
 import 'package:screen_one_sorting/src/titles.dart';
 
 /// Groups the provider's movies into works: the versions of a movie (VF,
@@ -52,12 +53,14 @@ List<Work> groupMovies(
   List<MovieEntry> movies,
   Map<String, String> categoryNames,
 ) {
-  final categories = _Categories(categoryNames);
+  final reading = TitleReading.of([
+    for (final movie in movies) (movie.name, movie.categoryId),
+  ], categoryNames);
   return _group(CatalogKind.movie, [
     for (final movie in movies)
-      if (_kept(movie.name, categories[movie.categoryId]))
+      if (_kept(movie.name, reading.category(movie.categoryId)))
         _Item(
-          readTitle(movie.name, categories[movie.categoryId]),
+          readTitle(movie.name, reading.category(movie.categoryId), reading),
           movie.streamId,
           movie.categoryId,
           movie.poster,
@@ -75,12 +78,14 @@ List<Work> groupSeries(
   List<SeriesEntry> series,
   Map<String, String> categoryNames,
 ) {
-  final categories = _Categories(categoryNames);
+  final reading = TitleReading.of([
+    for (final entry in series) (entry.name, entry.categoryId),
+  ], categoryNames);
   return _group(CatalogKind.series, [
     for (final entry in series)
-      if (_kept(entry.name, categories[entry.categoryId]))
+      if (_kept(entry.name, reading.category(entry.categoryId)))
         _Item(
-          readTitle(entry.name, categories[entry.categoryId]),
+          readTitle(entry.name, reading.category(entry.categoryId), reading),
           entry.seriesId,
           entry.categoryId,
           entry.cover,
@@ -94,17 +99,6 @@ List<Work> groupSeries(
 /// Whether an entry is kept: adult entries are left out.
 bool _kept(String name, TitleCategory category) =>
     !category.adult && !isAdultName(name);
-
-/// The categories, read once each.
-final class _Categories {
-  new(this._names);
-
-  final Map<String, String> _names;
-  final Map<String?, TitleCategory> _read = {};
-
-  TitleCategory operator [](String? id) =>
-      _read[id] ??= readTitleCategory(id == null ? null : _names[id]);
-}
 
 /// One entry of the provider, read.
 final class _Item {

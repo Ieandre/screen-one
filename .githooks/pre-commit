@@ -1,7 +1,14 @@
 #!/bin/sh
-# Blocks a commit that would publish a value of .env (DECISIONS.md, point 9).
+# Blocks a commit that would publish a value of .env, or of the .env.* of
+# another test list (DECISIONS.md, point 9).
 # Enabled once per clone with: git config core.hooksPath .githooks
-[ -f .env ] || exit 0 # Only the project owner's machine holds a .env.
 files=$(git diff --cached --name-only --diff-filter=ACMR)
 [ -n "$files" ] || exit 0
-printf '%s\n' "$files" | tr '\n' '\0' | xargs -0 python -I outils/check_secrets.py .env
+python=$(command -v python3 || command -v python)
+# A linked worktree has no .env of its own: the main one holds them.
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+for env in "$main"/.env "$main"/.env.*; do
+  [ -f "$env" ] || continue # Only the project owner's machine holds one.
+  printf '%s\n' "$files" | tr '\n' '\0' |
+    xargs -0 "$python" -I outils/check_secrets.py "$env" || exit 1
+done

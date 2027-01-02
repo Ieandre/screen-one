@@ -1,6 +1,6 @@
 import 'package:screen_one_core/screen_one_core.dart';
 import 'package:screen_one_sorting/screen_one_sorting.dart';
-import 'package:screen_one_sorting/src/playlist_groups.dart';
+import 'package:screen_one_sorting/src/list_reading.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -30,7 +30,9 @@ void main() {
     };
     for (final MapEntry(key: group, value: (country, genre))
         in groups.entries) {
-      final info = readGroup(group);
+      final info = ListReading.of([
+        CatalogCategory(kind: CatalogKind.live, id: '1', name: group),
+      ], const []).category('1');
       expect((info.country, info.genre), (country, genre), reason: group);
     }
   });

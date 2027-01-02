@@ -68,4 +68,4 @@ python -I packages/sorting/tool/prototype_dump.py packages/sorting/test/fixtures
   - Fuseaux : `LOCAL_UTC`, `SERVER_UTC`, `US_UTC`.
   - Pays détaillés : `DETAILED`.
 - Le dictionnaire couvre la France, la Belgique, la Suisse, le Québec et 15 autres pays (voir sa partie « autres pays »). Les autres pays n'ont que les références d'iptv-org.
-- La correspondance entre catégories et pays est réglée sur un seul fournisseur. Elle sera à vérifier sur d'autres listes.
+- Il ne lit que la forme d'un seul fournisseur (« EU | FRANCE SPORTS », « FR| TF1 »). Le portage en Dart garde ce résultat pour cette forme, et apprend celle des autres listes (`list_reading.dart` pour les chaînes, `title_reading.dart` pour les films et séries).
