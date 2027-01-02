@@ -858,6 +858,14 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
   - ✅ (2026-12-09) Fait (`packages/sorting`). Sur la vraie liste, le portage donne le même résultat que le prototype : 23 996 chaînes (23 823 hors adultes), regroupées de la même façon. Le rangement prend environ 1,3 s sur le PC ; reste à le mesurer sur la box.
   - Écarts voulus avec le prototype : les dates américaines (« Dec 7 7:00 PM ») sont lues à l'heure d'été quand elle s'applique (60 matchs de la liste de test avancés d'une heure) ; l'année d'une date américaine est la plus récente qui ne place pas le match à plus de deux mois ; les accents des mots français (Télé, Cinéma…) ne sont rendus que dans les pays francophones ; l'heure des matchs est donnée en heure universelle, d'après le décalage de l'horloge du serveur.
   - Erreur corrigée dans le prototype et dans le portage : la catégorie « EU | UKRAINE » était lue comme le Royaume-Uni. 54 chaînes retrouvent leur pays : la liste de test compte désormais 113 pays et régions.
+  - ✅ (2027-01-02, validé par le porteur du projet) **L'appli apprend comment chaque liste est écrite.** Réglé sur un seul fournisseur, le rangement échouait sur la liste d'un autre : 99,9 % des entrées sans pays, aucune chaîne de la TNT, 97 % des films avec leur préfixe.
+    - Les préfixes et les séparateurs se reconnaissent à leur répétition : « FR - » ouvre presque tous les titres d'une catégorie, « X-Men » revient quelques fois. Un préfixe douteux reste dans le titre.
+    - Pays d'une catégorie, du plus sûr au moins sûr : les mots de son nom (« [SE] SERBIA » n'est pas la Suède), son code tel que la liste l'emploie, puis ses chaînes (identifiants du guide, préfixes, chaînes principales d'un seul pays).
+    - Dans le doute, aucun pays plutôt qu'un faux : la catégorie va dans International.
+    - La forme connue (« EU | FRANCE SPORTS », « FR| TF1 ») se lit comme avant, et le prototype Python en reste la référence. Les autres formes sont vérifiées par des listes inventées, écrites de plusieurs façons, qui doivent donner le même rangement.
+    - Résultat sur la seconde liste : 1,3 % des entrées sans pays, 25 chaînes de la TNT sur 25, moins de 1 % des films mal nettoyés. Sur la liste de test, aucun pays ne change.
+    - Quatre pays s'ajoutent : Guatemala, Nicaragua, Hong Kong et Népal. La Serbie, la Croatie, la Bosnie, la Slovénie, la Macédoine et le Monténégro vont dans Ex-Yougoslavie.
+    - Reste à mesurer sur la box : la durée du rangement, jusqu'à deux fois plus longue sur ordinateur.
 
 **Étape 2 — Le direct, premier usage réel** : premier lancement, import, premier rangement, chaînes, lecture, zapping, Mes chaînes, guide TV.
 - Sortie : le porteur du projet l'utilise chez lui à la place de son appli actuelle.
