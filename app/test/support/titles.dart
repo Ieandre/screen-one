@@ -714,15 +714,22 @@ final class FakeMetadata implements MetadataService {
     return imdbIds[(kind, id)];
   }
 
+  /// The titles whose details were asked.
+  final detailsAsked = <(CatalogKind, int)>[];
+
+  /// What the details wait for before they come, if anything.
+  Future<void>? detailsAfter;
+
   @override
   Future<TitleDetails> details(
     CatalogKind kind,
     int id, {
     required MetadataLanguage language,
-  }) async => switch (known[(kind, id)]) {
-    final details? => details,
-    null => throw const MetadataFailure.notFound(),
-  };
+  }) async {
+    detailsAsked.add((kind, id));
+    await detailsAfter;
+    return known[(kind, id)] ?? (throw const MetadataFailure.notFound());
+  }
 
   @override
   Future<SeasonDetails> season(

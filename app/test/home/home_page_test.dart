@@ -654,6 +654,103 @@ void main() {
     });
   });
 
+  group('the logos of the cards', () {
+    /// The titles « Film 1 » to « Film [count] », matched with the metadata
+    /// source, which knows their logos.
+    List<RowTitle> films(TitleWorld world, int count, {int from = 1}) {
+      RowTitle film(int index) {
+        final summary = titleSummary(5000 + index, 'Film $index', year: 2024);
+        world.metadata.known[(CatalogKind.movie, summary.id)] = TitleDetails(
+          summary: summary,
+          logo: Uri.parse('https://tmdb.example/$index.png'),
+        );
+        return RowTitle(
+          CatalogTitle(
+            work: movieWork('Film $index', id: 900 + index),
+            metadata: summary,
+          ),
+        );
+      }
+
+      return [for (var at = 0; at < count; at++) film(from + at)];
+    }
+
+    /// The names of the cards built that show a logo.
+    Set<String> withLogo(WidgetTester tester) => {
+      for (final card in tester.widgetList<ShowcaseCard>(
+        find.byType(ShowcaseCard),
+      ))
+        if (card.logo != null) card.title,
+    };
+
+    testWidgets('all come once the remote rests, on the row selected and the '
+        'one under it', (tester) async {
+      final world = aWorld();
+      await showHome(
+        tester,
+        world,
+        overrides: [
+          homeRowProvider(HomeRow.tonight)
+              .overrideWith((ref) async => films(world, 10)),
+          homeRowProvider(HomeRow.newMovies)
+              .overrideWith((ref) async => films(world, 10, from: 11)),
+          homeRowProvider(HomeRow.newSeries)
+              .overrideWith((ref) async => films(world, 10, from: 21)),
+        ],
+      );
+      // The cards in view, and one ahead; those of the third row wait.
+      expect(withLogo(tester), {
+        for (var index = 1; index <= 5; index++) ...[
+          'Film $index',
+          'Film ${index + 10}',
+        ],
+      });
+      expect(world.metadata.detailsAsked, hasLength(10));
+
+      // Nothing is asked while the remote moves.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump(ScreenOneMotion.backdropWait ~/ 2);
+      expect(world.metadata.detailsAsked, hasLength(10));
+      await tester.pump(ScreenOneMotion.backdropWait);
+      await tester.pumpAndSettle();
+      expect(withLogo(tester), containsAll(['Film 21', 'Film 25']));
+      expect(world.metadata.detailsAsked.toSet(), hasLength(15));
+      expect(world.metadata.detailsAsked, hasLength(15));
+    });
+
+    testWidgets('come on a card as soon as the banner has it', (tester) async {
+      final world = aWorld();
+      final shown = films(world, 1);
+      final answer = Completer<void>();
+      world.metadata.detailsAfter = answer.future;
+      await showHome(
+        tester,
+        world,
+        overrides: [
+          homeRowProvider(HomeRow.tonight).overrideWith((ref) async => shown),
+        ],
+      );
+      ShowcaseCard card() =>
+          tester.widget<ShowcaseCard>(find.byType(ShowcaseCard).first);
+      expect(card().title, 'Film 1');
+      expect(card().logo, isNull);
+
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect(hero(tester).logo, isNotNull);
+      expect(card().logo, hero(tester).logo);
+      // Its name stays while the picture loads.
+      expect(card().nameUntilLogo, isTrue);
+      expect(
+        find.descendant(
+          of: find.byType(ShowcaseCard).first,
+          matching: find.text('Film 1'),
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
   group('the banner', () {
     testWidgets('asks ahead the details of the titles around the one shown', (
       tester,

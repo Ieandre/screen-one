@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:dio/dio.dart';
 import 'package:logging/logging.dart';
@@ -17,7 +18,8 @@ final _log = Logger('TmdbMetadataService');
 /// - Failures are [MetadataFailure]s; none of them carries the key, which is
 ///   registered in the [Redactor] given to the constructor.
 /// - No retry and no pacing here: the app paces its own requests.
-/// - Answers are decoded where the methods are called: the app calls them
+/// - A long answer, as the details of a title, is decoded on another
+///   isolate; the others, where the methods are called: the app calls them
 ///   away from the interface when it asks for many.
 final class TmdbMetadataService implements MetadataService {
   /// Creates the service, with the TMDB (v3) [apiKey] of the app.
@@ -213,9 +215,9 @@ final class TmdbMetadataService implements MetadataService {
     final body = response.data ?? const <int>[];
     final Object? json;
     try {
-      json = const Utf8Decoder(allowMalformed: true)
-          .fuse(const JsonDecoder())
-          .convert(body);
+      json = body.length < _longAnswer
+          ? _decode(body)
+          : await Isolate.run(_decodeJob(body));
     } on FormatException {
       throw MetadataFailure.unreadable(
         '$path: not valid JSON: ${_excerpt(body)}',
@@ -279,3 +281,18 @@ final class TmdbMetadataService implements MetadataService {
     return text.length > kept ? text.substring(0, kept) : text;
   }
 }
+
+/// From this length, in bytes, an answer is decoded on another isolate.
+const int _longAnswer = 32 * 1024;
+
+Object? _decode(List<int> body) =>
+    const Utf8Decoder(allowMalformed: true)
+        .fuse(const JsonDecoder())
+        .convert(body);
+
+/// What decodes [body] on another isolate. It is made here, out of the
+/// class: a function made in a method would carry along what that method
+/// holds, the open connections among them, which cannot go to another
+/// isolate (CLAUDE.md, « Travail lourd »).
+Object? Function() _decodeJob(List<int> body) =>
+    () => _decode(body);

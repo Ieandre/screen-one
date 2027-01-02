@@ -1386,6 +1386,7 @@ class ShowcaseCard extends StatelessWidget {
     required this.state,
     this.poster,
     this.logo,
+    this.nameUntilLogo = false,
     this.progress,
     this.live = false,
     super.key,
@@ -1410,6 +1411,10 @@ class ShowcaseCard extends StatelessWidget {
 
   /// The logo of the title, if any.
   final ImageProvider? logo;
+
+  /// The name stays while the [logo] loads: for a logo that comes once the
+  /// card is in view.
+  final bool nameUntilLogo;
 
   /// How far it was watched, from 0 to 1, if started.
   final double? progress;
@@ -1495,6 +1500,7 @@ class ShowcaseCard extends StatelessWidget {
             overDark: true,
             opacity: shown,
             fallback: name,
+            meanwhile: nameUntilLogo ? name : null,
           ),
         ),
       ),

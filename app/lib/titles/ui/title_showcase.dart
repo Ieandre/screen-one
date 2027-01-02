@@ -11,8 +11,10 @@ import 'package:screen_one/live/ui/live_showcase.dart';
 import 'package:screen_one/navigation/go_back.dart';
 import 'package:screen_one/navigation/paths.dart';
 import 'package:screen_one/pictures/data/network_picture.dart';
+import 'package:screen_one/titles/state/logo_queue.dart';
 import 'package:screen_one/titles/state/title_logic.dart';
 import 'package:screen_one/titles/state/title_rows.dart';
+import 'package:screen_one/titles/state/title_services.dart';
 import 'package:screen_one/titles/state/title_source.dart';
 import 'package:screen_one/titles/ui/title_backdrop.dart';
 import 'package:screen_one/titles/ui/title_menu.dart';
@@ -131,7 +133,8 @@ final Set<LogicalKeyboardKey> _okKeys = {
 /// While the remote moves fast, the backdrop and the banner wait for it to
 /// stop (CLAUDE.md, « Fond préparé »). Once it stops, the details of the
 /// titles around are asked ahead ([lookedAhead]): the banner shows all of
-/// them at once when the remote gets there. While no row is shown yet and
+/// them at once when the remote gets there. Then come the logos the cards
+/// in view miss, one at a time ([LogoQueue]). While no row is shown yet and
 /// rows are on their way, skeletons stand in for the banner and the rows.
 class TitleShowcase extends ConsumerStatefulWidget {
   /// The showcase of [shelves]; [onReturn] is called each time the page is
@@ -188,6 +191,13 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
   final _ahead =
       <(CatalogKind, int), ProviderSubscription<AsyncValue<TitleDetails?>>>{};
 
+  /// The logos the cards in view miss.
+  late final _logos = LogoQueue(_keepLogo);
+
+  /// The opening of the app covers the page: a logo coming then would make
+  /// it last, or move under it.
+  var _covered = false;
+
   /// The details around the first card are to be asked after this frame.
   var _firstLookAsked = false;
 
@@ -214,6 +224,14 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final covered = LaunchCurtain.isOpening(context);
+    if (_covered && !covered) _resumeLogos();
+    _covered = covered;
+  }
+
+  @override
   void didUpdateWidget(TitleShowcase oldWidget) {
     super.didUpdateWidget(oldWidget);
     _openingMayEnd();
@@ -232,6 +250,16 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
       final shelf = shelves[_rowOf(shelves)];
       _lookAround(shelf, _columnOf(shelf));
     });
+  }
+
+  /// Has the details of [title] kept, its logo with them: its card then
+  /// shows it.
+  Future<void> _keepLogo(TitleId title) async {
+    if (!mounted) return;
+    final (kind, id) = title;
+    final language = ref.read(metadataLanguageProvider);
+    final pages = await ref.read(titlePagesProvider.future);
+    await pages.details(kind, id, language);
   }
 
   /// The rows are read, or are waited for no longer: the opening may end.
@@ -255,6 +283,7 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
     _opening?.release();
     _settle?.cancel();
     _patience?.cancel();
+    _logos.pause();
     _shownAt.dispose();
     super.dispose();
   }
@@ -270,6 +299,7 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
       _rowId = shelf.id;
       _columns[shelf.id] = column;
     });
+    _logos.pause();
     _settle?.cancel();
     _settle = Timer(ScreenOneMotion.backdropWait, () {
       if (!mounted) return;
@@ -401,7 +431,12 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
         id,
       ), () => ref.listenManual(showcaseDetailsProvider(kind, id), (_, _) {}));
     }
+    if (!_covered) _resumeLogos();
   }
+
+  /// The remote rests: the logos the cards miss are asked, but those on
+  /// their way with the details asked ahead.
+  void _resumeLogos() => _logos.resume(asked: _ahead.keys.toSet());
 
   @override
   Widget build(BuildContext context) {
@@ -497,6 +532,12 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
     );
   }
 
+  /// Whether the row [below] the one selected is in view, were it only cut
+  /// at the bottom of the screen.
+  bool _inView(int below) =>
+      below >= 0 &&
+      below <= ShowcaseRows.inView(MediaQuery.sizeOf(context).height);
+
   Widget _rows(
     AppLocalizations text,
     List<TitleShelf> shelves,
@@ -506,7 +547,7 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
     selected: row,
     underMenu: !_inPage,
     rows: [
-      for (final shelf in shelves)
+      for (final (place, shelf) in shelves.indexed)
         ShowcaseRow(
           title: shelf.title,
           count: shelf.count,
@@ -544,6 +585,7 @@ class _TitleShowcaseState extends ConsumerState<TitleShowcase> {
                 title: title,
                 state: state,
                 picture: picture,
+                logos: _inView(place - row) ? _logos : null,
               ),
               _ => SeeAllCard(
                 label: text.catalogSeeAll,
@@ -605,28 +647,71 @@ class _ShowcaseBanner extends ConsumerWidget {
   }
 }
 
-/// The card of [title] in a row: its backdrop, its logo when its details
-/// were kept, and how far it was watched.
-class _ShowcaseTitleCard extends ConsumerWidget {
-  const new({required this.title, required this.state, required this.picture});
+/// The card of [title] in a row: its backdrop, its logo once its details
+/// are kept, and how far it was watched. Until they are, it asks [logos]
+/// for them, if given.
+class _ShowcaseTitleCard extends ConsumerStatefulWidget {
+  const new({
+    required this.title,
+    required this.state,
+    required this.picture,
+    required this.logos,
+  });
 
   final RowTitle title;
   final ShowcaseCardState state;
   final ImageProvider? Function(Uri?) picture;
+  final LogoQueue? logos;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final summary = title.title.metadata;
-    final logo = summary == null
+  ConsumerState<_ShowcaseTitleCard> createState() => _ShowcaseTitleCardState();
+}
+
+class _ShowcaseTitleCardState extends ConsumerState<_ShowcaseTitleCard> {
+  /// The title whose name the card showed, for want of its logo: the name
+  /// stays until the logo is there to take its place.
+  TitleId? _named;
+
+  @override
+  void didUpdateWidget(_ShowcaseTitleCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.logos != oldWidget.logos) oldWidget.logos?.drop(this);
+  }
+
+  @override
+  void dispose() {
+    widget.logos?.drop(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = widget.title;
+    final id = switch (title.title.metadata?.id) {
+      final id? => (title.work.kind, id),
+      null => null,
+    };
+    final kept = id == null
         ? null
-        : ref.watch(keptLogoProvider(title.work.kind, summary.id)).value;
+        : ref.watch(keptLogoProvider(id.$1, id.$2)).value;
+    if (id != null && kept != null && !kept.known) {
+      _named = id;
+      widget.logos?.want(
+        this,
+        id,
+        first: widget.state != ShowcaseCardState.next,
+      );
+    } else {
+      widget.logos?.drop(this);
+    }
     return ShowcaseCard(
       title: title.name,
-      image: picture(title.backdrop),
-      poster: picture(title.poster),
-      logo: picture(logo),
+      image: widget.picture(title.backdrop),
+      poster: widget.picture(title.poster),
+      logo: widget.picture(kept?.logo),
+      nameUntilLogo: id != null && _named == id,
       progress: _progressOf(title),
-      state: state,
+      state: widget.state,
     );
   }
 }

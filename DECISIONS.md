@@ -932,7 +932,7 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - « Reprendre la lecture » : les films et les épisodes commencés et pas finis, le dernier regardé d'abord ;
     - une série dont le dernier épisode vu est fini y reste, à sa place, avec l'épisode suivant (« S1 · É4 », barre vide) ; elle n'en sort qu'après le dernier épisode de la série. L'épisode suivant se lit sur la page de la série gardée sur l'appareil, sans connexion (2026-12-17) ;
     - OK sur une carte ouvre la fiche (la maquette lançait la lecture) ;
-    - le logo, la durée et les genres du bandeau viennent de la fiche TMDB, demandée pour le titre sélectionné ; une carte ne montre le logo que si la fiche est déjà gardée ;
+    - le logo, la durée et les genres du bandeau viennent de la fiche TMDB, demandée pour le titre sélectionné ; les cartes montrent aussi leur logo (voir « Logos des cartes ») ;
     - « Reprendre la lecture » et « Ma liste » sont relues en revenant sur l'accueil.
   - **Films et Séries** :
     - rangées : Tendances de la semaine, Nouveautés, puis les genres du point 6, les plus populaires d'abord : 20 titres, puis « Tout voir » ;
@@ -1136,6 +1136,11 @@ Pas de dates : chaque étape se termine sur un critère de sortie. Le plus risqu
     - La fiche d'une série n'a toujours pas de « Titres similaires ».
   - **Thème du jour**, en bas : un thème de Films et Séries, un autre chaque jour, un film puis une série. Dans l'ordre : Les incontournables (films), Séries coréennes, Pépites à découvrir (films), Anime, Les années 80, 90 ou 2000, Les incontournables (séries), Cinéma français, Pépites à découvrir (séries), En 4K, Séries françaises. Quand celui du jour a moins de 10 titres, c'est le suivant.
   - **Bandeau complet tout de suite**, sur l'accueil, Films et Séries : quand la sélection s'arrête sur une carte, l'appli demande la fiche TMDB des cartes voisines (gauche, droite, dessus, dessous). Arrivé sur l'une d'elles, le bandeau s'affiche d'un coup, logo, durée et genres compris. Cela fait jusqu'à 4 fiches de plus par arrêt ; une fiche déjà gardée est relue dans la base, sans réseau.
+  - **Logos des cartes** ✅ (2027-01-02, choisi par le porteur du projet ; remplace « une carte ne montre le logo que si la fiche est déjà gardée ») : toutes les cartes à l'écran montrent le logo de leur titre, et plus seulement celles où l'on est déjà passé.
+    - Quand la télécommande s'arrête, l'appli demande les fiches qui manquent, une à la fois : d'abord la rangée sélectionnée, puis celle du dessous. Elle s'interrompt dès qu'on bouge, et attend la fin de l'ouverture.
+    - Une carte montre son logo dès que la fiche est gardée, et garde son nom jusqu'à ce que l'image soit là.
+    - Une longue réponse de TMDB est décodée hors du fil de l'interface.
+    - Un titre sans logo, ou dont le logo est trop sombre, garde son nom.
   - **À mesurer sur la box** :
     - l'ouverture à froid jusqu'à l'accueil complet (budget 3 s), avec trois rangées de plus ;
     - la fluidité dans les rangées : une fiche demandée en avance est décodée sur le fil de l'interface.
