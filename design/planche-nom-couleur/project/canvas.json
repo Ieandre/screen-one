@@ -834,7 +834,7 @@
       "w": 480,
       "x": 6000,
       "y": 0,
-      "text": "Mode d'emploi : bouton Play sur un écran, cliquez dedans, puis pilotez comme avec une télécommande. Flèches = se déplacer, Entrée = OK, Échap = Retour.\n\nLe principe : OK rapproche, Retour éloigne. Les familles, la mosaïque, l'image. La mosaïque montre toujours le direct.\n\nÀ essayer dans la mosaïque :\n- Entrée ouvre la chaîne, Échap la remet à sa place ;\n- Haut depuis la première rangée : la loupe, puis le menu ;\n- Échap : les familles, puis Récentes, Sport, Un autre pays.\n\nÀ essayer sur l'image :\n- Haut et Bas changent de chaîne ;\n- Droite montre la suite de la soirée ;\n- Gauche revient à la chaîne d'avant ;\n- Entrée ouvre les réglages de l'image."
+      "text": "Mode d'emploi : bouton Play sur un écran, cliquez dedans, puis pilotez comme avec une télécommande. Flèches = se déplacer, Entrée = OK, Échap = Retour.\n\nLe principe : OK rapproche, Retour éloigne. Les familles, la mosaïque, l'image. La mosaïque montre toujours le direct.\n\nÀ essayer dans la mosaïque :\n- Entrée ouvre la chaîne, Échap la remet à sa place ;\n- Haut depuis la première rangée : la loupe, puis le menu ;\n- Échap : les familles, puis Récentes, Sport, 24/7, Un autre pays.\n\nÀ essayer sur l'image :\n- Haut et Bas changent de chaîne ;\n- Droite montre la suite de la soirée ;\n- Gauche revient à la chaîne d'avant ;\n- Entrée ouvre les réglages de l'image."
     },
     "tele-mode-emploi-autres": {
       "fill": "orange",
