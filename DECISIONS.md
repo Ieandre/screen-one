@@ -556,6 +556,17 @@ Plusieurs chaînes à l'écran, enregistrement, Chromecast, téléchargement hor
 - **Chaînes sans guide** : « Programme non communiqué ». Elles se regardent normalement.
 - **Performance** : seules les lignes visibles du guide et du mini-guide sont construites. C'est indispensable avec des milliers de chaînes.
 
+**La télé : la mosaïque** (même canevas, page « Télé ») : ✅ **direction choisie par le porteur du projet** (2027-01-02), parmi trois. Elle remplace le guide TV en grille validé le 2026-12-07, qui reste celui de l'appli tant que la mosaïque n'est pas construite.
+- **Trois distances, deux touches** : OK rapproche, Retour éloigne. Les familles (Mes chaînes, Matchs, Récentes, genres, autres pays, listes du fournisseur), la mosaïque (quinze chaînes à l'écran, chacune à une place fixe, avec l'image de son programme), l'image en plein écran.
+- **La mosaïque montre toujours le direct** : ni grille horaire, ni onglets de moment (« Maintenant », « Ensuite », « Demain soir », « Mercredi soir », essayés puis retirés), ni bouton « Ce soir ». La suite d'une chaîne se lit quand on la sélectionne, et avec → en plein écran. Conséquence acceptée : on ne compare plus la soirée de plusieurs chaînes.
+- Écartées : « Une chaîne, une ligne » (peu de chaînes visibles à la fois) et « Selon l'envie » (dépend du guide, que 28 % seulement des entrées ont).
+- ⏳ Détails à valider :
+  - en plein écran, → montre la suite de la soirée et OK ouvre les réglages de l'image ; aujourd'hui, → ouvre les options et OK le mini-guide, qui disparaîtrait ;
+  - un programme à venir trouvé par la recherche ouvrait le guide à son heure : il ouvrirait un volet avec son horaire et sa chaîne ;
+  - les matchs dans une seule mosaïque, ceux en cours d'abord, puis ceux à venir avec leur heure, qui ouvrent un volet ;
+  - sans image, une teinte sombre propre à chaque chaîne, au lieu de la même carte sombre pour toutes.
+- À essayer sur la box avant de construire : la vidéo qui continue dans sa vignette quand on quitte le plein écran (à défaut, l'image du programme), et la fluidité de la mosaïque.
+
 **Maquette du direct et du guide TV, version à grande échelle** (même canevas, page « Direct et guide TV » ; 2026-12-07) : ✅ **validée**, avec le premier rangement
 - Trois écrans : le premier rangement, le guide TV (lundi soir, 21:47) et le direct en plein écran (France 2) avec le mini-guide en surimpression.
 - **Guide TV** :
